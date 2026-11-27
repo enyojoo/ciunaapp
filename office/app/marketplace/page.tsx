@@ -5,6 +5,18 @@ import { officeFetch } from "@/lib/api-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MarketplaceCatalog } from "@/components/hub/marketplace-catalog"
+import { ExceptionsView } from "@/components/logistics/exceptions-view"
+import { OrderLogistics } from "@/components/logistics/order-logistics"
+import { InternalNote } from "@/components/logistics/internal-note"
+import { modeLabel, slotText } from "@/components/logistics/logistics-lib"
+/** Names for the pickup and delivery request events on the timeline. */
+const EVENT_LABEL: Record<string, string> = {
+  ready: "Ready for pickup",
+  handed_over: "Handed over",
+  delivery_arranged: "Delivery arranged",
+  delivery_updated: "Delivery updated",
+  note: "Internal note",
+}
 export default function MarketplaceOperations() {
   const [data, setData] = useState<any>({ orders: [], jobs: [] }),
     [selected, setSelected] = useState<any>(null),
@@ -15,7 +27,9 @@ export default function MarketplaceOperations() {
     [digital, setDigital] = useState(""),
     [reference, setReference] = useState(""),
     [assignedTo, setAssignedTo] = useState(""),
-    [tab, setTab] = useState("orders")
+    [tab, setTab] = useState("orders"),
+    [mode, setMode] = useState(""),
+    [slotDay, setSlotDay] = useState("")
   async function api(path: string, body?: unknown) {
     const r = await officeFetch(path, body ? { method: "POST", body: JSON.stringify(body) } : undefined),
       d = await r.json()
@@ -25,7 +39,7 @@ export default function MarketplaceOperations() {
   async function load(before?: string) {
     try {
       const d = await api(
-        `/api/admin/marketplace/orders?queue=${queue}${before ? `&before=${encodeURIComponent(before)}` : ""}`,
+        `/api/admin/marketplace/orders?queue=${queue}${mode ? `&mode=${mode}` : ""}${slotDay ? `&slot_day=${slotDay}` : ""}${before ? `&before=${encodeURIComponent(before)}` : ""}`,
       )
       setData((old: any) => (before ? { ...d, orders: [...old.orders, ...d.orders] } : d))
     } catch (e) {
@@ -35,6 +49,7 @@ export default function MarketplaceOperations() {
   async function select(id: string) {
     try {
       setSelected(await api(`/api/admin/marketplace/orders/${id}`))
+      setTab("orders")
       setNote("")
       setDigital("")
       setReference("")
@@ -44,7 +59,7 @@ export default function MarketplaceOperations() {
   }
   useEffect(() => {
     void load()
-  }, [queue])
+  }, [queue, mode, slotDay])
   // deep link from search: /marketplace?order=<order id> opens that order
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("order")
@@ -79,6 +94,9 @@ export default function MarketplaceOperations() {
           <Button variant="outline" onClick={() => setTab("orders")}>
             Orders
           </Button>
+          <Button variant="outline" onClick={() => setTab("exceptions")}>
+            Exceptions
+          </Button>
           <Button variant="outline" onClick={() => setTab("catalog")}>
             Fulfillment configuration
           </Button>
@@ -91,6 +109,8 @@ export default function MarketplaceOperations() {
         )}
         {tab === "catalog" ? (
           <MarketplaceCatalog />
+        ) : tab === "exceptions" ? (
+          <ExceptionsView onOpenOrder={(id) => void select(id)} />
         ) : (
           <>
             {!data.health?.last_completed_at ||
@@ -113,6 +133,26 @@ export default function MarketplaceOperations() {
                 )}
               </select>
             </label>
+            <label className="ml-4">
+              Fulfilment{" "}
+              <select className="rounded border p-2" value={mode} onChange={(e) => setMode(e.target.value)}>
+                <option value="">all</option>
+                {["pickup", "delivery_request", "delivery", "digital"].map((m) => (
+                  <option key={m} value={m}>
+                    {modeLabel(m)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="ml-4">
+              Slot day (UTC){" "}
+              <input type="date" className="rounded border p-2" value={slotDay} onChange={(e) => setSlotDay(e.target.value)} />
+              {slotDay && (
+                <button type="button" className="ml-2 underline" onClick={() => setSlotDay("")}>
+                  Clear
+                </button>
+              )}
+            </label>
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="space-y-2">
                 {filtered.map((o: any) => (
@@ -128,6 +168,13 @@ export default function MarketplaceOperations() {
                     <p>
                       {o.payment_state.replaceAll("_", " ")} · {o.fulfillment_state.replaceAll("_", " ")}
                     </p>
+                    <p>
+                      {modeLabel(o.fulfillment_mode)}
+                      {(() => {
+                        const s = slotText(o.pickup_slot_start, o.pickup_slot_end, o.snapshot.pickupTimeZone)
+                        return s ? ` · ${s.day}, ${s.time} (${s.zone})` : ""
+                      })()}
+                    </p>
                     {o.exception_reason && <p className="text-amber-800">{o.exception_reason}</p>}
                   </button>
                 ))}
@@ -142,8 +189,9 @@ export default function MarketplaceOperations() {
                   <p>
                     {o.snapshot.contactName} · {o.snapshot.contactPhone} · {o.snapshot.contactEmail}
                   </p>
-                  <p>{o.snapshot.deliveryAddressLine}</p>
                   <p>{o.snapshot.note}</p>
+                  <OrderLogistics order={o} events={selected.order.events} />
+                  <InternalNote orderId={o.id} onAdded={() => select(o.id)} />
                   {o.snapshot.lines.map((l: any) => (
                     <p key={l.id}>
                       {l.quantity} × {l.title}
@@ -281,6 +329,7 @@ export default function MarketplaceOperations() {
                   <ol className="space-y-2">
                     {o.events.map((e: any) => (
                       <li key={e.id}>
+                        {EVENT_LABEL[e.kind] && <span className="mr-1 rounded bg-muted px-1.5 py-0.5 text-xs">{EVENT_LABEL[e.kind]}</span>}
                         {e.message} <small>{new Date(e.created_at).toLocaleString()}</small>
                       </li>
                     ))}

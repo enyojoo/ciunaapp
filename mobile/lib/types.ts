@@ -45,6 +45,9 @@ export type HubProduct = {
     is_open?: boolean
     is_paused?: boolean
     delivery_zone_count?: number
+    /** The store arranges a carrier for buyers who give an address. */
+    delivery_requests?: boolean
+    pickup_point_count?: number
     delivery_fee_from?: number | null
     delivery_fee_currency?: string | null
     delivery_eta_min?: number | null
@@ -94,6 +97,8 @@ export type HubVendor = {
   pickup_location?: string | null
   pickup_hours?: string | null
   fulfillment_notes?: string | null
+  /** Active pickup points, with their hours text; present on the single-store response. */
+  pickup_points?: import("@ciuna/shared").PickupPointInfo[]
   is_verified?: boolean
   service_line_slug?: string
   rating_avg?: number | string | null
@@ -105,6 +110,8 @@ export type HubVendor = {
     /** Communities the store serves (ids in packages/shared/src/hub/communities.ts). */
     communities?: string[]
     delivery_zone_count?: number
+    delivery_requests?: boolean
+    pickup_point_count?: number
     /** City/district pairs the store delivers to (from its active zones). */
     delivery_areas?: { city: string; district: string }[]
     delivery_fee_from?: number | null

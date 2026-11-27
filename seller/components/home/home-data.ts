@@ -9,6 +9,11 @@ export interface HomeAggregate {
   lowStock?: Array<{ id: string; title: string; stock: number }>
   documentsExpiring?: Array<{ id?: string; kind: string; expiresAt: string }>
   ordersToday?: number
+  timeZone?: string
+  /** Paid delivery requests waiting for carrier details; the oldest one so the row can open it. Absent when none. */
+  arrangeDelivery?: { count: number; orderId: string; publicId: string | null; customerName: string | null; since: string } | null
+  /** Live pickup orders with a slot today, and the next slot that has not started. Absent when none. */
+  pickupsToday?: { count: number; next: { start: string; customerName: string | null; pointName: string | null } | null } | null
   delta?: { orders?: { direction: "up" | "down"; amount: number } }
 }
 interface OrdersRes { orders: SellerOrder[]; counts: { new: number; active: number } }

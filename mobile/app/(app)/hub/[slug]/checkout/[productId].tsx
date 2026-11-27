@@ -28,6 +28,7 @@ function ProductCheckoutBody() {
       source={{ kind: "product", hubProductId: productId }}
       customAmount={product.pricing_type === "user_input"}
       seed={seed}
+      vendorSlug={product.vendor?.slug}
     />
   ) : (
     <Text>{t("marketplace.loading")}</Text>

@@ -25,6 +25,8 @@ export interface Product {
 export interface FulfillmentData {
   pickup: { location: string | null; hours: string | null }
   notes: string | null
+  /** Delivery requests: the buyer gives an address and the seller arranges a carrier. Off until the seller turns it on. */
+  deliveryRequests?: boolean
   /** Weekly schedule: a missing day is closed; an empty object means no hours are shown. */
   hours?: Partial<Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", Array<{ open: string; close: string }>>>
   timeZone?: string

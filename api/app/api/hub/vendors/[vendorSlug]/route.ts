@@ -4,6 +4,7 @@ import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { getPublishedHubVendorForLine } from "@/lib/hub-vendor-resolve"
 import { storefrontFields } from "@/lib/merchant/storefront"
 import { loadDeliveryInfo, noDelivery } from "@/lib/delivery-info"
+import { loadActivePoints, toPointInfo } from "@/lib/marketplace/pickup-points"
 
 const ALLOWED_LINES = new Set(["food", "mart"])
 
@@ -36,6 +37,8 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
   }
 
   const delivery = await loadDeliveryInfo(server, [String(vendor.id)])
+  // A database without the pickup tables yet simply has no points.
+  const pickupPoints = await loadActivePoints(String(vendor.id)).then((rows) => rows.map(toPointInfo)).catch(() => [])
   const res = NextResponse.json({
     vendor: {
       id: String(vendor.id),
@@ -48,6 +51,7 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
       pickup_location: vendor.pickup_location != null ? String(vendor.pickup_location) : null,
       pickup_hours: vendor.pickup_hours != null ? String(vendor.pickup_hours) : null,
       fulfillment_notes: vendor.fulfillment_notes != null ? String(vendor.fulfillment_notes) : null,
+      pickup_points: pickupPoints,
       is_published: Boolean(vendor.is_published),
       is_verified: Boolean(vendor.is_verified),
       rating_avg: vendor.rating_avg != null ? Number(vendor.rating_avg) : null,

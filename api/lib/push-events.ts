@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase"
 import { tEmail } from "@/lib/i18n/server"
+import { isMissingSchemaError } from "@/lib/safe-select"
 import { sendPushToUser } from "@/lib/push"
 import { nextAvailableFor } from "@/lib/expert-alerts"
 
@@ -22,7 +23,7 @@ export async function notifySupportReply(requestId: string): Promise<void> {
 }
 
 /** Order event kinds the customer is told about, and the age after which a late event is not worth a notification. */
-export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "fulfill", "cancel", "refund"] as const
+export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "delivery_arranged", "fulfill", "cancel", "refund"] as const
 export const ORDER_PUSH_MAX_AGE_MS = 6 * 3600_000
 
 export function orderPushWanted(kind: string, createdAt: string, now = Date.now()): boolean {
@@ -162,6 +163,59 @@ export async function sendBookingReminders(): Promise<{ claimed: number; sent: n
     }
   }
   return { claimed: ((data as any[]) || []).length, sent }
+}
+
+/** Pickups starting within the next 75 minutes are due a reminder, like bookings (the job runs every minute). */
+export const PICKUP_REMINDER_WINDOW_MS = 75 * 60_000
+/** A delivery request accepted this long ago with no carrier recorded earns the seller a nudge. Office shows the same threshold. */
+export const DELIVERY_NUDGE_AFTER_HOURS = 3
+
+/** "13:00": the slot start in the pickup point's own zone, so the buyer reads the time on the shop's clock. */
+export function pickupTimeLabel(iso: string, timeZone: string | null | undefined, lng?: string | null): string {
+  try {
+    return new Intl.DateTimeFormat(lng || "en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(timeZone ? { timeZone } : {}) }).format(new Date(iso))
+  } catch {
+    return ""
+  }
+}
+
+/** One reminder per paid pickup order, about an hour before its slot. The code is not in the push. Safe to run every minute. */
+export async function sendPickupReminders(now = Date.now()): Promise<{ claimed: number; sent: number }> {
+  const db = createServerClient()
+  const { data, error } = await db.rpc("marketplace_claim_pickup_reminders", { p_from: new Date(now).toISOString(), p_to: new Date(now + PICKUP_REMINDER_WINDOW_MS).toISOString(), p_limit: 100 })
+  if (error) {
+    if (isMissingSchemaError(error)) return { claimed: 0, sent: 0 }
+    throw new Error(error.message)
+  }
+  let sent = 0
+  for (const o of (data as { order_id: string; user_id: string; public_id: string; slot_start: string; snapshot: Record<string, any> | null }[]) || []) {
+    try {
+      const { data: user } = await db.from("users").select("preferred_language").eq("id", o.user_id).maybeSingle()
+      const lng = (user as any)?.preferred_language
+      const snap = o.snapshot || {}
+      const vars = { id: o.public_id, time: pickupTimeLabel(o.slot_start, snap.pickupTimeZone, lng), place: snap.pickupPointName || snap.pickupLocation || "" }
+      sent += await sendPushToUser(o.user_id, {
+        title: tEmail("push.pickup.reminder.title", vars, lng),
+        body: tEmail("push.pickup.reminder.body", vars, lng),
+        data: { type: "order", orderId: o.order_id },
+      }, "orders")
+    } catch (e) {
+      console.error("pickup reminder failed", (e as Error)?.message)
+      // Release the claim so the next run tries again while the slot is still inside the window.
+      await db.from("marketplace_orders").update({ pickup_reminder_sent_at: null }).eq("id", o.order_id)
+    }
+  }
+  return { claimed: ((data as any[]) || []).length, sent }
+}
+
+/** Tells the seller (email and Telegram, through the seller outbox) about delivery requests still waiting for a carrier. One alert per order. */
+export async function sendDeliveryNudges(): Promise<{ nudged: number }> {
+  const { data, error } = await createServerClient().rpc("marketplace_claim_delivery_nudges", { p_after: `${DELIVERY_NUDGE_AFTER_HOURS} hours`, p_limit: 100 })
+  if (error) {
+    if (isMissingSchemaError(error)) return { nudged: 0 }
+    throw new Error(error.message)
+  }
+  return { nudged: Number(data) || 0 }
 }
 
 /** Cancels online transfers whose payment window closed unpaid (the customer sees "payment time ran out"). */

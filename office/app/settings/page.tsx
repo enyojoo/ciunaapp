@@ -36,6 +36,7 @@ import { PAYMENT_QR_CODES_BUCKET } from "@/lib/hub-assets-bucket"
 import { officeDataStore } from "@/lib/office-data-store"
 import { officeFetch } from "@/lib/api-client"
 import { HubServiceLinesManager, type HubServiceLine } from "@/components/settings/hub-service-lines-manager"
+import { SellerGuidesManager } from "@/components/settings/seller-guides-manager"
 import { OfficeRatesPanel } from "@/components/settings/office-rates-panel"
 import { OfficeAdminUsersPanel, type AdminUserRow } from "@/components/settings/office-admin-users-panel"
 
@@ -151,6 +152,7 @@ const SETTINGS_TAB_IDS = new Set([
   "security",
   "referrals",
   "hubServices",
+  "sellerGuides",
   "rates",
   "admin",
 ])
@@ -807,12 +809,13 @@ export default function AdminSettingsPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={handleSettingsTabChange} className="space-y-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
             <TabsTrigger value="platform">Platform</TabsTrigger>
             <TabsTrigger value="payment">Payment Methods</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="hubServices">Hub Services</TabsTrigger>
+            <TabsTrigger value="sellerGuides">Seller Guides</TabsTrigger>
             <TabsTrigger value="rates">Rates</TabsTrigger>
             <TabsTrigger value="admin">Admin</TabsTrigger>
           </TabsList>
@@ -2621,6 +2624,10 @@ export default function AdminSettingsPage() {
               onReload={loadHubServiceLines}
               settingsBootComplete={initialSettingsLoadComplete}
             />
+          </TabsContent>
+
+          <TabsContent value="sellerGuides">
+            <SellerGuidesManager />
           </TabsContent>
 
           <TabsContent value="rates">

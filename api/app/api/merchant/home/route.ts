@@ -3,7 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { can } from "@/lib/merchant/permissions"
 import { setting } from "@/lib/merchant/money"
 import { zoneForCountry } from "@/lib/merchant/notify-messages"
-import { DEFAULT_DOCUMENT_WARNING_DAYS, DEFAULT_LOW_STOCK_THRESHOLD, expiringDocuments, lowStock, ordersDelta, startOfDayInZone, sumEarnings } from "@/lib/merchant/home"
+import { DEFAULT_DOCUMENT_WARNING_DAYS, DEFAULT_LOW_STOCK_THRESHOLD, arrangeDeliverySummary, expiringDocuments, lowStock, ordersDelta, pickupsTodaySummary, startOfDayInZone, sumEarnings } from "@/lib/merchant/home"
 
 const db = () => createServerClient()
 const PAID = ["paid", "refund_pending", "refunded"]
@@ -26,7 +26,8 @@ function ok<R extends { error: any }>(r: R): R {
 
 /**
  * Everything Seller Home shows beyond the counts, in one call, filtered by what the member's role may see:
- * today's earnings (earnings), low stock (catalog), documents about to expire (documents), orders received today vs yesterday (orders).
+ * today's earnings (earnings), low stock (catalog), documents about to expire (documents), orders received today vs yesterday (orders),
+ * delivery requests waiting for a carrier and pickups due today (orders).
  */
 export const GET = merchantRoute(null, async (_req, { merchant, role }) => {
   const zone = zoneForCountry(merchant.operating_country)
@@ -76,6 +77,20 @@ export const GET = merchantRoute(null, async (_req, { merchant, role }) => {
           const d = ordersDelta(today, yesterday)
           if (d) out.delta = { orders: d }
         }
+      })(),
+    )
+  }
+  if (can(role, "orders") && merchant.type === "store") {
+    jobs.push(
+      (async () => {
+        const waiting = await safe(async () => ok(await db().from("marketplace_orders").select("id,public_id,created_at,updated_at,snapshot").eq("merchant_id", merchant.id).eq("fulfillment_mode", "delivery_request").eq("payment_state", "paid").in("fulfillment_state", ["accepted", "in_progress"]).limit(200)).data)
+        if (waiting) {
+          const ids = (waiting as any[]).map((o) => o.id)
+          const done = ids.length ? await safe(async () => ok(await db().from("marketplace_order_delivery").select("order_id").in("order_id", ids)).data) : []
+          if (done) out.arrangeDelivery = arrangeDeliverySummary(waiting as any, new Set((done as any[]).map((d) => d.order_id)))
+        }
+        const pickups = await safe(async () => ok(await db().from("marketplace_orders").select("pickup_slot_start,snapshot").eq("merchant_id", merchant.id).eq("fulfillment_mode", "pickup").eq("payment_state", "paid").in("fulfillment_state", ["awaiting_acceptance", "accepted", "in_progress"]).gte("pickup_slot_start", dayStart.toISOString()).lt("pickup_slot_start", new Date(dayStart.getTime() + 86_400_000).toISOString()).limit(200)).data)
+        if (pickups) out.pickupsToday = pickupsTodaySummary(pickups as any, dayStart, now)
       })(),
     )
   }

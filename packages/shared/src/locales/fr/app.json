@@ -239,7 +239,9 @@
       "delivers": "Livre",
       "etaRange": "{{min}}–{{max}} min",
       "eta": "{{min}} min",
-      "deliveryFee": "Livraison dès {{fee}}"
+      "deliveryFee": "Livraison dès {{fee}}",
+      "deliveryOnRequest": "Livraison sur demande",
+      "pickup": "Retrait"
     },
     "cart": {
       "emptyBody": "Ajoutez un article d'une boutique pour commencer votre commande.",
@@ -1357,6 +1359,7 @@
     "conversionFee": "Frais de conversion",
     "fulfillment": "Mode de remise",
     "delivery": "Livraison",
+    "delivery_request": "Demande de livraison",
     "pickup": "Retrait",
     "digital": "Numérique",
     "online_appointment": "Rendez-vous en ligne",
@@ -1425,7 +1428,7 @@
       "PRICE_CHANGED": "Les prix ou options ont changé. Vérifiez le nouveau total et confirmez.",
       "QUOTE_EXPIRED": "Votre devis a expiré. Vérifiez le nouveau total.",
       "OUT_OF_STOCK": "La quantité demandée est indisponible. Modifiez le panier.",
-      "SLOT_UNAVAILABLE": "Ce créneau est indisponible. Choisissez une autre heure.",
+      "SLOT_UNAVAILABLE": "Ce créneau n’est plus disponible. Choisissez-en un autre.",
       "PAYMENT_UNRESOLVED": "Nous vérifions votre paiement. Ne payez pas à nouveau.",
       "DELIVERY_UNAVAILABLE": "La livraison est indisponible dans cette zone.",
       "NATIVE_BUILD_REQUIRED": "Le paiement en ligne nécessite une version installée de l’application.",
@@ -1435,7 +1438,12 @@
       "CONTACT_SUPPORT": "Contactez l’assistance pour modifier une commande acceptée.",
       "CHECKOUT_UNAVAILABLE": "Le paiement est indisponible pour le moment.",
       "BELOW_MINIMUM_ORDER": "Cette boutique exige un montant de commande plus élevé pour la livraison.",
-      "STORE_CLOSED": "Cette boutique est fermée. Réessayez à l’ouverture."
+      "STORE_CLOSED": "Cette boutique est fermée. Réessayez à l’ouverture.",
+      "SLOT_FULL": "Ce créneau vient d’être pris. Choisissez-en un autre.",
+      "SLOT_REQUIRED": "Choisissez une heure de retrait pour continuer.",
+      "PICKUP_UNAVAILABLE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
+      "PICKUP_POINT_INACTIVE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
+      "ADDRESS_REQUIRED": "Indiquez la rue, le numéro et l’appartement pour que le vendeur organise la livraison."
     },
     "events": {
       "created": "En attente de paiement",
@@ -1451,7 +1459,10 @@
       "fulfill": "Terminé",
       "refund": "Remboursé",
       "reacquire": "Commande mise à jour",
-      "payment_method": "Commande mise à jour"
+      "payment_method": "Commande mise à jour",
+      "ready": "Prêt à retirer",
+      "delivery_arranged": "Livraison organisée",
+      "delivery_updated": "Détails de livraison mis à jour"
     },
     "resumeNative": "Continuer le paiement dans l’application Ciuna",
     "newPurchase": "Effectuer un autre achat",
@@ -1467,7 +1478,12 @@
       "in_progress": "Votre commande est en préparation.",
       "fulfilled": "Votre commande est terminée.",
       "cancelled": "Cette commande a été annulée.",
-      "expired": "Le délai de paiement est passé, la commande n'a donc pas été passée. Ajoutez à nouveau les articles pour commander."
+      "expired": "Le délai de paiement est passé, la commande n'a donc pas été passée. Ajoutez à nouveau les articles pour commander.",
+      "ready_pickup": "Votre commande est prête à être retirée.",
+      "collected": "Vous avez retiré votre commande.",
+      "not_collected": "L’heure de retrait est passée.",
+      "dr_waiting": "En attente que le vendeur organise la livraison.",
+      "dr_arranged": "Le vendeur a organisé votre livraison."
     },
     "zoneNotServedTitle": "Nous ne livrons pas encore ici",
     "pickupInstead": "Retrait sur place",
@@ -1497,7 +1513,103 @@
       "expertTime": "Heure de l'expert : {{time}}",
       "join": "Rejoindre la séance",
       "noLink": "L'expert ajoutera ici le lien de la réunion avant votre séance."
-    }
+    },
+    "fulfil": {
+      "costArranged": "Coût convenu avec le vendeur",
+      "arrangedWithSeller": "Convenu avec le vendeur"
+    },
+    "pickupPoint": {
+      "title": "Point de retrait",
+      "openMaps": "Ouvrir dans Plans",
+      "legacyNote": "Ce magasin n’a pas de créneaux de retrait. Passez pendant les heures d’ouverture ou écrivez d’abord au vendeur.",
+      "unavailableTitle": "Ce point de retrait n’est pas disponible",
+      "unavailableBody": "Choisissez un autre point de retrait ou un autre mode de réception."
+    },
+    "slots": {
+      "title": "Choisissez une heure",
+      "forPoint": "Retrait : {{place}}",
+      "full": "Complet",
+      "today": "Aujourd’hui, {{date}}",
+      "tomorrow": "Demain, {{date}}",
+      "closedDay": "Fermé : {{day}}",
+      "nextOpen": "Prochain jour d’ouverture : {{day}}. Premier créneau : {{time}}.",
+      "showDay": "Afficher : {{day}}",
+      "allFull": "Tous les créneaux sont complets ce jour-là",
+      "allFullNext": "Prochain jour avec des créneaux libres : {{day}}.",
+      "none": "Aucun créneau de retrait n’est disponible pour le moment.",
+      "noneBody": "Réessayez plus tard ou choisissez un autre mode de réception.",
+      "zoneSame": "Heures affichées en {{zone}}, comme sur votre téléphone.",
+      "zonePoint": "Heures affichées dans le fuseau du point de retrait ({{point}}). Votre téléphone est sur {{zone}}.",
+      "zoneConvert": "{{theirs}} au point de retrait correspond à {{mine}} chez vous.",
+      "continue": "Continuer · Retrait {{when}}",
+      "chooseTime": "Choisissez une heure",
+      "whenToday": "aujourd’hui {{time}}",
+      "whenTomorrow": "demain {{time}}",
+      "whenDay": "{{day}} {{time}}",
+      "loadError": "Impossible de charger les créneaux de retrait.",
+      "todayWord": "Aujourd’hui"
+    },
+    "request": {
+      "when": "Quand",
+      "window": {
+        "any": "À tout moment",
+        "morning": "Matin",
+        "afternoon": "Après-midi",
+        "evening": "Soir"
+      },
+      "noteLabel": "Note pour le vendeur",
+      "addressError": "Indiquez la rue, le numéro et l’appartement",
+      "costTitle": "Le coût est convenu avec le vendeur",
+      "costBody": "Ciuna ne facture que le prix des articles. Vous payez directement le transporteur.",
+      "how": "Comment ça marche",
+      "step1": "Le vendeur accepte votre commande",
+      "step2": "Il réserve un transporteur et ajoute les détails ici",
+      "step3": "Vous payez directement le transporteur. Écrivez au vendeur à tout moment.",
+      "deliverTo": "Livrer à",
+      "note": "Note",
+      "contact": "Contact",
+      "carrierPaid": "Le transporteur est payé séparément. Ciuna ne facture que les articles.",
+      "pickupTime": "Heure de retrait"
+    },
+    "preparing": "En préparation",
+    "ready_pickup": "Prêt à retirer",
+    "collected": "Retiré",
+    "not_collected": "Non retiré",
+    "dr_waiting": "En attente",
+    "dr_arranged": "Livraison organisée",
+    "delivered": "Livré",
+    "timeline": {
+      "collectUpcoming": "Quand vous le retirerez",
+      "deliveredUpcoming": "Après la remise par le coursier",
+      "arrangedWaiting": "En attente que le vendeur ajoute un transporteur",
+      "notCollected": "Non retiré. Écrivez au vendeur pour convenir d’une nouvelle heure.",
+      "showCode": "Montrez le code de retrait {{code}} au vendeur."
+    },
+    "pickupCard": {
+      "when": "Heure de retrait",
+      "showCode": "Montrez ce code au vendeur",
+      "codeAria": "Code de retrait : {{code}}",
+      "hintPreparing": "Gardez-le à portée de main. Il ne sert qu’une fois la commande prête.",
+      "hintReady": "Il le saisit pour vous remettre la commande.",
+      "collectedCaption": "Remis avec ce code",
+      "noLongerNeeded": "Le code n’est plus nécessaire.",
+      "waitingTitle": "Votre commande vous attend toujours",
+      "waitingBody": "Le vendeur n’a pas marqué cette commande comme retirée. Écrivez-lui pour convenir d’une nouvelle heure."
+    },
+    "deliveryCard": {
+      "title": "Demande de livraison",
+      "waitingTitle": "En attente que le vendeur organise la livraison",
+      "waitingBody": "Il réservera un transporteur et ajoutera les détails ici.",
+      "carrier": "Transporteur",
+      "expected": "Heure prévue",
+      "cost": "Coût",
+      "costPaid": "{{fee}}, payé au transporteur",
+      "askSeller": "Demandez au vendeur",
+      "sellerNote": "Note du vendeur",
+      "track": "Suivre la livraison",
+      "costLine": "Le coût est convenu avec le vendeur et payé au transporteur. Ciuna n’a facturé que les articles."
+    },
+    "ownDelivery": "Livraison par le vendeur"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

@@ -4,26 +4,39 @@ import { Button, Field, Sheet, Textarea, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { formatMoneyDisplay } from "@ciuna/shared"
 import { useOrderAction } from "./use-order-action"
-import { orderTotal, type SellerOrder } from "./format"
+import { HandoverSheet } from "./handover-sheet"
+import { isNotCollected, orderTotal, type SellerOrder } from "./format"
 
 /** Detail action bar. Shows only the actions the API lists. Sticky above the bottom nav on phones. */
 export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o: SellerOrder) => void }) {
   const { t } = useT()
   const { run, busy } = useOrderAction()
-  const [sheet, setSheet] = React.useState<"reject" | "fulfill" | null>(null)
+  const [sheet, setSheet] = React.useState<"reject" | "fulfill" | "handover" | "complete" | null>(null)
   const [reason, setReason] = React.useState("")
   const [note, setNote] = React.useState("")
   const [content, setContent] = React.useState("")
   const [touched, setTouched] = React.useState(false)
   const digital = order.fulfillmentMode === "digital"
   const has = (a: string) => (order.actions as string[]).includes(a)
-  if (!order.actions.length) return null
+  const pickup = !!order.pickup
+  const request = !!order.deliveryRequest
+  const notCollected = isNotCollected(order)
+  const ready = !!order.pickup?.readyAt
+  // Pickup: Start preparing, Ready for pickup, Hand over. Not collected: Complete order (hand over with a reason). A delivery request is arranged and marked delivered in its own card.
+  const showStart = has("start")
+  const showReady = pickup && has("ready") && !ready && !notCollected
+  const showHandover = pickup && has("handover") && ready && !notCollected
+  const showComplete = pickup && has("handover") && notCollected
+  const showFulfill = has("fulfill") && !pickup && !request
+  const primary = has("accept") ? "accept" : showComplete ? "complete" : showHandover ? "handover" : showReady && !showStart ? "ready" : showStart && !request ? "start" : showFulfill && !showStart ? "fulfill" : null
+  const anything = has("accept") || has("reject") || showStart || showReady || showHandover || showComplete || showFulfill
+  if (!anything) return null
 
   const close = () => { setSheet(null); setTouched(false) }
   const reasonOk = reason.trim().length >= 3
   const fulfillOk = note.trim().length > 0 && (!digital || content.trim().length > 0)
 
-  async function instant(a: "accept" | "start") {
+  async function instant(a: "accept" | "start" | "ready") {
     const r = await run(order.id, a)
     if (r.ok) onDone(r.order)
   }
@@ -46,11 +59,16 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
       <div className={cn(sticky)}>
         <div className="mx-auto flex max-w-[1100px] gap-2 md:flex-wrap md:justify-end [&>button]:flex-1 md:[&>button]:flex-none">
           {has("accept") ? <Button size="lg" className="min-h-12" busy={busy === `${order.id}:accept`} onClick={() => instant("accept")}>{t("orders.action.accept")}</Button> : null}
-          {has("start") ? <Button size="lg" className="min-h-12" busy={busy === `${order.id}:start`} onClick={() => instant("start")}>{t("orders.action.start")}</Button> : null}
-          {has("fulfill") ? <Button size="lg" className="min-h-12" variant={has("start") ? "secondary" : "default"} onClick={() => setSheet("fulfill")}>{t("orders.action.fulfill")}</Button> : null}
+          {showStart ? <Button size="lg" className="min-h-12" variant={primary === "start" ? "default" : "secondary"} busy={busy === `${order.id}:start`} onClick={() => instant("start")}>{t("orders.action.start")}</Button> : null}
+          {showReady ? <Button size="lg" className="min-h-12" variant={primary === "ready" ? "default" : "secondary"} busy={busy === `${order.id}:ready`} onClick={() => instant("ready")}>{t("orders.action.ready")}</Button> : null}
+          {showHandover ? <Button size="lg" className="min-h-12" onClick={() => setSheet("handover")}>{t("orders.action.handover")}</Button> : null}
+          {showComplete ? <Button size="lg" className="min-h-12" onClick={() => setSheet("complete")}>{t("orders.action.completeOrder")}</Button> : null}
+          {showFulfill ? <Button size="lg" className="min-h-12" variant={primary === "fulfill" ? "default" : "secondary"} onClick={() => setSheet("fulfill")}>{t("orders.action.fulfill")}</Button> : null}
           {has("reject") ? <Button size="lg" className="order-first min-h-12 md:order-none" variant="secondary" onClick={() => setSheet("reject")}>{t("orders.action.reject")}</Button> : null}
         </div>
       </div>
+
+      {pickup ? <HandoverSheet order={order} open={sheet === "handover" || sheet === "complete"} startWithoutCode={sheet === "complete"} onOpenChange={(o) => !o && setSheet(null)} onDone={onDone} /> : null}
 
       <Sheet
         open={sheet === "reject"}

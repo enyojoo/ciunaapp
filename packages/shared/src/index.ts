@@ -68,6 +68,7 @@ export { HUB_PRODUCT_MAIN_CATEGORIES, isHubProductMainCategory, type HubProductL
 export * from "./types"
 export * from "./marketplace/types"
 export { marketplaceTotals, marketplaceDeadline } from "./marketplace/pricing"
+export { CARRIER_GUIDE_DEFAULTS, GUIDE_KEYS, GUIDE_LANGS, GUIDE_MAX_LENGTH, guideText, cleanGuideOverrides, applyGuidePatch, type GuideLang, type GuideOverrides } from "./marketplace/carrier-guides"
 export { formatSlaDuration, fulfillmentModeI18nKey, catalogFulfillmentCueKey } from "./marketplace/fulfillment-labels"
 export {
   SEND_QUOTE_ERROR_CODE,
@@ -101,3 +102,26 @@ export {
 } from "./bitbanker/verification-validation"
 // React hook: import from `@ciuna/shared/marketplace/use-checkout` (not this barrel).
 // The API middleware imports this package and must not pull React Client Components.
+export {
+  NOT_COLLECTED_GRACE_MINUTES,
+  groupSlotsByDay,
+  dayHasFreeSlot,
+  nextFreeDay,
+  dateKeyInZone,
+  formatSlotTime,
+  zonesDiffer,
+  mapsUrl,
+  safeTrackingUrl,
+  pickupNeedsSlot,
+  isSlotError,
+  isPointError,
+  pickupStage,
+  deliveryRequestStage,
+  storeFulfilmentKind,
+  DELIVERY_WINDOW_HOURS,
+  type PickupSlot,
+  type SlotDay,
+  type PickupStage,
+  type DeliveryRequestStage,
+  type StoreFulfilmentKind,
+} from "./marketplace/fulfilment"

@@ -305,3 +305,9 @@ a{color:var(--primary-text)}
 .banner.warm{background:linear-gradient(135deg,#9A3412,#C2410C 55%,#D97706)}
 .banner.teal{background:linear-gradient(135deg,#134E4A,#0F766E 55%,#115E59)}
 .banner.blue{background:linear-gradient(135deg,#1E3A8A,#1D4ED8 55%,#1E40AF)}
+/* status banners (neutral, warning, destructive, success) are not the hero: undo the hero layout so they keep their own colours and size */
+.banner.banner-neutral,.banner.banner-warning,.banner.banner-destructive,.banner.banner-success{position:static;overflow:visible;min-height:0;flex-direction:row;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:var(--radius-card)}
+.banner.banner-neutral{background:var(--neutral-surface);color:var(--neutral-text)}
+.banner.banner-warning{background:var(--warning-surface);color:var(--warning-text)}
+.banner.banner-destructive{background:var(--destructive-surface);color:var(--destructive-text)}
+.banner.banner-success{background:var(--success-surface);color:var(--success-text)}

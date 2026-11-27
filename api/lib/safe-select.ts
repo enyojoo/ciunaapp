@@ -38,6 +38,8 @@ export const NEW_COLUMNS = [
   "main_category",
   // 20261020100000_store_communities.sql
   "communities",
+  // 20261117100000_pickup_and_delivery_requests.sql
+  "delivery_requests_enabled",
 ] as const
 
 const MISSING_CODES = new Set(["42703", "42P01", "PGRST204", "PGRST205"])

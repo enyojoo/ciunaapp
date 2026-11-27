@@ -239,7 +239,9 @@
       "delivers": "Delivers",
       "etaRange": "{{min}}–{{max}} min",
       "eta": "{{min}} min",
-      "deliveryFee": "Delivery from {{fee}}"
+      "deliveryFee": "Delivery from {{fee}}",
+      "deliveryOnRequest": "Delivery on request",
+      "pickup": "Pickup"
     },
     "cart": {
       "emptyBody": "Add something from a store to start your order.",
@@ -1357,6 +1359,7 @@
     "conversionFee": "Conversion fee",
     "fulfillment": "How you get it",
     "delivery": "Delivery",
+    "delivery_request": "Delivery request",
     "pickup": "Pickup",
     "digital": "Digital",
     "online_appointment": "Online appointment",
@@ -1425,7 +1428,7 @@
       "PRICE_CHANGED": "Prices or options changed. Review the refreshed total and confirm again.",
       "QUOTE_EXPIRED": "Your quote expired. Review the refreshed total.",
       "OUT_OF_STOCK": "The requested quantity is unavailable. Update your cart.",
-      "SLOT_UNAVAILABLE": "This appointment is no longer available. Choose another time.",
+      "SLOT_UNAVAILABLE": "That time is no longer available. Choose another.",
       "PAYMENT_UNRESOLVED": "We are checking your payment. Please do not pay again.",
       "DELIVERY_UNAVAILABLE": "Delivery is unavailable for the selected area.",
       "NATIVE_BUILD_REQUIRED": "Online payment requires the installed development or store build.",
@@ -1435,7 +1438,12 @@
       "CONTACT_SUPPORT": "Contact support to change an accepted order.",
       "CHECKOUT_UNAVAILABLE": "Checkout is not available yet.",
       "BELOW_MINIMUM_ORDER": "This store needs a higher order total for delivery.",
-      "STORE_CLOSED": "This store is closed. Try again when it opens."
+      "STORE_CLOSED": "This store is closed. Try again when it opens.",
+      "SLOT_FULL": "That time was just taken. Choose another.",
+      "SLOT_REQUIRED": "Choose a pickup time to continue.",
+      "PICKUP_UNAVAILABLE": "This pickup point is not available. Choose another way to get your order.",
+      "PICKUP_POINT_INACTIVE": "This pickup point is not available. Choose another way to get your order.",
+      "ADDRESS_REQUIRED": "Enter the street, house and apartment so the seller can arrange delivery."
     },
     "events": {
       "created": "Awaiting payment",
@@ -1451,7 +1459,10 @@
       "fulfill": "Fulfilled",
       "refund": "Refunded",
       "reacquire": "Order updated",
-      "payment_method": "Order updated"
+      "payment_method": "Order updated",
+      "ready": "Ready for pickup",
+      "delivery_arranged": "Delivery arranged",
+      "delivery_updated": "Delivery details updated"
     },
     "resumeNative": "Continue payment in the Ciuna app",
     "newPurchase": "Make another purchase",
@@ -1467,7 +1478,12 @@
       "in_progress": "Your order is being prepared.",
       "fulfilled": "Your order is complete.",
       "cancelled": "This order was cancelled.",
-      "expired": "The time to pay ran out, so this order was not placed. Add the items again to order."
+      "expired": "The time to pay ran out, so this order was not placed. Add the items again to order.",
+      "ready_pickup": "Your order is ready for pickup.",
+      "collected": "You collected your order.",
+      "not_collected": "The pickup time has passed.",
+      "dr_waiting": "Waiting for the seller to arrange delivery.",
+      "dr_arranged": "The seller arranged your delivery."
     },
     "zoneNotServedTitle": "We can’t deliver here yet",
     "pickupInstead": "Pick up instead",
@@ -1497,7 +1513,103 @@
       "expertTime": "Expert's time: {{time}}",
       "join": "Join session",
       "noLink": "The expert will add the meeting link here before your session."
-    }
+    },
+    "fulfil": {
+      "costArranged": "Cost arranged with the seller",
+      "arrangedWithSeller": "Arranged with the seller"
+    },
+    "pickupPoint": {
+      "title": "Pickup point",
+      "openMaps": "Open in Maps",
+      "legacyNote": "This store has no pickup times. Collect during opening hours, or message the seller first.",
+      "unavailableTitle": "This pickup point is not available",
+      "unavailableBody": "Choose another pickup point, or another way to get your order."
+    },
+    "slots": {
+      "title": "Choose a time",
+      "forPoint": "Pickup at {{place}}",
+      "full": "Full",
+      "today": "Today, {{date}}",
+      "tomorrow": "Tomorrow, {{date}}",
+      "closedDay": "Closed on {{day}}",
+      "nextOpen": "The next open day is {{day}}. First time {{time}}.",
+      "showDay": "Show {{day}}",
+      "allFull": "All times are full on this day",
+      "allFullNext": "Next day with free times: {{day}}.",
+      "none": "No pickup times are available right now.",
+      "noneBody": "Try again later, or choose another way to get your order.",
+      "zoneSame": "Times shown in {{zone}}, the same as your phone.",
+      "zonePoint": "Times shown in the pickup point’s time zone ({{point}}). Your phone is on {{zone}}.",
+      "zoneConvert": "{{theirs}} at the point is {{mine}} for you.",
+      "continue": "Continue · Pickup {{when}}",
+      "chooseTime": "Choose a time",
+      "whenToday": "today {{time}}",
+      "whenTomorrow": "tomorrow {{time}}",
+      "whenDay": "{{day}} {{time}}",
+      "loadError": "We couldn’t load the pickup times.",
+      "todayWord": "Today"
+    },
+    "request": {
+      "when": "When",
+      "window": {
+        "any": "Any time",
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      },
+      "noteLabel": "Note for the seller",
+      "addressError": "Enter a street, house and apartment",
+      "costTitle": "Cost is arranged with the seller",
+      "costBody": "Ciuna charges the price of the goods only. You pay the carrier directly.",
+      "how": "How it works",
+      "step1": "The seller accepts your order",
+      "step2": "They book a carrier and add the details here",
+      "step3": "You pay the carrier directly. Chat with the seller anytime.",
+      "deliverTo": "Deliver to",
+      "note": "Note",
+      "contact": "Contact",
+      "carrierPaid": "The carrier is paid separately. Ciuna charges the goods only.",
+      "pickupTime": "Pickup time"
+    },
+    "preparing": "Preparing",
+    "ready_pickup": "Ready for pickup",
+    "collected": "Collected",
+    "not_collected": "Not collected",
+    "dr_waiting": "Awaiting",
+    "dr_arranged": "Delivery arranged",
+    "delivered": "Delivered",
+    "timeline": {
+      "collectUpcoming": "When you collect it",
+      "deliveredUpcoming": "After the courier hands it over",
+      "arrangedWaiting": "Waiting for the seller to add a carrier",
+      "notCollected": "Not collected. Message the seller to agree on a new time.",
+      "showCode": "Show pickup code {{code}} to the seller."
+    },
+    "pickupCard": {
+      "when": "Pickup time",
+      "showCode": "Show this code to the seller",
+      "codeAria": "Pickup code {{code}}",
+      "hintPreparing": "Keep it handy. You do not need it until the order is ready.",
+      "hintReady": "They enter it to hand over your order.",
+      "collectedCaption": "Handed over with this code",
+      "noLongerNeeded": "The code is no longer needed.",
+      "waitingTitle": "Still waiting for you",
+      "waitingBody": "The seller has not marked this order as collected. Message them to agree on a new time."
+    },
+    "deliveryCard": {
+      "title": "Delivery request",
+      "waitingTitle": "Waiting for the seller to arrange delivery",
+      "waitingBody": "They will book a carrier and add the details here.",
+      "carrier": "Carrier",
+      "expected": "Expected time",
+      "cost": "Cost",
+      "costPaid": "{{fee}}, paid to the carrier",
+      "askSeller": "Ask the seller",
+      "sellerNote": "Note from the seller",
+      "track": "Track delivery",
+      "costLine": "Cost is arranged with the seller and paid to the carrier. Ciuna charged the goods only."
+    },
+    "ownDelivery": "Own delivery"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Documents and email" height=1340 width=1560 subtitle="Push notifications on an iPhone lock screen and an Android shade for seller alerts and customer order updates, plus in-app toast and tab badge usage" -->
+<!-- @dsCard group="Documents and email" height=2330 width=1560 subtitle="Push notifications on an iPhone lock screen and an Android shade for seller alerts and customer order updates, new pickup and delivery request kinds in English and Russian, plus in-app toast and tab badge usage" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>PushAndInApp</title>
 <link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
@@ -60,4 +60,29 @@
 <li>The toast shows only while the app is open and in the foreground; it replaces the push, never repeats it. Auto-dismiss in 5 seconds, a tap opens the order.</li>
 <li>Badges count what needs action (new orders, unread messages), cap at 99+, clear when the item is opened.</li>
 <li>Lock screens show amounts but no customer address or phone.</li></ul></div>
-</div></div></body></html>
+</div>
+<div class="cz-grid" style="margin-top:28px">
+<div class="cz-col"><div class="cz-cap">Android shade, pickup and delivery (English)</div>
+<div class="phone native andr"><div class="statusbar"><span>12:00 PM</span><span class="r"><i data-i="wifi"></i><i data-i="signal"></i><i data-i="battery-full"></i></span></div><div class="ntl" style="margin-top:12px">
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>12:00 PM</span></div><b>Pickup in 1 hour</b><p>Mama T's Kitchen, Tverskaya 12, today 1:00 PM MSK. Have your pickup code ready.</p><div class="acts"><span>Show code</span></div></div></div>
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>1:05 PM</span></div><b>Your order is ready for pickup</b><p>Mama T's Kitchen, Tverskaya 12. Show your pickup code at the counter.</p></div></div>
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>1:20 PM</span></div><b>Delivery arranged</b><p>Lagos Pantry booked Yandex Go for order CIU-1060, about 2:10 to 2:40 PM MSK. Cost ₽300, paid to the courier.</p><div class="acts"><span>Track delivery</span></div></div></div>
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>12:46 PM</span></div><b>Order accepted</b><p>Lagos Pantry accepted CIU-1060 and will arrange delivery.</p></div></div>
+</div></div><div class="cz-note">Reminder fires 1 hour before the slot starts. The code is never in the push text.</div></div>
+<div class="cz-col"><div class="cz-cap">iPhone lock screen (Russian)</div>
+<div class="phone native lock ph-wall"><div class="statusbar" style="color:#fff"><span></span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+<div class="big"><small>Четверг, 16 октября</small><b>12:00</b></div>
+<div class="ntl">
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>сейчас</span></div><b>Выдача через 1 час</b><p>Mama T's Kitchen, ул. Тверская, 12, сегодня в 13:00 МСК. Приготовьте код выдачи.</p></div></div>
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>55 мин назад</span></div><b>Заказ готов к выдаче</b><p>Mama T's Kitchen, ул. Тверская, 12. Покажите код выдачи на кассе.</p></div></div>
+<div class="nt"><img src="../../assets/logos/ciuna-mark.svg" alt=""><div style="flex:1"><div class="t"><span>Ciuna</span><span>40 мин назад</span></div><b>Доставка организована</b><p>Lagos Pantry оформила Яндекс Go для заказа CIU-1060, примерно 14:10–14:40 МСК. Стоимость ₽300 оплачивается курьеру.</p></div></div>
+</div></div></div>
+<div class="cz-col" style="width:300px"><div class="cz-cap">New kinds</div><ul class="t-meta" style="margin:0;padding-left:18px;display:grid;gap:8px">
+<li><b>Ready for pickup</b> (<code>ready</code>): sent when the seller marks the order ready. Opens the order with the code.</li>
+<li><b>Delivery arranged</b> (<code>delivery_arranged</code>): sent when the seller saves carrier details. One action, Track delivery, only when a link exists.</li>
+<li><b>Pickup reminder</b>: 1 hour before the slot start, in the customer's zone with the zone name. One action, Show code.</li>
+<li>Pickup code and delivery address never appear in push or on a lock screen.</li>
+<li>Carrier names (Yandex Go, Boxberry) are fine here; payment providers never are.</li>
+<li>Strings live under <code>push.order.*</code> in all six languages.</li></ul></div>
+</div>
+</div></body></html>

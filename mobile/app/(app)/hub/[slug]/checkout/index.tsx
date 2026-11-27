@@ -17,6 +17,8 @@ type CheckoutSeed = {
   lines: { id: string; quantity: number; title: string; unitPrice: number }[]
   currency: string
   total?: number
+  /** The store's slug, kept with the seed so the pickup times can be fetched after a restart. */
+  vendorSlug?: string
 }
 
 function cartSeed(cart: HubCart): CheckoutSeed {
@@ -37,6 +39,7 @@ function cartSeed(cart: HubCart): CheckoutSeed {
     lines,
     currency,
     total: lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0),
+    vendorSlug: cart.vendor?.slug,
   }
 }
 
@@ -82,7 +85,7 @@ function HubCartCheckout() {
   }, [profile?.id, slug, cart?.id, loading, liveSeed])
   const id = cart?.id || saved
   const seed = liveSeed || savedSeed
-  if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} />
+  if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} vendorSlug={seed?.vendorSlug || cart?.vendor?.slug} />
   if (loading || saved === null) {
     return (
       <View style={styles.boot}>

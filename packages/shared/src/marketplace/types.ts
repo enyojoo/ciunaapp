@@ -1,6 +1,33 @@
 export type MarketplaceLine = "food" | "mart" | "experts"
 export type FulfillmentMode =
-  "delivery" | "pickup" | "digital" | "online_appointment" | "in_person_appointment"
+  "delivery" | "pickup" | "delivery_request" | "digital" | "online_appointment" | "in_person_appointment"
+/** A pickup point as the buyer sees it at checkout. Availability of slots is not part of the quote; it comes from the pickup-slots endpoint. */
+export interface PickupPointInfo {
+  id: string
+  name: string
+  address: string
+  note?: string
+  /** Opening hours as one line: the seller's own text, or the weekly hours written out. */
+  hoursText?: string
+  /** True when the point has weekly hours, so the buyer must choose a time. */
+  slotsRequired: boolean
+  /** IANA zone the point's times are in. */
+  timeZone: string
+}
+export type DeliveryWindow = "any" | "morning" | "afternoon" | "evening"
+export const DELIVERY_WINDOWS: DeliveryWindow[] = ["any", "morning", "afternoon", "evening"]
+/** What the seller recorded for a delivery request. */
+export interface DeliveryArrangement {
+  carrier: string
+  feeAmount?: number | null
+  feeCurrency?: string | null
+  etaText?: string | null
+  trackingUrl?: string | null
+  trackingRef?: string | null
+  note?: string | null
+  arrangedAt: string
+  updatedAt: string
+}
 export type PurchaseSource =
   | { kind: "cart"; cartId: string }
   | { kind: "product"; hubProductId: string; fundedAmount?: number }
@@ -57,6 +84,9 @@ export interface MarketplacePreviewInput {
   payCurrency?: string
   fulfillmentMode?: FulfillmentMode
   deliveryZoneId?: string
+  /** Pickup: the chosen point (optional when the store has one) and the start of the chosen slot (ISO, UTC). */
+  pickupPointId?: string
+  pickupSlotStart?: string
 }
 export interface MarketplaceQuote {
   id: string
@@ -76,6 +106,15 @@ export interface MarketplaceQuote {
   instructions: string
   pickupLocation?: string
   pickupHours?: string
+  /** Slug of the store the products belong to (the pickup-slots endpoint is addressed by it). */
+  vendorSlug?: string
+  /** Pickup points of the store, and the one chosen. Present for physical products. */
+  pickupPoints?: PickupPointInfo[]
+  pickupPointId?: string
+  pickupPointName?: string
+  pickupSlotStart?: string
+  pickupSlotEnd?: string
+  pickupTimeZone?: string
   fulfillmentNotes?: string
   slotStart?: string
   slotEnd?: string
@@ -96,6 +135,9 @@ export interface MarketplaceSubmit {
   contactPhone?: string
   deliveryAddressLine?: string
   deliveryAddressId?: string
+  /** Delivery request: when the buyer would like the delivery, and a note for the seller and carrier. */
+  deliveryWindow?: DeliveryWindow
+  deliveryNote?: string
   note?: string
   lineFormAnswers?: Record<string, Record<string, unknown>>
   gatewayMode?: "embedded" | "native"
@@ -125,8 +167,17 @@ export interface MarketplaceOrder {
     contactPhone?: string
     contactEmail: string
     deliveryAddressLine?: string
+    deliveryWindow?: DeliveryWindow
+    deliveryNote?: string
     note?: string
   }
+  /** Pickup: the code the buyer shows the seller. Only the buyer and Office are sent it. */
+  pickup_code?: string | null
+  pickup_point_id?: string | null
+  pickup_slot_start?: string | null
+  pickup_slot_end?: string | null
+  /** Delivery request: what the seller arranged, once they have. */
+  delivery?: DeliveryArrangement | null
   exception_reason?: string | null
   digital_content?: string | null
   assigned_to?: string | null

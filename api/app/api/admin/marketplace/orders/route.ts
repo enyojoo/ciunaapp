@@ -4,7 +4,7 @@ export const GET = marketplaceRoute(async (request) => {
   let query = db()
     .from("marketplace_orders")
     .select(
-      "id,public_id,line,payment_state,fulfillment_state,fulfillment_mode,payment_deadline,owner_team,assigned_to,exception_reason,created_at,updated_at,overdue_at,snapshot",
+      "id,public_id,line,payment_state,fulfillment_state,fulfillment_mode,payment_deadline,owner_team,assigned_to,exception_reason,created_at,updated_at,overdue_at,snapshot,pickup_point_id,pickup_slot_start,pickup_slot_end",
     )
     .order("created_at", { ascending: false })
     .limit(100)
@@ -24,6 +24,12 @@ export const GET = marketplaceRoute(async (request) => {
   if (queue === "exceptions") query = query.or("exception_reason.not.is.null,payment_state.eq.expired")
   if (queue === "refunds") query = query.eq("payment_state", "refund_pending")
   if (queue === "overdue") query = query.not("overdue_at", "is", null)
+  // Way of receiving, and the day of the pickup slot (UTC), for the Office logistics view.
+  const mode = request.nextUrl.searchParams.get("mode")
+  if (mode && ["pickup", "delivery_request", "delivery", "digital"].includes(mode)) query = query.eq("fulfillment_mode", mode)
+  const slotDay = request.nextUrl.searchParams.get("slot_day")
+  if (slotDay && /^\d{4}-\d{2}-\d{2}$/.test(slotDay))
+    query = query.gte("pickup_slot_start", `${slotDay}T00:00:00Z`).lt("pickup_slot_start", new Date(Date.parse(`${slotDay}T00:00:00Z`) + 86400000).toISOString())
   const before = request.nextUrl.searchParams.get("before")
   if (before) query = query.lt("created_at", before)
   const [orders, jobs, health] = await Promise.all([

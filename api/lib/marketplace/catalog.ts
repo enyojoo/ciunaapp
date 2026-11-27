@@ -77,17 +77,21 @@ export async function validateProduct(row: Record<string, any>) {
       .maybeSingle()
     check(error)
     assert(v?.is_published && v.service_line_slug === line, "VENDOR_UNAVAILABLE", 400)
-    if (row.fulfillment_mode === "pickup")
-      assert(v.pickup_location && v.pickup_hours, "PICKUP_CONFIGURATION_REQUIRED", 400)
-    if (row.fulfillment_mode === "delivery") {
-      const { data: z, error } = await db()
-        .from("marketplace_zones")
-        .select("id")
-        .eq("vendor_id", v.id)
-        .eq("active", true)
-        .eq("currency", currency)
-      check(error)
-      assert(z?.length, "DELIVERY_ZONE_REQUIRED", 400)
+    // Same rules as storeModes: pickup needs an active pickup point; delivery needs any way to receive (a point, delivery requests, or a zone).
+    if (row.fulfillment_mode === "pickup" || row.fulfillment_mode === "delivery") {
+      const { count: pointCount, error: pointError } = await db().from("vendor_pickup_points").select("id", { count: "exact", head: true }).eq("vendor_id", v.id).eq("active", true)
+      check(pointError)
+      if (row.fulfillment_mode === "pickup") assert((pointCount ?? 0) > 0, "PICKUP_CONFIGURATION_REQUIRED", 400)
+      else if (!(pointCount ?? 0) && v.delivery_requests_enabled !== true) {
+        const { data: z, error } = await db()
+          .from("marketplace_zones")
+          .select("id")
+          .eq("vendor_id", v.id)
+          .eq("active", true)
+          .eq("currency", currency)
+        check(error)
+        assert(z?.length, "DELIVERY_ZONE_REQUIRED", 400)
+      }
     }
   }
   const available = await methods(currency)

@@ -21,7 +21,52 @@
     var booking = mode === "online_appointment" || mode === "in_person_appointment"
     return { id: "o" + i, publicId: "CIU-100" + i, line: booking ? "experts" : type === "store" ? "food" : "experts", status: status, paymentState: "paid", fulfillmentMode: mode || "delivery", createdAt: new Date(now - min * 60000).toISOString(), dueAt: live ? new Date(now + due * 60000).toISOString() : null, overdue: live && due < 0, title: "Mama T · 2", items: booking ? [{ id: "a", title: "Residence permit consultation", quantity: 1, unitPrice: 3000 }] : [{ id: "a", title: "Jollof rice", quantity: 2, unitPrice: 450 }, { id: "b", title: "Fried plantain", quantity: 1, unitPrice: 200 }], totals: { currency: "RUB", subtotal: booking ? 3000 : 1100, deliveryFee: booking ? 0 : 150 }, customer: { name: i % 2 ? "Amara Okafor" : "Ivan Petrov", phone: "+79161234567", email: "amara@example.com" }, delivery: { address: "Moscow, Tverskaya 12, apt 5", pickupLocation: null, pickupHours: null }, note: "No pepper please", slot: booking ? { start: new Date(now + 2 * 86400000).toISOString(), end: new Date(now + 2 * 86400000 + 3600000).toISOString(), timezone: "Europe/Moscow" } : null, digitalContent: null, actions: status === "new" ? ["accept", "reject"] : status === "accepted" ? ["start", "fulfill"] : status === "preparing" ? ["fulfill"] : [], exception: null, rejectReason: status === "cancelled" ? "Out of stock today." : null }
   }
-  function allOrders() { return [order(1, "new", 3, "delivery", 3), order(2, "new", 11, "delivery", -6), order(4, "new", 20, type === "expert" ? "online_appointment" : "pickup", 40), order(3, "accepted", 40), order(5, "preparing", 70), order(6, "completed", 600), order(7, "cancelled", 900)] }
+  var TVERSKAYA = "Tverskaya ul. 12, Moscow 125009"
+  function pickupOf(slotStartMin, ready) { return { pointName: "Tverskaya 12", address: TVERSKAYA, slot: { start: new Date(now + slotStartMin * 60000).toISOString(), end: new Date(now + (slotStartMin + 30) * 60000).toISOString(), timezone: "Europe/Moscow" }, codeRequired: true, readyAt: ready ? new Date(now - 10 * 60000).toISOString() : null } }
+  // Logistics orders (store only). They are accepted or preparing, so the New counts the screens test do not change; actions mutate them in place.
+  var extra = null
+  function extraOrders() {
+    if (type !== "store") return []
+    if (!extra) {
+      var ready = order(8, "preparing", 70, "pickup", 30)
+      ready.pickup = pickupOf(-5, true); ready.delivery = { address: null, pickupLocation: TVERSKAYA, pickupHours: null }; ready.note = null; ready.actions = ["ready", "handover"]
+      var request = order(9, "accepted", 26, "delivery_request", 120)
+      request.deliveryRequest = { window: "afternoon", note: "Intercom is broken. Please call from the gate.", arrangement: null }
+      request.delivery = { address: "ul. Tverskaya 18, apt 42, entrance 3, Moscow 125009", pickupLocation: null, pickupHours: null }; request.note = null; request.totals.deliveryFee = 0; request.actions = ["start", "arrange_delivery", "fulfill"]
+      extra = [ready, request]
+    }
+    return extra
+  }
+  function allOrders() {
+    var list = [order(1, "new", 3, "delivery", 3), order(2, "new", 11, "delivery", -6), order(4, "new", 20, type === "expert" ? "online_appointment" : "pickup", 40), order(3, "accepted", 40), order(5, "preparing", 70), order(6, "completed", 600), order(7, "cancelled", 900)]
+    if (type === "store") list[2].pickup = pickupOf(120, false)
+    return list.concat(extraOrders())
+  }
+  var json = function (body, status) { return Promise.resolve(new Response(JSON.stringify(body), { status: status || 200, headers: { "Content-Type": "application/json" } })) }
+  // Mirrors POST /api/merchant/orders/{id}/actions for the two logistics orders: handover (code 1234, or a reason), ready, arrange_delivery, fulfill.
+  function logisticsAction(o, body) {
+    var a = body.action
+    if (a === "ready") { o.pickup.readyAt = new Date().toISOString() }
+    else if (a === "handover") {
+      if (body.code) { if (body.code !== "1234") return json({ errorCode: "PICKUP_CODE_INVALID" }, 422) }
+      else if (!(body.reason || "").trim()) return json({ errorCode: "REASON_REQUIRED" }, 422)
+      o.status = "completed"; o.dueAt = null; o.actions = []
+    } else if (a === "arrange_delivery") {
+      if (!(body.carrier || "").trim()) return json({ errorCode: "CARRIER_REQUIRED" }, 422)
+      if (body.feeAmount != null && !body.feeCurrency) return json({ errorCode: "DELIVERY_FEE_CURRENCY_INVALID" }, 422)
+      if (body.trackingUrl && !/^https?:\/\//i.test(body.trackingUrl)) return json({ errorCode: "TRACKING_URL_INVALID" }, 422)
+      var prev = o.deliveryRequest.arrangement
+      o.deliveryRequest.arrangement = { carrier: body.carrier, feeAmount: body.feeAmount != null ? body.feeAmount : null, feeCurrency: body.feeCurrency || null, etaText: body.etaText || null, trackingUrl: body.trackingUrl || null, trackingRef: null, note: body.note || null, arrangedAt: prev ? prev.arrangedAt : new Date().toISOString(), updatedAt: new Date().toISOString() }
+    } else if (a === "start") { o.status = "preparing"; o.actions = o.pickup ? ["ready", "handover"] : ["arrange_delivery", "fulfill"] }
+    else if (a === "fulfill") { o.status = "completed"; o.dueAt = null; o.actions = [] }
+    return json({ order: o })
+  }
+  var points = [
+    { id: "pp1", name: "Tverskaya 12", address: TVERSKAYA, note: "Ring at the green door and ask for Mama T.", hoursText: null, schedule: { mon: [{ open: "10:00", close: "21:00" }], tue: [{ open: "10:00", close: "21:00" }], wed: [{ open: "10:00", close: "21:00" }], thu: [{ open: "10:00", close: "21:00" }], fri: [{ open: "10:00", close: "21:00" }], sat: [{ open: "11:00", close: "18:00" }] }, timeZone: "Europe/Moscow", slotMinutes: 30, prepMinutes: 30, daysAhead: 3, capacity: 2, active: true, sort: 0, slotsEnabled: true },
+    { id: "pp2", name: "Arbat 7", address: "Arbat ul. 7, Moscow 119019", note: null, hoursText: null, schedule: null, timeZone: "Europe/Moscow", slotMinutes: 30, prepMinutes: 30, daysAhead: 3, capacity: 2, active: true, sort: 1, slotsEnabled: false },
+    { id: "pp3", name: "Cherkizovo kitchen", address: "Bolshaya Cherkizovskaya 24, Moscow 107061", note: null, hoursText: null, schedule: { mon: [{ open: "10:00", close: "20:00" }], tue: [{ open: "10:00", close: "20:00" }], wed: [{ open: "10:00", close: "20:00" }], thu: [{ open: "10:00", close: "20:00" }], fri: [{ open: "10:00", close: "20:00" }], sat: [{ open: "10:00", close: "20:00" }] }, timeZone: "Europe/Moscow", slotMinutes: 60, prepMinutes: 60, daysAhead: 2, capacity: 4, active: false, sort: 2, slotsEnabled: true }
+  ]
+  var fulfilment = { deliveryRequests: false }
   function byTab(tab) { var all = allOrders(); return tab === "new" ? all.filter(function (o) { return o.status === "new" }) : tab === "active" ? all.filter(function (o) { return o.status === "accepted" || o.status === "preparing" }) : tab === "done" ? all.filter(function (o) { return o.status === "completed" }) : tab === "cancelled" ? all.filter(function (o) { return o.status === "cancelled" }) : all }
   var products = [
     { id: "p1", title: "Jollof rice", status: "live", list_price: 500, sale_price: 450, fixed_currency: "RUB", stock_quantity: 12, sold_out: false, image_url: null, review_status: "approved", category: "Meals", fulfillment_mode: "delivery", gallery: [], translations: {}, service_line_slug: "food" },
@@ -36,7 +81,9 @@
     "/api/merchant/application": function () { return { status: merchant.status, answers: { tier: 1, fields: {} }, application: null, checklist: [{ key: "profile", done: true }, { key: "logo", done: false }, { key: "tier", done: true }, { key: "kyb_fields", done: false }, { key: "kyb_documents", done: false }, { key: "first_listing", done: true }], ready: false, rejectionReason: null } },
     "/api/merchant/kyb": function () { return { tiers: [{ tier: 1, label: "Individual (any country)", requirements: { fields: [{ key: "full_name", label: "Full name", required: true }], documents: [{ kind: "passport", label: "Passport or national ID", required: true, expires: true }] } }, { tier: 2, label: "Registered business (any country)", requirements: { fields: [{ key: "registration_number", label: "Registration number", required: true }], documents: [{ kind: "registration_certificate", label: "Registration certificate", required: true, expires: false }] } }] } },
     "/api/merchant/documents": function () { return { documents: [{ id: "d1", kind: "passport", file_name: "passport.pdf", status: "pending", reason: null, expires_at: null }] } },
-    "/api/merchant/fulfillment": function () { return { pickup: { location: "Moscow, Tverskaya 12", hours: "Mon–Sat 10:00–20:00" }, notes: null, zones: [{ id: "z1", city: "Moscow", district: "Center", fee: 150, currency: "RUB", active: true }] } },
+    "/api/merchant/pickup-points": function () { return { points: points } },
+    "/api/merchant/carrier-guides": function () { return { overrides: {} } },
+    "/api/merchant/fulfillment": function () { return { pickup: { location: "Moscow, Tverskaya 12", hours: "Mon–Sat 10:00–20:00" }, deliveryRequests: fulfilment.deliveryRequests, timeZone: "Europe/Moscow", notes: null, zones: [{ id: "z1", city: "Moscow", district: "Center", fee: 150, currency: "RUB", active: true }] } },
     "/api/merchant/team": function () { return { members: [{ user_id: "u1", role: "owner", users: { email: "mama@example.com", first_name: "Mama", last_name: "T" } }], invites: [] } },
     "/api/merchant/expert/services": function () { return { services: services } },
     "/api/merchant/expert/credentials": function () { return { credentials: [{ title: "Certified nutritionist", issuer: "NutriCert", year: 2018 }], yearsExperience: 6 } },
@@ -49,7 +96,7 @@
   var qs = new URLSearchParams(location.search)
   var paused = merchant.status === "paused"
   Object.assign(routes, {
-    "/api/merchant/notifications": function () { return { prefs: { email: true, telegram: false, muted_kinds: [] }, telegram: { linked: false, username: null, botConfigured: false }, kinds: ["order_new", "booking_new", "message_new", "payout_update", "merchant_status", "listing_review"] } },
+    "/api/merchant/notifications": function () { return { prefs: { email: true, telegram: false, muted_kinds: [] }, telegram: { linked: false, username: null, botConfigured: false }, kinds: ["order_new", "booking_new", "message_new", "payout_update", "merchant_status", "listing_review"].concat(type === "store" ? ["delivery_unarranged"] : []) } },
     "/api/merchant/reviews": function (u) {
       var needs = new URLSearchParams((u.split("?")[1] || "")).get("status") === "needs_reply"
       var all = [
@@ -69,6 +116,11 @@
     if (merchant.permissions.indexOf("catalog") > -1 && type === "store") r.lowStock = [{ id: "p1", title: "Egusi soup", stock: 2 }]
     if (merchant.permissions.indexOf("documents") > -1) r.documentsExpiring = [{ id: "d1", kind: "food_safety_certificate", expiresAt: new Date(now + 12 * 86400000).toISOString().slice(0, 10) }]
     if (merchant.permissions.indexOf("orders") > -1) { r.ordersToday = 5; r.delta = { orders: { direction: "up", amount: 2 } } }
+    if (merchant.permissions.indexOf("orders") > -1 && type === "store") {
+      var waiting = extraOrders()[1]
+      if (waiting && !waiting.deliveryRequest.arrangement && waiting.status !== "completed") r.arrangeDelivery = { count: 1, orderId: waiting.id, publicId: waiting.publicId, customerName: waiting.customer.name, since: new Date(now - 25 * 60000).toISOString() }
+      r.pickupsToday = { count: 2, next: { start: new Date(now + 120 * 60000).toISOString(), customerName: "Chen Hui", pointName: "Tverskaya 12" } }
+    }
     return r
   }
   var real = window.fetch.bind(window)
@@ -96,6 +148,44 @@
         return Promise.resolve(new Response(JSON.stringify(one[1] === "orders" ? { order: hit, events: [{ id: "ev1", kind: "paid", created_at: new Date(now - 600000).toISOString(), message: "Payment received." }] } : { product: hit }), { status: 200, headers: { "Content-Type": "application/json" } }))
       }
       if (method === "GET" && routes[path]) return Promise.resolve(new Response(JSON.stringify(routes[path](u)), { status: 200, headers: { "Content-Type": "application/json" } }))
+      var pp = path.match(/^\/api\/merchant\/pickup-points(?:\/([^/]+))?$/)
+      if (pp && method !== "GET") {
+        var pbody = {}
+        try { pbody = JSON.parse((init && init.body) || "{}") } catch (e) {}
+        var cur = pp[1] ? points.find(function (x) { return x.id === pp[1] }) : null
+        if (method === "DELETE") {
+          if (!cur) return json({ errorCode: "NOT_FOUND" }, 404)
+          // A point that orders refer to is switched off, not deleted.
+          if (cur.id === "pp1") { cur.active = false; return json({ deactivated: true }) }
+          points = points.filter(function (x) { return x !== cur })
+          return json({ deactivated: false })
+        }
+        if ("name" in pbody && !String(pbody.name).trim()) return json({ errorCode: "POINT_NAME_REQUIRED" }, 422)
+        if ("address" in pbody && !String(pbody.address).trim()) return json({ errorCode: "POINT_ADDRESS_REQUIRED" }, 422)
+        if (points.some(function (x) { return x !== cur && pbody.name && x.name.toLowerCase() === String(pbody.name).trim().toLowerCase() })) return json({ errorCode: "POINT_NAME_TAKEN" }, 409)
+        if (method === "POST") {
+          cur = { id: "pp" + Date.now(), name: "", address: "", note: null, hoursText: null, schedule: null, timeZone: "Europe/Moscow", slotMinutes: 30, prepMinutes: 30, daysAhead: 3, capacity: 2, active: true, sort: points.length, slotsEnabled: false }
+          points.push(cur)
+        }
+        if (!cur) return json({ errorCode: "NOT_FOUND" }, 404)
+        Object.assign(cur, pbody)
+        if (cur.note === "") cur.note = null
+        cur.slotsEnabled = !!(cur.schedule && Object.keys(cur.schedule).length)
+        return json({ point: cur })
+      }
+      var act = path.match(/^\/api\/merchant\/orders\/([^/]+)\/actions$/)
+      if (act && method === "POST") {
+        var target = extraOrders().find(function (x) { return x.id === act[1] })
+        if (target) {
+          var abody = {}
+          try { abody = JSON.parse((init && init.body) || "{}") } catch (e) {}
+          return logisticsAction(target, abody)
+        }
+      }
+      if (path === "/api/merchant/fulfillment" && method === "PUT") {
+        try { var fb = JSON.parse((init && init.body) || "{}"); if (typeof fb.deliveryRequests === "boolean") fulfilment.deliveryRequests = fb.deliveryRequests } catch (e) {}
+        return json({ ok: true })
+      }
       var patchProduct = path.match(/^\/api\/merchant\/products\/([^/]+)$/)
       if (method === "PATCH" && patchProduct) {
         var base = products.find(function (x) { return x.id === patchProduct[1] }) || products[0]

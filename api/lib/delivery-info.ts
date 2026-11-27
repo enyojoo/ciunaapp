@@ -1,5 +1,5 @@
 export type ZoneRow = { vendor_id: string; city?: string | null; district?: string | null; fee: number | string | null; currency: string | null; active?: boolean | null; eta_minutes?: number | null }
-export type DeliveryInfo = { delivery_zone_count: number; delivery_fee_from: number | null; delivery_fee_currency: string | null; delivery_eta_min: number | null; delivery_eta_max: number | null; delivery_areas: { city: string; district: string }[] }
+export type DeliveryInfo = { delivery_requests?: boolean; pickup_point_count?: number; delivery_zone_count: number; delivery_fee_from: number | null; delivery_fee_currency: string | null; delivery_eta_min: number | null; delivery_eta_max: number | null; delivery_areas: { city: string; district: string }[] }
 
 const NONE: DeliveryInfo = { delivery_zone_count: 0, delivery_fee_from: null, delivery_fee_currency: null, delivery_eta_min: null, delivery_eta_max: null, delivery_areas: [] }
 
@@ -43,5 +43,17 @@ export async function loadDeliveryInfo(server: { from: (t: string) => any }, ven
   if (!vendorIds.length) return new Map()
   const { data, error } = await server.from("marketplace_zones").select("vendor_id,city,district,fee,currency,active,eta_minutes").in("vendor_id", vendorIds).eq("active", true)
   if (error) return new Map()
-  return summarizeZones((data as ZoneRow[]) || [])
+  const out = summarizeZones((data as ZoneRow[]) || [])
+  // Delivery requests and pickup points tell a store card whether "Pickup only" is true. Either lookup failing (migration not applied) leaves them out.
+  const [flags, points] = await Promise.all([
+    server.from("hub_vendors").select("id,delivery_requests_enabled").in("id", vendorIds),
+    server.from("vendor_pickup_points").select("vendor_id").in("vendor_id", vendorIds).eq("active", true),
+  ])
+  const requests = new Set<string>(flags.error ? [] : ((flags.data as { id: string; delivery_requests_enabled: boolean | null }[]) || []).filter((v) => v.delivery_requests_enabled).map((v) => String(v.id)))
+  const pointCounts = new Map<string, number>()
+  for (const r of points.error ? [] : ((points.data as { vendor_id: string }[]) || [])) pointCounts.set(String(r.vendor_id), (pointCounts.get(String(r.vendor_id)) ?? 0) + 1)
+  for (const id of vendorIds) {
+    if (!flags.error) out.set(id, { ...(out.get(id) ?? noDelivery()), delivery_requests: requests.has(id), ...(points.error ? {} : { pickup_point_count: pointCounts.get(id) ?? 0 }) })
+  }
+  return out
 }

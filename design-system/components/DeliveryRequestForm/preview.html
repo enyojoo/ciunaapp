@@ -1,0 +1,103 @@
+<!-- @dsCard group="Customer app · Screens" height=1990 width=1300 subtitle="Checkout form for a delivery request: address, phone, time window chips, note, the cost-is-arranged line and How it works, with filled, error, long text and Russian states" page -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>DeliveryRequestForm</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
+<style>
+.phone.native *{font-family:var(--font-native)}
+.x-nav{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;min-height:52px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--hairline)}
+.x-nav .tt{flex:1;min-width:0;font:600 17px/22px var(--font-native)}
+.x-nav .tt small{display:block;font:400 12px/16px var(--font-native);color:var(--muted)}
+.x-ib{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0}
+.x-ib .ic{--s:22px}
+.x-pad{padding:14px 16px;display:grid;gap:12px;align-content:start}
+.x-card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 16px;display:grid;gap:10px}
+.x-card h4{margin:0;font:600 15px/20px var(--font-native)}
+.x-row{display:flex;align-items:center;gap:12px}
+.x-top{display:flex;align-items:flex-start;gap:12px}
+.x-grow{flex:1;min-width:0}
+.x-between{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:400 14px/20px var(--font-native)}
+.x-between.b{font-weight:700;font-size:15px}
+.x-sm{font:400 13px/18px var(--font-native);color:var(--muted)}
+.x-t{font:600 15px/20px var(--font-native)}
+.x-b{font:400 15px/21px var(--font-native)}
+.x-ico{width:40px;height:40px;border-radius:12px;background:var(--neutral-surface);color:var(--neutral-text);display:grid;place-items:center;flex-shrink:0}
+.x-ico .ic{--s:20px}
+.x-ico.p{background:var(--primary-tint);color:var(--primary-text)}
+.x-h{font:700 24px/30px var(--font-native);letter-spacing:-.3px;margin:0}
+.x-h3{font:700 18px/24px var(--font-native);margin:0}
+.x-pulse{width:8px;height:8px;border-radius:50%;background:var(--primary);display:block}
+.maps{display:flex;align-items:center;gap:8px;min-height:48px;font:600 15px/20px var(--font-native);color:var(--primary-text);text-decoration:underline;text-underline-offset:3px}
+.maps .ic{--s:16px}
+.kvr{display:flex;gap:10px;align-items:flex-start;font:400 15px/21px var(--font-native)}
+.kvr .ic{--s:18px;margin-top:2px;color:var(--muted)}
+.kvr small{display:block;font:400 13px/18px var(--font-native);color:var(--muted)}
+.code{display:flex;gap:10px;justify-content:center}
+.code b{width:60px;height:76px;display:grid;place-items:center;border-radius:14px;background:var(--paper);border:1px solid var(--input-edge);font:700 44px/1 var(--font-native);font-variant-numeric:tabular-nums;color:var(--ink)}
+.code.done b{background:var(--neutral-surface);border-color:var(--hairline);color:var(--muted)}
+.codecap{text-align:center;font:400 14px/20px var(--font-native);color:var(--muted)}
+.codecap b{display:block;font:600 15px/20px var(--font-native);color:var(--ink)}
+.warnbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--warning-surface);color:var(--warning-text);font:400 14px/20px var(--font-native)}
+.warnbox b{display:block;font-weight:600}
+.warnbox .ic{--s:18px;margin-top:1px}
+.neubox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--neutral-surface);color:var(--neutral-text);font:400 14px/20px var(--font-native)}
+.neubox .ic{--s:18px;margin-top:1px}
+.tl .s b{display:block;font:600 15px/22px var(--font-native)}
+.tl .s .sub{display:block;font:400 13px/18px var(--font-native);color:var(--muted)}
+.tl .s .sub.w{color:var(--warning-text)}
+.tl .up b{color:var(--muted);font-weight:500}
+.tl .done .dot{color:#fff}
+.tl .now .dot{color:var(--primary-text)}
+.tl .amb .dot{background:var(--warning-surface);border-color:var(--warning-text);color:var(--warning-text)}
+.tl .amb b{color:var(--ink)}
+
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wc{display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 14px;border-radius:14px;border:1px solid var(--input-edge);background:var(--surface);font:600 15px/18px var(--font-native)}
+.wc small{font:400 12px/16px var(--font-native);color:var(--muted)}
+.wc.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.wc.on small{color:#fff}
+.cost{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--neutral-surface);font:400 14px/20px var(--font-native);color:var(--neutral-text)}
+.cost b{display:block;font-weight:600;color:var(--ink)}
+.cost .ic{--s:18px;margin-top:1px}
+.hw{display:grid;gap:10px}
+.hw .st{display:flex;gap:12px;align-items:flex-start;font:400 14px/20px var(--font-native)}
+.hw .st i{width:24px;height:24px;border-radius:50%;background:var(--neutral-surface);display:grid;place-items:center;font:600 13px/1 var(--font-native);font-style:normal;flex-shrink:0;color:var(--neutral-text)}
+.field .input.t{height:48px}
+.ta{min-height:72px}
+.cnt{display:flex;justify-content:space-between;gap:8px}
+</style></head>
+<body><div class="cz-page"><div class="cz-grid" style="max-width:1260px;margin:0 auto">
+<div class="cz-col"><div class="cz-cap">Empty, phone from profile</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px;gap:14px"><h3 class="x-h3">Delivery request</h3>
+<div class="field"><span class="label">Address</span><input class="input t" value="" placeholder="Street, house, apartment"></div>
+<div class="field"><span class="label">Phone</span><input class="input t" value="+7 916 555 01 42" placeholder="+7 900 000 00 00"></div>
+<div class="field"><span class="label">When</span><div class="wg" role="radiogroup"><span class="wc on">Any time<small>9:00–21:00</small></span><span class="wc">Morning<small>9:00–12:00</small></span><span class="wc">Afternoon<small>12:00–17:00</small></span><span class="wc">Evening<small>17:00–21:00</small></span></div></div>
+<div class="field"><span class="label">Note for the seller <span class="req">optional</span></span><textarea class="textarea ta" placeholder="Gate code, landmarks, who to ask for"></textarea></div>
+<div class="cost"><i data-i="info"></i><span><b>Cost is arranged with the seller</b>Ciuna charges the price of the goods only. You pay the carrier directly.</span></div>
+<div class="hw"><span class="x-t">How it works</span><div class="st"><i>1</i><span>The seller accepts your order</span></div><div class="st"><i>2</i><span>They book a carrier and add the details here</span></div><div class="st"><i>3</i><span>You pay the carrier directly. Chat with the seller anytime.</span></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue to review</a></div><div class="homebar"></div></div><div class="cz-note">Phone is prefilled from the profile; Any time is the default window, so only the address can block.</div></div>
+<div class="cz-col"><div class="cz-cap">Filled</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px;gap:14px"><h3 class="x-h3">Delivery request</h3>
+<div class="field"><span class="label">Address</span><input class="input t" value="Nevsky prospect 88, apt 14, St Petersburg" placeholder="Street, house, apartment"></div>
+<div class="field"><span class="label">Phone</span><input class="input t" value="+7 916 555 01 42" placeholder="+7 900 000 00 00"></div>
+<div class="field"><span class="label">When</span><div class="wg" role="radiogroup"><span class="wc">Any time<small>9:00–21:00</small></span><span class="wc">Morning<small>9:00–12:00</small></span><span class="wc">Afternoon<small>12:00–17:00</small></span><span class="wc on">Evening<small>17:00–21:00</small></span></div></div>
+<div class="field"><span class="label">Note for the seller <span class="req">optional</span></span><textarea class="textarea ta" placeholder="Gate code, landmarks, who to ask for">Gate code 2481. Call Amara when you are at the door.</textarea></div>
+<div class="cost"><i data-i="info"></i><span><b>Cost is arranged with the seller</b>Ciuna charges the price of the goods only. You pay the carrier directly.</span></div>
+<div class="hw"><span class="x-t">How it works</span><div class="st"><i>1</i><span>The seller accepts your order</span></div><div class="st"><i>2</i><span>They book a carrier and add the details here</span></div><div class="st"><i>3</i><span>You pay the carrier directly. Chat with the seller anytime.</span></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue to review</a></div><div class="homebar"></div></div><div class="cz-note">Evening chosen. Chips are a radio group; the chosen one is the only orange.</div></div>
+<div class="cz-col"><div class="cz-cap">Validation errors</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px;gap:14px"><h3 class="x-h3">Delivery request</h3>
+<div class="field"><span class="label">Address</span><input class="input t is-error" value="" placeholder="Street, house, apartment"><span class="err"><i data-i="triangle-alert" style="--s:14px"></i>Enter a street, house and apartment</span></div>
+<div class="field"><span class="label">Phone</span><input class="input t is-error" value="+7 916 55" placeholder="+7 900 000 00 00"><span class="err"><i data-i="triangle-alert" style="--s:14px"></i>Enter a 10-digit phone number</span></div>
+<div class="field"><span class="label">When</span><div class="wg" role="radiogroup"><span class="wc on">Any time<small>9:00–21:00</small></span><span class="wc">Morning<small>9:00–12:00</small></span><span class="wc">Afternoon<small>12:00–17:00</small></span><span class="wc">Evening<small>17:00–21:00</small></span></div></div>
+<div class="field"><span class="label">Note for the seller <span class="req">optional</span></span><textarea class="textarea ta" placeholder="Gate code, landmarks, who to ask for"></textarea></div>
+<div class="cost"><i data-i="info"></i><span><b>Cost is arranged with the seller</b>Ciuna charges the price of the goods only. You pay the carrier directly.</span></div>
+<div class="hw"><span class="x-t">How it works</span><div class="st"><i>1</i><span>The seller accepts your order</span></div><div class="st"><i>2</i><span>They book a carrier and add the details here</span></div><div class="st"><i>3</i><span>You pay the carrier directly. Chat with the seller anytime.</span></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue to review</a></div><div class="homebar"></div></div><div class="cz-note">Errors say what to fix, under the field, on Continue. Nothing is blocked before.</div></div>
+<div class="cz-col"><div class="cz-cap">Long address and note</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px;gap:14px"><h3 class="x-h3">Delivery request</h3>
+<div class="field"><span class="label">Address</span><input class="input t" value="Leningradsky prospekt 80, korpus 16, building B, apartment 214, Moscow" placeholder="Street, house, apartment"></div>
+<div class="field"><span class="label">Phone</span><input class="input t" value="+7 916 555 01 42" placeholder="+7 900 000 00 00"></div>
+<div class="field"><span class="label">When</span><div class="wg" role="radiogroup"><span class="wc">Any time<small>9:00–21:00</small></span><span class="wc">Morning<small>9:00–12:00</small></span><span class="wc on">Afternoon<small>12:00–17:00</small></span><span class="wc">Evening<small>17:00–21:00</small></span></div></div>
+<div class="field"><span class="label">Note for the seller <span class="req">optional</span></span><textarea class="textarea ta" placeholder="Gate code, landmarks, who to ask for">Gate code 2481, second entrance from the courtyard, take the lift to floor 9. If nobody answers, call Chen Hui on +7 925 555 01 77 and leave it with the concierge. No ringing after 20:00 please.</textarea><span class="hint cnt"><span></span><span class="num">187/200</span></span></div>
+<div class="cost"><i data-i="info"></i><span><b>Cost is arranged with the seller</b>Ciuna charges the price of the goods only. You pay the carrier directly.</span></div>
+<div class="hw"><span class="x-t">How it works</span><div class="st"><i>1</i><span>The seller accepts your order</span></div><div class="st"><i>2</i><span>They book a carrier and add the details here</span></div><div class="st"><i>3</i><span>You pay the carrier directly. Chat with the seller anytime.</span></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue to review</a></div><div class="homebar"></div></div><div class="cz-note">Address wraps in the field; the note counts to 200 characters.</div></div>
+<div class="cz-col"><div class="cz-cap">Russian</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Оформление</div></div><div class="scroll x-pad" style="padding-top:16px;gap:14px"><h3 class="x-h3">Запрос на доставку</h3>
+<div class="field"><span class="label">Адрес</span><input class="input t" value="Невский проспект, 88, кв. 14, Санкт-Петербург" placeholder="Улица, дом, квартира"></div>
+<div class="field"><span class="label">Телефон</span><input class="input t" value="+7 916 555 01 42" placeholder="+7 900 000 00 00"></div>
+<div class="field"><span class="label">Когда</span><div class="wg" role="radiogroup"><span class="wc">В любое время<small>9:00–21:00</small></span><span class="wc on">Утро<small>9:00–12:00</small></span><span class="wc">День<small>12:00–17:00</small></span><span class="wc">Вечер<small>17:00–21:00</small></span></div></div>
+<div class="field"><span class="label">Комментарий продавцу <span class="req">необязательно</span></span><textarea class="textarea ta" placeholder="Код домофона, ориентиры, кого спросить">Домофон 2481. Позвоните, когда будете у двери.</textarea></div>
+<div class="cost"><i data-i="info"></i><span><b>Стоимость согласуется с продавцом</b>Ciuna берёт только стоимость товаров. Доставку вы оплачиваете перевозчику напрямую.</span></div>
+<div class="hw"><span class="x-t">Как это работает</span><div class="st"><i>1</i><span>Продавец принимает ваш заказ</span></div><div class="st"><i>2</i><span>Он договаривается с перевозчиком и добавляет детали здесь</span></div><div class="st"><i>3</i><span>Вы платите перевозчику напрямую. Пишите продавцу в чат в любой момент.</span></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Перейти к проверке</a></div><div class="homebar"></div></div><div class="cz-note">Real Russian. The heading and the cost line wrap to two lines; chips keep 48px height.</div></div>
+</div></div></body></html>

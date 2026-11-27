@@ -140,3 +140,21 @@ The Android SDK on this Mac has platform tools, build tools and system images bu
 ## 18. Race tests need staging (B8)
 
 `scripts/marketplace-postgres-races.sh` and the two-connection payout tests change data, so they run only against the staging project from step 4, never production.
+
+## 19. Release pickup points and delivery requests (about 30 minutes, then a pilot)
+
+Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied yet. Do it on staging first (step 4), then production.
+
+1. **Back up** (step 1). Write the time in `docs/marketplace/release-gate-log.md`.
+2. **Deploy the API and the apps first** (or in the same window). The API tolerates the SQL not being run yet: slots, delivery requests and the new jobs return nothing or "not available" instead of failing. The customer app, seller portal and Office need the API from this release.
+3. **Run `supabase/deploy/pickup-and-delivery-requests.sql`** in the SQL editor (file 22 in `RUN-ORDER.md`; it needs file 1, `seller-portal-all.sql`, already run). It takes a short lock on `marketplace_orders`; if it reports a lock timeout, nothing changed, run it again a minute later. It is safe to run twice.
+4. **Run `supabase/deploy/verify-all.sql`.** No row may show `ok = false`. Then:
+   `select count(*) from vendor_pickup_points;` should equal the number of stores that had a pickup location (every store with one gets a single point named "Pickup", no weekly hours, so it behaves as before).
+5. **Check the per-minute job.** `/api/cron/order-notifications` now also runs the pickup reminder and the "arrange delivery" alert; its JSON answer has `pickups` and `nudges`. Both must be present and not an error (step 3 of this file explains how to look at the worker and heartbeat).
+6. **Pilot, one city and a few stores.** Delivery requests are off for every store until its seller turns them on (Delivery and pickup page) or Office turns them on (merchant detail, with a reason). Pickup points work for any store that adds weekly hours to its point. Ask each pilot seller to add a point with hours, then place a test pickup order and a test delivery request end to end: pay, accept, Ready for pickup, Hand over with the code; arrange delivery, mark delivered.
+7. **Watch**: Office, Marketplace, Exceptions tab (delivery not arranged, not collected, slot conflict) and Analytics, Logistics tab (share of delivery requests, time to arranged, uncollected rate, checkout funnel). These numbers are the input to the decision on a courier integration.
+8. **Two things only you can decide before launch**: the refund policy when a buyer never collects (today Office can only complete the order or handle it through the existing refund path once cancelled), and when the seller is paid on a delivery request (today as for any order, on completion). The Russian carrier guides are a draft: approve or edit them in Office, Settings, Seller guides.
+
+**If something goes wrong.** Sellers can switch delivery requests off themselves and Office can do it per merchant, which stops new delivery requests at once. A seller can deactivate a pickup point. The new SQL is additive (new tables and columns, plus replaced functions); rolling back means deploying the previous API, which ignores the new columns. Do not drop the tables: orders refer to them. `marketplace_create_order` and `seller_roles_for` were replaced; the previous bodies are in `20260925090000_marketplace_lifecycle.sql` and `20261016140000_order_messages.sql` if they ever need restoring.
+
+**Still to run on a real database** (see step 18): the two-buyers-one-last-slot race. The local test proves the check and the insert are one step; protection against two truly parallel orders rests on an advisory lock and needs one run on staging.

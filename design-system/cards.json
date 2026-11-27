@@ -404,8 +404,8 @@
   {
    "name": "DueTimer",
    "group": "Marketplace",
-   "subtitle": "The SLA countdown chip: running, warning under 5 minutes, overdue in words, hours and minutes, and no timer",
-   "height": 883,
+   "subtitle": "The countdown chip: SLA running, warning and overdue, plus pickup slot timers (warning inside 15 minutes, started, ended), hours and minutes, and no timer",
+   "height": 1431,
    "width": 900,
    "page": false,
    "readme": true
@@ -458,8 +458,8 @@
   {
    "name": "FulfilmentPicker",
    "group": "Marketplace",
-   "subtitle": "Checkout fulfilment choice: delivery with fee, ETA and address, pickup with location and hours, digital with instant access, and an unavailable option",
-   "height": 687,
+   "subtitle": "Checkout fulfilment choice: pickup, delivery request, zone delivery for stores that use it, digital, and unavailable options, with Russian text",
+   "height": 1645,
    "width": 1300,
    "page": false,
    "readme": true
@@ -485,8 +485,8 @@
   {
    "name": "OrderCard",
    "group": "Marketplace",
-   "subtitle": "Seller order card: every status, fulfilment type and overdue state with its single primary action, plus the desktop board column",
-   "height": 1940,
+   "subtitle": "Seller order card: every status, fulfilment type and overdue state with its single primary action, pickup slot cards, delivery-request cards, not collected, and the desktop board",
+   "height": 3922,
    "width": 1160,
    "page": false,
    "readme": true
@@ -503,8 +503,8 @@
   {
    "name": "OrderTimeline",
    "group": "Marketplace",
-   "subtitle": "Order stages with times and actors: in progress, delivery, pickup, cancelled, refunded and the booking variant with a meeting link",
-   "height": 2180,
+   "subtitle": "Order stages with times and actors: in progress, delivery, the pickup step set, the delivery request step set, cancelled, refunded, the booking variant and Russian",
+   "height": 3564,
    "width": null,
    "page": false,
    "readme": true
@@ -593,8 +593,8 @@
   {
    "name": "SlotPicker",
    "group": "Marketplace",
-   "subtitle": "Expert booking time picker: date strip, time slot grid, selected, unavailable and empty day, with the time zone line",
-   "height": 774,
+   "subtitle": "Time picker for expert bookings and pickup: date strip, slot grid, Full struck-through slots, point zone line, empty day pointing to the next open day, and Russian",
+   "height": 1978,
    "width": 1300,
    "page": false,
    "readme": true
@@ -861,6 +861,15 @@
    "readme": true
   },
   {
+   "name": "DeliveryRequestForm",
+   "group": "Customer app · Screens",
+   "subtitle": "Checkout form for a delivery request: address, phone, time window chips, note, the cost-is-arranged line and How it works, with filled, error, long text and Russian states",
+   "height": 1990,
+   "width": 1300,
+   "page": true,
+   "readme": true
+  },
+  {
    "name": "ExpertBooking",
    "group": "Customer app · Screens",
    "subtitle": "Booking flow in five steps: choose service, date and slot with both time zones, details, pay (summary, payment frame, checking, failed, closed), awaiting confirmation then confirmed with meeting link, plus slot taken and declined states",
@@ -917,8 +926,8 @@
   {
    "name": "MarketCheckout",
    "group": "Customer app · Screens",
-   "subtitle": "Marketplace checkout: details, review with one Pay button, then the provider payment frame, waiting, paid, failed and closed states; address and zone errors",
-   "height": 3883,
+   "subtitle": "One checkout for Food and Mart: how you get it (pickup with point and time, delivery request, own delivery), review, payment states, and error states, with Russian",
+   "height": 8176,
    "width": 1300,
    "page": true,
    "readme": true
@@ -944,9 +953,27 @@
   {
    "name": "OrderTracking",
    "group": "Customer app · Screens",
-   "subtitle": "Order detail: status header, timeline, items, delivery or pickup, seller card with Message seller, payment, rate prompt, and the cancelled and refunded variants",
-   "height": 1886,
-   "width": 900,
+   "subtitle": "Order detail: status header, timeline, items, pickup card with code, delivery request card (waiting, arranged, delivered), seller card, payment, rate prompt, cancelled and refunded, Russian",
+   "height": 3921,
+   "width": 1300,
+   "page": true,
+   "readme": true
+  },
+  {
+   "name": "PickupCodeCard",
+   "group": "Customer app · Screens",
+   "subtitle": "The pickup card on an order: point, time, a large 4-digit code with Show this code to the seller, plus preparing, collected, not collected and Russian states",
+   "height": 1990,
+   "width": 1300,
+   "page": true,
+   "readme": true
+  },
+  {
+   "name": "PickupPointPicker",
+   "group": "Customer app · Screens",
+   "subtitle": "Checkout pickup point step: a list of points with hours and Open in Maps, a single point, a legacy store with text hours only, an unavailable point and Russian text",
+   "height": 1990,
+   "width": 1300,
    "page": true,
    "readme": true
   },
@@ -987,11 +1014,38 @@
    "readme": true
   },
   {
+   "name": "HandoverSheet",
+   "group": "Seller · Screens",
+   "subtitle": "Hand over a pickup order: 4-digit code entry, enabled and wrong-code states, Hand over without code with a required reason, desktop dialog and Russian",
+   "height": 3664,
+   "width": 1280,
+   "page": true,
+   "readme": true
+  },
+  {
+   "name": "PickupPointEditor",
+   "group": "Seller · Screens",
+   "subtitle": "Pickup point editor: sheet on phone, side panel on desktop; details, weekly hours, slot rules, live preview line, validation errors, deactivate and delete confirms, Russian",
+   "height": 5422,
+   "width": 1280,
+   "page": true,
+   "readme": true
+  },
+  {
    "name": "SellerAlerts",
    "group": "Seller · Screens",
    "subtitle": "Alert settings: email switch, the Telegram connect flow (not linked, waiting, linked as @username, unavailable) and per-kind mute switches for stores and experts",
    "height": 2723,
    "width": 1240,
+   "page": true,
+   "readme": true
+  },
+  {
+   "name": "SellerArrangeDelivery",
+   "group": "Seller · Screens",
+   "subtitle": "Arrange delivery card for delivery-request orders: carrier chips, cost, expected time, tracking link, note, errors, Send to buyer, the arranged state with Edit details and Mark delivered, chat and push copy, Russian",
+   "height": 4739,
+   "width": 1280,
    "page": true,
    "readme": true
   },
@@ -1023,6 +1077,15 @@
    "readme": true
   },
   {
+   "name": "SellerCarrierGuide",
+   "group": "Seller · Screens",
+   "subtitle": "Collapsed 'How to send with carrier' guide: closed, open with steps for Yandex Go, Boxberry and own courier, the list sheet, shown in English and Russian",
+   "height": 4409,
+   "width": 1280,
+   "page": true,
+   "readme": true
+  },
+  {
    "name": "SellerCatalog",
    "group": "Seller · Screens",
    "subtitle": "Catalog list: search, status tabs, product rows with sale price, stock chip and review state, inline Sold out and Pause or Publish, empty and loading states",
@@ -1043,18 +1106,18 @@
   {
    "name": "SellerFulfilment",
    "group": "Seller · Screens",
-   "subtitle": "Delivery and pickup: pickup address, hours and notes, delivery zone rows with fee, currency and active switch, duplicate error, and what each part unlocks",
-   "height": 4369,
-   "width": 1240,
+   "subtitle": "Delivery and pickup: pickup points, delivery requests with the sender guide, Own delivery (advanced) with the zone rows, missing-setup banners, and the earlier address and zone states",
+   "height": 9821,
+   "width": 1280,
    "page": true,
    "readme": true
   },
   {
    "name": "SellerHome",
    "group": "Seller · Screens",
-   "subtitle": "Seller Home: live (new orders, in progress, to-do, today's earnings), setup checklist, five status banners, loading skeleton, phone and desktop",
-   "height": 4125,
-   "width": 1240,
+   "subtitle": "Seller Home: live (new orders, in progress, Needs you with Arrange delivery and Pickups today, earnings), setup checklist, five status banners, loading skeleton, phone and desktop",
+   "height": 6080,
+   "width": 1280,
    "page": true,
    "readme": true
   },
@@ -1097,9 +1160,9 @@
   {
    "name": "SellerOrderDetail",
    "group": "Seller · Screens",
-   "subtitle": "Order detail: items, customer, delivery or pickup, note, timeline, Accept, Start preparing, fulfil and reject sheets, exception banner and completed state",
-   "height": 5757,
-   "width": 1240,
+   "subtitle": "Order detail: items, customer, delivery, pickup or delivery request, note, timeline, Accept, Start preparing, Ready for pickup, Hand over, Arrange delivery, Mark delivered, fulfil and reject sheets, exception, not collected and completed states",
+   "height": 12507,
+   "width": 1280,
    "page": true,
    "readme": true
   },
@@ -1127,6 +1190,15 @@
    "subtitle": "Payout history as cards: requested with cancel, approved, paid with reference, rejected with reason, cancelled, the cancel confirm and the empty state",
    "height": 2876,
    "width": 1240,
+   "page": true,
+   "readme": true
+  },
+  {
+   "name": "SellerPickupPoints",
+   "group": "Seller · Screens",
+   "subtitle": "Pickup points list: hours and slot summary, Active switch, Edit, a point with no hours, the empty state, desktop table and a Russian phone",
+   "height": 2501,
+   "width": 1280,
    "page": true,
    "readme": true
   },
@@ -1205,8 +1277,8 @@
   {
    "name": "OfficeAnalytics",
    "group": "Office · Screens",
-   "subtitle": "Marketplace analytics: period presets, eight tiles, daily GMV bars with accessible table, orders by section, top sellers, applications, payouts, zero state, currency toggle",
-   "height": 3232,
+   "subtitle": "Marketplace analytics: period presets, tiles, GMV bars with table alternative, plus a Logistics tab for delivery request, pickup and zone delivery signals",
+   "height": 6141,
    "width": 1240,
    "page": true,
    "readme": true
@@ -1286,8 +1358,8 @@
   {
    "name": "OfficeHubSettings",
    "group": "Office · Screens",
-   "subtitle": "Office Settings tabs not drawn elsewhere: Hub services order and enable, Payment methods per currency with display name and minimum, and Rates, Fees and Fulfilment as links",
-   "height": 4844,
+   "subtitle": "Office Settings tabs: Hub services, Payment methods, Rates, Fees and Fulfilment links, and Seller guides editable per carrier and language with preview",
+   "height": 8853,
    "width": 1240,
    "page": true,
    "readme": true
@@ -1322,8 +1394,8 @@
   {
    "name": "OfficeMarketplace",
    "group": "Office · Screens",
-   "subtitle": "Marketplace home configuration: tiles for Food, Mart, Send, Experts with order, on and off, copy per language, preview, turn-off guard",
-   "height": 2884,
+   "subtitle": "Marketplace home configuration, plus merchant detail: pickup points with an Office override panel and a delivery requests switch per merchant",
+   "height": 7426,
    "width": 1200,
    "page": true,
    "readme": true
@@ -1358,8 +1430,8 @@
   {
    "name": "OfficeOrders",
    "group": "Office · Screens",
-   "subtitle": "Marketplace orders: filters, status and exception flag, detail with timeline, cancel and refund by role",
-   "height": 3836,
+   "subtitle": "Marketplace orders: fulfilment and slot columns, pickup code and delivery arrangement in detail, logistics exceptions, cancel and refund by role",
+   "height": 11796,
    "width": 1200,
    "page": true,
    "readme": true
@@ -1475,8 +1547,8 @@
   {
    "name": "EmailCustomerOrder",
    "group": "Documents and email",
-   "subtitle": "Customer marketplace emails: order received, payment received, accepted, ready, completed with a rating button, cancelled with a refund note, and booking confirmed with a meeting link",
-   "height": 2240,
+   "subtitle": "Customer marketplace emails: order received, paid, accepted, ready, completed, cancelled, booking confirmed, plus pickup booked with a code, ready for pickup, delivery arranged and a Russian pickup email",
+   "height": 3847,
    "width": 1100,
    "page": false,
    "readme": true
@@ -1511,8 +1583,8 @@
   {
    "name": "PushAndInApp",
    "group": "Documents and email",
-   "subtitle": "Push notifications on an iPhone lock screen and an Android shade for seller alerts and customer order updates, plus in-app toast and tab badge usage",
-   "height": 1340,
+   "subtitle": "Push notifications on an iPhone lock screen and an Android shade for seller alerts and customer order updates, new pickup and delivery request kinds in English and Russian, plus in-app toast and tab badge usage",
+   "height": 2330,
    "width": 1560,
    "page": false,
    "readme": true

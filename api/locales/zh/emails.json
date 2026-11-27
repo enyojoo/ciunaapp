@@ -207,6 +207,14 @@
         "title": "已开始处理",
         "body": "订单 {{id}} 正在准备中。"
       },
+      "ready": {
+        "title": "可以自提了",
+        "body": "订单 {{id}} 已备好，可前往自提。"
+      },
+      "delivery_arranged": {
+        "title": "已安排配送",
+        "body": "卖家已为订单 {{id}} 安排配送，详情请在应用中查看。"
+      },
       "fulfill": {
         "title": "订单已完成",
         "body": "订单 {{id}} 已完成。欢迎评价。"
@@ -245,6 +253,12 @@
       "reminder": {
         "title": "预约即将开始",
         "body": "你与 {{name}} 的预约将在约一小时后开始。"
+      }
+    },
+    "pickup": {
+      "reminder": {
+        "title": "约一小时后自提",
+        "body": "订单 {{id}} 请于 {{time}} 到 {{place}} 自提。"
       }
     },
     "expert": {

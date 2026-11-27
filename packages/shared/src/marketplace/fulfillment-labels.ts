@@ -18,13 +18,13 @@ export type ProductFulfillmentMode = "digital" | "delivery" | "pickup" | string
 
 export function fulfillmentModeI18nKey(mode: ProductFulfillmentMode | null | undefined): string | null {
   if (!mode) return null
-  if (mode === "digital" || mode === "delivery" || mode === "pickup") return `marketplace.${mode}`
+  if (mode === "digital" || mode === "delivery" || mode === "pickup" || mode === "delivery_request") return `marketplace.${mode}`
   if (mode === "online_appointment" || mode === "in_person_appointment") return `marketplace.${mode}`
   return null
 }
 
 /** Catalog/PDP cue: delivery/pickup only — never surface “digital” on cards. */
 export function catalogFulfillmentCueKey(mode: ProductFulfillmentMode | null | undefined): string | null {
-  if (mode === "delivery" || mode === "pickup") return `marketplace.${mode}`
+  if (mode === "delivery" || mode === "pickup" || mode === "delivery_request") return `marketplace.${mode}`
   return null
 }

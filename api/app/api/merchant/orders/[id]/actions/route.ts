@@ -1,23 +1,40 @@
 import { merchantRoute, readJson } from "@/lib/merchant/http"
 import { assert, MerchantError } from "@/lib/merchant/errors"
-import { toSellerOrder, sellerActions, loadOwnedOrder } from "@/lib/merchant/orders"
-import { transition, MarketplaceError } from "@/lib/marketplace/service"
+import { toSellerOrder, sellerActions, loadOwnedOrder, attachLogistics } from "@/lib/merchant/orders"
+import { transition, callOrderFunction, MarketplaceError } from "@/lib/marketplace/service"
+import { cleanArrangement } from "@/lib/merchant/delivery-arrangement"
 import { createServerClient } from "@/lib/supabase"
 import { audit } from "@/lib/merchant/audit"
 import { recordEarningForOrder, snapshotOrderFee } from "@/lib/merchant/money"
 
-/** accept | start | fulfill | reject. Drives the same state machine Office uses (marketplace_transition). */
+/**
+ * accept | start | fulfill | reject drive the same state machine Office uses (marketplace_transition).
+ * Pickup orders also take ready (packed, waiting) and handover (the buyer's 4-digit code, or a reason); delivery requests take
+ * arrange_delivery (carrier, cost, time, tracking link), which can be sent again to update it.
+ */
 export const POST = merchantRoute(
   "orders",
   async (req, { user, merchant }, params) => {
     const body = await readJson(req)
     const action = String(body.action)
-    assert(["accept", "start", "fulfill", "reject"].includes(action), "INVALID_ACTION")
+    assert(["accept", "start", "fulfill", "reject", "ready", "handover", "arrange_delivery"].includes(action), "INVALID_ACTION")
     const order = await loadOwnedOrder(merchant.id, params.id)
     assert(sellerActions(order).includes(action), action === "reject" ? "REJECT_NOT_ALLOWED" : "INVALID_TRANSITION", 409, { state: order.fulfillment_state })
 
     const data: Record<string, unknown> = {}
     let dbAction = action
+    let custom: (() => Promise<void>) | null = null
+    if (action === "ready") custom = () => callOrderFunction("marketplace_pickup_ready", { p_order: order.id, p_actor: user.id })
+    if (action === "handover") {
+      const code = String(body.code ?? "").trim()
+      assert(code === "" || /^[0-9]{4}$/.test(code), "PICKUP_CODE_INVALID", 422)
+      const reason = String(body.reason ?? "").trim().slice(0, 300)
+      custom = () => callOrderFunction("marketplace_handover", { p_order: order.id, p_actor: user.id, p_code: code || null, p_reason: reason || null })
+    }
+    if (action === "arrange_delivery") {
+      const a = cleanArrangement(body)
+      custom = () => callOrderFunction("marketplace_arrange_delivery", { p_order: order.id, p_actor: user.id, p_data: a })
+    }
     if (action === "reject") {
       const reason = String(body.reason || "").trim().slice(0, 500)
       assert(reason.length >= 3, "REASON_REQUIRED", 422)
@@ -26,19 +43,23 @@ export const POST = merchantRoute(
     }
     if (action === "fulfill") {
       data.note = String(body.note || "").trim().slice(0, 1000)
+      if (order.fulfillment_mode === "delivery_request" && !data.note) data.note = "Delivered."
       if (order.fulfillment_mode === "digital") data.digitalContent = String(body.digitalContent || "").trim().slice(0, 8000)
     }
     try {
-      await transition(order.id, dbAction, user.id, data)
+      if (custom) await custom()
+      else await transition(order.id, dbAction, user.id, data)
     } catch (e) {
       if (e instanceof MarketplaceError) throw new MerchantError(e.code, e.status)
       throw e
     }
     if (action === "accept") await snapshotOrderFee(order.id)
-    if (action === "fulfill") await recordEarningForOrder(order.id)
-    await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: `order.${action}`, entityType: "marketplace_order", entityId: order.id, details: action === "reject" ? { reason: data.reason } : {} })
+    if (action === "fulfill" || action === "handover") await recordEarningForOrder(order.id)
+    await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: `order.${action}`, entityType: "marketplace_order", entityId: order.id, details: action === "reject" ? { reason: data.reason } : action === "arrange_delivery" ? { carrier: String(body.carrier || "").slice(0, 80) } : {} })
     const { data: fresh } = await createServerClient().from("marketplace_orders").select("*").eq("id", order.id).single()
-    return { order: toSellerOrder(fresh) }
+    const sellerOrder = toSellerOrder(fresh)
+    await attachLogistics([sellerOrder])
+    return { order: sellerOrder }
   },
   { allowStatuses: ["live", "paused"] },
 )

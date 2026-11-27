@@ -13,6 +13,7 @@ import {
   type PurchaseSource,
 } from "@ciuna/shared/marketplace/use-checkout"
 import { invalidateCheckoutWarm } from "@ciuna/shared/marketplace/checkout-warm"
+import { deliveryRequestStage, isPointError, isSlotError, pickupNeedsSlot, pickupStage, DELIVERY_WINDOW_HOURS } from "@ciuna/shared"
 import { fetchWithAuth } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { Field } from "@/components/field"
@@ -22,6 +23,12 @@ import { MarketplacePayStep, type MarketplacePayTab } from "@/components/marketp
 import { useToast } from "@/components/toast-provider"
 import { OrderReviewCard } from "@/components/review-sheet"
 import { OrderTimeline } from "@/components/order-timeline"
+import { FulfilmentPicker } from "@/components/fulfilment-picker"
+import { PickupSection } from "@/components/pickup-section"
+import { PickupCodeCard } from "@/components/pickup-code-card"
+import { DeliveryRequestForm } from "@/components/delivery-request-form"
+import { DeliveryRequestCard } from "@/components/delivery-request-card"
+import { pickupSlotLine, pickupWhen } from "@/lib/pickup-when"
 import { StepBar } from "@/components/step-bar"
 import { OrderPlaceCard, OrderStatusHeader } from "@/components/order-status-header"
 import { BookingSessionCard } from "@/components/booking-session-card"
@@ -116,7 +123,7 @@ function SummaryCard({
   paymentState?: string
   label: (key: string, fallback: string) => string
 }) {
-  const { i18n } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const slotText = slot ? formatSlot(slot, i18n.language) : ""
   return (
     <View style={styles.summary}>
@@ -157,6 +164,13 @@ function SummaryCard({
           <View style={styles.feeRow}>
             <Text style={styles.feeLabel}>{label("pickup", "Pickup")}</Text>
             <Text style={styles.feeValue}>{label("free", "Free")}</Text>
+          </View>
+        ) : null}
+        {fulfillmentMode === "delivery_request" ? (
+          // No fee line and no price: the carrier is paid directly, Ciuna charges the goods only.
+          <View style={styles.feeRow}>
+            <Text style={styles.feeLabel}>{label("delivery", "Delivery")}</Text>
+            <Text style={styles.feeValue}>{t("marketplace.fulfil.arrangedWithSeller", { defaultValue: "Arranged with the seller" })}</Text>
           </View>
         ) : null}
         {fulfillmentMode === "delivery" && totals.deliveryFee > 0 ? (
@@ -210,9 +224,12 @@ export function MarketplaceCheckout({
   customAmount = false,
   seed,
   onSlotUnavailable,
+  vendorSlug,
 }: {
   source: PurchaseSource
   customAmount?: boolean
+  /** The store's slug: the pickup-slots endpoint is addressed by it (the quote does not carry it). */
+  vendorSlug?: string
   /** Booking: the chosen time was taken by someone else; the caller returns to the time picker. */
   onSlotUnavailable?: () => void
   /** Instant paint from cart/product while quote loads. */
@@ -231,7 +248,10 @@ export function MarketplaceCheckout({
     [payTab, setPayTab] = useState<MarketplacePayTab>("yookassa"),
     [receiptFile, setReceiptFile] = useState<ReceiptAsset | null>(null),
     [leaving, setLeaving] = useState(false),
-    [step, setStep] = useState<"details" | "review">("details")
+    [step, setStep] = useState<"details" | "review">("details"),
+    [showErrors, setShowErrors] = useState(false),
+    [slotsReload, setSlotsReload] = useState(0),
+    [pointGone, setPointGone] = useState(false)
   const autoOnline = useRef(false)
   const actual =
     source.kind === "product" && customAmount ? { ...source, fundedAmount: Number(amount) } : source
@@ -250,6 +270,12 @@ export function MarketplaceCheckout({
   })
   useEffect(() => {
     if (c.error === "SLOT_UNAVAILABLE") onSlotUnavailable?.()
+    // A pickup time was taken (or the point switched off) while paying: back to Details with a fresh list, form kept.
+    if (source.kind !== "expert" && (isSlotError(c.error) || isPointError(c.error))) {
+      setSlotsReload((n) => n + 1)
+      setPointGone(isPointError(c.error))
+      setStep("details")
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- react to the error code only
   }, [c.error])
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
@@ -281,17 +307,32 @@ export function MarketplaceCheckout({
   // An empty array is truthy, so pick the first source that actually has lines.
   const lines = (snap?.lines?.length ? snap.lines : q?.lines?.length ? q.lines : seed?.lines) || []
   const destHeading =
-    fulfillmentMode === "delivery"
+    fulfillmentMode === "delivery" || fulfillmentMode === "delivery_request"
       ? label("deliveryDetails", "Delivery details")
       : fulfillmentMode === "pickup"
         ? label("pickupDetails", "Pickup details")
         : label("contactDetails", "Your details")
-  const canAct =
-    !!paying ||
-    (!!q?.checkoutReady &&
-      !!c.contactName.trim() &&
-      (!q.requirePhone || !!c.contactPhone.trim()) &&
-      (q.fulfillmentMode !== "delivery" || (!!c.deliveryZoneId && !!c.address.trim())))
+  /** Everything Details needs except what a delivery request validates on Continue. A time or point change holds it until the quote is fresh. */
+  const detailsReady =
+    !!q?.checkoutReady &&
+    !!c.contactName.trim() &&
+    (!q.requirePhone || !!c.contactPhone.trim()) &&
+    (q.fulfillmentMode !== "delivery" || (!!c.deliveryZoneId && !!c.address.trim())) &&
+    !c.refreshing
+  /** Address and phone for a delivery request: errors show under the fields when Continue is pressed. */
+  const requestIncomplete = q?.fulfillmentMode === "delivery_request" && (!c.address.trim() || !c.contactPhone.trim())
+  const canAct = !!paying || (detailsReady && !requestIncomplete)
+  const point = q?.pickupPoints?.find((p) => p.id === (c.pickupPointId || q.pickupPointId))
+  const pointZone = point?.timeZone || q?.pickupTimeZone || ""
+  const needsSlot = !!q && pickupNeedsSlot({ ...q, pickupPointId: point?.id })
+  const locale = i18n.resolvedLanguage || i18n.language || "en"
+  /** The button names the chosen time ("Continue · Pickup today 13:00"), or asks for one. */
+  const continueLabel =
+    needsSlot
+      ? c.pickupSlotStart
+        ? t("marketplace.slots.continue", { when: pickupWhen(c.pickupSlotStart, pointZone, locale, t), defaultValue: "Continue · Pickup {{when}}" })
+        : t("marketplace.slots.chooseTime", { defaultValue: "Choose a time" })
+      : label("continueToReview", "Continue to review")
   const activePayTab: MarketplacePayTab =
     methods.some((m) => m.rail === "yookassa")
       ? payTab === "manual"
@@ -384,7 +425,12 @@ export function MarketplaceCheckout({
       const fee = t("marketplace.fromFee", { fee: formatMoney(cheapest.fee, cheapest.currency), defaultValue: "From {{fee}}" })
       return etas.length ? fee + " · " + t("marketplace.etaMinutes", { n: Math.min(...etas), defaultValue: "{{n}} min" }) : fee
     }
-    if (mode === "pickup") return [label("free", "Free"), q.pickupHours].filter(Boolean).join(" · ")
+    if (mode === "pickup") {
+      const points = q.pickupPoints || []
+      // One point: its hours. Several: the buyer sees each point's hours in the list below.
+      return [label("free", "Free"), points.length > 1 ? undefined : points[0]?.hoursText || q.pickupHours].filter(Boolean).join(" · ")
+    }
+    if (mode === "delivery_request") return t("marketplace.fulfil.costArranged", { defaultValue: "Cost arranged with the seller" })
     return undefined
   }
 
@@ -548,44 +594,106 @@ export function MarketplaceCheckout({
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{destHeading}</Text>
               <View style={styles.sectionCard}>
+                <Field
+                  label={label("contactName", "Your name")}
+                  accessibilityLabel={label("contactName", "Your name")}
+                  value={c.contactName}
+                  onChangeText={c.setContactName}
+                  autoComplete="name"
+                  error={!c.contactName.trim() ? label("contactNameRequired", "Enter the name for this order.") : undefined}
+                />
+                <Field
+                  label={`${label("contactPhone", "Phone")}${q?.requirePhone || q?.fulfillmentMode === "delivery_request" ? " *" : ""}`}
+                  accessibilityLabel={label("contactPhone", "Phone")}
+                  value={c.contactPhone}
+                  onChangeText={c.setContactPhone}
+                  keyboardType="phone-pad"
+                  autoComplete="tel"
+                  error={
+                    (q?.requirePhone && !c.contactPhone.trim()) || (showErrors && q?.fulfillmentMode === "delivery_request" && !c.contactPhone.trim())
+                      ? label("contactPhoneRequired", "A phone number is needed for this order.")
+                      : undefined
+                  }
+                />
+
                 {q && modes.length > 1 && (
-                  <View style={styles.blockGap}>
-                    <Text style={styles.fieldLabel}>{label("fulfillment", "How you get it")}</Text>
-                    {modes.map((mode) => (
-                      <Choice
-                        key={mode}
-                        label={label(mode, mode)}
-                        hint={modeHint(mode)}
-                        selected={q.fulfillmentMode === mode}
-                        onPress={() => c.setFulfillmentMode(mode)}
-                      />
-                    ))}
-                  </View>
+                  <FulfilmentPicker
+                    modes={modes}
+                    selected={q.fulfillmentMode}
+                    hint={modeHint}
+                    onSelect={(mode) => {
+                      setShowErrors(false)
+                      setPointGone(false)
+                      c.setFulfillmentMode(mode)
+                    }}
+                  />
                 )}
 
                 {q?.fulfillmentMode === "pickup" && (
-                  <View style={styles.infoBlock}>
-                    {!!q.pickupLocation && (
-                      <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>{label("pickupLocation", "Pickup location")}</Text>
-                        <Text style={styles.infoValue}>{q.pickupLocation}</Text>
-                      </View>
-                    )}
-                    {!!q.pickupHours && (
-                      <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>{label("pickupHours", "Pickup hours")}</Text>
-                        <Text style={styles.infoValue}>{q.pickupHours}</Text>
-                      </View>
-                    )}
+                  <View style={styles.blockGap}>
+                    <PickupSection
+                      quote={q}
+                      vendorSlug={vendorSlug || q.vendorSlug}
+                      pointId={c.pickupPointId || q.pickupPointId || ""}
+                      onPoint={(id) => {
+                        setPointGone(false)
+                        c.setPickupPointId(id)
+                      }}
+                      slotStart={c.pickupSlotStart}
+                      onSlot={c.setPickupSlotStart}
+                      reloadKey={slotsReload}
+                      pointGone={pointGone}
+                    />
                     {!!q.fulfillmentNotes && (
-                      <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>{label("fulfillmentNotes", "Notes")}</Text>
-                        <Text style={styles.infoValue}>{q.fulfillmentNotes}</Text>
+                      <View style={styles.infoBlock}>
+                        <View style={styles.infoRow}>
+                          <Text style={styles.infoLabel}>{label("fulfillmentNotes", "Notes")}</Text>
+                          <Text style={styles.infoValue}>{q.fulfillmentNotes}</Text>
+                        </View>
                       </View>
                     )}
-                    {!q.pickupLocation && !q.pickupHours && !!q.instructions && (
-                      <Text style={styles.infoValue}>{q.instructions}</Text>
+                    {!q.pickupPoints?.length && !!q.pickupLocation && (
+                      <View style={styles.infoBlock}>
+                        <View style={styles.infoRow}>
+                          <Text style={styles.infoLabel}>{label("pickupLocation", "Pickup location")}</Text>
+                          <Text style={styles.infoValue}>{q.pickupLocation}</Text>
+                        </View>
+                        {!!q.pickupHours && (
+                          <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>{label("pickupHours", "Pickup hours")}</Text>
+                            <Text style={styles.infoValue}>{q.pickupHours}</Text>
+                          </View>
+                        )}
+                      </View>
                     )}
+                  </View>
+                )}
+
+                {q?.fulfillmentMode === "delivery_request" && (
+                  <View style={styles.blockGap}>
+                    {q.minOrder && !q.minOrder.met ? (
+                      <View style={styles.zoneBanner} accessibilityRole="alert">
+                        <Text style={styles.zoneBody}>
+                          {t("marketplace.minOrderBanner", {
+                            min: formatMoney(q.minOrder.amount, q.minOrder.currency),
+                            more: formatMoney(q.minOrder.amount - q.totals.subtotal, q.minOrder.currency),
+                            defaultValue: "Delivery needs a {{min}} minimum. Add {{more}} more, or pick up instead.",
+                          })}
+                        </Text>
+                        {modes.includes("pickup") ? (
+                          <PrimaryButton label={label("pickupInstead", "Pick up instead")} variant="secondary" onPress={() => c.setFulfillmentMode("pickup")} />
+                        ) : null}
+                      </View>
+                    ) : null}
+                    <DeliveryRequestForm
+                      address={c.address}
+                      onAddress={c.setAddress}
+                      addressError={showErrors && !c.address.trim()}
+                      window={c.deliveryWindow}
+                      onWindow={c.setDeliveryWindow}
+                      note={c.deliveryNote}
+                      onNote={c.setDeliveryNote}
+                    />
                   </View>
                 )}
 
@@ -658,24 +766,6 @@ export function MarketplaceCheckout({
                   </Text>
                 )}
 
-                <Field
-                  label={label("contactName", "Your name")}
-                  accessibilityLabel={label("contactName", "Your name")}
-                  value={c.contactName}
-                  onChangeText={c.setContactName}
-                  autoComplete="name"
-                  error={!c.contactName.trim() ? label("contactNameRequired", "Enter the name for this order.") : undefined}
-                />
-                <Field
-                  label={`${label("contactPhone", "Phone")}${q?.requirePhone ? " *" : ""}`}
-                  accessibilityLabel={label("contactPhone", "Phone")}
-                  value={c.contactPhone}
-                  onChangeText={c.setContactPhone}
-                  keyboardType="phone-pad"
-                  autoComplete="tel"
-                  error={q?.requirePhone && !c.contactPhone.trim() ? label("contactPhoneRequired", "A phone number is needed for this order.") : undefined}
-                />
-
                 {q
                   ? q.lines.map((l) =>
                       l.fields.map((f) => (
@@ -720,15 +810,19 @@ export function MarketplaceCheckout({
                     )
                   : null}
 
-                <Field
-                  label={label("note", "Order note")}
-                  accessibilityLabel={label("note", "Order note")}
-                  value={c.note}
-                  onChangeText={(v) => c.setNote(v.slice(0, 1000))}
-                  maxLength={1000}
-                  multiline
-                />
-                <Text style={styles.meta}>{`${[...c.note].length} / 1000`}</Text>
+                {q?.fulfillmentMode !== "delivery_request" ? (
+                  <>
+                    <Field
+                      label={label("note", "Order note")}
+                      accessibilityLabel={label("note", "Order note")}
+                      value={c.note}
+                      onChangeText={(v) => c.setNote(v.slice(0, 1000))}
+                      maxLength={1000}
+                      multiline
+                    />
+                    <Text style={styles.meta}>{`${[...c.note].length} / 1000`}</Text>
+                  </>
+                ) : null}
 
                 {q && !q.checkoutReady && (
                   <Text style={styles.warn}>
@@ -740,9 +834,16 @@ export function MarketplaceCheckout({
                 )}
               </View>
               <PrimaryButton
-                label={label("continueToReview", "Continue to review")}
-                disabled={!canAct || c.busy}
-                onPress={() => setStep("review")}
+                label={continueLabel}
+                disabled={!detailsReady || c.busy}
+                onPress={() => {
+                  if (requestIncomplete) {
+                    setShowErrors(true)
+                    return
+                  }
+                  setShowErrors(false)
+                  setStep("review")
+                }}
               />
             </View>
           )}
@@ -760,8 +861,21 @@ export function MarketplaceCheckout({
                   {[c.contactName.trim(), c.contactPhone.trim()].filter(Boolean).join(" · ")}
                 </Text>
                 {fulfillmentMode === "delivery" && c.address.trim() ? <Text style={styles.infoValue}>{c.address.trim()}</Text> : null}
-                {fulfillmentMode === "pickup" && q?.pickupLocation ? <Text style={styles.infoValue}>{q.pickupLocation}</Text> : null}
-                {c.note.trim() ? <Text style={styles.meta}>{c.note.trim()}</Text> : null}
+                {fulfillmentMode === "delivery_request" ? (
+                  <>
+                    <Text style={styles.infoValue}>{c.address.trim()}</Text>
+                    <Text style={styles.meta}>{`${label("request.when", "When")}: ${t(`marketplace.request.window.${c.deliveryWindow}`, { defaultValue: c.deliveryWindow })}, ${DELIVERY_WINDOW_HOURS[c.deliveryWindow]}`}</Text>
+                    {c.deliveryNote.trim() ? <Text style={styles.meta}>{c.deliveryNote.trim()}</Text> : null}
+                    <Text style={styles.meta}>{t("marketplace.request.carrierPaid", { defaultValue: "The carrier is paid separately. Ciuna charges the goods only." })}</Text>
+                  </>
+                ) : null}
+                {fulfillmentMode === "pickup" && (point?.name || q?.pickupLocation) ? (
+                  <Text style={styles.infoValue}>{[point?.name, point?.address || q?.pickupLocation].filter(Boolean).join(" · ")}</Text>
+                ) : null}
+                {fulfillmentMode === "pickup" && q?.pickupSlotStart && pointZone ? (
+                  <Text style={styles.infoValue}>{pickupSlotLine(q.pickupSlotStart, q.pickupSlotEnd, pointZone, locale, t)}</Text>
+                ) : null}
+                {fulfillmentMode !== "delivery_request" && c.note.trim() ? <Text style={styles.meta}>{c.note.trim()}</Text> : null}
               </View>
             </View>
           )}
@@ -1025,7 +1139,13 @@ export function MarketplaceOrderView({
           refund={order.refund}
         />
         <BookingSessionCard order={order as unknown as Parameters<typeof BookingSessionCard>[0]["order"]} />
-        <OrderPlaceCard order={order} />
+        {order.fulfillment_mode === "pickup" && (order.pickup_point_id || order.pickup_code || order.snapshot.pickupPointName) ? (
+          <PickupCodeCard order={order} stage={pickupStage(order)} />
+        ) : order.fulfillment_mode === "delivery_request" ? (
+          <DeliveryRequestCard order={order} stage={deliveryRequestStage(order)} />
+        ) : (
+          <OrderPlaceCard order={order} />
+        )}
         <View style={styles.timelineCard}>
           <Text style={styles.sectionTitle}>{t("marketplace.orderProgress", { defaultValue: "Order progress" })}</Text>
           <OrderTimeline order={order} />

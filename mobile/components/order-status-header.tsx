@@ -1,12 +1,16 @@
 import { StyleSheet, Text, View } from "react-native"
-import { CheckCircle2, Clock, CreditCard, MapPin, Package, XCircle } from "lucide-react-native"
+import { CheckCircle2, Clock, CreditCard, MapPin, Package, Truck, XCircle } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
+import { deliveryRequestStage, pickupStage, type DeliveryArrangement } from "@ciuna/shared"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 type OrderLike = {
   fulfillment_state: string
   payment_state: string
   fulfillment_mode: string
+  events?: { kind: string; created_at: string }[]
+  pickup_slot_end?: string | null
+  delivery?: DeliveryArrangement | null
   snapshot: { deliveryAddressLine?: string; pickupLocation?: string; pickupHours?: string }
 }
 
@@ -18,6 +22,12 @@ const TONE: Record<string, { bg: string; fg: string; Icon: typeof Package }> = {
   fulfilled: { bg: colors.successSurface, fg: colors.success, Icon: CheckCircle2 },
   cancelled: { bg: colors.neutralSurface, fg: colors.neutralText, Icon: XCircle },
   expired: { bg: colors.neutralSurface, fg: colors.neutralText, Icon: Clock },
+  // Pickup and delivery-request steps are labels on existing colours (success, warning), not new ones.
+  ready_pickup: { bg: colors.successSurface, fg: colors.success, Icon: CheckCircle2 },
+  collected: { bg: colors.successSurface, fg: colors.success, Icon: CheckCircle2 },
+  not_collected: { bg: colors.warningSurface, fg: colors.warningText, Icon: Clock },
+  dr_waiting: { bg: colors.warningSurface, fg: colors.warningText, Icon: Clock },
+  dr_arranged: { bg: colors.successSurface, fg: colors.success, Icon: Truck },
 }
 
 /** One icon, one status badge and a plain sentence: where this order is right now. */
@@ -26,7 +36,16 @@ export function OrderStatusHeader({ order, reason }: { order: OrderLike; /** Why
   // An unpaid order whose payment window closed stays `awaiting_payment` on fulfilment; show it as expired so the
   // header and the payment line below never disagree.
   const paymentExpired = order.payment_state === "expired" && order.fulfillment_state === "awaiting_payment"
-  const state = paymentExpired ? "expired" : order.fulfillment_state in TONE ? order.fulfillment_state : "awaiting_payment"
+  const pickup = pickupStage(order)
+  const request = deliveryRequestStage(order)
+  const special =
+    pickup === "ready" ? "ready_pickup"
+    : pickup === "collected" ? "collected"
+    : pickup === "not_collected" ? "not_collected"
+    : request === "waiting" ? "dr_waiting"
+    : request === "arranged" ? "dr_arranged"
+    : null
+  const state = paymentExpired ? "expired" : special || (order.fulfillment_state in TONE ? order.fulfillment_state : "awaiting_payment")
   const tone = TONE[state]!
   const Icon = tone.Icon
   return (

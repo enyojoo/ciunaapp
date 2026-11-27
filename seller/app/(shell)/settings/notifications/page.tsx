@@ -75,7 +75,7 @@ export default function NotificationsPage() {
           <Card>
             <CardHeader title={t("notif.kinds")} description={t("notif.kinds.body")} />
             <div className="divide-y divide-hairline">
-              {s.kinds.filter((k) => (merchant.type === "store" ? k !== "booking_new" : k !== "order_new")).map((k) => (
+              {s.kinds.filter((k) => (merchant.type === "store" ? k !== "booking_new" : k !== "order_new" && k !== "delivery_unarranged")).map((k) => (
                 <div key={k} className="flex items-center gap-3 p-4">
                   <span className="flex-1 font-semibold">{t(`notif.kind.${k}`)}</span>
                   <Switch checked={!muted(k)} onCheckedChange={(v) => toggleKind(k, v)} label={t(`notif.kind.${k}`)} />

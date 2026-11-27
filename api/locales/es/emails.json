@@ -207,6 +207,14 @@
         "title": "Trabajo iniciado",
         "body": "El pedido {{id}} se está preparando."
       },
+      "ready": {
+        "title": "Listo para recoger",
+        "body": "El pedido {{id}} está listo para recoger."
+      },
+      "delivery_arranged": {
+        "title": "Entrega organizada",
+        "body": "El vendedor organizó la entrega del pedido {{id}}. Mira los detalles en la app."
+      },
       "fulfill": {
         "title": "Pedido completado",
         "body": "El pedido {{id}} está completo. Cuéntanos qué tal fue."
@@ -245,6 +253,12 @@
       "reminder": {
         "title": "Tu sesión empieza pronto",
         "body": "Tu sesión con {{name}} empieza en aproximadamente una hora."
+      }
+    },
+    "pickup": {
+      "reminder": {
+        "title": "Recogida en una hora",
+        "body": "Tu pedido {{id}} se recoge a las {{time}} en {{place}}."
       }
     },
     "expert": {

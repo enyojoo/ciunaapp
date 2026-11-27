@@ -6,7 +6,9 @@ import type {
   MarketplaceSubmit,
   PurchaseSource,
   FulfillmentMode,
+  DeliveryWindow,
 } from "./types"
+import { isPointError, isSlotError } from "./fulfilment"
 import { consumeCheckoutWarm, peekCheckoutWarm, shouldSkipCartPreview, markCartConverted } from "./checkout-warm"
 export type {
   MarketplaceOrder,
@@ -49,6 +51,11 @@ export function useMarketplaceCheckout({
     [fulfillmentMode, setFulfillmentMode] = useState<FulfillmentMode | undefined>(),
     [deliveryZoneId, setDeliveryZoneId] = useState(""),
     [methodId, setMethodId] = useState("")
+  // Pickup: the chosen point and slot start (ISO). Delivery request: the window and the note for the seller.
+  const [pickupPointId, setPickupPointIdState] = useState(""),
+    [pickupSlotStart, setPickupSlotStartState] = useState(""),
+    [deliveryWindow, setDeliveryWindow] = useState<DeliveryWindow>("any"),
+    [deliveryNote, setDeliveryNote] = useState("")
   const [contactName, setContactName] = useState(initialName),
     [contactPhone, setContactPhone] = useState(initialPhone),
     [address, setAddress] = useState(""),
@@ -59,6 +66,14 @@ export function useMarketplaceCheckout({
   const pending = useRef<MarketplaceSubmit | null>(null),
     request = useRef(0),
     [revision, setRevision] = useState(0)
+  // A point or time changed: re-preview while the old quote stays on screen (the form must not blink away).
+  const soft = useRef(false),
+    keepError = useRef(false),
+    [refreshing, setRefreshing] = useState(false)
+  const refreshQuote = useCallback(() => {
+    soft.current = true
+    setRefreshing(true)
+  }, [])
   const api = useCallback(
     async (path: string, body?: unknown) => {
       const r = await fetcher(
@@ -96,6 +111,8 @@ export function useMarketplaceCheckout({
     setQuote(null)
     setOrder(null)
     pending.current = null
+    soft.current = false
+    setRefreshing(false)
     // Cart checkout hydrates from warm/storage first — preview before that → CART_CONVERTED.
     if (source.kind === "cart") setReady(false)
     else setReady(true)
@@ -185,10 +202,11 @@ export function useMarketplaceCheckout({
     if (!ready || order || pending.current) return
     // Warm quote/submit owns networking for this cart — duplicate preview → CART_CONVERTED 409.
     if (source.kind === "cart" && shouldSkipCartPreview(source.cartId)) return
-    // Already hydrated a quote from warm — don't re-preview unless options change (quote cleared).
-    if (quote) return
+    // Already hydrated a quote from warm — don't re-preview unless options change (quote cleared, or a soft refresh).
+    if (quote && !soft.current) return
     const version = ++request.current
-    setError("")
+    if (keepError.current) keepError.current = false
+    else setError("")
     const timer = setTimeout(() => {
       if (source.kind === "cart" && shouldSkipCartPreview(source.cartId)) return
       const input: MarketplacePreviewInput = {
@@ -196,10 +214,14 @@ export function useMarketplaceCheckout({
         payCurrency: payCurrency || undefined,
         fulfillmentMode,
         deliveryZoneId: deliveryZoneId || undefined,
+        pickupPointId: pickupPointId || undefined,
+        pickupSlotStart: pickupSlotStart || undefined,
       }
       api("/api/hub/checkout/preview", input)
         .then((d) => {
           if (version !== request.current) return
+          soft.current = false
+          setRefreshing(false)
           setQuote(d.quote)
           setMethodId((prev) => {
             if (d.quote.methods.some((m: any) => m.id === prev)) return prev
@@ -209,18 +231,32 @@ export function useMarketplaceCheckout({
         })
         .catch((e) => {
           if (version !== request.current) return
+          soft.current = false
+          setRefreshing(false)
           if (source.kind === "cart" && (e as Error).message === "CART_CONVERTED") {
             markCartConverted(source.cartId)
             return
           }
-          setError((e as Error).message)
+          const code = (e as Error).message
+          // The chosen time or point is gone: drop the choice, keep the form, and ask again.
+          if (pickupSlotStart && isSlotError(code)) {
+            setPickupSlotStartState("")
+            keepError.current = true
+            refreshQuote()
+          } else if (pickupPointId && isPointError(code)) {
+            setPickupPointIdState("")
+            setPickupSlotStartState("")
+            keepError.current = true
+            refreshQuote()
+          }
+          setError(code)
         })
     }, 0)
     return () => {
       clearTimeout(timer)
       request.current++
     }
-  }, [sourceKey, payCurrency, fulfillmentMode, deliveryZoneId, ready, order, quote, revision, api, source])
+  }, [sourceKey, payCurrency, fulfillmentMode, deliveryZoneId, pickupPointId, pickupSlotStart, ready, order, quote, revision, api, source])
   useEffect(() => {
     if (!order) return
     const timer = setInterval(() => {
@@ -247,6 +283,9 @@ export function useMarketplaceCheckout({
           contactName,
           contactPhone,
           deliveryAddressLine: address,
+          ...(quote.fulfillmentMode === "delivery_request"
+            ? { deliveryWindow, deliveryNote: deliveryNote.trim() || undefined }
+            : {}),
           note,
           lineFormAnswers: answers,
           gatewayMode,
@@ -257,10 +296,18 @@ export function useMarketplaceCheckout({
       await saveOrder(data.order)
       return data.order as MarketplaceOrder
     } catch (e) {
-      setError((e as Error).message)
+      const code = (e as Error).message
+      setError(code)
       if ((e as any).status >= 400 && (e as any).status < 500) {
         pending.current = null
         await storage.removeItem(key)
+        // The time was taken (or the point switched off) while the buyer was paying: clear it and fetch the quote again.
+        if (isSlotError(code) || isPointError(code)) {
+          setPickupSlotStartState("")
+          if (isPointError(code)) setPickupPointIdState("")
+          keepError.current = true
+          refreshQuote()
+        }
         setRevision((v) => v + 1)
       }
     } finally {
@@ -344,8 +391,32 @@ export function useMarketplaceCheckout({
     fulfillmentMode,
     setFulfillmentMode: (v: FulfillmentMode | undefined) => {
       setQuote(null)
+      // A chosen time belongs to a point and a mode; leaving the mode drops it.
+      setPickupSlotStartState("")
       setFulfillmentMode(v)
     },
+    pickupPointId,
+    setPickupPointId: (v: string) => {
+      if (v === pickupPointId) return
+      // A time belongs to one point.
+      setPickupSlotStartState("")
+      setError("")
+      refreshQuote()
+      setPickupPointIdState(v)
+    },
+    pickupSlotStart,
+    setPickupSlotStart: (v: string) => {
+      if (v === pickupSlotStart) return
+      setError("")
+      refreshQuote()
+      setPickupSlotStartState(v)
+    },
+    /** True while the quote is being asked again after a point or time changed. Hold Continue until it ends. */
+    refreshing,
+    deliveryWindow,
+    setDeliveryWindow,
+    deliveryNote,
+    setDeliveryNote,
     deliveryZoneId,
     setDeliveryZoneId: (v: string) => {
       setQuote(null)

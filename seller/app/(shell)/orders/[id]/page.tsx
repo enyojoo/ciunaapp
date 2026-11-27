@@ -13,7 +13,11 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { OrderActions } from "@/components/orders/order-actions"
 import { DueChip } from "@/components/orders/due-chip"
 import { FulfilmentChip } from "@/components/orders/fulfilment-chip"
-import { dateLocale, orderTotal, STATUS_LABEL_KEY, type SellerOrder, type SellerOrderEvent } from "@/components/orders/format"
+import { OrderStatusBadge } from "@/components/orders/order-status-badge"
+import { ArrangeDelivery, RequestCard } from "@/components/orders/arrange-delivery"
+import { PickupCard } from "@/components/orders/pickup-card"
+import { SlotTimer } from "@/components/orders/due-chip"
+import { dateLocale, isNotCollected, orderTotal, type SellerOrder, type SellerOrderEvent } from "@/components/orders/format"
 
 interface DetailResponse { order: SellerOrder; events: SellerOrderEvent[] }
 
@@ -31,6 +35,11 @@ function OrderDetail() {
   const id = decodeURIComponent(String(params.id))
   const { data, error, loading, reload, setData } = useQuery<DetailResponse>(`orders:detail:${id}`, () => api<DetailResponse>(`/api/merchant/orders/${encodeURIComponent(id)}`), { refreshMs: 30_000 })
   const dl = dateLocale(locale)
+  // "Arrange delivery" on a list card links here with a hash; the card exists only once the order has loaded.
+  const loaded = !!data
+  React.useEffect(() => {
+    if (loaded && window.location.hash === "#arrange-delivery") document.getElementById("arrange-delivery")?.scrollIntoView({ block: "start" })
+  }, [loaded])
 
   const back = (
     <Link href="/orders" className="inline-flex min-h-12 items-center gap-1.5 rounded-lg text-sm font-semibold text-primary-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -74,7 +83,10 @@ function OrderDetail() {
   const live = order.status === "new" || order.status === "accepted" || order.status === "preparing"
   const mode = order.fulfillmentMode
   const pickup = mode === "pickup"
-  const hasActions = order.actions.length > 0
+  const request = mode === "delivery_request"
+  const notCollected = isNotCollected(order)
+  const hasActions = order.actions.length > 0 && !(request && order.actions.every((a) => ["arrange_delivery", "fulfill"].includes(a)))
+  const eventText = (e: SellerOrderEvent) => e.message || (["ready", "handed_over", "delivery_arranged", "delivery_updated", "not_collected"].includes(e.kind) ? t(`orders.event.${e.kind}`) : e.kind.replace(/_/g, " "))
 
   return (
     <div className={hasActions ? "pb-24 md:pb-0" : undefined}>
@@ -82,17 +94,19 @@ function OrderDetail() {
         back={back}
         title={t("orders.number", { id: order.publicId })}
         description={formatDistanceToNow(new Date(order.createdAt), { addSuffix: true, locale: dl })}
-        action={<StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />}
+        action={<OrderStatusBadge order={order} />}
       />
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <FulfilmentChip mode={mode} />
-        {live ? <DueChip size="md" dueAt={order.dueAt} /> : null}
+        {live && order.pickup?.slot && order.status !== "new" && !notCollected ? <SlotTimer size="md" start={order.pickup.slot.start} end={order.pickup.slot.end} /> : live && !notCollected ? <DueChip size="md" dueAt={order.dueAt} /> : null}
       </div>
+      {notCollected ? <div className="mb-4"><Banner tone="warning" title={t("orders.notCollected")}>{t("orders.notCollected.body")}</Banner></div> : null}
       {error ? <div className="mb-4"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
       {order.exception ? <div className="mb-4"><Banner tone="warning" title={t("orders.exception.title")}>{t("errors.CONTACT_SUPPORT")}</Banner></div> : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-4">
+          {request ? <><RequestCard order={order} /><ArrangeDelivery order={order} onDone={(o) => { setData({ order: o, events }); void reload() }} /></> : null}
           <Card>
             <CardHeader title={t("orders.items")} />
             <div className="overflow-x-auto">
@@ -167,7 +181,8 @@ function OrderDetail() {
             </CardBody>
           </Card>
 
-          {pickup || mode === "delivery" || mode === "in_person_appointment" ? (
+          {pickup ? <PickupCard order={order} /> : null}
+          {mode === "delivery" || mode === "in_person_appointment" ? (
             <Card>
               <CardHeader title={t(pickup ? "orders.pickup" : mode === "delivery" ? "orders.deliveryTo" : "orders.location")} />
               <CardBody className="space-y-1.5 text-[15px]">
@@ -186,7 +201,7 @@ function OrderDetail() {
                     <li key={e.id} className="flex gap-3">
                       <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
                       <div className="min-w-0">
-                        <p className="text-[15px]">{e.message || e.kind.replace(/_/g, " ")}</p>
+                        <p className="text-[15px]">{eventText(e)}</p>
                         <p className="text-sm text-muted"><time dateTime={e.created_at}>{format(new Date(e.created_at), "PPp", { locale: dl })}</time></p>
                       </div>
                     </li>

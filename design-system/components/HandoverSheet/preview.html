@@ -1,0 +1,136 @@
+<!-- @dsCard group="Seller · Screens" width=1280 height=3664 subtitle="Hand over a pickup order: 4-digit code entry, enabled and wrong-code states, Hand over without code with a required reason, desktop dialog and Russian" page -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HandoverSheet</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
+<style>
+.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}
+.rowt{display:flex;align-items:flex-start;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.g4{display:grid;gap:4px}.g6{display:grid;gap:6px}.g8{display:grid;gap:8px}.g12{display:grid;gap:12px}.g16{display:grid;gap:16px}.g20{display:grid;gap:20px}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.desk{position:relative}
+.s-side{position:relative}
+.phone .card-h{padding:14px 16px}
+.phone .card-b{padding:14px 16px}
+.phone .input,.phone .select{height:48px}
+.phone .textarea{padding:12px 14px}
+.ovl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.ovl.mid{justify-content:center;padding:0 22px}
+.ovl .scrim{position:absolute;inset:0}
+.ovl .sheet{position:relative;padding:8px 16px 28px;display:grid;gap:14px}
+.ovl .dialog{position:relative;padding:20px;display:grid;gap:14px}
+.sheet-t{font:600 18px/24px var(--font-web)}
+.sheet-f{display:flex;gap:10px}
+.sheet-f>*{flex:1}
+.tall{position:relative;height:93%;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:var(--shadow-lg)}
+.tall .grab{width:40px;height:4px;border-radius:2px;background:var(--hairline);margin:10px auto 0;flex-shrink:0}
+.tall .th{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 20px;flex-shrink:0}
+.tall .th .x{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.tall .tb{flex:1;min-height:0;overflow:hidden;padding:4px 20px 12px;display:grid;gap:14px;align-content:start}
+.tall .tf{padding:12px 16px 26px;border-top:1px solid var(--hairline);display:grid;gap:8px;flex-shrink:0;background:var(--surface)}
+.lnk{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 14px/1 var(--font-web);color:var(--primary-text)}
+.lnk .ic{--s:16px}
+.lnk.bad{color:var(--destructive-text)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 14px/1 var(--font-web);color:var(--primary-text)}
+.back .ic{--s:16px}
+.nb{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-card);font-size:14px;line-height:20px}
+.nb b{font-weight:600;display:block}
+.nb .ic{--s:18px;margin-top:1px}
+.nb.warn{background:var(--warning-surface);color:var(--warning-text)}
+.nb.info{background:var(--neutral-surface);color:var(--neutral-text)}
+.nb.ok{background:var(--success-surface);color:var(--success-text)}
+.nb.bad{background:var(--destructive-surface);color:var(--destructive-text)}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sw-row .sw-l{display:flex;align-items:center;gap:12px;font:500 14px/20px var(--font-web)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--input-edge);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px/1 var(--font-web);color:var(--ink)}
+.opt.on{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-text)}
+.opt.er{border-color:var(--destructive-text)}
+.opts.fill .opt{flex:1}
+.optional{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.day{padding:12px 16px;display:grid;gap:8px}
+.day .hd{display:flex;align-items:center;gap:8px;min-height:36px}
+.day .hd b{flex:1;font:600 15px/20px var(--font-web)}
+.day .closed{color:var(--muted);font-size:14px}
+.rg{display:flex;align-items:center;gap:8px}
+.rg .input{flex:1;min-width:0;text-align:center}
+.rg .to{color:var(--muted);font-size:14px}
+.ib{width:48px;height:48px;display:inline-grid;place-items:center;color:var(--muted);flex-shrink:0}
+.desk .rg .input{width:110px;flex:0 0 auto;height:40px}
+.desk .ib{width:40px;height:40px}
+.pv{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-card);background:var(--neutral-surface);font-size:14px;line-height:20px}
+.pv .ic{--s:18px;margin-top:1px;color:var(--muted)}
+.pv b{font-weight:600}
+.pv .mt{color:var(--muted);display:block;font-size:13px;line-height:18px}
+.pt{padding:14px 16px;display:grid;gap:10px}
+.pt .nm{font:600 16px/22px var(--font-web)}
+.pt .ln{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:20px}
+.pt .ln .ic{--s:16px;margin-top:2px;color:var(--muted)}
+.pt.off{background:var(--paper)}
+.pt .acts{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--hairline);padding-top:10px}
+.cbox{display:flex;gap:10px;justify-content:center}
+.cbox span{width:64px;height:68px;border-radius:14px;border:1.5px solid var(--input-edge);background:var(--surface);display:grid;place-items:center;font:700 30px/1 var(--font-web);font-variant-numeric:tabular-nums}
+.cbox span.act{border-color:var(--primary);box-shadow:0 0 0 3px rgba(205,75,14,.25)}
+.cbox span.er{border-color:var(--destructive-text);background:var(--destructive-surface);color:var(--destructive-text)}
+.bk{padding:56px 16px 16px;display:grid;gap:10px;align-content:start}
+.bk i{display:block;height:64px;border-radius:16px;background:var(--surface);border:1px solid var(--hairline)}
+.stp{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.stp li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-size:14px;line-height:21px}
+.stp li .n{width:28px;height:28px;border-radius:50%;background:var(--neutral-surface);color:var(--ink);display:grid;place-items:center;font:700 13px/1 var(--font-web)}
+.gd{border:1px solid var(--hairline);border-radius:var(--radius-card);background:var(--surface)}
+.gd .gh{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;font:600 14px/20px var(--font-web)}
+.gd .gh .ic{color:var(--muted)}
+.gd .gb{padding:4px 14px 14px;display:grid;gap:12px;border-top:1px solid var(--hairline);padding-top:14px}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;border-bottom-left-radius:6px;background:var(--neutral-surface);font:400 14px/20px var(--font-web)}
+.sysmsg{display:grid;gap:6px;justify-items:center;text-align:center}
+.sysmsg .cd{max-width:92%;border:1px solid var(--hairline);background:var(--surface);border-radius:14px;padding:10px 14px;text-align:left;font-size:14px;line-height:20px}
+.push{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--hairline);box-shadow:var(--shadow-md);max-width:360px}
+.push .lg{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font:700 15px/1 var(--font-web);flex-shrink:0}
+.due{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--hairline);background:var(--surface);color:var(--ink);font:600 12px/1 var(--font-web);white-space:nowrap}
+.due .ic{--s:14px}
+.due.warn{background:var(--warning-surface);border-color:transparent;color:var(--warning-text)}
+.due.lg{height:36px;padding:0 14px;font-size:14px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rules ul{margin:0;padding-left:18px;font-size:14px;line-height:22px}
+</style></head>
+<body><div class="cz-page"><div class="cz-stack" style="gap:40px">
+<div class="cz-grid"><div class="cz-col"><div class="cz-cap">Phone · code entry, two digits typed</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Mama T's Kitchen</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi on"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Enter the pickup code</div><p class="t-meta" style="margin:4px 0 0">Ask Amara Okafor for the 4-digit code on their order screen.</p></div>
+<div class="cbox"><span class="">4</span><span class="">7</span><span class="act"></span><span class=""></span></div>
+<span class="hint" style="text-align:center">The code works for this order only.</span>
+<div class="g8"><a class="btn btn-lg btn-block is-disabled">Hand over order</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Hand over without code</a></div></div></div></div></div>
+<div class="cz-col"><div class="cz-cap">Phone · four digits, Hand over order enabled</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Mama T's Kitchen</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi on"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Enter the pickup code</div><p class="t-meta" style="margin:4px 0 0">Ask Amara Okafor for the 4-digit code on their order screen.</p></div>
+<div class="cbox"><span class="">4</span><span class="">7</span><span class="">2</span><span class="">9</span></div>
+<span class="hint" style="text-align:center">The code works for this order only.</span>
+<div class="g8"><a class="btn btn-lg btn-block">Hand over order</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Hand over without code</a></div></div></div></div></div>
+<div class="cz-col"><div class="cz-cap">Phone · wrong code</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Mama T's Kitchen</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi on"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Enter the pickup code</div><p class="t-meta" style="margin:4px 0 0">Ask Amara Okafor for the 4-digit code on their order screen.</p></div>
+<div class="cbox"><span class="er">4</span><span class="er">7</span><span class="er">1</span><span class="er">8</span></div>
+<span class="err" style="justify-content:center"><i data-i="triangle-alert" style="--s:14px"></i>Check the code with the buyer</span>
+<div class="g8"><a class="btn btn-lg btn-block is-disabled">Hand over order</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Hand over without code</a></div></div></div></div></div></div>
+<div class="cz-grid"><div class="cz-col"><div class="cz-cap">Phone · Hand over without code, reason required</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Mama T's Kitchen</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi on"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Hand over without a code?</div><p class="t-meta" style="margin:4px 0 0">Use this only if the buyer cannot show the code. Your reason is saved with the order.</p></div>
+<div class="field"><label class="label">Reason</label><div class="opts"><span class="opt">Buyer lost the code</span><span class="opt">Buyer's phone is off</span><span class="opt">I know this buyer</span><span class="opt on">Other</span></div></div>
+<div class="field"><label class="label">Describe what happened</label><textarea class="textarea is-error" style="min-height:76px"></textarea><span class="err"><i data-i="triangle-alert" style="--s:14px"></i>Add a short note about what happened.</span></div>
+<div class="g8"><a class="btn btn-lg btn-block">Hand over without code</a><a class="btn btn-secondary btn-lg btn-block">Back to code</a></div></div></div></div></div>
+<div class="cz-col"><div class="cz-cap">Phone · no reason chosen</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Mama T's Kitchen</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi on"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Hand over without a code?</div><p class="t-meta" style="margin:4px 0 0">Use this only if the buyer cannot show the code. Your reason is saved with the order.</p></div>
+<div class="field"><label class="label">Reason</label><div class="opts"><span class="opt er">Buyer lost the code</span><span class="opt er">Buyer's phone is off</span><span class="opt er">I know this buyer</span><span class="opt er">Other</span></div><span class="err"><i data-i="triangle-alert" style="--s:14px"></i>Choose a reason.</span></div>
+
+<div class="g8"><a class="btn btn-lg btn-block">Hand over without code</a><a class="btn btn-secondary btn-lg btn-block">Back to code</a></div></div></div></div></div>
+<div class="cz-col"><div class="cz-cap">Phone · Russian, wrong code</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Lagos Pantry</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Главная</span><span class="s-bi on"><i data-i="clipboard-list"></i>Заказы</span><span class="s-bi"><i data-i="message-square"></i>Чаты</span><span class="s-bi"><i data-i="package"></i>Каталог</span><span class="s-bi"><i data-i="menu"></i>Ещё</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Введите код получения</div><p class="t-meta" style="margin:4px 0 0">Попросите у Амары Окафор 4-значный код на экране заказа.</p></div>
+<div class="cbox"><span class="er">4</span><span class="er">7</span><span class="er">1</span><span class="er">8</span></div>
+<span class="err" style="justify-content:center"><i data-i="triangle-alert" style="--s:14px"></i>Проверьте код вместе с покупателем</span>
+<div class="g8"><a class="btn btn-lg btn-block is-disabled">Выдать заказ</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Выдать без кода</a></div></div></div></div></div></div>
+<div class="cz-grid"><div class="cz-col"><div class="cz-cap">Phone · Russian, without code</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Lagos Pantry</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Главная</span><span class="s-bi on"><i data-i="clipboard-list"></i>Заказы</span><span class="s-bi"><i data-i="message-square"></i>Чаты</span><span class="s-bi"><i data-i="package"></i>Каталог</span><span class="s-bi"><i data-i="menu"></i>Ещё</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Выдать заказ без кода?</div><p class="t-meta" style="margin:4px 0 0">Используйте это, только если покупатель не может показать код. Причина сохранится в заказе.</p></div>
+<div class="field"><label class="label">Причина</label><div class="opts"><span class="opt">Покупатель потерял код</span><span class="opt">У покупателя выключен телефон</span><span class="opt">Я знаю этого покупателя</span><span class="opt on">Другое</span></div></div>
+<div class="field"><label class="label">Опишите, что произошло</label><textarea class="textarea is-error" style="min-height:76px"></textarea><span class="err"><i data-i="triangle-alert" style="--s:14px"></i>Коротко напишите, что произошло.</span></div>
+<div class="g8"><a class="btn btn-lg btn-block">Выдать без кода</a><a class="btn btn-secondary btn-lg btn-block">Назад к коду</a></div></div></div></div></div>
+<div class="cz-col"><div class="cz-cap">Phone · Russian, code entry</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="s-top"><span class="s-biz" style="padding:0;min-width:0"><span class="logo">M</span><span style="min-width:0"><b style="font-size:14px;display:block" class="trunc">Lagos Pantry</b><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></span><i data-i="menu" style="--s:22px"></i></div><div class="screen"><div class="scroll" style="padding:10px 16px 20px"><div class="bk" style="padding:12px 0"><i style="height:30px;width:60%;border-radius:8px"></i><i style="height:40px;width:40%"></i><i></i><i></i></div></div></div><div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Главная</span><span class="s-bi on"><i data-i="clipboard-list"></i>Заказы</span><span class="s-bi"><i data-i="message-square"></i>Чаты</span><span class="s-bi"><i data-i="package"></i>Каталог</span><span class="s-bi"><i data-i="menu"></i>Ещё</span></div><div class="homebar"></div><div class="ovl"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div><div class="sheet-t">Введите код получения</div><p class="t-meta" style="margin:4px 0 0">Попросите у Амары Окафор 4-значный код на экране заказа.</p></div>
+<div class="cbox"><span class="">4</span><span class="">7</span><span class="act"></span><span class=""></span></div>
+<span class="hint" style="text-align:center">Код действует только для этого заказа.</span>
+<div class="g8"><a class="btn btn-lg btn-block is-disabled">Выдать заказ</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Выдать без кода</a></div></div></div></div></div></div>
+<div class="cz-grid"><div class="cz-col"><div class="cz-cap">Desktop · centred dialog</div><div class="desk"><div class="desk-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">seller.ciuna.com/orders/CIU-1008</span></div><div class="desk-body" style="min-height:600px"><aside class="s-side"><div style="padding:4px 8px 4px"><img src="../../assets/logos/ciuna.svg" alt="Ciuna" style="height:28px;display:block"></div><nav class="s-nav"><span class="s-link"><i data-i="house"></i>Home</span><span class="s-link on"><i data-i="clipboard-list"></i>Orders</span><span class="s-link"><i data-i="message-square"></i>Messages</span><span class="s-link"><i data-i="package"></i>Catalog</span><span class="s-link"><i data-i="wallet"></i>Earnings</span><span class="s-link"><i data-i="star"></i>Reviews</span><span class="s-link"><i data-i="menu"></i>More</span></nav><div style="border-top:1px solid var(--hairline);padding-top:12px"><div class="s-biz"><span class="logo">M</span><span class="grow"><b style="font-size:14px">Mama T's Kitchen</b><br><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></div></div></aside><main class="s-main" style="padding:32px 36px"><div style="margin-bottom:6px"><a class="back"><i data-i="arrow-left"></i>Back to orders</a></div><div class="page-h" style="margin-bottom:12px"><div><h1>Order CIU-1008</h1><p>Slot today 13:00 to 13:30 · Tverskaya 12</p></div><span class="badge badge-success"><i data-i="circle-check-big"></i>Ready for pickup</span></div><div class="bk" style="padding:0"><i style="height:160px"></i><i style="height:120px"></i></div></main></div><div class="ovl mid" style="align-items:center"><div class="scrim"></div><div class="dialog" style="position:relative;width:440px;padding:24px;display:grid;gap:16px"><div><div class="sheet-t">Enter the pickup code</div><p class="t-meta" style="margin:4px 0 0">Ask Amara Okafor for the 4-digit code on their order screen.</p></div>
+<div class="cbox"><span class="">4</span><span class="">7</span><span class="">2</span><span class="">9</span></div>
+<span class="hint" style="text-align:center">The code works for this order only.</span>
+<div class="g8"><a class="btn btn-lg btn-block">Hand over order</a><a class="btn btn-ghost btn-lg btn-block" style="color:var(--primary-text)">Hand over without code</a></div></div></div></div></div></div>
+<div class="rules" style="max-width:1160px;margin:0 auto"><div class="cz-section"><p class="cz-h">Use</p><ul><li>Open the numeric keypad at once and move focus box by box.</li><li>On a wrong code say what to do: Check the code with the buyer.</li><li>Keep Hand over without code quiet, below the primary button, and ask for a reason.</li></ul></div><div class="cz-section"><p class="cz-h">Don't</p><ul><li>Don't reveal the code to the seller anywhere.</li><li>Don't block the handover after a wrong code; the seller can use the reason path.</li><li>Don't use red for the code boxes except on a wrong code.</li></ul></div></div>
+
+</div></div></body></html>

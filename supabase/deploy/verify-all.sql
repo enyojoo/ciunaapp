@@ -90,6 +90,15 @@ with checks as (
   union all
   select 'expert-credentials-review.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
     from unnest(array['expert_profiles.credentials_review', 'expert_profiles.credentials_review_reason', 'expert_profiles.credentials_reviewed_by', 'expert_profiles.credentials_reviewed_at']) as c
+  union all
+  select 'pickup-and-delivery-requests.sql', 'table ' || c, to_regclass('public.' || c) is not null
+    from unnest(array['vendor_pickup_points', 'marketplace_order_delivery']) as c
+  union all
+  select 'pickup-and-delivery-requests.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
+    from unnest(array['hub_vendors.delivery_requests_enabled', 'marketplace_orders.pickup_point_id', 'marketplace_orders.pickup_slot_start', 'marketplace_orders.pickup_code', 'marketplace_orders.pickup_reminder_sent_at', 'marketplace_orders.delivery_nudge_sent_at']) as c
+  union all
+  select 'pickup-and-delivery-requests.sql', 'function ' || f, exists (select 1 from pg_proc where proname = f)
+    from unnest(array['marketplace_pickup_ready', 'marketplace_handover', 'marketplace_arrange_delivery', 'marketplace_claim_pickup_reminders', 'marketplace_claim_delivery_nudges', 'marketplace_logistics_exceptions', 'marketplace_logistics_stats', 'marketplace_add_note']) as f
 )
 select file, what, ok from checks order by ok, file, what;
 

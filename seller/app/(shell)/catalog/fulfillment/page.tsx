@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, Check, Circle, Plus, Trash2 } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Circle, HelpCircle, Plus, Trash2 } from "lucide-react"
 import { Banner, Button, Card, CardBody, CardHeader, Chip, Field, Input, PageHeader, Select, Skeleton, Switch, Textarea, useToast } from "@ciuna/ui-web"
 import { RU_CITIES } from "@ciuna/shared"
 import { api, ApiError } from "@/lib/api"
@@ -10,6 +10,10 @@ import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { CURRENCIES } from "@/components/catalog/csv"
 import { num, type FulfillmentData } from "@/components/catalog/shared"
+import { PickupPointsSection } from "@/components/fulfillment/pickup-points-section"
+import { CarrierGuideSheet } from "@/components/orders/carrier-guide"
+import { useGuideText } from "@/lib/carrier-guides"
+import type { PickupPoint } from "@/components/fulfillment/shared"
 
 interface Zone { city: string; district: string; fee: string; currency: string; active: boolean; eta: string }
 const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
@@ -25,6 +29,7 @@ const ctl = "h-12 md:h-11"
 
 export default function FulfillmentPage() {
   const { t, locale } = useT()
+  const guideT = useGuideText()
   const errText = useErrorText()
   const toast = useToast()
   const { merchant } = useSeller()
@@ -32,13 +37,15 @@ export default function FulfillmentPage() {
   const currency = merchant?.default_currency ?? "USD"
 
   const [loaded, setLoaded] = React.useState(false)
-  const [location, setLocation] = React.useState("")
-  const [hours, setHours] = React.useState("")
   const [notes, setNotes] = React.useState("")
   const [zones, setZones] = React.useState<Zone[]>([])
   const [sched, setSched] = React.useState<Sched>(emptySched)
   const [timeZone, setTimeZone] = React.useState("UTC")
   const [paused, setPaused] = React.useState(false)
+  const [deliveryRequests, setDeliveryRequests] = React.useState(false)
+  const [points, setPoints] = React.useState<PickupPoint[] | null>(null)
+  const [guide, setGuide] = React.useState(false)
+  const [ownOpen, setOwnOpen] = React.useState(false)
   const [minAmount, setMinAmount] = React.useState("")
   const [minCurrency, setMinCurrency] = React.useState("")
   const zoneNames = React.useMemo(() => { const l = zoneList(); return l.includes(timeZone) ? l : [timeZone, ...l] }, [timeZone])
@@ -51,8 +58,7 @@ export default function FulfillmentPage() {
   // Seed once from the first data we get; later background refreshes never overwrite edits.
   React.useEffect(() => {
     if (!q.data || loaded) return
-    setLocation(q.data.pickup.location ?? "")
-    setHours(q.data.pickup.hours ?? "")
+    setDeliveryRequests(q.data.deliveryRequests === true)
     setNotes(q.data.notes ?? "")
     setSched({ ...emptySched(), ...Object.fromEntries(Object.entries(q.data.hours ?? {}).map(([d, r]) => [d, (r ?? []).map((x) => ({ open: x.open, close: x.close }))])) })
     setTimeZone(q.data.timeZone || "UTC")
@@ -70,7 +76,7 @@ export default function FulfillmentPage() {
     return () => window.removeEventListener("beforeunload", h)
   }, [dirty])
 
-  const hasPickup = location.trim().length > 0
+  const hasPickup = (points ?? []).some((p) => p.active)
   const hasZone = zones.some((z) => z.active && z.city.trim() && z.district.trim())
   const touch = () => setDirty(true)
   const upd = (i: number, patch: Partial<Zone>) => { setZones((z) => z.map((x, j) => (j === i ? { ...x, ...patch } : x))); touch() }
@@ -89,14 +95,15 @@ export default function FulfillmentPage() {
       seen.add(key(z))
     })
     setFieldErrors(errs)
-    if (Object.keys(errs).length) return
+    if (Object.keys(errs).length) { setOwnOpen(true); return }
     setBusy(true)
     try {
       if (timeZone !== (q.data?.timeZone || "UTC")) await api("/api/merchant/profile", { method: "PATCH", json: { time_zone: timeZone } })
       await api("/api/merchant/fulfillment", {
         method: "PUT",
         json: {
-          pickup: { location: location.trim(), hours: hours.trim() },
+          // No `pickup` key: pickup points are saved on their own, and sending it would overwrite the old single address.
+          deliveryRequests,
           notes: notes.trim(),
           paused,
           hours: Object.fromEntries(DAY_KEYS.filter((d) => sched[d].length).map((d) => [d, sched[d]])),
@@ -127,9 +134,10 @@ export default function FulfillmentPage() {
         <div className="space-y-4"><Skeleton className="h-52" /><Skeleton className="h-64" /></div>
       ) : (
         <form onSubmit={save} className="space-y-4" noValidate>
+          <CarrierGuideSheet open={guide} onOpenChange={setGuide} />
           {error ? <Banner tone="destructive" title={error} /> : null}
-          {!hasPickup ? <Banner tone="warning" title={t("catalog.fulfilment.pickupMissing")} /> : null}
-          {!hasZone ? <Banner tone="warning" title={t("catalog.fulfilment.zonesMissing")} /> : null}
+          {points && !hasPickup ? <Banner tone="warning" title={t("pickup.missing")} /> : null}
+          {deliveryRequests && !merchant?.contact_phone ? <Banner tone="warning" title={t("dr.phoneMissing.title")} action={<Link href="/profile" className="text-sm font-semibold underline underline-offset-4">{t("dr.phoneMissing.action")}</Link>}>{t("dr.phoneMissing.body")}</Banner> : null}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <div className="space-y-4">
           <Card>
@@ -142,15 +150,18 @@ export default function FulfillmentPage() {
             </CardBody>
           </Card>
 
+          <PickupPointsSection storeTimeZone={timeZone} onPoints={setPoints} />
+
           <Card>
-            <CardHeader title={t("catalog.fulfilment.pickup")} description={t("catalog.fulfilment.pickupHint")} />
+            <CardHeader title={t("dr.title")} description={t("dr.help")} />
             <CardBody className="space-y-4">
-              <Field label={t("catalog.fulfilment.location")}>
-                <Input className={ctl} value={location} maxLength={300} onChange={(e) => { setLocation(e.target.value); touch() }} />
-              </Field>
-              <Field label={t("catalog.fulfilment.hours")} hint={t("catalog.fulfilment.hoursHint")}>
-                <Input className={ctl} value={hours} maxLength={200} onChange={(e) => { setHours(e.target.value); touch() }} />
-              </Field>
+              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+                <Switch checked={deliveryRequests} disabled={!deliveryRequests && !merchant?.contact_phone} onCheckedChange={(v) => { setDeliveryRequests(v); touch() }} label={t("dr.title")} />
+                {t(deliveryRequests ? "dr.on" : "dr.off")}
+              </label>
+              {!deliveryRequests && !merchant?.contact_phone ? <p className="text-sm text-muted">{t("dr.phoneNeeded")}</p> : null}
+              <p className="text-sm text-muted">{t("dr.payer")}</p>
+              <Button type="button" variant="secondary" className="min-h-12 md:min-h-11" onClick={() => setGuide(true)}><HelpCircle />{guideT("guide.sheet.title")}</Button>
               <Field label={t("catalog.fulfilment.notes")}>
                 <Textarea rows={3} value={notes} maxLength={1000} onChange={(e) => { setNotes(e.target.value); touch() }} />
               </Field>
@@ -204,6 +215,11 @@ export default function FulfillmentPage() {
           </Card>
 
           <Card>
+            <button type="button" aria-expanded={ownOpen} aria-controls="own-delivery" onClick={() => setOwnOpen((v) => !v)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-5">
+              <span className="min-w-0 flex-1"><span className="block text-base font-semibold text-ink">{t("dr.own.title")}</span><span className="block text-sm text-muted">{t("dr.own.help")}</span></span>
+              <ChevronDown className={`size-5 shrink-0 text-muted transition-transform ${ownOpen ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            <div id="own-delivery" hidden={!ownOpen} className="border-t border-hairline">
             <CardHeader title={t("catalog.fulfilment.zones")} description={t("catalog.fulfilment.zonesHint")} />
             <CardBody className="space-y-4">
               <datalist id="ru-cities">{RU_CITIES.map((c) => <option key={c.en} value={c.en} label={c.ru} />)}</datalist>
@@ -241,6 +257,7 @@ export default function FulfillmentPage() {
                 {t("catalog.fulfilment.addZone")}
               </Button>
             </CardBody>
+            </div>
           </Card>
 
           </div>
@@ -250,7 +267,7 @@ export default function FulfillmentPage() {
               <ul className="space-y-3">
                 {[
                   { ok: hasPickup, label: t("catalog.fulfilment.unlock.pickup"), help: t("catalog.fulfilment.unlock.pickupHelp") },
-                  { ok: hasZone, label: t("catalog.fulfilment.unlock.delivery"), help: t("catalog.fulfilment.unlock.deliveryHelp") },
+                  { ok: hasZone || deliveryRequests, label: t("catalog.fulfilment.unlock.delivery"), help: t("catalog.fulfilment.unlock.deliveryHelp") },
                   { ok: true, label: t("catalog.fulfilment.unlock.digital"), help: t("catalog.fulfilment.unlock.digitalHelp") },
                 ].map((u) => (
                   <li key={u.label} className="flex items-start gap-3">

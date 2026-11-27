@@ -9,10 +9,13 @@ import {
   type FulfillmentMode,
   type MarketplaceOrder,
   type MarketplaceMethod,
+  DELIVERY_WINDOWS,
 } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
 import { generateTransactionId } from "@/lib/transaction-id"
 import { isYooKassaConfigured } from "@/lib/yookassa"
+import { loadActivePoints, toPointInfo, toSlotSettings, type PickupPointRow } from "./pickup-points"
+import { findSlot, hasSlots } from "./pickup-slots"
 
 export const db = () => createServerClient()
 export class MarketplaceError extends Error {
@@ -140,6 +143,33 @@ export async function methods(
   return { options, rows: Object.fromEntries(rows.map((r) => [r.id, r])) }
 }
 
+/**
+ * What a product allows. `pickup` is pickup only; `delivery` is any physical way the store offers (pickup, a delivery request,
+ * or its own delivery zones), so the buyer chooses at checkout; anything else (digital) stands alone.
+ */
+export function modesOfProduct(mode: string): FulfillmentMode[] {
+  if (mode === "pickup") return ["pickup"]
+  if (mode === "delivery") return ["pickup", "delivery_request", "delivery"]
+  return [mode as FulfillmentMode]
+}
+
+/**
+ * The ways a cart can be received: what every product allows, narrowed to what the store offers
+ * (an active pickup point, delivery requests switched on, an active zone in the product currency).
+ */
+export function storeModes(
+  allowed: FulfillmentMode[],
+  store: { pickupPoints: number; deliveryRequests: boolean; zones: number },
+): FulfillmentMode[] {
+  const offered = allowed.filter((m) =>
+    m === "pickup" ? store.pickupPoints > 0 : m === "delivery_request" ? store.deliveryRequests : m === "delivery" ? store.zones > 0 : true,
+  )
+  if (offered.length) return offered
+  // Nothing matches: a delivery product keeps its own mode so checkout can say it cannot deliver here; pickup-only has nothing to show.
+  assert(!allowed.includes("pickup") || allowed.includes("delivery"), "PICKUP_UNAVAILABLE")
+  return allowed.includes("delivery") ? ["delivery"] : allowed
+}
+
 export async function buildQuote(userId: string, input: MarketplacePreviewInput) {
   assert(input?.source && ["cart", "product", "expert"].includes(input.source.kind), "INVALID_SOURCE", 400)
   let products: any[] = [],
@@ -149,6 +179,8 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     slot: any = null,
     service: any = null,
     profile: any = null
+  let allowed: FulfillmentMode[] | null = null
+  let points: PickupPointRow[] = []
   let line: "food" | "mart" | "experts" = "mart",
     currency = "",
     modes: FulfillmentMode[] = [],
@@ -259,8 +291,9 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
       ).toUpperCase()
       assert(!currency || cur === currency, "MIXED_CURRENCY")
       currency = cur
-      assert(!modes.length || modes[0] === p.fulfillment_mode, "MIXED_FULFILLMENT")
-      modes = [p.fulfillment_mode]
+      const productModes = modesOfProduct(p.fulfillment_mode)
+      allowed = allowed ? allowed.filter((m) => productModes.includes(m)) : productModes
+      assert(allowed.length > 0, "MIXED_FULFILLMENT")
       requirePhone ||= p.require_phone ?? p.fulfillment_mode !== "digital"
       productVersions[p.id] = p.updated_at
       lines.push({
@@ -291,17 +324,38 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     }
     line = products[0].service_line_slug
     instructions = vendor?.fulfillment_notes || ""
-    if (modes[0] === "pickup") {
-      assert(vendor?.pickup_location && vendor?.pickup_hours, "PICKUP_UNAVAILABLE")
-      instructions = [vendor.pickup_location, vendor.pickup_hours, instructions].filter(Boolean).join("\n")
-    }
+    const physical = (allowed || []).some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")
+    if (vendor && physical) {
+      points = await loadActivePoints(vendor.id)
+      const { count: zoneCount, error: zoneCountError } = await db()
+        .from("marketplace_zones")
+        .select("id", { count: "exact", head: true })
+        .eq("vendor_id", vendor.id)
+        .eq("active", true)
+        .eq("currency", currency)
+      check(zoneCountError)
+      modes = storeModes(allowed!, { pickupPoints: points.length, deliveryRequests: vendor.delivery_requests_enabled === true, zones: zoneCount ?? 0 })
+    } else modes = allowed || []
   }
   const fulfillmentMode = input.fulfillmentMode || modes[0]
   assert(modes.includes(fulfillmentMode), "INVALID_FULFILLMENT", 400)
-  const pickupLocation =
-    fulfillmentMode === "pickup" && vendor?.pickup_location ? String(vendor.pickup_location) : undefined
-  const pickupHours =
-    fulfillmentMode === "pickup" && vendor?.pickup_hours ? String(vendor.pickup_hours) : undefined
+  // Pickup: the chosen point (the only one, when the store has one) and the chosen slot, if the point has slots.
+  let point: PickupPointRow | undefined
+  let slotStart: string | undefined, slotEnd: string | undefined
+  if (fulfillmentMode === "pickup") {
+    point = input.pickupPointId ? points.find((x) => x.id === input.pickupPointId) : points.length === 1 ? points[0] : undefined
+    assert(!input.pickupPointId || point, "PICKUP_UNAVAILABLE")
+    if (point && input.pickupSlotStart) {
+      const found = findSlot(toSlotSettings(point), input.pickupSlotStart, Date.now())
+      assert(found, "SLOT_UNAVAILABLE")
+      slotStart = found.start
+      slotEnd = found.end
+    }
+  }
+  const pointInfo = point ? toPointInfo(point) : undefined
+  const pickupLocation = pointInfo?.address
+  const pickupHours = pointInfo?.hoursText
+  if (pointInfo) instructions = [pointInfo.address, pointInfo.hoursText, pointInfo.note, instructions].filter(Boolean).join("\n")
   const fulfillmentNotes = vendor?.fulfillment_notes ? String(vendor.fulfillment_notes) : undefined
   const { data: zoneRows, error: zoneError } = vendor
     ? await db().from("marketplace_zones").select("*").eq("vendor_id", vendor.id).eq("active", true)
@@ -357,10 +411,10 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     corridorFeeType: rate.fee_type,
     corridorFeeAmount: Number(rate.fee_amount || 0),
   })
-  // The minimum only applies to delivery, and only when it is set in the same currency as the products.
+  // The minimum only applies to delivery (zone delivery and delivery requests), and only when it is set in the same currency as the products.
   const minAmount = vendor?.min_order_amount != null ? Number(vendor.min_order_amount) : null
   const minOrder =
-    minAmount != null && fulfillmentMode === "delivery" && vendor?.min_order_currency === currency
+    minAmount != null && (fulfillmentMode === "delivery" || fulfillmentMode === "delivery_request") && vendor?.min_order_currency === currency
       ? { amount: minAmount, currency, met: totals.subtotal >= minAmount }
       : undefined
   const storeClosed = vendor ? storeClosedState(vendor) : undefined
@@ -387,6 +441,11 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     instructions,
     ...(pickupLocation ? { pickupLocation } : {}),
     ...(pickupHours ? { pickupHours } : {}),
+    // The store's slug lets the checkout ask for pickup slots without being told which store it is.
+    ...(vendor?.slug ? { vendorSlug: String(vendor.slug) } : {}),
+    ...(points.length && modes.includes("pickup") ? { pickupPoints: points.map(toPointInfo) } : {}),
+    ...(point ? { pickupPointId: point.id, pickupPointName: point.name, pickupTimeZone: point.time_zone } : {}),
+    ...(slotStart ? { pickupSlotStart: slotStart, pickupSlotEnd: slotEnd } : {}),
     ...(fulfillmentNotes ? { fulfillmentNotes } : {}),
     ...(slot ? { slotStart: slot.slot_start, slotEnd: slot.slot_end, timezone: service.timezone } : {}),
     fulfillmentMinutes: Math.max(
@@ -402,6 +461,7 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
       (await lineCheckoutEnabled(line)) &&
       available.options.length > 0 &&
       (fulfillmentMode !== "delivery" || !!zone) &&
+      (fulfillmentMode !== "pickup" || (!!point && (!hasSlots(point.schedule || {}) || !!slotStart))) &&
       (minOrder?.met ?? true) &&
       !storeClosed,
   }
@@ -501,7 +561,15 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
       check(error)
     }
     assert(address.length >= 5 && address.length <= 2000, "ADDRESS_REQUIRED", 400)
+  } else if (snapshot.fulfillmentMode === "delivery_request") {
+    if (body.deliveryAddressId) {
+      const saved = await row("delivery_addresses", body.deliveryAddressId)
+      assert(saved.user_id === user.id, "NOT_FOUND", 404)
+      address = saved.address_line
+    }
+    assert(address.length >= 5 && address.length <= 2000, "ADDRESS_REQUIRED", 400)
   } else address = ""
+  assert(body.deliveryWindow == null || DELIVERY_WINDOWS.includes(body.deliveryWindow), "INVALID_DELIVERY_WINDOW", 400)
   for (const line of snapshot.lines) {
     const answers = body.lineFormAnswers?.[line.id] || {}
     assert(!Array.isArray(answers) && typeof answers === "object", "INVALID_FORM", 400)
@@ -540,6 +608,9 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
     contactPhone: body.contactPhone?.trim() || null,
     contactEmail: user.email,
     deliveryAddressLine: address || null,
+    ...(snapshot.fulfillmentMode === "delivery_request"
+      ? { deliveryWindow: body.deliveryWindow || "any", deliveryNote: String(body.deliveryNote || "").trim().slice(0, 500) }
+      : {}),
     note: String(body.note || "").slice(0, 4000),
     lineFormAnswers: body.lineFormAnswers || {},
   }
@@ -556,6 +627,11 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
   })
   check(error)
   return data as string
+}
+/** Runs one of the pickup and delivery-request functions and turns a database error into a MarketplaceError code. */
+export async function callOrderFunction(fn: "marketplace_pickup_ready" | "marketplace_handover" | "marketplace_arrange_delivery" | "marketplace_add_note", args: Record<string, unknown>) {
+  const result = await db().rpc(fn, args)
+  check(result.error)
 }
 export async function transition(
   orderId: string,
@@ -627,23 +703,30 @@ export async function getOrder(id: string, userId?: string, admin = false): Prom
 
 /** Payment method name, product photos and refund for the order screen. Each is optional: a failed lookup only hides it. */
 async function orderExtras(
-  order: { id: string; snapshot?: { methods?: { id: string; rail: string; name: string }[]; lines?: { productId?: string }[] } },
+  order: { id: string; fulfillment_mode?: string; snapshot?: { methods?: { id: string; rail: string; name: string }[]; lines?: { productId?: string }[] } },
   attempts: { method_id?: string | null; rail?: string; active?: boolean }[],
-): Promise<Pick<MarketplaceOrder, "paymentMethodName" | "lineImages" | "refund">> {
+): Promise<Pick<MarketplaceOrder, "paymentMethodName" | "lineImages" | "refund" | "delivery">> {
   const methods = order.snapshot?.methods || []
   const att = attempts.find((x) => x.active) || attempts[0]
   const method = att ? methods.find((m) => m.id === att.method_id) || methods.find((m) => m.rail === att.rail) : undefined
   const productIds = [...new Set((order.snapshot?.lines || []).map((l) => l.productId).filter((v): v is string => typeof v === "string" && uuid.test(v)))]
-  const [products, refunds] = await Promise.all([
+  const [products, refunds, arrangement] = await Promise.all([
     productIds.length ? db().from("hub_products").select("id,image_url").in("id", productIds) : Promise.resolve({ data: [] as { id: string; image_url: string | null }[], error: null }),
     db().from("marketplace_refunds").select("amount,currency,state,created_at,completed_at").eq("order_id", order.id).order("created_at", { ascending: false }).limit(1),
+    order.fulfillment_mode === "delivery_request"
+      ? db().from("marketplace_order_delivery").select("carrier,fee_amount,fee_currency,eta_text,tracking_url,tracking_ref,note,arranged_at,updated_at").eq("order_id", order.id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ])
+  const d = arrangement.error ? null : (arrangement.data as { carrier: string; fee_amount: number | string | null; fee_currency: string | null; eta_text: string | null; tracking_url: string | null; tracking_ref: string | null; note: string | null; arranged_at: string; updated_at: string } | null)
   const lineImages: Record<string, string> = {}
   for (const p of (products.error ? [] : products.data) || []) if (p.image_url && /^https:\/\//i.test(p.image_url)) lineImages[p.id] = p.image_url
   const r = refunds.error ? null : (refunds.data as { amount: number | string; currency: string; state: "pending" | "completed"; created_at: string; completed_at: string | null }[] | null)?.[0]
   return {
     paymentMethodName: method?.name || null,
     lineImages,
+    delivery: d
+      ? { carrier: d.carrier, feeAmount: d.fee_amount != null ? Number(d.fee_amount) : null, feeCurrency: d.fee_currency, etaText: d.eta_text, trackingUrl: d.tracking_url, trackingRef: d.tracking_ref, note: d.note, arrangedAt: d.arranged_at, updatedAt: d.updated_at }
+      : null,
     refund: r ? { amount: Number(r.amount), currency: r.currency, state: r.state, createdAt: r.created_at, completedAt: r.completed_at } : null,
   }
 }

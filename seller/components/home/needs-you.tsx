@@ -1,11 +1,11 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Timer, MessageSquare, PackageMinus, FileWarning, ChevronRight, CheckCircle2 } from "lucide-react"
+import { Timer, Truck, Store, MessageSquare, PackageMinus, FileWarning, ChevronRight, CheckCircle2 } from "lucide-react"
 import { Card, CardHeader, Skeleton, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { useSeller } from "@/lib/session"
-import { minutesUntil, splitDuration } from "@/components/orders/format"
+import { clockTime, minutesUntil, splitDuration } from "@/components/orders/format"
 import { useDate } from "@/components/earnings/format"
 import type { useHomeData } from "./home-data"
 
@@ -13,7 +13,7 @@ interface Item { key: string; href: string; icon: React.ElementType; title: stri
 
 /** To-do list ordered by urgency: accept first. Each row is a real link; rows appear only when their data exists. */
 export function NeedsYou({ data, isExpert, loading }: { data: ReturnType<typeof useHomeData>; isExpert: boolean; loading: boolean }) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const { can } = useSeller()
   const date = useDate()
   const items: Item[] = []
@@ -30,6 +30,20 @@ export function NeedsYou({ data, isExpert, loading }: { data: ReturnType<typeof 
     }
     const c = newOrders.counts.new
     items.push({ key: "accept", href: isExpert ? "/bookings" : "/orders", icon: Timer, urgent: newOrders.orders.some((o) => o.overdue), title: t(isExpert ? (c === 1 ? "home.needs.acceptBooking.one" : "home.needs.acceptBooking.other") : c === 1 ? "home.needs.accept.one" : "home.needs.accept.other", { count: c }), sub })
+  }
+  // Order of the list: accept, arrange delivery, pickups today, replies, stock, documents.
+  const arrange = data.aggregate?.arrangeDelivery
+  if (can("orders") && !isExpert && arrange && arrange.count > 0) {
+    const mins = Math.max(0, -minutesUntil(arrange.since))
+    const { hours, minutes } = splitDuration(mins)
+    const time = hours > 0 ? t("orders.duration.hm", { h: hours, m: minutes }) : t("orders.duration.m", { m: minutes })
+    items.push({ key: "arrange", href: arrange.count === 1 ? `/orders/${encodeURIComponent(arrange.orderId)}#arrange-delivery` : "/orders", icon: Truck, title: t(arrange.count === 1 ? "home.needs.arrange.one" : "home.needs.arrange.other", { count: arrange.count }), sub: arrange.customerName ? t("home.needs.arrangeSub", { time, name: arrange.customerName }) : t("home.needs.arrangeSubNoName", { time }) })
+  }
+  const pickups = data.aggregate?.pickupsToday
+  if (can("orders") && !isExpert && pickups && pickups.count > 0) {
+    const next = pickups.next
+    const sub = next ? [t("home.needs.pickupsNext", { time: clockTime(next.start, data.aggregate?.timeZone, locale) }), next.customerName, next.pointName].filter(Boolean).join(" · ") : t("home.needs.pickupsNone")
+    items.push({ key: "pickups", href: "/orders", icon: Store, title: t("home.needs.pickups", { count: pickups.count }), sub })
   }
   if (can("messages")) {
     const th = data.messages.data?.threads.find((x) => x.unread > 0)

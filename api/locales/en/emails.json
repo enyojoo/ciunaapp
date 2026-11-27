@@ -207,6 +207,14 @@
         "title": "Work has started",
         "body": "Order {{id}} is being prepared."
       },
+      "ready": {
+        "title": "Ready for pickup",
+        "body": "Order {{id}} is ready for pickup."
+      },
+      "delivery_arranged": {
+        "title": "Delivery arranged",
+        "body": "The seller arranged delivery for order {{id}}. See the details in the app."
+      },
       "fulfill": {
         "title": "Order complete",
         "body": "Order {{id}} is complete. Tell us how it went."
@@ -245,6 +253,12 @@
       "reminder": {
         "title": "Session starting soon",
         "body": "Your session with {{name}} starts in about an hour."
+      }
+    },
+    "pickup": {
+      "reminder": {
+        "title": "Pickup in about an hour",
+        "body": "Your order {{id}} is ready to collect at {{time}} from {{place}}."
       }
     },
     "expert": {

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Marketplace" height=883 width=900 subtitle="The SLA countdown chip: running, warning under 5 minutes, overdue in words, hours and minutes, and no timer" -->
+<!-- @dsCard group="Marketplace" height=1431 width=900 subtitle="The countdown chip: SLA running, warning and overdue, plus pickup slot timers (warning inside 15 minutes, started, ended), hours and minutes, and no timer" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>DueTimer</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
 <style>
@@ -13,6 +13,186 @@
 .tbl .h{font:600 12px/16px var(--font-web);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .two ul{margin:0;padding-left:18px;font-size:14px;line-height:22px}
+
+.grow{flex:1;min-width:0}
+
+.row{display:flex;align-items:center;gap:10px}
+
+.rowt{display:flex;align-items:flex-start;gap:10px}
+
+.between{justify-content:space-between}
+
+.wrap{flex-wrap:wrap}
+
+.g4{display:grid;gap:4px}
+.g6{display:grid;gap:6px}
+.g8{display:grid;gap:8px}
+.g12{display:grid;gap:12px}
+.g16{display:grid;gap:16px}
+.g20{display:grid;gap:20px}
+
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.desk{position:relative}
+
+.s-side{position:relative}
+
+.phone .card-h{padding:14px 16px}
+
+.phone .card-b{padding:14px 16px}
+
+.phone .input,.phone .select{height:48px}
+
+.phone .textarea{padding:12px 14px}
+
+.ovl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+
+.ovl.mid{justify-content:center;padding:0 22px}
+
+.ovl .scrim{position:absolute;inset:0}
+
+.ovl .sheet{position:relative;padding:8px 16px 28px;display:grid;gap:14px}
+
+.ovl .dialog{position:relative;padding:20px;display:grid;gap:14px}
+
+.sheet-t{font:600 18px/24px var(--font-web)}
+
+.sheet-f{display:flex;gap:10px}
+
+.sheet-f>*{flex:1}
+
+.tall{position:relative;height:93%;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:var(--shadow-lg)}
+
+.tall .grab{width:40px;height:4px;border-radius:2px;background:var(--hairline);margin:10px auto 0;flex-shrink:0}
+
+.tall .th{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 20px;flex-shrink:0}
+
+.tall .th .x{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+
+.tall .tb{flex:1;min-height:0;overflow:hidden;padding:4px 20px 12px;display:grid;gap:14px;align-content:start}
+
+.tall .tf{padding:12px 16px 26px;border-top:1px solid var(--hairline);display:grid;gap:8px;flex-shrink:0;background:var(--surface)}
+
+.lnk{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 14px/1 var(--font-web);color:var(--primary-text)}
+
+.lnk .ic{--s:16px}
+
+.lnk.bad{color:var(--destructive-text)}
+
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 14px/1 var(--font-web);color:var(--primary-text)}
+
+.back .ic{--s:16px}
+
+.nb{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-card);font-size:14px;line-height:20px}
+
+.nb b{font-weight:600;display:block}
+
+.nb .ic{--s:18px;margin-top:1px}
+
+.nb.warn{background:var(--warning-surface);color:var(--warning-text)}
+
+.nb.info{background:var(--neutral-surface);color:var(--neutral-text)}
+
+.nb.ok{background:var(--success-surface);color:var(--success-text)}
+
+.nb.bad{background:var(--destructive-surface);color:var(--destructive-text)}
+
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+
+.sw-row .sw-l{display:flex;align-items:center;gap:12px;font:500 14px/20px var(--font-web)}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+
+.opt{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--input-edge);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px/1 var(--font-web);color:var(--ink)}
+
+.opt.on{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-text)}
+
+.opt.er{border-color:var(--destructive-text)}
+
+.opts.fill .opt{flex:1}
+
+.optional{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+
+.day{padding:12px 16px;display:grid;gap:8px}
+
+.day .hd{display:flex;align-items:center;gap:8px;min-height:36px}
+
+.day .hd b{flex:1;font:600 15px/20px var(--font-web)}
+
+.day .closed{color:var(--muted);font-size:14px}
+
+.rg{display:flex;align-items:center;gap:8px}
+
+.rg .input{flex:1;min-width:0;text-align:center}
+
+.rg .to{color:var(--muted);font-size:14px}
+
+.ib{width:48px;height:48px;display:inline-grid;place-items:center;color:var(--muted);flex-shrink:0}
+
+.desk .rg .input{width:110px;flex:0 0 auto;height:40px}
+
+.desk .ib{width:40px;height:40px}
+
+.pv{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-card);background:var(--neutral-surface);font-size:14px;line-height:20px}
+
+.pv .ic{--s:18px;margin-top:1px;color:var(--muted)}
+
+.pv b{font-weight:600}
+
+.pv .mt{color:var(--muted);display:block;font-size:13px;line-height:18px}
+
+.pt{padding:14px 16px;display:grid;gap:10px}
+
+.pt .nm{font:600 16px/22px var(--font-web)}
+
+.pt .ln{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:20px}
+
+.pt .ln .ic{--s:16px;margin-top:2px;color:var(--muted)}
+
+.pt.off{background:var(--paper)}
+
+.pt .acts{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--hairline);padding-top:10px}
+
+.cbox{display:flex;gap:10px;justify-content:center}
+
+.cbox span{width:64px;height:68px;border-radius:14px;border:1.5px solid var(--input-edge);background:var(--surface);display:grid;place-items:center;font:700 30px/1 var(--font-web);font-variant-numeric:tabular-nums}
+
+.cbox span.act{border-color:var(--primary);box-shadow:0 0 0 3px rgba(205,75,14,.25)}
+
+.cbox span.er{border-color:var(--destructive-text);background:var(--destructive-surface);color:var(--destructive-text)}
+
+.bk{padding:56px 16px 16px;display:grid;gap:10px;align-content:start}
+
+.bk i{display:block;height:64px;border-radius:16px;background:var(--surface);border:1px solid var(--hairline)}
+
+.stp{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+
+.stp li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-size:14px;line-height:21px}
+
+.stp li .n{width:28px;height:28px;border-radius:50%;background:var(--neutral-surface);color:var(--ink);display:grid;place-items:center;font:700 13px/1 var(--font-web)}
+
+.gd{border:1px solid var(--hairline);border-radius:var(--radius-card);background:var(--surface)}
+
+.gd .gh{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;font:600 14px/20px var(--font-web)}
+
+.gd .gh .ic{color:var(--muted)}
+
+.gd .gb{padding:4px 14px 14px;display:grid;gap:12px;border-top:1px solid var(--hairline);padding-top:14px}
+
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;border-bottom-left-radius:6px;background:var(--neutral-surface);font:400 14px/20px var(--font-web)}
+
+.sysmsg{display:grid;gap:6px;justify-items:center;text-align:center}
+
+.sysmsg .cd{max-width:92%;border:1px solid var(--hairline);background:var(--surface);border-radius:14px;padding:10px 14px;text-align:left;font-size:14px;line-height:20px}
+
+.push{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--hairline);box-shadow:var(--shadow-md);max-width:360px}
+
+.push .lg{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font:700 15px/1 var(--font-web);flex-shrink:0}
+
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.rules ul{margin:0;padding-left:18px;font-size:14px;line-height:22px}
+
 </style></head>
 <body><div class="cz-page"><div class="cz-stack">
 <div class="cz-section"><p class="cz-h">States</p>
@@ -28,6 +208,14 @@
 <div class="cz-section"><p class="cz-h">Sizes and languages</p><div class="cz-row">
 <span class="due"><i data-i="timer"></i>Due in 12 min</span><span class="due lg"><i data-i="timer"></i>Due in 12 min</span><span class="due warn"><i data-i="timer"></i>Срок через 4 мин</span><span class="due bad"><i data-i="timer"></i>Просрочено на 6 мин</span><span class="due"><i data-i="timer"></i>Prazo em 12 min</span></div>
 <p class="hint">Default 28px in cards and rows; 36px in the order detail header. It refreshes every 30 seconds, so it never shows seconds.</p></div>
+<div class="cz-section"><p class="cz-h">Slot timers (pickup)</p><div class="tbl">
+<div class="h">State</div><div class="h">Chip</div><div class="h">When</div>
+<div>Running</div><div><span class="due "><i data-i="timer"></i>Pickup in 1 h 20 min</span></div><div class="t-meta">More than 15 minutes to the slot start. Neutral.</div>
+<div>Warning</div><div><span class="due warn"><i data-i="timer"></i>Pickup in 12 min</span></div><div class="t-meta">Inside 15 minutes. Amber pair plus the word "Pickup".</div>
+<div>Slot started</div><div><span class="due warn"><i data-i="timer"></i>Slot started 5 min ago</span></div><div class="t-meta">The buyer is due. Stays amber; a pickup slot never turns red.</div>
+<div>Slot ended</div><div><span class="due warn"><i data-i="timer"></i>Slot ended 45 min ago</span></div><div class="t-meta">After the slot end plus the grace period the order becomes Not collected (amber label, not a new colour).</div>
+<div>Russian</div><div style="display:grid;gap:6px;justify-items:start"><span class="due warn"><i data-i="timer"></i>Выдача через 12 мин</span><span class="due warn"><i data-i="timer"></i>Слот начался 5 мин назад</span></div><div class="t-meta">Same rules; longer text keeps the chip on one line.</div>
+</div><p class="hint">Slot timers count to the slot start, not to the accept SLA. A New pickup order shows the accept timer (5-minute warning); once accepted the chip switches to the slot timer (15-minute warning). Refresh every 30 seconds.</p></div>
 <div class="two">
 <div class="cz-section"><p class="cz-h">Use</p><ul><li>Show it only while the order is New, Accepted or Preparing.</li><li>Say how long, in the seller's language.</li><li>Pair every colour with the words Due or Overdue.</li></ul></div>
 <div class="cz-section"><p class="cz-h">Don't</p><ul><li>Don't use orange or red for a running timer.</li><li>Don't show a live seconds countdown.</li><li>Don't hide an overdue timer after a while.</li></ul></div>

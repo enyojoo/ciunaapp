@@ -14,6 +14,7 @@ import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { RelativeAge } from "@/components/merchants/relative-age"
 import { api, formatDateTime, jsonBody, type MerchantRow } from "@/components/merchants/merchant-lib"
 import type { KybRequirements } from "@/components/merchants/requirements-editor"
+import { PickupPointsCard } from "@/components/logistics/pickup-points-card"
 import { usePermissions } from "@/lib/permissions"
 
 interface Detail {
@@ -197,6 +198,8 @@ export default function MerchantDetailPage() {
                 </div>
               </CardContent>
             </Card>
+
+            {m.type === "store" && <PickupPointsCard merchantId={id} canManage={manage} />}
 
             <Card>
               <CardHeader><CardTitle className="text-base">Team</CardTitle></CardHeader>

@@ -1,10 +1,10 @@
 "use client"
-import { Truck, Store, FileText, CalendarClock } from "lucide-react"
+import { Truck, Store, FileText, CalendarClock, PackageCheck } from "lucide-react"
 import { cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { fulfilmentKind } from "./format"
 
-const ICONS = { delivery: Truck, pickup: Store, digital: FileText, booking: CalendarClock }
+const ICONS = { delivery: Truck, deliveryRequest: PackageCheck, pickup: Store, digital: FileText, booking: CalendarClock }
 
 export function FulfilmentChip({ mode, className }: { mode: string; className?: string }) {
   const { t } = useT()

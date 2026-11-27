@@ -6,7 +6,7 @@ import { audit } from "@/lib/merchant/audit"
 import { normalizeSchedule } from "@/lib/merchant/hours"
 
 const CURRENCY = /^[A-Z]{3}$/
-const VENDOR_COLUMNS = "id, pickup_location, pickup_hours, fulfillment_notes, opening_hours, min_order_amount, min_order_currency, is_paused"
+const VENDOR_COLUMNS = "id, pickup_location, pickup_hours, fulfillment_notes, opening_hours, min_order_amount, min_order_currency, is_paused, delivery_requests_enabled"
 const ZONE_COLUMNS = "id, city, district, fee, currency, active, eta_minutes"
 
 async function vendorFor(merchantId: string) {
@@ -29,6 +29,7 @@ export const GET = merchantRoute("catalog", async (_req, { merchant }) => {
     notes: vendor.fulfillment_notes,
     hours: vendor.opening_hours || {},
     paused: vendor.is_paused === true,
+    deliveryRequests: vendor.delivery_requests_enabled === true,
     timeZone: merchant.time_zone || "UTC",
     minOrder: vendor.min_order_amount != null ? { amount: Number(vendor.min_order_amount), currency: vendor.min_order_currency } : null,
     zones: data || [],
@@ -61,11 +62,15 @@ export const PUT = merchantRoute("catalog", async (req, { user, merchant }) => {
   assert(new Set(clean.map((z) => `${z.city}|${z.district}`)).size === clean.length, "ZONE_DUPLICATE")
 
   const patch: Record<string, unknown> = {
-    pickup_location: body.pickup?.location ? String(body.pickup.location).trim().slice(0, 300) : null,
-    pickup_hours: body.pickup?.hours ? String(body.pickup.hours).trim().slice(0, 200) : null,
     fulfillment_notes: body.notes ? String(body.notes).trim().slice(0, 1000) : null,
     updated_at: new Date().toISOString(),
   }
+  // The old single pickup location is only written by clients that still send it; pickup points are edited under /pickup-points.
+  if ("pickup" in body) {
+    patch.pickup_location = body.pickup?.location ? String(body.pickup.location).trim().slice(0, 300) : null
+    patch.pickup_hours = body.pickup?.hours ? String(body.pickup.hours).trim().slice(0, 200) : null
+  }
+  if (typeof body.deliveryRequests === "boolean") patch.delivery_requests_enabled = body.deliveryRequests
   if ("hours" in body) patch.opening_hours = normalizeSchedule(body.hours)
   if (typeof body.paused === "boolean") patch.is_paused = body.paused
   if ("minOrder" in body) {
@@ -95,6 +100,6 @@ export const PUT = merchantRoute("catalog", async (req, { user, merchant }) => {
   check(existing.error)
   const stale = (existing.data || []).filter((z: any) => !keep.has(`${z.city}|${z.district}`)).map((z: any) => z.id)
   if (stale.length) check((await db.from("marketplace_zones").update({ active: false }).in("id", stale)).error)
-  await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "fulfillment.updated", entityType: "hub_vendor", entityId: vendor.id, details: { zones: clean.length, ...(typeof body.paused === "boolean" ? { paused: body.paused } : {}) } })
+  await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "fulfillment.updated", entityType: "hub_vendor", entityId: vendor.id, details: { zones: clean.length, ...(typeof body.paused === "boolean" ? { paused: body.paused } : {}), ...(typeof body.deliveryRequests === "boolean" ? { deliveryRequests: body.deliveryRequests } : {}) } })
   return { ok: true }
 })

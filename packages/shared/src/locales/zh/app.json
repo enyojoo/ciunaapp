@@ -239,7 +239,9 @@
       "delivers": "支持配送",
       "etaRange": "{{min}}-{{max}} 分钟",
       "eta": "{{min}} 分钟",
-      "deliveryFee": "配送费 {{fee}} 起"
+      "deliveryFee": "配送费 {{fee}} 起",
+      "deliveryOnRequest": "可申请配送",
+      "pickup": "自提"
     },
     "cart": {
       "emptyBody": "从店铺添加商品，开始下单。",
@@ -1357,6 +1359,7 @@
     "conversionFee": "兑换手续费",
     "fulfillment": "获取方式",
     "delivery": "配送",
+    "delivery_request": "配送申请",
     "pickup": "自提",
     "digital": "数字商品",
     "online_appointment": "线上预约",
@@ -1425,7 +1428,7 @@
       "PRICE_CHANGED": "价格或选项已变更。请查看更新后的合计并重新确认。",
       "QUOTE_EXPIRED": "您的报价已过期。请查看更新后的合计。",
       "OUT_OF_STOCK": "所需数量暂无库存。请更新购物车。",
-      "SLOT_UNAVAILABLE": "该预约时间已不可用，请选择其他时间。",
+      "SLOT_UNAVAILABLE": "该时间已不可用，请选择其他时间。",
       "PAYMENT_UNRESOLVED": "我们正在核实您的付款，请勿重复付款。",
       "DELIVERY_UNAVAILABLE": "所选区域暂不支持配送。",
       "NATIVE_BUILD_REQUIRED": "在线支付需要使用已安装的开发版或正式商店版应用。",
@@ -1435,7 +1438,12 @@
       "CONTACT_SUPPORT": "如需修改已接单的订单，请联系客服。",
       "CHECKOUT_UNAVAILABLE": "暂时无法结算。",
       "BELOW_MINIMUM_ORDER": "该店铺配送需要更高的订单金额。",
-      "STORE_CLOSED": "该店铺已打烊，请在营业时再试。"
+      "STORE_CLOSED": "该店铺已打烊，请在营业时再试。",
+      "SLOT_FULL": "该时间刚刚被占用，请选择其他时间。",
+      "SLOT_REQUIRED": "请选择自提时间后继续。",
+      "PICKUP_UNAVAILABLE": "该自提点暂不可用，请选择其他取货方式。",
+      "PICKUP_POINT_INACTIVE": "该自提点暂不可用，请选择其他取货方式。",
+      "ADDRESS_REQUIRED": "请填写街道、门牌号和房间号，以便卖家安排配送。"
     },
     "events": {
       "created": "待付款",
@@ -1451,7 +1459,10 @@
       "fulfill": "已履约",
       "refund": "已退款",
       "reacquire": "订单已更新",
-      "payment_method": "订单已更新"
+      "payment_method": "订单已更新",
+      "ready": "可自提",
+      "delivery_arranged": "配送已安排",
+      "delivery_updated": "配送信息已更新"
     },
     "resumeNative": "请在 Ciuna 应用中继续付款",
     "newPurchase": "再次购买",
@@ -1467,7 +1478,12 @@
       "in_progress": "您的订单正在准备中。",
       "fulfilled": "您的订单已完成。",
       "cancelled": "此订单已取消。",
-      "expired": "付款时间已过，订单未提交。请重新添加商品下单。"
+      "expired": "付款时间已过，订单未提交。请重新添加商品下单。",
+      "ready_pickup": "您的订单可以自提了。",
+      "collected": "您已取走订单。",
+      "not_collected": "自提时间已过。",
+      "dr_waiting": "正在等待卖家安排配送。",
+      "dr_arranged": "卖家已安排好配送。"
     },
     "zoneNotServedTitle": "暂不支持配送到此处",
     "pickupInstead": "改为自取",
@@ -1497,7 +1513,103 @@
       "expertTime": "专家当地时间：{{time}}",
       "join": "加入会话",
       "noLink": "专家会在预约开始前在此添加会议链接。"
-    }
+    },
+    "fulfil": {
+      "costArranged": "费用与卖家协商",
+      "arrangedWithSeller": "与卖家协商"
+    },
+    "pickupPoint": {
+      "title": "自提点",
+      "openMaps": "在地图中打开",
+      "legacyNote": "该商家未设置自提时间。请在营业时间内取货，或先联系卖家。",
+      "unavailableTitle": "该自提点暂不可用",
+      "unavailableBody": "请选择其他自提点或其他取货方式。"
+    },
+    "slots": {
+      "title": "选择时间",
+      "forPoint": "自提地点：{{place}}",
+      "full": "已满",
+      "today": "今天，{{date}}",
+      "tomorrow": "明天，{{date}}",
+      "closedDay": "{{day}}休息",
+      "nextOpen": "下一个营业日：{{day}}，最早 {{time}}。",
+      "showDay": "查看 {{day}}",
+      "allFull": "当天时间已全部约满",
+      "allFullNext": "下一个有空位的日期：{{day}}。",
+      "none": "目前没有可选的自提时间。",
+      "noneBody": "请稍后再试，或选择其他取货方式。",
+      "zoneSame": "时间按 {{zone}} 显示，与您的手机一致。",
+      "zonePoint": "时间按自提点所在时区（{{point}}）显示。您的手机时区为 {{zone}}。",
+      "zoneConvert": "自提点的 {{theirs}} 对应您这边的 {{mine}}。",
+      "continue": "继续 · 自提 {{when}}",
+      "chooseTime": "选择时间",
+      "whenToday": "今天 {{time}}",
+      "whenTomorrow": "明天 {{time}}",
+      "whenDay": "{{day}} {{time}}",
+      "loadError": "无法加载自提时间。",
+      "todayWord": "今天"
+    },
+    "request": {
+      "when": "时间",
+      "window": {
+        "any": "任何时间",
+        "morning": "上午",
+        "afternoon": "下午",
+        "evening": "晚上"
+      },
+      "noteLabel": "给卖家的留言",
+      "addressError": "请填写街道、门牌号和房间号",
+      "costTitle": "费用与卖家协商",
+      "costBody": "Ciuna 仅收取商品费用，配送费请直接支付给承运方。",
+      "how": "流程说明",
+      "step1": "卖家接受您的订单",
+      "step2": "卖家预约承运方，并在此处补充详情",
+      "step3": "您直接向承运方付款，可随时与卖家聊天。",
+      "deliverTo": "送达地址",
+      "note": "留言",
+      "contact": "联系方式",
+      "carrierPaid": "承运费用另行支付，Ciuna 仅收取商品费用。",
+      "pickupTime": "自提时间"
+    },
+    "preparing": "准备中",
+    "ready_pickup": "可自提",
+    "collected": "已取货",
+    "not_collected": "未取货",
+    "dr_waiting": "待处理",
+    "dr_arranged": "配送已安排",
+    "delivered": "已送达",
+    "timeline": {
+      "collectUpcoming": "取货时",
+      "deliveredUpcoming": "快递员交付后",
+      "arrangedWaiting": "等待卖家添加承运方",
+      "notCollected": "未取货。请联系卖家约定新的时间。",
+      "showCode": "请向卖家出示取货码 {{code}}。"
+    },
+    "pickupCard": {
+      "when": "自提时间",
+      "showCode": "请向卖家出示此码",
+      "codeAria": "取货码 {{code}}",
+      "hintPreparing": "请保管好。订单备好之前用不到。",
+      "hintReady": "卖家输入后即可交付订单。",
+      "collectedCaption": "已凭此码交付",
+      "noLongerNeeded": "此码已不再需要。",
+      "waitingTitle": "订单仍在等您取货",
+      "waitingBody": "卖家尚未将此订单标记为已取货。请联系卖家约定新的时间。"
+    },
+    "deliveryCard": {
+      "title": "配送申请",
+      "waitingTitle": "等待卖家安排配送",
+      "waitingBody": "卖家会预约承运方，并在此处补充详情。",
+      "carrier": "承运方",
+      "expected": "预计时间",
+      "cost": "费用",
+      "costPaid": "{{fee}}，支付给承运方",
+      "askSeller": "请咨询卖家",
+      "sellerNote": "卖家留言",
+      "track": "查看配送进度",
+      "costLine": "费用由您与卖家协商，并支付给承运方。Ciuna 仅收取了商品费用。"
+    },
+    "ownDelivery": "卖家自配送"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

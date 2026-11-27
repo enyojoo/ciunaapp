@@ -9,7 +9,7 @@ import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { OrderCard } from "@/components/orders/order-card"
 import { useMedia } from "@/hooks/use-media"
-import type { OrderTab, SellerOrder } from "@/components/orders/format"
+import { isNotCollected, type OrderTab, type SellerOrder } from "@/components/orders/format"
 
 interface ListResponse { orders: SellerOrder[]; total: number; counts: { new: number; active: number } }
 
@@ -30,7 +30,7 @@ function OrdersList() {
   const toast = useToast()
   const wide = useMedia("(min-width: 1024px)")
   const [tab, setTab] = React.useState<OrderTab>("new")
-  // Desktop shows New, Accepted and Preparing side by side ("board"); Completed and Cancelled stay as tabs.
+  // Desktop shows New, Accepted, Preparing and Ready side by side ("board"); Completed and Cancelled stay as tabs.
   const board = wide && (tab === "new" || tab === "active")
   const { data, error, loading, reload } = useQuery<ListResponse>(`orders:list:${board ? "new" : tab}`, () => api<ListResponse>(`/api/merchant/orders?status=${board ? "new" : tab}&limit=50`), { refreshMs: 30_000 })
   const active = useQuery<ListResponse>(board ? "orders:list:active" : null, () => api<ListResponse>("/api/merchant/orders?status=active&limit=50"), { refreshMs: 30_000 })
@@ -96,11 +96,13 @@ function Board({ newOrders, active, loadingActive, onChanged }: { newOrders: Sel
   const { t } = useT()
   const cols: Array<{ key: string; label: string; orders: SellerOrder[] | undefined }> = [
     { key: "new", label: t("orders.status.new"), orders: newOrders },
-    { key: "accepted", label: t("orders.status.accepted"), orders: active?.filter((o) => o.status === "accepted") },
-    { key: "preparing", label: t("orders.status.preparing"), orders: active?.filter((o) => o.status === "preparing") },
+    { key: "accepted", label: t("orders.status.accepted"), orders: active?.filter((o) => o.status === "accepted" && !o.pickup?.readyAt && !isNotCollected(o)) },
+    { key: "preparing", label: t("orders.status.preparing"), orders: active?.filter((o) => o.status === "preparing" && !o.pickup?.readyAt && !isNotCollected(o)) },
+    // Ready holds pickup orders waiting at the counter, and the ones nobody collected.
+    { key: "ready", label: t("orders.board.ready"), orders: active?.filter((o) => !!o.pickup?.readyAt || isNotCollected(o)) },
   ]
   return (
-    <div className="grid grid-cols-3 items-start gap-4">
+    <div className="grid grid-cols-4 items-start gap-3">
       {cols.map((c) => (
         <section key={c.key} aria-label={c.label} className="min-w-0 rounded-2xl bg-neutral-surface p-3">
           <h2 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold text-ink">

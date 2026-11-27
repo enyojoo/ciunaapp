@@ -1,7 +1,7 @@
 import { merchantRoute } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { check } from "@/lib/merchant/errors"
-import { toSellerOrder } from "@/lib/merchant/orders"
+import { toSellerOrder, attachLogistics } from "@/lib/merchant/orders"
 import { rejectReasonOf } from "@/lib/merchant/home"
 
 const STATE_FILTER: Record<string, string[]> = {
@@ -17,7 +17,7 @@ export const GET = merchantRoute("orders", async (req, { merchant }) => {
   const status = sp.get("status") || "all"
   let q = createServerClient()
     .from("marketplace_orders")
-    .select("id,public_id,line,payment_state,fulfillment_state,fulfillment_mode,attention_due_at,exception_reason,digital_content,created_at,snapshot", { count: "exact" })
+    .select("id,public_id,line,payment_state,fulfillment_state,fulfillment_mode,attention_due_at,exception_reason,digital_content,created_at,snapshot,pickup_point_id,pickup_slot_start,pickup_slot_end", { count: "exact" })
     .eq("merchant_id", merchant.id)
     .in("payment_state", ["paid", "refund_pending", "refunded"])
   if (STATE_FILTER[status]) q = q.in("fulfillment_state", STATE_FILTER[status])
@@ -33,6 +33,7 @@ export const GET = merchantRoute("orders", async (req, { merchant }) => {
   }
   const [cNew, cActive] = await Promise.all([countFor(STATE_FILTER.new), countFor(STATE_FILTER.active)])
   const orders: any[] = (data || []).map(toSellerOrder)
+  await attachLogistics(orders)
 
   // A cancelled card names why. The reason lives in the audit row written when the seller rejected; omitted if unavailable.
   const cancelled = orders.filter((o) => o.status === "cancelled")

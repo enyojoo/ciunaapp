@@ -77,3 +77,23 @@ export function ordersDelta(today: number, yesterday: number) {
   if (today === yesterday) return null
   return { direction: today > yesterday ? ("up" as const) : ("down" as const), amount: Math.abs(today - yesterday) }
 }
+
+/**
+ * "Arrange delivery" row: paid delivery requests that are accepted or in progress and have no carrier recorded yet.
+ * `arrangedIds` are the orders that already have an arrangement. `updated_at` is when the order last changed, which for an accepted order is about when it was accepted. Shows the oldest waiting order so the row can open it.
+ */
+export function arrangeDeliverySummary(orders: Array<{ id: string; public_id?: string | null; created_at: string; updated_at?: string | null; snapshot?: any }>, arrangedIds: Set<string>) {
+  const waiting = orders.filter((o) => !arrangedIds.has(o.id)).sort((a, b) => String(a.updated_at ?? a.created_at).localeCompare(String(b.updated_at ?? b.created_at)))
+  if (!waiting.length) return null
+  const first = waiting[0]
+  return { count: waiting.length, orderId: first.id, publicId: first.public_id ?? null, customerName: first.snapshot?.contactName ?? null, since: first.updated_at ?? first.created_at }
+}
+
+/** "Pickups today": live pickup orders whose slot starts inside the local day, and the next slot that has not started yet. */
+export function pickupsTodaySummary(orders: Array<{ pickup_slot_start: string | null; snapshot?: any }>, dayStart: Date, now: Date) {
+  const end = dayStart.getTime() + 86_400_000
+  const today = orders.filter((o) => o.pickup_slot_start && new Date(o.pickup_slot_start).getTime() >= dayStart.getTime() && new Date(o.pickup_slot_start).getTime() < end).sort((a, b) => String(a.pickup_slot_start).localeCompare(String(b.pickup_slot_start)))
+  if (!today.length) return null
+  const next = today.find((o) => new Date(o.pickup_slot_start as string).getTime() >= now.getTime())
+  return { count: today.length, next: next ? { start: next.pickup_slot_start as string, customerName: next.snapshot?.contactName ?? null, pointName: next.snapshot?.pickupPointName ?? null } : null }
+}

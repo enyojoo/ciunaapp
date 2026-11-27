@@ -1,0 +1,77 @@
+<!-- @dsCard group="Customer app · Screens" height=1990 width=1300 subtitle="Checkout pickup point step: a list of points with hours and Open in Maps, a single point, a legacy store with text hours only, an unavailable point and Russian text" page -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PickupPointPicker</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
+<style>
+.phone.native *{font-family:var(--font-native)}
+.x-nav{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;min-height:52px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--hairline)}
+.x-nav .tt{flex:1;min-width:0;font:600 17px/22px var(--font-native)}
+.x-nav .tt small{display:block;font:400 12px/16px var(--font-native);color:var(--muted)}
+.x-ib{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0}
+.x-ib .ic{--s:22px}
+.x-pad{padding:14px 16px;display:grid;gap:12px;align-content:start}
+.x-card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:14px 16px;display:grid;gap:10px}
+.x-card h4{margin:0;font:600 15px/20px var(--font-native)}
+.x-row{display:flex;align-items:center;gap:12px}
+.x-top{display:flex;align-items:flex-start;gap:12px}
+.x-grow{flex:1;min-width:0}
+.x-between{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:400 14px/20px var(--font-native)}
+.x-between.b{font-weight:700;font-size:15px}
+.x-sm{font:400 13px/18px var(--font-native);color:var(--muted)}
+.x-t{font:600 15px/20px var(--font-native)}
+.x-b{font:400 15px/21px var(--font-native)}
+.x-ico{width:40px;height:40px;border-radius:12px;background:var(--neutral-surface);color:var(--neutral-text);display:grid;place-items:center;flex-shrink:0}
+.x-ico .ic{--s:20px}
+.x-ico.p{background:var(--primary-tint);color:var(--primary-text)}
+.x-h{font:700 24px/30px var(--font-native);letter-spacing:-.3px;margin:0}
+.x-h3{font:700 18px/24px var(--font-native);margin:0}
+.x-pulse{width:8px;height:8px;border-radius:50%;background:var(--primary);display:block}
+.maps{display:flex;align-items:center;gap:8px;min-height:48px;font:600 15px/20px var(--font-native);color:var(--primary-text);text-decoration:underline;text-underline-offset:3px}
+.maps .ic{--s:16px}
+.kvr{display:flex;gap:10px;align-items:flex-start;font:400 15px/21px var(--font-native)}
+.kvr .ic{--s:18px;margin-top:2px;color:var(--muted)}
+.kvr small{display:block;font:400 13px/18px var(--font-native);color:var(--muted)}
+.code{display:flex;gap:10px;justify-content:center}
+.code b{width:60px;height:76px;display:grid;place-items:center;border-radius:14px;background:var(--paper);border:1px solid var(--input-edge);font:700 44px/1 var(--font-native);font-variant-numeric:tabular-nums;color:var(--ink)}
+.code.done b{background:var(--neutral-surface);border-color:var(--hairline);color:var(--muted)}
+.codecap{text-align:center;font:400 14px/20px var(--font-native);color:var(--muted)}
+.codecap b{display:block;font:600 15px/20px var(--font-native);color:var(--ink)}
+.warnbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--warning-surface);color:var(--warning-text);font:400 14px/20px var(--font-native)}
+.warnbox b{display:block;font-weight:600}
+.warnbox .ic{--s:18px;margin-top:1px}
+.neubox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--neutral-surface);color:var(--neutral-text);font:400 14px/20px var(--font-native)}
+.neubox .ic{--s:18px;margin-top:1px}
+.tl .s b{display:block;font:600 15px/22px var(--font-native)}
+.tl .s .sub{display:block;font:400 13px/18px var(--font-native);color:var(--muted)}
+.tl .s .sub.w{color:var(--warning-text)}
+.tl .up b{color:var(--muted);font-weight:500}
+.tl .done .dot{color:#fff}
+.tl .now .dot{color:var(--primary-text)}
+.tl .amb .dot{background:var(--warning-surface);border-color:var(--warning-text);color:var(--warning-text)}
+.tl .amb b{color:var(--ink)}
+
+.pt{display:grid;gap:4px;padding:14px 16px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card);min-height:64px}
+.pt.on{border-color:var(--primary-border);background:var(--primary-tint)}
+.pt .r1{display:flex;gap:12px;align-items:flex-start}
+.pt .g{flex:1;min-width:0;display:grid;gap:2px}
+.pt .n{font:600 15px/20px var(--font-native)}
+.pt .m{font:400 13px/18px var(--font-native);color:var(--muted)}
+.pt .m.h{display:flex;gap:6px;align-items:center;color:var(--ink)}
+.pt .m.h .ic{--s:14px;color:var(--muted)}
+.pt.off{background:var(--neutral-surface)}
+.pt.off .n{color:var(--muted)}
+.pt .maps{margin-left:34px}
+.sel{display:flex;gap:12px;align-items:center;padding:12px 16px;min-height:56px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card)}
+.sel .ic{--s:20px;color:var(--muted)}
+.sel .g{flex:1;min-width:0}
+.sel .g b{display:block;font:600 15px/20px var(--font-native)}
+.sel .g span{font:400 13px/18px var(--font-native);color:var(--muted)}
+.slotnext{display:flex;gap:10px;align-items:center;padding:12px 16px;border:1px dashed var(--input-edge);border-radius:var(--radius-card);font:400 14px/20px var(--font-native);color:var(--muted)}
+.slotnext .ic{--s:18px}
+</style></head>
+<body><div class="cz-page"><div class="cz-grid" style="max-width:1260px;margin:0 auto">
+<div class="cz-col"><div class="cz-cap">Several points</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px"><div class="sel"><i data-i="store"></i><div class="g"><b>Pickup</b><span>Free · today from 12:30</span></div><span class="x-sm" style="color:var(--primary-text);font-weight:600">Change</span></div><h3 class="x-h3" style="margin-top:6px">Pickup point</h3><div style="display:grid;gap:10px"><div class="pt on"><div class="r1"><span class="radio on"></span><div class="g"><span class="n">Tverskaya 12</span><span class="m">ul. Tverskaya 12, Moscow</span><span class="m h"><i data-i="clock"></i>Open today until 21:00</span><span class="m">Ask for Tolu at the counter</span></div></div><a class="maps"><i data-i="external-link"></i>Open in Maps</a></div><div class="pt"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Arbat 7</span><span class="m">ul. Arbat 7, Moscow</span><span class="m h"><i data-i="clock"></i>Open today until 20:00</span></div></div></div><div class="pt off"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Profsoyuznaya 21</span><span class="m">ul. Profsoyuznaya 21, Moscow</span><span class="m h"><i data-i="clock"></i>Closed now · opens tomorrow 10:00</span></div></div></div></div><div class="slotnext"><i data-i="clock"></i>Choose a time comes next</div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue</a></div><div class="homebar"></div></div><div class="cz-note">Points are radio rows; the chosen one shows its note and the Open in Maps link. A closed point stays selectable for a later slot.</div></div>
+<div class="cz-col"><div class="cz-cap">One point</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px"><div class="sel"><i data-i="store"></i><div class="g"><b>Pickup</b><span>Free · today from 12:30</span></div><span class="x-sm" style="color:var(--primary-text);font-weight:600">Change</span></div><h3 class="x-h3" style="margin-top:6px">Pickup point</h3><div class="pt"><div class="r1"><i data-i="store"></i><div class="g"><span class="n">Lagos Pantry</span><span class="m">Nevsky prospect 88, St Petersburg</span><span class="m h"><i data-i="clock"></i>Open today until 20:00</span><span class="m">Side entrance, ring the bell</span></div></div><a class="maps"><i data-i="external-link"></i>Open in Maps</a></div><div class="slotnext"><i data-i="clock"></i>Choose a time comes next</div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue</a></div><div class="homebar"></div></div><div class="cz-note">Only one point: no list, no radio. The card is a fact, not a choice.</div></div>
+<div class="cz-col"><div class="cz-cap">Legacy: text hours only</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px"><div class="sel"><i data-i="store"></i><div class="g"><b>Pickup</b><span>Free · today from 12:30</span></div><span class="x-sm" style="color:var(--primary-text);font-weight:600">Change</span></div><h3 class="x-h3" style="margin-top:6px">Pickup point</h3><div class="pt"><div class="r1"><i data-i="store"></i><div class="g"><span class="n">Pickup</span><span class="m">Presnensky Val 14, Moscow</span><span class="m h"><i data-i="clock"></i>Mon to Sat 10:00–21:00. Ask the seller for Sunday.</span></div></div><a class="maps" style="margin-left:34px"><i data-i="external-link"></i>Open in Maps</a></div><div class="x-sm" style="padding:0 4px">This store has no pickup times. Collect during opening hours, or message the seller first.</div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Continue</a></div><div class="homebar"></div></div><div class="cz-note">A store with free-text hours and no schedule keeps working: hours as text, no time step, nothing to choose after this.</div></div>
+<div class="cz-col"><div class="cz-cap">Point no longer available</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Checkout</div></div><div class="scroll x-pad" style="padding-top:16px"><div class="sel"><i data-i="store"></i><div class="g"><b>Pickup</b><span>Free · today from 12:30</span></div><span class="x-sm" style="color:var(--primary-text);font-weight:600">Change</span></div><h3 class="x-h3" style="margin-top:6px">Pickup point</h3><div class="banner banner-destructive" style="align-items:flex-start"><i data-i="triangle-alert"></i><span style="flex:1"><b>Arbat 7 is not taking orders now</b>Choose another pickup point or delivery request.</span></div><div style="display:grid;gap:10px"><div class="pt"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Tverskaya 12</span><span class="m">ul. Tverskaya 12, Moscow</span><span class="m h"><i data-i="clock"></i>Open today until 21:00</span></div></div></div><div class="pt off"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Arbat 7</span><span class="m">ul. Arbat 7, Moscow</span><span class="m h"><i data-i="clock"></i>Not available</span></div></div></div></div></div></div><div class="stickybar"><a class="btn btn-lg btn-block is-disabled">Continue</a></div><div class="homebar"></div></div><div class="cz-note">Seller switched the point off while the buyer was choosing. Continue stays disabled until another point is picked.</div></div>
+<div class="cz-col"><div class="cz-cap">Russian, several points</div><div class="phone native"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div><div class="screen"><div class="x-nav"><span class="x-ib"><i data-i="chevron-left"></i></span><div class="tt">Оформление</div></div><div class="scroll x-pad" style="padding-top:16px"><div class="sel"><i data-i="store"></i><div class="g"><b>Самовывоз</b><span>Бесплатно · сегодня с 12:30</span></div><span class="x-sm" style="color:var(--primary-text);font-weight:600">Изменить</span></div><h3 class="x-h3" style="margin-top:6px">Пункт выдачи</h3><div style="display:grid;gap:10px"><div class="pt on"><div class="r1"><span class="radio on"></span><div class="g"><span class="n">Тверская, 12</span><span class="m">ул. Тверская, 12, Москва</span><span class="m h"><i data-i="clock"></i>Открыто сегодня до 21:00</span><span class="m">Спросите Толу на кассе</span></div></div><a class="maps"><i data-i="external-link"></i>Открыть на карте</a></div><div class="pt"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Арбат, 7</span><span class="m">ул. Арбат, 7, Москва</span><span class="m h"><i data-i="clock"></i>Открыто сегодня до 20:00</span></div></div></div><div class="pt off"><div class="r1"><span class="radio"></span><div class="g"><span class="n">Профсоюзная, 21</span><span class="m">ул. Профсоюзная, 21, Москва</span><span class="m h"><i data-i="clock"></i>Закрыто сейчас · откроется завтра в 10:00</span></div></div></div></div><div class="slotnext"><i data-i="clock"></i>Дальше выберите время</div></div></div><div class="stickybar"><a class="btn btn-lg btn-block">Продолжить</a></div><div class="homebar"></div></div><div class="cz-note">Real Russian: strings run about 30% longer; rows wrap, never truncate.</div></div>
+</div></div></body></html>

@@ -239,7 +239,9 @@
       "delivers": "Envía",
       "etaRange": "{{min}}–{{max}} min",
       "eta": "{{min}} min",
-      "deliveryFee": "Envío desde {{fee}}"
+      "deliveryFee": "Envío desde {{fee}}",
+      "deliveryOnRequest": "Entrega bajo solicitud",
+      "pickup": "Recogida"
     },
     "cart": {
       "emptyBody": "Añade algo de una tienda para empezar tu pedido.",
@@ -1357,6 +1359,7 @@
     "conversionFee": "Comisión de conversión",
     "fulfillment": "Cómo lo recibes",
     "delivery": "Entrega",
+    "delivery_request": "Solicitud de entrega",
     "pickup": "Recogida",
     "digital": "Digital",
     "online_appointment": "Cita en línea",
@@ -1425,7 +1428,7 @@
       "PRICE_CHANGED": "Los precios u opciones cambiaron. Revisa el nuevo total y confirma.",
       "QUOTE_EXPIRED": "El presupuesto venció. Revisa el nuevo total.",
       "OUT_OF_STOCK": "La cantidad solicitada no está disponible. Actualiza el carrito.",
-      "SLOT_UNAVAILABLE": "Esta cita ya no está disponible. Elige otra hora.",
+      "SLOT_UNAVAILABLE": "Esa hora ya no está disponible. Elige otra.",
       "PAYMENT_UNRESOLVED": "Estamos comprobando tu pago. No vuelvas a pagar.",
       "DELIVERY_UNAVAILABLE": "La entrega no está disponible en esa zona.",
       "NATIVE_BUILD_REQUIRED": "El pago en línea requiere una versión instalada de la aplicación.",
@@ -1435,7 +1438,12 @@
       "CONTACT_SUPPORT": "Contacta con soporte para cambiar un pedido aceptado.",
       "CHECKOUT_UNAVAILABLE": "El pago aún no está disponible.",
       "BELOW_MINIMUM_ORDER": "Esta tienda requiere un pedido mayor para la entrega.",
-      "STORE_CLOSED": "Esta tienda está cerrada. Inténtalo cuando abra."
+      "STORE_CLOSED": "Esta tienda está cerrada. Inténtalo cuando abra.",
+      "SLOT_FULL": "Esa hora acaba de ocuparse. Elige otra.",
+      "SLOT_REQUIRED": "Elige una hora de recogida para continuar.",
+      "PICKUP_UNAVAILABLE": "Este punto de recogida no está disponible. Elige otra forma de recibir tu pedido.",
+      "PICKUP_POINT_INACTIVE": "Este punto de recogida no está disponible. Elige otra forma de recibir tu pedido.",
+      "ADDRESS_REQUIRED": "Indica la calle, el número y el apartamento para que el vendedor organice la entrega."
     },
     "events": {
       "created": "Pendiente de pago",
@@ -1451,7 +1459,10 @@
       "fulfill": "Completado",
       "refund": "Reembolsado",
       "reacquire": "Pedido actualizado",
-      "payment_method": "Pedido actualizado"
+      "payment_method": "Pedido actualizado",
+      "ready": "Listo para recoger",
+      "delivery_arranged": "Entrega organizada",
+      "delivery_updated": "Detalles de entrega actualizados"
     },
     "resumeNative": "Continuar el pago en la app Ciuna",
     "newPurchase": "Hacer otra compra",
@@ -1467,7 +1478,12 @@
       "in_progress": "Tu pedido se está preparando.",
       "fulfilled": "Tu pedido está completo.",
       "cancelled": "Este pedido fue cancelado.",
-      "expired": "Se acabó el tiempo para pagar, así que el pedido no se realizó. Vuelve a añadir los productos para pedir."
+      "expired": "Se acabó el tiempo para pagar, así que el pedido no se realizó. Vuelve a añadir los productos para pedir.",
+      "ready_pickup": "Tu pedido está listo para recoger.",
+      "collected": "Recogiste tu pedido.",
+      "not_collected": "La hora de recogida ya pasó.",
+      "dr_waiting": "Esperando a que el vendedor organice la entrega.",
+      "dr_arranged": "El vendedor organizó tu entrega."
     },
     "zoneNotServedTitle": "Aún no entregamos aquí",
     "pickupInstead": "Recoger en tienda",
@@ -1497,7 +1513,103 @@
       "expertTime": "Hora del experto: {{time}}",
       "join": "Unirse a la sesión",
       "noLink": "El experto añadirá aquí el enlace de la reunión antes de tu sesión."
-    }
+    },
+    "fulfil": {
+      "costArranged": "Coste acordado con el vendedor",
+      "arrangedWithSeller": "Acordado con el vendedor"
+    },
+    "pickupPoint": {
+      "title": "Punto de recogida",
+      "openMaps": "Abrir en Mapas",
+      "legacyNote": "Esta tienda no tiene horas de recogida. Pasa en horario de apertura o escribe antes al vendedor.",
+      "unavailableTitle": "Este punto de recogida no está disponible",
+      "unavailableBody": "Elige otro punto de recogida u otra forma de recibir tu pedido."
+    },
+    "slots": {
+      "title": "Elige una hora",
+      "forPoint": "Recogida en {{place}}",
+      "full": "Completo",
+      "today": "Hoy, {{date}}",
+      "tomorrow": "Mañana, {{date}}",
+      "closedDay": "Cerrado el {{day}}",
+      "nextOpen": "El próximo día abierto es {{day}}. Primera hora: {{time}}.",
+      "showDay": "Mostrar {{day}}",
+      "allFull": "Todas las horas están completas ese día",
+      "allFullNext": "Próximo día con horas libres: {{day}}.",
+      "none": "No hay horas de recogida disponibles ahora.",
+      "noneBody": "Inténtalo más tarde o elige otra forma de recibir tu pedido.",
+      "zoneSame": "Horas mostradas en {{zone}}, igual que en tu teléfono.",
+      "zonePoint": "Horas mostradas en la zona horaria del punto de recogida ({{point}}). Tu teléfono está en {{zone}}.",
+      "zoneConvert": "{{theirs}} en el punto son las {{mine}} para ti.",
+      "continue": "Continuar · Recogida {{when}}",
+      "chooseTime": "Elige una hora",
+      "whenToday": "hoy {{time}}",
+      "whenTomorrow": "mañana {{time}}",
+      "whenDay": "{{day}} {{time}}",
+      "loadError": "No pudimos cargar las horas de recogida.",
+      "todayWord": "Hoy"
+    },
+    "request": {
+      "when": "Cuándo",
+      "window": {
+        "any": "Cualquier hora",
+        "morning": "Mañana",
+        "afternoon": "Tarde",
+        "evening": "Noche"
+      },
+      "noteLabel": "Nota para el vendedor",
+      "addressError": "Indica la calle, el número y el apartamento",
+      "costTitle": "El coste se acuerda con el vendedor",
+      "costBody": "Ciuna cobra solo el precio de los productos. Pagas directamente al transportista.",
+      "how": "Cómo funciona",
+      "step1": "El vendedor acepta tu pedido",
+      "step2": "Reserva un transportista y añade los detalles aquí",
+      "step3": "Pagas directamente al transportista. Escribe al vendedor cuando quieras.",
+      "deliverTo": "Entregar en",
+      "note": "Nota",
+      "contact": "Contacto",
+      "carrierPaid": "El transportista se paga aparte. Ciuna cobra solo los productos.",
+      "pickupTime": "Hora de recogida"
+    },
+    "preparing": "En preparación",
+    "ready_pickup": "Listo para recoger",
+    "collected": "Recogido",
+    "not_collected": "No recogido",
+    "dr_waiting": "En espera",
+    "dr_arranged": "Entrega organizada",
+    "delivered": "Entregado",
+    "timeline": {
+      "collectUpcoming": "Cuando lo recojas",
+      "deliveredUpcoming": "Cuando el mensajero lo entregue",
+      "arrangedWaiting": "Esperando a que el vendedor añada un transportista",
+      "notCollected": "No recogido. Escribe al vendedor para acordar otra hora.",
+      "showCode": "Muestra el código de recogida {{code}} al vendedor."
+    },
+    "pickupCard": {
+      "when": "Hora de recogida",
+      "showCode": "Muestra este código al vendedor",
+      "codeAria": "Código de recogida: {{code}}",
+      "hintPreparing": "Téngalo a mano. No lo necesitas hasta que el pedido esté listo.",
+      "hintReady": "Lo introduce para entregarte el pedido.",
+      "collectedCaption": "Entregado con este código",
+      "noLongerNeeded": "El código ya no es necesario.",
+      "waitingTitle": "Tu pedido sigue esperándote",
+      "waitingBody": "El vendedor no ha marcado este pedido como recogido. Escríbele para acordar otra hora."
+    },
+    "deliveryCard": {
+      "title": "Solicitud de entrega",
+      "waitingTitle": "Esperando a que el vendedor organice la entrega",
+      "waitingBody": "Reservará un transportista y añadirá los detalles aquí.",
+      "carrier": "Transportista",
+      "expected": "Hora prevista",
+      "cost": "Coste",
+      "costPaid": "{{fee}}, se paga al transportista",
+      "askSeller": "Pregunta al vendedor",
+      "sellerNote": "Nota del vendedor",
+      "track": "Seguir la entrega",
+      "costLine": "El coste se acuerda con el vendedor y se paga al transportista. Ciuna cobró solo los productos."
+    },
+    "ownDelivery": "Entrega propia del vendedor"
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",

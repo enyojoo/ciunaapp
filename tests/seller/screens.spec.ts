@@ -136,3 +136,88 @@ test("Shell: top bar with account menu on desktop only", async ({ page }, info) 
     await expect(bar).toBeHidden()
   }
 })
+
+test("Home: Needs you lists Arrange delivery and Pickups today", async ({ page }) => {
+  await open(page, "/")
+  await expect(page.getByText("Arrange delivery for 1 order")).toBeVisible()
+  await expect(page.getByText("Pickups today: 2")).toBeVisible()
+  await expect(page.getByText("Accept 3 new orders")).toBeVisible()
+})
+
+test("Alerts: Delivery not arranged can be muted", async ({ page }) => {
+  await open(page, "/settings/notifications")
+  await expect(page.getByText("Delivery not arranged")).toBeVisible()
+})
+
+test("Delivery and pickup: points, Delivery requests and Own delivery collapsed", async ({ page }) => {
+  await open(page, "/catalog/fulfillment")
+  await expect(page.getByRole("heading", { name: "Pickup points" })).toBeVisible()
+  await expect(page.getByText("Tverskaya 12").first()).toBeVisible()
+  await expect(page.getByText("Mon–Fri 10:00–21:00 · Sat 11:00–18:00")).toBeVisible()
+  await expect(page.getByText("No hours set").first()).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Delivery requests" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Own delivery/ })).toHaveAttribute("aria-expanded", "false")
+  await page.getByRole("button", { name: "How to send an order" }).click()
+  await expect(page.getByText("Book a courier in the Yandex Go app")).toBeVisible()
+  await expect(page.getByText("The buyer pays the courier directly.")).toBeVisible()
+})
+
+test("Pickup point editor: live preview line, error under the field, Save disabled after a failed try", async ({ page }) => {
+  await open(page, "/catalog/fulfillment")
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByText("Customers will see:")).toBeVisible()
+  await dialog.getByLabel("Name").fill("")
+  await dialog.getByRole("button", { name: "Save pickup point" }).click()
+  await expect(dialog.getByText("Enter a name customers will recognise.")).toBeVisible()
+  await expect(dialog.getByRole("button", { name: "Fix 1 thing to save" })).toBeDisabled()
+})
+
+test("Orders: pickup card carries Hand over, delivery request card carries Arrange delivery", async ({ page }, info) => {
+  await open(page, "/orders")
+  if (width(info) < 1024) await page.getByRole("tab", { name: /^In progress/ }).click()
+  await expect(page.getByRole("button", { name: "Hand over", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Arrange delivery" })).toBeVisible()
+  await expect(page.getByText("Slot started").first()).toBeVisible()
+  if (width(info) >= 1024) await expect(page.getByRole("region", { name: "Ready" })).toBeVisible()
+})
+
+test("Hand over: wrong code shows the error, the right code completes the order", async ({ page }) => {
+  await open(page, "/orders/o8")
+  await page.getByRole("button", { name: "Hand over", exact: true }).click()
+  await expect(page.getByText("Enter the pickup code")).toBeVisible()
+  await page.keyboard.type("9999")
+  await page.getByRole("button", { name: "Hand over order" }).click()
+  await expect(page.getByText("Check the code with the buyer")).toBeVisible()
+  await page.getByLabel("Digit 1 of 4").click()
+  await page.keyboard.type("1234")
+  await page.getByRole("button", { name: "Hand over order" }).click()
+  await expect(page.getByText("Enter the pickup code")).toBeHidden()
+  await expect(page.getByText("Completed").first()).toBeVisible()
+})
+
+test("Hand over without a code asks for a reason", async ({ page }) => {
+  await open(page, "/orders/o8")
+  await page.getByRole("button", { name: "Hand over", exact: true }).click()
+  await page.getByRole("button", { name: "Hand over without code" }).click()
+  await expect(page.getByText("Hand over without a code?")).toBeVisible()
+  await page.getByRole("button", { name: "Hand over without code" }).click()
+  await expect(page.getByText("Choose a reason.")).toBeVisible()
+})
+
+test("Delivery request: arrange, see what the buyer sees, then Mark delivered", async ({ page }) => {
+  await open(page, "/orders/o9")
+  await expect(page.getByRole("heading", { name: "Buyer's request" })).toBeVisible()
+  await expect(page.getByText("Intercom is broken")).toBeVisible()
+  await page.getByRole("button", { name: "Send to buyer" }).click()
+  await expect(page.getByText("Choose a carrier.")).toBeVisible()
+  await page.getByRole("button", { name: "Yandex Go", exact: true }).click()
+  await page.getByLabel(/Delivery cost/).fill("300")
+  await page.getByLabel("Expected time").fill("today 14:10 to 14:40")
+  await page.getByRole("button", { name: "Send to buyer" }).click()
+  await expect(page.getByText("What the buyer sees")).toBeVisible()
+  await expect(page.getByText("Delivery arranged: Yandex Go")).toBeVisible()
+  await expect(page.getByText(/Cost .*300, paid to the courier/)).toBeVisible()
+  await page.getByRole("button", { name: "Mark delivered" }).click()
+  await expect(page.getByText("Mark order CIU-1009 as delivered?")).toBeVisible()
+})

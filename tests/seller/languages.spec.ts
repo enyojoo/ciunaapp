@@ -39,3 +39,24 @@ for (const lang of LANGS) {
     }
   })
 }
+
+// The pickup and delivery-request orders and the settings page they depend on, as a store (the loop above runs as an expert).
+for (const lang of LANGS) {
+  for (const route of ["/orders/o8", "/orders/o9", "/catalog/fulfillment"]) {
+    test(`language ${lang} (store) ${route}`, async ({ page }, info) => {
+      test.skip(info.project.name.endsWith("768"), "phone and desktop widths only")
+      const errors: string[] = []
+      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
+      page.on("pageerror", (e) => errors.push(String(e)))
+      await page.addInitScript((l) => { try { localStorage.setItem("ciuna.seller.locale", l) } catch {} }, lang)
+      await page.goto(`${route}?as=store`, { waitUntil: "domcontentloaded", timeout: 90_000 })
+      await page.waitForLoadState("networkidle")
+      await page.locator("main").first().waitFor()
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow, "horizontal overflow (px)").toBeLessThanOrEqual(0)
+      const text = (await page.locator("main").first().innerText()).split("\n")
+      expect(text.filter((l) => RAW_KEY.test(l)), "raw translation keys").toEqual([])
+      expect(errors, "console errors").toEqual([])
+    })
+  }
+}

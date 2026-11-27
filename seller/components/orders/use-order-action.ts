@@ -6,8 +6,14 @@ import { invalidate } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import type { SellerOrder } from "./format"
 
-export type OrderActionName = "accept" | "start" | "fulfill" | "reject"
-export interface OrderActionPayload { reason?: string; note?: string; digitalContent?: string }
+export type OrderActionName = "accept" | "start" | "fulfill" | "reject" | "ready" | "handover" | "arrange_delivery"
+export interface OrderActionPayload {
+  reason?: string; note?: string; digitalContent?: string
+  /** handover: the buyer's 4-digit pickup code. */
+  code?: string
+  /** arrange_delivery: the carrier and what the buyer should see. */
+  carrier?: string; feeAmount?: number; feeCurrency?: string; etaText?: string; trackingUrl?: string
+}
 export type OrderActionResult = { ok: true; order: SellerOrder } | { ok: false; code: string; message: string }
 
 /** Runs a seller action, shows the toast, and drops cached order lists so every screen refetches. */
@@ -18,7 +24,7 @@ export function useOrderAction() {
   const [busy, setBusy] = React.useState<string | null>(null)
 
   const run = React.useCallback(
-    async (orderId: string, action: OrderActionName, payload: OrderActionPayload = {}, opts: { silent?: boolean } = {}): Promise<OrderActionResult> => {
+    async (orderId: string, action: OrderActionName, payload: OrderActionPayload = {}, opts: { silent?: boolean; quietErrors?: boolean } = {}): Promise<OrderActionResult> => {
       setBusy(`${orderId}:${action}`)
       try {
         const res = await api<{ order: SellerOrder }>(`/api/merchant/orders/${encodeURIComponent(orderId)}/actions`, { method: "POST", json: { action, ...payload } })
@@ -28,7 +34,7 @@ export function useOrderAction() {
       } catch (e) {
         const code = e instanceof ApiError ? e.code : "UNAVAILABLE"
         const message = errText(code)
-        toast.show(message, "error")
+        if (!opts.quietErrors) toast.show(message, "error")
         return { ok: false, code, message }
       } finally {
         setBusy(null)

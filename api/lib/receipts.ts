@@ -96,7 +96,7 @@ export function buildOrderReceipt(order: any, userName: string | null, attemptRa
     },
     transfer: null,
     session: booking && snap.slotStart ? { start: String(snap.slotStart), end: snap.slotEnd ? String(snap.slotEnd) : null, timezone: snap.timezone ? String(snap.timezone) : null } : null,
-    address: order.fulfillment_mode === "delivery" ? (snap.deliveryAddressLine ?? null) : null,
+    address: order.fulfillment_mode === "delivery" || order.fulfillment_mode === "delivery_request" ? (snap.deliveryAddressLine ?? null) : null,
     notTaxInvoice: true,
   }
 }

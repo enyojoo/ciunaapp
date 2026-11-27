@@ -80,7 +80,7 @@ function StoreFace({
     vendor.delivery_eta_min && vendor.delivery_eta_max
       ? t("hub.store.etaRange", { min: vendor.delivery_eta_min, max: vendor.delivery_eta_max, defaultValue: "{{min}}–{{max}} min" })
       : null
-  // Delivery fee and time when the store delivers, otherwise say it is pickup only.
+  // Delivery fee and time when the store has zones; delivery on request when the seller arranges a carrier; otherwise pickup only.
   const fulfil =
     Number(vendor.delivery_zone_count ?? 0) > 0
       ? [
@@ -91,9 +91,13 @@ function StoreFace({
         ]
           .filter(Boolean)
           .join(" · ")
-      : vendor.pickup_location
-        ? t("hub.store.pickupOnly", { defaultValue: "Pickup only" })
-        : null
+      : vendor.delivery_requests
+        ? (vendor.pickup_point_count ?? 0) > 0
+          ? [t("hub.store.pickup", { defaultValue: "Pickup" }), t("hub.store.deliveryOnRequest", { defaultValue: "Delivery on request" })].join(" · ")
+          : t("hub.store.deliveryOnRequest", { defaultValue: "Delivery on request" })
+        : vendor.pickup_location || (vendor.pickup_point_count ?? 0) > 0
+          ? t("hub.store.pickupOnly", { defaultValue: "Pickup only" })
+          : null
   return (
     <View style={[styles.card, compact ? styles.cardRail : styles.cardGrid]}>
       {/* Cover: the line's art, the design's stand-in until stores upload covers. */}

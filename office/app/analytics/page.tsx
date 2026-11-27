@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ErrorBanner } from "@/components/finance/finance-ui"
 import { fapi, formatMoney } from "@/components/finance/finance-lib"
+import { LogisticsAnalytics } from "@/components/logistics/logistics-analytics"
 
 interface Analytics {
   range: { from: string; to: string }
@@ -61,6 +62,7 @@ export default function AnalyticsPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [currency, setCurrency] = useState<string | null>(null)
+  const [tab, setTab] = useState<"marketplace" | "logistics">("marketplace")
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -90,10 +92,17 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        {error ? <ErrorBanner message={error} /> : null}
-        {loading && !data ? <p className="text-sm text-muted-foreground">Loading</p> : null}
+        <div className="flex gap-2" role="group" aria-label="Analytics view">
+          {([["marketplace", "Marketplace"], ["logistics", "Logistics"]] as const).map(([k, label]) => (
+            <Button key={k} size="sm" variant={tab === k ? "default" : "outline"} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}</Button>
+          ))}
+        </div>
 
-        {data ? (
+        {tab === "logistics" ? <LogisticsAnalytics days={days} /> : null}
+        {tab === "marketplace" && error ? <ErrorBanner message={error} /> : null}
+        {tab === "marketplace" && loading && !data ? <p className="text-sm text-muted-foreground">Loading</p> : null}
+
+        {tab === "marketplace" && data ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
               {data.money.length > 1 ? data.money.map((x) => (

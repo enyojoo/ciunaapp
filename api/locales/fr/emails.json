@@ -207,6 +207,14 @@
         "title": "Préparation en cours",
         "body": "La commande {{id}} est en préparation."
       },
+      "ready": {
+        "title": "Prêt à retirer",
+        "body": "La commande {{id}} est prête à être retirée."
+      },
+      "delivery_arranged": {
+        "title": "Livraison organisée",
+        "body": "Le vendeur a organisé la livraison de la commande {{id}}. Voir les détails dans l'app."
+      },
       "fulfill": {
         "title": "Commande terminée",
         "body": "La commande {{id}} est terminée. Dites-nous comment ça s'est passé."
@@ -245,6 +253,12 @@
       "reminder": {
         "title": "Votre séance commence bientôt",
         "body": "Votre séance avec {{name}} commence dans environ une heure."
+      }
+    },
+    "pickup": {
+      "reminder": {
+        "title": "Retrait dans environ une heure",
+        "body": "Votre commande {{id}} est à retirer à {{time}} : {{place}}."
       }
     },
     "expert": {
