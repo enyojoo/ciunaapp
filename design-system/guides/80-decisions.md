@@ -162,3 +162,18 @@ The customer app (Expo `mobile/` and `web/`) is to match `design-system/` and is
   - **Statuses:** "Ready for pickup" and "Not collected" are labels, not new colours. Not collected is amber, never red.
   - **Open (owner to answer):** refund policy when a buyer does not collect; when the seller is paid on a delivery request; who writes the Russian carrier guides.
   - **Fulfilment modes (built, 2026-11-17):** a product's mode stays one value. `pickup` is pickup only; `delivery` is any physical way the store offers (pickup, delivery request, own zones) and the buyer chooses at checkout; `digital` stands alone. Existing stores keep working; a store that already had a pickup location now also offers pickup to its `delivery` products. The minimum order applies to zone delivery and delivery requests, not pickup. Delivery requests are off until the seller switches them on.
+
+## Decisions of 2026-11-27 (UX wiring pass, owner delegated the calls)
+
+- **No staging.** Changes ship from `main` to the live database behind a backup, additive SQL, feature switches and the verify queries (`docs/runbooks/owner-steps.md` steps 4 and 18).
+- **Desktop navigation:** keep the left sidebar. The top-navigation cards stay as a later redesign.
+- **Experts directory:** keep the image tiles. List rows are not built.
+- **Food and Mart chips:** keep product categories. Cuisines and tags need seller data that does not exist; revisit when sellers ask.
+- **Home slides:** stay static in the app, in six languages.
+- **Support attachments:** not in v1. Customers describe the problem in text; Office can ask for a screenshot by email.
+- **Chat:** quick replies are built in the customer app and the seller portal. The desktop side panel is cut: chat stays a full-width screen. "Popular near you" is cut (needs order volume).
+- **Pickup nobody collects:** no automatic cancel or refund. The seller marks Not collected, then Complete (no refund) or Cancel (full refund through the existing cancel flow). Office sees it under Exceptions.
+- **Delivery requests, seller payout:** the seller is paid when they mark the order Delivered, the same moment as any other fulfilled order. Ciuna charges goods only; the buyer pays the carrier directly.
+- **Russian carrier guides:** the built-in Russian texts ship as drafts, editable in Office, Settings, Seller Guides. A native Russian speaker should read them before the pilot.
+- **Pilot:** Moscow, the stores that already have a pickup location (each gets one pickup point on the migration). Delivery requests start off for every store and are switched on per store.
+- **Slot race:** protected by an advisory lock in the order function; no live race run. Office, Exceptions, "slot conflict" is the alarm.

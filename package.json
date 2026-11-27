@@ -44,7 +44,7 @@
     "turbo": "^2.8.12"
   },
   "dependencies": {
-    "next": "16.4.3"
+    "next": "16.4.6"
   },
   "allowScripts": {
     "esbuild": true,

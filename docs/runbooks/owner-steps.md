@@ -32,17 +32,17 @@ select * from cron.job_run_details order by start_time desc limit 20;
 
 If `cron.job` is empty, run `./scripts/marketplace-print-vault-cron.sh` on your machine (it needs `MARKETPLACE_WORKER_SECRET` and `MARKETPLACE_TOKEN_KEY` set on the API) and paste its output into the SQL editor. Done when the job exists and its last runs say `succeeded`.
 
-## 4. Create the staging project (B4, H1, 30 minutes)
+## 4. Deploy straight to main and the live database (decision 2026-11-27: no staging)
 
-Everything you test should run against a copy, not the live database. Today `api/.env` points at production.
+There is no staging project. Changes ship from `main` to the live database, so the safety nets are the backup in step 1, additive SQL (each file is one transaction with a 5 second lock timeout), feature switches, and the verify queries.
 
-1. Supabase, New project, name it `ciuna-staging`, same region as production.
-2. Apply the chain: run the files in `supabase/migrations` in order, then the `supabase/deploy` files from `RUN-ORDER.md`. The baseline tables (`users`, `transactions`, `hub_products`, `hub_vendors` and others) are not in the migrations yet (plan item B6). Until that is closed, create staging by restoring the production backup from step 1 into the new project, then clear customer data (users, transactions, orders, documents) from it.
-3. Write both refs in `docs/marketplace/release-gate-log.md`.
-4. Make a second env file for development, `api/.env.staging`, with the staging URL and keys, and point `api/.env`, `seller/.env`, `office/.env` and `mobile/.env` at it. Keep the production service-role key off laptops: put it only in the Vercel production project.
-5. Seed demo data on staging (not production): `supabase/deploy/demo-data.sql`.
+1. Always take the backup in step 1 first and write its time in `docs/marketplace/release-gate-log.md`.
+2. Run SQL files one at a time, then `verify-all.sql`. Stop at the first error and send me the text.
+3. Money paths stay switched off until you choose to open them: `MARKETPLACE_CHECKOUT_LINES` in the API environment limits which service lines can check out, and delivery requests are off for every store until a seller or Office turns them on.
+4. Keep the production service-role key off laptops: put it only in the Vercel production project. Local development uses `api/.env` with the sandbox payment keys and your own test account.
+5. Demo data stays out of production (step 6). Use the Seller and Office mock modes (`NEXT_PUBLIC_SELLER_MOCK`, the Office mock) and the design-review captures for demos.
 
-Done when `npm run dev -w api` talks to staging and a test order never appears in production.
+Done when the backup exists, the SQL for the release is applied, `verify-all.sql` shows no false rows and the first real order is watched end to end.
 
 ## 5. Set send limits on production (B11, 10 minutes, compliance confirms)
 
@@ -60,7 +60,7 @@ Done when `select count(*) from send_limits;` is above 0 and the Send screen sho
 
 1. Paste `supabase/deploy/demo-data-remove.sql`, run it. It refuses to run if a real order or booking points at a demo row.
 2. `select count(*) from hub_products where owner_team = 'demo';` must return 0.
-3. Load the same data on staging instead (step 4.5).
+3. Use the mock modes for demos instead (step 4).
 
 ## 7. API environment values (C1, 15 minutes)
 
@@ -70,7 +70,7 @@ In the Vercel `api` project (production) and in `api/.env` (local), set the name
 - `INTERNAL_API_SECRET`: 32 random characters.
 - `MERCHANT_PAYOUT_KEY`: 32 random bytes, base64 (`openssl rand -base64 32`). **Store a copy in your password manager.** Without it payout details cannot be read back. In production the code no longer falls back to `MARKETPLACE_TOKEN_KEY`.
 - `SENTRY_DSN` (step 8), `HEARTBEAT_URL_*` (step 9).
-- `BITBANKER_TEST_CLIENT_ID` on staging only.
+- `BITBANKER_TEST_CLIENT_ID`: leave unset in production.
 
 ## 8. Error tracking (G1, 15 minutes)
 
@@ -88,7 +88,7 @@ Create a free monitor (Better Stack or Healthchecks.io) with one heartbeat per j
 
 - Plan: the API needs **Pro** (cron every minute and every 15 minutes is not allowed on Hobby).
 - Each project needs a root directory, domain and environment documented in `docs/marketplace/release-gate-log.md`: `api` (root `api`, `api.ciuna.com`), `seller` (root `seller`), `office` (root `office`).
-- Preview deployments must use the staging Supabase keys, never production.
+- Preview deployments must not carry production keys: leave them without Supabase keys (previews show the mock mode) or disable previews for the API.
 - Delete the root `vercel.json` (it still describes the removed `web/` site) or leave it unused; every project sets its own root.
 
 ## 11. Checks only you can do in the Supabase dashboard (G4)
@@ -111,17 +111,17 @@ Counsel signs Terms, Privacy, seller agreement, payout terms, KYC limits copy, r
 
 ## 15. App builds (R2, H1)
 
-`mobile/eas.json` has four profiles: `development` (team dev client), `preview`, `staging` (installable build pointed at staging) and `production` (store builds, build numbers increase automatically). Set the staging values once with EAS environment variables, then build:
+`mobile/eas.json` has profiles `development` (team dev client), `preview` (internal testers, built against the live API with test accounts) and `production` (store builds, build numbers increase automatically). There is no staging profile to use. Set the production values once with EAS environment variables, then build:
 
 ```bash
 cd mobile
-eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://api-staging.example.com --visibility plaintext
-eas env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value https://<staging-ref>.supabase.co --visibility plaintext
-eas env:create --environment preview --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <staging anon key> --visibility plaintext
-eas build --profile staging --platform all
+eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://api.ciuna.com --visibility plaintext
+eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value https://<project-ref>.supabase.co --visibility plaintext
+eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <anon key> --visibility plaintext
+eas build --profile preview --platform all
 ```
 
-Repeat with `--environment production` and the production values for store builds. The anon key is public by design; never put a service-role key in an `EXPO_PUBLIC_` variable.
+Use `--profile production` for store builds. The anon key is public by design; never put a service-role key in an `EXPO_PUBLIC_` variable.
 
 ## 16. Baseline schema for an empty database (B6)
 
@@ -137,13 +137,13 @@ Review it for anything private, commit it, then build a scratch project from it 
 
 The Android SDK on this Mac has platform tools, build tools and system images but no command line tools and no emulator device, and the app has never run on Android. Install them (Android Studio, SDK Manager, "Android SDK Command-line Tools"), create a Pixel emulator, then from `mobile/`: `npx expo prebuild --platform android` and `npx expo run:android`. Check the tab bar, sheets, keyboard, the back gesture, push and the YooKassa sheet; write what breaks in the plan.
 
-## 18. Race tests need staging (B8)
+## 18. Race tests (B8): decision, no staging
 
-`scripts/marketplace-postgres-races.sh` and the two-connection payout tests change data, so they run only against the staging project from step 4, never production.
+`scripts/marketplace-postgres-races.sh` and the two-connection payout tests change data, so they never run against the live database. With no staging project they are replaced by two protections: the advisory locks and row locks in the SQL (proven on the local PGlite suite for the check-and-insert being one step), and the live Office checks. After launch, watch Office, Marketplace, Exceptions, "slot conflict" (more paid orders than a point's capacity) and the payout queue. If either ever shows a row, stop that feature and send me the order ids.
 
 ## 19. Release pickup points and delivery requests (about 30 minutes, then a pilot)
 
-Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied yet. Do it on staging first (step 4), then production.
+Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied yet. It goes straight to production, behind the backup and the switches in step 4.
 
 1. **Back up** (step 1). Write the time in `docs/marketplace/release-gate-log.md`.
 2. **Deploy the API and the apps first** (or in the same window). The API tolerates the SQL not being run yet: slots, delivery requests and the new jobs return nothing or "not available" instead of failing. The customer app, seller portal and Office need the API from this release.
@@ -157,4 +157,4 @@ Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied 
 
 **If something goes wrong.** Sellers can switch delivery requests off themselves and Office can do it per merchant, which stops new delivery requests at once. A seller can deactivate a pickup point. The new SQL is additive (new tables and columns, plus replaced functions); rolling back means deploying the previous API, which ignores the new columns. Do not drop the tables: orders refer to them. `marketplace_create_order` and `seller_roles_for` were replaced; the previous bodies are in `20260925090000_marketplace_lifecycle.sql` and `20261016140000_order_messages.sql` if they ever need restoring.
 
-**Still to run on a real database** (see step 18): the two-buyers-one-last-slot race. The local test proves the check and the insert are one step; protection against two truly parallel orders rests on an advisory lock and needs one run on staging.
+**Not proven on a real database:** the two-buyers-one-last-slot race (step 18). The local test proves the check and the insert are one step; protection against two truly parallel orders rests on an advisory lock, and Office shows a slot conflict if it ever happens.
