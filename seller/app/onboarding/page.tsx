@@ -56,7 +56,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-10 pt-6 pt-safe">
+    <main className="mx-auto w-full max-w-xl px-4 p-page-y">
       <div className="mb-8"><BrandLogo size="lg" /></div>
       <h1 className="text-2xl font-bold tracking-tight">{t("onb.title")}</h1>
       <p className="mt-1.5 text-[15px] text-muted">{t("onb.subtitle")}</p>

@@ -97,6 +97,8 @@
 @layer utilities {
   .pb-nav { padding-bottom: calc(5.5rem + var(--safe-bottom)); }
   .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  /* Page padding that grows with the device's safe area (notch, home bar) instead of being replaced by it. */
+  .p-page-y { padding-top: calc(1.5rem + env(safe-area-inset-top, 0px)); padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
