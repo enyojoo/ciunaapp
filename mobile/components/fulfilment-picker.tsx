@@ -84,7 +84,7 @@ export function FulfilmentPicker({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 8 },
+  list: { gap: 8, marginBottom: 8 },
   heading: { fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
   row: {
     minHeight: 64,

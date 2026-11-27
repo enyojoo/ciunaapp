@@ -73,7 +73,22 @@ async function mock(page) {
     if (m) { const pr = products.find((x) => x.id === m[1]); return pr ? json(route, { product: pr }) : json(route, { error: "Not found" }, 404) }
     if (p === "/api/hub/checkout/preview") {
       const future = new Date(Date.now() + 15 * 60000).toISOString()
-      return json(route, { quote: { id: "q1", expiresAt: future, source: { kind: "cart", cartId: "c1" }, line: "food", title: "Mama T's Kitchen", lines: [{ id: "ci1", productId: "p1", quantity: 2, title: "Jollof rice with chicken", unitPrice: 450, feePercent: 0, fields: [] }, { id: "ci2", productId: "p3", quantity: 1, title: "Chin chin (200 g)", unitPrice: 250, feePercent: 0, fields: [] }], totals: { productCurrency: "RUB", payCurrency: "RUB", subtotal: 1150, marketplaceFee: 0, deliveryFee: 0, exchangeRate: 1, convertedSubtotal: 1150, corridorFee: 0, total: 1150 }, modes: ["delivery"], fulfillmentMode: "delivery", zones: [], requirePhone: false, methods: [], payCurrencies: ["RUB"], instructions: "", checkoutReady: !process.env.CAPTURE_CLOSED, ...(process.env.CAPTURE_CLOSED ? { storeClosed: { opensAt: { day: "mon", time: "09:00" } } } : {}), snapshot: null } })
+      // CAPTURE_FULFIL=pickup|request: the store offers pickup points and delivery requests, so the checkout shows the new steps.
+      let fx = {}
+      if (process.env.CAPTURE_FULFIL) {
+        const body = route.request().postDataJSON?.() || {}
+        const mode = body.fulfillmentMode || (process.env.CAPTURE_FULFIL === "request" ? "delivery_request" : "pickup")
+        const pickupPoints = [{ id: "pp1", name: "Tverskaya 12", address: "Tverskaya 12, counter by the entrance", hoursText: "Mon–Sat 10:00–20:00", slotsRequired: true, timeZone: "Europe/Moscow" }, { id: "pp2", name: "Arbat kiosk", address: "Arbat 24", hoursText: "Daily 09:00–18:00", slotsRequired: false, timeZone: "Europe/Moscow" }]
+        const point = pickupPoints.find((x) => x.id === (body.pickupPointId || "pp1"))
+        fx = { modes: ["pickup", "delivery_request"], fulfillmentMode: mode, vendorSlug: vendor.slug, pickupPoints, ...(mode === "pickup" ? { pickupPointId: point.id, pickupPointName: point.name, pickupTimeZone: point.timeZone, pickupLocation: point.address, pickupHours: point.hoursText, ...(body.pickupSlotStart ? { pickupSlotStart: body.pickupSlotStart, pickupSlotEnd: new Date(Date.parse(body.pickupSlotStart) + 1800000).toISOString() } : {}) } : { requirePhone: true }), checkoutReady: mode !== "pickup" || !point.slotsRequired || !!body.pickupSlotStart }
+      }
+      return json(route, { quote: { id: "q1", expiresAt: future, source: { kind: "cart", cartId: "c1" }, line: "food", title: "Mama T's Kitchen", lines: [{ id: "ci1", productId: "p1", quantity: 2, title: "Jollof rice with chicken", unitPrice: 450, feePercent: 0, fields: [] }, { id: "ci2", productId: "p3", quantity: 1, title: "Chin chin (200 g)", unitPrice: 250, feePercent: 0, fields: [] }], totals: { productCurrency: "RUB", payCurrency: "RUB", subtotal: 1150, marketplaceFee: 0, deliveryFee: 0, exchangeRate: 1, convertedSubtotal: 1150, corridorFee: 0, total: 1150 }, modes: ["delivery"], fulfillmentMode: "delivery", zones: [], requirePhone: false, methods: [], payCurrencies: ["RUB"], instructions: "", checkoutReady: !process.env.CAPTURE_CLOSED, ...(process.env.CAPTURE_CLOSED ? { storeClosed: { opensAt: { day: "mon", time: "09:00" } } } : {}), snapshot: null, ...fx } })
+    }
+    if (p === `/api/hub/vendors/${vendor.slug}/pickup-slots`) {
+      const day = (d, h, m) => { const t = new Date(); t.setUTCDate(t.getUTCDate() + d); t.setUTCHours(h, m, 0, 0); return t }
+      const slots = []
+      for (const d of [0, 1, 2]) for (const [h, m] of [[7, 0], [7, 30], [8, 0], [9, 0], [14, 0], [14, 30]]) { const st = day(d, h, m); if (st.getTime() > Date.now() + 3600000) slots.push({ start: st.toISOString(), end: new Date(st.getTime() + 1800000).toISOString(), available: !(d === 1 && h === 8), ...(d === 1 && h === 8 ? { reason: "full" } : {}) }) }
+      return json(route, { timeZone: "Europe/Moscow", slots })
     }
     if (p === "/api/hub/cart") {
       if (!filledCart) return json(route, { cart: null, items: [] })
@@ -152,6 +167,8 @@ const SHOTS = [
   { name: "cart-empty", path: "/hub/food/cart", wait: 2000, full: true },
   { name: "cart-filled", path: "/hub/food/cart", wait: 2500, full: true, filled: true },
   { name: "checkout-page", path: "/hub/food/checkout", wait: 3000, full: true, filled: true },
+  { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
+  { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
   { name: "expert-profile", path: "/experts/ada-obi", wait: 2500, full: true },
   { name: "favourites", path: "/favourites", wait: 2500, full: true },
   { name: "support-requests", path: "/support/requests", wait: 2500, full: true },
@@ -185,6 +202,7 @@ const failed = []
 for (const shot of SHOTS) {
   if (only.length && !only.includes(shot.name)) continue
   filledCart = Boolean(shot.filled)
+  if (shot.env) process.env.CAPTURE_FULFIL = shot.env; else if (!process.env.CAPTURE_FULFIL_KEEP) delete process.env.CAPTURE_FULFIL
   await page.goto(BASE + shot.path, { waitUntil: "load", timeout: 60000 }).catch((e) => failed.push(`${shot.name}: ${e.message}`))
   await page.waitForTimeout(shot.wait)
   const where = new URL(page.url()).pathname

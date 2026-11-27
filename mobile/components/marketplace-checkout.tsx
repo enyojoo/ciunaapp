@@ -610,7 +610,7 @@ export function MarketplaceCheckout({
                   keyboardType="phone-pad"
                   autoComplete="tel"
                   error={
-                    (q?.requirePhone && !c.contactPhone.trim()) || (showErrors && q?.fulfillmentMode === "delivery_request" && !c.contactPhone.trim())
+                    (q?.requirePhone && q?.fulfillmentMode !== "delivery_request" && !c.contactPhone.trim()) || (showErrors && q?.fulfillmentMode === "delivery_request" && !c.contactPhone.trim())
                       ? label("contactPhoneRequired", "A phone number is needed for this order.")
                       : undefined
                   }
@@ -824,7 +824,7 @@ export function MarketplaceCheckout({
                   </>
                 ) : null}
 
-                {q && !q.checkoutReady && (
+                {q && !q.checkoutReady && !needsSlot && (
                   <Text style={styles.warn}>
                     {label(
                       "unavailable",
