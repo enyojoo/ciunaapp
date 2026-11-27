@@ -22,14 +22,14 @@ export function parseBitbankerKycBridgeError(body: unknown): {
   if (lower.includes("kyc_bridge_disabled")) {
     return {
       code: "kyc_bridge_disabled",
-      message: "Hosted verification is not enabled for this environment.",
+      message: "Identity verification is not available right now.",
     }
   }
   if (lower.includes("kycproxynotavailable") || lower.includes("kyc_proxy_not_available")) {
     return {
       code: "kyc_proxy_not_available",
       message:
-        "Bitbanker’s KYC service is temporarily unavailable (KYCProxyNotAvailable). Please try again later or contact Bitbanker if this persists.",
+        "Identity verification is temporarily unavailable. Try again in a few minutes.",
     }
   }
   if (lower.includes("access_locked_contact_manager")) {

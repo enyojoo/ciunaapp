@@ -60,5 +60,7 @@ export async function requestHostedKycSession(input: {
     },
     signBody: false,
     verifyResponse: false,
+    // Bitbanker creates or reuses the client by external_client_ref, so sending this again after a timeout or 5xx is safe.
+    retry: true,
   })
 }

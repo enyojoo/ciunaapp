@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { useCallback, useState } from "react"
 import { fetchWithAuth } from "./api"
 
@@ -63,7 +64,9 @@ export function useBitbankerKycBridge() {
         errorCode?: string
       }
       if (!res.ok) {
-        throw new Error(body.error || "Failed to start verification")
+        // The service being down or switched off is not the customer's fault: say so in their language.
+        const down = res.status >= 500 || ["kyc_proxy_not_available", "kyc_bridge_disabled", "bitbanker_unavailable", "bitbanker_not_configured"].includes(String(body.errorCode))
+        throw new Error(down ? i18n.t("send.kycUnavailable", { ns: "app", defaultValue: "Identity verification is temporarily unavailable. Try again in a few minutes." }) : body.error || "Failed to start verification")
       }
       if (!body.session?.kycUrl) {
         throw new Error("No verification link returned")

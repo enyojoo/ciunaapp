@@ -921,7 +921,8 @@
     "quoteSbpDailyLimit": "Você atingiu o limite de pagamentos de hoje. Tente amanhã (reinicia à meia-noite, horário de Moscou).",
     "quoteSbpMonthlyLimit": "Você atingiu o limite de pagamentos deste mês. Ele reinicia no dia 1.",
     "quoteSbpUnpaidBlock": "Vários pedidos de pagamento ficaram sem pagar, então novos estão em pausa. Fale com o suporte para continuar.",
-    "quoteSbpUnavailable": "O pagamento por SBP está temporariamente indisponível. Tente novamente em alguns minutos."
+    "quoteSbpUnavailable": "O pagamento por SBP está temporariamente indisponível. Tente novamente em alguns minutos.",
+    "kycUnavailable": "A verificação de identidade está temporariamente indisponível. Tente novamente em alguns minutos."
   },
   "recipients": {
     "title": "Destinatários",

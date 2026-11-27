@@ -7,12 +7,13 @@ import {
   getActiveKycSession,
   startHostedKycSession,
 } from "@/lib/bitbanker/kyc-session-service"
+import { reportError } from "@/lib/error-report"
 import { getEligibilityForUser } from "@/lib/bitbanker/eligibility-service"
 
 export const GET = withErrorHandling(async (request: NextRequest) => {
   const user = await requireUser(request)
   if (!isBitbankerConfigured()) {
-    return createErrorResponse("Bitbanker integration is not configured", 503)
+    return createErrorResponse("Identity verification is not available right now.", 503, "bitbanker_not_configured")
   }
 
   const admin = createServerClient()
@@ -53,7 +54,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const user = await requireUser(request)
   if (!isBitbankerConfigured()) {
-    return createErrorResponse("Bitbanker integration is not configured", 503)
+    return createErrorResponse("Identity verification is not available right now.", 503, "bitbanker_not_configured")
   }
 
   const admin = createServerClient()
@@ -71,6 +72,9 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   } catch (e: unknown) {
     const err = e as Error & { code?: string; status?: number }
     const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 502
+    // The provider's wording goes to the log; a customer sees a plain message and a code the app can translate.
+    void reportError({ source: "api", message: `kyc session failed (${status}${err.code ? ` ${err.code}` : ""}): ${err.message}`, route: "bitbanker/kyc/session" })
+    if (status >= 500) return createErrorResponse("Identity verification is temporarily unavailable. Try again in a few minutes.", 503, err.code && err.code !== "unknown" ? err.code : "bitbanker_unavailable")
     return createErrorResponse(err.message || "Failed to start verification", status, err.code)
   }
 })
