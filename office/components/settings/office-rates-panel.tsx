@@ -282,9 +282,9 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
       <CardHeader>
         <CardTitle>{'Currencies & exchange rates'}</CardTitle>
         <CardDescription>
-          <span className="block text-xs tabular-nums text-gray-500">
+          <span className="block text-xs tabular-nums text-muted-foreground">
             Last update:{" "}
-            <span className="font-medium text-gray-900">
+            <span className="font-medium text-foreground">
               {lastRatesUpdateAt
                 ? lastRatesUpdateAt.toLocaleString(undefined, {
                     dateStyle: "medium",
@@ -413,7 +413,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                     <TableCell>
                       <Badge
                         className={
-                          currency.status === "active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                          currency.status === "active" ? "bg-success-surface text-success-text" : "bg-destructive-surface text-destructive-text"
                         }
                       >
                         {currency.status === "active" ? "Active" : "Suspended"}
@@ -435,7 +435,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                             <Pause className="h-4 w-4 mr-2" />
                             {currency.status === "active" ? "Suspend" : "Activate"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDeleteCurrency(currency.id)} className="text-red-600">
+                          <DropdownMenuItem onClick={() => handleDeleteCurrency(currency.id)} className="text-destructive-text">
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete
                           </DropdownMenuItem>
@@ -449,10 +449,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
             </div>
 
             {!showSkeleton && currencies.length === 0 ? (
-              <div className="py-8 text-center text-gray-500">
-                <TrendingUp className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+              <div className="py-8 text-center text-muted-foreground">
+                <TrendingUp className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
                 <p>No currencies yet</p>
-                <p className="mt-1 text-sm text-gray-400">Add a currency to configure exchange rates.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Add a currency to configure exchange rates.</p>
               </div>
             ) : null}
 
@@ -492,7 +492,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </div>
               <div className="flex shrink-0 items-end gap-1.5 border-l pl-3">
                 <div className="grid w-11 shrink-0 gap-0.5">
-                  <Label htmlFor="rateTimerHours" className="text-[10px] font-medium uppercase text-gray-500">
+                  <Label htmlFor="rateTimerHours" className="text-[10px] font-medium uppercase text-muted-foreground">
                     H
                   </Label>
                   <Input
@@ -510,7 +510,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   />
                 </div>
                 <div className="grid w-11 shrink-0 gap-0.5">
-                  <Label htmlFor="rateTimerMinutes" className="text-[10px] font-medium uppercase text-gray-500">
+                  <Label htmlFor="rateTimerMinutes" className="text-[10px] font-medium uppercase text-muted-foreground">
                     M
                   </Label>
                   <Input
@@ -529,7 +529,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   />
                 </div>
                 <div className="grid w-11 shrink-0 gap-0.5">
-                  <Label htmlFor="rateTimerSeconds" className="text-[10px] font-medium uppercase text-gray-500">
+                  <Label htmlFor="rateTimerSeconds" className="text-[10px] font-medium uppercase text-muted-foreground">
                     S
                   </Label>
                   <Input
@@ -548,7 +548,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   />
                 </div>
               </div>
-              <DialogClose className="shrink-0 rounded-sm p-1.5 text-gray-500 opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+              <DialogClose className="shrink-0 rounded-sm p-1.5 text-muted-foreground opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-neutral-surface focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
               </DialogClose>
@@ -580,7 +580,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                         <select
                           value={rateUpdates[rate.to_currency]?.feeType || rate.fee_type}
                           onChange={(e) => updateRateField(rate.to_currency, "feeType", e.target.value)}
-                          className="w-full p-2 border border-gray-300 rounded-md"
+                          className="w-full p-2 border border-border rounded-md"
                         >
                           <option value="free">Free</option>
                           <option value="fixed">Fixed Amount</option>
@@ -681,7 +681,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                         <select
                           value={rateUpdates[rate.to_currency]?.logisticsFeeType || "free"}
                           onChange={(e) => updateRateField(rate.to_currency, "logisticsFeeType", e.target.value)}
-                          className="w-full p-2 border border-gray-300 rounded-md"
+                          className="w-full p-2 border border-border rounded-md"
                         >
                           <option value="free">Free</option>
                           <option value="fixed">Fixed ({rate.to_currency})</option>

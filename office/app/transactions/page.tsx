@@ -179,11 +179,11 @@ function officeServiceBadgeLabel(tx: CombinedTransaction): string {
 
 function officeServiceBadgeClass(tx: CombinedTransaction): string {
   const line = officeServiceLine(tx)
-  if (line.kind === "referral_payout") return "bg-indigo-100 text-indigo-800 hover:bg-indigo-100"
-  if (line.kind === "send") return "bg-sky-100 text-sky-900 hover:bg-sky-100"
-  if (line.kind === "experts") return "bg-violet-100 text-violet-900 hover:bg-violet-100"
-  if (line.kind === "hub" && line.line === "food") return "bg-emerald-100 text-emerald-900 hover:bg-emerald-100"
-  return "bg-amber-100 text-amber-900 hover:bg-amber-100"
+  if (line.kind === "referral_payout") return "bg-primary-tint text-primary-text hover:bg-primary-tint"
+  if (line.kind === "send") return "bg-primary-tint text-primary-text hover:bg-primary-tint"
+  if (line.kind === "experts") return "bg-refer-surface text-refer hover:bg-refer-surface"
+  if (line.kind === "hub" && line.line === "food") return "bg-success-surface text-success-text hover:bg-success-surface"
+  return "bg-warning-surface text-warning-text hover:bg-warning-surface"
 }
 
 /** Charge in `send_currency` — matches hub order dialog "Total to paid" (`total_amount` when set). */
@@ -445,7 +445,7 @@ export default function AdminTransactionsPage() {
     return (
       <>
         {flags.map((f) => (
-          <Badge key={f.text} className={`mt-1 flex w-fit items-center ${f.red ? "bg-red-100 text-red-800 hover:bg-red-100" : "bg-amber-100 text-amber-800 hover:bg-amber-100"}`}>
+          <Badge key={f.text} className={`mt-1 flex w-fit items-center ${f.red ? "bg-destructive-surface text-destructive-text hover:bg-destructive-surface" : "bg-warning-surface text-warning-text hover:bg-warning-surface"}`}>
             <AlertCircle className="h-3 w-3 mr-1" />
             {f.text}
           </Badge>
@@ -456,16 +456,16 @@ export default function AdminTransactionsPage() {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      pending: { color: "bg-yellow-100 text-yellow-800", icon: <Clock className="h-3 w-3 mr-1" /> },
-      processing: { color: "bg-blue-100 text-blue-800", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
-      completed: { color: "bg-green-100 text-green-800", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-      confirmed: { color: "bg-blue-100 text-blue-800", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-      converting: { color: "bg-yellow-100 text-yellow-800", icon: <Clock className="h-3 w-3 mr-1" /> },
-      converted: { color: "bg-blue-100 text-blue-800", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
-      deposited: { color: "bg-green-100 text-green-800", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-      failed: { color: "bg-red-100 text-red-800", icon: <XCircle className="h-3 w-3 mr-1" /> },
-      cancelled: { color: "bg-gray-100 text-gray-800", icon: <XCircle className="h-3 w-3 mr-1" /> },
-      refunded: { color: "bg-purple-100 text-purple-800", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
+      pending: { color: "bg-warning-surface text-warning-text", icon: <Clock className="h-3 w-3 mr-1" /> },
+      processing: { color: "bg-primary-tint text-primary-text", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
+      completed: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
+      confirmed: { color: "bg-primary-tint text-primary-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
+      converting: { color: "bg-warning-surface text-warning-text", icon: <Clock className="h-3 w-3 mr-1" /> },
+      converted: { color: "bg-primary-tint text-primary-text", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
+      deposited: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
+      failed: { color: "bg-destructive-surface text-destructive-text", icon: <XCircle className="h-3 w-3 mr-1" /> },
+      cancelled: { color: "bg-neutral-surface text-foreground", icon: <XCircle className="h-3 w-3 mr-1" /> },
+      refunded: { color: "bg-refer-surface text-refer", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
@@ -662,10 +662,10 @@ export default function AdminTransactionsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Transaction Management</h1>
+            <h1 className="text-2xl font-bold text-foreground">Transaction Management</h1>
           </div>
           <Button onClick={handleExport} variant="outline">
             <Download className="h-4 w-4 mr-2" />
@@ -679,7 +679,7 @@ export default function AdminTransactionsPage() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Bar */}
             <div className="relative flex-1 min-w-[300px]">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
               <Input
                 placeholder="Search by transaction ID, email, recipient, or Hub order..."
                 value={searchTerm}
@@ -689,7 +689,7 @@ export default function AdminTransactionsPage() {
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -715,7 +715,7 @@ export default function AdminTransactionsPage() {
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-[180px] bg-white">
                 <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-gray-500" />
+                  <Filter className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Status" />
                 </div>
               </SelectTrigger>
@@ -760,7 +760,7 @@ export default function AdminTransactionsPage() {
                   setCurrencyFilter("all")
                   setTypeFilter("all")
                 }}
-                className="text-gray-600 hover:text-gray-900"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4 mr-1" />
                 Clear filters
@@ -770,10 +770,10 @@ export default function AdminTransactionsPage() {
 
           {/* Active Filters Badges */}
           {(searchTerm || statusFilter !== "all" || currencyFilter !== "all" || typeFilter !== "all") && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-200">
-              <span className="text-sm text-gray-500">Active filters:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+              <span className="text-sm text-muted-foreground">Active filters:</span>
               {typeFilter !== "all" && (
-                <Badge variant="secondary" className="bg-amber-50 text-amber-800 border-amber-200">
+                <Badge variant="secondary" className="bg-warning-surface text-warning-text border-warning/30">
                   Type:{" "}
                   {typeFilter === "referral_payout"
                     ? "Referral"
@@ -784,46 +784,46 @@ export default function AdminTransactionsPage() {
                         : typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1)}
                   <button
                     onClick={() => setTypeFilter("all")}
-                    className="ml-2 hover:bg-amber-100 rounded-full p-0.5"
+                    className="ml-2 hover:bg-warning-surface rounded-full p-0.5"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               )}
               {statusFilter !== "all" && (
-                <Badge variant="secondary" className="bg-purple-50 text-purple-700 border-purple-200">
+                <Badge variant="secondary" className="bg-refer-surface text-refer border-refer/30">
                   Status: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
                   <button
                     onClick={() => setStatusFilter("all")}
-                    className="ml-2 hover:bg-purple-100 rounded-full p-0.5"
+                    className="ml-2 hover:bg-refer-surface rounded-full p-0.5"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               )}
               {currencyFilter !== "all" && (
-                <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
+                <Badge variant="secondary" className="bg-success-surface text-success-text border-success/30">
                   Currency: {currencyFilter}
                   <button
                     onClick={() => setCurrencyFilter("all")}
-                    className="ml-2 hover:bg-green-100 rounded-full p-0.5"
+                    className="ml-2 hover:bg-success-surface rounded-full p-0.5"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               )}
               {searchTerm && (
-                <Badge variant="secondary" className="bg-gray-50 text-gray-700 border-gray-200">
+                <Badge variant="secondary" className="bg-paper text-foreground border-border">
                   Search: &quot;{searchTerm}&quot;
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="ml-2 hover:bg-gray-100 rounded-full p-0.5"
+                    className="ml-2 hover:bg-neutral-surface rounded-full p-0.5"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               )}
-              <span className="text-sm text-gray-500 ml-2">
+              <span className="text-sm text-muted-foreground ml-2">
                 {filteredTransactions.length} {filteredTransactions.length === 1 ? "transaction" : "transactions"}
               </span>
             </div>
@@ -854,7 +854,7 @@ export default function AdminTransactionsPage() {
                         <div className="font-medium">
                           {transaction.user?.first_name} {transaction.user?.last_name}
                         </div>
-                        <div className="text-sm text-gray-500">{transaction.user?.email}</div>
+                        <div className="text-sm text-muted-foreground">{transaction.user?.email}</div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -876,19 +876,19 @@ export default function AdminTransactionsPage() {
                         {transaction.type === "referral_payout" &&
                         transaction.receive_currency != null &&
                         transaction.receive_amount != null ? (
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-muted-foreground">
                             →{" "}
                             {formatCurrency(transaction.receive_amount, transaction.receive_currency)}
                           </div>
                         ) : transaction.type === "hub" ? (
                           <div
-                            className="text-sm text-gray-500 truncate max-w-[200px]"
+                            className="text-sm text-muted-foreground truncate max-w-[200px]"
                             title={String(transaction.hub_snapshot?.productTitle || "")}
                           >
                             {String(transaction.hub_snapshot?.productTitle || "Hub order")}
                           </div>
                         ) : (
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-muted-foreground">
                             → {formatCurrency(transaction.receive_amount || 0, transaction.receive_currency || "")}
                           </div>
                         )}
@@ -914,7 +914,7 @@ export default function AdminTransactionsPage() {
                                       : "Transaction Details"}
                                 </DialogTitle>
                                 {getTimerDisplay(transaction) && (
-                                  <div className="flex items-center text-orange-600">
+                                  <div className="flex items-center text-warning-text">
                                     <Clock className="h-4 w-4 mr-1" />
                                     <span className="font-mono text-sm">{getTimerDisplay(transaction)}</span>
                                   </div>
@@ -924,26 +924,26 @@ export default function AdminTransactionsPage() {
                               <div className="overflow-y-auto flex-1 min-h-0 pr-2 -mr-2 space-y-4">
                                 <div className="grid grid-cols-2 gap-4">
                                   <div>
-                                    <label className="text-sm font-medium text-gray-600">Transaction ID</label>
+                                    <label className="text-sm font-medium text-muted-foreground">Transaction ID</label>
                                     <p className="font-mono">{transaction.transaction_id}</p>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-gray-600">Status</label>
+                                    <label className="text-sm font-medium text-muted-foreground">Status</label>
                                     <div className="mt-1">{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</div>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-gray-600">User</label>
+                                    <label className="text-sm font-medium text-muted-foreground">User</label>
                                     <p>
                                       {transaction.user?.first_name} {transaction.user?.last_name}
                                     </p>
-                                    <p className="text-sm text-gray-500">{transaction.user?.email}</p>
+                                    <p className="text-sm text-muted-foreground">{transaction.user?.email}</p>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-gray-600">Date</label>
+                                    <label className="text-sm font-medium text-muted-foreground">Date</label>
                                     <p>{formatTimestamp(transaction.created_at)}</p>
                                   </div>
                                   {transaction.type === "referral_payout" ? (
-                                      <div className="col-span-2 rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 space-y-2">
+                                      <div className="col-span-2 rounded-lg border border-primary-border bg-primary-tint p-4 space-y-2">
                                         <Badge className={cn(officeServiceBadgeClass(transaction))}>
                                           {officeServiceBadgeLabel(transaction)}
                                         </Badge>
@@ -970,7 +970,7 @@ export default function AdminTransactionsPage() {
                                         </p>
                                       </div>
                                   ) : transaction.type === "hub" ? (
-                                      <div className="col-span-2 rounded-lg border border-amber-200 bg-amber-50/60 p-4 space-y-4">
+                                      <div className="col-span-2 rounded-lg border border-warning/30 bg-warning-surface p-4 space-y-4">
                                         <Badge className={cn(officeServiceBadgeClass(transaction))}>
                                           {officeServiceBadgeLabel(transaction)}
                                         </Badge>
@@ -998,8 +998,8 @@ export default function AdminTransactionsPage() {
                                           return (
                                             <div className="space-y-2 text-sm">
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">{items ? "Order" : "Product"}</span>
-                                                <span className="text-right font-semibold text-gray-900 break-words max-w-[60%]">
+                                                <span className="min-w-0 text-muted-foreground">{items ? "Order" : "Product"}</span>
+                                                <span className="text-right font-semibold text-foreground break-words max-w-[60%]">
                                                   {typeof snap?.productTitle === "string" ? snap.productTitle : "—"}
                                                 </span>
                                               </div>
@@ -1007,10 +1007,10 @@ export default function AdminTransactionsPage() {
                                                 <div className="space-y-1 rounded-md bg-white/70 p-2">
                                                   {items.map((item, idx) => (
                                                     <div key={idx} className="flex min-w-0 items-start justify-between gap-2 text-xs">
-                                                      <span className="min-w-0 truncate text-gray-600">
+                                                      <span className="min-w-0 truncate text-muted-foreground">
                                                         {item.quantity} × {item.title}
                                                       </span>
-                                                      <span className="shrink-0 text-right font-medium tabular-nums text-gray-900">
+                                                      <span className="shrink-0 text-right font-medium tabular-nums text-foreground">
                                                         {formatCurrency(item.lineTotal, receiveCur)}
                                                       </span>
                                                     </div>
@@ -1019,28 +1019,28 @@ export default function AdminTransactionsPage() {
                                               ) : null}
                                               {transaction.payment_provider === "yookassa" ? (
                                                 <div className="flex min-w-0 items-start justify-between gap-2">
-                                                  <span className="min-w-0 text-gray-600">Payment method</span>
-                                                  <span className="text-right font-semibold text-gray-900">Paid online</span>
+                                                  <span className="min-w-0 text-muted-foreground">Payment method</span>
+                                                  <span className="text-right font-semibold text-foreground">Paid online</span>
                                                 </div>
                                               ) : null}
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">Product price</span>
+                                                <span className="min-w-0 text-muted-foreground">Product price</span>
                                                 <span className="shrink-0 text-right font-semibold tabular-nums">
                                                   {formatCurrency(productPrice, receiveCur)}
                                                 </span>
                                               </div>
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">Hub fee</span>
+                                                <span className="min-w-0 text-muted-foreground">Hub fee</span>
                                                 <span
-                                                  className={`shrink-0 text-right font-semibold tabular-nums ${hubFeeRecv === 0 ? "text-green-600" : "text-gray-900"}`}
+                                                  className={`shrink-0 text-right font-semibold tabular-nums ${hubFeeRecv === 0 ? "text-success-text" : "text-foreground"}`}
                                                 >
                                                   {hubFeeRecv === 0 ? "Free" : formatCurrency(hubFeeRecv, receiveCur)}
                                                 </span>
                                               </div>
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">Exchange fee</span>
+                                                <span className="min-w-0 text-muted-foreground">Exchange fee</span>
                                                 <span
-                                                  className={`shrink-0 text-right font-semibold tabular-nums ${corridorFee === 0 ? "text-green-600" : "text-gray-900"}`}
+                                                  className={`shrink-0 text-right font-semibold tabular-nums ${corridorFee === 0 ? "text-success-text" : "text-foreground"}`}
                                                 >
                                                   {corridorFee === 0
                                                     ? "Free"
@@ -1048,21 +1048,21 @@ export default function AdminTransactionsPage() {
                                                 </span>
                                               </div>
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">Subtotal</span>
-                                                <span className="shrink-0 text-right font-semibold tabular-nums text-gray-900">
+                                                <span className="min-w-0 text-muted-foreground">Subtotal</span>
+                                                <span className="shrink-0 text-right font-semibold tabular-nums text-foreground">
                                                   {formatCurrency(subtotalRecv, receiveCur)}
                                                 </span>
                                               </div>
                                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                                <span className="min-w-0 text-gray-600">Exchange rate</span>
+                                                <span className="min-w-0 text-muted-foreground">Exchange rate</span>
                                                 <span className="shrink-0 text-right text-sm tabular-nums">
                                                   {Number.isFinite(rate) && rate > 0
                                                     ? `1 ${sendCur} = ${rate.toFixed(2)} ${receiveCur}`
                                                     : "—"}
                                                 </span>
                                               </div>
-                                              <div className="flex min-w-0 items-start justify-between gap-2 border-t border-amber-200/80 pt-2">
-                                                <span className="min-w-0 text-gray-600">Total paid</span>
+                                              <div className="flex min-w-0 items-start justify-between gap-2 border-t border-warning/80 pt-2">
+                                                <span className="min-w-0 text-muted-foreground">Total paid</span>
                                                 <span className="shrink-0 text-right font-semibold tabular-nums">
                                                   {formatCurrency(
                                                     Number(transaction.total_amount) || 0,
@@ -1073,24 +1073,24 @@ export default function AdminTransactionsPage() {
                                             </div>
                                           )
                                         })()}
-                                        <div className="space-y-1 pt-2 border-t border-amber-200/60">
-                                          <p className="text-sm font-medium text-gray-900">Fulfillment</p>
-                                          <p className="text-sm text-gray-700">
+                                        <div className="space-y-1 pt-2 border-t border-warning/60">
+                                          <p className="text-sm font-medium text-foreground">Fulfillment</p>
+                                          <p className="text-sm text-foreground">
                                             <span className="font-medium">Name: </span>
                                             {String((transaction.hub_snapshot as { contactName?: string })?.contactName || "—")}
                                           </p>
-                                          <p className="text-sm text-gray-700">
+                                          <p className="text-sm text-foreground">
                                             <span className="font-medium">Phone: </span>
                                             {String((transaction.hub_snapshot as { contactPhone?: string })?.contactPhone || "—")}
                                           </p>
                                           {(transaction.hub_snapshot as { deliveryAddressLine?: string })?.deliveryAddressLine ? (
-                                            <p className="text-sm text-gray-700">
+                                            <p className="text-sm text-foreground">
                                               <span className="font-medium">Address: </span>
                                               {(transaction.hub_snapshot as { deliveryAddressLine: string }).deliveryAddressLine}
                                             </p>
                                           ) : null}
                                           {getHubComment(transaction) ? (
-                                            <p className="text-sm text-gray-700">
+                                            <p className="text-sm text-foreground">
                                               <span className="font-medium">Comment: </span>
                                               {getHubComment(transaction)}
                                             </p>
@@ -1100,7 +1100,7 @@ export default function AdminTransactionsPage() {
                                   ) : transaction.type === "send" ? (
                                     <>
                                       <div>
-                                        <label className="text-sm font-medium text-gray-600">Send Amount</label>
+                                        <label className="text-sm font-medium text-muted-foreground">Send Amount</label>
                                         <p className="font-medium">
                                           {formatCurrency(
                                             transaction.send_amount || 0,
@@ -1109,7 +1109,7 @@ export default function AdminTransactionsPage() {
                                         </p>
                                       </div>
                                       <div>
-                                        <label className="text-sm font-medium text-gray-600">Receive Amount</label>
+                                        <label className="text-sm font-medium text-muted-foreground">Receive Amount</label>
                                         <p className="font-medium">
                                           {formatCurrency(
                                             transaction.receive_amount || 0,
@@ -1119,19 +1119,19 @@ export default function AdminTransactionsPage() {
                                       </div>
                                       {transaction.fulfillment_type === "cash_hand" ? (
                                         <div>
-                                          <label className="text-sm font-medium text-gray-600">Cash at location</label>
-                                          <div className="text-sm text-gray-700 space-y-1 mt-1">
+                                          <label className="text-sm font-medium text-muted-foreground">Cash at location</label>
+                                          <div className="text-sm text-foreground space-y-1 mt-1">
                                             <p>
-                                              <span className="text-gray-500">Address: </span>
+                                              <span className="text-muted-foreground">Address: </span>
                                               {transaction.delivery_address_line?.trim() || "—"}
                                             </p>
                                             <p>
-                                              <span className="text-gray-500">Phone: </span>
+                                              <span className="text-muted-foreground">Phone: </span>
                                               {transaction.delivery_phone?.trim() || "—"}
                                             </p>
                                             <p>
-                                              <span className="text-gray-500">Logistics fee: </span>
-                                              <span className="font-medium text-gray-900">
+                                              <span className="text-muted-foreground">Logistics fee: </span>
+                                              <span className="font-medium text-foreground">
                                                 {formatCurrency(
                                                   transaction.logistics_fee_amount ?? 0,
                                                   transaction.send_currency || "",
@@ -1142,7 +1142,7 @@ export default function AdminTransactionsPage() {
                                         </div>
                                       ) : (
                                         <div>
-                                          <label className="text-sm font-medium text-gray-600">Recipient</label>
+                                          <label className="text-sm font-medium text-muted-foreground">Recipient</label>
                                           <p>{transaction.recipient?.full_name}</p>
                                           {(() => {
                                             const recipient = transaction.recipient as any
@@ -1155,7 +1155,7 @@ export default function AdminTransactionsPage() {
                                             const accountType = accountConfig?.accountType
 
                                             return (
-                                              <div className="text-sm text-gray-500 space-y-1">
+                                              <div className="text-sm text-muted-foreground space-y-1">
                                                 {accountType === "us" && recipient.routing_number && (
                                                   <p className="font-mono text-xs">
                                                     Routing: {formatFieldValue(accountType, "routing_number", recipient.routing_number)}
@@ -1211,7 +1211,7 @@ export default function AdminTransactionsPage() {
                                         </div>
                                       )}
                                       <div>
-                                        <label className="text-sm font-medium text-gray-600">Exchange Rate</label>
+                                        <label className="text-sm font-medium text-muted-foreground">Exchange Rate</label>
                                         <p className="font-medium">
                                           1 {transaction.send_currency} = {transaction.exchange_rate}{" "}
                                           {transaction.receive_currency}
@@ -1222,16 +1222,16 @@ export default function AdminTransactionsPage() {
                                 </div>
 
                                 {transaction.type === "send" && transaction.payment_provider === "bitbanker" ? (
-                                  <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-4 space-y-2">
-                                    <p className="text-sm font-medium text-gray-900">Bitbanker SBP</p>
-                                    <p className="text-sm text-gray-700">
+                                  <div className="rounded-lg border border-primary-border bg-primary-tint p-4 space-y-2">
+                                    <p className="text-sm font-medium text-foreground">Bitbanker SBP</p>
+                                    <p className="text-sm text-foreground">
                                       Invoice ID:{" "}
                                       <span className="font-mono text-xs">
                                         {transaction.gateway_payment_id || "—"}
                                       </span>
                                     </p>
                                     {transaction.payment_processing_fee != null ? (
-                                      <p className="text-sm text-gray-700">
+                                      <p className="text-sm text-foreground">
                                         Payment processing fee:{" "}
                                         {formatCurrency(
                                           Number(transaction.payment_processing_fee) || 0,
@@ -1250,15 +1250,15 @@ export default function AdminTransactionsPage() {
 
                                 {transaction.type === "send" && (
                                 <div>
-                                  <label className="text-sm font-medium text-gray-600">Receipt</label>
+                                  <label className="text-sm font-medium text-muted-foreground">Receipt</label>
                                   {transaction.receipt_url ? (
                                     <div className="mt-1">
-                                      <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
-                                        <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                                          <CheckCircle className="h-4 w-4 text-green-600" />
+                                      <div className="flex items-center gap-2 p-2 bg-paper rounded-lg">
+                                        <div className="w-8 h-8 bg-success-surface rounded-lg flex items-center justify-center">
+                                          <CheckCircle className="h-4 w-4 text-success-text" />
                                         </div>
                                         <div className="flex-1">
-                                          <p className="text-sm font-medium text-gray-900">
+                                          <p className="text-sm font-medium text-foreground">
                                             {transaction.receipt_filename || "Receipt"}
                                           </p>
                                         </div>
@@ -1302,13 +1302,13 @@ export default function AdminTransactionsPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="text-sm text-gray-500 mt-1">No receipt uploaded</p>
+                                    <p className="text-sm text-muted-foreground mt-1">No receipt uploaded</p>
                                   )}
                                 </div>
                                 )}
 
                                 <div className="border-t pt-4">
-                                  <label className="text-sm font-medium text-gray-600">Update Status</label>
+                                  <label className="text-sm font-medium text-muted-foreground">Update Status</label>
                                   {transaction.type === "referral_payout" ? (
                                     <div className="flex flex-wrap gap-2 mt-2">
                                       <Button
@@ -1319,7 +1319,7 @@ export default function AdminTransactionsPage() {
                                           void handleReferralPayoutStatusUpdate(transaction, "cancelled")
                                         }
                                         disabled={!canMove(transaction.status, "cancelled")}
-                                        className="text-gray-600 hover:text-gray-700"
+                                        className="text-muted-foreground hover:text-foreground"
                                       >
                                         Cancel Transfer
                                       </Button>
@@ -1331,7 +1331,7 @@ export default function AdminTransactionsPage() {
                                           void handleReferralPayoutStatusUpdate(transaction, "completed")
                                         }
                                         disabled={transaction.status === "completed"}
-                                        className="text-green-600 hover:text-green-700"
+                                        className="text-success-text hover:text-success-text"
                                       >
                                         Transfer Complete
                                       </Button>
@@ -1357,7 +1357,7 @@ export default function AdminTransactionsPage() {
                                           handleStatusUpdate(transaction.transaction_id, "completed")
                                         }
                                         disabled={!canMove(transaction.status, "completed")}
-                                        className="text-green-600 hover:text-green-700"
+                                        className="text-success-text hover:text-success-text"
                                       >
                                         {isHubTransaction(transaction) ? "Transaction Complete" : "Transfer Complete"}
                                       </Button>
@@ -1367,7 +1367,7 @@ export default function AdminTransactionsPage() {
                                         variant="outline"
                                         onClick={() => handleStatusUpdate(transaction.transaction_id, "failed")}
                                         disabled={!canMove(transaction.status, "failed")}
-                                        className="text-red-600 hover:text-red-700"
+                                        className="text-destructive-text hover:text-destructive-text"
                                       >
                                         Mark Failed
                                       </Button>
@@ -1379,7 +1379,7 @@ export default function AdminTransactionsPage() {
                                           handleStatusUpdate(transaction.transaction_id, "cancelled")
                                         }
                                         disabled={transaction.status === "cancelled"}
-                                        className="text-gray-600 hover:text-gray-700"
+                                        className="text-muted-foreground hover:text-foreground"
                                       >
                                         {isHubTransaction(transaction) ? "Cancel Transaction" : "Cancel Transfer"}
                                       </Button>
@@ -1389,7 +1389,7 @@ export default function AdminTransactionsPage() {
                                         </Button>
                                       ) : null}
                                       {perms.can("finance.manage") && ["processing", "completed", "failed"].includes(transaction.status) ? (
-                                        <Button type="button" size="sm" variant="outline" className="text-red-600 hover:text-red-700" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
+                                        <Button type="button" size="sm" variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
                                           Refund
                                         </Button>
                                       ) : null}
@@ -1407,7 +1407,7 @@ export default function AdminTransactionsPage() {
             </Table>
 
             {filteredTransactions.length === 0 && (
-              <div className="text-center py-8 text-gray-500">No transactions found matching your criteria.</div>
+              <div className="text-center py-8 text-muted-foreground">No transactions found matching your criteria.</div>
             )}
           </CardContent>
         </Card>
@@ -1459,8 +1459,8 @@ function BitbankerSettlementForm({ transaction }: { transaction: CombinedTransac
   }
 
   return (
-    <div className="space-y-2 border-t border-blue-100 pt-3 mt-2">
-      <p className="text-xs font-medium text-gray-700 uppercase tracking-wide">Settlement (TRC20 / payout)</p>
+    <div className="space-y-2 border-t border-primary-border pt-3 mt-2">
+      <p className="text-xs font-medium text-foreground uppercase tracking-wide">Settlement (TRC20 / payout)</p>
       <Input
         placeholder="TRC20 transaction hash"
         value={trc20TxHash}

@@ -50,24 +50,24 @@ function submissionStatusActive(status?: string) {
 function getOverallRowSummary(row: ComplianceKycUser): { label: string; badgeClass: string } {
   const { identity: i, address: a } = row
   if (!i && !a) {
-    return { label: "No submissions", badgeClass: "bg-gray-100 text-gray-700" }
+    return { label: "No submissions", badgeClass: "bg-neutral-surface text-foreground" }
   }
   if (i?.status === "rejected" || a?.status === "rejected") {
-    return { label: "Rejected", badgeClass: "bg-red-100 text-red-800" }
+    return { label: "Rejected", badgeClass: "bg-destructive-surface text-destructive-text" }
   }
   if (i?.status === "approved" && a?.status === "approved") {
-    return { label: "Verified", badgeClass: "bg-green-100 text-green-800" }
+    return { label: "Verified", badgeClass: "bg-success-surface text-success-text" }
   }
   if (submissionStatusActive(i?.status) || submissionStatusActive(a?.status)) {
-    return { label: "In review", badgeClass: "bg-yellow-100 text-yellow-800" }
+    return { label: "In review", badgeClass: "bg-warning-surface text-warning-text" }
   }
   if (i?.status === "approved" && !a) {
-    return { label: "Address missing", badgeClass: "bg-gray-100 text-gray-800" }
+    return { label: "Address missing", badgeClass: "bg-neutral-surface text-foreground" }
   }
   if (!i && a?.status === "approved") {
-    return { label: "Identity missing", badgeClass: "bg-gray-100 text-gray-800" }
+    return { label: "Identity missing", badgeClass: "bg-neutral-surface text-foreground" }
   }
-  return { label: "In progress", badgeClass: "bg-gray-100 text-gray-800" }
+  return { label: "In progress", badgeClass: "bg-neutral-surface text-foreground" }
 }
 
 function rowMatchesStatusFilter(row: ComplianceKycUser, filter: string): boolean {
@@ -239,13 +239,13 @@ export default function OfficeCompliancePage() {
   const getSubmissionStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return <Badge className="bg-green-100 text-green-700">Approved</Badge>
+        return <Badge className="bg-success-surface text-success-text">Approved</Badge>
       case "in_review":
-        return <Badge className="bg-yellow-100 text-yellow-700">In review</Badge>
+        return <Badge className="bg-warning-surface text-warning-text">In review</Badge>
       case "rejected":
-        return <Badge className="bg-red-100 text-red-700">Rejected</Badge>
+        return <Badge className="bg-destructive-surface text-destructive-text">Rejected</Badge>
       default:
-        return <Badge className="bg-gray-100 text-gray-700">Pending</Badge>
+        return <Badge className="bg-neutral-surface text-foreground">Pending</Badge>
     }
   }
 
@@ -333,9 +333,9 @@ export default function OfficeCompliancePage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Compliance</h1>
+          <h1 className="text-2xl font-bold text-foreground">Compliance</h1>
         </div>
 
         <Card>
@@ -345,7 +345,7 @@ export default function OfficeCompliancePage() {
           <CardContent>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
               <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
                 <Input
                   placeholder="Search by name, email, or user id..."
                   value={searchTerm}
@@ -384,7 +384,7 @@ export default function OfficeCompliancePage() {
                 <TableBody>
                   {filteredRows.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-gray-500 py-8">
+                      <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                         No KYC submissions match this filter.
                       </TableCell>
                     </TableRow>
@@ -394,7 +394,7 @@ export default function OfficeCompliancePage() {
                       return (
                         <TableRow key={row.userId}>
                           <TableCell className="font-medium">{displayName(row)}</TableCell>
-                          <TableCell className="text-sm text-gray-600">
+                          <TableCell className="text-sm text-muted-foreground">
                             {row.email || "—"}
                           </TableCell>
                           <TableCell>
@@ -437,7 +437,7 @@ export default function OfficeCompliancePage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 mb-1">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                       <User className="h-4 w-4" />
                       <span>Name</span>
                     </div>
@@ -445,7 +445,7 @@ export default function OfficeCompliancePage() {
                   </div>
                   {selectedRow.email && (
                     <div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-1">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                         <Mail className="h-4 w-4" />
                         <span>Email</span>
                       </div>
@@ -454,7 +454,7 @@ export default function OfficeCompliancePage() {
                   )}
                   {selectedRow.phone && (
                     <div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-1">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                         <Phone className="h-4 w-4" />
                         <span>Phone</span>
                       </div>
@@ -466,19 +466,19 @@ export default function OfficeCompliancePage() {
                 <div className="border-t pt-6">
                   <h3 className="text-lg font-semibold mb-4">Send identity (Bitbanker)</h3>
                   {selectedRow.bitbanker?.formSnapshot ? (
-                    <div className="bg-gradient-to-br from-orange-50/80 to-white border border-orange-100 rounded-xl p-4 shadow-sm space-y-3">
+                    <div className="bg-gradient-to-br from-warning-surface to-white border border-warning/30 rounded-xl p-4 shadow-sm space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
                           className={
                             selectedRow.bitbanker.isVerifiedForSbp
-                              ? "bg-green-100 text-green-800"
-                              : "bg-yellow-100 text-yellow-800"
+                              ? "bg-success-surface text-success-text"
+                              : "bg-warning-surface text-warning-text"
                           }
                         >
                           {selectedRow.bitbanker.isVerifiedForSbp ? "Verified for Send" : "Not verified for Send"}
                         </Badge>
                         {selectedRow.bitbanker.submittedAt ? (
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-muted-foreground">
                             Submitted {new Date(selectedRow.bitbanker.submittedAt).toLocaleString()}
                           </span>
                         ) : null}
@@ -486,17 +486,17 @@ export default function OfficeCompliancePage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
                         {Object.entries(selectedRow.bitbanker.formSnapshot).map(([key, value]) => (
                           <div key={key}>
-                            <span className="text-gray-500 text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}:</span>{" "}
+                            <span className="text-muted-foreground text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}:</span>{" "}
                             <span className="font-medium break-all">{value}</span>
                           </div>
                         ))}
                       </div>
                       {selectedRow.bitbanker.clientId ? (
-                        <p className="text-xs text-gray-500">Client ID: {selectedRow.bitbanker.clientId}</p>
+                        <p className="text-xs text-muted-foreground">Client ID: {selectedRow.bitbanker.clientId}</p>
                       ) : null}
                     </div>
                   ) : (
-                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-sm text-gray-500">
+                    <div className="bg-paper border border-border rounded-xl p-4 text-center text-sm text-muted-foreground">
                       No Bitbanker verification form on file
                     </div>
                   )}
@@ -505,7 +505,7 @@ export default function OfficeCompliancePage() {
                 <div className="border-t pt-6">
                   <h3 className="text-lg font-semibold mb-4">Identity</h3>
                   {selectedRow.identity ? (
-                    <div className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3">
+                    <div className="bg-gradient-to-br from-paper to-white border border-border rounded-xl p-4 shadow-sm space-y-3">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
                           {getSubmissionStatusBadge(selectedRow.identity.status)}
@@ -532,37 +532,37 @@ export default function OfficeCompliancePage() {
                       <div className="space-y-1.5 text-sm">
                         {selectedRow.identity.full_name && (
                           <div>
-                            <span className="text-gray-500 text-xs">Submitted name:</span>{" "}
+                            <span className="text-muted-foreground text-xs">Submitted name:</span>{" "}
                             <span className="font-medium">{selectedRow.identity.full_name}</span>
                           </div>
                         )}
                         {selectedRow.identity.date_of_birth && (
                           <div>
-                            <span className="text-gray-500 text-xs">DOB:</span>{" "}
+                            <span className="text-muted-foreground text-xs">DOB:</span>{" "}
                             {new Date(selectedRow.identity.date_of_birth).toLocaleDateString()}
                           </div>
                         )}
                         {selectedRow.identity.country_code && (
                           <div>
-                            <span className="text-gray-500 text-xs">Country:</span>{" "}
+                            <span className="text-muted-foreground text-xs">Country:</span>{" "}
                             {getCountryName(selectedRow.identity.country_code)}
                           </div>
                         )}
                         {selectedRow.identity.id_type && (
                           <div>
-                            <span className="text-gray-500 text-xs">ID type:</span>{" "}
+                            <span className="text-muted-foreground text-xs">ID type:</span>{" "}
                             {getIdTypeLabel(selectedRow.identity.id_type)}
                           </div>
                         )}
                         {selectedRow.identity.rejection_reason && (
-                          <div className="text-red-700 text-xs">
+                          <div className="text-destructive-text text-xs">
                             Rejection: {selectedRow.identity.rejection_reason}
                           </div>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-sm text-gray-500">
+                    <div className="bg-paper border border-border rounded-xl p-4 text-center text-sm text-muted-foreground">
                       No identity submission yet
                     </div>
                   )}
@@ -571,7 +571,7 @@ export default function OfficeCompliancePage() {
                 <div className="border-t pt-6">
                   <h3 className="text-lg font-semibold mb-4">Address</h3>
                   {selectedRow.address ? (
-                    <div className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3">
+                    <div className="bg-gradient-to-br from-paper to-white border border-border rounded-xl p-4 shadow-sm space-y-3">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
                           {getSubmissionStatusBadge(selectedRow.address.status)}
@@ -598,31 +598,31 @@ export default function OfficeCompliancePage() {
                       <div className="space-y-1.5 text-sm">
                         {selectedRow.address.country_code && (
                           <div>
-                            <span className="text-gray-500 text-xs">Country:</span>{" "}
+                            <span className="text-muted-foreground text-xs">Country:</span>{" "}
                             {getCountryName(selectedRow.address.country_code)}
                           </div>
                         )}
                         {selectedRow.address.address && (
                           <div>
-                            <span className="text-gray-500 text-xs">Address:</span>{" "}
+                            <span className="text-muted-foreground text-xs">Address:</span>{" "}
                             {selectedRow.address.address}
                           </div>
                         )}
                         {selectedRow.address.document_type && (
                           <div>
-                            <span className="text-gray-500 text-xs">Proof type:</span>{" "}
+                            <span className="text-muted-foreground text-xs">Proof type:</span>{" "}
                             {selectedRow.address.document_type.replace(/_/g, " ")}
                           </div>
                         )}
                         {selectedRow.address.rejection_reason && (
-                          <div className="text-red-700 text-xs">
+                          <div className="text-destructive-text text-xs">
                             Rejection: {selectedRow.address.rejection_reason}
                           </div>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-sm text-gray-500">
+                    <div className="bg-paper border border-border rounded-xl p-4 text-center text-sm text-muted-foreground">
                       No address submission yet
                     </div>
                   )}
@@ -708,7 +708,7 @@ export default function OfficeCompliancePage() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle
-                className={noticeDialog.type === "success" ? "text-green-600" : "text-red-600"}
+                className={noticeDialog.type === "success" ? "text-success-text" : "text-destructive-text"}
               >
                 {noticeDialog.title}
               </AlertDialogTitle>

@@ -88,7 +88,7 @@ export default function MarketplaceOperations() {
   const filtered = data.orders
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <header className="flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-semibold">Marketplace operations</h1>
           <Button variant="outline" onClick={() => setTab("orders")}>
@@ -103,7 +103,7 @@ export default function MarketplaceOperations() {
           <Button onClick={() => void load()}>Refresh</Button>
         </header>
         {error && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="text-destructive-text">
             {error}
           </p>
         )}
@@ -115,11 +115,11 @@ export default function MarketplaceOperations() {
           <>
             {!data.health?.last_completed_at ||
             Date.now() - Date.parse(data.health.last_completed_at) > 300000 ? (
-              <p role="alert" className="rounded-xl bg-amber-50 p-4">
+              <p role="alert" className="rounded-xl bg-warning-surface p-4">
                 Worker has not completed in the last 5 minutes. Check scheduler and API connectivity.
               </p>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Worker last completed: {new Date(data.health.last_completed_at).toLocaleString()}
               </p>
             )}
@@ -175,7 +175,7 @@ export default function MarketplaceOperations() {
                         return s ? ` · ${s.day}, ${s.time} (${s.zone})` : ""
                       })()}
                     </p>
-                    {o.exception_reason && <p className="text-amber-800">{o.exception_reason}</p>}
+                    {o.exception_reason && <p className="text-warning-text">{o.exception_reason}</p>}
                   </button>
                 ))}
                 {data.nextCursor && <Button onClick={() => void load(data.nextCursor)}>Load more</Button>}

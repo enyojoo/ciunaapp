@@ -175,7 +175,7 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
     <div className="flex h-screen bg-background">
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="fixed inset-0 bg-gray-600 bg-opacity-75" onClick={close} />
+          <div className="fixed inset-0 bg-neutral-text bg-opacity-75" onClick={close} />
         </div>
       )}
 
@@ -257,7 +257,9 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
           </div>
         </div>
 
-        <main className="flex-1 overflow-y-auto">{blocked ? <NoAccessPage role={perms.role} /> : children}</main>
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">{blocked ? <NoAccessPage role={perms.role} /> : children}</div>
+        </main>
       </div>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>

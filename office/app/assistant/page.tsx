@@ -61,10 +61,10 @@ export default function OfficeAssistantQueuePage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Assistant</h1>
+            <h1 className="text-2xl font-bold text-foreground">Assistant</h1>
           </div>
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
             Refresh
@@ -79,7 +79,7 @@ export default function OfficeAssistantQueuePage() {
             {loading ? (
               <p className="text-sm text-muted-foreground">Loading…</p>
             ) : error ? (
-              <p className="text-sm text-red-600">{error}</p>
+              <p className="text-sm text-destructive-text">{error}</p>
             ) : rows.length === 0 ? (
               <p className="text-sm text-muted-foreground">No Assistant requests yet.</p>
             ) : (

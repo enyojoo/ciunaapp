@@ -337,7 +337,7 @@ export default function OfficeExpertProfileDetailPage() {
                           <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                         ) : null}
                         <span>{c.code}</span>
-                        {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                        {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                       </span>
                     </SelectItem>
                   ))}
@@ -366,7 +366,7 @@ export default function OfficeExpertProfileDetailPage() {
                           <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                         ) : null}
                         <span>{c.code}</span>
-                        {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                        {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                       </span>
                     </SelectItem>
                   ))}
@@ -440,7 +440,7 @@ export default function OfficeExpertProfileDetailPage() {
   if (!profile) {
     return (
       <OfficeDashboardLayout>
-        <div className="space-y-4 p-6">
+        <div className="space-y-4">
           <p className="text-sm text-muted-foreground">Profile not found.</p>
           <Button variant="outline" asChild>
             <Link href="/experts/profiles">Back to profiles</Link>
@@ -452,13 +452,13 @@ export default function OfficeExpertProfileDetailPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <Button variant="ghost" size="sm" className="-ml-2 mb-1 h-8 px-2" asChild>
               <Link href="/experts/profiles">← Profiles</Link>
             </Button>
-            <h1 className="text-2xl font-bold text-gray-900">{profile.display_name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{profile.display_name}</h1>
           </div>
           <Button
             variant="destructive"

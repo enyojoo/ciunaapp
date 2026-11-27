@@ -64,7 +64,7 @@ export default function SendLimitsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <div className="mx-auto w-full max-w-3xl space-y-4">
         <div>
           <h1 className="text-2xl font-semibold">Send limits</h1>
           <p className="text-sm text-muted-foreground">How much a customer can send in a calendar month (UTC), by verification level. A limit applies to transfers sent in its own currency. A level with no limit is not capped.</p>

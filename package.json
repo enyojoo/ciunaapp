@@ -35,6 +35,7 @@
     "test:seller": "playwright test --project=seller-375 --project=seller-768 --project=seller-1280",
     "locales:keys": "node scripts/check-missing-keys.mjs",
     "design:hex": "node scripts/check-hex.mjs",
+    "design:office-colors": "node scripts/check-office-colors.mjs",
     "db:rls-probe": "node scripts/rls-probe.mjs",
     "test:office": "playwright test --project=office-1280",
     "a11y:check": "node scripts/check-a11y.mjs"

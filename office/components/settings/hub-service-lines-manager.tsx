@@ -409,14 +409,14 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                       />
                     </TableCell>
                     <TableCell className="font-medium">{row.title}</TableCell>
-                    <TableCell className="max-w-[min(100%,28rem)] truncate text-xs text-gray-600">
+                    <TableCell className="max-w-[min(100%,28rem)] truncate text-xs text-muted-foreground">
                       {row.short_description || "—"}
                     </TableCell>
                     <TableCell>
                       {row.icon_url ? (
                         <img src={row.icon_url} alt="" className="h-9 w-9 rounded-md border object-cover" />
                       ) : (
-                        <span className="text-xs text-gray-500">—</span>
+                        <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -438,10 +438,10 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         ) : null}
 
         {showEmpty ? (
-          <div className="py-8 text-center text-gray-500">
-            <Store className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+          <div className="py-8 text-center text-muted-foreground">
+            <Store className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
             <p>No hub service lines yet</p>
-            <p className="mt-1 text-sm text-gray-400">Add a line to show tiles on the customer hub home screen.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Add a line to show tiles on the customer hub home screen.</p>
           </div>
         ) : null}
 
@@ -451,7 +451,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
               <DialogTitle>Edit hub service line</DialogTitle>
             </DialogHeader>
             {formFields}
-            {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="text-sm text-destructive-text">{formError}</p> : null}
             <DialogFooter className="gap-2 sm:gap-0">
               <Button type="button" variant="outline" onClick={closeDialogs}>
                 Cancel
@@ -469,7 +469,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
               <DialogTitle>Add hub service line</DialogTitle>
             </DialogHeader>
             {formFields}
-            {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="text-sm text-destructive-text">{formError}</p> : null}
             <DialogFooter className="gap-2 sm:gap-0">
               <Button type="button" variant="outline" onClick={closeDialogs}>
                 Cancel

@@ -105,7 +105,7 @@ export default function CatalogReviewPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4 p-6">
+      <div className="space-y-4">
         <div>
           <h1 className="text-2xl font-semibold">Catalog review</h1>
           <p className="text-sm text-muted-foreground">Approve or reject new and edited listings from Food and Mart sellers. Oldest first.</p>

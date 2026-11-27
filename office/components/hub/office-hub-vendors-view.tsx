@@ -261,7 +261,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       <div className="space-y-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{lineTitle} vendors</h1>
+            <h1 className="text-2xl font-bold text-foreground">{lineTitle} vendors</h1>
           </div>
           <div className="flex shrink-0">
             <Button onClick={openCreate}>
@@ -361,7 +361,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                           <button
                             key={loc}
                             type="button"
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100"
+                            className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => {
                               setForm({ ...form, location: loc })
@@ -372,7 +372,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                           </button>
                         ))
                       ) : (
-                        <div className="px-3 py-2 text-sm text-gray-500">
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
                           No suggestion. Press save to use your custom value.
                         </div>
                       )}

@@ -278,7 +278,7 @@ export default function AdminUsersPage() {
       <OfficeDashboardLayout>
         <div className="p-6">
           <div className="text-center py-12">
-            <p className="text-gray-600">No data available. Please refresh the page.</p>
+            <p className="text-muted-foreground">No data available. Please refresh the page.</p>
           </div>
         </div>
       </OfficeDashboardLayout>
@@ -333,9 +333,9 @@ export default function AdminUsersPage() {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      active: { color: "bg-green-100 text-green-800", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-      suspended: { color: "bg-red-100 text-red-800", icon: <Ban className="h-3 w-3 mr-1" /> },
-      inactive: { color: "bg-gray-100 text-gray-800", icon: <Clock className="h-3 w-3 mr-1" /> },
+      active: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
+      suspended: { color: "bg-destructive-surface text-destructive-text", icon: <Ban className="h-3 w-3 mr-1" /> },
+      inactive: { color: "bg-neutral-surface text-foreground", icon: <Clock className="h-3 w-3 mr-1" /> },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.inactive
@@ -354,10 +354,10 @@ export default function AdminUsersPage() {
     const status = kycStatus === "approved" ? "verified" : kycStatus === "rejected" ? "rejected" : kycStatus === "under_review" ? "in_review" : "pending"
     
     const statusConfig = {
-      verified: { color: "bg-green-100 text-green-700", text: "Verified" },
-      pending: { color: "bg-amber-100 text-amber-700", text: "Pending" },
-      rejected: { color: "bg-red-100 text-red-700", text: "Rejected" },
-      in_review: { color: "bg-yellow-100 text-yellow-700", text: "In Review" },
+      verified: { color: "bg-success-surface text-success-text", text: "Verified" },
+      pending: { color: "bg-warning-surface text-warning-text", text: "Pending" },
+      rejected: { color: "bg-destructive-surface text-destructive-text", text: "Rejected" },
+      in_review: { color: "bg-warning-surface text-warning-text", text: "In Review" },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
@@ -494,13 +494,13 @@ export default function AdminUsersPage() {
   const getKycStatusColor = (status: string) => {
     switch (status) {
       case "approved":
-        return "bg-green-100 text-green-800"
+        return "bg-success-surface text-success-text"
       case "in_review":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-warning-surface text-warning-text"
       case "rejected":
-        return "bg-red-100 text-red-800"
+        return "bg-destructive-surface text-destructive-text"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-neutral-surface text-foreground"
     }
   }
 
@@ -517,10 +517,10 @@ export default function AdminUsersPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
+            <h1 className="text-2xl font-bold text-foreground">User Management</h1>
           </div>
           <div className="flex gap-2">
             <Button onClick={handleExport} variant="outline">
@@ -534,23 +534,23 @@ export default function AdminUsersPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Users</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
               <User className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{registrationStats.totalUsers}</div>
-              <p className="text-xs text-green-600">+{registrationStats.newThisWeek} this week</p>
+              <div className="text-2xl font-bold text-foreground">{registrationStats.totalUsers}</div>
+              <p className="text-xs text-success-text">+{registrationStats.newThisWeek} this week</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Active Users</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Active Users</CardTitle>
+              <CheckCircle className="h-4 w-4 text-success-text" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{registrationStats.activeUsers}</div>
-              <p className="text-xs text-gray-600">
+              <div className="text-2xl font-bold text-foreground">{registrationStats.activeUsers}</div>
+              <p className="text-xs text-muted-foreground">
                 {registrationStats.totalUsers > 0
                   ? Math.round((registrationStats.activeUsers / registrationStats.totalUsers) * 100)
                   : 0}
@@ -561,12 +561,12 @@ export default function AdminUsersPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Verified Users</CardTitle>
-              <UserCheck className="h-4 w-4 text-blue-600" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Verified Users</CardTitle>
+              <UserCheck className="h-4 w-4 text-primary-text" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{registrationStats.verifiedUsers}</div>
-              <p className="text-xs text-gray-600">
+              <div className="text-2xl font-bold text-foreground">{registrationStats.verifiedUsers}</div>
+              <p className="text-xs text-muted-foreground">
                 {registrationStats.totalUsers > 0
                   ? Math.round((registrationStats.verifiedUsers / registrationStats.totalUsers) * 100)
                   : 0}
@@ -577,12 +577,12 @@ export default function AdminUsersPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">New This Week</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">New This Week</CardTitle>
               <TrendingUp className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{registrationStats.newThisWeek}</div>
-              <p className="text-xs text-green-600">Growing steadily</p>
+              <div className="text-2xl font-bold text-foreground">{registrationStats.newThisWeek}</div>
+              <p className="text-xs text-success-text">Growing steadily</p>
             </CardContent>
           </Card>
         </div>
@@ -598,7 +598,7 @@ export default function AdminUsersPage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                 <Input
                   placeholder="Search users..."
                   value={searchTerm}
@@ -645,7 +645,7 @@ export default function AdminUsersPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">{selectedUsers.length} user(s) selected</span>
+                <span className="text-sm text-muted-foreground">{selectedUsers.length} user(s) selected</span>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate("active")}>
                     Activate
@@ -717,28 +717,28 @@ export default function AdminUsersPage() {
                                 <div className="grid grid-cols-2 gap-6">
                                   <div className="space-y-4">
                                     <div>
-                                      <label className="text-sm font-medium text-gray-600">Personal Information</label>
+                                      <label className="text-sm font-medium text-muted-foreground">Personal Information</label>
                                       <div className="mt-2 space-y-2">
                                         <div className="flex items-center gap-2">
-                                          <User className="h-4 w-4 text-gray-400" />
+                                          <User className="h-4 w-4 text-muted-foreground" />
                                           <span>
                                             {selectedUser.first_name} {selectedUser.last_name}
                                           </span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <Mail className="h-4 w-4 text-gray-400" />
+                                          <Mail className="h-4 w-4 text-muted-foreground" />
                                           <span>{selectedUser.email}</span>
                                         </div>
                                         {selectedUser.phone && (
                                           <div className="flex items-center gap-2">
-                                            <Phone className="h-4 w-4 text-gray-400" />
+                                            <Phone className="h-4 w-4 text-muted-foreground" />
                                             <span>{selectedUser.phone}</span>
                                           </div>
                                         )}
                                       </div>
                                     </div>
                                     <div>
-                                      <label className="text-sm font-medium text-gray-600">Account Status</label>
+                                      <label className="text-sm font-medium text-muted-foreground">Account Status</label>
                                       <div className="mt-2 space-y-2">
                                         <div className="flex items-center justify-between">
                                           <span className="text-sm">Status:</span>
@@ -753,37 +753,37 @@ export default function AdminUsersPage() {
                                   </div>
                                   <div className="space-y-4">
                                     <div>
-                                      <label className="text-sm font-medium text-gray-600">Account Details</label>
+                                      <label className="text-sm font-medium text-muted-foreground">Account Details</label>
                                       <div className="mt-2 space-y-2">
                                         <div className="flex justify-between">
-                                          <span className="text-sm text-gray-600">Registration:</span>
+                                          <span className="text-sm text-muted-foreground">Registration:</span>
                                           <span className="text-sm">
                                             {formatDate(selectedUser.created_at)}
                                           </span>
                                         </div>
                                         {selectedUser.last_login && (
                                           <div className="flex justify-between">
-                                            <span className="text-sm text-gray-600">Last Login:</span>
+                                            <span className="text-sm text-muted-foreground">Last Login:</span>
                                             <span className="text-sm">
                                               {formatTimestamp(selectedUser.last_login)}
                                             </span>
                                           </div>
                                         )}
                                         <div className="flex justify-between">
-                                          <span className="text-sm text-gray-600">Base Currency:</span>
+                                          <span className="text-sm text-muted-foreground">Base Currency:</span>
                                           <span className="text-sm font-medium">{selectedUser.base_currency}</span>
                                         </div>
                                       </div>
                                     </div>
                                     <div>
-                                      <label className="text-sm font-medium text-gray-600">Transaction Summary</label>
+                                      <label className="text-sm font-medium text-muted-foreground">Transaction Summary</label>
                                       <div className="mt-2 space-y-2">
                                         <div className="flex justify-between">
-                                          <span className="text-sm text-gray-600">Total Transactions:</span>
+                                          <span className="text-sm text-muted-foreground">Total Transactions:</span>
                                           <span className="font-medium">{selectedUser.totalTransactions}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                          <span className="text-sm text-gray-600">Total Volume:</span>
+                                          <span className="text-sm text-muted-foreground">Total Volume:</span>
                                           <span className="font-medium">
                                             {formatCurrencyFromDB(selectedUser.totalVolume, selectedUser.base_currency)}
                                           </span>
@@ -795,7 +795,7 @@ export default function AdminUsersPage() {
 
                                 {/* Transaction History */}
                                 <div>
-                                  <label className="text-sm font-medium text-gray-600">Recent Transactions</label>
+                                  <label className="text-sm font-medium text-muted-foreground">Recent Transactions</label>
                                   <div className="mt-2 max-h-64 overflow-y-auto">
                                     <Table>
                                       <TableHeader>
@@ -828,7 +828,7 @@ export default function AdminUsersPage() {
                                                     transaction.send_currency,
                                                   )}
                                                 </div>
-                                                <div className="text-sm text-gray-500">
+                                                <div className="text-sm text-muted-foreground">
                                                   →{" "}
                                                   {(() => {
                                                     const { amount, currency } = receiveSideDisplayAmount(transaction)
@@ -841,10 +841,10 @@ export default function AdminUsersPage() {
                                               <Badge
                                                 className={
                                                   transaction.status === "completed"
-                                                    ? "bg-green-100 text-green-800"
+                                                    ? "bg-success-surface text-success-text"
                                                     : transaction.status === "processing"
-                                                      ? "bg-yellow-100 text-yellow-800"
-                                                      : "bg-gray-100 text-gray-800"
+                                                      ? "bg-warning-surface text-warning-text"
+                                                      : "bg-neutral-surface text-foreground"
                                                 }
                                               >
                                                 {transaction.status}
@@ -854,7 +854,7 @@ export default function AdminUsersPage() {
                                         ))}
                                         {userTransactions.length === 0 && (
                                           <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-4 text-gray-500">
+                                            <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
                                               No transactions found
                                             </TableCell>
                                           </TableRow>
@@ -866,7 +866,7 @@ export default function AdminUsersPage() {
 
                                 {/* Action Buttons */}
                                 <div className="border-t pt-4">
-                                  <label className="text-sm font-medium text-gray-600">Account Actions</label>
+                                  <label className="text-sm font-medium text-muted-foreground">Account Actions</label>
                                   <div className="flex gap-2 mt-2">
                                     <Button
                                       size="sm"
@@ -881,7 +881,7 @@ export default function AdminUsersPage() {
                                       variant="outline"
                                       onClick={() => handleStatusUpdate(selectedUser.id, "suspended")}
                                       disabled={selectedUser.status === "suspended"}
-                                      className="text-red-600 hover:text-red-700"
+                                      className="text-destructive-text hover:text-destructive-text"
                                     >
                                       Suspend Account
                                     </Button>
@@ -908,13 +908,13 @@ export default function AdminUsersPage() {
                                   {selectedUser.kyc_status ? (
                                     <div className="space-y-3">
                                       <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-600">Status:</span>
+                                        <span className="text-sm text-muted-foreground">Status:</span>
                                         {getVerificationBadge(selectedUser)}
                                       </div>
                                       {selectedUser.kyc_status === "rejected" && selectedUser.kyc_rejection_reasons && (
-                                        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                                          <p className="text-sm font-medium text-red-800 mb-1">Rejection Reasons:</p>
-                                          <p className="text-sm text-red-700">
+                                        <div className="bg-destructive-surface border border-destructive/30 rounded-lg p-3">
+                                          <p className="text-sm font-medium text-destructive-text mb-1">Rejection Reasons:</p>
+                                          <p className="text-sm text-destructive-text">
                                             {Array.isArray(selectedUser.kyc_rejection_reasons) 
                                               ? selectedUser.kyc_rejection_reasons.join(", ")
                                               : typeof selectedUser.kyc_rejection_reasons === "string"
@@ -925,8 +925,8 @@ export default function AdminUsersPage() {
                                       )}
                                     </div>
                                   ) : (
-                                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
-                                      <p className="text-gray-500 text-xs">KYC verification not started</p>
+                                    <div className="bg-paper border border-border rounded-xl p-4 text-center">
+                                      <p className="text-muted-foreground text-xs">KYC verification not started</p>
                                     </div>
                                   )}
                                 </div>
@@ -937,42 +937,42 @@ export default function AdminUsersPage() {
                                     {/* Identity Verification */}
                                     {selectedUser.first_name || selectedUser.date_of_birth ? (
                                       <div>
-                                        <label className="text-sm font-medium text-gray-600">Identity Verification</label>
+                                        <label className="text-sm font-medium text-muted-foreground">Identity Verification</label>
                                         <div className="mt-2 space-y-4">
                                           <div className="grid grid-cols-2 gap-6">
                                             <div className="space-y-4">
                                               <div>
                                                 <div className="flex items-center justify-between mb-2">
-                                                  <span className="text-sm text-gray-600">Status:</span>
-                                                  <Badge className="bg-green-100 text-green-700">APPROVED</Badge>
+                                                  <span className="text-sm text-muted-foreground">Status:</span>
+                                                  <Badge className="bg-success-surface text-success-text">APPROVED</Badge>
                                                 </div>
                                                 {selectedUser.first_name && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">First Name:</span>
+                                                    <span className="text-sm text-muted-foreground">First Name:</span>
                                                     <span className="text-sm">{selectedUser.first_name}</span>
                                                   </div>
                                                 )}
                                                 {selectedUser.middle_name && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">Middle Name:</span>
+                                                    <span className="text-sm text-muted-foreground">Middle Name:</span>
                                                     <span className="text-sm">{selectedUser.middle_name}</span>
                                                   </div>
                                                 )}
                                                 {selectedUser.last_name && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">Last Name:</span>
+                                                    <span className="text-sm text-muted-foreground">Last Name:</span>
                                                     <span className="text-sm">{selectedUser.last_name}</span>
                                                   </div>
                                                 )}
                                                 {selectedUser.date_of_birth && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">Date of Birth:</span>
+                                                    <span className="text-sm text-muted-foreground">Date of Birth:</span>
                                                     <span className="text-sm">{new Date(selectedUser.date_of_birth).toLocaleDateString()}</span>
                                                   </div>
                                                 )}
                                                 {selectedUser.country_code && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">Country:</span>
+                                                    <span className="text-sm text-muted-foreground">Country:</span>
                                                     <span className="text-sm">{selectedUser.country_code.toUpperCase()}</span>
                                                   </div>
                                                 )}
@@ -983,19 +983,19 @@ export default function AdminUsersPage() {
                                                 <>
                                                   {selectedUser.kyc_metadata.ssn && (
                                                     <div className="flex justify-between">
-                                                      <span className="text-sm text-gray-600">SSN:</span>
+                                                      <span className="text-sm text-muted-foreground">SSN:</span>
                                                       <span className="text-sm">***-**-{selectedUser.kyc_metadata.ssn.slice(-4)}</span>
                                                     </div>
                                                   )}
                                                   {selectedUser.kyc_metadata.passportNumber && (
                                                     <div className="flex justify-between">
-                                                      <span className="text-sm text-gray-600">Passport:</span>
+                                                      <span className="text-sm text-muted-foreground">Passport:</span>
                                                       <span className="text-sm">{selectedUser.kyc_metadata.passportNumber}</span>
                                                     </div>
                                                   )}
                                                   {selectedUser.kyc_metadata.nationalIdNumber && (
                                                     <div className="flex justify-between">
-                                                      <span className="text-sm text-gray-600">National ID:</span>
+                                                      <span className="text-sm text-muted-foreground">National ID:</span>
                                                       <span className="text-sm">{selectedUser.kyc_metadata.nationalIdNumber}</span>
                                                     </div>
                                                   )}
@@ -1006,26 +1006,26 @@ export default function AdminUsersPage() {
                                         </div>
                                       </div>
                                     ) : (
-                                      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
-                                        <p className="text-gray-500 text-xs">No identity verification data available</p>
+                                      <div className="bg-paper border border-border rounded-xl p-4 text-center">
+                                        <p className="text-muted-foreground text-xs">No identity verification data available</p>
                                       </div>
                                     )}
 
                                     {/* Address Verification */}
                                     {selectedUser.address ? (
                                       <div>
-                                        <label className="text-sm font-medium text-gray-600">Address Verification</label>
+                                        <label className="text-sm font-medium text-muted-foreground">Address Verification</label>
                                         <div className="mt-2 space-y-4">
                                           <div className="grid grid-cols-2 gap-6">
                                             <div className="space-y-4">
                                               <div>
                                                 <div className="flex items-center justify-between mb-2">
-                                                  <span className="text-sm text-gray-600">Status:</span>
-                                                  <Badge className="bg-green-100 text-green-700">APPROVED</Badge>
+                                                  <span className="text-sm text-muted-foreground">Status:</span>
+                                                  <Badge className="bg-success-surface text-success-text">APPROVED</Badge>
                                                 </div>
                                                 {selectedUser.country_code && (
                                                   <div className="flex justify-between">
-                                                    <span className="text-sm text-gray-600">Country:</span>
+                                                    <span className="text-sm text-muted-foreground">Country:</span>
                                                     <span className="text-sm">{selectedUser.country_code.toUpperCase()}</span>
                                                   </div>
                                                 )}
@@ -1033,13 +1033,13 @@ export default function AdminUsersPage() {
                                             </div>
                                             <div className="space-y-4">
                                               <div className="flex justify-between">
-                                                <span className="text-sm text-gray-600">Address:</span>
+                                                <span className="text-sm text-muted-foreground">Address:</span>
                                                 <span className="text-sm text-right">{selectedUser.address}</span>
                                               </div>
                                               {selectedUser.kyc_metadata?.address && (
                                                 <div className="pt-2 border-t">
-                                                  <p className="text-xs text-gray-500 mb-1">Structured Address:</p>
-                                                  <div className="text-xs text-gray-700 space-y-0.5">
+                                                  <p className="text-xs text-muted-foreground mb-1">Structured Address:</p>
+                                                  <div className="text-xs text-foreground space-y-0.5">
                                                     <div>{selectedUser.kyc_metadata.address.line1}</div>
                                                     {selectedUser.kyc_metadata.address.line2 && (
                                                       <div>{selectedUser.kyc_metadata.address.line2}</div>
@@ -1058,8 +1058,8 @@ export default function AdminUsersPage() {
                                         </div>
                                       </div>
                                     ) : (
-                                      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
-                                        <p className="text-gray-500 text-xs">No address verification data available</p>
+                                      <div className="bg-paper border border-border rounded-xl p-4 text-center">
+                                        <p className="text-muted-foreground text-xs">No address verification data available</p>
                                       </div>
                                     )}
                                   </>
@@ -1090,7 +1090,7 @@ export default function AdminUsersPage() {
                                   <Button
                                     variant={reviewStatus === "rejected" ? "default" : "outline"}
                                     onClick={() => setReviewStatus("rejected")}
-                                    className="flex-1 text-red-600 hover:text-red-700"
+                                    className="flex-1 text-destructive-text hover:text-destructive-text"
                                   >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Reject
@@ -1152,7 +1152,7 @@ export default function AdminUsersPage() {
             </Table>
 
             {filteredUsers.length === 0 && (
-              <div className="text-center py-8 text-gray-500">No users found matching your criteria.</div>
+              <div className="text-center py-8 text-muted-foreground">No users found matching your criteria.</div>
             )}
           </CardContent>
         </Card>

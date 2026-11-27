@@ -279,7 +279,7 @@ export function OfficeAdminUsersPanel({
                       <Badge
                         className={
                           r.status === "active"
-                            ? "bg-green-100 text-green-800"
+                            ? "bg-success-surface text-success-text"
                             : "bg-muted text-muted-foreground"
                         }
                       >
@@ -309,9 +309,9 @@ export function OfficeAdminUsersPanel({
         ) : null}
 
         {showEmpty ? (
-          <div className="py-8 text-center text-gray-500">
+          <div className="py-8 text-center text-muted-foreground">
             <p>No admin users yet</p>
-            <p className="mt-1 text-sm text-gray-400">Invite someone to grant Office access.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Invite someone to grant Office access.</p>
           </div>
         ) : null}
       </CardContent>

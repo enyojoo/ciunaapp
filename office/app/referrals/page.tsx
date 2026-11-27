@@ -221,16 +221,16 @@ export default function OfficeReferralsPage() {
   if (!data) {
     return (
       <OfficeDashboardLayout>
-        <div className="p-6 text-center text-gray-600">No data available.</div>
+        <div className="p-6 text-center text-muted-foreground">No data available.</div>
       </OfficeDashboardLayout>
     )
   }
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Referrals</h1>
+          <h1 className="text-2xl font-bold text-foreground">Referrals</h1>
         </div>
 
         <Card>
@@ -239,7 +239,7 @@ export default function OfficeReferralsPage() {
           </CardHeader>
           <CardContent>
             <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input placeholder="Search by name, email, or slug…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
             </div>
           </CardContent>
@@ -261,7 +261,7 @@ export default function OfficeReferralsPage() {
               <TableBody>
                 {filtered.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-gray-500 py-10">
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
                       No referrers yet (users who have invited at least one account).
                     </TableCell>
                   </TableRow>
@@ -271,12 +271,12 @@ export default function OfficeReferralsPage() {
                       <TableCell className="font-medium">
                         {r.first_name} {r.last_name}
                       </TableCell>
-                      <TableCell className="text-sm text-gray-600">{r.email}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{r.email}</TableCell>
                       <TableCell>
                         {r.referral_slug ? (
                           <code className="text-xs bg-muted px-2 py-1 rounded">{r.referral_slug}</code>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
                       <TableCell className="text-center">{r.refereeCount}</TableCell>
@@ -314,18 +314,18 @@ export default function OfficeReferralsPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600">Contact</label>
+                    <label className="text-sm font-medium text-muted-foreground">Contact</label>
                     <div className="flex items-center gap-2 text-sm">
-                      <User className="h-4 w-4 text-gray-400" />
+                      <User className="h-4 w-4 text-muted-foreground" />
                       {selectedReferrer.first_name} {selectedReferrer.last_name}
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <Mail className="h-4 w-4 text-gray-400" />
+                      <Mail className="h-4 w-4 text-muted-foreground" />
                       {selectedReferrer.email}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600">Referral link</label>
+                    <label className="text-sm font-medium text-muted-foreground">Referral link</label>
                     <p className="text-sm">
                       Slug:{" "}
                       {selectedReferrer.referral_slug ? (
@@ -334,22 +334,22 @@ export default function OfficeReferralsPage() {
                         "—"
                       )}
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       Total credited (policy): {formatCurrency(selectedReferrer.totalEarnedPolicy, selectedReferrer.policyCurrency)}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-600">Invited users &amp; activity</label>
-                  <p className="text-xs text-gray-500 mb-2">
+                  <label className="text-sm font-medium text-muted-foreground">Invited users &amp; activity</label>
+                  <p className="text-xs text-muted-foreground mb-2">
                     Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee&apos;s send
                     volume.
                   </p>
                   {loadingDetail ? (
-                    <p className="text-sm text-gray-500 py-4">Loading…</p>
+                    <p className="text-sm text-muted-foreground py-4">Loading…</p>
                   ) : refereeDetails.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-4">No invited users yet.</p>
+                    <p className="text-sm text-muted-foreground py-4">No invited users yet.</p>
                   ) : (
                     <div className="border rounded-lg overflow-hidden">
                       <Table>
@@ -371,15 +371,15 @@ export default function OfficeReferralsPage() {
                               >
                                 <TableCell>
                                   {expandedRefereeId === ref.id ? (
-                                    <ChevronDown className="h-4 w-4 text-gray-500" />
+                                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                   ) : (
-                                    <ChevronRight className="h-4 w-4 text-gray-500" />
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                   )}
                                 </TableCell>
                                 <TableCell className="font-medium">
                                   {ref.first_name} {ref.last_name}
                                 </TableCell>
-                                <TableCell className="text-sm text-gray-600">{ref.email}</TableCell>
+                                <TableCell className="text-sm text-muted-foreground">{ref.email}</TableCell>
                                 <TableCell className="text-center">{ref.completedSendCount}</TableCell>
                                 <TableCell className="text-right">{formatCurrency(ref.earnedPolicy, policyCurrency)}</TableCell>
                               </TableRow>
@@ -388,9 +388,9 @@ export default function OfficeReferralsPage() {
                                   <TableCell colSpan={5} className="bg-muted/30 p-4">
                                     <div className="grid md:grid-cols-2 gap-4">
                                       <div>
-                                        <p className="text-xs font-medium text-gray-600 mb-2">Their completed sends</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">Their completed sends</p>
                                         {ref.sends.length === 0 ? (
-                                          <p className="text-xs text-gray-500">No completed sends yet.</p>
+                                          <p className="text-xs text-muted-foreground">No completed sends yet.</p>
                                         ) : (
                                           <Table>
                                             <TableHeader>
@@ -415,9 +415,9 @@ export default function OfficeReferralsPage() {
                                         )}
                                       </div>
                                       <div>
-                                        <p className="text-xs font-medium text-gray-600 mb-2">Rewards to referrer from this user</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">Rewards to referrer from this user</p>
                                         {ref.rewards.length === 0 ? (
-                                          <p className="text-xs text-gray-500">No rewards yet.</p>
+                                          <p className="text-xs text-muted-foreground">No rewards yet.</p>
                                         ) : (
                                           <Table>
                                             <TableHeader>

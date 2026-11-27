@@ -250,7 +250,7 @@ export function OfficeExpertServicesView() {
       <div className="space-y-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Expert services</h1>
+            <h1 className="text-2xl font-bold text-foreground">Expert services</h1>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => void loadServices()} disabled={loading}>
@@ -462,7 +462,7 @@ export function OfficeExpertServicesView() {
                                   <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}
@@ -491,7 +491,7 @@ export function OfficeExpertServicesView() {
                                   <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}

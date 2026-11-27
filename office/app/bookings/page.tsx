@@ -110,10 +110,10 @@ export default function OfficeBookingsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Expert bookings</h1>
+            <h1 className="text-2xl font-bold text-foreground">Expert bookings</h1>
           </div>
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
             Refresh

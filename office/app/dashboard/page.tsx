@@ -11,7 +11,7 @@ import { formatCurrency as formatMoney } from "@/utils/currency"
 
 function OfficeDashboardSkeleton() {
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <Skeleton className="h-8 w-64 mb-2" />
@@ -45,7 +45,7 @@ function OfficeDashboardSkeleton() {
           <CardContent>
             <div className="space-y-4">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                <div key={i} className="flex items-start space-x-3 p-3 bg-paper rounded-lg">
                   <Skeleton className="h-4 w-4 rounded-full" />
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-full" />
@@ -94,19 +94,19 @@ export default function AdminDashboardPage() {
   const getActivityIcon = (type: string) => {
     switch (type) {
       case "transaction_completed":
-        return <CheckCircle className="h-4 w-4 text-green-600" />
+        return <CheckCircle className="h-4 w-4 text-success-text" />
       case "transaction_failed":
-        return <XCircle className="h-4 w-4 text-red-600" />
+        return <XCircle className="h-4 w-4 text-destructive-text" />
       case "transaction_cancelled":
-        return <XCircle className="h-4 w-4 text-gray-600" />
+        return <XCircle className="h-4 w-4 text-muted-foreground" />
       case "transaction_processing":
-        return <AlertCircle className="h-4 w-4 text-blue-600" />
+        return <AlertCircle className="h-4 w-4 text-primary-text" />
       case "transaction_pending":
-        return <Clock className="h-4 w-4 text-yellow-600" />
+        return <Clock className="h-4 w-4 text-warning-text" />
       case "user_registered":
-        return <Users className="h-4 w-4 text-blue-600" />
+        return <Users className="h-4 w-4 text-primary-text" />
       default:
-        return <Activity className="h-4 w-4 text-gray-600" />
+        return <Activity className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -117,10 +117,10 @@ export default function AdminDashboardPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+            <h1 className="text-2xl font-bold text-foreground">Dashboard Overview</h1>
           </div>
         </div>
 
@@ -130,11 +130,11 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Transactions</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Transactions</CardTitle>
               <CreditCard className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">
+              <div className="text-2xl font-bold text-foreground">
                 {data?.stats.totalTransactions.toLocaleString() || 0}
               </div>
             </CardContent>
@@ -142,35 +142,35 @@ export default function AdminDashboardPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Volume</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Volume</CardTitle>
               <TrendingUp className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">
+              <div className="text-2xl font-bold text-foreground">
                 {formatCurrency(data?.stats.totalVolume || 0, data?.baseCurrency)}
               </div>
-              <p className="text-xs text-gray-500 mt-1">From all currencies.</p>
+              <p className="text-xs text-muted-foreground mt-1">From all currencies.</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Users</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
               <Users className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data?.stats.totalUsers || 0}</div>
+              <div className="text-2xl font-bold text-foreground">{data?.stats.totalUsers || 0}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Transactions Pending</CardTitle>
-              <AlertCircle className="h-4 w-4 text-orange-500" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Transactions Pending</CardTitle>
+              <AlertCircle className="h-4 w-4 text-warning-text" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data?.stats.pendingTransactions || 0}</div>
-              <p className="text-xs text-orange-600">Awaiting processing</p>
+              <div className="text-2xl font-bold text-foreground">{data?.stats.pendingTransactions || 0}</div>
+              <p className="text-xs text-warning-text">Awaiting processing</p>
             </CardContent>
           </Card>
         </div>
@@ -187,18 +187,18 @@ export default function AdminDashboardPage() {
             <CardContent className="max-h-80 overflow-y-auto">
               <div className="space-y-4">
                 {data?.recentActivity?.map((activity: any) => (
-                  <div key={activity.id} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                  <div key={activity.id} className="flex items-start space-x-3 p-3 bg-paper rounded-lg">
                     <div className="flex-shrink-0 mt-0.5">{getActivityIcon(activity.type)}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-900">{activity.message}</p>
-                        <span className="text-xs text-gray-500">{activity.time}</span>
+                        <p className="text-sm font-medium text-foreground">{activity.message}</p>
+                        <span className="text-xs text-muted-foreground">{activity.time}</span>
                       </div>
                       {activity.user && (
                         <div className="flex items-center justify-between mt-1">
-                          <p className="text-xs text-gray-600">User: {activity.user}</p>
+                          <p className="text-xs text-muted-foreground">User: {activity.user}</p>
                           {activity.amount && (
-                            <span className="text-xs font-medium text-gray-900">{activity.amount}</span>
+                            <span className="text-xs font-medium text-foreground">{activity.amount}</span>
                           )}
                         </div>
                       )}
@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className="w-16 bg-gray-200 rounded-full h-2">
+                          <div className="w-16 bg-neutral-surface rounded-full h-2">
                             <div className="bg-primary h-2 rounded-full" style={{ width: `${item.volume}%` }} />
                           </div>
                           <span className="text-sm">{item.volume.toFixed(1)}%</span>

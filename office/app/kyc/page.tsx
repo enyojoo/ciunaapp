@@ -142,13 +142,13 @@ export default function OfficeKYCPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "approved":
-        return "bg-green-100 text-green-800"
+        return "bg-success-surface text-success-text"
       case "in_review":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-warning-surface text-warning-text"
       case "rejected":
-        return "bg-red-100 text-red-800"
+        return "bg-destructive-surface text-destructive-text"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-neutral-surface text-foreground"
     }
   }
 
@@ -169,13 +169,13 @@ export default function OfficeKYCPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">KYC Submissions</h1>
+        <h1 className="text-2xl font-bold text-foreground">KYC Submissions</h1>
       </div>
 
       {/* Filters */}
       <div className="flex gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
           <Input
             placeholder="Search by user ID, country, or document type..."
             value={searchTerm}
@@ -186,7 +186,7 @@ export default function OfficeKYCPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-md"
+          className="px-4 py-2 border border-border rounded-md"
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
@@ -199,12 +199,12 @@ export default function OfficeKYCPage() {
       {/* Submissions List */}
       {loading ? (
         <div className="text-center py-12">
-          <p className="text-gray-600">Loading submissions...</p>
+          <p className="text-muted-foreground">Loading submissions...</p>
         </div>
       ) : groupedByUser.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
-            <p className="text-gray-600">No submissions found</p>
+            <p className="text-muted-foreground">No submissions found</p>
           </CardContent>
         </Card>
       ) : (
@@ -216,10 +216,10 @@ export default function OfficeKYCPage() {
                   {/* User Header */}
                   <div className="flex items-start justify-between border-b pb-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-foreground">
                         {userData.email || userData.userId}
                       </h3>
-                      <p className="text-sm text-gray-600">User ID: {userData.userId}</p>
+                      <p className="text-sm text-muted-foreground">User ID: {userData.userId}</p>
                     </div>
                   </div>
 
@@ -231,9 +231,9 @@ export default function OfficeKYCPage() {
                           <Badge className={getStatusColor(userData.identitySubmission.status)}>
                             {userData.identitySubmission.status.replace("_", " ").toUpperCase()}
                       </Badge>
-                          <span className="text-sm font-medium text-gray-900">Identity Verification</span>
+                          <span className="text-sm font-medium text-foreground">Identity Verification</span>
                     </div>
-                    <div className="space-y-1 text-sm text-gray-600">
+                    <div className="space-y-1 text-sm text-muted-foreground">
                           {userData.identitySubmission.country_code && (
                             <p>Country: {userData.identitySubmission.country_code}</p>
                           )}
@@ -298,7 +298,7 @@ export default function OfficeKYCPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="text-sm text-gray-500">No identity verification submitted</div>
+                    <div className="text-sm text-muted-foreground">No identity verification submitted</div>
                       )}
 
                   {/* Address Submission */}
@@ -309,9 +309,9 @@ export default function OfficeKYCPage() {
                           <Badge className={getStatusColor(userData.addressSubmission.status)}>
                             {userData.addressSubmission.status.replace("_", " ").toUpperCase()}
                           </Badge>
-                          <span className="text-sm font-medium text-gray-900">Address Verification</span>
+                          <span className="text-sm font-medium text-foreground">Address Verification</span>
                         </div>
-                        <div className="space-y-1 text-sm text-gray-600">
+                        <div className="space-y-1 text-sm text-muted-foreground">
                           {userData.addressSubmission.document_type && (
                             <p>Document Type: {userData.addressSubmission.document_type.replace("_", " ").toUpperCase()}</p>
                       )}
@@ -373,7 +373,7 @@ export default function OfficeKYCPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="text-sm text-gray-500">No address verification submitted</div>
+                    <div className="text-sm text-muted-foreground">No address verification submitted</div>
                   )}
                 </div>
               </CardContent>

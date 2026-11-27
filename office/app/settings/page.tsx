@@ -801,10 +801,10 @@ export default function AdminSettingsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">System Settings</h1>
+            <h1 className="text-2xl font-bold text-foreground">System Settings</h1>
           </div>
         </div>
 
@@ -831,7 +831,7 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="maintenance">Maintenance Mode</Label>
-                      <p className="text-sm text-gray-500">Enable to temporarily disable user access</p>
+                      <p className="text-sm text-muted-foreground">Enable to temporarily disable user access</p>
                     </div>
                     <Switch
                       id="maintenance"
@@ -842,7 +842,7 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="registration">Registration Enabled</Label>
-                      <p className="text-sm text-gray-500">Allow new user registrations</p>
+                      <p className="text-sm text-muted-foreground">Allow new user registrations</p>
                     </div>
                     <Switch
                       id="registration"
@@ -853,7 +853,7 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="emailVerification">Email Verification Required</Label>
-                      <p className="text-sm text-gray-500">Require email verification for new accounts</p>
+                      <p className="text-sm text-muted-foreground">Require email verification for new accounts</p>
                     </div>
                     <Switch
                       id="emailVerification"
@@ -864,7 +864,7 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="baseCurrency">Base Currency for Reporting</Label>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         Default currency for displaying transaction amounts and reports
                       </p>
                     </div>
@@ -1025,7 +1025,7 @@ export default function AdminSettingsPage() {
 
                           if (!accountConfig) {
                             return (
-                              <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg">
+                              <div className="text-sm text-muted-foreground p-4 bg-paper rounded-lg">
                                 Please select a currency first to see the required fields
                               </div>
                             )
@@ -1236,7 +1236,7 @@ export default function AdminSettingsPage() {
                                   {qrCodeFile ? "Change File" : "Select File"}
                                 </Button>
                                 {qrCodeFile && (
-                                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                     <span>{qrCodeFile.name}</span>
                                     <Button
                                       type="button"
@@ -1250,7 +1250,7 @@ export default function AdminSettingsPage() {
                                   </div>
                                 )}
                               </div>
-                              <p className="text-xs text-gray-500">Supported formats: SVG, PNG, JPEG (Max 5MB)</p>
+                              <p className="text-xs text-muted-foreground">Supported formats: SVG, PNG, JPEG (Max 5MB)</p>
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="instructions">Instructions</Label>
@@ -1315,7 +1315,7 @@ export default function AdminSettingsPage() {
                                 rows={3}
                               />
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               The app shows a QR code encoding this address so users can scan with a wallet.
                             </p>
                           </>
@@ -1549,7 +1549,7 @@ export default function AdminSettingsPage() {
 
                             if (!accountConfig) {
                               return (
-                                <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg">
+                                <div className="text-sm text-muted-foreground p-4 bg-paper rounded-lg">
                                   Please select a currency first to see the required fields
                                 </div>
                               )
@@ -1785,7 +1785,7 @@ export default function AdminSettingsPage() {
                                         : "Select File"}
                                   </Button>
                                   {editingQrCodeFile && (
-                                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                       <span>{editingQrCodeFile.name}</span>
                                       <Button
                                         type="button"
@@ -1799,10 +1799,10 @@ export default function AdminSettingsPage() {
                                     </div>
                                   )}
                                   {!editingQrCodeFile && editingPaymentMethod.qr_code_data && (
-                                    <span className="text-sm text-gray-600">Current file uploaded</span>
+                                    <span className="text-sm text-muted-foreground">Current file uploaded</span>
                                   )}
                                 </div>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   Supported formats: SVG, PNG, JPEG (Max 5MB)
                                 </p>
                               </div>
@@ -1881,7 +1881,7 @@ export default function AdminSettingsPage() {
                                   rows={3}
                                 />
                               </div>
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-muted-foreground">
                                 The app shows a QR code encoding this address so users can scan with a wallet.
                               </p>
                             </>
@@ -2050,18 +2050,18 @@ export default function AdminSettingsPage() {
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">{method.name}</TableCell>
-                        <TableCell className="capitalize text-sm text-gray-600">
+                        <TableCell className="capitalize text-sm text-muted-foreground">
                           {method.provider || "manual"}
                         </TableCell>
                         <TableCell>
                           {method.provider === "bitbanker" ? (
-                            <div className="text-sm text-gray-600">SBP via Bitbanker API</div>
+                            <div className="text-sm text-muted-foreground">SBP via Bitbanker API</div>
                           ) : method.type === "bank_account" ? (() => {
                             const accountConfig = getAccountTypeConfigFromCurrency(method.currency)
                             const accountType = accountConfig.accountType
 
                             return (
-                              <div className="text-sm text-gray-600 space-y-1">
+                              <div className="text-sm text-muted-foreground space-y-1">
                                 <div>{method.account_name}</div>
                                 {accountType === "us" && method.routing_number && (
                                   <div className="font-mono text-xs">
@@ -2090,14 +2090,14 @@ export default function AdminSettingsPage() {
                               </div>
                             )
                           })() : method.type === "qr_code" ? (
-                            <div className="text-sm text-gray-600">
+                            <div className="text-sm text-muted-foreground">
                               <div className="font-mono text-xs">{method.qr_code_data}</div>
                               {method.instructions && (
                                 <div className="mt-1 text-xs">{method.instructions.substring(0, 50)}...</div>
                               )}
                             </div>
                           ) : method.type === "stablecoin" ? (
-                            <div className="text-sm text-gray-600 space-y-1">
+                            <div className="text-sm text-muted-foreground space-y-1">
                               <div>
                                 {method.crypto_asset} · {method.crypto_network}
                               </div>
@@ -2106,25 +2106,25 @@ export default function AdminSettingsPage() {
                               )}
                             </div>
                           ) : method.type === "mobile_money" ? (
-                            <div className="text-sm text-gray-600 space-y-1">
+                            <div className="text-sm text-muted-foreground space-y-1">
                               <div>{method.account_name}</div>
                               <div className="font-mono text-xs">{method.account_number}</div>
                             </div>
                           ) : (
-                            <div className="text-sm text-gray-500">—</div>
+                            <div className="text-sm text-muted-foreground">—</div>
                           )}
                         </TableCell>
                         <TableCell>
                           <Badge
                             className={
-                              method.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                              method.status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-foreground"
                             }
                           >
                             {method.status}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {method.is_default && <Badge className="bg-blue-100 text-blue-800">Default</Badge>}
+                          {method.is_default && <Badge className="bg-primary-tint text-primary-text">Default</Badge>}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>
@@ -2148,7 +2148,7 @@ export default function AdminSettingsPage() {
                               )}
                               <DropdownMenuItem
                                 onClick={() => handleDeletePaymentMethod(method.id)}
-                                className="text-red-600"
+                                className="text-destructive-text"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
                                 Delete
@@ -2162,8 +2162,8 @@ export default function AdminSettingsPage() {
                 </Table>
 
                 {paymentMethods.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">
-                    <CreditCard className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                  <div className="text-center py-8 text-muted-foreground">
+                    <CreditCard className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                     <p>No payment methods configured yet</p>
                     <p className="text-sm">Add payment methods to enable user transactions</p>
                   </div>
@@ -2269,7 +2269,7 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label htmlFor="referral-active">Program active</Label>
-                      <p className="text-sm text-gray-500">When off, no new referral rewards are granted.</p>
+                      <p className="text-sm text-muted-foreground">When off, no new referral rewards are granted.</p>
                     </div>
                     <Switch
                       id="referral-active"
@@ -2286,7 +2286,7 @@ export default function AdminSettingsPage() {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                               aria-label={REFERRAL_HELP_POLICY_CURRENCY}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
@@ -2359,7 +2359,7 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Total send threshold ({referralProgram.policy_currency})</Label>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         When a referee&apos;s lifetime completed send volume (in policy currency) reaches this amount,
                         the referrer gets the reward once.
                       </p>
@@ -2395,7 +2395,7 @@ export default function AdminSettingsPage() {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                               aria-label={REFERRAL_HELP_PERCENT_OF_SEND}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
@@ -2426,7 +2426,7 @@ export default function AdminSettingsPage() {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                               aria-label={REFERRAL_HELP_DURATION}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
@@ -2468,7 +2468,7 @@ export default function AdminSettingsPage() {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                               aria-label={REFERRAL_HELP_COMMISSION_TIERS}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
@@ -2570,7 +2570,7 @@ export default function AdminSettingsPage() {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                               aria-label={REFERRAL_HELP_DURATION}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />

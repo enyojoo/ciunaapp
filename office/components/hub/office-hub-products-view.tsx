@@ -478,7 +478,7 @@ export function OfficeHubProductsView({
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-foreground">
               {fixedLineSlug === "food" ? "Food" : "Mart"} products
             </h1>
           </div>
@@ -518,13 +518,13 @@ export function OfficeHubProductsView({
                     <Label htmlFor="image">Product image</Label>
                     <label
                       htmlFor="image"
-                      className="flex h-[220px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-center hover:bg-gray-100"
+                      className="flex h-[220px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-paper px-4 py-5 text-center hover:bg-neutral-surface"
                     >
-                      <ImagePlus className="h-5 w-5 text-gray-500" />
-                      <span className="text-sm font-medium text-gray-700">
+                      <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-sm font-medium text-foreground">
                         {uploadingImage ? "Uploading..." : "Click to upload product image"}
                       </span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-muted-foreground">
                         PNG, JPG, WEBP - max 5MB. Recommended 4:3 ratio (1200 x 900px), not square.
                       </span>
                     </label>
@@ -550,10 +550,10 @@ export function OfficeHubProductsView({
                   </div>
                   <div className="space-y-2 flex flex-col">
                     <Label>Preview</Label>
-                    <div className="h-[220px] w-full overflow-hidden rounded-lg border bg-gray-100">
+                    <div className="h-[220px] w-full overflow-hidden rounded-lg border bg-neutral-surface">
                       {form.image_url ? (
                         <div className="h-full w-full flex items-center justify-center p-2">
-                          <div className="h-full w-full overflow-hidden rounded-md bg-gray-200">
+                          <div className="h-full w-full overflow-hidden rounded-md bg-neutral-surface">
                             <img
                               src={form.image_url}
                               alt="Product preview"
@@ -563,7 +563,7 @@ export function OfficeHubProductsView({
                         </div>
                       ) : (
                         <div className="flex h-full w-full items-center justify-center p-2">
-                          <div className="aspect-[4/3] w-full max-h-full rounded-md border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-xs text-gray-500">
+                          <div className="aspect-[4/3] w-full max-h-full rounded-md border border-dashed border-border bg-paper flex items-center justify-center text-xs text-muted-foreground">
                             4:3 preview area
                           </div>
                         </div>
@@ -610,7 +610,7 @@ export function OfficeHubProductsView({
                               <button
                                 key={c}
                                 type="button"
-                                className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100"
+                                className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                   setForm({ ...form, category: c })
@@ -621,7 +621,7 @@ export function OfficeHubProductsView({
                               </button>
                             ))
                           ) : (
-                            <div className="px-3 py-2 text-sm text-gray-500">
+                            <div className="px-3 py-2 text-sm text-muted-foreground">
                               No suggestion. Press save to use custom value.
                             </div>
                           )}
@@ -710,7 +710,7 @@ export function OfficeHubProductsView({
                               <button
                                 key={v.id}
                                 type="button"
-                                className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100"
+                                className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                   setForm({ ...form, vendor_id: v.id })
@@ -722,14 +722,14 @@ export function OfficeHubProductsView({
                               </button>
                             ))
                           ) : (
-                            <div className="px-3 py-2 text-sm text-gray-500">No matching vendors.</div>
+                            <div className="px-3 py-2 text-sm text-muted-foreground">No matching vendors.</div>
                           )}
                         </div>
                       ) : null}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
+                <div className="flex items-center gap-2 rounded-md border border-border bg-paper px-3 py-2">
                   <Checkbox
                     id="hub-featured"
                     checked={form.is_featured}
@@ -815,7 +815,7 @@ export function OfficeHubProductsView({
                                   />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}
@@ -850,7 +850,7 @@ export function OfficeHubProductsView({
                                   />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-gray-500">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}
@@ -890,12 +890,12 @@ export function OfficeHubProductsView({
                     />
                   </div>
                   <div className="flex items-end pb-2">
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <label className="flex items-center gap-2 text-sm text-foreground">
                       <input
                         type="checkbox"
                         checked={form.sold_out}
                         onChange={(e) => setForm({ ...form, sold_out: e.target.checked })}
-                        className="h-4 w-4 rounded border-gray-300"
+                        className="h-4 w-4 rounded border-border"
                       />
                       Mark sold out
                     </label>
@@ -905,7 +905,7 @@ export function OfficeHubProductsView({
                   <Label>Delivery time</Label>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     <div>
-                      <Label className="text-xs text-gray-500">H</Label>
+                      <Label className="text-xs text-muted-foreground">H</Label>
                       <Input
                         type="number"
                         min={0}
@@ -919,7 +919,7 @@ export function OfficeHubProductsView({
                       />
                     </div>
                     <div>
-                      <Label className="text-xs text-gray-500">M</Label>
+                      <Label className="text-xs text-muted-foreground">M</Label>
                       <Input
                         type="number"
                         min={0}
@@ -934,7 +934,7 @@ export function OfficeHubProductsView({
                       />
                     </div>
                     <div>
-                      <Label className="text-xs text-gray-500">S</Label>
+                      <Label className="text-xs text-muted-foreground">S</Label>
                       <Input
                         type="number"
                         min={0}
@@ -973,16 +973,16 @@ export function OfficeHubProductsView({
           <CardContent>
             {loading && products.length === 0 ? (
               <div className="space-y-3 py-2">
-                <div className="h-10 animate-pulse rounded-md bg-gray-100" />
-                <div className="h-10 animate-pulse rounded-md bg-gray-100" />
-                <div className="h-10 animate-pulse rounded-md bg-gray-100" />
+                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
+                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
+                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
               </div>
             ) : error ? (
-              <p className="text-red-600">{error}</p>
+              <p className="text-destructive-text">{error}</p>
             ) : products.length === 0 ? (
-              <p className="text-gray-500">No products yet. Create one to get started.</p>
+              <p className="text-muted-foreground">No products yet. Create one to get started.</p>
             ) : displayedProducts.length === 0 ? (
-              <p className="text-gray-500">No products for this line yet. Create one above.</p>
+              <p className="text-muted-foreground">No products for this line yet. Create one above.</p>
             ) : (
               <Table>
                 <TableHeader>
@@ -1002,7 +1002,7 @@ export function OfficeHubProductsView({
                   {displayedProducts.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <div className="h-10 w-10 rounded overflow-hidden bg-gray-100">
+                        <div className="h-10 w-10 rounded overflow-hidden bg-neutral-surface">
                           {p.image_url ? (
                             <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
                           ) : null}
@@ -1022,10 +1022,10 @@ export function OfficeHubProductsView({
                         <Badge
                           className={
                             p.status === "live"
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-success-surface text-success-text"
                               : p.status === "archived"
-                                ? "bg-gray-100 text-gray-700"
-                                : "bg-yellow-100 text-yellow-900"
+                                ? "bg-neutral-surface text-foreground"
+                                : "bg-warning-surface text-warning-text"
                           }
                         >
                           {p.status}
@@ -1042,12 +1042,12 @@ export function OfficeHubProductsView({
                       </TableCell>
                       <TableCell>
                         {p.is_featured ? (
-                          <Badge className="bg-orange-100 text-orange-900">Yes</Badge>
+                          <Badge className="bg-warning-surface text-warning-text">Yes</Badge>
                         ) : (
-                          <span className="text-sm text-gray-500">No</span>
+                          <span className="text-sm text-muted-foreground">No</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm text-gray-700">
+                      <TableCell className="text-sm text-foreground">
                         {p.pricing_type === "fixed"
                           ? (() => {
                               const list =
@@ -1063,7 +1063,7 @@ export function OfficeHubProductsView({
                                 return (
                                   <span>
                                     <span className="font-medium">{sale}</span> {cur}
-                                    <span className="text-gray-500">
+                                    <span className="text-muted-foreground">
                                       {" "}
                                       (list {list} {cur})
                                     </span>

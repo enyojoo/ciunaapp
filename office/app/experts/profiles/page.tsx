@@ -152,10 +152,10 @@ export default function OfficeExpertProfilesPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Expert profiles</h1>
+            <h1 className="text-2xl font-bold text-foreground">Expert profiles</h1>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => void load()} disabled={loading}>
@@ -287,7 +287,7 @@ export default function OfficeExpertProfilesPage() {
                               <button
                                 key={loc}
                                 type="button"
-                                className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100"
+                                className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                   setForm({ ...form, service_area: loc })
@@ -298,7 +298,7 @@ export default function OfficeExpertProfilesPage() {
                               </button>
                             ))
                           ) : (
-                            <div className="px-3 py-2 text-sm text-gray-500">
+                            <div className="px-3 py-2 text-sm text-muted-foreground">
                               No suggestion. Save to use your custom value.
                             </div>
                           )}
