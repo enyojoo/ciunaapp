@@ -202,7 +202,7 @@ export function useMarketplaceCheckout({
     if (!contactPhone && initialPhone) setContactPhone(initialPhone)
   }, [initialName, initialPhone])
   useEffect(() => {
-    if (!ready || order || pending.current) return
+    if (!ready || order || pending.current || cartGone) return
     // Warm quote/submit owns networking for this cart — duplicate preview → CART_CONVERTED 409. A bare "converted" flag is only
     // a memory of this session (the order may since have been cancelled or expired, which restores the cart), so it is checked
     // with the server once instead of hiding the delivery and pickup step for good.
@@ -263,7 +263,7 @@ export function useMarketplaceCheckout({
       clearTimeout(timer)
       request.current++
     }
-  }, [sourceKey, payCurrency, fulfillmentMode, deliveryZoneId, pickupPointId, pickupSlotStart, ready, order, quote, revision, api, source])
+  }, [sourceKey, payCurrency, fulfillmentMode, deliveryZoneId, pickupPointId, pickupSlotStart, ready, order, quote, revision, api, source, cartGone])
   useEffect(() => {
     if (!order) return
     const timer = setInterval(() => {
