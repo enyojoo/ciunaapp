@@ -218,7 +218,7 @@ const reminders = async (db) => (await db.query("select * from marketplace_claim
 test("pickup reminder: claimed once, only for paid orders whose slot is within the window", async () => {
   const db = await setup({ capacity: 5 })
   try {
-    const soon = await create(db, "m1", { slotMins: 60 })
+    const soon = await create(db, "m1", { slotMins: 30 })
     const far = await create(db, "m2", { slotMins: 200 })
     const unpaid = await create(db, "m3", { slotMins: 65 })
     const cancelled = await create(db, "m4", { slotMins: 70 })
@@ -241,7 +241,7 @@ test("pickup reminder: claimed once, only for paid orders whose slot is within t
 test("a handed-over pickup is not reminded", async () => {
   const db = await setup({ capacity: 5 })
   try {
-    const id = await create(db, "m5", { slotMins: 60 })
+    const id = await create(db, "m5", { slotMins: 30 })
     await paidAndAccepted(db, id)
     await db.query("select marketplace_handover($1,$2,$3,null)", [id, uid, (await order(db, id)).pickup_code])
     assert.deepEqual(await reminders(db), [])
