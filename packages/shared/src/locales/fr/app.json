@@ -1979,6 +1979,10 @@
       "locked": "Taux verrouillé pendant {{time}}",
       "scan": "Scannez le QR code dans votre application bancaire et payez exactement ce montant.",
       "openBank": "Ouvrir ma banque"
+    },
+    "paidLate": {
+      "headline": "Votre paiement est arrivé en retard",
+      "sub": "Le transfert était déjà clos. Nous vous rembourserons. Contactez le support si cela tarde."
     }
   },
   "security": {

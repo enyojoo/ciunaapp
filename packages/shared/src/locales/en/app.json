@@ -1979,6 +1979,10 @@
       "locked": "Rate locked for {{time}}",
       "scan": "Scan the QR code in your banking app and pay exactly this amount.",
       "openBank": "Open my bank"
+    },
+    "paidLate": {
+      "headline": "Your payment arrived late",
+      "sub": "The transfer had already closed. We will refund the payment to you. Contact support if it takes long."
     }
   },
   "security": {

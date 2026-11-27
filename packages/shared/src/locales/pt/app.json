@@ -1979,6 +1979,10 @@
       "locked": "Taxa travada por {{time}}",
       "scan": "Escaneie o QR code no app do seu banco e pague exatamente este valor.",
       "openBank": "Abrir meu banco"
+    },
+    "paidLate": {
+      "headline": "Seu pagamento chegou atrasado",
+      "sub": "A transferência já estava encerrada. Vamos reembolsar o pagamento. Fale com o suporte se demorar."
     }
   },
   "security": {
