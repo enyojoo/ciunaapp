@@ -176,8 +176,8 @@ const SHOTS = [
   { name: "cart-empty", path: "/hub/food/cart", wait: 2000, full: true },
   { name: "cart-filled", path: "/hub/food/cart", wait: 2500, full: true, filled: true },
   { name: "checkout-page", path: "/hub/food/checkout", wait: 3000, full: true, filled: true },
-  { name: "verification-needed", path: "/verification/bitbanker", wait: 3500, full: true, kyc: true },
-  { name: "verification-sheet", path: "/verification/bitbanker", wait: 1500, full: false, kyc: true, click: "Open verification window", after: 2500 },
+  { name: "verification-needed", path: "/verification/check", wait: 3500, full: true, kyc: true },
+  { name: "verification-sheet", path: "/verification/check", wait: 2500, full: false, kyc: true, click: "Start verification", after: 1500, thenClick: "Open verification window", thenAfter: 2500 },
   { name: "checkout-resume", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, restored: true },
   { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
   { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
@@ -228,6 +228,10 @@ for (const shot of SHOTS) {
     page.once("popup", (pop) => pop.close().catch(() => {}))
     await page.getByRole("button", { name: shot.click }).first().click().catch((e) => failed.push(`${shot.name}: click failed ${String(e).slice(0, 80)}`))
     await page.waitForTimeout(shot.after || 1500)
+    if (shot.thenClick) {
+      await page.getByRole("button", { name: shot.thenClick }).first().click().catch((e) => failed.push(`${shot.name}: second click failed ${String(e).slice(0, 80)}`))
+      await page.waitForTimeout(shot.thenAfter || 1500)
+    }
   }
   const where = new URL(page.url()).pathname
   if (where.startsWith("/auth")) { failed.push(`${shot.name}: redirected to ${where} (no session)`); continue }

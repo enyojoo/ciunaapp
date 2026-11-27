@@ -113,7 +113,8 @@ export default function RootLayout() {
                       <Stack.Screen name="recipients/form" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="profile" options={{ headerShown: true, title: t("profile.title") }} />
                       <Stack.Screen name="verification/index" options={{ headerShown: true, title: t("verification.hubTitle") }} />
-                      <Stack.Screen name="verification/bitbanker" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="verification/check" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="verification/bitbanker" options={{ headerShown: false }} />
                       <Stack.Screen name="verification/identity" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="verification/address" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="limits" options={{ headerShown: true, title: t("limits.title") }} />

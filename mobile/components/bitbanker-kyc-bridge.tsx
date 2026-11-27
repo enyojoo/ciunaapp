@@ -49,14 +49,12 @@ type BitbankerKycBridgeProps = {
   ui?: "full" | "minimal"
   /** Hub: custom primary control; receives label that reflects continue vs start. */
   renderTrigger?: (props: { onPress: () => void; loading: boolean; label: string }) => ReactNode
-  /** Dedicated screen: open hosted KYC as soon as session state is loaded. */
-  autoOpenVerification?: boolean
   onVerified?: () => void
 }
 
 export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, BitbankerKycBridgeProps>(
   function BitbankerKycBridge(
-    { ui = "full", renderTrigger, autoOpenVerification, onVerified },
+    { ui = "full", renderTrigger, onVerified },
     ref,
   ) {
     const { t } = useTranslation("app")
@@ -67,7 +65,6 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
     const { showError } = useToast()
     const { state, loading, error, refresh, startSession } = useBitbankerKycBridge()
     const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
-    const autoOpenedRef = useRef(false)
     const lastErrorToastRef = useRef<string | null>(null)
     const [hostedUrl, setHostedUrl] = useState<string | null>(null)
     const [sheetOpen, setSheetOpen] = useState(false)
@@ -225,21 +222,6 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
     }, [state?.eligibility.isVerifiedForSbp, params.returnTo, router, stopPoll, onVerified])
 
     useEffect(() => () => stopPoll(), [stopPoll])
-
-    useEffect(() => {
-      if (!autoOpenVerification || autoOpenedRef.current || loading || state?.eligibility.isVerifiedForSbp) {
-        return
-      }
-      autoOpenedRef.current = true
-      void startVerification().catch(() => {
-        autoOpenedRef.current = false
-      })
-    }, [
-      autoOpenVerification,
-      loading,
-      startVerification,
-      state?.eligibility.isVerifiedForSbp,
-    ])
 
     const hasActiveSession =
       state?.session?.kycUrl && new Date(state.session.expiresAt).getTime() > Date.now()

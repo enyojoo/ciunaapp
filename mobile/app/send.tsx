@@ -202,7 +202,7 @@ export default function SendScreen() {
 
   // Verification is a step of the flow, not an error: go straight to it and come back to Send afterwards.
   const requireVerification = () => {
-    router.push("/verification/bitbanker?returnTo=send" as never)
+    router.push("/verification/check?returnTo=send" as never)
   }
 
   const createBitbankerTransfer = async () => {
@@ -326,7 +326,7 @@ export default function SendScreen() {
         }
       >
       {bitbankerGateActive ? (
-        <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/bitbanker" as never)}>
+        <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/check" as never)}>
           <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
           <Text style={styles.verifyBannerTitle} numberOfLines={2}>
             {t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}
