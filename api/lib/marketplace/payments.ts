@@ -1,3 +1,4 @@
+import { resolveAppUrl } from "@ciuna/shared"
 import { providerPaymentMatches } from "./provider-validation"
 import { encryptToken, decryptToken } from "./token-crypto"
 import {
@@ -93,7 +94,7 @@ export function createMarketplacePaymentService(overrides: Partial<typeof defaul
       if (a.confirmation_mode === "embedded")
         payload.confirmation = {
           type: "embedded",
-          return_url: `${(process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com").replace(/\/$/, "")}/pay/${o.public_id.toLowerCase()}`,
+          return_url: `${resolveAppUrl()}/pay/${o.public_id.toLowerCase()}`,
         }
       const { error } = await db()
         .from("marketplace_attempts")

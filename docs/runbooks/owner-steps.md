@@ -64,12 +64,25 @@ Done when `select count(*) from send_limits;` is above 0 and the Send screen sho
 
 ## 7. API environment values (C1, 15 minutes)
 
-In the Vercel `api` project (production) and in `api/.env` (local), set the names listed under "Added for launch readiness" in `env.example`:
+The Vercel `api` project holds only secrets and the few values that differ between sandbox and production. Everything else is a default in the code and must NOT be set in Vercel (an old value there would override the default):
 
-- CORS origins and the Seller URL need no values: `https://app.ciuna.com`, `https://seller.ciuna.com` and `https://bk.ciuna.com` (Office) are built into `packages/shared/src/constants/urls.ts` and `api/lib/cors.ts`. Set `CORS_ALLOWED_ORIGINS` only to add another domain.
-- `INTERNAL_API_SECRET`: 32 random characters.
-- `MERCHANT_PAYOUT_KEY`: 32 random bytes, base64 (`openssl rand -base64 32`). **Store a copy in your password manager.** Without it payout details cannot be read back. In production the code no longer falls back to `MARKETPLACE_TOKEN_KEY`.
-- `BITBANKER_TEST_CLIENT_ID`: leave unset in production.
+- Public URLs: `https://app.ciuna.com`, `https://bk.ciuna.com` (Office), `https://seller.ciuna.com`, `https://api.ciuna.com` (`packages/shared/src/constants/urls.ts`). No `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_OFFICE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SELLER_URL`, `CORS_ALLOWED_ORIGINS`.
+- Email sender: region `eu-west-2`, from `hello@ciuna.com`, name `Ciuna`, reply-to `support@ciuna.com` (`api/lib/ses-config.ts`). No `SES_*` or `AWS_REGION`.
+- Bitbanker host: chosen from `BITBANKER_ENVIRONMENT` (`api/lib/bitbanker/config.ts`). No `BITBANKER_API_BASE_URL`.
+
+Set these in Vercel (Production):
+
+| Name | What it is |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret, api only |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public, this project's values |
+| `JWT_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`, `INTERNAL_API_SECRET` | random secrets, 32+ characters, all different |
+| `MERCHANT_PAYOUT_KEY` | `openssl rand -base64 32`. **Keep a copy in your password manager.** Without it payout details cannot be read back. No fallback in production |
+| `MARKETPLACE_WORKER_SECRET`, `MARKETPLACE_TOKEN_KEY` | worker secret, and base64 32-byte key (never change the key once replay records exist) |
+| `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY` | sandbox keys until you go live |
+| `BITBANKER_ENVIRONMENT` (`sandbox` or `production`), `BITBANKER_API_KEY`, `BITBANKER_API_SECRET` | the keys must belong to that environment |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | SES sending |
+| `ADMIN_TRANSACTION_NOTIFICATION_EMAIL` | only if it is not `admin@ciuna.com` |
 
 ## 8. Error tracking and cron monitors (removed 2026-11-27)
 

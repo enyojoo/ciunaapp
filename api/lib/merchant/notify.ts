@@ -1,3 +1,4 @@
+import { sesRegion, sesFromEmail, sesFromName } from "@/lib/ses-config"
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2"
 import { resolveSellerUrl } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
@@ -12,10 +13,8 @@ export interface Senders {
 let ses: SESv2Client | null = null
 export const defaultSenders: Senders = {
   async email(to, subject, html, text) {
-    const region = process.env.SES_REGION
-    if (!region) throw new Error("SES_NOT_CONFIGURED")
-    ses = ses ?? new SESv2Client({ region })
-    const from = `${process.env.SES_FROM_NAME || "Ciuna"} <${process.env.SES_FROM_EMAIL || "hello@ciuna.com"}>`
+    ses = ses ?? new SESv2Client({ region: sesRegion() })
+    const from = `${sesFromName()} <${sesFromEmail()}>`
     await ses.send(new SendEmailCommand({ FromEmailAddress: from, Destination: { ToAddresses: [to] }, Content: { Simple: { Subject: { Data: subject, Charset: "UTF-8" }, Body: { Html: { Data: html, Charset: "UTF-8" }, Text: { Data: text, Charset: "UTF-8" } } } } }))
   },
 }

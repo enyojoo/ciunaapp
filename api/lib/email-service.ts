@@ -1,3 +1,4 @@
+import { sesRegion, sesFromEmail, sesFromName, sesReplyTo } from "@/lib/ses-config"
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2"
 import { resolveAppUrl } from "@ciuna/shared"
 import { emailTemplates } from "./email-templates"
@@ -15,9 +16,7 @@ let sesClient: SESv2Client | null = null
 
 function getSesClient(): SESv2Client {
   if (!sesClient) {
-    const region = process.env.SES_REGION
-    if (!region) throw new Error("SES_REGION environment variable is required")
-    sesClient = new SESv2Client({ region })
+    sesClient = new SESv2Client({ region: sesRegion() })
   }
   return sesClient
 }
@@ -27,9 +26,9 @@ export class EmailService {
 
   constructor(config?: Partial<EmailServiceConfig>) {
     this.config = {
-      fromEmail: process.env.SES_FROM_EMAIL || "hello@ciuna.com",
-      fromName: process.env.SES_FROM_NAME || "Ciuna",
-      replyTo: process.env.SES_REPLY_TO || "support@ciuna.com",
+      fromEmail: sesFromEmail(),
+      fromName: sesFromName(),
+      replyTo: sesReplyTo(),
       ...config,
     }
   }

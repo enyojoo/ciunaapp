@@ -1,5 +1,6 @@
 // Simple, working email notification service
 
+import { resolveAppUrl } from "@ciuna/shared"
 import { createServerClient } from './supabase'
 import { emailService } from './email-service'
 import type { EmailLocale, HubTransactionEmailData, TransactionEmailData } from './email-types'
@@ -273,7 +274,7 @@ export class EmailNotificationService {
     locale: EmailLocale = 'en',
   ): Promise<void> {
     try {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ciuna.com'
+      const appUrl = resolveAppUrl()
       const result = await emailService.sendWelcomeEmail({
         firstName,
         lastName: '',
@@ -479,7 +480,7 @@ export class EmailNotificationService {
       }
       const locale = normalizeLocale(user.preferred_language)
 
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com"
+      const appUrl = resolveAppUrl()
       const dashboardUrl =
         status === "completed" ? `${appUrl}/activities` : `${appUrl}/more/referrals`
 

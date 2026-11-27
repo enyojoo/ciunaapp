@@ -1,5 +1,6 @@
 // Email templates for all notification types
 
+import { resolveAppUrl, resolveOfficeUrl } from "@ciuna/shared"
 import {
   generateBaseEmailTemplate,
   generateHubOrderSummary,
@@ -16,14 +17,12 @@ import type {
 import { formatAmountPlain, formatExchangeRateForEmail } from "@/utils/currency"
 import { tEmail } from "./i18n/server"
 
-const APP_URL_DEFAULT = "https://app.ciuna.com"
-const OFFICE_URL_DEFAULT = "https://bk.ciuna.com"
 
 function appUrl() {
-  return process.env.NEXT_PUBLIC_APP_URL || APP_URL_DEFAULT
+  return resolveAppUrl()
 }
 function officeUrl() {
-  return process.env.NEXT_PUBLIC_OFFICE_URL || OFFICE_URL_DEFAULT
+  return resolveOfficeUrl()
 }
 
 /** Plain-text transaction detail lines (amounts, fee, logistics, rate, total). */

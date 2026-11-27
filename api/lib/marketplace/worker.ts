@@ -1,3 +1,5 @@
+import { sesRegion, sesFromEmail } from "@/lib/ses-config"
+import { resolveAppUrl } from "@ciuna/shared"
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2"
 import { db, check, getOrder, transition } from "./service"
 import { reconcileAttempt } from "./payments"
@@ -17,11 +19,11 @@ async function notify(payload: any) {
     .single()
   check(error)
   const locale = user?.preferred_language || "en"
-  const text = `${messages[locale] || messages.en}\n${order.public_id}\n${(process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com").replace(/\/$/, "")}/hub/orders/${order.public_id.toLowerCase()}`
-  const client = new SESv2Client({ region: process.env.SES_REGION })
+  const text = `${messages[locale] || messages.en}\n${order.public_id}\n${resolveAppUrl()}/hub/orders/${order.public_id.toLowerCase()}`
+  const client = new SESv2Client({ region: sesRegion() })
   await client.send(
     new SendEmailCommand({
-      FromEmailAddress: process.env.SES_FROM_EMAIL || "hello@ciuna.com",
+      FromEmailAddress: sesFromEmail(),
       Destination: { ToAddresses: [order.snapshot.contactEmail] },
       Content: {
         Simple: {
