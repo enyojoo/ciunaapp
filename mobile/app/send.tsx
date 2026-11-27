@@ -18,6 +18,7 @@ import {
   defaultSendAmountForCurrency,
   initialSendReceivePair,
   minSendAmountForCurrency,
+  i18nKeyForSendQuoteErrorCode,
 } from "@ciuna/shared"
 import { ShieldAlert } from "lucide-react-native"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
@@ -221,12 +222,7 @@ export default function SendScreen() {
     const quoteBody = await quoteRes.json().catch(() => ({}))
     if (!quoteRes.ok) {
       const err = quoteBody as { error?: string; errorCode?: string }
-      const key =
-        err.errorCode === "desk_rate_not_configured"
-          ? "send.quoteDeskRateNotConfigured"
-          : err.errorCode === "min_contribution"
-            ? "send.quoteMinContribution"
-            : null
+      const key = i18nKeyForSendQuoteErrorCode(err.errorCode)
       const limitText = limitMessage(quoteBody as { errorCode?: string; details?: Record<string, number | string> }, t, i18n.language)
       if (limitText) throw new Error(limitText)
       throw new Error(key ? t(key, { defaultValue: err.error }) : err.error || "Failed to create quote")
@@ -246,6 +242,8 @@ export default function SendScreen() {
     if (!transferRes.ok) {
       const limitText = limitMessage(transferBody as { errorCode?: string; details?: Record<string, number | string> }, t, i18n.language)
       if (limitText) throw new Error(limitText)
+      const codeKey = i18nKeyForSendQuoteErrorCode((transferBody as { errorCode?: string }).errorCode)
+      if (codeKey) throw new Error(t(codeKey))
       throw new Error((transferBody as { error?: string }).error || "Failed to create SBP invoice")
     }
     const tx = (transferBody as { transaction?: CombinedTransaction }).transaction

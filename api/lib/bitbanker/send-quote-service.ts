@@ -5,6 +5,8 @@ import { MIN_RUB_SEND_AMOUNT, SEND_QUOTE_ERROR_CODE } from "@ciuna/shared"
 import { SendQuoteError } from "./send-quote-errors"
 import { roundMoney } from "@/utils/currency"
 import { isBitbankerConfigured } from "./config"
+import { createServerClient } from "@/lib/supabase"
+import { loadSbpUsage, sbpLimitError } from "./sbp-limits"
 import {
   resolveUsdtDeskRate,
   solveInvoiceBaseForUsdtTarget,
@@ -157,6 +159,9 @@ export async function computeSendQuoteBreakdown(
     Math.max(0, grossG - sendAmount - feeAmount - logisticsFeeAmount),
   )
   const totalAmount = grossG
+  // Bitbanker's per-customer SBP limits: tell the customer now, not when the bank refuses the QR.
+  const limitError = sbpLimitError(totalAmount, input.userId ? await loadSbpUsage(createServerClient(), input.userId) : undefined)
+  if (limitError) throw limitError
 
   const localFunding: LocalPayoutFundingSnapshot = {
     nominalInvoiceBaseB,

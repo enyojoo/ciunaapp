@@ -67,6 +67,10 @@ export async function isUserVerifiedForSbp(admin: SupabaseClient, userId: string
   return Boolean(data?.is_verified_for_sbp)
 }
 
+/**
+ * Stores a webhook body once. `duplicate` is true only when the same body was already processed. A body that arrived before but
+ * failed (processed_at still empty) comes back with duplicate false and the old row id, so Bitbanker's retry is processed again.
+ */
 export async function insertWebhookInbox(
   admin: SupabaseClient,
   channel: "payments" | "events",
@@ -82,6 +86,13 @@ export async function insertWebhookInbox(
 
   if (error) {
     if (String(error.code) === "23505") {
+      const { data: prior } = await admin
+        .from("bitbanker_webhook_inbox")
+        .select("id, processed_at")
+        .eq("channel", channel)
+        .eq("payload_hash", payload_hash)
+        .maybeSingle()
+      if (prior && !(prior as { processed_at: string | null }).processed_at) return { id: (prior as { id: string }).id, duplicate: false }
       return { id: "", duplicate: true }
     }
     throw error

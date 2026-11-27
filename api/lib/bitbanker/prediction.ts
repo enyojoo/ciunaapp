@@ -56,6 +56,7 @@ export async function exchangePrediction(params: {
   const value = await bitbankerRequest<ExchangePredictionResponse>({
     method: "POST",
     path: "/api/v2/exchange-prediction",
+    retry: true,
     body: {
       volume,
       give_currency: give,

@@ -3,8 +3,12 @@ import { createServerClient } from "@/lib/supabase"
 import { isBitbankerConfigured } from "@/lib/bitbanker/config"
 import { verifyBitbankerWebhook } from "@/lib/bitbanker/webhook-verify"
 import { insertWebhookInbox } from "@/lib/bitbanker/db"
-import { getInvoice } from "@/lib/bitbanker/invoices"
+import { reconcileInvoice } from "@/lib/bitbanker/reconcile-payment"
 
+/**
+ * Invoice webhook. 2xx tells Bitbanker to stop retrying, so it is returned only when the body was handled (or is a harmless
+ * duplicate). A processing failure returns 500: Bitbanker sends the same body again and the inbox lets it through again.
+ */
 export async function POST(request: NextRequest) {
   if (!isBitbankerConfigured()) {
     return NextResponse.json({ ok: true })
@@ -23,65 +27,22 @@ export async function POST(request: NextRequest) {
   }
 
   const admin = createServerClient()
-  const { duplicate } = await insertWebhookInbox(admin, "payments", payload)
-  if (duplicate) {
-    return NextResponse.json({ ok: true })
+  let inbox: { id: string; duplicate: boolean }
+  try {
+    inbox = await insertWebhookInbox(admin, "payments", payload)
+  } catch (e) {
+    console.error("bitbanker payments webhook inbox error", e)
+    return NextResponse.json({ error: "temporary failure" }, { status: 500 })
   }
+  if (inbox.duplicate) return NextResponse.json({ ok: true })
 
   try {
-    await reconcilePaymentWebhook(admin, payload)
-    await admin
-      .from("bitbanker_webhook_inbox")
-      .update({ processed_at: new Date().toISOString() })
-      .eq("payload_hash", hashPayload(payload))
-      .eq("channel", "payments")
+    await reconcileInvoice(admin, payload)
+    await admin.from("bitbanker_webhook_inbox").update({ processed_at: new Date().toISOString(), processing_error: null }).eq("id", inbox.id)
+    return NextResponse.json({ ok: true })
   } catch (e) {
     console.error("bitbanker payments webhook processing error", e)
-    await admin
-      .from("bitbanker_webhook_inbox")
-      .update({ processing_error: String(e) })
-      .eq("payload_hash", hashPayload(payload))
-      .eq("channel", "payments")
+    await admin.from("bitbanker_webhook_inbox").update({ processing_error: String(e).slice(0, 500) }).eq("id", inbox.id)
+    return NextResponse.json({ error: "processing failed, retry" }, { status: 500 })
   }
-
-  return NextResponse.json({ ok: true })
-}
-
-function hashPayload(payload: Record<string, unknown>): string {
-  const crypto = require("crypto") as typeof import("crypto")
-  return crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex")
-}
-
-async function reconcilePaymentWebhook(admin: ReturnType<typeof createServerClient>, payload: Record<string, unknown>) {
-  const invoiceId = String(payload.id ?? payload.invoice_id ?? "").trim()
-  if (!invoiceId) return
-
-  let invoice: Record<string, unknown> = payload
-  try {
-    const fetched = await getInvoice({ id: invoiceId })
-    if (fetched && !Array.isArray(fetched)) invoice = fetched as Record<string, unknown>
-  } catch {
-    // use webhook payload
-  }
-
-  const payed = Boolean(invoice.payed ?? payload.payed)
-  const { data: tx } = await admin
-    .from("transactions")
-    .select("transaction_id, status, payment_provider")
-    .eq("gateway_payment_id", invoiceId)
-    .maybeSingle()
-
-  if (!tx || tx.payment_provider !== "bitbanker") return
-
-  const update: Record<string, unknown> = {
-    bitbanker_conversion_snapshot: invoice,
-    updated_at: new Date().toISOString(),
-  }
-
-  if (payed && tx.status === "pending") {
-    update.status = "processing"
-    update.gateway_status = "paid"
-  }
-
-  await admin.from("transactions").update(update).eq("gateway_payment_id", invoiceId)
 }

@@ -23,6 +23,8 @@ type RequestOptions = {
   idempotencyKey?: string
   /** When false, skip response full_sign verification (e.g. unsigned KYC bridge). Default true. */
   verifyResponse?: boolean
+  /** A pure calculation (no side effects) that may be repeated without an Idempotency-Key. */
+  retry?: boolean
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
@@ -48,6 +50,28 @@ export function signedGetQuery(fields: Record<string, unknown>): Record<string, 
   return Object.fromEntries(Object.entries(signed).map(([k, v]) => [k, String(v)]))
 }
 
+/** Network and server failures are retried with backoff, but only for calls that are safe to repeat (see `canRetry`). */
+const MAX_ATTEMPTS = 3
+const RETRY_STATUSES = new Set([429, 500, 502, 503, 504])
+
+function timeoutMs(): number {
+  const n = Number(process.env.BITBANKER_TIMEOUT_MS)
+  return Number.isFinite(n) && n > 0 ? n : 15_000
+}
+function backoffMs(attempt: number, retryAfter: string | null): number {
+  const base = Number(process.env.BITBANKER_RETRY_BASE_MS)
+  const unit = Number.isFinite(base) && base >= 0 ? base : 400
+  const fromHeader = retryAfter ? Number(retryAfter) * 1000 : NaN
+  const wait = Number.isFinite(fromHeader) && fromHeader >= 0 ? Math.min(fromHeader, 10_000) : unit * 2 ** attempt
+  return wait + Math.floor(Math.random() * (unit / 2 + 1))
+}
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/** A GET, a POST that carries an Idempotency-Key, or a call the caller marks as a pure calculation may be sent again. */
+function canRetry(opts: RequestOptions): boolean {
+  return opts.method === "GET" || Boolean(opts.idempotencyKey) || opts.retry === true
+}
+
 export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promise<T> {
   const { apiKey, apiSecret } = bitbankerCredentials()
   const headers: Record<string, string> = {
@@ -57,34 +81,55 @@ export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promi
   if (opts.idempotencyKey) {
     headers["Idempotency-Key"] = opts.idempotencyKey
   }
+  if (opts.method === "POST" && opts.body) headers["Content-Type"] = "application/json"
 
-  let query = opts.query ? { ...opts.query } : undefined
-  let body: Record<string, unknown> | undefined
-  if (opts.method === "POST" && opts.body) {
-    body = { ...opts.body }
-    if (opts.signBody !== false) {
-      if (body.timestamp == null) body.timestamp = unixTimestampSeconds()
-      if (body.nonce == null) body.nonce = newNonce()
-      body = attachFullSign(body, apiSecret)
+  const attempts = canRetry(opts) ? MAX_ATTEMPTS : 1
+  let res: Response | null = null
+  let text = ""
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    // Every attempt is signed afresh (new timestamp and nonce): the gateway rejects a repeated nonce, and the
+    // idempotency fingerprint ignores timestamp, nonce and signatures.
+    let query = opts.query ? { ...opts.query } : undefined
+    let body: Record<string, unknown> | undefined
+    if (opts.method === "POST" && opts.body) {
+      body = { ...opts.body }
+      if (opts.signBody !== false) {
+        if (opts.body.timestamp == null) body.timestamp = unixTimestampSeconds()
+        if (opts.body.nonce == null) body.nonce = newNonce()
+        body = attachFullSign(body, apiSecret)
+      }
     }
-    headers["Content-Type"] = "application/json"
-  }
-
-  if (opts.method === "GET" && opts.signQuery) {
-    const unsigned: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(query ?? {})) {
-      if (v !== undefined && v !== null) unsigned[k] = v
+    if (opts.method === "GET" && opts.signQuery) {
+      const unsigned: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(opts.query ?? {})) {
+        if (v !== undefined && v !== null) unsigned[k] = v
+      }
+      query = signedGetQuery(unsigned)
     }
-    query = signedGetQuery(unsigned)
+
+    const last = attempt === attempts - 1
+    try {
+      res = await fetch(buildUrl(opts.path, query), {
+        method: opts.method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(timeoutMs()),
+      })
+    } catch (e) {
+      // Timeout or network failure: the request may or may not have reached the gateway. Safe to repeat only with a key.
+      if (last) throw new BitbankerApiError(`Bitbanker ${opts.method} ${opts.path} unreachable (${(e as Error)?.name || "network"})`, 503, null)
+      await sleep(backoffMs(attempt, null))
+      continue
+    }
+    text = await res.text()
+    if (RETRY_STATUSES.has(res.status) && !last) {
+      await sleep(backoffMs(attempt, res.headers.get("retry-after")))
+      continue
+    }
+    break
   }
+  if (!res) throw new BitbankerApiError(`Bitbanker ${opts.method} ${opts.path} failed`, 503, null)
 
-  const res = await fetch(buildUrl(opts.path, query), {
-    method: opts.method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-
-  const text = await res.text()
   let parsed: unknown = null
   if (text) {
     try {
@@ -96,7 +141,9 @@ export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promi
 
   if (!res.ok) {
     throw new BitbankerApiError(
-      `Bitbanker ${opts.method} ${opts.path} failed (${res.status})`,
+      res.status === 429
+        ? `Bitbanker ${opts.method} ${opts.path} rate limited (429)`
+        : `Bitbanker ${opts.method} ${opts.path} failed (${res.status})`,
       res.status,
       parsed,
     )
@@ -125,6 +172,11 @@ export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promi
   }
 
   return parsed as T
+}
+
+/** True when the failure says nothing about the request itself (timeout, network, 429, 5xx), so the same Idempotency-Key may be sent again. */
+export function isTransientBitbankerError(e: unknown): boolean {
+  return e instanceof BitbankerApiError && (e.status === 429 || e.status >= 500)
 }
 
 /** User-facing detail from Bitbanker error JSON (400/403 on invoices, partner-clients, etc.). */

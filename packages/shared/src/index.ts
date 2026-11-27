@@ -21,6 +21,7 @@ export {
   defaultSendAmountForCurrency,
   minSendAmountForCurrency,
   MIN_RUB_SEND_AMOUNT,
+  SBP_LIMITS,
 } from "./money/send-amount-limits"
 export {
   applyReceiveCurrencyChange,

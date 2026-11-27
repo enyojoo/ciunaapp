@@ -77,9 +77,11 @@ export async function POST(request: NextRequest) {
     if (inboxId) {
       await admin
         .from("bitbanker_webhook_inbox")
-        .update({ processing_error: String(e) })
+        .update({ processing_error: String(e).slice(0, 500) })
         .eq("id", inboxId)
     }
+    // Not 2xx: Bitbanker sends the same event again and the inbox lets it through again.
+    return NextResponse.json({ error: "processing failed, retry" }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })

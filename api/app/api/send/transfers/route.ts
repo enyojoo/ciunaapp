@@ -7,6 +7,7 @@ import { requireUser, withErrorHandling, createErrorResponse } from "@/lib/auth-
 import { requireBitbankerEligible } from "@/lib/bitbanker/eligibility-service"
 import { BitbankerApiError, formatBitbankerApiError } from "@/lib/bitbanker/client"
 import { acceptSendQuoteAndCreateInvoice } from "@/lib/bitbanker/send-transfer-service"
+import { SendQuoteError } from "@/lib/bitbanker/send-quote-errors"
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const limited = await limitOrResponse(request, "checkout", LIMITS.checkout)
@@ -51,6 +52,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
       reused: result.reused,
     })
   } catch (e: unknown) {
+    if (e instanceof SendQuoteError) return createErrorResponse(e.message, 400, e.code)
     const message = formatBitbankerApiError(e)
     const status = e instanceof BitbankerApiError ? e.status : 400
     return createErrorResponse(message, status >= 400 && status < 600 ? status : 400)

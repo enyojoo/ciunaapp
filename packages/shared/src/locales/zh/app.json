@@ -916,7 +916,11 @@
       "noRecipient": "尚未选择收款人。",
       "choose": "选择收款人",
       "use": "使用 {{name}}"
-    }
+    },
+    "quoteSbpMaxQr": "此金额超过单笔付款限额。请减少金额后继续。",
+    "quoteSbpDailyLimit": "您已达到今日付款上限。请明天再试（莫斯科时间午夜重置）。",
+    "quoteSbpMonthlyLimit": "您已达到本月付款上限。每月1日重置。",
+    "quoteSbpUnpaidBlock": "多笔付款请求未支付，新的请求已暂停。请联系客服以继续。"
   },
   "recipients": {
     "title": "收款人",

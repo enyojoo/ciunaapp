@@ -10,6 +10,7 @@
     "start": "next start --port 3002",
     "test:merchant": "node --import tsx --test tests/merchant/*.test.ts && node --test tests/merchant/database*.test.mjs",
     "test:contract": "node --import tsx --test tests/contract/*.test.ts",
+    "test:bitbanker": "node --import tsx --test tests/bitbanker/*.test.ts",
     "test:marketplace": "node --test tests/marketplace/database.test.mjs tests/marketplace/pickup-database.test.mjs tests/marketplace/pickup-migration-chain.test.mjs && node --import tsx --test tests/marketplace/*.test.ts"
   },
   "dependencies": {

@@ -1,0 +1,34 @@
+# Bitbanker go-live checklist: where Ciuna stands (2026-11-27)
+
+Source: Bitbanker's "Чек-лист Партнера по готовности к выводу интеграции в Production" and the limits page in their SBP API document (RUB to USDT). Code lives in `api/lib/bitbanker`, webhooks in `api/app/api/webhooks/bitbanker`. Tests: `npm run test:bitbanker -w api`.
+
+## Done in code
+| Checklist item | Where |
+| --- | --- |
+| 3. `full_sign` on every POST and signed GET, fresh timestamp and UUID nonce per attempt, tested with a valid and a tampered body | `signing.ts`, `client.ts` |
+| 3. Webhook signature checked, unsigned or wrong ones get 401 | `webhook-verify.ts`, both webhook routes |
+| 3. Keys only in environment variables | `config.ts` |
+| 5. `Idempotency-Key` on invoices and client registration; a timeout or 5xx leaves the attempt pending so the retry repeats the call with the same key | `send-transfer-service.ts` |
+| 6. 2xx only when a webhook was handled; a processing failure returns 500 and the retry is processed again (the inbox lets an unprocessed body through) | `payments/route.ts`, `events/route.ts`, `db.ts` |
+| 6. Duplicate and out-of-order webhooks are safe | `reconcile-payment.ts` (replay test) |
+| 4. Statuses captured, authorized, declined, failed, cancelled, expired handled; a short payment is held for a person; a payment after cancel is flagged `paid_after_cancel` for an Office refund | `invoice-status.ts`, `reconcile-payment.ts` |
+| 7. Timeout on every call (15 s, `BITBANKER_TIMEOUT_MS`), retries with backoff only for calls that are safe to repeat | `client.ts` |
+| 8. 429 is retried honouring Retry-After and reported as 429 when it persists | `client.ts` |
+| 8. Per-customer SBP limits checked before a quote and before an invoice: one QR 1,000 to 50,000 RUB, 100,000 per day (Moscow midnight), 600,000 per month, 2 paid and 4 created per day, block after 3 unpaid in a row; messages in six languages | `sbp-limits.ts`, `send-quote-service.ts`, `packages/shared/src/money/send-amount-limits.ts` |
+| 9. Logs carry route and request id, secrets and personal data are scrubbed | `error-report.ts` |
+| QR life of one hour shown as a countdown | customer app waiting screen |
+| `is_verified_for_sbp` polled and updated by the events webhook | `eligibility-service.ts`, `events/route.ts` |
+
+## Needs you (Bitbanker side and operations)
+1. Signed agent contract, commercial terms, and your company's own KYC (checklist 1).
+2. A PROD account with its own API key and secret, and `BITBANKER_ENVIRONMENT=production` with the PROD keys on Vercel (2). Dev and prod keys differ.
+3. Send Bitbanker your outgoing IPs and whitelist theirs (3). Vercel functions have no fixed outgoing address: enable Vercel Static IPs for the `api` project, or send the calls through a proxy with a fixed IP, and give Bitbanker that address.
+4. Run the sandbox cases with a test customer: below 1,000 RUB captured, 1,000 to 2,000 declined, 2,000 to 3,000 failed, 4,000 to 5,000 expired, 5,000 to 6,000 authorized (4). The code paths are unit tested; the sandbox run proves the wiring.
+5. Name the people who watch the launch, the escalation channel to Bitbanker and your plan if conversions fail (rubles then stay on your Bitbanker balance) (9, 10).
+6. Give Bitbanker 24 hours notice of the release date. Launch Monday to Thursday, not on a weekend or holiday (12).
+7. One real payment at the minimum amount on PROD, with its webhook and the reconciliation export (11).
+8. USDT withdrawal: with `auto_withdraw` off, USDT stays on your Bitbanker balance and is withdrawn by hand in their dashboard; the network fee comes out of the withdrawal.
+
+## Known limits of the Ciuna check
+- Bitbanker counts per phone number or tax id; Ciuna counts per account, the closest it can see. Their answer at payment time is final.
+- The prediction is a preview only: the rate is not locked between the quote and the payment, so the USDT amount can differ slightly.

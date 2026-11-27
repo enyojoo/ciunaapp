@@ -1,10 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { generateTransactionId } from "@/lib/transaction-id"
 import { roundMoney } from "@/utils/currency"
+import { isTransientBitbankerError } from "./client"
 import { getOrCreateClientRef } from "./db"
 import { createBitbankerSendInvoice, readSbpQrPayload } from "./invoices"
 import { getOpenQuote } from "./send-quote-service"
 import { getPartnerClient, readVerifiedForSbp } from "./partner-clients"
+import { assertWithinSbpLimits } from "./sbp-limits"
 
 const SBP_INVOICE_BLOCKED =
   "Bitbanker SBP invoice requires a verified partner client. Complete identity verification once in sandbox (Bitbanker IDX), then retry. Ciuna’s verification gate bypass does not skip Bitbanker’s API."
@@ -82,6 +84,7 @@ export async function acceptSendQuoteAndCreateInvoice(
   if (attemptErr) throw attemptErr
 
   await assertPartnerClientReadyForSbpInvoice(ref.client_id, ref.is_verified_for_sbp)
+  await assertWithinSbpLimits(admin, params.userId, Number(quote.total_amount))
 
   let invoice: Record<string, unknown>
   try {
@@ -94,7 +97,8 @@ export async function acceptSendQuoteAndCreateInvoice(
       params.idempotencyKey,
     )) as Record<string, unknown>
   } catch (e) {
-    await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", pendingAttempt.id)
+    // A timeout or 5xx leaves the attempt pending: the next try repeats the call with the same Idempotency-Key, which cannot double-create.
+    if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", pendingAttempt.id)
     throw e
   }
 
@@ -178,7 +182,7 @@ async function finishAttemptFromPendingInvoice(
       idempotencyKey,
     )) as Record<string, unknown>
   } catch (e) {
-    await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", attempt.id)
+    if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", attempt.id)
     throw e
   }
 

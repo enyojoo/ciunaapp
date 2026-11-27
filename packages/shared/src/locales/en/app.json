@@ -916,7 +916,11 @@
       "noRecipient": "No recipient chosen yet.",
       "choose": "Choose recipient",
       "use": "Use {{name}}"
-    }
+    },
+    "quoteSbpMaxQr": "This amount is above the limit for one payment. Send less to continue.",
+    "quoteSbpDailyLimit": "You've reached today's payment limit. Try again tomorrow (it resets at midnight Moscow time).",
+    "quoteSbpMonthlyLimit": "You've reached this month's payment limit. It resets on the 1st.",
+    "quoteSbpUnpaidBlock": "Several payment requests were left unpaid, so new ones are paused. Contact support to continue."
   },
   "recipients": {
     "title": "Recipients",

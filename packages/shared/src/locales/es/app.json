@@ -752,7 +752,11 @@
       "noRecipient": "Aún no has elegido destinatario.",
       "choose": "Elegir destinatario",
       "use": "Usar a {{name}}"
-    }
+    },
+    "quoteSbpMaxQr": "Este importe supera el límite de un pago. Envía menos para continuar.",
+    "quoteSbpDailyLimit": "Has alcanzado el límite de pagos de hoy. Inténtalo mañana (se reinicia a medianoche, hora de Moscú).",
+    "quoteSbpMonthlyLimit": "Has alcanzado el límite de pagos de este mes. Se reinicia el día 1.",
+    "quoteSbpUnpaidBlock": "Varias solicitudes de pago quedaron sin pagar, por lo que las nuevas están en pausa. Contacta con soporte para continuar."
   },
   "recipients": {
     "title": "Beneficiarios",

@@ -5,6 +5,10 @@ export const SEND_QUOTE_ERROR_CODE = {
   MIN_SEND_AMOUNT: "min_send_amount",
   RATE_UNAVAILABLE: "rate_unavailable",
   PREDICTION_UNAVAILABLE: "prediction_unavailable",
+  SBP_MAX_QR: "sbp_max_qr",
+  SBP_DAILY_LIMIT: "sbp_daily_limit",
+  SBP_MONTHLY_LIMIT: "sbp_monthly_limit",
+  SBP_UNPAID_BLOCK: "sbp_unpaid_block",
 } as const
 
 export type SendQuoteErrorCode = (typeof SEND_QUOTE_ERROR_CODE)[keyof typeof SEND_QUOTE_ERROR_CODE]
@@ -15,6 +19,10 @@ const CODE_TO_I18N: Record<SendQuoteErrorCode, string> = {
   [SEND_QUOTE_ERROR_CODE.MIN_SEND_AMOUNT]: "send.mobile.quoteBelowMinRub",
   [SEND_QUOTE_ERROR_CODE.RATE_UNAVAILABLE]: "send.rateUnavailable",
   [SEND_QUOTE_ERROR_CODE.PREDICTION_UNAVAILABLE]: "send.mobile.quoteFeesUnavailable",
+  [SEND_QUOTE_ERROR_CODE.SBP_MAX_QR]: "send.quoteSbpMaxQr",
+  [SEND_QUOTE_ERROR_CODE.SBP_DAILY_LIMIT]: "send.quoteSbpDailyLimit",
+  [SEND_QUOTE_ERROR_CODE.SBP_MONTHLY_LIMIT]: "send.quoteSbpMonthlyLimit",
+  [SEND_QUOTE_ERROR_CODE.SBP_UNPAID_BLOCK]: "send.quoteSbpUnpaidBlock",
 }
 
 export function i18nKeyForSendQuoteErrorCode(code: string | undefined | null): string | null {

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "crypto"
+import { createHmac, randomUUID, timingSafeEqual } from "crypto"
 
 /**
  * Bitbanker full_sign: hmac(canonical_json(body_without_sign_and_full_sign), api_secret, sha256)
@@ -55,7 +55,7 @@ export function verifyFullSign(payload: Record<string, unknown>, apiSecret: stri
 }
 
 export function newNonce(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+  return randomUUID()
 }
 
 export function unixTimestampSeconds(): number {
