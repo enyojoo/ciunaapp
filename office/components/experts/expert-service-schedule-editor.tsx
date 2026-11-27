@@ -119,7 +119,7 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
   }
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading schedule…</p>
+    return <p className="text-sm text-muted-foreground">Loading schedule...</p>
   }
 
   return (
@@ -207,10 +207,10 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
           Reload
         </Button>
         <Button type="button" onClick={() => void save()} disabled={saving || regenBusy}>
-          {saving ? "Saving…" : "Save schedule"}
+          {saving ? "Saving..." : "Save schedule"}
         </Button>
         <Button type="button" onClick={() => void regenerate()} disabled={saving || regenBusy}>
-          {regenBusy ? "Working…" : "Regenerate slots"}
+          {regenBusy ? "Working..." : "Regenerate slots"}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">

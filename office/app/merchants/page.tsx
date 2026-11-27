@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Search } from "lucide-react"
+import { Search, Store, X } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
 import { RelativeAge } from "@/components/merchants/relative-age"
@@ -86,52 +89,58 @@ export default function MerchantsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Merchants</h1>
-          <p className="text-sm text-muted-foreground">Review applications and manage store and expert merchants.</p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader title="Merchants" description="Review applications and manage store and expert merchants." />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
-            <TabsList>
-              {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>
-                  {t.label}{t.value === "in_review" && reviewCount !== null ? ` (${reviewCount})` : ""}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Select value={type} onValueChange={(v) => { setType(v); setOffset(0) }}>
-            <SelectTrigger className="w-32" aria-label="Type"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              <SelectItem value="store">Store</SelectItem>
-              <SelectItem value="expert">Expert</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant={mine ? "default" : "outline"} size="sm" aria-pressed={mine} onClick={() => { setMine(!mine); setOffset(0) }}>Mine</Button>
-          <Button variant={overSla ? "default" : "outline"} size="sm" aria-pressed={overSla} onClick={() => { setOverSla(!overSla); setOffset(0) }}>Over SLA</Button>
-          <SavedViews scope="merchants" current={current} onApply={applyView} />
-          <div className="relative ml-auto w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="space-y-3">
+          <div className="max-w-full overflow-x-auto">
+            <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
+              <TabsList>
+                {TABS.map((t) => (
+                  <TabsTrigger key={t.value} value={t.value}>
+                    {t.label}{t.value === "in_review" && reviewCount !== null ? ` (${reviewCount})` : ""}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input className="h-10 pl-9" type="search" placeholder="Search by name" aria-label="Search merchants by name" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            <Select value={type} onValueChange={(v) => { setType(v); setOffset(0) }}>
+              <SelectTrigger className="h-10 w-36" aria-label="Type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All types</SelectItem>
+                <SelectItem value="store">Store</SelectItem>
+                <SelectItem value="expert">Expert</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant={mine ? "default" : "outline"} className="h-10" aria-pressed={mine} onClick={() => { setMine(!mine); setOffset(0) }}>Mine</Button>
+            <Button variant={overSla ? "default" : "outline"} className="h-10" aria-pressed={overSla} onClick={() => { setOverSla(!overSla); setOffset(0) }}>Over SLA</Button>
+            {(search || type !== "all" || mine || overSla) && (
+              <Button variant="ghost" className="h-10" onClick={() => { setSearch(""); setQ(""); setType("all"); setMine(false); setOverSla(false); setOffset(0) }}>
+                <X className="mr-1 h-4 w-4" aria-hidden />Clear
+              </Button>
+            )}
+            <div className="sm:ml-auto"><SavedViews scope="merchants" current={current} onApply={applyView} /></div>
           </div>
         </div>
 
         {error && (
           <div className="flex items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
-            <Button variant="outline" size="sm" onClick={load}>Try again</Button>
+            <Button variant="outline" className="h-9" onClick={load}>Retry</Button>
           </div>
         )}
 
         <Card className="overflow-hidden">
-          <div className="max-h-[calc(100vh-18rem)] overflow-auto">
+          <div className="max-h-[calc(100vh-20rem)] min-h-40 overflow-auto">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
-                  <TableHead>Business</TableHead>
+                  <TableHead className="min-w-48">Business</TableHead>
                   <TableHead>Country</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Tier</TableHead>
@@ -141,18 +150,11 @@ export default function MerchantsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && rows.length === 0 && (
-                  <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">Loading...</TableCell></TableRow>
-                )}
-                {!loading && rows.length === 0 && !error && (
-                  <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                    {q || type !== "all" || mine || overSla
-                      ? "No merchants match these filters."
-                      : tab === "in_review"
-                        ? "Nothing is waiting for review. New applications appear here."
-                        : "No merchants in this tab yet."}
-                  </TableCell></TableRow>
-                )}
+                {loading && rows.length === 0 && Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={`sk${i}`}>
+                    <TableCell colSpan={7}><Skeleton className="h-8 w-full" /></TableCell>
+                  </TableRow>
+                ))}
                 {rows.map((m) => (
                   <TableRow
                     key={m.id}
@@ -162,10 +164,10 @@ export default function MerchantsPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") router.push(`/merchants/${m.id}`) }}
                   >
                     <TableCell>
-                      <div className="font-medium">{m.display_name}</div>
+                      <div className="font-medium" title={m.display_name}>{m.display_name}</div>
                       <div className="text-xs capitalize text-muted-foreground">{m.type}</div>
                     </TableCell>
-                    <TableCell className="text-sm">{m.country} {"→"} {m.operating_country}</TableCell>
+                    <TableCell className="whitespace-nowrap text-sm">{m.country} {"→"} {m.operating_country}</TableCell>
                     <TableCell><MerchantStatusBadge status={m.status} /></TableCell>
                     <TableCell className="tabular-nums">{m.kyb_tier ? `Tier ${m.kyb_tier}` : "-"}</TableCell>
                     <TableCell><RelativeAge iso={m.submitted_at ?? m.created_at} warn={m.status === "in_review"} /></TableCell>
@@ -179,14 +181,21 @@ export default function MerchantsPage() {
                 ))}
               </TableBody>
             </Table>
+            {!loading && rows.length === 0 && !error && (
+              <EmptyState
+                icon={Store}
+                title={q || type !== "all" || mine || overSla ? "No merchants match these filters" : tab === "in_review" ? "Nothing is waiting for review" : "No merchants in this tab yet"}
+                hint={q || type !== "all" || mine || overSla ? "Try a different search or clear the filters." : tab === "in_review" ? "New applications appear here." : undefined}
+              />
+            )}
           </div>
         </Card>
 
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{total === 0 ? "0 merchants" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <span className="tabular-nums">{total === 0 ? "0 merchants" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
-            <Button variant="outline" size="sm" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
+            <Button variant="outline" className="h-10" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
+            <Button variant="outline" className="h-10" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
           </div>
         </div>
       </div>

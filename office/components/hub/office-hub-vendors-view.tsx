@@ -2,15 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, Pencil, Loader2, Trash2 } from "lucide-react"
+import { Plus, Pencil, Loader2, Trash2, Store } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { uploadHubVendorPhoto } from "@/lib/upload-hub-assets"
 import { type HubMarketplaceLineSlug } from "@/lib/hub-office-paths"
@@ -112,6 +117,9 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState("")
+  const [listError, setListError] = useState("")
+  const [deleteTarget, setDeleteTarget] = useState<HubVendor | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [slugTouched, setSlugTouched] = useState(false)
   const [locationMenuOpen, setLocationMenuOpen] = useState(false)
@@ -146,7 +154,10 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       try {
         await load()
       } catch {
-        if (!c) setVendors([])
+        if (!c) {
+          setVendors([])
+          setListError("Could not load vendors.")
+        }
       } finally {
         if (!c) setLoading(false)
       }
@@ -155,6 +166,18 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       c = true
     }
   }, [])
+
+  const retry = async () => {
+    setListError("")
+    setLoading(true)
+    try {
+      await load()
+    } catch {
+      setListError("Could not load vendors.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const visibleVendors = useMemo(
     () => vendors.filter((v) => v.service_line_slug === fixedLineSlug),
@@ -191,11 +214,13 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
   }
 
   const openCreate = () => {
+    setFormError("")
     reset()
     setDialogOpen(true)
   }
 
   const openEdit = (v: HubVendor) => {
+    setFormError("")
     setEditingId(v.id)
     setSlugTouched(true)
     setForm({
@@ -213,6 +238,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError("")
     setSaving(true)
     try {
       const body = {
@@ -237,17 +263,16 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       setDialogOpen(false)
       reset()
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Save failed")
+      setFormError(err instanceof Error ? err.message : "Save failed")
     } finally {
       setSaving(false)
     }
   }
 
   const remove = async (id: string) => {
-    if (!confirm("Delete this vendor?")) return
     const res = await officeFetch(`/api/admin/hub/vendors/${id}`, { method: "DELETE" })
     if (!res.ok) {
-      alert("Delete failed")
+      setListError("Delete failed. Try again.")
       return
     }
     clearOfficeHubProductsListCache()
@@ -258,161 +283,209 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">{lineTitle} vendors</h1>
-          </div>
-          <div className="flex shrink-0">
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 h-4 w-4" />
+      <div className="space-y-6">
+        <PageHeader
+          title={`${lineTitle} vendors`}
+          description={`Stores that sell on ${lineTitle}. Only published vendors show in the app.`}
+          actions={
+            <Button className="h-10" onClick={openCreate}>
+              <Plus className="h-4 w-4" aria-hidden />
               New vendor
             </Button>
-          </div>
-        </div>
+          }
+        />
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
+          <DialogContent className="flex max-h-[92dvh] max-w-lg flex-col gap-0 overflow-hidden p-0">
+            <DialogHeader className="border-b px-6 py-4 pr-12">
               <DialogTitle>{editingId ? `Edit ${lineTitle} vendor` : `New ${lineTitle} vendor`}</DialogTitle>
+              <DialogDescription>Name, storefront details and visibility in the app.</DialogDescription>
             </DialogHeader>
-            <form onSubmit={submit} className="space-y-4">
-              <div>
-                <Label htmlFor="vendor-name">Name</Label>
-                <Input
-                  id="vendor-name"
-                  value={form.name}
-                  onChange={(e) => {
-                    const name = e.target.value
-                    setForm((prev) => ({
-                      ...prev,
-                      name,
-                      slug: slugTouched ? prev.slug : normalizeVendorSlug(name),
-                    }))
-                  }}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="vendor-slug">URL slug</Label>
-                <Input
-                  id="vendor-slug"
-                  value={form.slug}
-                  onChange={(e) => {
-                    setSlugTouched(true)
-                    setForm({ ...form, slug: e.target.value })
-                  }}
-                  placeholder="acme-kitchen"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="vendor-logo">Vendor logo</Label>
-                <Input
-                  id="vendor-logo"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    try {
-                      setUploadingPhoto(true)
-                      const url = await uploadHubVendorPhoto(file)
-                      setForm((prev) => ({ ...prev, photo_url: url }))
-                    } catch (err) {
-                      alert(err instanceof Error ? err.message : "Image upload failed")
-                    } finally {
-                      setUploadingPhoto(false)
-                      e.target.value = ""
-                    }
-                  }}
-                />
-                {uploadingPhoto ? <p className="text-sm text-muted-foreground">Uploading…</p> : null}
-                {form.photo_url ? (
-                  <div className="inline-block rounded-md border p-2">
-                    <img src={form.photo_url} alt="" className="h-20 w-20 rounded object-cover" />
-                  </div>
+            <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+                {formError ? (
+                  <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
+                    {formError}
+                  </p>
                 ) : null}
-              </div>
-              <div>
-                <Label>Short bio</Label>
-                <Textarea value={form.short_bio} onChange={(e) => setForm({ ...form, short_bio: e.target.value })} rows={3} />
-              </div>
-              <div>
-                <Label htmlFor="vendor-location">Location</Label>
-                <p className="mb-1.5 text-xs text-muted-foreground">Shown on the vendor storefront. Select a suggestion or type your own.</p>
-                <div className="relative">
-                  <Input
-                    id="vendor-location"
-                    value={form.location}
-                    onFocus={() => setLocationMenuOpen(true)}
-                    onBlur={() => setTimeout(() => setLocationMenuOpen(false), 120)}
-                    onChange={(e) => {
-                      setForm({ ...form, location: e.target.value })
-                      setLocationMenuOpen(true)
-                    }}
-                    placeholder="Select or type location"
-                    autoComplete="off"
-                  />
-                  {locationMenuOpen ? (
-                    <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-white shadow-sm">
-                      {filteredLocations.length > 0 ? (
-                        filteredLocations.map((loc) => (
-                          <button
-                            key={loc}
-                            type="button"
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              setForm({ ...form, location: loc })
-                              setLocationMenuOpen(false)
-                            }}
-                          >
-                            {loc}
-                          </button>
-                        ))
-                      ) : (
-                        <div className="px-3 py-2 text-sm text-muted-foreground">
-                          No suggestion. Press save to use your custom value.
+                <section className="space-y-4">
+                  <h3 className="border-b pb-2 text-base font-semibold">Storefront</h3>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vendor-name">Name</Label>
+                    <Input
+                      id="vendor-name"
+                      value={form.name}
+                      onChange={(e) => {
+                        const name = e.target.value
+                        setForm((prev) => ({ ...prev, name, slug: slugTouched ? prev.slug : normalizeVendorSlug(name) }))
+                      }}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vendor-slug">URL slug</Label>
+                    <Input
+                      id="vendor-slug"
+                      value={form.slug}
+                      onChange={(e) => {
+                        setSlugTouched(true)
+                        setForm({ ...form, slug: e.target.value })
+                      }}
+                      placeholder="acme-kitchen"
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground">Lowercase letters, numbers and dashes. Used in the storefront link.</p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vendor-logo">Vendor logo</Label>
+                    <Input
+                      id="vendor-logo"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        try {
+                          setUploadingPhoto(true)
+                          const url = await uploadHubVendorPhoto(file)
+                          setForm((prev) => ({ ...prev, photo_url: url }))
+                        } catch (err) {
+                          setFormError(err instanceof Error ? err.message : "Image upload failed")
+                        } finally {
+                          setUploadingPhoto(false)
+                          e.target.value = ""
+                        }
+                      }}
+                    />
+                    {uploadingPhoto ? <p className="text-sm text-muted-foreground">Uploading…</p> : null}
+                    {form.photo_url ? (
+                      <div className="inline-block rounded-md border p-2">
+                        <img src={form.photo_url} alt="Vendor logo preview" className="h-20 w-20 rounded object-cover" />
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vendor-bio">Short bio</Label>
+                    <Textarea id="vendor-bio" value={form.short_bio} onChange={(e) => setForm({ ...form, short_bio: e.target.value })} rows={3} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="vendor-location">Location</Label>
+                    <div className="relative">
+                      <Input
+                        id="vendor-location"
+                        value={form.location}
+                        onFocus={() => setLocationMenuOpen(true)}
+                        onBlur={() => setTimeout(() => setLocationMenuOpen(false), 120)}
+                        onChange={(e) => {
+                          setForm({ ...form, location: e.target.value })
+                          setLocationMenuOpen(true)
+                        }}
+                        placeholder="Select or type location"
+                        autoComplete="off"
+                      />
+                      {locationMenuOpen ? (
+                        <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
+                          {filteredLocations.length > 0 ? (
+                            filteredLocations.map((loc) => (
+                              <button
+                                key={loc}
+                                type="button"
+                                className="min-h-10 w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => {
+                                  setForm({ ...form, location: loc })
+                                  setLocationMenuOpen(false)
+                                }}
+                              >
+                                {loc}
+                              </button>
+                            ))
+                          ) : (
+                            <div className="px-3 py-2 text-sm text-muted-foreground">No suggestion. Save to use your own value.</div>
+                          )}
                         </div>
-                      )}
+                      ) : null}
                     </div>
-                  ) : null}
-                </div>
+                    <p className="text-xs text-muted-foreground">Shown on the vendor storefront. Pick a suggestion or type your own.</p>
+                  </div>
+                </section>
+                <section className="space-y-3">
+                  <h3 className="border-b pb-2 text-base font-semibold">Visibility</h3>
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="pub" checked={form.is_published} onCheckedChange={(c) => setForm({ ...form, is_published: Boolean(c) })} />
+                    <Label htmlFor="pub" className="cursor-pointer font-normal">Published (visible in the app)</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="verified" checked={form.is_verified} onCheckedChange={(c) => setForm({ ...form, is_verified: Boolean(c) })} />
+                    <Label htmlFor="verified" className="cursor-pointer font-normal">Verified (badge in the app)</Label>
+                  </div>
+                </section>
               </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="pub"
-                  checked={form.is_published}
-                  onCheckedChange={(c) => setForm({ ...form, is_published: Boolean(c) })}
-                />
-                <Label htmlFor="pub">Published</Label>
+              <div className="flex shrink-0 justify-end gap-2 border-t bg-background px-6 py-3">
+                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
+                  Cancel
+                </Button>
+                <Button type="submit" className="h-10" disabled={saving || uploadingPhoto}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  Save
+                </Button>
               </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="verified"
-                  checked={form.is_verified}
-                  onCheckedChange={(c) => setForm({ ...form, is_verified: Boolean(c) })}
-                />
-                <Label htmlFor="verified">Verified (badge in app)</Label>
-              </div>
-              <Button type="submit" disabled={saving || uploadingPhoto}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
-              </Button>
             </form>
           </DialogContent>
         </Dialog>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Vendors</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : visibleVendors.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No vendors yet for {lineTitle}.</p>
-            ) : (
+        <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null) }}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this vendor?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {deleteTarget ? `${deleteTarget.name} will be removed from ${lineTitle}.` : ""} This cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  const id = deleteTarget?.id
+                  setDeleteTarget(null)
+                  if (id) void remove(id)
+                }}
+              >
+                Delete vendor
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {listError ? (
+          <p role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-4 py-3 text-sm text-destructive-text">
+            <span>{listError}</span>
+            <Button variant="outline" className="h-10 bg-background" onClick={() => void retry()}>Retry</Button>
+          </p>
+        ) : null}
+
+        <Card className="gap-0 overflow-hidden py-0">
+          {loading ? (
+            <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading vendors">
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+            </div>
+          ) : visibleVendors.length === 0 ? (
+            <EmptyState
+              icon={Store}
+              title={`No ${lineTitle} vendors yet`}
+              hint="Add a vendor so products can be sold from their storefront."
+              action={
+                <Button className="h-10" onClick={openCreate}>
+                  <Plus className="h-4 w-4" aria-hidden />
+                  New vendor
+                </Button>
+              }
+            />
+          ) : (
+            <>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -420,36 +493,51 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                     <TableHead>Location</TableHead>
                     <TableHead>Communities</TableHead>
                     <TableHead>Slug</TableHead>
-                    <TableHead>Published</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {visibleVendors.map((v) => (
-                    <TableRow key={v.id}>
-                      <TableCell>{v.name}</TableCell>
-                      <TableCell className="max-w-[10rem] truncate text-sm text-muted-foreground">
-                        {(v.location || "").trim() || "—"}
-                      </TableCell>
-                      <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground">
-                        {(v.communities || []).map(communityName).join(", ") || "—"}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">{v.slug}</TableCell>
-                      <TableCell>{v.is_published ? "Yes" : "No"}</TableCell>
-                      <TableCell className="space-x-2 text-right">
-                        <Button type="button" size="sm" variant="outline" onClick={() => openEdit(v)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button type="button" size="sm" variant="destructive" onClick={() => remove(v.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {visibleVendors.map((v) => {
+                    const communities = (v.communities || []).map(communityName).join(", ")
+                    return (
+                      <TableRow key={v.id}>
+                        <TableCell className="max-w-[14rem] truncate font-medium" title={v.name}>{v.name}</TableCell>
+                        <TableCell className="max-w-[10rem] truncate text-sm text-muted-foreground" title={(v.location || "").trim()}>
+                          {(v.location || "").trim() || "—"}
+                        </TableCell>
+                        <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground" title={communities}>
+                          {communities || "—"}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">{v.slug}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1.5">
+                            <Badge className={v.is_published ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}>
+                              {v.is_published ? "Published" : "Hidden"}
+                            </Badge>
+                            {v.is_verified ? <Badge className="bg-refer-surface text-refer">Verified</Badge> : null}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center justify-end gap-2">
+                            <Button type="button" variant="outline" size="icon" className="size-10" aria-label={`Edit ${v.name}`} onClick={() => openEdit(v)}>
+                              <Pencil className="h-4 w-4" aria-hidden />
+                            </Button>
+                            <Button type="button" variant="outline" size="icon" className="size-10 text-destructive-text hover:text-destructive-text" aria-label={`Delete ${v.name}`} onClick={() => setDeleteTarget(v)}>
+                              <Trash2 className="h-4 w-4" aria-hidden />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
-            )}
-          </CardContent>
+              <p className="border-t px-4 py-3 text-sm text-muted-foreground">
+                {visibleVendors.length} {visibleVendors.length === 1 ? "vendor" : "vendors"}
+              </p>
+            </>
+          )}
         </Card>
       </div>
     </OfficeDashboardLayout>

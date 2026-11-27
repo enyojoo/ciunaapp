@@ -2,10 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { Lock, Settings } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ErrorBanner, NoticeBanner } from "@/components/finance/finance-ui"
-import { FEE_NOT_RETROACTIVE, fapi } from "@/components/finance/finance-lib"
+import { NoticeBanner } from "@/components/finance/finance-ui"
+import { fapi } from "@/components/finance/finance-lib"
 import { RulesTab } from "@/components/finance/rules-tab"
 import { PlansTab } from "@/components/finance/plans-tab"
 import { FeeCalculator } from "@/components/finance/fee-calculator"
@@ -39,38 +44,50 @@ export default function FeesPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">Fees and commissions</h1>
-            <p className="text-sm text-muted-foreground">What Ciuna takes from seller orders and payouts. {FEE_NOT_RETROACTIVE}</p>
-          </div>
-          <Link href="/fees/settings" className="text-sm text-primary-text hover:underline">Marketplace money settings</Link>
-        </div>
+      <div className="space-y-6">
+        <PageHeader
+          title="Fees and commissions"
+          description="What Ciuna takes from seller orders and payouts."
+          actions={
+            <Button asChild variant="outline" className="h-10">
+              <Link href="/fees/settings"><Settings className="mr-1.5 h-4 w-4" aria-hidden />Marketplace money settings</Link>
+            </Button>
+          }
+        />
 
         {forbidden ? (
-          <p className="rounded-md bg-muted px-4 py-6 text-sm text-muted-foreground" role="alert">
-            Fee rules can only be viewed and changed by a super admin. Your role doesn't have access.
-          </p>
+          <div className="rounded-lg border bg-card" role="alert">
+            <EmptyState icon={Lock} title="Super admin only" hint="Fee rules can only be viewed and changed by a super admin. Your role doesn't have access." />
+          </div>
         ) : (
           <>
             <NoticeBanner message={notice} />
-            <ErrorBanner message={error} />
-            {!loaded ? <p className="text-sm text-muted-foreground">Loading...</p> : (
+            {error && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+                <span>{error}</span>
+                <Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button>
+              </div>
+            )}
+            {!loaded ? (
+              <div className="space-y-4" aria-busy="true" aria-label="Loading fees">
+                <Skeleton className="h-10 w-72" />
+                <Skeleton className="h-64 w-full" />
+              </div>
+            ) : (
               <>
                 <Tabs defaultValue="commission">
-                  <TabsList>
+                  <div className="max-w-full overflow-x-auto"><TabsList>
                     <TabsTrigger value="commission">Commission rules</TabsTrigger>
                     <TabsTrigger value="payout">Payout fees</TabsTrigger>
                     <TabsTrigger value="plans">Plans</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="commission" className="mt-4">
+                  </TabsList></div>
+                  <TabsContent value="commission" className="mt-6">
                     <RulesTab kind="commission" rules={rules} onChanged={load} onError={fail} onNotice={say} />
                   </TabsContent>
-                  <TabsContent value="payout" className="mt-4">
+                  <TabsContent value="payout" className="mt-6">
                     <RulesTab kind="payout" rules={rules} onChanged={load} onError={fail} onNotice={say} />
                   </TabsContent>
-                  <TabsContent value="plans" className="mt-4">
+                  <TabsContent value="plans" className="mt-6">
                     <PlansTab plans={plans} onChanged={load} onError={fail} onNotice={say} />
                   </TabsContent>
                 </Tabs>

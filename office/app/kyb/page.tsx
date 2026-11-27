@@ -1,9 +1,13 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Plus } from "lucide-react"
+import { Plus, FileCheck2, ChevronRight } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Label } from "@/components/ui/label"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -94,36 +98,42 @@ export default function KybPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">KYB requirements</h1>
-            <p className="text-sm text-muted-foreground">
-              What a merchant must provide, by country, type and tier. A country of * is the fallback.
-              {!editable && " You have read-only access."}
-            </p>
-          </div>
-          {editable && (
-            <Button className="bg-primary text-primary-foreground" onClick={() => { setIsNew(true); setFormError(null); setDraft(EMPTY) }}>
-              <Plus className="mr-1 h-4 w-4" />New profile
+      <div className="space-y-6">
+        <PageHeader
+          title="KYB requirements"
+          description={`What a merchant must provide, by country, type and tier. A country of * is the fallback.${editable ? "" : " You have read-only access."}`}
+          actions={editable ? (
+            <Button onClick={() => { setIsNew(true); setFormError(null); setDraft(EMPTY) }}>
+              <Plus aria-hidden />New profile
             </Button>
-          )}
-        </div>
+          ) : null}
+        />
 
         {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
-        {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
-        {loading && <p className="text-sm text-muted-foreground">Loading...</p>}
-        {!loading && !error && groups.length === 0 && <p className="text-sm text-muted-foreground">No KYB profiles yet.</p>}
+        {error && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{error}</span>
+            <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
+          </div>
+        )}
+        {loading && (
+          <div className="space-y-4" aria-busy="true" aria-label="Loading KYB profiles">
+            {[0, 1].map((i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}
+          </div>
+        )}
+        {!loading && !error && groups.length === 0 && (
+          <Card className="py-0"><EmptyState icon={FileCheck2} title="No KYB profiles yet" hint="A profile sets which fields and documents a merchant must provide." /></Card>
+        )}
 
-        {groups.map(([country, list]) => (
-          <Card key={country} className="overflow-hidden">
-            <div className="border-b px-4 py-2 text-sm font-semibold">{country === "*" ? "All other countries (*)" : country}</div>
+        {!loading && groups.map(([country, list]) => (
+          <Card key={country} className="gap-0 overflow-hidden py-0">
+            <h2 className="border-b bg-muted/40 px-4 py-2.5 text-sm font-semibold">{country === "*" ? "All other countries (*)" : country}</h2>
             <ul className="divide-y">
               {list.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onClick={() => openEdit(p)} className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-accent/50">
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium">{p.label}</div>
+                  <button type="button" onClick={() => openEdit(p)} className="flex min-h-14 w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50">
+                    <div className="min-w-0 flex-1 basis-48">
+                      <div className="truncate text-sm font-medium" title={p.label}>{p.label}</div>
                       <div className="text-xs text-muted-foreground">
                         {p.requirements?.fields?.length || 0} fields {"•"} {p.requirements?.documents?.length || 0} documents
                         {p.sanctions_check ? " • sanctions check" : ""}
@@ -132,6 +142,7 @@ export default function KybPage() {
                     <span className="text-xs capitalize text-muted-foreground">{p.merchant_type === "*" ? "All types" : p.merchant_type}</span>
                     <span className="text-xs tabular-nums text-muted-foreground">Tier {p.tier}</span>
                     <MerchantStatusBadge status={p.active ? "live" : "paused"} className="min-w-14 justify-center" />
+                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
                   </button>
                 </li>
               ))}
@@ -148,15 +159,15 @@ export default function KybPage() {
           </DialogHeader>
           {draft && (
             <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Country</label>
-                  <Input value={draft.country} maxLength={2} placeholder="* or RU" disabled={!editable || !isNew} onChange={(e) => setDraft({ ...draft, country: e.target.value.toUpperCase() })} />
+                  <Label htmlFor="kyb-country" className="text-xs text-muted-foreground">Country</Label>
+                  <Input id="kyb-country" className="h-10" value={draft.country} maxLength={2} placeholder="* or RU" disabled={!editable || !isNew} onChange={(e) => setDraft({ ...draft, country: e.target.value.toUpperCase() })} />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Type</label>
+                  <Label htmlFor="kyb-type" className="text-xs text-muted-foreground">Type</Label>
                   <Select value={draft.merchant_type} disabled={!editable || !isNew} onValueChange={(v) => setDraft({ ...draft, merchant_type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="kyb-type" className="h-10 w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="*">All types</SelectItem>
                       <SelectItem value="store">Store</SelectItem>
@@ -165,9 +176,9 @@ export default function KybPage() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Tier</label>
+                  <Label htmlFor="kyb-tier" className="text-xs text-muted-foreground">Tier</Label>
                   <Select value={draft.tier} disabled={!editable || !isNew} onValueChange={(v) => setDraft({ ...draft, tier: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="kyb-tier" className="h-10 w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="1">Tier 1 (individual)</SelectItem>
                       <SelectItem value="2">Tier 2 (registered business)</SelectItem>
@@ -175,11 +186,11 @@ export default function KybPage() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Label</label>
-                  <Input value={draft.label} disabled={!editable} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
+                  <Label htmlFor="kyb-label" className="text-xs text-muted-foreground">Label</Label>
+                  <Input id="kyb-label" className="h-10" value={draft.label} disabled={!editable} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
                 </div>
               </div>
-              <div className="flex gap-6 text-sm">
+              <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
                 <label className="flex items-center gap-2"><Checkbox checked={draft.sanctions_check} disabled={!editable} onCheckedChange={(c) => setDraft({ ...draft, sanctions_check: c === true })} />Sanctions check</label>
                 <label className="flex items-center gap-2"><Checkbox checked={draft.active} disabled={!editable} onCheckedChange={(c) => setDraft({ ...draft, active: c === true })} />Active</label>
               </div>
@@ -189,7 +200,7 @@ export default function KybPage() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDraft(null)}>{editable ? "Cancel" : "Close"}</Button>
-            {editable && <Button className="bg-primary text-primary-foreground" disabled={saving} onClick={save}>{saving ? "Saving..." : "Save profile"}</Button>}
+            {editable && <Button disabled={saving} onClick={save}>{saving ? "Saving..." : "Save profile"}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

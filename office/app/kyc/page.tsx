@@ -1,18 +1,22 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { Search, Download, Check, X, Eye, ShieldCheck } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Search, Download, Check, X, Eye } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { KYCSubmission } from "@/lib/kyc-service"
 import { officeFetch } from "@/lib/api-client"
 import { getIdTypeLabel } from "@/lib/country-id-types"
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -27,10 +31,77 @@ interface UserKYCData {
   addressSubmission: KYCSubmission | null
 }
 
+const STATUS_LABEL: Record<string, string> = { pending: "Pending", in_review: "In review", approved: "Approved", rejected: "Rejected" }
+const STATUS_ICON: Record<string, typeof Check | undefined> = { approved: Check, rejected: X }
+
+function StatusBadge({ status }: { status: string }) {
+  const tone =
+    status === "approved" ? "bg-success-surface text-success-text"
+    : status === "in_review" ? "bg-warning-surface text-warning-text"
+    : status === "rejected" ? "bg-destructive-surface text-destructive-text"
+    : "bg-neutral-surface text-neutral-text"
+  const Icon = STATUS_ICON[status]
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {Icon ? <Icon className="size-3" aria-hidden /> : null}
+      {STATUS_LABEL[status] ?? status.replace(/_/g, " ")}
+    </span>
+  )
+}
+
+/** One verification (identity or address) with its facts on the left and its actions in a right column. */
+function SubmissionBlock({ title, empty, submission, facts, documentUrl, onOpenDocument, onReview }: {
+  title: string
+  empty: string
+  submission: KYCSubmission | null
+  facts: Array<[string, string]>
+  documentUrl: string | null | undefined
+  onOpenDocument: (pathOrUrl: string) => void
+  onReview: (s: KYCSubmission) => void
+}) {
+  if (!submission) return <p className="text-sm text-muted-foreground">{empty}</p>
+  const open = submission.status !== "approved" && submission.status !== "rejected"
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1 basis-64 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          <StatusBadge status={submission.status} />
+        </div>
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-sm">
+          {facts.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="min-w-0 break-words text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {documentUrl && (
+          <Button variant="outline" onClick={() => onOpenDocument(documentUrl)}>
+            <Download aria-hidden />
+            View document
+          </Button>
+        )}
+        {open && (
+          <Button onClick={() => onReview(submission)}>
+            <Eye aria-hidden />
+            Review
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function OfficeKYCPage() {
   const [submissions, setSubmissions] = useState<KYCSubmission[]>([])
   const [userKycData, setUserKycData] = useState<Map<string, UserKYCData>>(new Map())
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reviewError, setReviewError] = useState<string | null>(null)
+  const [docError, setDocError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [selectedSubmission, setSelectedSubmission] = useState<KYCSubmission | null>(null)
@@ -50,7 +121,6 @@ export default function OfficeKYCPage() {
   }, [statusFilter])
 
   const loadSubmissions = async () => {
-    setLoading(true)
     try {
       const url = statusFilter === "all" 
         ? "/api/admin/kyc" 
@@ -99,9 +169,13 @@ export default function OfficeKYCPage() {
         )
         
         setUserKycData(userMap)
+        setLoadError(null)
+      } else {
+        setLoadError("Could not load KYC submissions.")
       }
     } catch (error) {
       console.error("Error loading submissions:", error)
+      setLoadError("Could not load KYC submissions.")
     } finally {
       setLoading(false)
     }
@@ -111,6 +185,7 @@ export default function OfficeKYCPage() {
     if (!selectedSubmission) return
 
     setUpdating(true)
+    setReviewError(null)
     try {
       const response = await officeFetch("/api/admin/kyc", {
         method: "PATCH",
@@ -128,28 +203,50 @@ export default function OfficeKYCPage() {
         setSelectedSubmission(null)
         setRejectionReason("")
       } else {
-        const error = await response.json()
-        alert(error.error || "Failed to update submission")
+        const error = await response.json().catch(() => ({}))
+        setReviewError(error.error || "Failed to update submission")
       }
     } catch (error) {
       console.error("Error updating submission:", error)
-      alert("Failed to update submission")
+      setReviewError("Failed to update submission")
     } finally {
       setUpdating(false)
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "approved":
-        return "bg-success-surface text-success-text"
-      case "in_review":
-        return "bg-warning-surface text-warning-text"
-      case "rejected":
-        return "bg-destructive-surface text-destructive-text"
-      default:
-        return "bg-neutral-surface text-foreground"
+  const openDocument = async (filePathOrUrl: string) => {
+    setDocError(null)
+    const isPath = filePathOrUrl.startsWith("identity/") || filePathOrUrl.startsWith("address/")
+    if (!isPath) {
+      window.open(filePathOrUrl, "_blank")
+      return
     }
+    try {
+      const response = await officeFetch(`/api/admin/kyc/documents?path=${encodeURIComponent(filePathOrUrl)}`)
+      if (response.ok) {
+        const { url } = await response.json()
+        window.open(url, "_blank")
+      } else {
+        setDocError("Failed to access document. Please try again.")
+      }
+    } catch (error) {
+      console.error("Error fetching signed URL:", error)
+      setDocError("Failed to access document. Please try again.")
+    }
+  }
+
+  const startReview = (s: KYCSubmission) => {
+    setSelectedSubmission(s)
+    setReviewStatus("approved")
+    setRejectionReason("")
+    setReviewError(null)
+    setReviewDialogOpen(true)
+  }
+  const closeReview = () => {
+    setReviewDialogOpen(false)
+    setSelectedSubmission(null)
+    setRejectionReason("")
+    setReviewError(null)
   }
 
   // Group submissions by user for display
@@ -165,250 +262,127 @@ export default function OfficeKYCPage() {
     )
   })
 
+  const filtersActive = searchTerm !== "" || statusFilter !== "all"
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">KYC Submissions</h1>
+        <PageHeader title="KYC submissions" description="Identity and address documents customers have sent. Review each one and approve or reject it with a reason." />
+
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-64 space-y-1">
+            <Label htmlFor="kyc-search" className="text-xs font-normal text-muted-foreground">Search</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                id="kyc-search"
+                placeholder="User ID, email, country or document type"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-10 pl-9"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="kyc-status" className="text-xs font-normal text-muted-foreground">Status</Label>
+            <Select value={statusFilter} onValueChange={(v) => { setLoading(true); setStatusFilter(v) }}>
+              <SelectTrigger id="kyc-status" className="h-10 w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="in_review">In review</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {filtersActive && (
+            <Button variant="ghost" className="h-10" onClick={() => { setSearchTerm(""); if (statusFilter !== "all") { setLoading(true); setStatusFilter("all") } }}>
+              <X aria-hidden />Clear
+            </Button>
+          )}
+        </div>
+
+        {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
+
+        {loading && userKycData.size === 0 ? (
+          <div className="space-y-4" aria-busy="true" aria-label="Loading submissions">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
+            <span>{loadError}</span>
+            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadSubmissions() }}>Retry</Button>
+          </div>
+        ) : groupedByUser.length === 0 ? (
+          <Card className="py-0">
+            <EmptyState
+              icon={ShieldCheck}
+              title={filtersActive ? "No submissions match" : "No submissions yet"}
+              hint={filtersActive ? "Change or clear the filters to see more." : "Documents customers send for verification appear here."}
+            />
+          </Card>
+        ) : (
+          <ul className="space-y-4">
+            {groupedByUser.map((userData) => {
+              const id = userData.identitySubmission
+              const ad = userData.addressSubmission
+              const idFacts: Array<[string, string]> = []
+              if (id?.country_code) idFacts.push(["Country", id.country_code])
+              if (id?.id_type) idFacts.push(["ID type", getIdTypeLabel(id.id_type)])
+              if (id) idFacts.push(["Submitted", new Date(id.created_at).toLocaleString()])
+              if (id?.reviewed_at) idFacts.push(["Reviewed", new Date(id.reviewed_at).toLocaleString()])
+              const adFacts: Array<[string, string]> = []
+              if (ad?.document_type) adFacts.push(["Document", ad.document_type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())])
+              if (ad) adFacts.push(["Submitted", new Date(ad.created_at).toLocaleString()])
+              if (ad?.reviewed_at) adFacts.push(["Reviewed", new Date(ad.reviewed_at).toLocaleString()])
+              return (
+                <li key={userData.userId}>
+                  <Card className="gap-4 py-5">
+                    <div className="border-b px-5 pb-4">
+                      <h2 className="truncate text-base font-semibold text-foreground" title={userData.email || userData.userId}>{userData.email || userData.userId}</h2>
+                      <p className="truncate text-sm text-muted-foreground">User ID {userData.userId}</p>
+                    </div>
+                    <div className="space-y-5 px-5">
+                      <SubmissionBlock title="Identity" empty="No identity verification submitted" submission={id} facts={idFacts} documentUrl={id?.id_document_url} onOpenDocument={openDocument} onReview={startReview} />
+                      <SubmissionBlock title="Address" empty="No address verification submitted" submission={ad} facts={adFacts} documentUrl={ad?.address_document_url} onOpenDocument={openDocument} onReview={startReview} />
+                    </div>
+                  </Card>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
 
-      {/* Filters */}
-      <div className="flex gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-          <Input
-            placeholder="Search by user ID, country, or document type..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-border rounded-md"
-        >
-          <option value="all">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="in_review">In Review</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      </div>
-
-      {/* Submissions List */}
-      {loading ? (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">Loading submissions...</p>
-        </div>
-      ) : groupedByUser.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <p className="text-muted-foreground">No submissions found</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {groupedByUser.map((userData) => (
-            <Card key={userData.userId}>
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  {/* User Header */}
-                  <div className="flex items-start justify-between border-b pb-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground">
-                        {userData.email || userData.userId}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">User ID: {userData.userId}</p>
-                    </div>
-                  </div>
-
-                  {/* Identity Submission */}
-                  {userData.identitySubmission ? (
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                          <Badge className={getStatusColor(userData.identitySubmission.status)}>
-                            {userData.identitySubmission.status.replace("_", " ").toUpperCase()}
-                      </Badge>
-                          <span className="text-sm font-medium text-foreground">Identity Verification</span>
-                    </div>
-                    <div className="space-y-1 text-sm text-muted-foreground">
-                          {userData.identitySubmission.country_code && (
-                            <p>Country: {userData.identitySubmission.country_code}</p>
-                          )}
-                          {userData.identitySubmission.id_type && (
-                            <p>ID Type: {getIdTypeLabel(userData.identitySubmission.id_type)}</p>
-                          )}
-                          <p>Submitted: {new Date(userData.identitySubmission.created_at).toLocaleString()}</p>
-                          {userData.identitySubmission.reviewed_at && (
-                            <p>Reviewed: {new Date(userData.identitySubmission.reviewed_at).toLocaleString()}</p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {userData.identitySubmission.id_document_url && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={async () => {
-                              const filePathOrUrl = userData.identitySubmission!.id_document_url
-                              if (!filePathOrUrl) return
-                              
-                              const isPath = filePathOrUrl.startsWith("identity/") || filePathOrUrl.startsWith("address/")
-                              
-                              if (isPath) {
-                                try {
-                                  const response = await officeFetch(`/api/admin/kyc/documents?path=${encodeURIComponent(filePathOrUrl)}`)
-                                  
-                                  if (response.ok) {
-                                    const { url } = await response.json()
-                                    window.open(url, "_blank")
-                                  } else {
-                                    alert("Failed to access document. Please try again.")
-                                  }
-                                } catch (error) {
-                                  console.error("Error fetching signed URL:", error)
-                                  alert("Failed to access document. Please try again.")
-                                }
-                              } else {
-                                window.open(filePathOrUrl, "_blank")
-                              }
-                            }}
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            View Document
-                          </Button>
-                          )}
-                        {userData.identitySubmission.status !== "approved" && userData.identitySubmission.status !== "rejected" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedSubmission(userData.identitySubmission!)
-                              setReviewStatus("approved")
-                              setRejectionReason("")
-                              setReviewDialogOpen(true)
-                            }}
-                          >
-                            <Eye className="h-4 w-4 mr-2" />
-                            Review
-                          </Button>
-                          )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-sm text-muted-foreground">No identity verification submitted</div>
-                      )}
-
-                  {/* Address Submission */}
-                  {userData.addressSubmission ? (
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <Badge className={getStatusColor(userData.addressSubmission.status)}>
-                            {userData.addressSubmission.status.replace("_", " ").toUpperCase()}
-                          </Badge>
-                          <span className="text-sm font-medium text-foreground">Address Verification</span>
-                        </div>
-                        <div className="space-y-1 text-sm text-muted-foreground">
-                          {userData.addressSubmission.document_type && (
-                            <p>Document Type: {userData.addressSubmission.document_type.replace("_", " ").toUpperCase()}</p>
-                      )}
-                          <p>Submitted: {new Date(userData.addressSubmission.created_at).toLocaleString()}</p>
-                          {userData.addressSubmission.reviewed_at && (
-                            <p>Reviewed: {new Date(userData.addressSubmission.reviewed_at).toLocaleString()}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                        {userData.addressSubmission.address_document_url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={async () => {
-                              const filePathOrUrl = userData.addressSubmission!.address_document_url
-                          if (!filePathOrUrl) return
-                          
-                          const isPath = filePathOrUrl.startsWith("identity/") || filePathOrUrl.startsWith("address/")
-                          
-                          if (isPath) {
-                            try {
-                              const response = await officeFetch(`/api/admin/kyc/documents?path=${encodeURIComponent(filePathOrUrl)}`)
-                              
-                              if (response.ok) {
-                                const { url } = await response.json()
-                                window.open(url, "_blank")
-                              } else {
-                                alert("Failed to access document. Please try again.")
-                              }
-                            } catch (error) {
-                              console.error("Error fetching signed URL:", error)
-                              alert("Failed to access document. Please try again.")
-                            }
-                          } else {
-                            window.open(filePathOrUrl, "_blank")
-                          }
-                        }}
-                      >
-                        <Download className="h-4 w-4 mr-2" />
-                        View Document
-                      </Button>
-                    )}
-                        {userData.addressSubmission.status !== "approved" && userData.addressSubmission.status !== "rejected" && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                              setSelectedSubmission(userData.addressSubmission!)
-                          setReviewStatus("approved")
-                          setRejectionReason("")
-                          setReviewDialogOpen(true)
-                        }}
-                      >
-                        <Eye className="h-4 w-4 mr-2" />
-                        Review
-                      </Button>
-                    )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-sm text-muted-foreground">No address verification submitted</div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Review Dialog */}
-      <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
+      <Dialog open={reviewDialogOpen} onOpenChange={(o) => { if (!o) closeReview(); else setReviewDialogOpen(true) }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Review KYC Submission</DialogTitle>
+            <DialogTitle>Review KYC submission</DialogTitle>
             <DialogDescription>
-              {selectedSubmission?.type === "identity" ? "Identity Verification" : "Address Verification"}
+              {selectedSubmission?.type === "identity" ? "Identity verification" : "Address verification"}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Decision</Label>
-              <div className="flex gap-2">
+              <Label id="kyc-decision">Decision</Label>
+              <div className="flex gap-2" role="group" aria-labelledby="kyc-decision">
                 <Button
                   variant={reviewStatus === "approved" ? "default" : "outline"}
+                  aria-pressed={reviewStatus === "approved"}
                   onClick={() => setReviewStatus("approved")}
                   className="flex-1"
                 >
-                  <Check className="h-4 w-4 mr-2" />
+                  <Check aria-hidden />
                   Approve
                 </Button>
                 <Button
                   variant={reviewStatus === "rejected" ? "default" : "outline"}
+                  aria-pressed={reviewStatus === "rejected"}
                   onClick={() => setReviewStatus("rejected")}
                   className="flex-1"
                 >
-                  <X className="h-4 w-4 mr-2" />
+                  <X aria-hidden />
                   Reject
                 </Button>
               </div>
@@ -416,41 +390,28 @@ export default function OfficeKYCPage() {
 
             {reviewStatus === "rejected" && (
               <div className="space-y-2">
-                <Label>Rejection Reason</Label>
+                <Label htmlFor="kyc-reason">Rejection reason</Label>
                 <Textarea
+                  id="kyc-reason"
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  placeholder="Please provide a reason for rejection..."
+                  placeholder="Tell the customer what to fix"
                   rows={3}
                 />
+                <p className="text-xs text-muted-foreground">The customer sees this reason.</p>
               </div>
             )}
 
-            <div className="flex gap-2 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setReviewDialogOpen(false)
-                  setSelectedSubmission(null)
-                  setRejectionReason("")
-                }}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleReview}
-                disabled={updating || (reviewStatus === "rejected" && !rejectionReason)}
-                className="flex-1 bg-primary hover:bg-primary/90"
-              >
-                {updating ? "Updating..." : "Submit Review"}
-              </Button>
-            </div>
+            {reviewError && <p className="text-sm text-destructive-text" role="alert">{reviewError}</p>}
           </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={closeReview}>Cancel</Button>
+            <Button onClick={handleReview} disabled={updating || (reviewStatus === "rejected" && !rejectionReason)}>
+              {updating ? "Updating…" : "Submit review"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
-      </div>
     </OfficeDashboardLayout>
   )
 }
-

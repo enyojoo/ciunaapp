@@ -2,31 +2,29 @@
 
 import { useState, useEffect } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Search,
   Download,
-  Filter,
   Eye,
   MoreHorizontal,
-  Calendar,
   CheckCircle,
   Clock,
-  XCircle,
-  AlertCircle,
+  Ban,
   User,
   Mail,
   Phone,
-  Ban,
-  UserCheck,
-  TrendingUp,
+  Users,
+  X,
 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { supabase } from "@/lib/supabase"
@@ -35,11 +33,9 @@ import { useOfficeData } from "@/hooks/use-office-data"
 import { officeFetch } from "@/lib/api-client"
 import { officeDataStore, calculateUserVolume } from "@/lib/office-data-store"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
-import { kycService, KYCSubmission } from "@/lib/kyc-service"
-import { getIdTypeLabel } from "@/lib/country-id-types"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 
 interface UserData {
   id: string
@@ -91,16 +87,9 @@ export default function AdminUsersPage() {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null)
   const [userTransactions, setUserTransactions] = useState<TransactionData[]>([])
-  const [saving, setSaving] = useState(false)
-  const [kycSubmissions, setKycSubmissions] = useState<KYCSubmission[]>([])
-  const [loadingKyc, setLoadingKyc] = useState(false)
-  const [selectedKycSubmission, setSelectedKycSubmission] = useState<KYCSubmission | null>(null)
-  const [kycReviewDialogOpen, setKycReviewDialogOpen] = useState(false)
-  const [kycReviewSubDialogOpen, setKycReviewSubDialogOpen] = useState(false)
-  const [reviewStatus, setReviewStatus] = useState<"approved" | "rejected">("approved")
-  const [rejectionReason, setRejectionReason] = useState("")
-  const [updatingKyc, setUpdatingKyc] = useState(false)
-  const [userKycMap, setUserKycMap] = useState<Map<string, KYCSubmission[]>>(new Map())
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [txLoading, setTxLoading] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [completedVolumesByUserId, setCompletedVolumesByUserId] = useState<Record<string, number>>({})
 
   useEffect(() => {
@@ -202,6 +191,7 @@ export default function AdminUsersPage() {
   }
 
   const fetchUserTransactions = async (userId: string) => {
+    setTxLoading(true)
     try {
       const { data, error } = await supabase
         .from("transactions")
@@ -247,27 +237,21 @@ export default function AdminUsersPage() {
     } catch (err) {
       console.error("Error fetching user transactions:", err)
       setUserTransactions([])
+    } finally {
+      setTxLoading(false)
     }
   }
-
-  // Fetch KYC submissions for all users (must be before conditional return to follow Rules of Hooks)
-  useEffect(() => {
-    const fetchAllKyc = async () => {
-      if (!data?.users) return
-      
-      // KYC data is now in users table, no need to fetch from kyc_submissions
-      // Set empty map since we're using user data directly
-      setUserKycMap(new Map())
-    }
-    
-    fetchAllKyc()
-  }, [data?.users])
 
   // Match `/transactions` and `/referrals`: block only until admin shell exists — empty `users` is valid after load.
   if (loading && !data) {
     return (
       <OfficeDashboardLayout>
-        <OfficeUsersSkeleton />
+        <div className="space-y-6" aria-busy="true" aria-label="Loading users">
+          <div className="space-y-2"><Skeleton className="h-8 w-48" /><Skeleton className="h-4 w-80 max-w-full" /></div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-80 w-full rounded-xl" />
+        </div>
       </OfficeDashboardLayout>
     )
   }
@@ -276,9 +260,11 @@ export default function AdminUsersPage() {
   if (!data) {
     return (
       <OfficeDashboardLayout>
-        <div className="p-6">
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">No data available. Please refresh the page.</p>
+        <div className="space-y-6">
+          <PageHeader title="Users" description="Customer accounts, their verification and their activity." />
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
+            <span>No data available. Reload the page to try again.</span>
+            <Button size="sm" variant="outline" onClick={() => window.location.reload()}>Retry</Button>
           </div>
         </div>
       </OfficeDashboardLayout>
@@ -323,6 +309,8 @@ export default function AdminUsersPage() {
         matchesVerification = kycStatus !== "approved" && kycStatus !== "rejected"
       } else if (verificationFilter === "rejected") {
         matchesVerification = kycStatus === "rejected"
+      } else if (verificationFilter === "unverified") {
+        matchesVerification = kycStatus === "not_started"
       } else if (verificationFilter === "in_review") {
         matchesVerification = kycStatus === "under_review" || kycStatus === "in_review"
       }
@@ -333,39 +321,38 @@ export default function AdminUsersPage() {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      active: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-      suspended: { color: "bg-destructive-surface text-destructive-text", icon: <Ban className="h-3 w-3 mr-1" /> },
-      inactive: { color: "bg-neutral-surface text-foreground", icon: <Clock className="h-3 w-3 mr-1" /> },
+      active: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="mr-1 size-3" aria-hidden /> },
+      suspended: { color: "bg-destructive-surface text-destructive-text", icon: <Ban className="mr-1 size-3" aria-hidden /> },
+      inactive: { color: "bg-neutral-surface text-neutral-text", icon: <Clock className="mr-1 size-3" aria-hidden /> },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.inactive
 
     return (
-      <Badge className={`${config.color} hover:${config.color} flex items-center`}>
+      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${config.color}`}>
         {config.icon}
         {status.charAt(0).toUpperCase() + status.slice(1)}
-      </Badge>
+      </span>
     )
   }
-
 
   const getVerificationBadge = (user: UserData & { kyc_status?: string }) => {
     const kycStatus = user.kyc_status || "not_started"
     const status = kycStatus === "approved" ? "verified" : kycStatus === "rejected" ? "rejected" : kycStatus === "under_review" ? "in_review" : "pending"
-    
+
     const statusConfig = {
       verified: { color: "bg-success-surface text-success-text", text: "Verified" },
       pending: { color: "bg-warning-surface text-warning-text", text: "Pending" },
       rejected: { color: "bg-destructive-surface text-destructive-text", text: "Rejected" },
-      in_review: { color: "bg-warning-surface text-warning-text", text: "In Review" },
+      in_review: { color: "bg-warning-surface text-warning-text", text: "In review" },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
 
     return (
-      <Badge className={`${config.color} hover:${config.color}`}>
+      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${config.color}`}>
         {config.text}
-      </Badge>
+      </span>
     )
   }
 
@@ -386,6 +373,7 @@ export default function AdminUsersPage() {
   }
 
   const handleStatusUpdate = async (userId: string, newStatus: string) => {
+    setActionError(null)
     try {
       await officeDataStore.updateUserStatus(userId, newStatus)
       if (selectedUser?.id === userId) {
@@ -393,6 +381,7 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user status:", err)
+      setActionError("Could not update the account. Try again.")
     }
   }
 
@@ -414,15 +403,18 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user verification:", err)
+      setActionError("Could not update the verification. Try again.")
     }
   }
 
   const handleBulkStatusUpdate = async (newStatus: string) => {
+    setActionError(null)
     try {
       await Promise.all(selectedUsers.map((userId) => officeDataStore.updateUserStatus(userId, newStatus)))
       setSelectedUsers([])
     } catch (err) {
       console.error("Error bulk updating user status:", err)
+      setActionError("Could not update the selected accounts. Try again.")
     }
   }
 
@@ -452,58 +444,10 @@ export default function AdminUsersPage() {
 
   const handleUserSelect = (user: UserData) => {
     setSelectedUser(user)
+    setUserTransactions([])
+    setDetailsOpen(true)
     fetchUserTransactions(user.id)
   }
-
-  const handleKycOpen = async (user: UserData) => {
-    setSelectedUser(user)
-    // KYC data is now in users table, no need to fetch from kyc_submissions
-    setKycSubmissions([])
-    setKycReviewDialogOpen(true)
-  }
-
-  const handleKycReview = async () => {
-    if (!selectedKycSubmission || !user) return
-
-    setUpdatingKyc(true)
-    try {
-      await kycService.updateStatus(
-        selectedKycSubmission.id,
-        reviewStatus,
-        user.id,
-        reviewStatus === "rejected" ? rejectionReason : undefined
-      )
-      
-      // Reload KYC submissions
-      if (selectedUser) {
-        const submissions = await kycService.getByUserId(selectedUser.id)
-        setKycSubmissions(submissions)
-      }
-      
-      setKycReviewSubDialogOpen(false)
-      setSelectedKycSubmission(null)
-      setRejectionReason("")
-    } catch (error) {
-      console.error("Error updating KYC submission:", error)
-      alert("Failed to update KYC submission")
-    } finally {
-      setUpdatingKyc(false)
-    }
-  }
-
-  const getKycStatusColor = (status: string) => {
-    switch (status) {
-      case "approved":
-        return "bg-success-surface text-success-text"
-      case "in_review":
-        return "bg-warning-surface text-warning-text"
-      case "rejected":
-        return "bg-destructive-surface text-destructive-text"
-      default:
-        return "bg-neutral-surface text-foreground"
-    }
-  }
-
 
   // Registration analytics data
   const registrationStats = {
@@ -515,648 +459,361 @@ export default function AdminUsersPage() {
     ).length,
   }
 
+  const filtersActive = searchTerm !== "" || statusFilter !== "all" || verificationFilter !== "all"
+  const clearFilters = () => { setSearchTerm(""); setStatusFilter("all"); setVerificationFilter("all") }
+  const allSelected = filteredUsers.length > 0 && filteredUsers.every((u: UserData) => selectedUsers.includes(u.id))
+  const someSelected = selectedUsers.length > 0 && !allSelected
+
+  const stats: Array<{ label: string; value: number; note: string; icon: typeof User; tone: string }> = [
+    { label: "Total users", value: registrationStats.totalUsers, note: `+${registrationStats.newThisWeek} this week`, icon: User, tone: "text-primary-text" },
+    {
+      label: "Active users",
+      value: registrationStats.activeUsers,
+      note: `${registrationStats.totalUsers > 0 ? Math.round((registrationStats.activeUsers / registrationStats.totalUsers) * 100) : 0}% of total`,
+      icon: CheckCircle,
+      tone: "text-success-text",
+    },
+    {
+      label: "Verified users",
+      value: registrationStats.verifiedUsers,
+      note: `${registrationStats.totalUsers > 0 ? Math.round((registrationStats.verifiedUsers / registrationStats.totalUsers) * 100) : 0}% verified`,
+      icon: CheckCircle,
+      tone: "text-primary-text",
+    },
+    { label: "New this week", value: registrationStats.newThisWeek, note: "Last 7 days", icon: Users, tone: "text-primary-text" },
+  ]
+
+  const txStatusClass = (status: string) =>
+    status === "completed" ? "bg-success-surface text-success-text" : status === "processing" ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text"
+
+  const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="text-sm text-muted-foreground">{k}</dt>
+      <dd className="min-w-0 break-words text-right text-sm">{children}</dd>
+    </div>
+  )
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">User Management</h1>
-          </div>
-          <div className="flex gap-2">
+        <PageHeader
+          title="Users"
+          description="Customer accounts, their verification status and their activity."
+          actions={
             <Button onClick={handleExport} variant="outline">
-              <Download className="h-4 w-4 mr-2" />
-              Export Users
+              <Download aria-hidden />
+              Export users
             </Button>
-          </div>
-        </div>
+          }
+        />
 
-        {/* Registration Analytics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
-              <User className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{registrationStats.totalUsers}</div>
-              <p className="text-xs text-success-text">+{registrationStats.newThisWeek} this week</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Active Users</CardTitle>
-              <CheckCircle className="h-4 w-4 text-success-text" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{registrationStats.activeUsers}</div>
-              <p className="text-xs text-muted-foreground">
-                {registrationStats.totalUsers > 0
-                  ? Math.round((registrationStats.activeUsers / registrationStats.totalUsers) * 100)
-                  : 0}
-                % of total
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Verified Users</CardTitle>
-              <UserCheck className="h-4 w-4 text-primary-text" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{registrationStats.verifiedUsers}</div>
-              <p className="text-xs text-muted-foreground">
-                {registrationStats.totalUsers > 0
-                  ? Math.round((registrationStats.verifiedUsers / registrationStats.totalUsers) * 100)
-                  : 0}
-                % verified
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">New This Week</CardTitle>
-              <TrendingUp className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{registrationStats.newThisWeek}</div>
-              <p className="text-xs text-success-text">Growing steadily</p>
-            </CardContent>
-          </Card>
+        {/* Registration analytics */}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {stats.map((st) => (
+            <Card key={st.label} className="gap-1 px-5 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">{st.label}</p>
+                <st.icon className={cn("size-4", st.tone)} aria-hidden />
+              </div>
+              <p className="text-2xl font-semibold tabular-nums text-foreground">{st.value}</p>
+              <p className="text-xs text-muted-foreground">{st.note}</p>
+            </Card>
+          ))}
         </div>
 
         {/* Filters */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Filter className="h-5 w-5" />
-              Filters
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                <Input
-                  placeholder="Search users..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="suspended">Suspended</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={verificationFilter} onValueChange={setVerificationFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Verification" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Verification</SelectItem>
-                  <SelectItem value="verified">Verified</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                  <SelectItem value="unverified">Unverified</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Button variant="outline" className="w-full bg-transparent">
-                <Calendar className="h-4 w-4 mr-2" />
-                Date Range
-              </Button>
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-64 space-y-1">
+            <Label htmlFor="users-search" className="text-xs font-normal text-muted-foreground">Search</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                id="users-search"
+                placeholder="Name or email"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-10 pl-9"
+              />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="users-status" className="text-xs font-normal text-muted-foreground">Status</Label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger id="users-status" className="h-10 w-40">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="suspended">Suspended</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="users-verification" className="text-xs font-normal text-muted-foreground">Verification</Label>
+            <Select value={verificationFilter} onValueChange={setVerificationFilter}>
+              <SelectTrigger id="users-verification" className="h-10 w-44">
+                <SelectValue placeholder="All verification" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All verification</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="in_review">In review</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="unverified">Not started</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {filtersActive && (
+            <Button variant="ghost" className="h-10" onClick={clearFilters}>
+              <X aria-hidden />Clear
+            </Button>
+          )}
+        </div>
 
-        {/* Bulk Actions */}
-        {selectedUsers.length > 0 && (
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">{selectedUsers.length} user(s) selected</span>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate("active")}>
-                    Activate
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate("suspended")}>
-                    Suspend
-                  </Button>
-                </div>
+        {actionError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p>}
+
+        {/* Users table */}
+        <Card className="gap-0 overflow-hidden py-0">
+          {selectedUsers.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2" role="status">
+              <span className="text-sm text-foreground">{selectedUsers.length} selected</span>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => handleBulkStatusUpdate("active")}>
+                  Activate
+                </Button>
+                <Button variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => handleBulkStatusUpdate("suspended")}>
+                  Suspend
+                </Button>
+                <Button variant="ghost" onClick={() => setSelectedUsers([])}>Clear selection</Button>
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Users Table */}
-        <Card>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12">
+            </div>
+          )}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-12">
+                  <Checkbox
+                    aria-label="Select all users"
+                    checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                    onCheckedChange={(c) => handleSelectAll(c === true)}
+                  />
+                </TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Verification</TableHead>
+                <TableHead className="text-right">Transactions</TableHead>
+                <TableHead className="text-right">Total volume</TableHead>
+                <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredUsers.map((user: UserData) => (
+                <TableRow key={user.id} data-state={selectedUsers.includes(user.id) ? "selected" : undefined}>
+                  <TableCell>
                     <Checkbox
-                      checked={selectedUsers.length === filteredUsers.length && filteredUsers.length > 0}
-                      onCheckedChange={handleSelectAll}
+                      aria-label={`Select ${user.first_name} ${user.last_name}`}
+                      checked={selectedUsers.includes(user.id)}
+                      onCheckedChange={(checked) => handleSelectUser(user.id, checked === true)}
                     />
-                  </TableHead>
-                  <TableHead className="text-left">Name</TableHead>
-                  <TableHead className="w-[120px] text-center">Status</TableHead>
-                  <TableHead className="w-[140px] text-center">Verification</TableHead>
-                  <TableHead className="w-[120px] text-center">Transactions</TableHead>
-                  <TableHead className="w-[150px] text-center">Total Volume</TableHead>
-                  <TableHead className="w-[120px] text-center">Actions</TableHead>
+                  </TableCell>
+                  <TableCell className="max-w-[18rem]">
+                    <div className="truncate font-medium" title={`${user.first_name} ${user.last_name}`}>
+                      {user.first_name} {user.last_name}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground" title={user.email}>{user.email}</div>
+                  </TableCell>
+                  <TableCell>{getStatusBadge(user.status)}</TableCell>
+                  <TableCell>{getVerificationBadge(user)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{user.totalTransactions}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">{formatCurrencyFromDB(user.totalVolume, user.base_currency)}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="outline" size="icon" aria-label={`View ${user.first_name} ${user.last_name}`} onClick={() => handleUserSelect(user)}>
+                        <Eye aria-hidden />
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="icon" aria-label={`More actions for ${user.first_name} ${user.last_name}`}>
+                            <MoreHorizontal aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleStatusUpdate(user.id, "active")}>
+                            Activate account
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="text-destructive-text focus:text-destructive-text" onClick={() => handleStatusUpdate(user.id, "suspended")}>
+                            Suspend account
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {usersWithStats.map((user: UserData) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      <Checkbox
-                        checked={selectedUsers.includes(user.id)}
-                        onCheckedChange={(checked) => handleSelectUser(user.id, checked as boolean)}
-                      />
-                    </TableCell>
-                    <TableCell className="text-left">
-                      <div className="font-medium">
-                        {user.first_name} {user.last_name}
-                      </div>
-                    </TableCell>
-                    <TableCell className="w-[120px] text-center">{getStatusBadge(user.status)}</TableCell>
-                    <TableCell className="w-[140px] text-center">{getVerificationBadge(user)}</TableCell>
-                    <TableCell className="w-[120px] text-center font-medium">{user.totalTransactions}</TableCell>
-                    <TableCell className="w-[150px] text-center font-medium">{formatCurrencyFromDB(user.totalVolume, user.base_currency)}</TableCell>
-                    <TableCell className="text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={() => handleUserSelect(user)}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-4xl">
-                            <DialogHeader>
-                              <DialogTitle>
-                                User Details - {selectedUser?.first_name} {selectedUser?.last_name}
-                              </DialogTitle>
-                            </DialogHeader>
-                            {selectedUser && (
-                              <div className="space-y-6">
-                                {/* User Information */}
-                                <div className="grid grid-cols-2 gap-6">
-                                  <div className="space-y-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-muted-foreground">Personal Information</label>
-                                      <div className="mt-2 space-y-2">
-                                        <div className="flex items-center gap-2">
-                                          <User className="h-4 w-4 text-muted-foreground" />
-                                          <span>
-                                            {selectedUser.first_name} {selectedUser.last_name}
-                                          </span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                          <Mail className="h-4 w-4 text-muted-foreground" />
-                                          <span>{selectedUser.email}</span>
-                                        </div>
-                                        {selectedUser.phone && (
-                                          <div className="flex items-center gap-2">
-                                            <Phone className="h-4 w-4 text-muted-foreground" />
-                                            <span>{selectedUser.phone}</span>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-muted-foreground">Account Status</label>
-                                      <div className="mt-2 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-sm">Status:</span>
-                                          {getStatusBadge(selectedUser.status)}
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-sm">Verification:</span>
-                                          {getVerificationBadge(selectedUser)}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="space-y-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-muted-foreground">Account Details</label>
-                                      <div className="mt-2 space-y-2">
-                                        <div className="flex justify-between">
-                                          <span className="text-sm text-muted-foreground">Registration:</span>
-                                          <span className="text-sm">
-                                            {formatDate(selectedUser.created_at)}
-                                          </span>
-                                        </div>
-                                        {selectedUser.last_login && (
-                                          <div className="flex justify-between">
-                                            <span className="text-sm text-muted-foreground">Last Login:</span>
-                                            <span className="text-sm">
-                                              {formatTimestamp(selectedUser.last_login)}
-                                            </span>
-                                          </div>
-                                        )}
-                                        <div className="flex justify-between">
-                                          <span className="text-sm text-muted-foreground">Base Currency:</span>
-                                          <span className="text-sm font-medium">{selectedUser.base_currency}</span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-muted-foreground">Transaction Summary</label>
-                                      <div className="mt-2 space-y-2">
-                                        <div className="flex justify-between">
-                                          <span className="text-sm text-muted-foreground">Total Transactions:</span>
-                                          <span className="font-medium">{selectedUser.totalTransactions}</span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                          <span className="text-sm text-muted-foreground">Total Volume:</span>
-                                          <span className="font-medium">
-                                            {formatCurrencyFromDB(selectedUser.totalVolume, selectedUser.base_currency)}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Transaction History */}
-                                <div>
-                                  <label className="text-sm font-medium text-muted-foreground">Recent Transactions</label>
-                                  <div className="mt-2 max-h-64 overflow-y-auto">
-                                    <Table>
-                                      <TableHeader>
-                                        <TableRow>
-                                          <TableHead>Transaction ID</TableHead>
-                                          <TableHead>Date</TableHead>
-                                          <TableHead>Currency Pair</TableHead>
-                                          <TableHead>Amount</TableHead>
-                                          <TableHead>Status</TableHead>
-                                        </TableRow>
-                                      </TableHeader>
-                                      <TableBody>
-                                        {userTransactions.map((transaction) => (
-                                          // Remove .slice(0, 5) to show all transactions
-                                          <TableRow key={transaction.transaction_id}>
-                                            <TableCell className="font-mono text-sm">
-                                              {transaction.transaction_id}
-                                            </TableCell>
-                                            <TableCell>
-                                              {formatTimestamp(transaction.created_at)}
-                                            </TableCell>
-                                            <TableCell>
-                                              {transaction.send_currency} → {transaction.receive_currency}
-                                            </TableCell>
-                                            <TableCell>
-                                              <div>
-                                                <div className="font-medium">
-                                                  {formatCurrencyFromDB(
-                                                    totalPaidSendAmount(transaction),
-                                                    transaction.send_currency,
-                                                  )}
-                                                </div>
-                                                <div className="text-sm text-muted-foreground">
-                                                  →{" "}
-                                                  {(() => {
-                                                    const { amount, currency } = receiveSideDisplayAmount(transaction)
-                                                    return formatCurrencyFromDB(amount, currency)
-                                                  })()}
-                                                </div>
-                                              </div>
-                                            </TableCell>
-                                            <TableCell>
-                                              <Badge
-                                                className={
-                                                  transaction.status === "completed"
-                                                    ? "bg-success-surface text-success-text"
-                                                    : transaction.status === "processing"
-                                                      ? "bg-warning-surface text-warning-text"
-                                                      : "bg-neutral-surface text-foreground"
-                                                }
-                                              >
-                                                {transaction.status}
-                                              </Badge>
-                                            </TableCell>
-                                          </TableRow>
-                                        ))}
-                                        {userTransactions.length === 0 && (
-                                          <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
-                                              No transactions found
-                                            </TableCell>
-                                          </TableRow>
-                                        )}
-                                      </TableBody>
-                                    </Table>
-                                  </div>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="border-t pt-4">
-                                  <label className="text-sm font-medium text-muted-foreground">Account Actions</label>
-                                  <div className="flex gap-2 mt-2">
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => handleStatusUpdate(selectedUser.id, "active")}
-                                      disabled={selectedUser.status === "active"}
-                                    >
-                                      Activate Account
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => handleStatusUpdate(selectedUser.id, "suspended")}
-                                      disabled={selectedUser.status === "suspended"}
-                                      className="text-destructive-text hover:text-destructive-text"
-                                    >
-                                      Suspend Account
-                                    </Button>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                          </DialogContent>
-                        </Dialog>
-
-                        {/* KYC Dialog */}
-                        <Dialog open={kycReviewDialogOpen} onOpenChange={setKycReviewDialogOpen}>
-                          <DialogContent className="max-w-4xl">
-                            <DialogHeader>
-                              <DialogTitle>
-                                KYC Verification - {selectedUser?.first_name} {selectedUser?.last_name}
-                              </DialogTitle>
-                            </DialogHeader>
-                            {selectedUser && (
-                              <div className="space-y-6">
-                                {/* KYC Status */}
-                                <div className="border-t pt-6">
-                                  <h3 className="text-lg font-semibold mb-4">KYC Status</h3>
-                                  {selectedUser.kyc_status ? (
-                                    <div className="space-y-3">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm text-muted-foreground">Status:</span>
-                                        {getVerificationBadge(selectedUser)}
-                                      </div>
-                                      {selectedUser.kyc_status === "rejected" && selectedUser.kyc_rejection_reasons && (
-                                        <div className="bg-destructive-surface border border-destructive/30 rounded-lg p-3">
-                                          <p className="text-sm font-medium text-destructive-text mb-1">Rejection Reasons:</p>
-                                          <p className="text-sm text-destructive-text">
-                                            {Array.isArray(selectedUser.kyc_rejection_reasons) 
-                                              ? selectedUser.kyc_rejection_reasons.join(", ")
-                                              : typeof selectedUser.kyc_rejection_reasons === "string"
-                                              ? selectedUser.kyc_rejection_reasons
-                                              : JSON.stringify(selectedUser.kyc_rejection_reasons)}
-                                          </p>
-                                        </div>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <div className="bg-paper border border-border rounded-xl p-4 text-center">
-                                      <p className="text-muted-foreground text-xs">KYC verification not started</p>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Identity Verification - Show only if KYC is approved */}
-                                {selectedUser.kyc_status === "approved" && (
-                                  <>
-                                    {/* Identity Verification */}
-                                    {selectedUser.first_name || selectedUser.date_of_birth ? (
-                                      <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Identity Verification</label>
-                                        <div className="mt-2 space-y-4">
-                                          <div className="grid grid-cols-2 gap-6">
-                                            <div className="space-y-4">
-                                              <div>
-                                                <div className="flex items-center justify-between mb-2">
-                                                  <span className="text-sm text-muted-foreground">Status:</span>
-                                                  <Badge className="bg-success-surface text-success-text">APPROVED</Badge>
-                                                </div>
-                                                {selectedUser.first_name && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">First Name:</span>
-                                                    <span className="text-sm">{selectedUser.first_name}</span>
-                                                  </div>
-                                                )}
-                                                {selectedUser.middle_name && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">Middle Name:</span>
-                                                    <span className="text-sm">{selectedUser.middle_name}</span>
-                                                  </div>
-                                                )}
-                                                {selectedUser.last_name && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">Last Name:</span>
-                                                    <span className="text-sm">{selectedUser.last_name}</span>
-                                                  </div>
-                                                )}
-                                                {selectedUser.date_of_birth && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">Date of Birth:</span>
-                                                    <span className="text-sm">{new Date(selectedUser.date_of_birth).toLocaleDateString()}</span>
-                                                  </div>
-                                                )}
-                                                {selectedUser.country_code && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">Country:</span>
-                                                    <span className="text-sm">{selectedUser.country_code.toUpperCase()}</span>
-                                                  </div>
-                                                )}
-                                              </div>
-                                            </div>
-                                            <div className="space-y-4">
-                                              {selectedUser.kyc_metadata && (
-                                                <>
-                                                  {selectedUser.kyc_metadata.ssn && (
-                                                    <div className="flex justify-between">
-                                                      <span className="text-sm text-muted-foreground">SSN:</span>
-                                                      <span className="text-sm">***-**-{selectedUser.kyc_metadata.ssn.slice(-4)}</span>
-                                                    </div>
-                                                  )}
-                                                  {selectedUser.kyc_metadata.passportNumber && (
-                                                    <div className="flex justify-between">
-                                                      <span className="text-sm text-muted-foreground">Passport:</span>
-                                                      <span className="text-sm">{selectedUser.kyc_metadata.passportNumber}</span>
-                                                    </div>
-                                                  )}
-                                                  {selectedUser.kyc_metadata.nationalIdNumber && (
-                                                    <div className="flex justify-between">
-                                                      <span className="text-sm text-muted-foreground">National ID:</span>
-                                                      <span className="text-sm">{selectedUser.kyc_metadata.nationalIdNumber}</span>
-                                                    </div>
-                                                  )}
-                                                </>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <div className="bg-paper border border-border rounded-xl p-4 text-center">
-                                        <p className="text-muted-foreground text-xs">No identity verification data available</p>
-                                      </div>
-                                    )}
-
-                                    {/* Address Verification */}
-                                    {selectedUser.address ? (
-                                      <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Address Verification</label>
-                                        <div className="mt-2 space-y-4">
-                                          <div className="grid grid-cols-2 gap-6">
-                                            <div className="space-y-4">
-                                              <div>
-                                                <div className="flex items-center justify-between mb-2">
-                                                  <span className="text-sm text-muted-foreground">Status:</span>
-                                                  <Badge className="bg-success-surface text-success-text">APPROVED</Badge>
-                                                </div>
-                                                {selectedUser.country_code && (
-                                                  <div className="flex justify-between">
-                                                    <span className="text-sm text-muted-foreground">Country:</span>
-                                                    <span className="text-sm">{selectedUser.country_code.toUpperCase()}</span>
-                                                  </div>
-                                                )}
-                                              </div>
-                                            </div>
-                                            <div className="space-y-4">
-                                              <div className="flex justify-between">
-                                                <span className="text-sm text-muted-foreground">Address:</span>
-                                                <span className="text-sm text-right">{selectedUser.address}</span>
-                                              </div>
-                                              {selectedUser.kyc_metadata?.address && (
-                                                <div className="pt-2 border-t">
-                                                  <p className="text-xs text-muted-foreground mb-1">Structured Address:</p>
-                                                  <div className="text-xs text-foreground space-y-0.5">
-                                                    <div>{selectedUser.kyc_metadata.address.line1}</div>
-                                                    {selectedUser.kyc_metadata.address.line2 && (
-                                                      <div>{selectedUser.kyc_metadata.address.line2}</div>
-                                                    )}
-                                                    <div>
-                                                      {selectedUser.kyc_metadata.address.city}
-                                                      {selectedUser.kyc_metadata.address.state && `, ${selectedUser.kyc_metadata.address.state}`}
-                                                      {selectedUser.kyc_metadata.address.postal_code && ` ${selectedUser.kyc_metadata.address.postal_code}`}
-                                                    </div>
-                                                    <div>{selectedUser.kyc_metadata.address.country}</div>
-                                                  </div>
-                                                </div>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <div className="bg-paper border border-border rounded-xl p-4 text-center">
-                                        <p className="text-muted-foreground text-xs">No address verification data available</p>
-                                      </div>
-                                    )}
-                                  </>
-                                )}
-                              </div>
-                            )}
-                          </DialogContent>
-                        </Dialog>
-
-                        {/* KYC Review Sub-Dialog */}
-                        <Dialog open={kycReviewSubDialogOpen} onOpenChange={setKycReviewSubDialogOpen}>
-                          <DialogContent className="sm:max-w-md">
-                            <DialogHeader>
-                              <DialogTitle>Review KYC Submission</DialogTitle>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                              <div className="space-y-2">
-                                <Label>Decision</Label>
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant={reviewStatus === "approved" ? "default" : "outline"}
-                                    onClick={() => setReviewStatus("approved")}
-                                    className="flex-1"
-                                  >
-                                    <CheckCircle className="h-4 w-4 mr-2" />
-                                    Approve
-                                  </Button>
-                                  <Button
-                                    variant={reviewStatus === "rejected" ? "default" : "outline"}
-                                    onClick={() => setReviewStatus("rejected")}
-                                    className="flex-1 text-destructive-text hover:text-destructive-text"
-                                  >
-                                    <XCircle className="h-4 w-4 mr-2" />
-                                    Reject
-                                  </Button>
-                                </div>
-                              </div>
-                              {reviewStatus === "rejected" && (
-                                <div className="space-y-2">
-                                  <Label htmlFor="rejection-reason">Rejection Reason</Label>
-                                  <Textarea
-                                    id="rejection-reason"
-                                    placeholder="Enter reason for rejection..."
-                                    value={rejectionReason}
-                                    onChange={(e) => setRejectionReason(e.target.value)}
-                                    rows={3}
-                                  />
-                                </div>
-                              )}
-                              <div className="flex justify-end gap-2 pt-4">
-                                <Button
-                                  variant="outline"
-                                  onClick={() => {
-                                    setKycReviewSubDialogOpen(false)
-                                    setSelectedKycSubmission(null)
-                                    setRejectionReason("")
-                                  }}
-                                  disabled={updatingKyc}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button onClick={handleKycReview} disabled={updatingKyc || (reviewStatus === "rejected" && !rejectionReason.trim())}>
-                                  {updatingKyc ? "Updating..." : "Submit Review"}
-                                </Button>
-                              </div>
-                            </div>
-                          </DialogContent>
-                        </Dialog>
-
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleStatusUpdate(user.id, "active")}>
-                              Activate Account
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleStatusUpdate(user.id, "suspended")}>
-                              Suspend Account
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-
-            {filteredUsers.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">No users found matching your criteria.</div>
-            )}
-          </CardContent>
+              ))}
+              {filteredUsers.length === 0 && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={7}>
+                    <EmptyState
+                      icon={Users}
+                      title={usersWithStats.length === 0 ? "No users yet" : "No users match"}
+                      hint={usersWithStats.length === 0 ? "Customers appear here once they sign up." : "Change or clear the filters to see more."}
+                      action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
+                    />
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+          {filteredUsers.length > 0 && (
+            <div className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">
+              {filteredUsers.length === usersWithStats.length
+                ? `${usersWithStats.length} ${usersWithStats.length === 1 ? "user" : "users"}`
+                : `${filteredUsers.length} of ${usersWithStats.length} users`}
+            </div>
+          )}
         </Card>
       </div>
+
+      {/* User details (one dialog for the whole table) */}
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedUser?.first_name} {selectedUser?.last_name}
+            </DialogTitle>
+            <DialogDescription>{selectedUser?.email}</DialogDescription>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div className="space-y-5">
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Personal information</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-muted-foreground" aria-hidden />
+                        <span>{selectedUser.first_name} {selectedUser.last_name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
+                        <span className="min-w-0 break-all">{selectedUser.email}</span>
+                      </div>
+                      {selectedUser.phone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />
+                          <span>{selectedUser.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Account status</h3>
+                    <dl className="space-y-2">
+                      <Row k="Status">{getStatusBadge(selectedUser.status)}</Row>
+                      <Row k="Verification">{getVerificationBadge(selectedUser)}</Row>
+                    </dl>
+                  </section>
+                </div>
+                <div className="space-y-5">
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Account details</h3>
+                    <dl className="space-y-2">
+                      <Row k="Registered">{formatDate(selectedUser.created_at)}</Row>
+                      {selectedUser.last_login && <Row k="Last login">{formatTimestamp(selectedUser.last_login)}</Row>}
+                      <Row k="Base currency"><span className="font-medium">{selectedUser.base_currency}</span></Row>
+                    </dl>
+                  </section>
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Transaction summary</h3>
+                    <dl className="space-y-2">
+                      <Row k="Transactions"><span className="font-medium tabular-nums">{selectedUser.totalTransactions}</span></Row>
+                      <Row k="Total volume"><span className="font-medium tabular-nums">{formatCurrencyFromDB(selectedUser.totalVolume, selectedUser.base_currency)}</span></Row>
+                    </dl>
+                  </section>
+                </div>
+              </div>
+
+              <section className="space-y-2">
+                <h3 className="text-sm font-medium text-muted-foreground">Recent transactions</h3>
+                <div className="max-h-64 overflow-y-auto rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Transaction ID</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Currency pair</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {userTransactions.map((transaction) => (
+                        <TableRow key={transaction.transaction_id}>
+                          <TableCell className="font-mono text-xs">{transaction.transaction_id}</TableCell>
+                          <TableCell className="whitespace-nowrap">{formatTimestamp(transaction.created_at)}</TableCell>
+                          <TableCell className="whitespace-nowrap">{transaction.send_currency} → {transaction.receive_currency}</TableCell>
+                          <TableCell className="whitespace-nowrap text-right tabular-nums">
+                            <div className="font-medium">
+                              {formatCurrencyFromDB(totalPaidSendAmount(transaction), transaction.send_currency)}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              →{" "}
+                              {(() => {
+                                const { amount, currency } = receiveSideDisplayAmount(transaction)
+                                return formatCurrencyFromDB(amount, currency)
+                              })()}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${txStatusClass(transaction.status)}`}>
+                              {transaction.status}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {txLoading && userTransactions.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell>
+                        </TableRow>
+                      )}
+                      {!txLoading && userTransactions.length === 0 && (
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">
+                            No transactions yet
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </section>
+            </div>
+          )}
+          {actionError && <p role="alert" className="text-sm text-destructive-text">{actionError}</p>}
+          {selectedUser && (
+            <DialogFooter>
+              <Button
+                variant="outline"
+                className="text-destructive-text hover:text-destructive-text"
+                onClick={() => handleStatusUpdate(selectedUser.id, "suspended")}
+                disabled={selectedUser.status === "suspended"}
+              >
+                Suspend account
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleStatusUpdate(selectedUser.id, "active")}
+                disabled={selectedUser.status === "active"}
+              >
+                Activate account
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
     </OfficeDashboardLayout>
   )
 }

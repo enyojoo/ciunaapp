@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { CheckCircle2, Search } from "lucide-react"
+import { CheckCircle2, PackageSearch, Search } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -103,54 +106,78 @@ export default function CatalogReviewPage() {
     setMine(f.mine === true); setOverSla(f.over_sla === true); setOffset(0)
   }
 
+  const clearFilters = () => { setLine("all"); setMine(false); setOverSla(false); setSearch(""); setQ(""); setOffset(0) }
+
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Catalog review</h1>
-          <p className="text-sm text-muted-foreground">Approve or reject new and edited listings from Food and Mart sellers. Oldest first.</p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader
+          title="Catalog review"
+          description="Approve or reject new and edited listings from Food and Mart sellers. Oldest first."
+        />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
-            <TabsList>
-              {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>
-                  {t.label}{typeof counts[t.value] === "number" ? ` (${counts[t.value]})` : ""}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Select value={line} onValueChange={(v) => { setLine(v); setOffset(0) }}>
-            <SelectTrigger className="w-32" aria-label="Line"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All lines</SelectItem>
-              <SelectItem value="food">Food</SelectItem>
-              <SelectItem value="mart">Mart</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant={mine ? "default" : "outline"} size="sm" aria-pressed={mine} onClick={() => { setMine(!mine); setOffset(0) }}>Mine</Button>
-          <Button variant={overSla ? "default" : "outline"} size="sm" aria-pressed={overSla} onClick={() => { setOverSla(!overSla); setOffset(0) }}>Over SLA</Button>
-          <SavedViews scope="listings" current={current} onApply={applyView} />
-          <div className="relative ml-auto w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="space-y-4">
+          <div className="overflow-x-auto">
+            <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
+              <TabsList aria-label="Review status">
+                {TABS.map((t) => (
+                  <TabsTrigger key={t.value} value={t.value}>
+                    {t.label}{typeof counts[t.value] === "number" ? ` (${counts[t.value]})` : ""}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+            <div className="space-y-1.5">
+              <label htmlFor="catalog-line" className="block text-xs text-muted-foreground">Line</label>
+              <Select value={line} onValueChange={(v) => { setLine(v); setOffset(0) }}>
+                <SelectTrigger id="catalog-line" className="w-36"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All lines</SelectItem>
+                  <SelectItem value="food">Food</SelectItem>
+                  <SelectItem value="mart">Mart</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant={mine ? "default" : "outline"} className="h-10" aria-pressed={mine} onClick={() => { setMine(!mine); setOffset(0) }}>Mine</Button>
+              <Button variant={overSla ? "default" : "outline"} className="h-10" aria-pressed={overSla} onClick={() => { setOverSla(!overSla); setOffset(0) }}>Over SLA</Button>
+            </div>
+            <SavedViews scope="listings" current={current} onApply={applyView} />
+            <div className="relative w-full space-y-1.5 sm:ml-auto sm:max-w-xs">
+              <label htmlFor="catalog-search" className="block text-xs text-muted-foreground">Search</label>
+              <Search className="pointer-events-none absolute bottom-3 left-3 size-4 text-muted-foreground" aria-hidden />
+              <Input id="catalog-search" className="pl-9" placeholder="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            {filtered ? <Button variant="ghost" onClick={clearFilters}>Clear</Button> : null}
           </div>
         </div>
 
         {error && (
-          <div className="flex items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
-            <Button variant="outline" size="sm" onClick={load}>Try again</Button>
+            <Button variant="outline" size="sm" onClick={load}>Retry</Button>
           </div>
         )}
 
-        <Card className="overflow-hidden">
-          <div className="max-h-[calc(100vh-18rem)] overflow-auto">
+        <Card className="gap-0 overflow-hidden py-0">
+          <div className="max-h-[calc(100vh-18rem)] min-h-40 overflow-auto">
+            {!loading && rows.length === 0 && !error ? (
+              <>
+                    {filtered ? (
+                      <EmptyState icon={PackageSearch} title="No listings match these filters" hint="Try a different search or clear the filters." action={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>} />
+                    ) : tab === "pending" ? (
+                      <EmptyState icon={CheckCircle2} title="All clear" hint="New and edited listings appear here for review." />
+                    ) : (
+                      <EmptyState icon={PackageSearch} title="No listings in this tab yet" hint="Listings move here as they are reviewed." />
+                    )}
+              </>
+            ) : (
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
-                  <TableHead className="w-14" />
+                  <TableHead className="w-14"><span className="sr-only">Photo</span></TableHead>
                   <TableHead>Listing</TableHead>
                   <TableHead>Line</TableHead>
                   <TableHead className="text-right">Price</TableHead>
@@ -158,31 +185,24 @@ export default function CatalogReviewPage() {
                   <TableHead>Waiting</TableHead>
                   <TableHead>SLA</TableHead>
                   <TableHead>Owner</TableHead>
-                  <TableHead className="text-right">Next</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && rows.length === 0 && <TableRow><TableCell colSpan={9} className="py-10 text-center text-muted-foreground">Loading...</TableCell></TableRow>}
-                {!loading && rows.length === 0 && !error && (
-                  <TableRow><TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
-                    {filtered ? (
-                      "No listings match these filters."
-                    ) : tab === "pending" ? (
-                      <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-success" aria-hidden />All clear. New and edited listings appear here for review.</span>
-                    ) : "No listings in this tab yet."}
-                  </TableCell></TableRow>
-                )}
+                {loading && rows.length === 0 && [0, 1, 2, 3].map((i) => (
+                  <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
+                ))}
                 {rows.map((l) => (
-                  <TableRow key={l.id} tabIndex={0} className="cursor-pointer" onClick={() => setReviewId(l.id)} onKeyDown={(e) => { if (e.key === "Enter") setReviewId(l.id) }}>
+                  <TableRow key={l.id} tabIndex={0} className="cursor-pointer focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => setReviewId(l.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) setReviewId(l.id) }}>
                     <TableCell>
-                      {l.image_url ? <img src={l.image_url} alt="" className="h-10 w-10 rounded-md object-cover" /> : <div className="h-10 w-10 rounded-md bg-neutral-surface" aria-hidden />}
+                      {l.image_url ? <img src={l.image_url} alt="" className="size-10 rounded-md object-cover" /> : <div className="size-10 rounded-md bg-neutral-surface" aria-hidden />}
                     </TableCell>
-                    <TableCell>
-                      <div className="font-medium">{l.title}</div>
-                      <div className="text-xs text-muted-foreground">{sellerOf(l)}{l.category ? ` · ${l.category}` : ""}</div>
+                    <TableCell className="max-w-[260px]">
+                      <div className="truncate font-medium" title={l.title}>{l.title}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={`${sellerOf(l)}${l.category ? ` · ${l.category}` : ""}`}>{sellerOf(l)}{l.category ? ` · ${l.category}` : ""}</div>
                     </TableCell>
                     <TableCell className="text-sm capitalize">{l.service_line_slug}</TableCell>
-                    <TableCell className="text-right tabular-nums">{priceOf(l)}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right tabular-nums">{priceOf(l)}</TableCell>
                     <TableCell><MerchantStatusBadge status={statusOf(l)} /></TableCell>
                     <TableCell>{l.review_status === "pending" ? <RelativeAge iso={l.waiting_since} warn limitHours={l.sla?.limit_hours ?? 12} /> : <span className="text-muted-foreground">-</span>}</TableCell>
                     <TableCell>{l.review_status === "pending" ? <SlaChip sla={l.sla} /> : <span className="text-muted-foreground">-</span>}</TableCell>
@@ -192,7 +212,7 @@ export default function CatalogReviewPage() {
                         : <span className="text-muted-foreground">-</span>}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant={l.review_status === "pending" ? "default" : "outline"} className={l.review_status === "pending" ? "bg-primary text-primary-foreground" : undefined}
+                      <Button size="sm" variant="outline" aria-label={`${l.review_status === "pending" ? "Review" : "Open"} ${l.title}`}
                         onClick={(e) => { e.stopPropagation(); setReviewId(l.id) }}>
                         {l.review_status === "pending" ? "Review" : "Open"}
                       </Button>
@@ -201,16 +221,16 @@ export default function CatalogReviewPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm text-muted-foreground">
+            <span aria-live="polite">{total === 0 ? "0 listings" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
+              <Button variant="outline" size="sm" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
+            </div>
           </div>
         </Card>
-
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{total === 0 ? "0 listings" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
-            <Button variant="outline" size="sm" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
-          </div>
-        </div>
       </div>
 
       <ReviewDialog id={reviewId} canReview={canReview} onClose={() => setReviewId(null)} onChanged={changed} />
@@ -274,9 +294,9 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
 
         {loadError ? (
           <div className="flex items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
-            <span>{loadError}</span><Button variant="outline" size="sm" onClick={load}>Try again</Button>
+            <span>{loadError}</span><Button variant="outline" size="sm" onClick={load}>Retry</Button>
           </div>
-        ) : !listing ? <p className="py-8 text-center text-sm text-muted-foreground">Loading...</p> : (
+        ) : !listing ? <div className="space-y-3 py-4" aria-busy="true" aria-label="Loading the listing"><Skeleton className="h-48 w-full" /><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div> : (
           <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
             <div className="space-y-4">
               {photos.length ? (
@@ -293,7 +313,7 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
                   ) : null}
                 </div>
               ) : <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">This listing has no photos.</p>}
-              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-sm">
+              <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">Price</dt><dd className="tabular-nums">{priceOf(listing)}</dd>
                 <dt className="text-muted-foreground">Category</dt><dd>{listing.category || "-"}</dd>
                 <dt className="text-muted-foreground">Status</dt><dd className="flex items-center gap-2"><MerchantStatusBadge status={statusOf(listing)} />{pending ? <SlaChip sla={listing.sla} /> : null}</dd>
@@ -338,7 +358,7 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
             <Button variant="outline" onClick={onClose} disabled={busy}>Close</Button>
             <div className="flex gap-2">
               <Button variant="destructive" disabled={busy || !rejectReady} onClick={() => decide("reject")}>{busy ? "Saving..." : "Reject"}</Button>
-              <Button className="bg-primary text-primary-foreground" disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : "Approve"}</Button>
+              <Button disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : "Approve"}</Button>
             </div>
           </DialogFooter>
         ) : null}

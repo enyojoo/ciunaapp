@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
+import { UserX, RotateCcw } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Button } from "@/components/ui/button"
 import { api, formatDateTime } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
@@ -33,22 +37,36 @@ export default function DeletionsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="mx-auto w-full max-w-3xl space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Account deletions</h1>
-          <p className="text-sm text-muted-foreground">Accounts closed by the customer. Personal data is removed on the date shown. Restore one before then if the customer changed their mind.</p>
-        </div>
-        {error ? <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div> : null}
-        {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : rows.length === 0 ? <Card className="p-4 text-sm text-muted-foreground">No accounts are waiting to be deleted.</Card> : rows.map((r) => (
-          <Card key={r.user_id} className="flex items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <p className="truncate font-medium">{r.customer.name || "No name"} <span className="font-normal text-muted-foreground">{r.customer.email}</span></p>
-              <p className="text-xs text-muted-foreground">Asked {formatDateTime(r.requested_at)}. Data removed {formatDateTime(r.purge_after)}.</p>
-              {r.reason ? <p className="mt-1 text-sm">Reason: {r.reason}</p> : null}
-            </div>
-            {canManage ? <Button size="sm" variant="outline" disabled={busy === r.user_id} onClick={() => void restore(r.user_id)}>{busy === r.user_id ? "Restoring…" : "Restore"}</Button> : null}
-          </Card>
-        ))}
+      <div className="mx-auto w-full max-w-3xl space-y-6">
+        <PageHeader title="Account deletions" description="Accounts closed by the customer. Personal data is removed on the date shown. Restore one before then if the customer changed their mind." />
+        {error ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
+            <span>{error}</span>
+            <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
+          </div>
+        ) : null}
+        {loading ? (
+          <div className="space-y-3" aria-busy="true" aria-label="Loading account deletions">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+          </div>
+        ) : rows.length === 0 ? (
+          <Card className="py-0"><EmptyState icon={UserX} title="No accounts are waiting to be deleted" hint="When a customer closes their account it appears here until its data is removed." /></Card>
+        ) : (
+          <ul className="space-y-3">
+            {rows.map((r) => (
+              <li key={r.user_id}>
+                <Card className="flex-row flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate font-medium" title={`${r.customer.name || "No name"} ${r.customer.email || ""}`}>{r.customer.name || "No name"} <span className="font-normal text-muted-foreground">{r.customer.email}</span></p>
+                    <p className="text-xs text-muted-foreground">Asked {formatDateTime(r.requested_at)}. Data removed {formatDateTime(r.purge_after)}.</p>
+                    {r.reason ? <p className="text-sm">Reason: {r.reason}</p> : null}
+                  </div>
+                  {canManage ? <Button size="sm" variant="outline" className="min-h-10" disabled={busy === r.user_id} onClick={() => void restore(r.user_id)}><RotateCcw aria-hidden />{busy === r.user_id ? "Restoring…" : "Restore"}</Button> : null}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </OfficeDashboardLayout>
   )

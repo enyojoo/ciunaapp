@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Pencil, Plus } from "lucide-react"
+import { Layers, Pencil, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { EmptyState } from "@/components/office/empty-state"
 import { ErrorBanner, MerchantSearch, Pill, type MerchantHit } from "./finance-ui"
 import { CURRENCIES, fapi, formatMoney, jsonBody } from "./finance-lib"
 import type { PlanRow } from "./fee-types"
@@ -54,18 +55,18 @@ function PlanDialog({ open, plan, onOpenChange, onSaved }: { open: boolean; plan
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5"><Label htmlFor="plan-name">Name</Label><Input id="plan-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="plan-pct">Commission (%)</Label><Input id="plan-pct" inputMode="decimal" className="tabular-nums" value={pct} onChange={(e) => setPct(e.target.value)} /></div>
             <div className="space-y-1.5"><Label htmlFor="plan-fee">Monthly fee</Label><Input id="plan-fee" inputMode="decimal" className="tabular-nums" value={monthly} onChange={(e) => setMonthly(e.target.value)} /></div>
           </div>
           <div className="space-y-1.5">
-            <Label>Monthly fee currency</Label>
+            <Label htmlFor="plan-cur">Monthly fee currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger aria-label="Currency"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="plan-cur" className="h-10"><SelectValue /></SelectTrigger>
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">Subscription billing is not built yet. The monthly fee is recorded but not charged.</p>
+          <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">Subscription billing is not built yet. The monthly fee is recorded but not charged.</p>
           <label className="flex items-center gap-2 text-sm"><Switch checked={active} onCheckedChange={setActive} aria-label="Active" /> Active (inactive plans are ignored when computing fees)</label>
         </div>
         <ErrorBanner message={error} />
@@ -109,21 +110,21 @@ function AssignPlan({ plans, onNotice, onError }: { plans: PlanRow[]; onNotice: 
   const currentName = current ? plans.find((p) => p.id === current)?.name || "Unknown plan" : "No plan"
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Assign plan to merchant</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base font-semibold">Assign plan to merchant</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         <MerchantSearch value={merchant} onChange={setMerchant} />
         {merchant && (
           <>
             <p className="text-sm text-muted-foreground">Current plan: <span className="text-foreground">{currentName}</span></p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Select value={planId} onValueChange={setPlanId}>
-                <SelectTrigger aria-label="Plan"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 w-full sm:w-64" aria-label="Plan"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No plan</SelectItem>
                   {plans.filter((p) => p.active || p.id === current).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Button variant="outline" disabled={busy || planId === (current || "none")} onClick={assign}>{busy ? "Saving..." : "Assign"}</Button>
+              <Button variant="outline" className="h-10" disabled={busy || planId === (current || "none")} onClick={assign}>{busy ? "Saving..." : "Assign"}</Button>
             </div>
             <p className="text-xs text-muted-foreground">Applies to orders accepted from now on.</p>
           </>
@@ -137,10 +138,10 @@ export function PlansTab({ plans, onChanged, onError, onNotice }: { plans: PlanR
   const [editing, setEditing] = useState<PlanRow | null>(null)
   const [open, setOpen] = useState(false)
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">Fee plans bundle a commission percent. Assign one to a merchant below. Plans rank below a merchant-specific rule and above category, service line and platform rules.</p>
-        <Button className="bg-primary text-primary-foreground" onClick={() => { setEditing(null); setOpen(true) }}><Plus className="mr-1 h-4 w-4" />New plan</Button>
+        <Button className="h-10 bg-primary text-primary-foreground" onClick={() => { setEditing(null); setOpen(true) }}><Plus className="mr-1 h-4 w-4" aria-hidden />New plan</Button>
       </div>
       <Card className="overflow-hidden">
         <Table>
@@ -155,15 +156,15 @@ export function PlansTab({ plans, onChanged, onError, onNotice }: { plans: PlanR
             </TableRow>
           </TableHeader>
           <TableBody>
-            {plans.length === 0 && <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">No plans yet.</TableCell></TableRow>}
+            {plans.length === 0 && <TableRow className="hover:bg-transparent"><TableCell colSpan={6} className="p-0"><EmptyState icon={Layers} title="No plans yet" hint="Create a plan to give a group of merchants the same commission." /></TableCell></TableRow>}
             {plans.map((p) => (
               <TableRow key={p.id} className={p.active ? undefined : "opacity-60"}>
-                <TableCell className="font-medium">{p.name}</TableCell>
+                <TableCell className="font-medium" title={p.name}>{p.name}</TableCell>
                 <TableCell className="text-right tabular-nums">{p.commission_percent !== null ? `${Number(p.commission_percent)}%` : "-"}</TableCell>
                 <TableCell className="text-right tabular-nums">{Number(p.monthly_fee) > 0 ? formatMoney(p.monthly_fee, p.currency) : "-"}</TableCell>
-                <TableCell><Pill className="bg-neutral-surface text-neutral-text">Not billed yet</Pill></TableCell>
+                <TableCell><Pill className="whitespace-nowrap bg-neutral-surface text-neutral-text">Not billed yet</Pill></TableCell>
                 <TableCell>{p.active ? <Pill className="bg-success-surface text-success-text">Active</Pill> : <Pill className="bg-neutral-surface text-neutral-text">Inactive</Pill>}</TableCell>
-                <TableCell className="text-right"><Button variant="ghost" size="icon" aria-label="Edit plan" onClick={() => { setEditing(p); setOpen(true) }}><Pencil className="h-4 w-4" /></Button></TableCell>
+                <TableCell className="text-right"><Button variant="ghost" size="icon" className="size-10" aria-label={`Edit plan: ${p.name}`} onClick={() => { setEditing(p); setOpen(true) }}><Pencil className="h-4 w-4" aria-hidden /></Button></TableCell>
               </TableRow>
             ))}
           </TableBody>

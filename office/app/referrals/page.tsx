@@ -5,10 +5,13 @@ import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layo
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Eye, User, Mail, ChevronDown, ChevronRight } from "lucide-react"
+import { Search, Eye, User, Mail, ChevronDown, ChevronRight, Gift, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { formatCurrency } from "@/utils/currency"
 import { useOfficeData } from "@/hooks/use-office-data"
@@ -221,7 +224,7 @@ export default function OfficeReferralsPage() {
   if (!data) {
     return (
       <OfficeDashboardLayout>
-        <div className="p-6 text-center text-muted-foreground">No data available.</div>
+        <div className="space-y-6"><PageHeader title="Referrals" /><div className="rounded-lg border bg-card"><EmptyState icon={Gift} title="No data available" hint="Referral data could not be loaded. Refresh the page to try again." /></div></div>
       </OfficeDashboardLayout>
     )
   }
@@ -229,92 +232,95 @@ export default function OfficeReferralsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Referrals</h1>
+        <PageHeader title="Referrals" description="Users who have invited at least one account, with the rewards they earned." />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="search" placeholder="Search by name, email or slug" aria-label="Search referrers" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
+          </div>
+          {searchTerm && (
+            <Button variant="ghost" className="h-10" onClick={() => setSearchTerm("")}><X className="mr-1 h-4 w-4" aria-hidden />Clear</Button>
+          )}
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">Search</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input placeholder="Search by name, email, or slug…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Referrer</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Link slug</TableHead>
-                  <TableHead className="text-center">Referees</TableHead>
-                  <TableHead className="text-right">Total rewards ({policyCurrency})</TableHead>
-                  <TableHead className="w-[100px] text-center">Detail</TableHead>
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="min-w-40">Referrer</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Link slug</TableHead>
+                <TableHead className="text-right">Referees</TableHead>
+                <TableHead className="text-right whitespace-nowrap">Total rewards ({policyCurrency})</TableHead>
+                <TableHead className="w-24 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={6} className="p-0">
+                    <EmptyState
+                      icon={Gift}
+                      title={searchTerm ? "No referrers match your search" : "No referrers yet"}
+                      hint={searchTerm ? "Try a different name, email or slug." : "Users who have invited at least one account appear here."}
+                    />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
-                      No referrers yet (users who have invited at least one account).
+              ) : (
+                filtered.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium">
+                      {r.first_name} {r.last_name}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{r.email}</TableCell>
+                    <TableCell>
+                      {r.referral_slug ? (
+                        <code className="rounded bg-refer-surface px-2 py-1 text-xs text-foreground">{r.referral_slug}</code>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{r.refereeCount}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">
+                      {formatCurrency(r.totalEarnedPolicy, r.policyCurrency)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-10"
+                        aria-label={`View referees of ${r.first_name} ${r.last_name}`.trim()}
+                        onClick={() => {
+                          loadReferrerDetail(r)
+                          setReferrerDialogOpen(true)
+                        }}
+                      >
+                        <Eye className="h-4 w-4" aria-hidden />
+                      </Button>
                     </TableCell>
                   </TableRow>
-                ) : (
-                  filtered.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium">
-                        {r.first_name} {r.last_name}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{r.email}</TableCell>
-                      <TableCell>
-                        {r.referral_slug ? (
-                          <code className="text-xs bg-muted px-2 py-1 rounded">{r.referral_slug}</code>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">{r.refereeCount}</TableCell>
-                      <TableCell className="text-right font-medium">
-                        {formatCurrency(r.totalEarnedPolicy, r.policyCurrency)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            loadReferrerDetail(r)
-                            setReferrerDialogOpen(true)
-                          }}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
+                ))
+              )}
+            </TableBody>
+          </Table>
+          {filtered.length > 0 && (
+            <p className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">{filtered.length} {filtered.length === 1 ? "referrer" : "referrers"}</p>
+          )}
         </Card>
 
         <Dialog open={referrerDialogOpen} onOpenChange={setReferrerDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
-                Referrer — {selectedReferrer?.first_name} {selectedReferrer?.last_name}
+                Referrer: {selectedReferrer?.first_name} {selectedReferrer?.last_name}
               </DialogTitle>
             </DialogHeader>
             {selectedReferrer && (
               <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Contact</label>
+                    <h3 className="text-sm font-medium text-muted-foreground">Contact</h3>
                     <div className="flex items-center gap-2 text-sm">
                       <User className="h-4 w-4 text-muted-foreground" />
                       {selectedReferrer.first_name} {selectedReferrer.last_name}
@@ -325,13 +331,13 @@ export default function OfficeReferralsPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Referral link</label>
+                    <h3 className="text-sm font-medium text-muted-foreground">Referral link</h3>
                     <p className="text-sm">
                       Slug:{" "}
                       {selectedReferrer.referral_slug ? (
-                        <code className="bg-muted px-2 py-0.5 rounded text-xs">{selectedReferrer.referral_slug}</code>
+                        <code className="rounded bg-refer-surface px-2 py-0.5 text-xs text-foreground">{selectedReferrer.referral_slug}</code>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -341,24 +347,24 @@ export default function OfficeReferralsPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Invited users &amp; activity</label>
+                  <h3 className="text-sm font-medium text-muted-foreground">Invited users and activity</h3>
                   <p className="text-xs text-muted-foreground mb-2">
                     Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee&apos;s send
                     volume.
                   </p>
                   {loadingDetail ? (
-                    <p className="text-sm text-muted-foreground py-4">Loading…</p>
+                    <div className="space-y-2 py-2" aria-busy="true" aria-label="Loading referees"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div>
                   ) : refereeDetails.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-4">No invited users yet.</p>
+                    <EmptyState icon={User} title="No invited users yet" />
                   ) : (
-                    <div className="border rounded-lg overflow-hidden">
+                    <div className="overflow-hidden rounded-lg border">
                       <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead className="w-8" />
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
-                            <TableHead className="text-center">Completed sends</TableHead>
+                            <TableHead className="text-right">Completed sends</TableHead>
                             <TableHead className="text-right">Rewards ({policyCurrency})</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -366,26 +372,29 @@ export default function OfficeReferralsPage() {
                           {refereeDetails.map((ref) => (
                             <Fragment key={ref.id}>
                               <TableRow
-                                className="cursor-pointer hover:bg-muted/50"
+                                className="cursor-pointer"
+                                tabIndex={0}
+                                aria-expanded={expandedRefereeId === ref.id}
+                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setExpandedRefereeId((id) => (id === ref.id ? null : ref.id)) } }}
                                 onClick={() => setExpandedRefereeId((id) => (id === ref.id ? null : ref.id))}
                               >
                                 <TableCell>
                                   {expandedRefereeId === ref.id ? (
-                                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                    <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
                                   ) : (
-                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
                                   )}
                                 </TableCell>
                                 <TableCell className="font-medium">
                                   {ref.first_name} {ref.last_name}
                                 </TableCell>
                                 <TableCell className="text-sm text-muted-foreground">{ref.email}</TableCell>
-                                <TableCell className="text-center">{ref.completedSendCount}</TableCell>
-                                <TableCell className="text-right">{formatCurrency(ref.earnedPolicy, policyCurrency)}</TableCell>
+                                <TableCell className="text-right tabular-nums">{ref.completedSendCount}</TableCell>
+                                <TableCell className="text-right tabular-nums">{formatCurrency(ref.earnedPolicy, policyCurrency)}</TableCell>
                               </TableRow>
                               {expandedRefereeId === ref.id && (
                                 <TableRow>
-                                  <TableCell colSpan={5} className="bg-muted/30 p-4">
+                                  <TableCell colSpan={5} className="bg-neutral-surface p-4">
                                     <div className="grid md:grid-cols-2 gap-4">
                                       <div>
                                         <p className="text-xs font-medium text-muted-foreground mb-2">Their completed sends</p>
@@ -397,7 +406,7 @@ export default function OfficeReferralsPage() {
                                               <TableRow>
                                                 <TableHead className="text-xs">Txn ID</TableHead>
                                                 <TableHead className="text-xs">Date</TableHead>
-                                                <TableHead className="text-xs text-right">Send</TableHead>
+                                                <TableHead className="text-right text-xs tabular-nums">Send</TableHead>
                                               </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -405,7 +414,7 @@ export default function OfficeReferralsPage() {
                                                 <TableRow key={s.transaction_id}>
                                                   <TableCell className="font-mono text-xs">{s.transaction_id}</TableCell>
                                                   <TableCell className="text-xs">{formatTs(s.created_at)}</TableCell>
-                                                  <TableCell className="text-xs text-right">
+                                                  <TableCell className="text-right text-xs tabular-nums">
                                                     {formatCurrency(s.send_amount, s.send_currency)}
                                                   </TableCell>
                                                 </TableRow>
@@ -424,19 +433,19 @@ export default function OfficeReferralsPage() {
                                               <TableRow>
                                                 <TableHead className="text-xs">Type</TableHead>
                                                 <TableHead className="text-xs">From txn</TableHead>
-                                                <TableHead className="text-xs text-right">Amount</TableHead>
+                                                <TableHead className="text-right text-xs tabular-nums">Amount</TableHead>
                                               </TableRow>
                                             </TableHeader>
                                             <TableBody>
                                               {ref.rewards.map((rw) => (
                                                 <TableRow key={rw.id}>
                                                   <TableCell className="text-xs">
-                                                    <Badge variant="secondary" className="text-[10px]">
+                                                    <Badge variant="secondary" className="text-xs">
                                                       {REFERRAL_REWARD_TYPE_LABEL[rw.reward_type] ?? rw.reward_type}
                                                     </Badge>
                                                   </TableCell>
-                                                  <TableCell className="font-mono text-xs">{rw.source_transaction_id || "—"}</TableCell>
-                                                  <TableCell className="text-xs text-right">
+                                                  <TableCell className="font-mono text-xs">{rw.source_transaction_id || "-"}</TableCell>
+                                                  <TableCell className="text-right text-xs tabular-nums">
                                                     {formatCurrency(rw.amount_policy_currency, rw.policy_currency)}
                                                   </TableCell>
                                                 </TableRow>

@@ -1,9 +1,12 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Search } from "lucide-react"
+import { Search, Inbox, MessageSquare, X } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -37,7 +40,7 @@ const TABS = [
 const STATUS_LABEL: Record<Status, string> = { open: "Needs reply", awaiting_customer: "Waiting for customer", resolved: "Resolved" }
 const STATUS_TONE: Record<Status, string> = {
   open: "bg-warning-surface text-warning-text",
-  awaiting_customer: "bg-muted text-muted-foreground",
+  awaiting_customer: "bg-neutral-surface text-neutral-text",
   resolved: "bg-success-surface text-success-text",
 }
 const MAX = 4000
@@ -114,72 +117,94 @@ export default function SupportPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Support requests</h1>
-          <p className="text-sm text-muted-foreground">Customers write from the app. Reply here; the customer sees it in My requests.</p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader title="Support requests" description="Customers write from the app. Reply here; the customer sees it in My requests." />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs value={tab} onValueChange={setTab}>
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <Tabs value={tab} onValueChange={setTab} className="max-w-full overflow-x-auto">
             <TabsList>{TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}</TabsList>
           </Tabs>
-          <Select value={assigned} onValueChange={setAssigned}>
-            <SelectTrigger className="w-40" aria-label="Assigned"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Anyone</SelectItem>
-              <SelectItem value="me">Assigned to me</SelectItem>
-              <SelectItem value="none">Unassigned</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="relative ml-auto w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search subject or reference" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="space-y-1">
+            <span className="block text-xs text-muted-foreground">Assigned</span>
+            <Select value={assigned} onValueChange={setAssigned}>
+              <SelectTrigger className="h-10 w-44" aria-label="Assigned"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Anyone</SelectItem>
+                <SelectItem value="me">Assigned to me</SelectItem>
+                <SelectItem value="none">Unassigned</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+          <div className="w-full space-y-1 sm:ml-auto sm:w-72">
+            <span className="block text-xs text-muted-foreground">Search</span>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input className="h-10 pl-9" placeholder="Subject or reference" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+          </div>
+          {(assigned !== "all" || search) && (
+            <Button variant="ghost" className="h-10" onClick={() => { setAssigned("all"); setSearch("") }}><X aria-hidden />Clear</Button>
+          )}
         </div>
 
-        {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
+        {error && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{error}</span>
+            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadList() }}>Retry</Button>
+          </div>
+        )}
 
         <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <Card className="overflow-hidden">
-            <div className="max-h-[calc(100vh-18rem)] divide-y overflow-auto">
-              {loading && rows.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Loading...</p>}
-              {!loading && rows.length === 0 && !error && <p className="p-6 text-center text-sm text-muted-foreground">No requests match.</p>}
+          <Card className="gap-0 overflow-hidden py-0">
+            <div className="max-h-[calc(100vh-18rem)] min-h-40 divide-y overflow-auto">
+              {loading && rows.length === 0 && (
+                <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading requests">
+                  {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
+                </div>
+              )}
+              {!loading && rows.length === 0 && !error && <EmptyState icon={Inbox} title="No requests match" hint="Try another tab or clear the filters." />}
               {rows.map((row) => (
-                <button key={row.id} type="button" onClick={() => setSelected(row.id)} className={`block w-full px-4 py-3 text-left hover:bg-muted/50 ${selected === row.id ? "bg-muted" : ""}`}>
+                <button key={row.id} type="button" aria-current={selected === row.id ? "true" : undefined} onClick={() => setSelected(row.id)} className={`block w-full px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 ${selected === row.id ? "bg-muted" : ""}`}>
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate font-medium">{row.subject}</span>
-                    {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" aria-label="New message" />}
+                    <span className="min-w-0 flex-1 truncate font-medium" title={row.subject}>{row.subject}</span>
+                    {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" role="img" aria-label="New message" />}
                   </div>
                   <div className="mt-0.5 truncate text-xs text-muted-foreground">{row.customer.name || row.customer.email || "Customer"} · {row.public_id} · {row.topic}</div>
                   {row.last_message_preview && <div className="mt-1 truncate text-sm text-muted-foreground">{row.last_message_preview}</div>}
-                  <div className="mt-1.5 flex items-center gap-2">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                     <span className="text-xs text-muted-foreground">{formatDateTime(row.last_message_at)}</span>
                   </div>
                 </button>
               ))}
             </div>
-            <div className="border-t px-4 py-2 text-xs text-muted-foreground">{total} {total === 1 ? "request" : "requests"}</div>
+            <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">{rows.length < total ? `Showing ${rows.length} of ${total} requests` : `${total} ${total === 1 ? "request" : "requests"}`}</div>
           </Card>
 
-          <Card className="flex min-h-[28rem] flex-col">
+          <Card className="flex min-h-[28rem] flex-col gap-0 py-0">
             {!selected ? (
-              <p className="m-auto p-6 text-sm text-muted-foreground">Pick a request to read it.</p>
+              <EmptyState className="m-auto" icon={MessageSquare} title="Pick a request" hint="Choose one from the list to read the conversation and reply." />
             ) : !r ? (
-              <p className="m-auto p-6 text-sm text-muted-foreground">{threadError || "Loading..."}</p>
+              threadError ? (
+              <div className="m-auto flex flex-col items-center gap-3 p-6 text-center" role="alert">
+                <p className="text-sm text-destructive-text">{threadError}</p>
+                <Button size="sm" variant="outline" onClick={() => selected && void loadThread(selected)}>Retry</Button>
+              </div>
+            ) : (
+              <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading conversation"><Skeleton className="h-8 w-2/3" /><Skeleton className="h-16 w-full" /><Skeleton className="ml-auto h-12 w-3/4" /></div>
+            )
             ) : (
               <>
                 <div className="flex flex-wrap items-start gap-3 border-b p-4">
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-lg font-semibold">{r.subject}</h2>
+                    <h2 className="break-words text-lg font-semibold">{r.subject}</h2>
                     <p className="text-sm text-muted-foreground">{r.customer.name || "Customer"} {r.customer.email ? `· ${r.customer.email}` : ""} · {r.public_id} · {r.topic}</p>
-                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                    <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
                   </div>
                   {canManage && (
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" disabled={busy} onClick={() => patch({ assignTo: r.assigned_to ? null : "me" })}>{r.assigned_to ? "Unassign" : "Assign to me"}</Button>
-                      {r.status !== "resolved" && <Button size="sm" disabled={busy} onClick={() => patch({ status: "resolved" })}>Resolve</Button>}
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" disabled={busy} onClick={() => patch({ assignTo: r.assigned_to ? null : "me" })}>{r.assigned_to ? "Unassign" : "Assign to me"}</Button>
+                      {r.status !== "resolved" && <Button disabled={busy} onClick={() => patch({ status: "resolved" })}>Resolve</Button>}
                     </div>
                   )}
                 </div>
@@ -188,7 +213,7 @@ export default function SupportPage() {
                     <p key={m.id} className="text-center text-xs font-medium text-muted-foreground">{m.body === "resolved" ? "Marked as resolved" : m.body} · {formatDateTime(m.created_at)}</p>
                   ) : (
                     <div key={m.id} className={`flex flex-col ${m.sender_kind === "agent" ? "items-end" : "items-start"}`}>
-                      <div className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{m.body}</div>
+                      <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{m.body}</div>
                       <span className="mt-0.5 text-xs text-muted-foreground">{m.sender_kind === "agent" ? "Support" : "Customer"} · {formatDateTime(m.created_at)}</span>
                     </div>
                   ))}
@@ -198,8 +223,8 @@ export default function SupportPage() {
                 {canManage ? (
                   <div className="space-y-2 border-t p-4">
                     <Textarea rows={3} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
-                    <div className="flex items-center justify-between">
-                      <span className={`text-xs ${over ? "font-semibold text-destructive-text" : "text-muted-foreground"}`}>{[...reply].length} / {MAX}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span aria-live="polite" className={`text-xs ${over ? "font-semibold text-destructive-text" : "text-muted-foreground"}`}>{[...reply].length} / {MAX}</span>
                       <Button disabled={busy || !reply.trim() || over} onClick={send}>Send reply</Button>
                     </div>
                   </div>

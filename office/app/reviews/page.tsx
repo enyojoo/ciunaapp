@@ -1,11 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { Search } from "lucide-react"
+import { MessageSquareOff, Search } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -75,38 +78,62 @@ export default function ReviewsPage() {
     load()
   }
 
+  const filtersActive = rating !== "all" || !!search
+  const clearFilters = () => { setRating("all"); setSearch(""); setQ(""); setOffset(0) }
+  const cols = canModerate ? 8 : 7
+
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Reviews</h1>
-          <p className="text-sm text-muted-foreground">Customer ratings of stores and experts. Hidden reviews drop out of the rating straight away.</p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader
+          title="Reviews"
+          description="Customer ratings of stores and experts. Hidden reviews drop out of the rating straight away."
+        />
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
-            <TabsList>
+            <TabsList aria-label="Review status">
               {TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
             </TabsList>
           </Tabs>
-          <Select value={rating} onValueChange={(v) => { setRating(v); setOffset(0) }}>
-            <SelectTrigger className="w-36" aria-label="Rating"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All ratings</SelectItem>
-              {[5, 4, 3, 2, 1].map((n) => <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "star" : "stars"}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <div className="relative ml-auto w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search by merchant" aria-label="Search by merchant" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="space-y-1.5">
+            <label htmlFor="reviews-rating" className="block text-xs text-muted-foreground">Rating</label>
+            <Select value={rating} onValueChange={(v) => { setRating(v); setOffset(0) }}>
+              <SelectTrigger id="reviews-rating" className="w-36"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All ratings</SelectItem>
+                {[5, 4, 3, 2, 1].map((n) => <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "star" : "stars"}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
+          <div className="relative w-full space-y-1.5 sm:ml-auto sm:max-w-xs">
+            <label htmlFor="reviews-search" className="block text-xs text-muted-foreground">Search</label>
+            <Search className="pointer-events-none absolute bottom-3 left-3 size-4 text-muted-foreground" aria-hidden />
+            <Input id="reviews-search" className="pl-9" placeholder="Search by merchant" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          {filtersActive ? <Button variant="ghost" onClick={clearFilters}>Clear</Button> : null}
         </div>
 
         {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
-        {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
+        {error && (
+          <p className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{error}</span>
+            <Button variant="outline" size="sm" onClick={() => void load()}>Retry</Button>
+          </p>
+        )}
 
-        <Card className="overflow-hidden">
-          <div className="max-h-[calc(100vh-18rem)] overflow-auto">
+        <Card className="gap-0 overflow-hidden py-0">
+          <div className="max-h-[calc(100vh-18rem)] min-h-40 overflow-auto">
+            {!loading && rows.length === 0 && !error ? (
+              <>
+                    <EmptyState
+                      icon={MessageSquareOff}
+                      title={filtersActive || tab !== "all" ? "No reviews match" : "No reviews yet"}
+                      hint={filtersActive ? "Try another rating or search, or clear the filters." : "Customer ratings appear here once they are left."}
+                      action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
+                    />
+              </>
+            ) : (
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
@@ -121,24 +148,21 @@ export default function ReviewsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && rows.length === 0 && (
-                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">Loading...</TableCell></TableRow>
-                )}
-                {!loading && rows.length === 0 && !error && (
-                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">No reviews match.</TableCell></TableRow>
-                )}
+                {loading && rows.length === 0 && [0, 1, 2, 3].map((i) => (
+                  <TableRow key={i}><TableCell colSpan={cols}><Skeleton className="h-8 w-full" /></TableCell></TableRow>
+                ))}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell>
                       <div className="font-medium">{r.merchant?.name ?? "-"}</div>
-                      <div className="text-xs capitalize text-muted-foreground">{r.target_type === "expert" ? "Expert" : "Store"}</div>
+                      <div className="text-xs text-muted-foreground">{r.target_type === "expert" ? "Expert" : "Store"}</div>
                     </TableCell>
                     <TableCell><RatingStars value={r.rating} /></TableCell>
-                    <TableCell className="max-w-xs text-sm">
+                    <TableCell className="max-w-xs whitespace-normal text-sm">
                       {r.body ? <span title={r.body}>{excerpt(r.body)}</span> : <span className="text-muted-foreground">No text</span>}
                       {r.status === "hidden" && r.hidden_reason ? <div className="mt-0.5 text-xs text-muted-foreground">Hidden: {r.hidden_reason}</div> : null}
                     </TableCell>
-                    <TableCell className="text-sm">{r.customer ?? "-"}</TableCell>
+                    <TableCell className="max-w-[160px] truncate text-sm" title={r.customer ?? undefined}>{r.customer ?? "-"}</TableCell>
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{formatDate(r.created_at)}</TableCell>
                     <TableCell><ReviewStatusBadge status={r.status} /></TableCell>
                     <TableCell className="text-sm">{r.has_reply ? "Replied" : <span className="text-muted-foreground">-</span>}</TableCell>
@@ -155,16 +179,16 @@ export default function ReviewsPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm text-muted-foreground">
+            <span aria-live="polite">{total === 0 ? "0 reviews" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
+              <Button variant="outline" size="sm" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
+            </div>
           </div>
         </Card>
-
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{total === 0 ? "0 reviews" : `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}`}</span>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
-            <Button variant="outline" size="sm" disabled={offset + PAGE >= total || loading} onClick={() => setOffset(offset + PAGE)}>Next</Button>
-          </div>
-        </div>
       </div>
 
       <DecisionDialog

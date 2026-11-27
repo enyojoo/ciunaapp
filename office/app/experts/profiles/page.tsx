@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { Plus, RefreshCw, UserRound } from "lucide-react"
 import { normalizePublicSlug, EXPERT_MAIN_CATEGORIES } from "@ciuna/shared"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import {
   Dialog,
   DialogContent,
@@ -50,6 +53,8 @@ const MAIN_LABEL = new Map<string, string>(EXPERT_MAIN_CATEGORIES.map((c) => [c.
 export default function OfficeExpertProfilesPage() {
   const [rows, setRows] = useState<ExpertProfile[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
@@ -69,6 +74,7 @@ export default function OfficeExpertProfilesPage() {
 
   const load = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     try {
       const res = await officeFetch("/api/admin/expert/profiles")
       if (!res.ok) throw new Error("load")
@@ -76,6 +82,7 @@ export default function OfficeExpertProfilesPage() {
       setRows((j.profiles || []) as ExpertProfile[])
     } catch {
       setRows([])
+      setLoadError("Could not load expert profiles.")
     } finally {
       setLoading(false)
     }
@@ -110,6 +117,7 @@ export default function OfficeExpertProfilesPage() {
       is_published: false,
     })
     setSlugTouched(false)
+    setFormError(null)
   }
 
   const handleCreate = async () => {
@@ -117,10 +125,11 @@ export default function OfficeExpertProfilesPage() {
     if (!name) return
     const slugNorm = normalizePublicSlug(form.slug)
     if (!slugNorm) {
-      alert("Please set a URL slug (letters, numbers, and hyphens).")
+      setFormError("Set a URL slug using letters, numbers and hyphens.")
       return
     }
     setSaving(true)
+    setFormError(null)
     try {
       const res = await officeFetch("/api/admin/expert/profiles", {
         method: "POST",
@@ -144,7 +153,7 @@ export default function OfficeExpertProfilesPage() {
       resetForm()
       await load()
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Create failed")
+      setFormError(e instanceof Error ? e.message : "Create failed")
     } finally {
       setSaving(false)
     }
@@ -153,24 +162,20 @@ export default function OfficeExpertProfilesPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Expert profiles</h1>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => void load()} disabled={loading}>
-              Refresh
-            </Button>
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button
-                  onClick={() => {
-                    resetForm()
-                  }}
-                >
-                  New profile
-                </Button>
-              </DialogTrigger>
+        <PageHeader
+          title="Expert profiles"
+          description="Public profiles of the experts on the hub."
+          actions={
+            <>
+              <Button variant="outline" className="h-10" onClick={() => void load()} disabled={loading}>
+                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />Refresh
+              </Button>
+              <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild>
+                  <Button className="h-10" onClick={() => { resetForm() }}>
+                    <Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                   <DialogTitle>New expert profile</DialogTitle>
@@ -221,14 +226,14 @@ export default function OfficeExpertProfilesPage() {
                           const url = await uploadHubExpertPhoto(file)
                           setForm((prev) => ({ ...prev, image_url: url }))
                         } catch (err) {
-                          alert(err instanceof Error ? err.message : "Image upload failed")
+                          setFormError(err instanceof Error ? err.message : "Image upload failed")
                         } finally {
                           setUploadingPhoto(false)
                           e.target.value = ""
                         }
                       }}
                     />
-                    {uploadingPhoto ? <p className="text-sm text-muted-foreground">Uploading…</p> : null}
+                    {uploadingPhoto ? <p className="text-sm text-muted-foreground" role="status">Uploading...</p> : null}
                     {form.image_url ? (
                       <div className="inline-block rounded-md border p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -252,7 +257,7 @@ export default function OfficeExpertProfilesPage() {
                       value={form.bio}
                       onChange={(e) => setForm({ ...form, bio: e.target.value })}
                       rows={4}
-                      placeholder="Background, focus areas, how you help clients…"
+                      placeholder="Background, focus areas, how you help clients"
                     />
                   </div>
                   <div className="space-y-2">
@@ -281,7 +286,7 @@ export default function OfficeExpertProfilesPage() {
                         autoComplete="off"
                       />
                       {locationMenuOpen ? (
-                        <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-white shadow-sm">
+                        <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
                           {filteredLocations.length > 0 ? (
                             filteredLocations.map((loc) => (
                               <button
@@ -313,7 +318,7 @@ export default function OfficeExpertProfilesPage() {
                       value={form.meeting_hint}
                       onChange={(e) => setForm({ ...form, meeting_hint: e.target.value })}
                       rows={2}
-                      placeholder="Zoom link instructions, office address note…"
+                      placeholder="Zoom link instructions, office address note"
                     />
                   </div>
                   <div className="flex items-center justify-between rounded-lg border p-3">
@@ -321,72 +326,86 @@ export default function OfficeExpertProfilesPage() {
                       <p className="text-sm font-medium">Published</p>
                       <p className="text-xs text-muted-foreground">Visible on hub discovery when enabled.</p>
                     </div>
-                    <Switch checked={form.is_published} onCheckedChange={(v) => setForm({ ...form, is_published: v })} />
+                    <Switch checked={form.is_published} aria-label="Published" onCheckedChange={(v) => setForm({ ...form, is_published: v })} />
                   </div>
                 </div>
+                {formError ? <p className="text-sm text-destructive-text" role="alert">{formError}</p> : null}
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setOpen(false)}>
+                  <Button variant="outline" className="h-10" onClick={() => setOpen(false)}>
                     Cancel
                   </Button>
                   <Button
+                    className="h-10"
                     onClick={() => void handleCreate()}
                     disabled={saving || !form.display_name.trim() || !normalizePublicSlug(form.slug)}
                   >
-                    {saving ? "Saving…" : "Create"}
+                    {saving ? "Saving..." : "Create profile"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
-            </Dialog>
-          </div>
-        </div>
+              </Dialog>
+            </>
+          }
+        />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Profiles</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : rows.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No profiles yet. Create one to get started.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Slug</TableHead>
-                    <TableHead>Main category</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+        {loadError ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{loadError}</span>
+            <Button variant="outline" className="h-9" onClick={() => void load()}>Retry</Button>
+          </div>
+        ) : null}
+
+        <Card className="overflow-hidden">
+          {loading ? (
+            <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading profiles">
+              <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
+            </div>
+          ) : rows.length === 0 ? (
+            !loadError && (
+              <EmptyState
+                icon={UserRound}
+                title="No profiles yet"
+                hint="Create a profile to list an expert on the hub."
+                action={<Button className="h-10" onClick={() => { resetForm(); setOpen(true) }}><Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile</Button>}
+              />
+            )
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-44">Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Main category</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium" title={r.display_name}>{r.display_name}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">{r.slug || "-"}</TableCell>
+                    <TableCell className="text-sm">
+                      {r.main_category ? MAIN_LABEL.get(r.main_category) ?? r.main_category : <span className="text-muted-foreground">Not set</span>}
+                      <div className="text-xs text-muted-foreground">{r.category}</div>
+                    </TableCell>
+                    <TableCell>
+                      {r.is_published ? (
+                        <span className="inline-flex items-center rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success-text">Published</span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-neutral-surface px-2.5 py-0.5 text-xs font-medium text-neutral-text">Draft</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" className="h-10" asChild>
+                        <Link href={`/experts/profiles/${r.id}`} aria-label={`Edit ${r.display_name}`}>Edit</Link>
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium">{r.display_name}</TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">{r.slug || "—"}</TableCell>
-                      <TableCell className="text-sm">
-                        {r.main_category ? MAIN_LABEL.get(r.main_category) ?? r.main_category : <span className="text-muted-foreground">Not set</span>}
-                        <div className="text-xs text-muted-foreground">{r.category}</div>
-                      </TableCell>
-                      <TableCell>
-                        {r.is_published ? (
-                          <Badge>Published</Badge>
-                        ) : (
-                          <Badge variant="secondary">Draft</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href={`/experts/profiles/${r.id}`}>Edit</Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </Card>
       </div>
     </OfficeDashboardLayout>

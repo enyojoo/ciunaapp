@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export function OfficeTransactionsSkeleton() {
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6" aria-busy="true" aria-label="Loading transactions">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

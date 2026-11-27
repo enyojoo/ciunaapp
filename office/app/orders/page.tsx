@@ -1,9 +1,16 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Inbox } from "lucide-react"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
+import { formatDateTime } from "@/components/merchants/merchant-lib"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { officeFetch } from "@/lib/api-client"
 
@@ -32,35 +39,34 @@ export default function OfficeOrdersPage() {
   const [assistant, setAssistant] = useState<AssistantRequest[]>([])
   const [bookings, setBookings] = useState<ExpertBooking[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<"all" | "assistant" | "experts">("all")
 
-  useEffect(() => {
-    let c = false
-    ;(async () => {
-      try {
-        const [ra, rb] = await Promise.all([
-          officeFetch("/api/admin/assistant/requests"),
-          officeFetch("/api/admin/expert/bookings"),
-        ])
-        const ja = ra.ok ? await ra.json() : { requests: [] }
-        const jb = rb.ok ? await rb.json() : { bookings: [] }
-        if (!c) {
-          setAssistant(ja.requests || [])
-          setBookings(jb.bookings || [])
-        }
-      } catch {
-        if (!c) {
-          setAssistant([])
-          setBookings([])
-        }
-      } finally {
-        if (!c) setLoading(false)
-      }
-    })()
-    return () => {
-      c = true
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [ra, rb] = await Promise.all([
+        officeFetch("/api/admin/assistant/requests"),
+        officeFetch("/api/admin/expert/bookings"),
+      ])
+      if (!ra.ok || !rb.ok) setError("Could not load the full queue.")
+      const ja = ra.ok ? await ra.json() : { requests: [] }
+      const jb = rb.ok ? await rb.json() : { bookings: [] }
+      setAssistant(ja.requests || [])
+      setBookings(jb.bookings || [])
+    } catch {
+      setError("Could not load the queue.")
+      setAssistant([])
+      setBookings([])
+    } finally {
+      setLoading(false)
     }
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   const rows = useMemo(() => {
     const out: InboundRow[] = []
@@ -99,63 +105,68 @@ export default function OfficeOrdersPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Orders</h1>
-        </div>
+        <PageHeader
+          title="Orders"
+          description="Assistant requests and expert bookings waiting in one queue, newest first."
+          actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>Refresh</Button>}
+        />
 
-        <div className="flex flex-wrap gap-2">
-          {(["all", "assistant", "experts"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setFilter(k)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
-                filter === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
-              }`}
-            >
-              {k === "all" ? "All" : k === "assistant" ? "Assistant" : "Experts"}
-            </button>
-          ))}
-        </div>
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+          <TabsList aria-label="Service line">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="assistant">Assistant</TabsTrigger>
+            <TabsTrigger value="experts">Experts</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Inbound queue</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : filtered.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No items yet.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Service line</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Summary</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created</TableHead>
+        {error ? (
+          <p className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{error}</span>
+            <Button variant="outline" size="sm" onClick={() => void load()}>Retry</Button>
+          </p>
+        ) : null}
+
+        <Card className="gap-0 overflow-hidden py-0">
+          <div className="border-b px-4 py-3">
+            <h2 className="text-base font-semibold">Inbound queue</h2>
+            <p className="text-sm text-muted-foreground">Everything customers sent to Assistant and Experts.</p>
+          </div>
+          {loading ? (
+            <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading the queue">
+              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-8 w-full" />)}
+            </div>
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title={error ? "Nothing to show" : "No items yet"}
+              hint={error ? "Retry to load the queue again." : "New Assistant requests and expert bookings appear here."}
+            />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Service line</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Summary</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Created</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((r) => (
+                  <TableRow key={`${r.kind}-${r.id}`}>
+                    <TableCell>
+                      <Badge variant="secondary" className="capitalize">{r.service_line}</Badge>
+                    </TableCell>
+                    <TableCell className="capitalize">{r.kind.replace("_", " ")}</TableCell>
+                    <TableCell className="max-w-md truncate" title={r.title}>{r.title}</TableCell>
+                    <TableCell className="capitalize">{r.status.replace(/_/g, " ")}</TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map((r) => (
-                    <TableRow key={`${r.kind}-${r.id}`}>
-                      <TableCell>
-                        <Badge variant="secondary">{r.service_line}</Badge>
-                      </TableCell>
-                      <TableCell className="capitalize">{r.kind.replace("_", " ")}</TableCell>
-                      <TableCell className="max-w-md truncate">{r.title}</TableCell>
-                      <TableCell>{r.status}</TableCell>
-                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                        {r.created_at ? new Date(r.created_at).toLocaleString() : "—"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </Card>
       </div>
     </OfficeDashboardLayout>

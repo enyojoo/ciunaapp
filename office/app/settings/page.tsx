@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,11 +26,15 @@ import {
   Smartphone,
 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Textarea } from "@/components/ui/textarea"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
 import { PAYMENT_QR_CODES_BUCKET } from "@/lib/hub-assets-bucket"
 import { officeDataStore } from "@/lib/office-data-store"
@@ -164,6 +168,7 @@ export default function AdminSettingsPage() {
   const [activeTab, setActiveTab] = useState("platform")
   const handleSettingsTabChange = (value: string) => {
     setActiveTab(value)
+    setNotice(null)
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href)
       url.searchParams.set("tab", value)
@@ -172,6 +177,8 @@ export default function AdminSettingsPage() {
   }
 
   const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
+  const [deletingMethod, setDeletingMethod] = useState<PaymentMethod | null>(null)
   const [isAddPaymentMethodOpen, setIsAddPaymentMethodOpen] = useState(false)
   const [isEditPaymentMethodOpen, setIsEditPaymentMethodOpen] = useState(false)
   const [editingPaymentMethod, setEditingPaymentMethod] = useState<PaymentMethod | null>(null)
@@ -479,9 +486,10 @@ export default function AdminSettingsPage() {
 
       setOriginalSecuritySettings(securitySettings)
       setIsEditingSecuritySettings(false)
-      console.log("Security settings saved successfully")
+      setNotice({ tone: "ok", text: "Security settings saved." })
     } catch (error) {
       console.error("Error saving security settings:", error)
+      setNotice({ tone: "error", text: "Could not save security settings. Try again." })
     } finally {
       setSaving(false)
     }
@@ -523,8 +531,10 @@ export default function AdminSettingsPage() {
       )
       if (error) throw error
       await loadSystemSettings()
+      setNotice({ tone: "ok", text: "Referral program saved." })
     } catch (error) {
       console.error("Error saving referral program:", error)
+      setNotice({ tone: "error", text: "Could not save the referral program. Try again." })
     } finally {
       setSaving(false)
     }
@@ -802,20 +812,28 @@ export default function AdminSettingsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">System Settings</h1>
-          </div>
-        </div>
+        <PageHeader title="Settings" description="Platform rules, payment methods, security, referrals, hub services and admin access." />
+
+        {notice ? (
+          <p
+            role={notice.tone === "error" ? "alert" : "status"}
+            className={cn(
+              "rounded-md px-4 py-3 text-sm",
+              notice.tone === "error" ? "bg-destructive-surface text-destructive-text" : "bg-success-surface text-success-text",
+            )}
+          >
+            {notice.text}
+          </p>
+        ) : null}
 
         <Tabs value={activeTab} onValueChange={handleSettingsTabChange} className="space-y-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
+          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 [&>button]:h-9 [&>button]:shrink-0 [&>button]:px-4" aria-label="Settings sections">
             <TabsTrigger value="platform">Platform</TabsTrigger>
-            <TabsTrigger value="payment">Payment Methods</TabsTrigger>
+            <TabsTrigger value="payment">Payment methods</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
-            <TabsTrigger value="hubServices">Hub Services</TabsTrigger>
-            <TabsTrigger value="sellerGuides">Seller Guides</TabsTrigger>
+            <TabsTrigger value="hubServices">Hub services</TabsTrigger>
+            <TabsTrigger value="sellerGuides">Seller guides</TabsTrigger>
             <TabsTrigger value="rates">Rates</TabsTrigger>
             <TabsTrigger value="admin">Admin</TabsTrigger>
           </TabsList>
@@ -824,13 +842,14 @@ export default function AdminSettingsPage() {
           <TabsContent value="platform">
             <Card>
               <CardHeader>
-                <CardTitle>Platform Configuration</CardTitle>
+                <CardTitle>Platform configuration</CardTitle>
+                <CardDescription>Switches that apply to the whole platform. Each change saves as soon as you make it.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-4">
+              <CardContent>
+                <div className="divide-y [&>div]:gap-4 [&>div]:py-4 [&>div:first-child]:pt-0 [&>div:last-child]:pb-0">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="maintenance">Maintenance Mode</Label>
+                      <Label htmlFor="maintenance">Maintenance mode</Label>
                       <p className="text-sm text-muted-foreground">Enable to temporarily disable user access</p>
                     </div>
                     <Switch
@@ -841,7 +860,7 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="registration">Registration Enabled</Label>
+                      <Label htmlFor="registration">Registration enabled</Label>
                       <p className="text-sm text-muted-foreground">Allow new user registrations</p>
                     </div>
                     <Switch
@@ -852,7 +871,7 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="emailVerification">Email Verification Required</Label>
+                      <Label htmlFor="emailVerification">Email verification required</Label>
                       <p className="text-sm text-muted-foreground">Require email verification for new accounts</p>
                     </div>
                     <Switch
@@ -863,7 +882,7 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="baseCurrency">Base Currency for Reporting</Label>
+                      <Label htmlFor="baseCurrency">Base currency for reporting</Label>
                       <p className="text-sm text-muted-foreground">
                         Default currency for displaying transaction amounts and reports
                       </p>
@@ -872,7 +891,7 @@ export default function AdminSettingsPage() {
                       value={platformConfig.baseCurrency}
                       onValueChange={(value) => handlePlatformConfigChange("baseCurrency", value)}
                     >
-                      <SelectTrigger className="w-48">
+                      <SelectTrigger id="baseCurrency" className="w-48">
                         <SelectValue placeholder="Select base currency" />
                       </SelectTrigger>
                       <SelectContent>
@@ -900,18 +919,22 @@ export default function AdminSettingsPage() {
           <TabsContent value="payment">
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Payment Methods</CardTitle>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <CardTitle>Payment methods</CardTitle>
+                    <CardDescription>Where customers pay in each currency. The default is shown first.</CardDescription>
+                  </div>
                   <Dialog open={isAddPaymentMethodOpen} onOpenChange={setIsAddPaymentMethodOpen}>
                     <DialogTrigger asChild>
-                      <Button className="bg-primary hover:bg-primary/90">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Payment Method
+                      <Button className="h-10">
+                        <Plus className="h-4 w-4" aria-hidden />
+                        Add payment method
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
                       <DialogHeader>
-                        <DialogTitle>Add New Payment Method</DialogTitle>
+                        <DialogTitle>Add payment method</DialogTitle>
+                        <DialogDescription>Choose a currency and type, then fill in the details customers need to pay.</DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 overflow-y-auto flex-1 pr-2">
                         <div className="grid grid-cols-2 gap-4">
@@ -1378,8 +1401,8 @@ export default function AdminSettingsPage() {
                         </div>
 
                       </div>
-                      <div className="flex gap-4 pt-4 border-t mt-4">
-                        <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="flex-1">
+                      <div className="mt-4 flex justify-end gap-2 border-t pt-4">
+                        <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="h-10">
                           Cancel
                         </Button>
                         <Button
@@ -1426,9 +1449,9 @@ export default function AdminSettingsPage() {
 
                             return false
                           })()}
-                          className="flex-1 bg-primary hover:bg-primary/90"
+                          className="h-10"
                         >
-                          {saving ? "Adding..." : "Add Payment Method"}
+                          {saving ? "Adding…" : "Add payment method"}
                         </Button>
                       </div>
                     </DialogContent>
@@ -1438,7 +1461,7 @@ export default function AdminSettingsPage() {
                   <Dialog open={isEditPaymentMethodOpen} onOpenChange={setIsEditPaymentMethodOpen}>
                     <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
                       <DialogHeader>
-                        <DialogTitle>Edit Payment Method</DialogTitle>
+                        <DialogTitle>Edit payment method</DialogTitle>
                       </DialogHeader>
                       {editingPaymentMethod && (
                         <>
@@ -2020,7 +2043,20 @@ export default function AdminSettingsPage() {
                   </Dialog>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-0">
+                {paymentMethods.length === 0 ? (
+                  <EmptyState
+                    icon={CreditCard}
+                    title="No payment methods yet"
+                    hint="Add a payment method so customers can pay for transfers."
+                    action={
+                      <Button className="h-10" onClick={() => setIsAddPaymentMethodOpen(true)}>
+                        <Plus className="h-4 w-4" aria-hidden />
+                        Add payment method
+                      </Button>
+                    }
+                  />
+                ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -2031,7 +2067,7 @@ export default function AdminSettingsPage() {
                       <TableHead>Details</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Default</TableHead>
-                      <TableHead>Actions</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -2117,20 +2153,20 @@ export default function AdminSettingsPage() {
                         <TableCell>
                           <Badge
                             className={
-                              method.status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-foreground"
+                              method.status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"
                             }
                           >
-                            {method.status}
+                            {method.status === "active" ? "Active" : method.status === "inactive" ? "Disabled" : method.status}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           {method.is_default && <Badge className="bg-primary-tint text-primary-text">Default</Badge>}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreHorizontal className="h-4 w-4" />
+                              <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${method.name}`}>
+                                <MoreHorizontal className="h-4 w-4" aria-hidden />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
@@ -2143,11 +2179,11 @@ export default function AdminSettingsPage() {
                               </DropdownMenuItem>
                               {method.status === "active" && !method.is_default && (
                                 <DropdownMenuItem onClick={() => handleSetDefaultPaymentMethod(method.id)}>
-                                  Make Default
+                                  Make default
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
-                                onClick={() => handleDeletePaymentMethod(method.id)}
+                                onClick={() => setDeletingMethod(method)}
                                 className="text-destructive-text"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
@@ -2160,32 +2196,53 @@ export default function AdminSettingsPage() {
                     ))}
                   </TableBody>
                 </Table>
-
-                {paymentMethods.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <CreditCard className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <p>No payment methods configured yet</p>
-                    <p className="text-sm">Add payment methods to enable user transactions</p>
-                  </div>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
 
 
+          <AlertDialog open={!!deletingMethod} onOpenChange={(o) => { if (!o) setDeletingMethod(null) }}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this payment method?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {deletingMethod ? `${deletingMethod.name} (${deletingMethod.currency}) will stop being offered to customers.` : ""} This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => {
+                    const id = deletingMethod?.id
+                    setDeletingMethod(null)
+                    if (id) void handleDeletePaymentMethod(id)
+                  }}
+                >
+                  Delete payment method
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
           {/* Security Settings */}
           <TabsContent value="security">
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Security Settings</CardTitle>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <CardTitle>Security settings</CardTitle>
+                    <CardDescription>Sign-in limits for everyone who uses Office and the apps.</CardDescription>
+                  </div>
                   {!isEditingSecuritySettings && (
                     <Button
+                      variant="outline"
                       onClick={() => setIsEditingSecuritySettings(true)}
-                      className="bg-primary hover:bg-primary/90"
+                      className="h-10"
                     >
-                      <Edit className="h-4 w-4 mr-2" />
-                      Edit Settings
+                      <Edit className="h-4 w-4" aria-hidden />
+                      Edit settings
                     </Button>
                   )}
                 </div>
@@ -2193,7 +2250,7 @@ export default function AdminSettingsPage() {
               <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="sessionTimeout">Session Timeout (minutes)</Label>
+                    <Label htmlFor="sessionTimeout">Session timeout (minutes)</Label>
                     <Input
                       id="sessionTimeout"
                       type="number"
@@ -2203,7 +2260,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="passwordLength">Password Min Length</Label>
+                    <Label htmlFor="passwordLength">Password minimum length</Label>
                     <Input
                       id="passwordLength"
                       type="number"
@@ -2213,7 +2270,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="maxAttempts">Max Login Attempts</Label>
+                    <Label htmlFor="maxAttempts">Max login attempts</Label>
                     <Input
                       id="maxAttempts"
                       type="number"
@@ -2223,7 +2280,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lockoutDuration">Account Lockout Duration (minutes)</Label>
+                    <Label htmlFor="lockoutDuration">Account lockout duration (minutes)</Label>
                     <Input
                       id="lockoutDuration"
                       type="number"
@@ -2235,23 +2292,22 @@ export default function AdminSettingsPage() {
                 </div>
 
                 {isEditingSecuritySettings && (
-                  <div className="flex gap-4">
+                  <div className="flex justify-end gap-2 border-t pt-4">
                     <Button
                       variant="outline"
                       onClick={handleCancelSecuritySettings}
-                      className="flex-1 bg-transparent"
+                      className="h-10"
                       disabled={saving}
                     >
-                      <X className="h-4 w-4 mr-2" />
                       Cancel
                     </Button>
                     <Button
                       onClick={handleSaveSecuritySettings}
                       disabled={saving}
-                      className="flex-1 bg-primary hover:bg-primary/90"
+                      className="h-10"
                     >
-                      <Save className="h-4 w-4 mr-2" />
-                      {saving ? "Saving..." : "Save Security Settings"}
+                      <Save className="h-4 w-4" aria-hidden />
+                      {saving ? "Saving…" : "Save security settings"}
                     </Button>
                   </div>
                 )}
@@ -2263,6 +2319,7 @@ export default function AdminSettingsPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Referral program</CardTitle>
+                <CardDescription>Rewards for customers who bring new senders. Changes apply after you save.</CardDescription>
               </CardHeader>
               <TooltipProvider delayDuration={200}>
                 <CardContent className="space-y-6">
@@ -2605,14 +2662,12 @@ export default function AdminSettingsPage() {
                   </div>
                 )}
 
-                <Button
-                  onClick={handleSaveReferralProgram}
-                  disabled={saving}
-                  className="bg-primary hover:bg-primary/90"
-                >
-                  <Save className="h-4 w-4 mr-2" />
-                  {saving ? "Saving..." : "Save referral program"}
-                </Button>
+                <div className="flex justify-end border-t pt-4">
+                  <Button onClick={handleSaveReferralProgram} disabled={saving} className="h-10">
+                    <Save className="h-4 w-4" aria-hidden />
+                    {saving ? "Saving…" : "Save referral program"}
+                  </Button>
+                </div>
               </CardContent>
               </TooltipProvider>
             </Card>

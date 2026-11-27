@@ -2,17 +2,19 @@
 
 import { useState, useEffect } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   Search,
   Download,
-  Filter,
+  Receipt,
   Eye,
   CheckCircle,
   Clock,
@@ -660,45 +662,57 @@ export default function AdminTransactionsPage() {
     a.click()
   }
 
+  const filtersActive = !!searchTerm || statusFilter !== "all" || currencyFilter !== "all" || typeFilter !== "all"
+  const clearFilters = () => {
+    setSearchTerm("")
+    setStatusFilter("all")
+    setCurrencyFilter("all")
+    setTypeFilter("all")
+  }
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Transaction Management</h1>
-          </div>
-          <Button onClick={handleExport} variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Export Data
-          </Button>
-        </div>
+        <PageHeader
+          title="Transactions"
+          description="Send, Hub, Food, Mart and referral payout transactions. Open one to check it and update its status."
+          actions={
+            <Button onClick={handleExport} variant="outline" disabled={filteredTransactions.length === 0}>
+              <Download className="size-4" aria-hidden />
+              Export CSV
+            </Button>
+          }
+        />
 
-        {/* Search and Filters */}
-        <div className="space-y-4">
-          {/* Search and Filters Row */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Search Bar */}
-            <div className="relative flex-1 min-w-[300px]">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="w-full space-y-1.5 sm:w-auto sm:min-w-[300px] sm:flex-1">
+            <label htmlFor="tx-search" className="block text-xs text-muted-foreground">Search</label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input
-                placeholder="Search by transaction ID, email, recipient, or Hub order..."
+                id="tx-search"
+                placeholder="Transaction ID, email, recipient or Hub order"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 h-12 text-base"
+                className="pl-9 pr-10"
               />
               {searchTerm && (
                 <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
+                  className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="size-4" aria-hidden />
                 </button>
               )}
             </div>
+          </div>
 
-            {/* Type filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="tx-type" className="block text-xs text-muted-foreground">Type</label>
             <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
-              <SelectTrigger className="w-[180px] bg-white">
+              <SelectTrigger id="tx-type" className="w-[170px]">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -710,17 +724,16 @@ export default function AdminTransactionsPage() {
                 <SelectItem value="referral_payout">Referral</SelectItem>
               </SelectContent>
             </Select>
+          </div>
 
-            {/* Status Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="tx-status" className="block text-xs text-muted-foreground">Status</label>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px] bg-white">
-                <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-muted-foreground" />
-                  <SelectValue placeholder="Status" />
-                </div>
+              <SelectTrigger id="tx-status" className="w-[170px]">
+                <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="processing">Processing</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
@@ -733,14 +746,16 @@ export default function AdminTransactionsPage() {
                 <SelectItem value="refunded">Refunded</SelectItem>
               </SelectContent>
             </Select>
+          </div>
 
-            {/* Currency Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="tx-currency" className="block text-xs text-muted-foreground">Currency</label>
             <Select value={currencyFilter} onValueChange={setCurrencyFilter}>
-              <SelectTrigger className="w-[160px] bg-white">
+              <SelectTrigger id="tx-currency" className="w-[150px]">
                 <SelectValue placeholder="Currency" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Currencies</SelectItem>
+                <SelectItem value="all">All currencies</SelectItem>
                 {adminData?.currencies?.map((currency: any) => (
                   <SelectItem key={currency.code} value={currency.code}>
                     {currency.code}
@@ -748,117 +763,44 @@ export default function AdminTransactionsPage() {
                 ))}
               </SelectContent>
             </Select>
-
-            {/* Clear Filters Button */}
-            {(searchTerm || statusFilter !== "all" || currencyFilter !== "all" || typeFilter !== "all") && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm("")
-                  setStatusFilter("all")
-                  setCurrencyFilter("all")
-                  setTypeFilter("all")
-                }}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4 mr-1" />
-                Clear filters
-              </Button>
-            )}
           </div>
 
-          {/* Active Filters Badges */}
-          {(searchTerm || statusFilter !== "all" || currencyFilter !== "all" || typeFilter !== "all") && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
-              <span className="text-sm text-muted-foreground">Active filters:</span>
-              {typeFilter !== "all" && (
-                <Badge variant="secondary" className="bg-warning-surface text-warning-text border-warning/30">
-                  Type:{" "}
-                  {typeFilter === "referral_payout"
-                    ? "Referral"
-                    : typeFilter === "food"
-                      ? "Food"
-                      : typeFilter === "mart"
-                        ? "Mart"
-                        : typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1)}
-                  <button
-                    onClick={() => setTypeFilter("all")}
-                    className="ml-2 hover:bg-warning-surface rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              {statusFilter !== "all" && (
-                <Badge variant="secondary" className="bg-refer-surface text-refer border-refer/30">
-                  Status: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
-                  <button
-                    onClick={() => setStatusFilter("all")}
-                    className="ml-2 hover:bg-refer-surface rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              {currencyFilter !== "all" && (
-                <Badge variant="secondary" className="bg-success-surface text-success-text border-success/30">
-                  Currency: {currencyFilter}
-                  <button
-                    onClick={() => setCurrencyFilter("all")}
-                    className="ml-2 hover:bg-success-surface rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              {searchTerm && (
-                <Badge variant="secondary" className="bg-paper text-foreground border-border">
-                  Search: &quot;{searchTerm}&quot;
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="ml-2 hover:bg-neutral-surface rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              <span className="text-sm text-muted-foreground ml-2">
-                {filteredTransactions.length} {filteredTransactions.length === 1 ? "transaction" : "transactions"}
-              </span>
-            </div>
+          {filtersActive && (
+            <Button variant="ghost" onClick={clearFilters}>
+              Clear
+            </Button>
           )}
         </div>
 
         {/* Transactions Table */}
-        <Card>
-          <CardContent>
+        <Card className="gap-0 overflow-hidden py-0">
+          <div>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Transaction ID</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>User</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredTransactions.map((transaction: any) => (
                   <TableRow key={transaction.id}>
                     <TableCell className="font-mono text-sm">{transaction.transaction_id}</TableCell>
-                    <TableCell>{formatDate(transaction.created_at)}</TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatTimestamp(transaction.created_at)}</TableCell>
+                    <TableCell className="max-w-[220px]">
                       <div>
-                        <div className="font-medium">
+                        <div className="truncate font-medium">
                           {transaction.user?.first_name} {transaction.user?.last_name}
                         </div>
-                        <div className="text-sm text-muted-foreground">{transaction.user?.email}</div>
+                        <div className="truncate text-sm text-muted-foreground" title={transaction.user?.email}>{transaction.user?.email}</div>
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <div>
+                    <TableCell className="text-right tabular-nums">
+                      <div className="flex flex-col items-end">
                         <Badge
                           className={cn(
                             "mb-0.5 text-[10px] font-medium px-1.5 py-0 h-5 leading-none",
@@ -895,17 +837,17 @@ export default function AdminTransactionsPage() {
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2 flex-wrap">
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={() => setSelectedTransaction(transaction)}>
-                              <Eye className="h-4 w-4" />
+                            <Button variant="outline" size="icon" aria-label={`View transaction ${transaction.transaction_id}`} onClick={() => setSelectedTransaction(transaction)}>
+                              <Eye className="size-4" aria-hidden />
                             </Button>
                           </DialogTrigger>
                           <DialogContent className="max-w-4xl w-[min(100vw-2rem,56rem)] max-h-[90vh] flex flex-col">
                             <DialogHeader>
-                              <div className="flex items-center gap-6">
+                              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                                 <DialogTitle>
                                   {transaction.type === "referral_payout"
                                     ? "Referral payout"
@@ -922,28 +864,28 @@ export default function AdminTransactionsPage() {
                               </div>
                             </DialogHeader>
                               <div className="overflow-y-auto flex-1 min-h-0 pr-2 -mr-2 space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                   <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Transaction ID</label>
+                                    <p className="text-xs font-medium text-muted-foreground">Transaction ID</p>
                                     <p className="font-mono">{transaction.transaction_id}</p>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Status</label>
+                                    <p className="text-xs font-medium text-muted-foreground">Status</p>
                                     <div className="mt-1">{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</div>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-muted-foreground">User</label>
+                                    <p className="text-xs font-medium text-muted-foreground">User</p>
                                     <p>
                                       {transaction.user?.first_name} {transaction.user?.last_name}
                                     </p>
                                     <p className="text-sm text-muted-foreground">{transaction.user?.email}</p>
                                   </div>
                                   <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Date</label>
+                                    <p className="text-xs font-medium text-muted-foreground">Date</p>
                                     <p>{formatTimestamp(transaction.created_at)}</p>
                                   </div>
                                   {transaction.type === "referral_payout" ? (
-                                      <div className="col-span-2 rounded-lg border border-primary-border bg-primary-tint p-4 space-y-2">
+                                      <div className="sm:col-span-2 rounded-lg border border-primary-border bg-primary-tint p-4 space-y-2">
                                         <Badge className={cn(officeServiceBadgeClass(transaction))}>
                                           {officeServiceBadgeLabel(transaction)}
                                         </Badge>
@@ -970,7 +912,7 @@ export default function AdminTransactionsPage() {
                                         </p>
                                       </div>
                                   ) : transaction.type === "hub" ? (
-                                      <div className="col-span-2 rounded-lg border border-warning/30 bg-warning-surface p-4 space-y-4">
+                                      <div className="sm:col-span-2 rounded-lg border border-warning/30 bg-warning-surface p-4 space-y-4">
                                         <Badge className={cn(officeServiceBadgeClass(transaction))}>
                                           {officeServiceBadgeLabel(transaction)}
                                         </Badge>
@@ -1004,7 +946,7 @@ export default function AdminTransactionsPage() {
                                                 </span>
                                               </div>
                                               {items ? (
-                                                <div className="space-y-1 rounded-md bg-white/70 p-2">
+                                                <div className="space-y-1 rounded-md bg-card/70 p-2">
                                                   {items.map((item, idx) => (
                                                     <div key={idx} className="flex min-w-0 items-start justify-between gap-2 text-xs">
                                                       <span className="min-w-0 truncate text-muted-foreground">
@@ -1100,7 +1042,7 @@ export default function AdminTransactionsPage() {
                                   ) : transaction.type === "send" ? (
                                     <>
                                       <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Send Amount</label>
+                                        <p className="text-xs font-medium text-muted-foreground">Send Amount</p>
                                         <p className="font-medium">
                                           {formatCurrency(
                                             transaction.send_amount || 0,
@@ -1109,7 +1051,7 @@ export default function AdminTransactionsPage() {
                                         </p>
                                       </div>
                                       <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Receive Amount</label>
+                                        <p className="text-xs font-medium text-muted-foreground">Receive Amount</p>
                                         <p className="font-medium">
                                           {formatCurrency(
                                             transaction.receive_amount || 0,
@@ -1119,7 +1061,7 @@ export default function AdminTransactionsPage() {
                                       </div>
                                       {transaction.fulfillment_type === "cash_hand" ? (
                                         <div>
-                                          <label className="text-sm font-medium text-muted-foreground">Cash at location</label>
+                                          <p className="text-xs font-medium text-muted-foreground">Cash at location</p>
                                           <div className="text-sm text-foreground space-y-1 mt-1">
                                             <p>
                                               <span className="text-muted-foreground">Address: </span>
@@ -1142,7 +1084,7 @@ export default function AdminTransactionsPage() {
                                         </div>
                                       ) : (
                                         <div>
-                                          <label className="text-sm font-medium text-muted-foreground">Recipient</label>
+                                          <p className="text-xs font-medium text-muted-foreground">Recipient</p>
                                           <p>{transaction.recipient?.full_name}</p>
                                           {(() => {
                                             const recipient = transaction.recipient as any
@@ -1211,7 +1153,7 @@ export default function AdminTransactionsPage() {
                                         </div>
                                       )}
                                       <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Exchange Rate</label>
+                                        <p className="text-xs font-medium text-muted-foreground">Exchange Rate</p>
                                         <p className="font-medium">
                                           1 {transaction.send_currency} = {transaction.exchange_rate}{" "}
                                           {transaction.receive_currency}
@@ -1240,7 +1182,7 @@ export default function AdminTransactionsPage() {
                                       </p>
                                     ) : null}
                                     {transaction.bitbanker_conversion_snapshot ? (
-                                      <pre className="text-xs bg-white/80 rounded p-2 overflow-x-auto max-h-32">
+                                      <pre className="text-xs bg-card/80 rounded p-2 overflow-x-auto max-h-32">
                                         {JSON.stringify(transaction.bitbanker_conversion_snapshot, null, 2)}
                                       </pre>
                                     ) : null}
@@ -1250,7 +1192,7 @@ export default function AdminTransactionsPage() {
 
                                 {transaction.type === "send" && (
                                 <div>
-                                  <label className="text-sm font-medium text-muted-foreground">Receipt</label>
+                                  <p className="text-xs font-medium text-muted-foreground">Receipt</p>
                                   {transaction.receipt_url ? (
                                     <div className="mt-1">
                                       <div className="flex items-center gap-2 p-2 bg-paper rounded-lg">
@@ -1308,12 +1250,11 @@ export default function AdminTransactionsPage() {
                                 )}
 
                                 <div className="border-t pt-4">
-                                  <label className="text-sm font-medium text-muted-foreground">Update Status</label>
+                                  <p className="text-xs font-medium text-muted-foreground">Update status</p>
                                   {transaction.type === "referral_payout" ? (
                                     <div className="flex flex-wrap gap-2 mt-2">
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           void handleReferralPayoutStatusUpdate(transaction, "cancelled")
@@ -1325,7 +1266,6 @@ export default function AdminTransactionsPage() {
                                       </Button>
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           void handleReferralPayoutStatusUpdate(transaction, "completed")
@@ -1337,10 +1277,9 @@ export default function AdminTransactionsPage() {
                                       </Button>
                                     </div>
                                   ) : (
-                                    <div className="grid grid-cols-2 gap-2 mt-2">
+                                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           handleStatusUpdate(transaction.transaction_id, "processing")
@@ -1351,7 +1290,6 @@ export default function AdminTransactionsPage() {
                                       </Button>
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           handleStatusUpdate(transaction.transaction_id, "completed")
@@ -1363,7 +1301,6 @@ export default function AdminTransactionsPage() {
                                       </Button>
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() => handleStatusUpdate(transaction.transaction_id, "failed")}
                                         disabled={!canMove(transaction.status, "failed")}
@@ -1373,7 +1310,6 @@ export default function AdminTransactionsPage() {
                                       </Button>
                                       <Button
                                         type="button"
-                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           handleStatusUpdate(transaction.transaction_id, "cancelled")
@@ -1384,12 +1320,12 @@ export default function AdminTransactionsPage() {
                                         {isHubTransaction(transaction) ? "Cancel Transaction" : "Cancel Transfer"}
                                       </Button>
                                       {perms.can("transactions.manage") && transaction.status === "failed" ? (
-                                        <Button type="button" size="sm" variant="outline" onClick={() => setReasonAction({ kind: "retry", id: transaction.transaction_id })}>
+                                        <Button type="button" variant="outline" onClick={() => setReasonAction({ kind: "retry", id: transaction.transaction_id })}>
                                           Retry
                                         </Button>
                                       ) : null}
                                       {perms.can("finance.manage") && ["processing", "completed", "failed"].includes(transaction.status) ? (
-                                        <Button type="button" size="sm" variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
+                                        <Button type="button" variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
                                           Refund
                                         </Button>
                                       ) : null}
@@ -1407,9 +1343,18 @@ export default function AdminTransactionsPage() {
             </Table>
 
             {filteredTransactions.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">No transactions found matching your criteria.</div>
+              <EmptyState
+                icon={Receipt}
+                title={filtersActive ? "No transactions match" : "No transactions yet"}
+                hint={filtersActive ? "Try other filters or clear them." : "Transactions appear here as customers pay."}
+                action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
+              />
             )}
-          </CardContent>
+          </div>
+          <div className="border-t px-4 py-3 text-sm text-muted-foreground" aria-live="polite">
+            {filteredTransactions.length} {filteredTransactions.length === 1 ? "transaction" : "transactions"}
+            {filtersActive ? ` of ${transactions.length}` : ""}
+          </div>
         </Card>
       </div>
       <Dialog open={!!reasonAction} onOpenChange={(o) => { if (!o) { setReasonAction(null); setReasonText(""); setReasonError("") } }}>
@@ -1423,12 +1368,18 @@ export default function AdminTransactionsPage() {
                 ? "This records the refund and takes back any referral reward. Send the money back through the payment provider as well."
                 : "This puts the failed transaction back to processing."}
             </p>
-            <Textarea value={reasonText} onChange={(e) => setReasonText(e.target.value)} placeholder="Reason (required, kept in the audit log)" rows={3} />
-            {reasonError ? <p className="text-sm text-destructive">{reasonError}</p> : null}
-            <Button disabled={reasonBusy || !reasonText.trim()} onClick={() => void submitReason()}>
+            <div className="space-y-1.5">
+              <label htmlFor="tx-reason" className="block text-sm font-medium">Reason</label>
+              <Textarea id="tx-reason" value={reasonText} onChange={(e) => setReasonText(e.target.value)} placeholder="Required, kept in the audit log" rows={3} />
+              {reasonError ? <p className="text-sm text-destructive-text" role="alert">{reasonError}</p> : null}
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => { setReasonAction(null); setReasonText(""); setReasonError("") }} disabled={reasonBusy}>Cancel</Button>
+            <Button variant={reasonAction?.kind === "refund" ? "destructive" : "default"} disabled={reasonBusy || !reasonText.trim()} onClick={() => void submitReason()}>
               {reasonAction?.kind === "refund" ? "Record refund" : "Retry"}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </OfficeDashboardLayout>
@@ -1461,20 +1412,19 @@ function BitbankerSettlementForm({ transaction }: { transaction: CombinedTransac
   return (
     <div className="space-y-2 border-t border-primary-border pt-3 mt-2">
       <p className="text-xs font-medium text-foreground uppercase tracking-wide">Settlement (TRC20 / payout)</p>
-      <Input
-        placeholder="TRC20 transaction hash"
-        value={trc20TxHash}
-        onChange={(e) => setTrc20TxHash(e.target.value)}
-        className="text-sm font-mono"
-      />
-      <Input
-        placeholder="Recipient payout reference"
-        value={payoutReference}
-        onChange={(e) => setPayoutReference(e.target.value)}
-        className="text-sm"
-      />
-      <Input placeholder="Internal notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="text-sm" />
-      <Button type="button" size="sm" onClick={() => void save()} disabled={saving}>
+      <div className="space-y-1">
+        <label htmlFor="stl-hash" className="block text-xs text-muted-foreground">TRC20 transaction hash</label>
+        <Input id="stl-hash" value={trc20TxHash} onChange={(e) => setTrc20TxHash(e.target.value)} className="font-mono text-sm" />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="stl-ref" className="block text-xs text-muted-foreground">Recipient payout reference</label>
+        <Input id="stl-ref" value={payoutReference} onChange={(e) => setPayoutReference(e.target.value)} className="text-sm" />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="stl-notes" className="block text-xs text-muted-foreground">Internal notes</label>
+        <Input id="stl-notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="text-sm" />
+      </div>
+      <Button type="button" onClick={() => void save()} disabled={saving}>
         {saving ? "Saving…" : "Save settlement"}
       </Button>
     </div>

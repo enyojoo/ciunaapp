@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
+import { EmptyState } from "@/components/office/empty-state"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -247,12 +249,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     }
   }
 
+  const [deletingCurrency, setDeletingCurrency] = useState<any>(null)
+
   const handleDeleteCurrency = async (currencyId: string) => {
     if (currencies.length <= 2) {
-      return
-    }
-
-    if (!confirm("Are you sure you want to delete this currency? This will also delete all related exchange rates.")) {
       return
     }
 
@@ -297,7 +297,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
         <CardAction>
           <Dialog open={isAddingCurrency} onOpenChange={setIsAddingCurrency}>
             <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90" disabled={!settingsBootComplete}>
+              <Button className="h-10" disabled={!settingsBootComplete}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Currency
               </Button>
@@ -373,10 +373,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 <Button
                   onClick={handleAddCurrency}
                   disabled={!newCurrencyData.code || !newCurrencyData.name || !newCurrencyData.symbol || saving}
-                  className="w-full bg-primary hover:bg-primary/90"
+                  className="h-10 w-full"
                 >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  Add Currency
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  Add currency
                 </Button>
               </div>
             </DialogContent>
@@ -396,7 +396,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   <TableHead>Code</TableHead>
                   <TableHead>Symbol</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="w-[50px]">Actions</TableHead>
+                  <TableHead className="w-[64px] text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -419,23 +419,23 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                         {currency.status === "active" ? "Active" : "Suspended"}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="h-4 w-4" />
+                          <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${currency.name}`}>
+                            <MoreHorizontal className="h-4 w-4" aria-hidden />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEditRates(currency)}>
                             <Edit className="h-4 w-4 mr-2" />
-                            Edit Rates
+                            Edit rates
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleSuspendCurrency(currency.id)}>
                             <Pause className="h-4 w-4 mr-2" />
                             {currency.status === "active" ? "Suspend" : "Activate"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDeleteCurrency(currency.id)} className="text-destructive-text">
+                          <DropdownMenuItem onClick={() => setDeletingCurrency(currency)} className="text-destructive-text">
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete
                           </DropdownMenuItem>
@@ -449,22 +449,42 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
             </div>
 
             {!showSkeleton && currencies.length === 0 ? (
-              <div className="py-8 text-center text-muted-foreground">
-                <TrendingUp className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <p>No currencies yet</p>
-                <p className="mt-1 text-sm text-muted-foreground">Add a currency to configure exchange rates.</p>
-              </div>
+              <EmptyState icon={TrendingUp} title="No currencies yet" hint="Add a currency to configure exchange rates." />
             ) : null}
+
+            <AlertDialog open={!!deletingCurrency} onOpenChange={(o) => { if (!o) setDeletingCurrency(null) }}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this currency?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {deletingCurrency ? `${deletingCurrency.name} (${deletingCurrency.code}) ` : ""}and all its exchange rates will be deleted. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() => {
+                      const id = deletingCurrency?.id
+                      setDeletingCurrency(null)
+                      if (id) void handleDeleteCurrency(id)
+                    }}
+                  >
+                    Delete currency
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             {/* Edit Rates Dialog */}
             <Dialog open={isEditingRates} onOpenChange={setIsEditingRates}>
           <DialogContent
             hideClose
-            className="max-w-4xl max-h-[80vh] [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
+            className="max-w-4xl max-h-[92dvh] overflow-y-auto [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
           >
             <DialogHeader className="flex flex-row flex-nowrap items-center gap-3 space-y-0 overflow-x-auto border-b pb-4 text-left [scrollbar-width:thin]">
               <DialogTitle className="m-0 min-w-0 flex-1 truncate text-base font-semibold leading-tight">
-                Edit Exchange Rates - {selectedCurrency?.name} ({selectedCurrency?.code})
+                Edit exchange rates: {selectedCurrency?.name} ({selectedCurrency?.code})
               </DialogTitle>
               <div className="flex shrink-0 items-center gap-2">
                 <Checkbox
@@ -723,16 +743,17 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                     setReceiveCompletionTimer({ hours: 1, minutes: 0, seconds: 0 })
                   }}
                   disabled={saving}
+                  className="h-10"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleSaveRates}
-                  className="bg-primary hover:bg-primary/90"
+                  className="h-10"
                   disabled={saving}
                 >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  Save Changes
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  Save changes
                 </Button>
               </div>
             </div>

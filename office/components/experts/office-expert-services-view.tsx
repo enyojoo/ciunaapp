@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { BriefcaseBusiness, Plus, RefreshCw } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -43,6 +47,10 @@ type ExpertServiceRow = {
   upcoming_slots?: number
 }
 
+function Pill({ children, className }: { children: React.ReactNode; className: string }) {
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>
+}
+
 function pricingSummary(s: ExpertServiceRow): string {
   if (s.pricing_type === "quote") return "Quote"
   if (s.pricing_type === "hourly" && s.hourly_rate != null && s.hourly_currency)
@@ -62,6 +70,9 @@ export function OfficeExpertServicesView() {
   const [services, setServices] = useState<ExpertServiceRow[]>([])
   const [profiles, setProfiles] = useState<ExpertProfilePick[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [activeServiceId, setActiveServiceId] = useState<string | null>(null)
@@ -97,6 +108,7 @@ export function OfficeExpertServicesView() {
 
   const loadServices = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     try {
       const res = await officeFetch("/api/admin/expert/services")
       if (!res.ok) throw new Error("load")
@@ -104,6 +116,7 @@ export function OfficeExpertServicesView() {
       setServices((j.services || []) as ExpertServiceRow[])
     } catch {
       setServices([])
+      setLoadError("Could not load expert services.")
     } finally {
       setLoading(false)
     }
@@ -133,6 +146,7 @@ export function OfficeExpertServicesView() {
     setPackageLabel("")
     setDefaultDur("")
     setProfileIdDraft("")
+    setFormError(null)
   }
 
   const openCreate = () => {
@@ -162,14 +176,15 @@ export function OfficeExpertServicesView() {
   const submitDetails = async () => {
     const pid = activeProfileId || profileIdDraft
     if (!pid.trim()) {
-      alert("Choose an expert profile.")
+      setFormError("Choose an expert profile.")
       return
     }
     if (!title.trim()) {
-      alert("Title is required.")
+      setFormError("Title is required.")
       return
     }
     setSaving(true)
+    setFormError(null)
     try {
       const body: Record<string, unknown> = {
         title: title.trim(),
@@ -216,7 +231,7 @@ export function OfficeExpertServicesView() {
       }
       await loadServices()
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Save failed")
+      setFormError(e instanceof Error ? e.message : "Save failed")
     } finally {
       setSaving(false)
     }
@@ -224,12 +239,12 @@ export function OfficeExpertServicesView() {
 
   const deleteService = async () => {
     if (!activeServiceId || !activeProfileId) return
-    if (!confirm("Delete this service and its slots / schedule links?")) return
     const res = await officeFetch(`/api/admin/expert/profiles/${activeProfileId}/services/${activeServiceId}`, {
       method: "DELETE",
     })
+    setConfirmDelete(false)
     if (!res.ok) {
-      alert("Delete failed")
+      setFormError("Delete failed")
       return
     }
     setDialogOpen(false)
@@ -242,90 +257,98 @@ export function OfficeExpertServicesView() {
   const profileLabel = useMemo(() => {
     const id = activeProfileId || profileIdDraft
     const p = profiles.find((x) => x.id === id)
-    return p?.display_name || "—"
+    return p?.display_name || "-"
   }, [profiles, activeProfileId, profileIdDraft])
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Expert services</h1>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => void loadServices()} disabled={loading}>
-              Refresh
-            </Button>
-            <Button onClick={openCreate}>New service</Button>
-          </div>
-        </div>
+      <div className="space-y-6">
+        <PageHeader
+          title="Expert services"
+          description="What each expert offers, how it is priced and when it can be booked."
+          actions={
+            <>
+              <Button variant="outline" className="h-10" onClick={() => void loadServices()} disabled={loading}>
+                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />Refresh
+              </Button>
+              <Button className="h-10" onClick={openCreate}><Plus className="mr-1.5 h-4 w-4" aria-hidden />New service</Button>
+            </>
+          }
+        />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Services</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : services.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No services yet. Create an expert profile first, then add a service here (or from a profile page).
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Expert</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Fulfillment</TableHead>
-                    <TableHead>Pricing</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Availability</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+        {loadError ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>{loadError}</span>
+            <Button variant="outline" className="h-9" onClick={() => void loadServices()}>Retry</Button>
+          </div>
+        ) : null}
+
+        <Card className="overflow-hidden">
+          {loading ? (
+            <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading services">
+              <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
+            </div>
+          ) : services.length === 0 ? (
+            !loadError && (
+              <EmptyState
+                icon={BriefcaseBusiness}
+                title="No services yet"
+                hint="Create an expert profile first, then add a service here or from the profile page."
+                action={<Button className="h-10" onClick={openCreate}><Plus className="mr-1.5 h-4 w-4" aria-hidden />New service</Button>}
+              />
+            )
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-44">Expert</TableHead>
+                  <TableHead className="min-w-40">Service</TableHead>
+                  <TableHead>Fulfillment</TableHead>
+                  <TableHead>Pricing</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Availability</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {services.map((s) => (
+                  <TableRow key={s.id}>
+                    <TableCell className="font-medium">
+                      {s.expert_profile?.display_name ?? "-"}
+                      {s.expert_profile?.slug ? (
+                        <span className="ml-2 font-mono text-xs text-muted-foreground">/{s.expert_profile.slug}</span>
+                      ) : null}
+                    </TableCell>
+                    <TableCell title={s.title}>{s.title}</TableCell>
+                    <TableCell className="whitespace-nowrap text-sm capitalize text-muted-foreground">
+                      {(s.fulfillment_type || "online").replace("_", " ")}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-sm tabular-nums">{pricingSummary(s)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {s.is_published ? <Pill className="bg-success-surface text-success-text">Published</Pill> : <Pill className="bg-neutral-surface text-neutral-text">Draft</Pill>}
+                        {s.pricing_type === "quote" ? <Pill className="bg-neutral-surface text-neutral-text">Not bookable online</Pill> : null}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {s.is_published && s.pricing_type !== "quote" && (s.upcoming_slots ?? 0) === 0 ? (
+                        <Pill className="bg-destructive-surface text-destructive-text">No slots</Pill>
+                      ) : (
+                        <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+                          {s.upcoming_slots ?? 0} upcoming
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" className="h-10" aria-label={`Edit ${s.title}`} onClick={() => openEdit(s)}>
+                        Edit
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {services.map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-medium">
-                        {s.expert_profile?.display_name ?? "—"}
-                        {s.expert_profile?.slug ? (
-                          <span className="ml-2 font-mono text-xs text-muted-foreground">/{s.expert_profile.slug}</span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>{s.title}</TableCell>
-                      <TableCell className="text-xs capitalize text-muted-foreground">
-                        {(s.fulfillment_type || "online").replace("_", " ")}
-                      </TableCell>
-                      <TableCell className="text-xs">{pricingSummary(s)}</TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {s.is_published ? <Badge>Published</Badge> : <Badge variant="secondary">Draft</Badge>}
-                          {s.pricing_type === "quote" ? (
-                            <Badge variant="outline">Not bookable online</Badge>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {s.is_published && s.pricing_type !== "quote" && (s.upcoming_slots ?? 0) === 0 ? (
-                          <Badge variant="destructive">No slots</Badge>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">
-                            {s.upcoming_slots ?? 0} upcoming
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button size="sm" variant="outline" onClick={() => openEdit(s)}>
-                          Edit
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </Card>
 
         <Dialog
@@ -341,7 +364,7 @@ export function OfficeExpertServicesView() {
             </DialogHeader>
 
             <Tabs defaultValue="details" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid h-auto w-full grid-cols-2">
                 <TabsTrigger value="details">Details &amp; pricing</TabsTrigger>
                 <TabsTrigger value="schedule" disabled={!activeServiceId}>
                   Weekly availability
@@ -349,7 +372,7 @@ export function OfficeExpertServicesView() {
               </TabsList>
               <TabsContent value="details" className="mt-4 space-y-4">
                 <div className="space-y-2">
-                  <Label>Expert profile</Label>
+                  <Label htmlFor="sv-profile">Expert profile</Label>
                   <Select
                     value={activeProfileId || profileIdDraft || "__none__"}
                     onValueChange={(v) => {
@@ -358,11 +381,11 @@ export function OfficeExpertServicesView() {
                     }}
                     disabled={Boolean(activeServiceId)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="sv-profile">
                       <SelectValue placeholder="Choose profile" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">Select…</SelectItem>
+                      <SelectItem value="__none__">Select a profile</SelectItem>
                       {profiles.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
                           {p.display_name}
@@ -375,26 +398,26 @@ export function OfficeExpertServicesView() {
                       Manual one-off slots:{" "}
                       <Link
                         href={`/experts/profiles/${activeProfileId || profileIdDraft}`}
-                        className="text-primary underline"
+                        className="text-primary-text underline"
                         onClick={() => setDialogOpen(false)}
                       >
-                        Open profile → Slots tab
+                        Open profile, Slots tab
                       </Link>
                     </p>
                   ) : null}
                 </div>
                 <div className="space-y-2">
-                  <Label>Title</Label>
-                  <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+                  <Label htmlFor="sv-title">Title</Label>
+                  <Input id="sv-title" value={title} onChange={(e) => setTitle(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Short description</Label>
-                  <Textarea rows={2} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} />
+                  <Label htmlFor="sv-desc">Short description</Label>
+                  <Textarea id="sv-desc" rows={2} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Fulfillment</Label>
+                  <Label htmlFor="sv-ful">Fulfillment</Label>
                   <Select value={fulfillmentType} onValueChange={setFulfillmentType}>
-                    <SelectTrigger>
+                    <SelectTrigger id="sv-ful">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -404,14 +427,15 @@ export function OfficeExpertServicesView() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Sort order</Label>
-                    <Input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+                    <Label htmlFor="sv-sort">Sort order</Label>
+                    <Input id="sv-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
                   </div>
-                  <div className="flex items-end justify-between rounded-md border p-3">
+                  <div className="flex items-center justify-between rounded-md border p-3 sm:self-end">
                     <span className="text-sm font-medium">Published</span>
                     <Switch
+                      aria-label="Published"
                       checked={pub}
                       onCheckedChange={setPub}
                       disabled={pricingType === "quote"}
@@ -419,7 +443,7 @@ export function OfficeExpertServicesView() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Pricing type</Label>
+                  <Label htmlFor="sv-ptype">Pricing type</Label>
                   <Select
                     value={pricingType}
                     onValueChange={(v) => {
@@ -427,7 +451,7 @@ export function OfficeExpertServicesView() {
                       if (v === "quote") setPub(false)
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="sv-ptype">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -443,15 +467,15 @@ export function OfficeExpertServicesView() {
                   ) : null}
                 </div>
                 {pricingType === "hourly" ? (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Hourly rate</Label>
-                      <Input type="number" min={0} step="0.01" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
+                      <Label htmlFor="sv-rate">Hourly rate</Label>
+                      <Input id="sv-rate" type="number" min={0} step="0.01" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Currency</Label>
+                      <Label htmlFor="sv-hcur">Currency</Label>
                       <Select value={hourlyCur} onValueChange={setHourlyCur}>
-                        <SelectTrigger>
+                        <SelectTrigger id="sv-hcur">
                           <SelectValue placeholder="Select currency" />
                         </SelectTrigger>
                         <SelectContent className="max-h-[220px] overflow-y-auto">
@@ -462,7 +486,7 @@ export function OfficeExpertServicesView() {
                                   <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">{c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}
@@ -472,15 +496,15 @@ export function OfficeExpertServicesView() {
                   </div>
                 ) : null}
                 {pricingType === "fixed" ? (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Amount</Label>
-                      <Input type="number" min={0} step="0.01" value={fixedAmt} onChange={(e) => setFixedAmt(e.target.value)} />
+                      <Label htmlFor="sv-amt">Amount</Label>
+                      <Input id="sv-amt" type="number" min={0} step="0.01" value={fixedAmt} onChange={(e) => setFixedAmt(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Currency</Label>
+                      <Label htmlFor="sv-fcur">Currency</Label>
                       <Select value={fixedCur} onValueChange={setFixedCur}>
-                        <SelectTrigger>
+                        <SelectTrigger id="sv-fcur">
                           <SelectValue placeholder="Select currency" />
                         </SelectTrigger>
                         <SelectContent className="max-h-[220px] overflow-y-auto">
@@ -491,22 +515,23 @@ export function OfficeExpertServicesView() {
                                   <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} />
                                 ) : null}
                                 <span>{c.code}</span>
-                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
+                                {c.name ? <span className="text-muted-foreground">{c.name}</span> : null}
                               </span>
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="col-span-2 space-y-2">
-                      <Label>Package label</Label>
-                      <Input value={packageLabel} onChange={(e) => setPackageLabel(e.target.value)} />
+                    <div className="space-y-2 sm:col-span-2">
+                      <Label htmlFor="sv-pkg">Package label</Label>
+                      <Input id="sv-pkg" value={packageLabel} onChange={(e) => setPackageLabel(e.target.value)} />
                     </div>
                   </div>
                 ) : null}
                 <div className="space-y-2">
-                  <Label>Default session length (minutes)</Label>
+                  <Label htmlFor="sv-dur">Default session length (minutes)</Label>
                   <Input
+                    id="sv-dur"
                     type="number"
                     min={5}
                     step={5}
@@ -518,11 +543,11 @@ export function OfficeExpertServicesView() {
               </TabsContent>
               <TabsContent value="schedule" className="mt-4">
                 {!activeServiceId ? (
-                  <p className="text-sm text-muted-foreground">Save details first — then you can set weekly hours and regenerate slots.</p>
+                  <p className="text-sm text-muted-foreground">Save the details first. Then you can set weekly hours and regenerate slots.</p>
                 ) : (
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">
-                      Availability for <strong>{profileLabel}</strong> — service <strong>{title || "—"}</strong>
+                      Availability for <strong>{profileLabel}</strong>, service <strong>{title || "-"}</strong>
                     </p>
                     <ExpertServiceScheduleEditor serviceId={scheduleEditorServiceId} onScheduleSaved={() => void loadServices()} />
                   </div>
@@ -530,25 +555,39 @@ export function OfficeExpertServicesView() {
               </TabsContent>
             </Tabs>
 
+            {formError ? <p className="text-sm text-destructive-text" role="alert">{formError}</p> : null}
             <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
               <div>
                 {activeServiceId && activeProfileId ? (
-                  <Button type="button" variant="destructive" size="sm" onClick={() => void deleteService()}>
+                  <Button type="button" variant="destructive" className="h-10" onClick={() => setConfirmDelete(true)}>
                     Delete service
                   </Button>
                 ) : null}
               </div>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)}>
                   Close
                 </Button>
-                <Button type="button" onClick={() => void submitDetails()} disabled={saving}>
-                  {saving ? "Saving…" : activeServiceId ? "Save details" : "Create service"}
+                <Button type="button" className="h-10" onClick={() => void submitDetails()} disabled={saving}>
+                  {saving ? "Saving..." : activeServiceId ? "Save details" : "Create service"}
                 </Button>
               </div>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this service?</AlertDialogTitle>
+              <AlertDialogDescription>This also deletes its slots and schedule links. It cannot be undone.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={(e) => { e.preventDefault(); void deleteService() }}>Delete service</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </OfficeDashboardLayout>
   )

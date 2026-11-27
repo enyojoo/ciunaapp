@@ -51,7 +51,7 @@ export function ExpertCredentialsReview({ profileId }: { profileId: string }) {
   }
 
   if (error && !data) return <p className="text-sm text-destructive">{error}</p>
-  if (!data) return <p className="text-sm text-muted-foreground">Loading credentials…</p>
+  if (!data) return <p className="text-sm text-muted-foreground">Loading credentials...</p>
 
   return (
     <Card>

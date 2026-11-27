@@ -1,9 +1,10 @@
 "use client"
 
+import { formatDateTime } from "@/components/merchants/merchant-lib"
 import { modeLabel, pickupCodeState, slotText } from "./logistics-lib"
 
 const TONE = { success: "text-success-text", warning: "rounded-md bg-warning-surface px-3 py-2 text-warning-text", muted: "text-muted-foreground" } as const
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : "-")
+const when = (iso?: string | null) => formatDateTime(iso)
 
 /** Fulfilment blocks for the Office order detail: pickup point and slot, pickup code state, buyer request, delivery arrangement. */
 export function OrderLogistics({ order, events }: { order: any; events: any[] }) {

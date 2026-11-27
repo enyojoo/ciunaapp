@@ -4,6 +4,7 @@ import Link from "next/link"
 import { CheckCircle2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { RelativeAge } from "@/components/merchants/relative-age"
 import { hoursLabel } from "@/components/office/sla-chip"
 import { useQueues, type QueueKey } from "@/lib/office-queues"
@@ -36,16 +37,18 @@ export function NeedsAction() {
     <Card data-testid="needs-action">
       <CardHeader>
         <CardTitle>Needs action</CardTitle>
-        <CardDescription>Work waiting for your role. Oldest item and target shown for each queue.</CardDescription>
+        <CardDescription>Work waiting for your role, with the oldest item and the target for each queue.</CardDescription>
       </CardHeader>
       <CardContent>
         {error ? (
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm" role="alert">
             <span className="text-destructive-text">Could not load the queues.</span>
-            <Button variant="outline" size="sm" onClick={() => void refresh()}>Try again</Button>
+            <Button variant="outline" size="sm" onClick={() => void refresh()}>Retry</Button>
           </div>
         ) : !ready ? (
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <div className="space-y-3" aria-busy="true" aria-label="Loading the queues">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-6 w-full" />)}
+          </div>
         ) : open === 0 && !anyUnavailable ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CheckCircle2 className="h-4 w-4 text-success" aria-hidden />
@@ -54,18 +57,18 @@ export function NeedsAction() {
         ) : (
           <ul className="divide-y text-sm">
             {rows.map(({ key, label, href, q }) => (
-              <li key={key} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <li key={key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                 <span className="font-medium">{label}</span>
-                <span className="flex items-center gap-3">
+                <span className="flex flex-wrap items-center gap-3">
                   {q.unavailable ? (
                     <span className="text-muted-foreground">Not available yet</span>
                   ) : (
                     <>
-                      <span className="tabular-nums" data-testid={`needs-${key}`}>{q.count}</span>
+                      <span className="min-w-6 text-right font-semibold tabular-nums" data-testid={`needs-${key}`}>{q.count}</span>
                       {q.count > 0 && q.limit_hours !== null ? <RelativeAge iso={q.oldest} warn limitHours={q.limit_hours} /> : null}
                       {q.count > 0 && q.limit_hours === null ? <RelativeAge iso={q.oldest} /> : null}
                       {q.over_sla ? <span className="rounded-full bg-destructive-surface px-2 py-0.5 text-xs font-medium text-destructive-text">{q.over_sla} over {q.limit_hours !== null ? hoursLabel(q.limit_hours) : "target"}</span> : null}
-                      {q.count > 0 ? <Link href={href} className="text-primary-text hover:underline">Open queue</Link> : <span className="text-muted-foreground">Clear</span>}
+                      {q.count > 0 ? <Link href={href} aria-label={`Open queue: ${label}`} className="rounded-sm font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open queue</Link> : <span className="text-muted-foreground">Clear</span>}
                     </>
                   )}
                 </span>

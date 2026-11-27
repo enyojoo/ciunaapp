@@ -6,6 +6,8 @@ import { useParams } from "next/navigation"
 import { AlertCircle, ArrowLeft } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
@@ -39,9 +41,9 @@ const DIALOG_COPY = {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-3 gap-2 py-1.5 text-sm">
+    <div className="grid grid-cols-1 gap-0.5 py-1.5 text-sm sm:grid-cols-3 sm:gap-2">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="col-span-2 break-words">{children || "-"}</dd>
+      <dd className="break-words sm:col-span-2">{children || "-"}</dd>
     </div>
   )
 }
@@ -88,7 +90,25 @@ export default function MerchantDetailPage() {
   if (!d) {
     return (
       <OfficeDashboardLayout>
-        <p className="text-sm text-muted-foreground">{error || "Loading..."}</p>
+        <div className="space-y-6">
+          <Link href="/merchants" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" aria-hidden />Merchants
+          </Link>
+          {error ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+              <span>{error}</span>
+              <Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button>
+            </div>
+          ) : (
+            <div className="space-y-4" aria-busy="true" aria-label="Loading merchant">
+              <Skeleton className="h-8 w-64" />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <Skeleton className="h-72 lg:col-span-2" />
+                <Skeleton className="h-48" />
+              </div>
+            </div>
+          )}
+        </div>
       </OfficeDashboardLayout>
     )
   }
@@ -113,24 +133,25 @@ export default function MerchantDetailPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-4">
-        <Link href="/merchants" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />Merchants
+      <div className="space-y-6">
+        <Link href="/merchants" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" aria-hidden />Merchants
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{m.display_name}</h1>
-          <MerchantStatusBadge status={m.status} />
-          <span className="text-sm capitalize text-muted-foreground">{m.type}{m.kyb_tier ? ` • Tier ${m.kyb_tier}` : ""}</span>
-          {m.office_managed && <span className="rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">Office-managed</span>}
-        </div>
+        <PageHeader
+          title={<span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 break-words">{m.display_name}<MerchantStatusBadge status={m.status} className="align-middle" /></span>}
+          description={<>
+            <span className="capitalize">{m.type}</span>{m.kyb_tier ? ` • Tier ${m.kyb_tier}` : ""}
+            {m.office_managed && <span className="ml-2 rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">Office-managed</span>}
+          </>}
+        />
 
         {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
-        {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
+        {error && <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert"><span>{error}</span><Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button></div>}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
             <Card>
-              <CardHeader><CardTitle className="text-base">Profile</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Profile</CardTitle></CardHeader>
               <CardContent>
                 <dl>
                   <Row label="Display name">{m.display_name}</Row>
@@ -151,13 +172,13 @@ export default function MerchantDetailPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">
+                <CardTitle className="text-base font-semibold">
                   Application{d.kyb?.label ? ` • ${d.kyb.label}` : ""}
                   {app && <span className="ml-2 align-middle"><MerchantStatusBadge status={app.status} /></span>}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {!app ? <p className="text-sm text-muted-foreground">No application submitted.</p> : (
+                {!app ? <p className="py-4 text-center text-sm text-muted-foreground">No application submitted yet.</p> : (
                   <dl>
                     <Row label="Tier">{answers.tier ? `Tier ${answers.tier}` : null}</Row>
                     {fieldDefs.map((f) => {
@@ -180,9 +201,9 @@ export default function MerchantDetailPage() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle className="text-base">Documents</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Documents</CardTitle></CardHeader>
               <CardContent>
-                {d.documents.length === 0 && <p className="text-sm text-muted-foreground">No documents uploaded.</p>}
+                {d.documents.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No documents uploaded yet.</p>}
                 <div className="divide-y">
                   {d.documents.map((doc) => (
                     <DocumentRow
@@ -202,15 +223,15 @@ export default function MerchantDetailPage() {
             {m.type === "store" && <PickupPointsCard merchantId={id} canManage={manage} />}
 
             <Card>
-              <CardHeader><CardTitle className="text-base">Team</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Team</CardTitle></CardHeader>
               <CardContent>
-                {d.members.length === 0 && <p className="text-sm text-muted-foreground">No members.</p>}
+                {d.members.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No team members yet.</p>}
                 <ul className="divide-y text-sm">
                   {d.members.map((mem) => {
                     const name = [mem.users?.first_name, mem.users?.last_name].filter(Boolean).join(" ")
                     return (
-                      <li key={mem.user_id} className="flex items-center justify-between py-2">
-                        <span>{name || mem.users?.email || mem.user_id}{name && mem.users?.email ? <span className="text-muted-foreground"> {"•"} {mem.users.email}</span> : null}</span>
+                      <li key={mem.user_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+                        <span className="min-w-0 break-words">{name || mem.users?.email || mem.user_id}{name && mem.users?.email ? <span className="text-muted-foreground"> {"•"} {mem.users.email}</span> : null}</span>
                         <span className="capitalize text-muted-foreground">{mem.role}</span>
                       </li>
                     )
@@ -220,9 +241,9 @@ export default function MerchantDetailPage() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle className="text-base">Audit trail</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Audit trail</CardTitle></CardHeader>
               <CardContent>
-                {d.audit.length === 0 && <p className="text-sm text-muted-foreground">No activity yet.</p>}
+                {d.audit.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No activity yet.</p>}
                 <ul className="divide-y text-sm">
                   {d.audit.map((a) => (
                     <li key={a.id} className="py-2">
@@ -236,27 +257,27 @@ export default function MerchantDetailPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href={`/audit`} className="mt-2 inline-block text-xs text-primary-text hover:underline">Open the full audit log</Link>
+                <Link href={`/audit`} className="mt-3 inline-flex min-h-8 items-center text-sm text-primary-text hover:underline">Open the full audit log</Link>
               </CardContent>
             </Card>
           </div>
 
           <div className="lg:col-span-1">
-            <div className="space-y-4 lg:sticky lg:top-4">
+            <div className="space-y-6 lg:sticky lg:top-4">
               {!decide ? (
                 <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">
                   Your role can view this merchant and its trail but not decide. Status: <MerchantStatusBadge status={m.status} />
                 </p>
               ) : (
               <Card>
-                <CardHeader><CardTitle className="text-base">Decision</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">Decision</CardTitle></CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Status</span>
                     <MerchantStatusBadge status={m.status} />
                   </div>
                   {m.rejection_reason && ["rejected", "suspended"].includes(m.status) && (
-                    <p className="rounded-md bg-muted p-2 text-xs">Merchant sees: {m.rejection_reason}</p>
+                    <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">Merchant sees: {m.rejection_reason}</p>
                   )}
 
                   {decide && inReview && (
@@ -286,10 +307,10 @@ export default function MerchantDetailPage() {
 
               {manage && (
                 <Card>
-                  <CardHeader><CardTitle className="text-base">Owner team</CardTitle></CardHeader>
+                  <CardHeader><CardTitle className="text-base font-semibold">Owner team</CardTitle></CardHeader>
                   <CardContent className="flex gap-2">
-                    <Input value={team} maxLength={40} onChange={(e) => setTeam(e.target.value)} aria-label="Owner team" />
-                    <Button variant="outline" disabled={busy || !team.trim() || team.trim() === m.owner_team}
+                    <Input className="h-10" value={team} maxLength={40} onChange={(e) => setTeam(e.target.value)} aria-label="Owner team" />
+                    <Button variant="outline" className="h-10" disabled={busy || !team.trim() || team.trim() === m.owner_team}
                       onClick={() => run(`/api/admin/merchants/${id}`, jsonBody("PATCH", { owner_team: team.trim() }), "Owner team updated.")}>
                       Save
                     </Button>
@@ -299,9 +320,9 @@ export default function MerchantDetailPage() {
               {!manage && <p className="text-xs text-muted-foreground">Owner team: {m.owner_team || "-"}</p>}
 
               <Card>
-                <CardHeader><CardTitle className="text-base">Money</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">Money</CardTitle></CardHeader>
                 <CardContent>
-                  <Link href={`/finance/merchants/${id}`} className="text-sm text-primary-text hover:underline">Balances, earnings and payouts</Link>
+                  <Link href={`/finance/merchants/${id}`} className="inline-flex min-h-10 items-center text-sm text-primary-text hover:underline">Balances, earnings and payouts</Link>
                 </CardContent>
               </Card>
             </div>

@@ -114,42 +114,42 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
         <div className="space-y-4">
           {field("Applies to", (
             <Select value={f.scope} onValueChange={(v) => set({ scope: v, category: "" })}>
-              <SelectTrigger aria-label="Scope"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Scope"><SelectValue /></SelectTrigger>
               <SelectContent>{scopes.map((x) => <SelectItem key={x.v} value={x.v}>{x.l}</SelectItem>)}</SelectContent>
             </Select>
           ))}
 
           {(f.scope === "service_line" || f.scope === "category") && field("Service line", (
             <Select value={f.service_line} onValueChange={(v) => set({ service_line: v, category: "" })}>
-              <SelectTrigger aria-label="Service line"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Service line"><SelectValue /></SelectTrigger>
               <SelectContent>{lines.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}</SelectContent>
             </Select>
           ))}
           {f.scope === "category" && field("Category", (
             <Select value={f.category} onValueChange={(v) => set({ category: v })}>
-              <SelectTrigger aria-label="Category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
               <SelectContent>{(CATEGORIES[f.service_line] || []).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           ))}
           {f.scope === "merchant" && field("Merchant", <MerchantSearch value={f.merchant} onChange={(m) => set({ merchant: m })} />)}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {field("Percent (%)", numInput("percent", "8"))}
             {field("Fixed amount", numInput("fixed_amount", "0"), "Only applies in its currency.")}
           </div>
           {field("Currency", (
             <Select value={f.currency} onValueChange={(v) => set({ currency: v })}>
-              <SelectTrigger aria-label="Currency"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Currency"><SelectValue /></SelectTrigger>
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           ), "Used by the fixed amount, minimum, maximum and waive-above values. A percent-only rule applies in every currency.")}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {field("Minimum fee", numInput("min_fee"))}
             {field("Maximum fee", numInput("max_fee"))}
           </div>
           {kind === "payout" && field("Waive above", numInput("waive_above"), "Payouts at or above this amount have no fee.")}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {field("Starts", <Input type="date" value={f.starts_at} onChange={(e) => set({ starts_at: e.target.value })} />)}
             {field("Ends", <Input type="date" value={f.ends_at} onChange={(e) => set({ ends_at: e.target.value })} />)}
           </div>
@@ -161,10 +161,10 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
 
         <ErrorBanner message={error} />
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button className="bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save rule"}</Button>
+          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save rule"}</Button>
         </DialogFooter>
-        {problem && <p className="-mt-2 text-right text-xs text-muted-foreground">{problem}</p>}
+        {problem && <p className="-mt-2 text-right text-sm text-muted-foreground" role="status">{problem}</p>}
       </DialogContent>
     </Dialog>
   )

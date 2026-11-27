@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CheckCircle2 } from "lucide-react"
+import { EmptyState } from "@/components/office/empty-state"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { ErrorBanner } from "@/components/finance/finance-ui"
@@ -56,21 +58,21 @@ export function ExceptionsView({ onOpenOrder }: { onOpenOrder: (id: string) => v
             type="button"
             aria-pressed={chip === c.key}
             onClick={() => setChip(c.key)}
-            className={`rounded-full border px-3 py-1 text-sm ${chip === c.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+            className={`h-9 rounded-full border px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${chip === c.key ? "border-primary bg-primary-tint text-primary-text" : "border-border bg-card text-muted-foreground hover:bg-muted/50"}`}
           >
             {c.label}{data ? ` · ${c.key === "all" ? data.exceptions.length : count(c.key)}` : ""}
           </button>
         ))}
-        <Button size="sm" variant="outline" className="ml-auto" onClick={() => void load()}>Refresh</Button>
+        <Button variant="outline" className="ml-auto" onClick={() => void load()}>Refresh</Button>
       </div>
       {error && (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <ErrorBanner message={error} />
-          <Button size="sm" variant="outline" onClick={() => void load()}>Try again</Button>
+          <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
         </div>
       )}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className={`overflow-x-auto ${sel ? "lg:col-span-2" : "lg:col-span-3"}`}>
+        <Card className={`gap-0 overflow-hidden py-0 ${sel ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -86,20 +88,20 @@ export function ExceptionsView({ onOpenOrder }: { onOpenOrder: (id: string) => v
                   <TableRow key={i}><TableCell colSpan={4}><Skeleton className="h-5 w-full" /></TableCell></TableRow>
                 ))
               ) : rows.length === 0 ? (
-                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">{error ? "Could not load exceptions." : "No delivery or pickup exceptions."}</TableCell></TableRow>
+                <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="p-0"><EmptyState icon={CheckCircle2} title={error ? "Could not load exceptions" : chip === "all" ? "No delivery or pickup exceptions" : "No exceptions of this type"} hint={error ? "Retry to load them again." : "Orders with a delivery or pickup problem appear here."} /></TableCell></TableRow>
               ) : (
                 rows.map((e) => (
                   <TableRow
                     key={`${e.orderId}-${e.kind}`}
                     tabIndex={0}
                     aria-selected={sel?.orderId === e.orderId && sel.kind === e.kind}
-                    className={`cursor-pointer ${sel?.orderId === e.orderId && sel.kind === e.kind ? "bg-muted" : ""}`}
+                    className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${sel?.orderId === e.orderId && sel.kind === e.kind ? "bg-muted" : ""}`}
                     onClick={() => setSel(e)}
                     onKeyDown={(ev) => { if (ev.key === "Enter") setSel(e) }}
                   >
                     <TableCell><span className="font-medium">{e.publicId}</span><span className="block max-w-xs truncate text-xs text-muted-foreground">{e.title}</span></TableCell>
-                    <TableCell><span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs text-warning-text">{EXCEPTION_LABEL[e.kind] || e.kind}</span></TableCell>
-                    <TableCell><Link href={`/merchants/${e.merchantId}`} className="text-primary-text hover:underline" onClick={(ev) => ev.stopPropagation()}>Merchant</Link></TableCell>
+                    <TableCell><span className="inline-flex whitespace-nowrap rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning-text">{EXCEPTION_LABEL[e.kind] || e.kind}</span></TableCell>
+                    <TableCell><Link href={`/merchants/${e.merchantId}`} className="rounded-sm text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(ev) => ev.stopPropagation()}>Merchant</Link></TableCell>
                     <TableCell className="text-right tabular-nums">{ageText(e.since)}</TableCell>
                   </TableRow>
                 ))
@@ -142,10 +144,10 @@ function ExceptionPanel({ item, data, onClose, onOpenOrder, onChanged }: { item:
   }
 
   return (
-    <Card className="space-y-3 p-4 text-sm lg:sticky lg:top-4 lg:self-start">
+    <Card className="gap-3 p-4 text-sm lg:sticky lg:top-4 lg:self-start">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-base font-semibold">{item.publicId}</p>
+          <h2 className="font-mono text-base font-semibold">{item.publicId}</h2>
           <p className="text-muted-foreground">{item.title}</p>
         </div>
         <Button size="sm" variant="ghost" onClick={onClose}>Close</Button>
@@ -160,7 +162,7 @@ function ExceptionPanel({ item, data, onClose, onOpenOrder, onChanged }: { item:
         {o?.canCancel && <Button size="sm" variant="destructive" onClick={() => setCancelling(true)}>Cancel order</Button>}
       </div>
       {!o ? (
-        !error && <p className="text-muted-foreground">Loading order...</p>
+        !error && <div className="space-y-2" aria-busy="true" aria-label="Loading the order"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
       ) : o.canCancel ? (
         <p className="text-xs text-muted-foreground">Cancel works before the seller accepts. The buyer is refunded through the existing refund queue.</p>
       ) : (

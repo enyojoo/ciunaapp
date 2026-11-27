@@ -110,7 +110,7 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
       <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-3">
+            <DialogTitle className="flex flex-wrap items-center gap-3">
               Payout <FinanceStatusBadge status={p.status} />
             </DialogTitle>
             <DialogDescription>Requested {formatDateTime(p.requested_at)}</DialogDescription>
@@ -137,13 +137,13 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
 
           {act && (
             <div className="space-y-3 rounded-md border p-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-sm font-medium">Payout destination</p>
                   <p className="text-xs text-muted-foreground">Showing the full details is recorded in the audit log with your name.</p>
                 </div>
                 {!reveal && (
-                  <Button variant="outline" size="sm" onClick={showDetails} disabled={revealing}>
+                  <Button variant="outline" className="h-10" onClick={showDetails} disabled={revealing}>
                     {revealing ? "Loading..." : "Show payout details"}
                   </Button>
                 )}
@@ -151,7 +151,7 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
               {reveal && (
                 <>
                   {reveal.details ? (
-                    <dl className="divide-y rounded-md bg-muted/50 px-3">
+                    <dl className="divide-y rounded-md bg-neutral-surface px-3">
                       {Object.entries(reveal.details).map(([k, v]) => (
                         <DetailRow key={k} label={k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}>
                           <span className="select-all font-mono text-xs">{v}</span>
@@ -161,7 +161,7 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
                   ) : (
                     <p className="text-sm text-warning-text">The destination details could not be read. Do not pay this out; ask the merchant to re-add the method.</p>
                   )}
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-sm">Method <VerifiedBadge verified={reveal.verified} /></div>
                     <label className="flex items-center gap-2 text-sm">
                       Verified
@@ -179,13 +179,13 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
           )}
 
           {act && open && (
-            <DialogFooter className="gap-2 sm:justify-between">
-              <Button variant="destructive" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
-              <div className="flex gap-2">
+            <DialogFooter className="gap-2 sm:justify-end">
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="destructive" className="h-10" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
                 {p.status === "requested" && (
-                  <Button variant="outline" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
+                  <Button variant="outline" className="h-10" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
                 )}
-                <Button className="bg-primary text-primary-foreground" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
+                <Button className="h-10 bg-primary text-primary-foreground" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
               </div>
             </DialogFooter>
           )}

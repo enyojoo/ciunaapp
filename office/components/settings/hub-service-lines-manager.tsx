@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useRef, useState } from "react"
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -370,16 +371,17 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hub Services</CardTitle>
+        <CardTitle>Hub services</CardTitle>
+        <CardDescription>The tiles on the customer Home grid: on or off, order, title and icon.</CardDescription>
         <CardAction>
           <Button
             type="button"
-            className="bg-primary hover:bg-primary/90"
+            className="h-10"
             onClick={openAdd}
             disabled={!settingsBootComplete}
           >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Service Line
+            <Plus className="h-4 w-4" aria-hidden />
+            Add service line
           </Button>
         </CardAction>
       </CardHeader>
@@ -404,6 +406,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                     <TableCell>
                       <Switch
                         checked={row.is_enabled}
+                        aria-label={`${row.title} shown on Home`}
                         disabled={listRefreshing}
                         onCheckedChange={(v) => void patch(row.id, { is_enabled: v })}
                       />
@@ -423,11 +426,13 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="icon"
+                        className="size-10"
+                        aria-label={`Edit ${row.title}`}
                         disabled={listRefreshing}
                         onClick={() => openEdit(row)}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4" aria-hidden />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -438,25 +443,21 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         ) : null}
 
         {showEmpty ? (
-          <div className="py-8 text-center text-muted-foreground">
-            <Store className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <p>No hub service lines yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">Add a line to show tiles on the customer hub home screen.</p>
-          </div>
+          <EmptyState icon={Store} title="No hub service lines yet" hint="Add a line to show a tile on the customer Home screen." />
         ) : null}
 
         <Dialog open={editOpen} onOpenChange={(o) => !o && closeDialogs()}>
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Edit hub service line</DialogTitle>
             </DialogHeader>
             {formFields}
-            {formError ? <p className="text-sm text-destructive-text">{formError}</p> : null}
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button type="button" variant="outline" onClick={closeDialogs}>
+            {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
+            <DialogFooter className="gap-2 sm:space-x-0">
+              <Button type="button" variant="outline" className="h-10" onClick={closeDialogs}>
                 Cancel
               </Button>
-              <Button type="button" onClick={() => void saveEdit()} disabled={saving}>
+              <Button type="button" className="h-10" onClick={() => void saveEdit()} disabled={saving}>
                 {saving ? "Saving…" : "Save"}
               </Button>
             </DialogFooter>
@@ -464,17 +465,17 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         </Dialog>
 
         <Dialog open={addOpen} onOpenChange={(o) => !o && closeDialogs()}>
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Add hub service line</DialogTitle>
             </DialogHeader>
             {formFields}
-            {formError ? <p className="text-sm text-destructive-text">{formError}</p> : null}
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button type="button" variant="outline" onClick={closeDialogs}>
+            {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
+            <DialogFooter className="gap-2 sm:space-x-0">
+              <Button type="button" variant="outline" className="h-10" onClick={closeDialogs}>
                 Cancel
               </Button>
-              <Button type="button" onClick={() => void saveAdd()} disabled={saving}>
+              <Button type="button" className="h-10" onClick={() => void saveAdd()} disabled={saving}>
                 {saving ? "Creating…" : "Create"}
               </Button>
             </DialogFooter>

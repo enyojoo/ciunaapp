@@ -51,7 +51,9 @@ export function DecisionDialog({
             ))}
           </div>
         )}
+        <label htmlFor="decision-reason" className="text-sm font-medium text-foreground">Reason</label>
         <Textarea
+          id="decision-reason"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={4}
@@ -62,10 +64,10 @@ export function DecisionDialog({
         />
         {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
           <Button
             variant={destructive ? "destructive" : "default"}
-            className={destructive ? undefined : "bg-primary text-primary-foreground"}
+            className={destructive ? "h-10" : "h-10 bg-primary text-primary-foreground"}
             disabled={!valid || busy}
             onClick={() => onConfirm(reason.trim())}
           >

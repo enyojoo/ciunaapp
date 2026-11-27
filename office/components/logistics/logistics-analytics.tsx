@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Truck } from "lucide-react"
+import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ErrorBanner } from "@/components/finance/finance-ui"
 import { api } from "@/components/merchants/merchant-lib"
@@ -14,7 +16,7 @@ const pct = (num: number, den: number) => (den > 0 ? `${Math.round((num / den) *
 
 function Tile({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <Card className="p-4">
+    <Card className="gap-0 p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
@@ -42,15 +44,15 @@ export function LogisticsAnalytics({ days }: { days: number }) {
 
   if (error) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <ErrorBanner message={error} />
-        <Button size="sm" variant="outline" onClick={() => void load()}>Try again</Button>
+        <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
       </div>
     )
   }
   if (loading || !data) {
     return (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="Loading analytics">
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}
       </div>
     )
@@ -61,9 +63,9 @@ export function LogisticsAnalytics({ days }: { days: number }) {
   const total = o ? o.pickup + o.deliveryRequest + o.zoneDelivery : 0
   const closedPickups = s ? s.collected + s.notCollected : 0
   const mix = [
-    { key: "Pickup", n: o?.pickup ?? 0, cls: "bg-primary" },
-    { key: "Delivery request", n: o?.deliveryRequest ?? 0, cls: "bg-primary/50" },
-    { key: "Zone delivery", n: o?.zoneDelivery ?? 0, cls: "bg-muted-foreground/40" },
+    { key: "Pickup", n: o?.pickup ?? 0, cls: "bg-primary text-primary-foreground" },
+    { key: "Delivery request", n: o?.deliveryRequest ?? 0, cls: "bg-primary-tint text-primary-text" },
+    { key: "Zone delivery", n: o?.zoneDelivery ?? 0, cls: "bg-neutral-surface text-neutral-text" },
   ]
   const none = { started: 0, placed: 0 }
   const funnel = s?.checkout ?? { pickup: none, deliveryRequest: none, zoneDelivery: none }
@@ -72,7 +74,7 @@ export function LogisticsAnalytics({ days }: { days: number }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Delivery request share" value={pct(o?.deliveryRequest ?? 0, total)} hint={`${o?.deliveryRequest ?? 0} of ${total} paid Food and Mart orders`} />
         <Tile label="Median time paid to arranged" value={s?.medianMinutesToArranged == null ? "—" : `${s.medianMinutesToArranged} min`} hint={`${arranged} delivery requests arranged`} />
         <Tile label="Uncollected rate" value={pct(s?.notCollected ?? 0, closedPickups)} hint={`${s?.notCollected ?? 0} not collected of ${closedPickups} pickups that ended`} />
@@ -83,10 +85,10 @@ export function LogisticsAnalytics({ days }: { days: number }) {
         />
       </div>
 
-      <Card className="space-y-3 p-4">
+      <Card className="gap-3 p-4">
         <h2 className="text-base font-semibold">Way of receiving</h2>
         {total === 0 ? (
-          <p className="text-sm text-muted-foreground">No paid pickup or delivery orders in this period.</p>
+          <EmptyState icon={Truck} title="No paid pickup or delivery orders" hint="The split appears once orders are paid in this period." className="py-6" />
         ) : (
           <>
             <div role="img" aria-label={`Share of orders: ${mix.map((m) => `${m.key} ${pct(m.n, total)}`).join(", ")}`} className="flex h-8 overflow-hidden rounded-md">
@@ -108,7 +110,7 @@ export function LogisticsAnalytics({ days }: { days: number }) {
         )}
       </Card>
 
-      <Card className="space-y-3 p-4">
+      <Card className="gap-3 p-4">
         <div>
           <h2 className="text-base font-semibold">Checkout funnel</h2>
           <p className="text-xs text-muted-foreground">Buyers who opened checkout with each way of receiving, against buyers who placed an order with it. Approximate: a buyer who placed one order and abandoned another counts as placed.</p>
@@ -128,7 +130,7 @@ export function LogisticsAnalytics({ days }: { days: number }) {
         </Table>
       </Card>
 
-      <Card className="space-y-2 p-4 text-sm">
+      <Card className="gap-2 p-4 text-sm">
         <h2 className="text-base font-semibold">Signals</h2>
         <ul className="space-y-1">
           <li>{waiting} delivery request{waiting === 1 ? "" : "s"} waiting for the seller to arrange a carrier.</li>

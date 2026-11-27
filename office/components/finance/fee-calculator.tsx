@@ -55,14 +55,14 @@ export function FeeCalculator({ rules, plans }: { rules: RuleRow[]; plans: PlanR
 
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Fee calculator</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base font-semibold">Fee calculator</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">Preview the fee an order or payout would get under the rules and plans in force now. Pick a merchant to include its rules and plan.</p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="space-y-1.5">
             <Label>Fee type</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as "commission" | "payout")}>
-              <SelectTrigger aria-label="Fee type"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Fee type"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="commission">Commission on an order</SelectItem>
                 <SelectItem value="payout">Fee on a payout</SelectItem>
@@ -72,7 +72,7 @@ export function FeeCalculator({ rules, plans }: { rules: RuleRow[]; plans: PlanR
           <div className="space-y-1.5">
             <Label>Currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger aria-label="Currency"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label="Currency"><SelectValue /></SelectTrigger>
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -85,14 +85,14 @@ export function FeeCalculator({ rules, plans }: { rules: RuleRow[]; plans: PlanR
               <div className="space-y-1.5">
                 <Label>Service line</Label>
                 <Select value={line} onValueChange={(v) => { setLine(v); setCategory("none") }}>
-                  <SelectTrigger aria-label="Service line"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-10" aria-label="Service line"><SelectValue /></SelectTrigger>
                   <SelectContent>{SERVICE_LINES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
                 <Label>Category</Label>
                 <Select value={category} onValueChange={setCategory} disabled={cats.length === 0}>
-                  <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-10" aria-label="Category"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Any</SelectItem>
                     {cats.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -108,7 +108,7 @@ export function FeeCalculator({ rules, plans }: { rules: RuleRow[]; plans: PlanR
           </div>
         </div>
 
-        <div className="rounded-md bg-muted/50 px-4 py-3 text-sm" aria-live="polite">
+        <div className="rounded-md bg-neutral-surface px-4 py-3 text-sm" aria-live="polite">
           {!result ? <span className="text-muted-foreground">Enter an amount above zero.</span> : (
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
               <span>Fee <span className="text-lg font-semibold tabular-nums">{formatMoney(result.fee, currency)}</span></span>

@@ -42,7 +42,7 @@ export function SavedViews({ scope, current, onApply }: { scope: "merchants" | "
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" disabled={unavailable} title={unavailable ? "Saved views are not set up on this environment yet" : undefined}>
+          <Button variant="outline" className="h-10" disabled={unavailable} title={unavailable ? "Saved views are not set up on this environment yet" : undefined}>
             <Bookmark className="mr-1.5 h-4 w-4" aria-hidden />Views{views.length ? ` (${views.length})` : ""}
           </Button>
         </DropdownMenuTrigger>

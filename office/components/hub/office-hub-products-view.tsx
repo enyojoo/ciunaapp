@@ -6,13 +6,16 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHeader } from "@/components/office/page-header"
+import { EmptyState } from "@/components/office/empty-state"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, Pencil, Loader2, ImagePlus } from "lucide-react"
+import { Plus, Pencil, Loader2, ImagePlus, Package, Search, X, ExternalLink } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { categoryMatchesSlug, hubProductBelongsToServiceLine } from "@/lib/hub-slug"
 import { type HubMarketplaceLineSlug } from "@/lib/hub-office-paths"
@@ -189,6 +192,9 @@ export function OfficeHubProductsView({
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState("")
+  const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState("all")
   const [uploadingImage, setUploadingImage] = useState(false)
   const [slaTimer, setSlaTimer] = useState({ hours: 1, minutes: 0, seconds: 0 })
   const [hubVendors, setHubVendors] = useState<{ id: string; name: string; service_line_slug: string }[]>(
@@ -337,7 +343,16 @@ export function OfficeHubProductsView({
     }
   }, [])
 
+  const retryLoad = () => {
+    setError(null)
+    setLoading(true)
+    loadProducts()
+      .catch(() => setError("Could not load Hub products"))
+      .finally(() => setLoading(false))
+  }
+
   const openCreate = () => {
+    setFormError("")
     setEditingId(null)
     resetForm()
     setDialogOpen(true)
@@ -348,6 +363,7 @@ export function OfficeHubProductsView({
       const res = await officeFetch(`/api/admin/hub/products/${id}`)
       if (!res.ok) throw new Error("Failed to load product")
       const { product } = await res.json()
+      setFormError("")
       setEditingId(id)
       setForm({
         title: product.title || "",
@@ -400,24 +416,25 @@ export function OfficeHubProductsView({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (form.fulfillment_type === "vendor" && !String(form.vendor_id || "").trim()) {
-      alert("Choose a vendor for Vendor fulfillment.")
+      setFormError("Choose a vendor for Vendor fulfillment.")
       return
     }
     if (form.pricing_type === "fixed") {
       const list = Number(form.list_price)
       if (!Number.isFinite(list) || list <= 0) {
-        alert("List price is required and must be greater than zero.")
+        setFormError("List price is required and must be greater than zero.")
         return
       }
       const saleRaw = String(form.sale_price || "").trim()
       if (saleRaw) {
         const sale = Number(saleRaw)
         if (!Number.isFinite(sale) || sale <= 0) {
-          alert("Sale price must be greater than zero when provided.")
+          setFormError("Sale price must be greater than zero when provided.")
           return
         }
       }
     }
+    setFormError("")
     setSaving(true)
     try {
       const body: Record<string, unknown> = {
@@ -463,7 +480,7 @@ export function OfficeHubProductsView({
       setEditingId(null)
       resetForm()
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Save failed")
+      setFormError(err instanceof Error ? err.message : "Save failed")
     } finally {
       setSaving(false)
     }
@@ -473,628 +490,571 @@ export function OfficeHubProductsView({
     if (initialEditId) void openEdit(initialEditId)
   }, [initialEditId])
 
+  const currencyOptions = (
+    officeData?.currencies?.length
+      ? officeData.currencies.filter((c: { code?: string; status?: string }) => c?.code && c.status !== "inactive")
+      : [{ code: "USD", name: "US Dollar", flag_svg: "" }]
+  ) as { code: string; name?: string; flag_svg?: string }[]
+  const renderCurrencyItems = () =>
+    currencyOptions.map((c) => (
+      <SelectItem key={c.code} value={c.code}>
+        <span className="inline-flex items-center gap-2">
+          {c.flag_svg ? <span className="h-4 w-4 shrink-0" dangerouslySetInnerHTML={{ __html: c.flag_svg }} /> : null}
+          <span>{c.code}</span>
+          {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
+        </span>
+      </SelectItem>
+    ))
+
+  const filtersActive = search.trim() !== "" || statusFilter !== "all"
+  const shownProducts = displayedProducts.filter((p) => {
+    if (statusFilter !== "all" && p.status !== statusFilter) return false
+    const q = search.trim().toLowerCase()
+    if (!q) return true
+    return `${p.title} ${p.category} ${p.main_category ?? ""}`.toLowerCase().includes(q)
+  })
+
+  const priceCell = (p: HubProduct) => {
+    if (p.pricing_type !== "fixed") return `Fee ${p.fee_percent ?? 0}%`
+    const list = p.list_price != null ? Number(p.list_price) : p.fixed_amount != null ? Number(p.fixed_amount) : null
+    const sale = p.sale_price != null ? Number(p.sale_price) : null
+    const cur = p.fixed_currency ?? ""
+    if (list == null || !Number.isFinite(list)) return "—"
+    if (sale != null && Number.isFinite(sale) && sale > 0 && sale !== list) {
+      return (
+        <span>
+          <span className="font-medium">{sale}</span> {cur}
+          <span className="block text-xs text-muted-foreground">
+            list {list} {cur}
+          </span>
+        </span>
+      )
+    }
+    return `${list} ${cur}`.trim()
+  }
+
   return (
     <OfficeDashboardLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              {fixedLineSlug === "food" ? "Food" : "Mart"} products
-            </h1>
-          </div>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={openCreate}>
-                <Plus className="h-4 w-4 mr-2" />
-                New product
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-              <DialogHeader>
-                <DialogTitle>
-                  {editingId ? `Edit ${lineTitle} product` : `New ${lineTitle} product`}
-                </DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="title">Title</Label>
-                  <Input
-                    id="title"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="short">Short description</Label>
-                  <Input
-                    id="short"
-                    value={form.short_description}
-                    onChange={(e) => setForm({ ...form, short_description: e.target.value })}
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-stretch">
-                  <div className="space-y-2 flex flex-col">
-                    <Label htmlFor="image">Product image</Label>
-                    <label
-                      htmlFor="image"
-                      className="flex h-[220px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-paper px-4 py-5 text-center hover:bg-neutral-surface"
-                    >
-                      <ImagePlus className="h-5 w-5 text-muted-foreground" />
-                      <span className="text-sm font-medium text-foreground">
-                        {uploadingImage ? "Uploading..." : "Click to upload product image"}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        PNG, JPG, WEBP - max 5MB. Recommended 4:3 ratio (1200 x 900px), not square.
-                      </span>
-                    </label>
-                    <Input
-                      id="image"
-                      type="file"
-                      className="hidden"
-                      accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0]
-                        if (!file) return
-                        try {
-                          setUploadingImage(true)
-                          const url = await uploadHubProductImage(file)
-                          setForm((prev) => ({ ...prev, image_url: url }))
-                        } catch (err) {
-                          alert(err instanceof Error ? err.message : "Image upload failed")
-                        } finally {
-                          setUploadingImage(false)
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="space-y-2 flex flex-col">
-                    <Label>Preview</Label>
-                    <div className="h-[220px] w-full overflow-hidden rounded-lg border bg-neutral-surface">
-                      {form.image_url ? (
-                        <div className="h-full w-full flex items-center justify-center p-2">
-                          <div className="h-full w-full overflow-hidden rounded-md bg-neutral-surface">
-                            <img
-                              src={form.image_url}
-                              alt="Product preview"
-                              className="h-full w-full object-contain"
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center p-2">
-                          <div className="aspect-[4/3] w-full max-h-full rounded-md border border-dashed border-border bg-paper flex items-center justify-center text-xs text-muted-foreground">
-                            4:3 preview area
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <Label>Shows in the app under</Label>
-                  <Select value={form.main_category || ""} onValueChange={(v) => setForm({ ...form, main_category: v })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder={fixedLineSlug === "food" ? "Choose a meal type" : "Choose an aisle"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {HUB_PRODUCT_MAIN_CATEGORIES[fixedLineSlug].map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Where customers find it when they browse {lineTitle}. Category below is the store&apos;s own menu section.
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Category</Label>
-                    <div className="relative">
-                      <Input
-                        value={form.category}
-                        onFocus={() => setCategoryMenuOpen(true)}
-                        onBlur={() => setTimeout(() => setCategoryMenuOpen(false), 120)}
-                        onChange={(e) => {
-                          setForm({ ...form, category: e.target.value })
-                          setCategoryMenuOpen(true)
-                        }}
-                        placeholder="Select or type category"
-                      />
-                      {categoryMenuOpen ? (
-                        <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-white shadow-sm">
-                          {filteredCategories.length > 0 ? (
-                            filteredCategories.map((c) => (
-                              <button
-                                key={c}
-                                type="button"
-                                className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => {
-                                  setForm({ ...form, category: c })
-                                  setCategoryMenuOpen(false)
-                                }}
-                              >
-                                {c}
-                              </button>
-                            ))
-                          ) : (
-                            <div className="px-3 py-2 text-sm text-muted-foreground">
-                              No suggestion. Press save to use custom value.
-                            </div>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="col-span-full space-y-2">
-                    <Label>Full description</Label>
-                    <Textarea
-                      value={form.long_description}
-                      onChange={(e) => setForm({ ...form, long_description: e.target.value })}
-                    />
-                    <label className="flex gap-2">
-                      <input
-                        type="checkbox"
-                        checked={form.require_phone}
-                        onChange={(e) => setForm({ ...form, require_phone: e.target.checked })}
-                      />
-                      Require phone
-                    </label>
-                    <Label>Checkout fields (JSON: key, label, type, required, options)</Label>
-                    <Textarea
-                      value={form.form_schema_text}
-                      onChange={(e) => setForm({ ...form, form_schema_text: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label>Status</Label>
-                    <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="draft">Draft</SelectItem>
-                        <SelectItem value="live">Live</SelectItem>
-                        <SelectItem value="archived">Archived</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Fulfillment</Label>
-                    <Select
-                      value={form.fulfillment_mode}
-                      onValueChange={(v: "digital" | "delivery" | "pickup") =>
-                        setForm({
-                          ...form,
-                          fulfillment_mode: v,
-                          fulfillment_type:
-                            v === "digital" ? "online" : v === "delivery" ? "in_person" : "vendor",
-                          require_phone: v !== "digital",
-                        })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="digital">Digital — Office delivers privately</SelectItem>
-                        <SelectItem value="delivery">Delivery — eligible address required</SelectItem>
-                        <SelectItem value="pickup">Pickup — vendor location</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="vendor-search">
-                      {form.fulfillment_type === "vendor" ? "Vendor" : "Storefront vendor (optional)"}
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="vendor-search"
-                        value={vendorSearch}
-                        onFocus={() => setVendorMenuOpen(true)}
-                        onBlur={() => setTimeout(() => setVendorMenuOpen(false), 150)}
-                        onChange={(e) => {
-                          setVendorSearch(e.target.value)
-                          setVendorMenuOpen(true)
-                          setForm({ ...form, vendor_id: "" })
-                        }}
-                        placeholder="Search vendors…"
-                      />
-                      {vendorMenuOpen ? (
-                        <div className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-white shadow-sm">
-                          {filteredLineVendors.length > 0 ? (
-                            filteredLineVendors.map((v) => (
-                              <button
-                                key={v.id}
-                                type="button"
-                                className="w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => {
-                                  setForm({ ...form, vendor_id: v.id })
-                                  setVendorSearch(v.name)
-                                  setVendorMenuOpen(false)
-                                }}
-                              >
-                                {v.name}
-                              </button>
-                            ))
-                          ) : (
-                            <div className="px-3 py-2 text-sm text-muted-foreground">No matching vendors.</div>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 rounded-md border border-border bg-paper px-3 py-2">
-                  <Checkbox
-                    id="hub-featured"
-                    checked={form.is_featured}
-                    onCheckedChange={(v) => setForm({ ...form, is_featured: v === true })}
-                  />
-                  <Label htmlFor="hub-featured" className="text-sm font-normal cursor-pointer">
-                    Featured (shows first in app {lineTitle} catalog)
-                  </Label>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Pricing type</Label>
-                    <Select
-                      value={form.pricing_type}
-                      onValueChange={(v) => setForm({ ...form, pricing_type: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="fixed">Fixed amount</SelectItem>
-                        <SelectItem value="user_input">User input amount</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Fee %</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min={0}
-                      value={form.fee_percent}
-                      onChange={(e) => setForm({ ...form, fee_percent: e.target.value })}
-                    />
-                  </div>
-                </div>
-                {form.pricing_type === "fixed" ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div>
-                      <Label>List price</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min={0.01}
-                        value={form.list_price}
-                        onChange={(e) => setForm({ ...form, list_price: e.target.value })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Sale price (optional)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min={0.01}
-                        value={form.sale_price}
-                        onChange={(e) => setForm({ ...form, sale_price: e.target.value })}
-                        placeholder="Same as list if empty"
-                      />
-                    </div>
-                    <div>
-                      <Label>Currency</Label>
-                      <Select
-                        value={form.fixed_currency}
-                        onValueChange={(v) => setForm({ ...form, fixed_currency: v })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select currency" />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-[220px] overflow-y-auto">
-                          {(officeData?.currencies?.length
-                            ? officeData.currencies.filter(
-                                (c: { code?: string; status?: string }) => c?.code && c.status !== "inactive",
-                              )
-                            : [{ code: "USD", name: "US Dollar", flag_svg: "" }]
-                          ).map((c: { code: string; name?: string; flag_svg?: string }) => (
-                            <SelectItem key={c.code} value={c.code}>
-                              <span className="inline-flex items-center gap-2">
-                                {c.flag_svg ? (
-                                  <span
-                                    className="h-4 w-4 shrink-0"
-                                    dangerouslySetInnerHTML={{ __html: c.flag_svg }}
-                                  />
-                                ) : null}
-                                <span>{c.code}</span>
-                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Default input currency</Label>
-                      <Select
-                        value={form.default_input_currency}
-                        onValueChange={(v) => setForm({ ...form, default_input_currency: v })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select currency" />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-[220px] overflow-y-auto">
-                          {(officeData?.currencies?.length
-                            ? officeData.currencies.filter(
-                                (c: { code?: string; status?: string }) => c?.code && c.status !== "inactive",
-                              )
-                            : [{ code: "USD", name: "US Dollar", flag_svg: "" }]
-                          ).map((c: any) => (
-                            <SelectItem key={c.code} value={c.code}>
-                              <span className="inline-flex items-center gap-2">
-                                {c.flag_svg ? (
-                                  <span
-                                    className="h-4 w-4 shrink-0"
-                                    dangerouslySetInnerHTML={{ __html: c.flag_svg }}
-                                  />
-                                ) : null}
-                                <span>{c.code}</span>
-                                {c.name ? <span className="text-muted-foreground">— {c.name}</span> : null}
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Funded min (optional)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={form.funded_min}
-                        onChange={(e) => setForm({ ...form, funded_min: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label>Funded max (optional)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={form.funded_max}
-                        onChange={(e) => setForm({ ...form, funded_max: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                )}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Stock quantity (optional)</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={form.stock_quantity}
-                      onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })}
-                      placeholder="Unlimited if empty"
-                    />
-                  </div>
-                  <div className="flex items-end pb-2">
-                    <label className="flex items-center gap-2 text-sm text-foreground">
-                      <input
-                        type="checkbox"
-                        checked={form.sold_out}
-                        onChange={(e) => setForm({ ...form, sold_out: e.target.checked })}
-                        className="h-4 w-4 rounded border-border"
-                      />
-                      Mark sold out
-                    </label>
-                  </div>
-                </div>
-                <div>
-                  <Label>Delivery time</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    <div>
-                      <Label className="text-xs text-muted-foreground">H</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={slaTimer.hours}
-                        onChange={(e) =>
-                          setSlaTimer((prev) => ({
-                            ...prev,
-                            hours: Math.max(0, Number.parseInt(e.target.value, 10) || 0),
-                          }))
-                        }
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs text-muted-foreground">M</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={59}
-                        value={slaTimer.minutes}
-                        onChange={(e) =>
-                          setSlaTimer((prev) => ({
-                            ...prev,
-                            minutes: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)),
-                          }))
-                        }
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs text-muted-foreground">S</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={59}
-                        value={slaTimer.seconds}
-                        onChange={(e) =>
-                          setSlaTimer((prev) => ({
-                            ...prev,
-                            seconds: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)),
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setDialogOpen(false)}
-                    disabled={saving}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={saving}>
-                    {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                    {editingId ? "Save changes" : "Create product"}
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </div>
+      <div className="space-y-6">
+        <PageHeader
+          title={`${lineTitle} products`}
+          description={`What customers can order from ${lineTitle}. Draft products stay hidden in the app.`}
+          actions={
+            <Button className="h-10" onClick={openCreate}>
+              <Plus className="h-4 w-4" aria-hidden />
+              New product
+            </Button>
+          }
+        />
 
-        <Card>
-          <CardContent>
-            {loading && products.length === 0 ? (
-              <div className="space-y-3 py-2">
-                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
-                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
-                <div className="h-10 animate-pulse rounded-md bg-neutral-surface" />
-              </div>
-            ) : error ? (
-              <p className="text-destructive-text">{error}</p>
-            ) : products.length === 0 ? (
-              <p className="text-muted-foreground">No products yet. Create one to get started.</p>
-            ) : displayedProducts.length === 0 ? (
-              <p className="text-muted-foreground">No products for this line yet. Create one above.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Image</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Fulfillment</TableHead>
-                    <TableHead>Featured</TableHead>
-                    <TableHead>Price / fee</TableHead>
-                    <TableHead className="w-[100px]">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {displayedProducts.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell>
-                        <div className="h-10 w-10 rounded overflow-hidden bg-neutral-surface">
-                          {p.image_url ? (
-                            <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
-                          ) : null}
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-medium">{p.title}</TableCell>
-                      <TableCell>
-                        {p.main_category ? MAIN_LABEL[fixedLineSlug].get(p.main_category) ?? p.main_category : <span className="text-muted-foreground">Not set</span>}
-                        <div className="text-xs text-muted-foreground">{p.category}</div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {p.pricing_type === "user_input" ? "User input" : "Fixed"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            p.status === "live"
-                              ? "bg-success-surface text-success-text"
-                              : p.status === "archived"
-                                ? "bg-neutral-surface text-foreground"
-                                : "bg-warning-surface text-warning-text"
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="flex max-h-[92dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0 [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+            <DialogHeader className="border-b px-6 py-4 pr-12">
+              <DialogTitle>{editingId ? `Edit ${lineTitle} product` : `New ${lineTitle} product`}</DialogTitle>
+              <DialogDescription>Fill in the basics first. You can change anything later.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-6 py-5">
+                {formError ? (
+                  <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
+                    {formError}
+                  </p>
+                ) : null}
+
+                <FormSection title="Basics" help="The name and short line customers see first.">
+                  <Field label="Title" htmlFor="title">
+                    <Input id="title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+                  </Field>
+                  <Field label="Short description" htmlFor="short">
+                    <Input id="short" value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} />
+                  </Field>
+                  <Field label="Full description" htmlFor="long-desc">
+                    <Textarea id="long-desc" rows={4} value={form.long_description} onChange={(e) => setForm({ ...form, long_description: e.target.value })} />
+                  </Field>
+                </FormSection>
+
+                <FormSection title="Image" help="One photo, shown 4:3 in the app.">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="image">Product image</Label>
+                      <label
+                        htmlFor="image"
+                        className="flex h-[200px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-paper px-4 py-5 text-center transition-colors hover:bg-neutral-surface focus-within:ring-2 focus-within:ring-ring"
+                      >
+                        <ImagePlus className="h-5 w-5 text-muted-foreground" aria-hidden />
+                        <span className="text-sm font-medium text-foreground">
+                          {uploadingImage ? "Uploading…" : "Click to upload product image"}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          PNG, JPG, WEBP, max 5MB. Recommended 4:3 ratio (1200 x 900px), not square.
+                        </span>
+                      </label>
+                      <Input
+                        id="image"
+                        type="file"
+                        className="sr-only"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0]
+                          if (!file) return
+                          try {
+                            setUploadingImage(true)
+                            const url = await uploadHubProductImage(file)
+                            setForm((prev) => ({ ...prev, image_url: url }))
+                          } catch (err) {
+                            setFormError(err instanceof Error ? err.message : "Image upload failed")
+                          } finally {
+                            setUploadingImage(false)
                           }
-                        >
-                          {p.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {!p.fulfillment_type ? (
-                          <Badge variant="destructive">Needs review</Badge>
+                        }}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Preview</Label>
+                      <div className="h-[200px] w-full overflow-hidden rounded-lg border bg-neutral-surface">
+                        {form.image_url ? (
+                          <img src={form.image_url} alt="Product preview" className="h-full w-full object-contain" />
                         ) : (
-                          <span className="capitalize text-sm">
-                            {String(p.fulfillment_type).replace(/_/g, " ")}
-                          </span>
+                          <div className="flex h-full w-full items-center justify-center p-2">
+                            <div className="flex aspect-[4/3] max-h-full w-full items-center justify-center rounded-md border border-dashed border-border bg-paper text-xs text-muted-foreground">
+                              4:3 preview area
+                            </div>
+                          </div>
                         )}
-                      </TableCell>
-                      <TableCell>
-                        {p.is_featured ? (
-                          <Badge className="bg-warning-surface text-warning-text">Yes</Badge>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">No</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm text-foreground">
-                        {p.pricing_type === "fixed"
-                          ? (() => {
-                              const list =
-                                p.list_price != null
-                                  ? Number(p.list_price)
-                                  : p.fixed_amount != null
-                                    ? Number(p.fixed_amount)
-                                    : null
-                              const sale = p.sale_price != null ? Number(p.sale_price) : null
-                              const cur = p.fixed_currency ?? ""
-                              if (list == null || !Number.isFinite(list)) return "—"
-                              if (sale != null && Number.isFinite(sale) && sale > 0 && sale !== list) {
-                                return (
-                                  <span>
-                                    <span className="font-medium">{sale}</span> {cur}
-                                    <span className="text-muted-foreground">
-                                      {" "}
-                                      (list {list} {cur})
-                                    </span>
-                                  </span>
-                                )
-                              }
-                              return `${list} ${cur}`.trim()
-                            })()
-                          : `Fee ${p.fee_percent ?? 0}%`}
-                      </TableCell>
-                      <TableCell>
-                        <a
-                          className="mr-2 text-sm underline"
-                          href={`${process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com"}/hub/checkout/${p.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Preview
-                        </a>
-                        <Button variant="outline" size="sm" onClick={() => void openEdit(p.id)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+                      </div>
+                    </div>
+                  </div>
+                </FormSection>
+
+                <FormSection title="Where it shows" help="How customers find the product and who sells it.">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <Field
+                      label="Shows in the app under"
+                      htmlFor="main-category"
+                      hint={`Where customers find it when they browse ${lineTitle}.`}
+                    >
+                      <Select value={form.main_category || ""} onValueChange={(v) => setForm({ ...form, main_category: v })}>
+                        <SelectTrigger id="main-category">
+                          <SelectValue placeholder={fixedLineSlug === "food" ? "Choose a meal type" : "Choose an aisle"} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HUB_PRODUCT_MAIN_CATEGORIES[fixedLineSlug].map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field label="Category" htmlFor="category" hint="The store's own menu section. Pick one or type your own.">
+                      <div className="relative">
+                        <Input
+                          id="category"
+                          value={form.category}
+                          autoComplete="off"
+                          onFocus={() => setCategoryMenuOpen(true)}
+                          onBlur={() => setTimeout(() => setCategoryMenuOpen(false), 120)}
+                          onChange={(e) => {
+                            setForm({ ...form, category: e.target.value })
+                            setCategoryMenuOpen(true)
+                          }}
+                          placeholder="Select or type category"
+                        />
+                        {categoryMenuOpen ? (
+                          <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
+                            {filteredCategories.length > 0 ? (
+                              filteredCategories.map((c) => (
+                                <button
+                                  key={c}
+                                  type="button"
+                                  className="min-h-10 w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    setForm({ ...form, category: c })
+                                    setCategoryMenuOpen(false)
+                                  }}
+                                >
+                                  {c}
+                                </button>
+                              ))
+                            ) : (
+                              <div className="px-3 py-2 text-sm text-muted-foreground">No suggestion. Save to use your own value.</div>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+                    </Field>
+                    <Field label="Status" htmlFor="status">
+                      <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+                        <SelectTrigger id="status">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="draft">Draft</SelectItem>
+                          <SelectItem value="live">Live</SelectItem>
+                          <SelectItem value="archived">Archived</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field
+                      label={form.fulfillment_type === "vendor" ? "Vendor" : "Storefront vendor (optional)"}
+                      htmlFor="vendor-search"
+                    >
+                      <div className="relative">
+                        <Input
+                          id="vendor-search"
+                          value={vendorSearch}
+                          autoComplete="off"
+                          onFocus={() => setVendorMenuOpen(true)}
+                          onBlur={() => setTimeout(() => setVendorMenuOpen(false), 150)}
+                          onChange={(e) => {
+                            setVendorSearch(e.target.value)
+                            setVendorMenuOpen(true)
+                            setForm({ ...form, vendor_id: "" })
+                          }}
+                          placeholder="Search vendors…"
+                        />
+                        {vendorMenuOpen ? (
+                          <div className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
+                            {filteredLineVendors.length > 0 ? (
+                              filteredLineVendors.map((v) => (
+                                <button
+                                  key={v.id}
+                                  type="button"
+                                  className="min-h-10 w-full px-3 py-2 text-left text-sm hover:bg-neutral-surface"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    setForm({ ...form, vendor_id: v.id })
+                                    setVendorSearch(v.name)
+                                    setVendorMenuOpen(false)
+                                  }}
+                                >
+                                  {v.name}
+                                </button>
+                              ))
+                            ) : (
+                              <div className="px-3 py-2 text-sm text-muted-foreground">No matching vendors.</div>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+                    </Field>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-paper px-3 py-2.5">
+                    <Checkbox id="hub-featured" checked={form.is_featured} onCheckedChange={(v) => setForm({ ...form, is_featured: v === true })} />
+                    <Label htmlFor="hub-featured" className="cursor-pointer text-sm font-normal">
+                      Featured (shows first in the {lineTitle} catalog in the app)
+                    </Label>
+                  </div>
+                </FormSection>
+
+                <FormSection title="Pricing" help="Fixed price, or let the customer enter an amount.">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Field label="Pricing type" htmlFor="pricing-type">
+                      <Select value={form.pricing_type} onValueChange={(v) => setForm({ ...form, pricing_type: v })}>
+                        <SelectTrigger id="pricing-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="fixed">Fixed amount</SelectItem>
+                          <SelectItem value="user_input">User input amount</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field label="Fee %" htmlFor="fee-percent">
+                      <Input id="fee-percent" type="number" step="0.01" min={0} value={form.fee_percent} onChange={(e) => setForm({ ...form, fee_percent: e.target.value })} />
+                    </Field>
+                  </div>
+                  {form.pricing_type === "fixed" ? (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <Field label="List price" htmlFor="list-price">
+                        <Input id="list-price" type="number" step="0.01" min={0.01} value={form.list_price} onChange={(e) => setForm({ ...form, list_price: e.target.value })} required />
+                      </Field>
+                      <Field label="Sale price (optional)" htmlFor="sale-price">
+                        <Input id="sale-price" type="number" step="0.01" min={0.01} value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} placeholder="Same as list if empty" />
+                      </Field>
+                      <Field label="Currency" htmlFor="fixed-currency">
+                        <Select value={form.fixed_currency} onValueChange={(v) => setForm({ ...form, fixed_currency: v })}>
+                          <SelectTrigger id="fixed-currency">
+                            <SelectValue placeholder="Select currency" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-[220px] overflow-y-auto">{renderCurrencyItems()}</SelectContent>
+                        </Select>
+                      </Field>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <Field label="Default input currency" htmlFor="input-currency">
+                        <Select value={form.default_input_currency} onValueChange={(v) => setForm({ ...form, default_input_currency: v })}>
+                          <SelectTrigger id="input-currency">
+                            <SelectValue placeholder="Select currency" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-[220px] overflow-y-auto">{renderCurrencyItems()}</SelectContent>
+                        </Select>
+                      </Field>
+                      <Field label="Funded min (optional)" htmlFor="funded-min">
+                        <Input id="funded-min" type="number" step="0.01" value={form.funded_min} onChange={(e) => setForm({ ...form, funded_min: e.target.value })} />
+                      </Field>
+                      <Field label="Funded max (optional)" htmlFor="funded-max">
+                        <Input id="funded-max" type="number" step="0.01" value={form.funded_max} onChange={(e) => setForm({ ...form, funded_max: e.target.value })} />
+                      </Field>
+                    </div>
+                  )}
+                </FormSection>
+
+                <FormSection title="Fulfilment and stock" help="How the order is delivered and how many are left.">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Field label="Fulfillment" htmlFor="fulfillment-mode">
+                      <Select
+                        value={form.fulfillment_mode}
+                        onValueChange={(v: "digital" | "delivery" | "pickup") =>
+                          setForm({
+                            ...form,
+                            fulfillment_mode: v,
+                            fulfillment_type: v === "digital" ? "online" : v === "delivery" ? "in_person" : "vendor",
+                            require_phone: v !== "digital",
+                          })
+                        }
+                      >
+                        <SelectTrigger id="fulfillment-mode">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="digital">Digital: Office delivers privately</SelectItem>
+                          <SelectItem value="delivery">Delivery: eligible address required</SelectItem>
+                          <SelectItem value="pickup">Pickup: vendor location</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field label="Stock quantity (optional)" htmlFor="stock">
+                      <Input id="stock" type="number" min={0} step={1} value={form.stock_quantity} onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })} placeholder="Unlimited if empty" />
+                    </Field>
+                  </div>
+                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox id="require-phone" checked={form.require_phone} onCheckedChange={(v) => setForm({ ...form, require_phone: v === true })} />
+                      <Label htmlFor="require-phone" className="cursor-pointer text-sm font-normal">Require phone at checkout</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox id="sold-out" checked={form.sold_out} onCheckedChange={(v) => setForm({ ...form, sold_out: v === true })} />
+                      <Label htmlFor="sold-out" className="cursor-pointer text-sm font-normal">Mark sold out</Label>
+                    </div>
+                  </div>
+                  <fieldset>
+                    <legend className="text-sm font-medium leading-none">Delivery time</legend>
+                    <div className="mt-2 grid max-w-sm grid-cols-3 gap-2">
+                      <Field label="Hours" htmlFor="sla-h" small>
+                        <Input id="sla-h" type="number" min={0} value={slaTimer.hours} onChange={(e) => setSlaTimer((prev) => ({ ...prev, hours: Math.max(0, Number.parseInt(e.target.value, 10) || 0) }))} />
+                      </Field>
+                      <Field label="Minutes" htmlFor="sla-m" small>
+                        <Input id="sla-m" type="number" min={0} max={59} value={slaTimer.minutes} onChange={(e) => setSlaTimer((prev) => ({ ...prev, minutes: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)) }))} />
+                      </Field>
+                      <Field label="Seconds" htmlFor="sla-s" small>
+                        <Input id="sla-s" type="number" min={0} max={59} value={slaTimer.seconds} onChange={(e) => setSlaTimer((prev) => ({ ...prev, seconds: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)) }))} />
+                      </Field>
+                    </div>
+                  </fieldset>
+                </FormSection>
+
+                <FormSection title="Checkout fields" help="Extra questions asked at checkout, as JSON: key, label, type, required, options.">
+                  <Field label="Checkout fields (JSON)" htmlFor="form-schema">
+                    <Textarea id="form-schema" rows={5} className="font-mono text-xs" value={form.form_schema_text} onChange={(e) => setForm({ ...form, form_schema_text: e.target.value })} />
+                  </Field>
+                </FormSection>
+              </div>
+              <div className="flex shrink-0 justify-end gap-2 border-t bg-background px-6 py-3">
+                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
+                  Cancel
+                </Button>
+                <Button type="submit" className="h-10" disabled={saving || uploadingImage}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  {editingId ? "Save changes" : "Create product"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {loading && products.length === 0 ? (
+          <Card>
+            <CardContent className="space-y-3 py-2" aria-busy="true" aria-label="Loading products">
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+            </CardContent>
+          </Card>
+        ) : error ? (
+          <Card>
+            <CardContent>
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-destructive-text">
+                <span>{error}</span>
+                <Button variant="outline" className="h-10" onClick={retryLoad}>
+                  Retry
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : displayedProducts.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon={Package}
+              title={`No ${lineTitle} products yet`}
+              hint="Create the first one. It stays hidden until you set it to Live."
+              action={
+                <Button className="h-10" onClick={openCreate}>
+                  <Plus className="h-4 w-4" aria-hidden />
+                  New product
+                </Button>
+              }
+            />
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-[14rem] flex-1 space-y-1 sm:max-w-sm">
+                <Label htmlFor="product-search" className="text-xs text-muted-foreground">Search</Label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                  <Input id="product-search" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Title or category" />
+                </div>
+              </div>
+              <div className="w-40 space-y-1">
+                <Label htmlFor="product-status" className="text-xs text-muted-foreground">Status</Label>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger id="product-status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="live">Live</SelectItem>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="archived">Archived</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {filtersActive ? (
+                <Button variant="ghost" className="h-10" onClick={() => { setSearch(""); setStatusFilter("all") }}>
+                  <X className="h-4 w-4" aria-hidden />
+                  Clear
+                </Button>
+              ) : null}
+            </div>
+            <Card className="gap-0 overflow-hidden py-0">
+              {shownProducts.length === 0 ? (
+                <EmptyState icon={Search} title="No products match" hint="Try a different search or status." />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-16 pl-4">Image</TableHead>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Fulfillment</TableHead>
+                      <TableHead>Featured</TableHead>
+                      <TableHead className="text-right">Price / fee</TableHead>
+                      <TableHead className="pr-4 text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {shownProducts.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell className="pl-4">
+                          <div className="h-10 w-10 overflow-hidden rounded bg-neutral-surface">
+                            {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-cover" /> : null}
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-[16rem] truncate font-medium" title={p.title}>{p.title}</TableCell>
+                        <TableCell>
+                          {p.main_category ? MAIN_LABEL[fixedLineSlug].get(p.main_category) ?? p.main_category : <span className="text-muted-foreground">Not set</span>}
+                          <div className="text-xs text-muted-foreground">{p.category}</div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{p.pricing_type === "user_input" ? "User input" : "Fixed"}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            className={
+                              p.status === "live"
+                                ? "bg-success-surface text-success-text"
+                                : p.status === "archived"
+                                  ? "bg-neutral-surface text-neutral-text"
+                                  : "bg-warning-surface text-warning-text"
+                            }
+                          >
+                            {p.status === "live" ? "Live" : p.status === "archived" ? "Archived" : p.status === "draft" ? "Draft" : p.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {!p.fulfillment_type ? (
+                            <Badge className="bg-destructive-surface text-destructive-text">Needs review</Badge>
+                          ) : (
+                            <span className="text-sm capitalize">{String(p.fulfillment_type).replace(/_/g, " ")}</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {p.is_featured ? (
+                            <Badge className="bg-warning-surface text-warning-text">Featured</Badge>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">No</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-right text-sm tabular-nums">{priceCell(p)}</TableCell>
+                        <TableCell className="pr-4">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button asChild variant="ghost" size="sm" className="h-10">
+                              <a
+                                href={`${process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com"}/hub/checkout/${p.id}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`Preview ${p.title} in the app (opens in a new tab)`}
+                              >
+                                Preview
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                              </a>
+                            </Button>
+                            <Button variant="outline" size="icon" className="size-10" aria-label={`Edit ${p.title}`} onClick={() => void openEdit(p.id)}>
+                              <Pencil className="h-4 w-4" aria-hidden />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+              {shownProducts.length > 0 ? (
+                <p className="border-t px-4 py-3 text-sm text-muted-foreground">
+                  Showing {shownProducts.length} of {displayedProducts.length} {displayedProducts.length === 1 ? "product" : "products"}
+                </p>
+              ) : null}
+            </Card>
+          </div>
+        )}
       </div>
     </OfficeDashboardLayout>
+  )
+}
+
+function FormSection({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <div className="space-y-0.5 border-b pb-2">
+        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        {help ? <p className="text-sm text-muted-foreground">{help}</p> : null}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Field({ label, htmlFor, hint, small, children }: { label: string; htmlFor: string; hint?: string; small?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={htmlFor} className={small ? "text-xs text-muted-foreground" : undefined}>{label}</Label>
+      {children}
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
   )
 }
