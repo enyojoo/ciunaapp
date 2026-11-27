@@ -347,3 +347,64 @@ test("sweep: reads back only pending or unconfirmed invoices and applies them li
   assert.deepEqual(fetched.sort(), ["inv_a", "inv_b"])
   assert.equal(result.checked, 2)
 })
+
+// ---- market protection: the window is short and renewed only while today's market still covers the payout
+
+import { windowDecision, renewRateWindows, RATE_WINDOW_MS, RATE_WINDOW_MAX_AGE_MS } from "../../lib/bitbanker/requote"
+
+const T0 = Date.parse("2026-11-27T10:00:00Z")
+
+test("window: renewed by ten minutes when today's USDT still covers the payout, never past 55 minutes of age", () => {
+  const created = T0
+  const base = { requiredUsdt: 10, createdAt: created }
+  const first = windowDecision({ ...base, predictedUsdt: 10.05, now: created + 9 * 60_000 + 30_000, currentExpiry: created + 10 * 60_000 })
+  assert.deepEqual(first, { extend: true, newExpiry: created + 9 * 60_000 + 30_000 + RATE_WINDOW_MS })
+  // near the end of life the renewal is cut to 55 minutes
+  const late = windowDecision({ ...base, predictedUsdt: 10, now: created + 50 * 60_000, currentExpiry: created + 50 * 60_000 + 20_000 })
+  assert.deepEqual(late, { extend: true, newExpiry: created + RATE_WINDOW_MAX_AGE_MS })
+  // no room left
+  assert.deepEqual(windowDecision({ ...base, predictedUsdt: 10, now: created + 54 * 60_000 + 30_000, currentExpiry: created + RATE_WINDOW_MAX_AGE_MS }), { extend: false, reason: "no_room" })
+})
+
+test("window: a market move that leaves the payout short, or an unknown market, closes the window", () => {
+  const input = { requiredUsdt: 10, createdAt: T0, now: T0 + 9 * 60_000, currentExpiry: T0 + 10 * 60_000 }
+  assert.deepEqual(windowDecision({ ...input, predictedUsdt: 9.99 }), { extend: false, reason: "market_moved" })
+  assert.deepEqual(windowDecision({ ...input, predictedUsdt: null }), { extend: false, reason: "unknown" })
+  assert.deepEqual(windowDecision({ ...input, predictedUsdt: 10, requiredUsdt: null }), { extend: false, reason: "unknown" })
+})
+
+function windowAdmin(rows: Row[], quote: Row) {
+  const updates: Row[] = []
+  const admin = {
+    from: (table: string) => {
+      let result: any = table === "transactions" ? rows : quote
+      const q: any = {
+        select: () => q, eq: () => q, not: () => q, lte: () => q, gte: () => q, limit: () => q,
+        maybeSingle: async () => ({ data: quote, error: null }),
+        update: (patch: Row) => { updates.push(patch); const u: any = { eq: () => u, then: (r: any) => r({ error: null }) }; return u },
+        then: (r: any) => r({ data: result, error: null }),
+      }
+      return q
+    },
+  } as any
+  return { admin, updates }
+}
+
+test("renewRateWindows: extends a transfer whose payout is still covered, leaves one the market moved against, skips paid ones", async () => {
+  process.env.BITBANKER_API_KEY = "k"
+  const now = T0 + 9 * 60_000 + 30_000
+  const row = (id: string, gateway: string | null = "pending") => ({ id, transaction_id: id, send_quote_id: "q", created_at: new Date(T0).toISOString(), payment_expires_at: new Date(T0 + 10 * 60_000).toISOString(), gateway_status: gateway })
+  const quote = { invoice_base_b: 10000, receive_amount: 1600000, receive_currency: "NGN" }
+  const deps = (usdt: number | null) => ({ predictUsdt: async () => usdt, deskRate: async () => 1600, now: () => now }) // 1,600,000 NGN at 1,600 = 1,000 USDT
+  let f = windowAdmin([row("a")], quote)
+  assert.deepEqual(await renewRateWindows(f.admin, deps(1000.5)), { checked: 1, extended: 1, declined: 0 })
+  assert.equal(f.updates[0].payment_expires_at, new Date(now + RATE_WINDOW_MS).toISOString())
+  f = windowAdmin([row("b")], quote)
+  assert.deepEqual(await renewRateWindows(f.admin, deps(990)), { checked: 1, extended: 0, declined: 1 })
+  assert.equal(f.updates.length, 0)
+  f = windowAdmin([row("c", "paid"), row("d", "authorized")], quote)
+  assert.deepEqual(await renewRateWindows(f.admin, deps(1000.5)), { checked: 0, extended: 0, declined: 0 })
+  f = windowAdmin([row("e")], quote)
+  assert.deepEqual(await renewRateWindows(f.admin, { ...deps(1000), predictUsdt: async () => { throw new Error("prediction down") } }), { checked: 1, extended: 0, declined: 1 })
+  assert.equal(f.updates.length, 0)
+})

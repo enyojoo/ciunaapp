@@ -18,14 +18,18 @@ type Payment = { qrData: string | null; link: string | null; amount: number | nu
 export function SbpPaymentPanel({ transactionId, totalRub, expiresAt, locale, wide }: { transactionId: string; totalRub: number; expiresAt?: string | null; locale: string; wide?: boolean }) {
   const { t } = useTranslation("app")
   const [payment, setPayment] = useState<Payment | null>(null)
-  const left = useCountdown(expiresAt)
+  // The server may renew the window (the quote is re-checked against the market just before it closes): follow its deadline.
+  const [serverExpiry, setServerExpiry] = useState<string | null>(null)
+  const deadline = serverExpiry ?? expiresAt
+  const left = useCountdown(deadline)
 
   useEffect(() => {
     let cancelled = false
     const load = async () => {
       const res = await fetchWithAuth(`/api/send/transfers/${encodeURIComponent(transactionId)}/payment-status`)
       if (!res.ok || cancelled) return
-      const body = (await res.json()) as { payment?: Partial<Payment> }
+      const body = (await res.json()) as { payment?: Partial<Payment>; expiresAt?: string | null }
+      if (body.expiresAt) setServerExpiry(body.expiresAt)
       if (body.payment) setPayment({ qrData: body.payment.qrData ?? null, link: body.payment.link ?? null, amount: body.payment.amount ?? null })
     }
     void load()
@@ -44,8 +48,8 @@ export function SbpPaymentPanel({ transactionId, totalRub, expiresAt, locale, wi
         <Text style={styles.title}>{t("transferDetail.sbp.title", { defaultValue: "Pay with SBP" })}</Text>
         <Text style={styles.amountLabel}>{t("transferDetail.sbp.exact", { defaultValue: "Pay exactly" })}</Text>
         <Text style={styles.amount}>{formatMoney(amount, "RUB")}</Text>
-        {expiresAt ? (
-          <Text style={styles.deadline}>{t("transferDetail.sbp.deadline", { time: formatTimeZone(expiresAt, locale), defaultValue: "Pay before {{time}}." })}</Text>
+        {deadline ? (
+          <Text style={styles.deadline}>{t("transferDetail.sbp.deadline", { time: formatTimeZone(deadline, locale), defaultValue: "Pay before {{time}}." })}</Text>
         ) : null}
         {left != null ? (
           <View style={[styles.lock, urgent && styles.lockUrgent]} accessibilityLiveRegion="polite">

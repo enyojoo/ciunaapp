@@ -44,6 +44,8 @@ export async function exchangePrediction(params: {
   volume: number
   giveCurrency?: string
   takeCurrency?: string
+  /** Skip the 60 second cache: the rate window check needs today's market, not a minute-old answer. */
+  fresh?: boolean
 }): Promise<ExchangePredictionResponse> {
   const give = params.giveCurrency ?? "RUBR"
   const take = params.takeCurrency ?? "USDT"
@@ -51,7 +53,7 @@ export async function exchangePrediction(params: {
   const key = predictionCacheKey(volume, give, take)
   const now = Date.now()
   const cached = predictionCache.get(key)
-  if (cached && cached.expiresAt > now) return cached.value
+  if (!params.fresh && cached && cached.expiresAt > now) return cached.value
 
   const value = await bitbankerRequest<ExchangePredictionResponse>({
     method: "POST",

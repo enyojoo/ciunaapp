@@ -1,9 +1,10 @@
--- One hour payment window for Bitbanker transfers (the QR lives one hour); transfers whose money arrived are never timed out or cancelled.
+-- Ten minute payment window for Bitbanker transfers (renewed by the API only while today's market still covers the payout); transfers whose money arrived are never timed out or cancelled.
 -- Same content as supabase/migrations/20261127120000_bitbanker_payment_window.sql. Needs payment-expiry.sql. Paste into the Supabase SQL Editor.
--- Bitbanker's SBP QR code stays payable for one hour, so a Bitbanker transfer now has a one hour window (online card payments
--- keep 15 minutes). A shorter window cancelled transfers while their QR could still be paid. Also: a transfer whose money
--- already arrived but needs a person (authorized, short, converted, USDT short, paid after cancel) is never cancelled by the
--- timeout or by the customer's Cancel button.
+-- A Bitbanker transfer has a 10 minute window (online card payments keep 15). The USDT behind it is bought at the market after
+-- the customer pays, so the window is short; the API re-checks the quote just before it closes and renews it only when the same
+-- QR amount still covers the payout (see api/lib/bitbanker/requote.ts), up to 55 minutes, inside the QR's own one hour.
+-- Also: a transfer whose money already arrived but needs a person (authorized, short, converted, USDT short, paid after cancel)
+-- is never cancelled by the timeout or by the customer's Cancel button.
 begin;
 set local lock_timeout = '5s';
 
@@ -11,15 +12,10 @@ create or replace function set_payment_expiry() returns trigger
 language plpgsql as $$
 begin
   if new.payment_expires_at is null and coalesce(new.transaction_source, 'send') <> 'hub' and new.payment_provider in ('bitbanker', 'yookassa') then
-    new.payment_expires_at := coalesce(new.created_at, now()) + case when new.payment_provider = 'bitbanker' then interval '60 minutes' else interval '15 minutes' end;
+    new.payment_expires_at := coalesce(new.created_at, now()) + case when new.payment_provider = 'bitbanker' then interval '10 minutes' else interval '15 minutes' end;
   end if;
   return new;
 end $$;
-
--- Transfers still waiting on a Bitbanker QR get the longer window too.
-update transactions set payment_expires_at = created_at + interval '60 minutes'
-where payment_provider = 'bitbanker' and status = 'pending' and payment_expires_at is not null
-  and payment_expires_at < created_at + interval '60 minutes';
 
 create or replace function cancel_transfer(p_user uuid, p_transaction text) returns jsonb
 language plpgsql security definer set search_path = public as $$

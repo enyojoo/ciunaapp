@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { timingSafeEqual } from "node:crypto"
 import { sweepBitbankerPayments } from "@/lib/bitbanker/sweep"
+import { renewRateWindows } from "@/lib/bitbanker/requote"
 import { expireStaleTransfers, sendBookingReminders, sendDeliveryNudges, sendOrderNotifications, sendPickupReminders, sendSlotAlerts, sendTransferNotifications } from "@/lib/push-events"
 
 export const maxDuration = 60
@@ -11,13 +12,19 @@ async function handle(request: NextRequest) {
   const actual = Buffer.from(request.headers.get("authorization") || "")
   if (!secret || actual.length !== expected.length || !timingSafeEqual(actual, expected)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   try {
-    // Expire first so a transfer that just timed out is cancelled before anything else looks at it.
+    // A Bitbanker transfer whose rate window is about to close is re-checked against today's market first: renewed if the same
+    // QR amount still covers the payout, otherwise left to expire. A failure here never blocks the expiry.
+    const renewed = await renewRateWindows().catch((e) => {
+      console.error("order-notifications renew failed", e instanceof Error ? e.message : e)
+      return null
+    })
+    // Expire next so a transfer that just timed out is cancelled before anything else looks at it.
     const expired = await expireStaleTransfers()
     // allSettled: one failing job must not hide the others' results.
     const names = ["orders", "transfers", "reminders", "slots", "pickups", "nudges", "bitbanker"] as const
     const settled = await Promise.allSettled([sendOrderNotifications(), sendTransferNotifications(), sendBookingReminders(), sendSlotAlerts(), sendPickupReminders(), sendDeliveryNudges(), sweepBitbankerPayments()])
     const failed: string[] = []
-    const results: Record<string, unknown> = { expired }
+    const results: Record<string, unknown> = { expired, renewed }
     settled.forEach((r, i) => {
       if (r.status === "fulfilled") results[names[i]] = r.value
       else {

@@ -76,6 +76,7 @@ export const GET = withErrorHandling(
       status: tx.status,
       paymentProvider: tx.payment_provider,
       payment,
+      expiresAt: tx.payment_expires_at ?? null,
     })
   },
 )
