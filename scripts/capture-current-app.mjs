@@ -182,6 +182,7 @@ const SHOTS = [
   { name: "verification-sheet", path: "/verification/check", wait: 2500, full: false, kyc: true, click: "Start verification", after: 1500, thenClick: "Open verification window", thenAfter: 2500 },
   { name: "checkout-resume", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, restored: true },
   { name: "checkout-ordered", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, converted: true },
+  { name: "checkout-stale-saved", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, restored: true, staleSaved: true },
   { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
   { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
   { name: "expert-profile", path: "/experts/ada-obi", wait: 2500, full: true },
@@ -225,6 +226,8 @@ for (const shot of SHOTS) {
   await page.waitForTimeout(shot.wait)
   // the checkout remembers an open order per cart in local storage: seed it, then reload so the screen starts from it
   await page.evaluate(([k, on]) => { try { on ? localStorage.setItem(k, JSON.stringify({ orderId: "o1" })) : localStorage.removeItem(k) } catch {} }, ["marketplace:checkout:demo-user:c1", Boolean(shot.restored)]).catch(() => {})
+  // staleSaved: storage still remembers an OLDER cart (c0) with an open order, while the live cart is c1. Checkout must start c1 at Details.
+  if (shot.staleSaved) await page.evaluate(() => { try { localStorage.removeItem("marketplace:checkout:demo-user:c1"); localStorage.setItem("marketplace:cart:demo-user:food", "c0"); localStorage.setItem("marketplace:checkout:demo-user:c0", JSON.stringify({ orderId: "o1" })) } catch {} }).catch(() => {})
   if (shot.restored && process.env.CAPTURE_DEBUG) console.log("before reload:", await page.evaluate(() => Object.keys(localStorage)))
   if (shot.restored) { await page.reload({ waitUntil: "load" }); await page.waitForTimeout(shot.wait); if (process.env.CAPTURE_DEBUG) console.log("storage keys:", await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("checkout")))) }
   if (shot.click) {

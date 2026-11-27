@@ -49,6 +49,19 @@ function HubCartCheckout() {
     { cart, loading } = useHubCartByLine(slug as "food" | "mart"),
     { t } = useTranslation("app")
   const [saved, setSaved] = useState<string | null>(cart?.id ?? null)
+  // The first render has no cart yet (it is still being fetched), and a cart held in memory may be an old one. Until the server
+  // has answered, neither it nor the cart remembered in storage is used: it is usually an older, already ordered cart, and opening checkout on it replays that order's
+  // payment view (or a 409) instead of starting the new order at Details.
+  const [fetched, setFetched] = useState(false)
+  useEffect(() => {
+    let on = true
+    void refreshHubCartByLine(slug as "food" | "mart").finally(() => {
+      if (on) setFetched(true)
+    })
+    return () => {
+      on = false
+    }
+  }, [slug])
   const [savedSeed, setSavedSeed] = useState<CheckoutSeed | undefined>()
   const liveSeed = useMemo(
     () => (cart && cart.items.length ? cartSeed(cart) : undefined),
@@ -65,7 +78,7 @@ function HubCartCheckout() {
         void AsyncStorage.setItem(seedKey, JSON.stringify(liveSeed))
         setSavedSeed(liveSeed)
       }
-    } else if (!loading)
+    } else if (fetched && !loading)
       void Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(seedKey)]).then(
         ([id, seedRaw]) => {
           if (!active) return
@@ -82,9 +95,9 @@ function HubCartCheckout() {
     return () => {
       active = false
     }
-  }, [profile?.id, slug, cart?.id, loading, liveSeed])
-  const id = cart?.id || saved
-  const seed = liveSeed || savedSeed
+  }, [profile?.id, slug, cart?.id, loading, liveSeed, fetched])
+  const id = fetched ? cart?.id || (!loading ? saved : null) : null
+  const seed = liveSeed || (fetched ? savedSeed : undefined)
   const forgetCart = () => {
     const key = `marketplace:cart:${profile?.id}:${slug}`
     void AsyncStorage.multiRemove([key, `${key}:seed`])
@@ -93,7 +106,7 @@ function HubCartCheckout() {
     void refreshHubCartByLine(slug as "food" | "mart")
   }
   if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} vendorSlug={seed?.vendorSlug || cart?.vendor?.slug} lineSlug={String(slug)} onCartGone={forgetCart} />
-  if (loading || saved === null) {
+  if (!fetched || loading || saved === null) {
     return (
       <View style={styles.boot}>
         <ActivityIndicator color={colors.primary} />
