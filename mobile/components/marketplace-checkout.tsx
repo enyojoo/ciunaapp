@@ -616,7 +616,7 @@ export function MarketplaceCheckout({
                   }
                 />
 
-                {q && modes.length > 1 && (
+                {q && (modes.length > 1 || modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")) && (
                   <FulfilmentPicker
                     modes={modes}
                     selected={q.fulfillmentMode}

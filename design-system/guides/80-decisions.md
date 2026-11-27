@@ -175,5 +175,5 @@ The customer app (Expo `mobile/` and `web/`) is to match `design-system/` and is
 - **Pickup nobody collects:** no automatic cancel or refund. The seller marks Not collected, then Complete (no refund) or Cancel (full refund through the existing cancel flow). Office sees it under Exceptions.
 - **Delivery requests, seller payout:** the seller is paid when they mark the order Delivered, the same moment as any other fulfilled order. Ciuna charges goods only; the buyer pays the carrier directly.
 - **Russian carrier guides:** the built-in Russian texts ship as drafts, editable in Office, Settings, Seller Guides. A native Russian speaker should read them before the pilot.
-- **Pilot:** Moscow, the stores that already have a pickup location (each gets one pickup point on the migration). Delivery requests start off for every store and are switched on per store.
+- **Pilot:** Moscow, the stores that already have a pickup location (each gets one pickup point on the migration). Delivery requests are on for every store (file 23); sellers or Office can switch them off.
 - **Slot race:** protected by an advisory lock in the order function; no live race run. Office, Exceptions, "slot conflict" is the alarm.

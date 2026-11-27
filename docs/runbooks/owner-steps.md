@@ -38,7 +38,7 @@ There is no staging project. Changes ship from `main` to the live database, so t
 
 1. Always take the backup in step 1 first and write its time in `docs/marketplace/release-gate-log.md`.
 2. Run SQL files one at a time, then `verify-all.sql`. Stop at the first error and send me the text.
-3. Money paths stay switched off until you choose to open them: `MARKETPLACE_CHECKOUT_LINES` in the API environment limits which service lines can check out, and delivery requests are off for every store until a seller or Office turns them on.
+3. Money paths stay switched off until you choose to open them: `MARKETPLACE_CHECKOUT_LINES` in the API environment limits which service lines can check out, and delivery requests are on for every store (file 23) and can be switched off per store.
 4. Keep the production service-role key off laptops: put it only in the Vercel production project. Local development uses `api/.env` with the sandbox payment keys and your own test account.
 5. Demo data stays out of production (step 6). Use the Seller and Office mock modes (`NEXT_PUBLIC_SELLER_MOCK`, the Office mock) and the design-review captures for demos.
 
@@ -151,7 +151,7 @@ Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied 
 4. **Run `supabase/deploy/verify-all.sql`.** No row may show `ok = false`. Then:
    `select count(*) from vendor_pickup_points;` should equal the number of stores that had a pickup location (every store with one gets a single point named "Pickup", no weekly hours, so it behaves as before).
 5. **Check the per-minute job.** `/api/cron/order-notifications` now also runs the pickup reminder and the "arrange delivery" alert; its JSON answer has `pickups` and `nudges`. Both must be present and not an error (step 3 of this file explains how to look at the worker and heartbeat).
-6. **Pilot, one city and a few stores.** Delivery requests are off for every store until its seller turns them on (Delivery and pickup page) or Office turns them on (merchant detail, with a reason). Pickup points work for any store that adds weekly hours to its point. Ask each pilot seller to add a point with hours, then place a test pickup order and a test delivery request end to end: pay, accept, Ready for pickup, Hand over with the code; arrange delivery, mark delivered.
+6. **Pilot, one city and a few stores.** Delivery requests are on for every store from file 23 (`delivery-requests-default-on.sql`); a seller can switch them off (Delivery and pickup page) and Office can per merchant, with a reason. Pickup points work for any store that adds weekly hours to its point. Ask each pilot seller to add a point with hours, then place a test pickup order and a test delivery request end to end: pay, accept, Ready for pickup, Hand over with the code; arrange delivery, mark delivered.
 7. **Watch**: Office, Marketplace, Exceptions tab (delivery not arranged, not collected, slot conflict) and Analytics, Logistics tab (share of delivery requests, time to arranged, uncollected rate, checkout funnel). These numbers are the input to the decision on a courier integration.
 8. **Two things only you can decide before launch**: the refund policy when a buyer never collects (today Office can only complete the order or handle it through the existing refund path once cancelled), and when the seller is paid on a delivery request (today as for any order, on completion). The Russian carrier guides are a draft: approve or edit them in Office, Settings, Seller guides.
 
