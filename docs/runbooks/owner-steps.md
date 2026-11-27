@@ -66,10 +66,9 @@ Done when `select count(*) from send_limits;` is above 0 and the Send screen sho
 
 In the Vercel `api` project (production) and in `api/.env` (local), set the names listed under "Added for launch readiness" in `env.example`:
 
-- `CORS_ALLOWED_ORIGINS`: exact origins, comma separated, no wildcard. For example `https://seller.ciuna.com,https://office.ciuna.com,https://app.ciuna.com`.
+- CORS origins and the Seller URL need no values: `https://app.ciuna.com`, `https://seller.ciuna.com` and `https://bk.ciuna.com` (Office) are built into `packages/shared/src/constants/urls.ts` and `api/lib/cors.ts`. Set `CORS_ALLOWED_ORIGINS` only to add another domain.
 - `INTERNAL_API_SECRET`: 32 random characters.
 - `MERCHANT_PAYOUT_KEY`: 32 random bytes, base64 (`openssl rand -base64 32`). **Store a copy in your password manager.** Without it payout details cannot be read back. In production the code no longer falls back to `MARKETPLACE_TOKEN_KEY`.
-- `NEXT_PUBLIC_SELLER_URL`: `https://seller.ciuna.com` (links inside emails).
 - `BITBANKER_TEST_CLIENT_ID`: leave unset in production.
 
 ## 8. Error tracking and cron monitors (removed 2026-11-27)
