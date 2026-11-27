@@ -1978,11 +1978,12 @@
       "deadline": "Pague antes de {{time}}.",
       "locked": "Taxa travada por {{time}}",
       "scan": "Escaneie o QR code no app do seu banco e pague exatamente este valor.",
-      "openBank": "Abrir meu banco"
+      "openBank": "Abrir meu banco",
+      "lapsed": "A garantia da taxa terminou. Se pagar agora, o destinatário receberá o valor pela taxa de hoje.",
+      "honoured": "Um pagamento neste QR é sempre concluído, mesmo que você saia desta tela ou cancele."
     },
-    "paidLate": {
-      "headline": "Seu pagamento chegou atrasado",
-      "sub": "A transferência já estava encerrada. Vamos reembolsar o pagamento. Fale com o suporte se demorar."
+    "repriced": {
+      "sub": "A taxa mudou enquanto você pagava. O destinatário receberá {{new}} em vez de {{old}}."
     }
   },
   "security": {

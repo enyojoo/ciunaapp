@@ -77,6 +77,7 @@ export const GET = withErrorHandling(
       paymentProvider: tx.payment_provider,
       payment,
       expiresAt: tx.payment_expires_at ?? null,
+      rateLockedUntil: tx.rate_locked_until ?? null,
     })
   },
 )

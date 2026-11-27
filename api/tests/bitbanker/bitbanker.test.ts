@@ -5,6 +5,7 @@ import { sbpLimitError, mskPeriodStarts, EMPTY_SBP_USAGE, loadSbpUsage, accounts
 import { readInvoiceOutcome, paidAmountMatches, readConversion, usdtShort } from "../../lib/bitbanker/invoice-status"
 import { bitbankerRequest, BitbankerApiError, isTransientBitbankerError } from "../../lib/bitbanker/client"
 import { reconcileInvoice } from "../../lib/bitbanker/reconcile-payment"
+import { settleOnReceivedUsdt } from "../../lib/bitbanker/settlement"
 
 process.env.BITBANKER_API_KEY = "test-key"
 process.env.BITBANKER_API_SECRET = "test_api_secret"
@@ -192,11 +193,12 @@ test("webhook: a short payment is held for a person, not accepted", async () => 
   assert.equal(f.rows.transactions.gateway_status, "amount_mismatch")
 })
 
-test("webhook: payment after the transfer was cancelled is flagged for refund", async () => {
+test("webhook: a payment after the transfer was cancelled is honoured, not refunded: the transfer comes back to processing", async () => {
   const f = fakeAdmin({ ...base, status: "cancelled" })
-  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => invoice("captured", true, 1000)) as any), "paid_after_cancel")
-  assert.equal(f.rows.transactions.status, "cancelled")
-  assert.equal(f.rows.transactions.gateway_status, "paid_after_cancel")
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => invoice("captured", true, 1000)) as any), "paid_revived")
+  assert.equal(f.rows.transactions.status, "processing")
+  assert.equal(f.rows.transactions.gateway_status, "paid")
+  assert.equal(f.rows.attempts.status, "paid")
 })
 
 test("webhook: declined, failed and expired close a pending transfer; authorized waits", async () => {
@@ -234,21 +236,74 @@ test("conversion: a non-empty exchange_deal in USDT confirms it; empty or anothe
   assert.equal(usdtShort(null, 10), false)
 })
 
-test("webhook: paid without a conversion yet is 'paid'; once converted it is 'converted'; a USDT shortfall is flagged", async () => {
-  const quote = { quote_snapshot: { localFunding: { usdtRequiredForLocal: 10 } }, predicted_usdt_u: 10.2 }
-  const withQuote = { ...base, send_quote_id: "q1" }
-  let f = fakeAdmin(withQuote, 1000, quote)
-  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => invoice("captured", true, 1000)) as any), "paid")
-  assert.equal(f.rows.transactions.gateway_status, "paid")
-  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(10.2) })) as any), "converted")
-  assert.equal(f.rows.transactions.gateway_status, "converted")
-  assert.equal((f.rows.transactions.bitbanker_conversion_snapshot as any).ciuna_check.shortfall, 0)
+const desk = (rate: number | null) => ({ deskRate: async () => rate })
+const NOW0 = Date.parse("2026-11-27T10:00:00Z")
+const lockedTx = (extra: Record<string, unknown> = {}) => ({ ...base, receive_amount: 16000, receive_currency: "NGN", rate_locked_until: new Date(NOW0 + 10 * 60_000).toISOString(), ...extra })
+// 16,000 NGN at 1,600 per USDT = 10 USDT needed
 
-  f = fakeAdmin(withQuote, 1000, quote)
-  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(9.5) })) as any), "usdt_shortfall")
+test("settlement: inside the guarantee the quoted amount stands; after it, only what the USDT that arrived buys", () => {
+  const input = { originalReceive: 16000, deskLocalPerUsdt: 1600 }
+  assert.deepEqual(settleOnReceivedUsdt({ ...input, receivedUsdt: 10.2, withinRateLock: false }), { requiredUsdt: 10, receivedUsdt: 10.2, receiveAmount: 16000, repriced: false, absorbedShortfallUsdt: 0 })
+  assert.equal(settleOnReceivedUsdt({ ...input, receivedUsdt: 9.2, withinRateLock: true }).receiveAmount, 16000)
+  assert.equal(settleOnReceivedUsdt({ ...input, receivedUsdt: 9.2, withinRateLock: true }).absorbedShortfallUsdt, 0.8)
+  assert.equal(settleOnReceivedUsdt({ ...input, receivedUsdt: 9.96, withinRateLock: false }).repriced, false) // 0.4% short: absorbed
+  const late = settleOnReceivedUsdt({ ...input, receivedUsdt: 9.5, withinRateLock: false })
+  assert.equal(late.repriced, true)
+  assert.equal(late.receiveAmount, 15200) // 9.5 USDT x 1,600
+  assert.ok(late.receiveAmount <= 9.5 * 1600)
+})
+
+test("webhook: paid without a conversion yet is 'paid'; once converted inside the guarantee it is 'converted' and the amount is untouched", async () => {
+  const f = fakeAdmin(lockedTx(), 1000)
+  const at = { ...desk(1600), now: () => NOW0 + 5 * 60_000 }
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, { ...at, fetchInvoice: (async () => invoice("captured", true, 1000)) as any }), "paid")
+  assert.equal(f.rows.transactions.gateway_status, "paid")
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, { ...at, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(10.2) })) as any }), "paid_converted")
+  assert.equal(f.rows.transactions.gateway_status, "converted")
+  assert.equal(f.rows.transactions.receive_amount, 16000)
+  assert.equal((f.rows.transactions.settlement_metadata as any).repricing, undefined)
+})
+
+test("webhook: short on USDT inside the guarantee is absorbed and flagged; the recipient still gets the quoted amount", async () => {
+  const f = fakeAdmin(lockedTx(), 1000)
+  const r = await reconcileInvoice(f.admin, { id: "inv_1" }, { ...desk(1600), now: () => NOW0 + 5 * 60_000, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(9.5) })) as any })
+  assert.equal(r, "usdt_shortfall")
   assert.equal(f.rows.transactions.status, "processing")
   assert.equal(f.rows.transactions.gateway_status, "usdt_shortfall")
-  assert.equal((f.rows.transactions.bitbanker_conversion_snapshot as any).ciuna_check.shortfall, 0.5)
+  assert.equal(f.rows.transactions.receive_amount, 16000)
+  assert.equal((f.rows.transactions.settlement_metadata as any).usdt.absorbedShortfall, 0.5)
+})
+
+test("webhook: paid after the guarantee with the market against us reprices to the USDT that arrived, once, and a replay does not reprice again", async () => {
+  const f = fakeAdmin(lockedTx(), 1000)
+  const deps = { ...desk(1600), now: () => NOW0 + 20 * 60_000, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(9.5) })) as any }
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, deps), "repriced")
+  assert.equal(f.rows.transactions.receive_amount, 15200)
+  assert.deepEqual((f.rows.transactions.settlement_metadata as any).repricing, { originalReceive: 16000, receive: 15200, currency: "NGN", deskRate: 1600 })
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, deps), "repriced")
+  assert.equal(f.rows.transactions.receive_amount, 15200)
+  assert.equal((f.rows.transactions.settlement_metadata as any).repricing.originalReceive, 16000)
+})
+
+test("webhook: paid after the guarantee with the market in our favour keeps the quoted amount", async () => {
+  const f = fakeAdmin(lockedTx(), 1000)
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, { ...desk(1600), now: () => NOW0 + 20 * 60_000, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(10.4) })) as any }), "paid_converted")
+  assert.equal(f.rows.transactions.receive_amount, 16000)
+})
+
+test("webhook: a payment on a cancelled transfer that arrives converted is revived and settled like any late payment", async () => {
+  const f = fakeAdmin(lockedTx({ status: "cancelled" }), 1000)
+  const r = await reconcileInvoice(f.admin, { id: "inv_1" }, { ...desk(1600), now: () => NOW0 + 30 * 60_000, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(9.0) })) as any })
+  assert.equal(r, "repriced")
+  assert.equal(f.rows.transactions.status, "processing")
+  assert.equal(f.rows.transactions.receive_amount, 14400)
+})
+
+test("webhook: with no desk rate the amount is left alone (and reported), never guessed", async () => {
+  const f = fakeAdmin(lockedTx(), 1000)
+  const r = await reconcileInvoice(f.admin, { id: "inv_1" }, { ...desk(null), now: () => NOW0 + 20 * 60_000, fetchInvoice: (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(5) })) as any })
+  assert.equal(r, "paid_converted")
+  assert.equal(f.rows.transactions.receive_amount, 16000)
 })
 
 // ---- limits across accounts that share a phone
@@ -393,12 +448,12 @@ function windowAdmin(rows: Row[], quote: Row) {
 test("renewRateWindows: extends a transfer whose payout is still covered, leaves one the market moved against, skips paid ones", async () => {
   process.env.BITBANKER_API_KEY = "k"
   const now = T0 + 9 * 60_000 + 30_000
-  const row = (id: string, gateway: string | null = "pending") => ({ id, transaction_id: id, send_quote_id: "q", created_at: new Date(T0).toISOString(), payment_expires_at: new Date(T0 + 10 * 60_000).toISOString(), gateway_status: gateway })
+  const row = (id: string, gateway: string | null = "pending") => ({ id, transaction_id: id, send_quote_id: "q", created_at: new Date(T0).toISOString(), rate_locked_until: new Date(T0 + 10 * 60_000).toISOString(), gateway_status: gateway })
   const quote = { invoice_base_b: 10000, receive_amount: 1600000, receive_currency: "NGN" }
   const deps = (usdt: number | null) => ({ predictUsdt: async () => usdt, deskRate: async () => 1600, now: () => now }) // 1,600,000 NGN at 1,600 = 1,000 USDT
   let f = windowAdmin([row("a")], quote)
   assert.deepEqual(await renewRateWindows(f.admin, deps(1000.5)), { checked: 1, extended: 1, declined: 0 })
-  assert.equal(f.updates[0].payment_expires_at, new Date(now + RATE_WINDOW_MS).toISOString())
+  assert.equal(f.updates[0].rate_locked_until, new Date(now + RATE_WINDOW_MS).toISOString())
   f = windowAdmin([row("b")], quote)
   assert.deepEqual(await renewRateWindows(f.admin, deps(990)), { checked: 1, extended: 0, declined: 1 })
   assert.equal(f.updates.length, 0)

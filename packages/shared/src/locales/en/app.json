@@ -1978,11 +1978,12 @@
       "deadline": "Pay before {{time}}.",
       "locked": "Rate locked for {{time}}",
       "scan": "Scan the QR code in your banking app and pay exactly this amount.",
-      "openBank": "Open my bank"
+      "openBank": "Open my bank",
+      "lapsed": "The rate guarantee ended. If you pay now, your recipient gets the amount at today's rate.",
+      "honoured": "A payment to this QR is always completed, even if you leave this screen or cancel."
     },
-    "paidLate": {
-      "headline": "Your payment arrived late",
-      "sub": "The transfer had already closed. We will refund the payment to you. Contact support if it takes long."
+    "repriced": {
+      "sub": "The rate changed while you were paying. Your recipient gets {{new}} instead of {{old}}."
     }
   },
   "security": {

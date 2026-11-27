@@ -20,14 +20,14 @@ async function setup() {
 const tx = (db, id, provider = "bitbanker", source = "send") =>
   db.query("insert into transactions(transaction_id,user_id,send_amount,send_currency,receive_amount,receive_currency,exchange_rate,total_amount,payment_provider,transaction_source) values($1,$2,10,'RUB',900,'NGN',90,10,$3,$4)", [id, u, provider, source])
 
-test("Bitbanker transfers get a 10 minute window, card payments 15 minutes; manual and marketplace ones none", async () => {
+test("Bitbanker transfers wait 58 minutes (the QR's life) with the rate guaranteed for 10, card payments 15 minutes; manual and marketplace ones none", async () => {
   const db = await setup()
   await tx(db, "T-ONLINE")
   await tx(db, "T-CARD", "yookassa")
   await tx(db, "T-MANUAL", "manual")
   await tx(db, "T-HUB", "yookassa", "hub")
-  const rows = (await db.query("select transaction_id, payment_expires_at is not null as has, extract(epoch from payment_expires_at - created_at)::int as secs from transactions order by transaction_id")).rows
-  assert.deepEqual(rows, [{ transaction_id: "T-CARD", has: true, secs: 900 }, { transaction_id: "T-HUB", has: false, secs: null }, { transaction_id: "T-MANUAL", has: false, secs: null }, { transaction_id: "T-ONLINE", has: true, secs: 600 }])
+  const rows = (await db.query("select transaction_id, payment_expires_at is not null as has, extract(epoch from payment_expires_at - created_at)::int as secs, extract(epoch from rate_locked_until - created_at)::int as lock from transactions order by transaction_id")).rows
+  assert.deepEqual(rows, [{ transaction_id: "T-CARD", has: true, secs: 900, lock: null }, { transaction_id: "T-HUB", has: false, secs: null, lock: null }, { transaction_id: "T-MANUAL", has: false, secs: null, lock: null }, { transaction_id: "T-ONLINE", has: true, secs: 3480, lock: 600 }])
 })
 
 test("the owner can cancel a pending transfer once; others and paid ones cannot", async () => {
@@ -54,9 +54,9 @@ test("only transfers past their window and unpaid are expired", async () => {
   assert.equal((await db.query("select count(*)::int n from transfer_events where status = 'cancelled'")).rows[0].n, 1)
 })
 
-test("a transfer whose money arrived (short, authorized, converted, paid after cancel) is never timed out or cancelled", async () => {
+test("a transfer whose money arrived (short, authorized, converted) is never timed out or cancelled", async () => {
   const db = await setup()
-  const flagged = ["authorized", "amount_mismatch", "converted", "usdt_shortfall", "paid_after_cancel"]
+  const flagged = ["authorized", "amount_mismatch", "converted"]
   for (const g of flagged) {
     await tx(db, "G-" + g)
     await db.query("update transactions set gateway_status = $1, payment_expires_at = now() - interval '1 minute' where transaction_id = $2", [g, "G-" + g])

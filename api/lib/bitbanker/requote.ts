@@ -9,10 +9,11 @@ import { resolveUsdtDeskRate, usdtForLocalPayout } from "./rub-local-send-legs"
  * Market protection for a Send transfer waiting on a Bitbanker QR.
  *
  * Ciuna fixes the customer's receive amount in the quote, but the USDT that pays for it is bought at the market after the
- * customer pays, and the rate is not locked. So a transfer only stays open for a short window (10 minutes). When the window
- * is about to close the quote is checked again with today's prediction and today's desk rate: if the same QR amount still buys
- * enough USDT for the payout, the window is renewed (the customer keeps the same QR and loses nothing); if not, it closes and
- * the customer is asked to start again at today's rate. Total life is capped below the QR's own life of one hour.
+ * customer pays, and the rate is not locked. So the quoted amounts are guaranteed for a short time only (10 minutes,
+ * `transactions.rate_locked_until`). When the guarantee is about to end the quote is checked again with today's prediction and
+ * today's desk rate: if the same QR amount still buys enough USDT for the payout, the guarantee is renewed (the customer keeps
+ * the same QR and loses nothing). If not, it lapses and the app says so; a payment after that is settled on the USDT that
+ * actually arrives (see settlement.ts), never refunded. The guarantee is capped below the QR's own life of one hour.
  */
 export const RATE_WINDOW_MS = 10 * 60_000
 /** A transfer is never kept open past this age: the QR itself stops working at 60 minutes. */
@@ -36,22 +37,24 @@ export type RequoteDeps = {
   now: () => number
 }
 
+/** Today's USDT desk rate for a receive currency (local units per USDT), from the Office rates. */
+export async function currentDeskRate(receiveCurrency: string): Promise<number | null> {
+  const cur = receiveCurrency.trim().toUpperCase()
+  const row = cur === "USD" ? { rate: 1 } : await currencyService.getRate("USD", cur)
+  return resolveUsdtDeskRate(cur, row ? Number(row.rate) : null).desk
+}
+
 const defaultDeps: RequoteDeps = {
   async predictUsdt(volume) {
     const p = await exchangePrediction({ volume, fresh: true })
     return numField(p.volume_take_final)
   },
-  async deskRate(receiveCurrency) {
-    const cur = receiveCurrency.trim().toUpperCase()
-    const row = cur === "USD" ? { rate: 1 } : await currencyService.getRate("USD", cur)
-    return resolveUsdtDeskRate(cur, row ? Number(row.rate) : null).desk
-  },
+  deskRate: currentDeskRate,
   now: () => Date.now(),
 }
 
 /**
- * Renews or leaves alone every Bitbanker transfer whose window closes within the next 90 seconds. Runs every minute, before the
- * expiry job. Returns what it did. A failure for one transfer never stops the others and never extends anything.
+ * Renews or leaves alone every Bitbanker transfer whose rate guarantee ends within the next 90 seconds. Runs every minute. Returns what it did. A failure for one transfer never stops the others and never extends anything.
  */
 export async function renewRateWindows(
   admin: SupabaseClient = createServerClient(),
@@ -62,18 +65,18 @@ export async function renewRateWindows(
   const now = deps.now()
   const { data, error } = await admin
     .from("transactions")
-    .select("id, transaction_id, send_quote_id, created_at, payment_expires_at, gateway_status")
+    .select("id, transaction_id, send_quote_id, created_at, rate_locked_until, gateway_status")
     .eq("payment_provider", "bitbanker")
     .eq("status", "pending")
-    .not("payment_expires_at", "is", null)
+    .not("rate_locked_until", "is", null)
     .not("send_quote_id", "is", null)
-    .lte("payment_expires_at", new Date(now + 90_000).toISOString())
-    .gte("payment_expires_at", new Date(now - 60_000).toISOString())
+    .lte("rate_locked_until", new Date(now + 90_000).toISOString())
+    .gte("rate_locked_until", new Date(now - 60_000).toISOString())
     .limit(limit)
   if (error) throw new Error(error.message)
   let checked = 0, extended = 0, declined = 0
-  for (const t of (data || []) as { id: string; send_quote_id: string; created_at: string; payment_expires_at: string; gateway_status: string | null }[]) {
-    // Money already arrived or is being checked: the timeout does not apply (see expire_stale_transfers).
+  for (const t of (data || []) as { id: string; send_quote_id: string; created_at: string; rate_locked_until: string; gateway_status: string | null }[]) {
+    // Money already arrived or is being checked: nothing to renew.
     if (t.gateway_status && !["pending", ""].includes(t.gateway_status)) continue
     checked++
     try {
@@ -82,13 +85,13 @@ export async function renewRateWindows(
       if (!q) { declined++; continue }
       const [predictedUsdt, desk] = await Promise.all([deps.predictUsdt(Number(q.invoice_base_b)), deps.deskRate(q.receive_currency)])
       const requiredUsdt = desk ? usdtForLocalPayout(Number(q.receive_amount), desk) : null
-      const decision = windowDecision({ predictedUsdt, requiredUsdt, now, createdAt: new Date(t.created_at).getTime(), currentExpiry: new Date(t.payment_expires_at).getTime() })
+      const decision = windowDecision({ predictedUsdt, requiredUsdt, now, createdAt: new Date(t.created_at).getTime(), currentExpiry: new Date(t.rate_locked_until).getTime() })
       if (!decision.extend) { declined++; continue }
-      const { error: upErr } = await admin.from("transactions").update({ payment_expires_at: new Date(decision.newExpiry).toISOString(), updated_at: new Date(now).toISOString() }).eq("id", t.id).eq("status", "pending")
+      const { error: upErr } = await admin.from("transactions").update({ rate_locked_until: new Date(decision.newExpiry).toISOString(), updated_at: new Date(now).toISOString() }).eq("id", t.id).eq("status", "pending")
       if (upErr) throw new Error(upErr.message)
       extended++
     } catch (e) {
-      // Unknown market: do not extend; the expiry job closes the transfer and the customer starts again.
+      // Unknown market: do not renew; the guarantee lapses and the app tells the customer.
       declined++
       console.error("bitbanker window renewal failed for one transfer", (e as Error)?.message)
     }

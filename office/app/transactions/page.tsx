@@ -430,19 +430,29 @@ export default function AdminTransactionsPage() {
     return `${month} ${day}, ${year}`
   }
 
-  /** Payment states a person must look at: money arrived but something is off. Shown next to the status. */
-  const GATEWAY_FLAGS: Record<string, string> = {
-    amount_mismatch: "Paid less than asked",
-    paid_after_cancel: "Paid after cancel: refund",
-    usdt_shortfall: "USDT short for payout",
+  /**
+   * Payment states worth a look. Red needs a person (money arrived but not the amount asked for). Amber is information: the
+   * payment was honoured automatically (a late one, or a market move), with the amounts on the transfer. Release a payout only
+   * after the transfer shows Converted: that is when the amount the recipient gets is final.
+   */
+  const getGatewayFlag = (tx: { gateway_status?: string | null; settlement_metadata?: Record<string, unknown> | null }) => {
+    const repricing = (tx.settlement_metadata as { repricing?: { originalReceive: number; receive: number; currency: string } } | null | undefined)?.repricing
+    const flags: { text: string; red: boolean }[] = []
+    if (tx.gateway_status === "amount_mismatch") flags.push({ text: "Paid less than asked", red: true })
+    if (tx.gateway_status === "usdt_shortfall") flags.push({ text: "USDT short, absorbed", red: false })
+    if (repricing) flags.push({ text: `Repriced: ${repricing.receive} ${repricing.currency} (was ${repricing.originalReceive})`, red: false })
+    if (!flags.length) return null
+    return (
+      <>
+        {flags.map((f) => (
+          <Badge key={f.text} className={`mt-1 flex w-fit items-center ${f.red ? "bg-red-100 text-red-800 hover:bg-red-100" : "bg-amber-100 text-amber-800 hover:bg-amber-100"}`}>
+            <AlertCircle className="h-3 w-3 mr-1" />
+            {f.text}
+          </Badge>
+        ))}
+      </>
+    )
   }
-  const getGatewayFlag = (tx: { gateway_status?: string | null }) =>
-    tx.gateway_status && GATEWAY_FLAGS[tx.gateway_status] ? (
-      <Badge className="mt-1 bg-red-100 text-red-800 hover:bg-red-100 flex w-fit items-center">
-        <AlertCircle className="h-3 w-3 mr-1" />
-        {GATEWAY_FLAGS[tx.gateway_status]}
-      </Badge>
-    ) : null
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {

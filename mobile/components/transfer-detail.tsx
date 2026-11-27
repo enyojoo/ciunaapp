@@ -37,8 +37,8 @@ export function TransferDetail({ tx, locale, flagSvg, paySlot, receiptSlot, onCh
   // Cancelled because the payment window closed (not by the customer): its own wording.
   const cancelledAt = (tx.events || []).find((e) => e.status === "cancelled")?.created_at
   const timedOut = tone === "cancelled" && Boolean(tx.payment_expires_at) && (!cancelledAt || new Date(cancelledAt).getTime() >= new Date(tx.payment_expires_at as string).getTime() - 5000)
-  // The money arrived after the transfer was closed: say so, and that it will be refunded (never "you were not charged").
-  const paidLate = tx.gateway_status === "paid_after_cancel"
+  // Paid after the rate guarantee: the recipient gets what the USDT that arrived buys. Say so, with both amounts.
+  const repricing = tx.settlement_metadata?.repricing
   const steps = transferSteps(tone, tx.created_at, tx.completed_at, tx.events)
   const name = tx.recipient?.full_name || ""
   const bank = tx.recipient?.bank_name || ""
@@ -53,8 +53,8 @@ export function TransferDetail({ tx, locale, flagSvg, paySlot, receiptSlot, onCh
   const heroAmount = tone === "pending" ? formatMoney(total, sendCur) : tone === "failed" || tone === "cancelled" || refundedLike ? formatMoney(total, sendCur) : formatMoney(tx.receive_amount, recvCur)
   const when = formatWhenZone(tx.completed_at && tone === "completed" ? tx.completed_at : tx.created_at, locale)
   const sub =
-    paidLate
-      ? t("transferDetail.paidLate.sub")
+    repricing
+      ? t("transferDetail.repriced.sub", { old: formatMoney(repricing.originalReceive, repricing.currency), new: formatMoney(repricing.receive, repricing.currency) })
       : timedOut
       ? t("transferDetail.timedOut.sub")
       : tone === "completed"
@@ -116,7 +116,7 @@ export function TransferDetail({ tx, locale, flagSvg, paySlot, receiptSlot, onCh
             <HeroIcon size={24} color={tint[1]} strokeWidth={2.4} />
           </View>
           <StatusChip status={tx.status} />
-          <Text style={styles.headline}>{paidLate ? t("transferDetail.paidLate.headline") : timedOut ? t("transferDetail.timedOut.headline") : t(`transferDetail.headline.${tone}`, { name: name || t("txDetail.recipient") })}</Text>
+          <Text style={styles.headline}>{timedOut && !repricing ? t("transferDetail.timedOut.headline") : t(`transferDetail.headline.${tone}`, { name: name || t("txDetail.recipient") })}</Text>
           {tone === "pending" && paySlot ? null : <Text style={styles.heroAmount}>{heroAmount}</Text>}
           <Text style={styles.heroSub}>{sub}</Text>
           {tone === "failed" ? <Text style={styles.safe}>{t("transferDetail.safe")}</Text> : null}

@@ -167,6 +167,8 @@ export type CombinedTransaction = {
   recipient_id?: string | null
   /** Deadline to pay an online transfer (null for manual transfers and before payment-expiry.sql has run). */
   payment_expires_at?: string | null
+  rate_locked_until?: string | null
+  settlement_metadata?: { repricing?: { originalReceive: number; receive: number; currency: string } } | null
   /** When each status was reached (empty until transfer-events.sql has run). */
   events?: { status: string; created_at: string }[]
   recipient?: {

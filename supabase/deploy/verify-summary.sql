@@ -101,6 +101,9 @@ with checks as (
   union all
   select 'user-phone-digits.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
     from unnest(array['users.phone_digits']) as c
+  union all
+  select 'bitbanker-payment-window.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
+    from unnest(array['transactions.rate_locked_until']) as c
 )
 select * from (
  select file, what, ok from checks where not ok

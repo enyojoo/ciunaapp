@@ -250,7 +250,7 @@ function LegacyOrderScreen() {
             canPayNow || showBitbankerPay ? (
               <View style={styles.payNowWrap}>
                 {canPayNow ? <PrimaryButton label={t("hub.checkout.paidOnline", { defaultValue: "Complete payment" })} busy={payBusy} onPress={() => void payNow()} /> : null}
-                {showBitbankerPay ? <SbpPaymentPanel transactionId={tx.transaction_id} totalRub={Number(tx.total_amount || 0)} expiresAt={tx.payment_expires_at} locale={locale} wide={isWeb && mode === "desktop"} /> : null}
+                {showBitbankerPay ? <SbpPaymentPanel transactionId={tx.transaction_id} totalRub={Number(tx.total_amount || 0)} expiresAt={tx.payment_expires_at} rateLockedUntil={tx.rate_locked_until} locale={locale} wide={isWeb && mode === "desktop"} /> : null}
               </View>
             ) : null
           }
