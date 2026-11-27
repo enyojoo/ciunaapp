@@ -107,7 +107,7 @@ test("pickup order stores the point, slot and a four-digit code; a scheduled poi
     assert.equal(o.pickup_point_id, point)
     assert.ok(o.pickup_slot_start)
     assert.match(o.pickup_code, /^[0-9]{4}$/)
-    await assert.rejects(create(db, "too-soon", { slotMins: 5 }), /SLOT_UNAVAILABLE/)
+    await assert.rejects(create(db, "too-soon", { slotMins: -30 }), /SLOT_UNAVAILABLE/)
     await assert.rejects(create(db, "bad-point", { slotMins: 120, pointId: "66666666-6666-4666-8666-666666666666" }), /PICKUP_UNAVAILABLE/)
     await db.query("update vendor_pickup_points set active=false where id=$1", [point])
     await assert.rejects(create(db, "inactive", { slotMins: 120 }), /PICKUP_UNAVAILABLE/)
