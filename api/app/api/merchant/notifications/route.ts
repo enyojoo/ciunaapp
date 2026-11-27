@@ -6,14 +6,10 @@ const KINDS = ["order_new", "booking_new", "message_new", "payout_update", "merc
 
 async function snapshot(userId: string, merchantId: string) {
   const db = createServerClient()
-  const [prefs, link] = await Promise.all([
-    db.from("merchant_notification_prefs").select("email,telegram,muted_kinds").eq("user_id", userId).eq("merchant_id", merchantId).maybeSingle(),
-    db.from("telegram_links").select("username,linked_at").eq("user_id", userId).maybeSingle(),
-  ])
-  check(prefs.error); check(link.error)
+  const prefs = await db.from("merchant_notification_prefs").select("email,muted_kinds").eq("user_id", userId).eq("merchant_id", merchantId).maybeSingle()
+  check(prefs.error)
   return {
-    prefs: prefs.data ?? { email: true, telegram: true, muted_kinds: [] },
-    telegram: { linked: Boolean(link.data), username: link.data?.username ?? null, botConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_USERNAME) },
+    prefs: prefs.data ?? { email: true, muted_kinds: [] },
     kinds: KINDS,
   }
 }
@@ -24,7 +20,7 @@ export const PUT = merchantRoute(null, async (req, { user, merchant }) => {
   const b = await readJson(req)
   const muted: string[] = Array.isArray(b.muted_kinds) ? b.muted_kinds : []
   assert(muted.every((k) => KINDS.includes(k)), "KIND_INVALID")
-  const { error } = await createServerClient().from("merchant_notification_prefs").upsert({ user_id: user.id, merchant_id: merchant.id, email: b.email !== false, telegram: b.telegram !== false, muted_kinds: Array.from(new Set(muted)) })
+  const { error } = await createServerClient().from("merchant_notification_prefs").upsert({ user_id: user.id, merchant_id: merchant.id, email: b.email !== false, muted_kinds: Array.from(new Set(muted)) })
   check(error)
   return snapshot(user.id, merchant.id)
 })

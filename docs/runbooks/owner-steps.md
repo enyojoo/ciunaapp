@@ -69,20 +69,12 @@ In the Vercel `api` project (production) and in `api/.env` (local), set the name
 - `CORS_ALLOWED_ORIGINS`: exact origins, comma separated, no wildcard. For example `https://seller.ciuna.com,https://office.ciuna.com,https://app.ciuna.com`.
 - `INTERNAL_API_SECRET`: 32 random characters.
 - `MERCHANT_PAYOUT_KEY`: 32 random bytes, base64 (`openssl rand -base64 32`). **Store a copy in your password manager.** Without it payout details cannot be read back. In production the code no longer falls back to `MARKETPLACE_TOKEN_KEY`.
-- `SENTRY_DSN` (step 8), `HEARTBEAT_URL_*` (step 9).
+- `NEXT_PUBLIC_SELLER_URL`: `https://seller.ciuna.com` (links inside emails).
 - `BITBANKER_TEST_CLIENT_ID`: leave unset in production.
 
-## 8. Error tracking (G1, 15 minutes)
+## 8. Error tracking and cron monitors (removed 2026-11-27)
 
-The code is done: apps send crashes to the API, the API scrubs emails, tokens, card and phone numbers and forwards to Sentry when `SENTRY_DSN` is set.
-
-1. Create a Sentry project (type Node), copy its DSN.
-2. Set `SENTRY_DSN` on the Vercel `api` project, redeploy.
-3. Force one: `curl -X POST https://api.ciuna.com/api/client-errors -H 'content-type: application/json' -d '{"source":"mobile","message":"test error"}'`. It appears in Sentry within a minute.
-
-## 9. Heartbeats and alerts (G2, 30 minutes)
-
-Create a free monitor (Better Stack or Healthchecks.io) with one heartbeat per job and set the matching `HEARTBEAT_URL_*` on the API. Expected intervals (from `api/vercel.json` and the Supabase cron): `marketplace` every minute, `seller_notifications` every minute, `order_notifications` every minute, `merchant_money` every 15 minutes, `sync_exchange_rates` daily at 06:00, `account_purge` daily at 03:00. Alert after two missed pings to the on-call channel named in section 14 of the plan. Add an uptime check on `/health` and `/api/platform/public-flags`.
+Sentry forwarding and the heartbeat pings were taken out of the code. Errors from the API and the apps are scrubbed and written as one `ERROR_REPORT` line in the Vercel logs (search for it in Vercel, Logs). Cron health is read from the Vercel cron log and from Office, Marketplace, Exceptions. A vendor monitor can be added later; `docs/build-plan/launch-readiness.md` section 4 lists what to watch.
 
 ## 10. Vercel (C9, 15 minutes)
 

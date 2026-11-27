@@ -22,7 +22,3 @@ test("every webhook verifies its caller (signature, secret, or re-fetch from the
   assert.deepEqual(bad, [])
 })
 
-test("every cron route sends a heartbeat when it succeeds", () => {
-  const bad = routes(join(API, "cron")).filter((f) => !readFileSync(f, "utf8").includes("pingHeartbeat("))
-  assert.deepEqual(bad, [])
-})

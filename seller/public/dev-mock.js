@@ -96,7 +96,7 @@
   var qs = new URLSearchParams(location.search)
   var paused = merchant.status === "paused"
   Object.assign(routes, {
-    "/api/merchant/notifications": function () { return { prefs: { email: true, telegram: false, muted_kinds: [] }, telegram: { linked: false, username: null, botConfigured: false }, kinds: ["order_new", "booking_new", "message_new", "payout_update", "merchant_status", "listing_review"].concat(type === "store" ? ["delivery_unarranged"] : []) } },
+    "/api/merchant/notifications": function () { return { prefs: { email: true, muted_kinds: [] }, kinds: ["order_new", "booking_new", "message_new", "payout_update", "merchant_status", "listing_review"].concat(type === "store" ? ["delivery_unarranged"] : []) } },
     "/api/merchant/reviews": function (u) {
       var needs = new URLSearchParams((u.split("?")[1] || "")).get("status") === "needs_reply"
       var all = [
