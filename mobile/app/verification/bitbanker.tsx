@@ -44,7 +44,7 @@ export default function BitbankerVerificationScreen() {
   const { data, loading } = useBitbankerEligibility(user?.id)
 
   useEffect(() => {
-    navigation.setOptions({ title: t("verification.kycBridge.screenTitle", { defaultValue: "Verify identity" }) })
+    navigation.setOptions({ title: t("verification.kycBridge.screenTitle", { defaultValue: "Verify your identity" }) })
   }, [navigation, t])
 
   const verified = data?.isVerifiedForSbp
@@ -67,7 +67,7 @@ export default function BitbankerVerificationScreen() {
         icon={<CheckCircle2 size={32} color={colors.success} strokeWidth={2} />}
         title={t("verification.sbpSuccessTitle")}
         body={t("verification.kycBridge.successBody", {
-          defaultValue: "You can send money with SBP. Return to your transfer to continue.",
+          defaultValue: "You're verified. You can send money by SBP now.",
         })}
         action={
           <PrimaryButton label={t("verification.bitbanker.goToSend")} onPress={() => router.replace("/send" as never)} />
@@ -91,7 +91,6 @@ export default function BitbankerVerificationScreen() {
 
   return (
     <ScreenScroll edges={["left", "right"]} keyboard>
-      <Text style={ui.subtitle}>{t("verification.kycBridge.subtitle", { defaultValue: "Hosted verification" })}</Text>
       <BitbankerKycBridge autoOpenVerification />
     </ScreenScroll>
   )

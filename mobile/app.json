@@ -11,10 +11,15 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.ciuna.app",
       "usesAppleSignIn": true,
-      "associatedDomains": ["applinks:app.ciuna.com", "applinks:m.ciuna.com"],
+      "associatedDomains": [
+        "applinks:app.ciuna.com",
+        "applinks:m.ciuna.com"
+      ],
       "infoPlist": {
         "NSFaceIDUsageDescription": "Unlock Ciuna with Face ID after your PIN.",
-        "NSPhotoLibraryUsageDescription": "Upload identity and address documents."
+        "NSPhotoLibraryUsageDescription": "Upload identity and address documents.",
+        "NSCameraUsageDescription": "Take a photo of your passport and a selfie to verify your identity.",
+        "NSMicrophoneUsageDescription": "Used only if the identity check asks for a short video."
       }
     },
     "android": {
@@ -51,7 +56,9 @@
       "permissions": [
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {

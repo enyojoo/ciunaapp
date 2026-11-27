@@ -46,6 +46,7 @@ const serviceLines = () => {
   ]
 }
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) })
+let kycStarted = false
 let filledCart = false
 async function mock(page) {
   await page.route(/supabase\.co/, async (route) => {
@@ -135,7 +136,13 @@ async function mock(page) {
     }
     if (p === "/api/currencies") return json(route, { currencies: [{ code: "RUB", name: "Russian ruble", symbol: "₽", can_send: true, can_receive: false }, { code: "NGN", name: "Nigerian naira", symbol: "₦", can_send: false, can_receive: true }, { code: "USD", name: "US dollar", symbol: "$", can_send: true, can_receive: true }] })
     if (p === "/api/recipients") return json(route, { recipients: [{ id: "r1", full_name: "Chidi Okafor", account_number: "0123454821", bank_name: "GTBank", currency: "NGN" }, { id: "r2", full_name: "Ngozi Okafor", account_number: "0099879035", bank_name: "Access Bank", currency: "NGN" }] })
-    if (p === "/api/bitbanker/eligibility") return json(route, { status: "unconfigured", isVerifiedForSbp: true })
+    // CAPTURE_KYC=1: an unverified customer, so the verification screen and its sheet can be captured.
+    if (p === "/api/bitbanker/eligibility") return json(route, process.env.CAPTURE_KYC ? { status: "not_started", isVerifiedForSbp: false, clientId: "ciuna_demo" } : { status: "unconfigured", isVerifiedForSbp: true })
+    if (p === "/api/bitbanker/kyc/session") {
+      const session = { sessionId: "s1", kycUrl: "https://ext.kyc.chain-bridge.org/api/kyc/demo", paymentUrl: null, provider: "sumsub", expiresAt: new Date(Date.now() + 3600000).toISOString(), status: "active" }
+      if (route.request().method() === "POST") return json(route, { session })
+      return json(route, { eligibility: { status: "not_started", isVerifiedForSbp: false, clientId: "ciuna_demo" }, session: kycStarted ? session : null })
+    }
     if (p === "/api/payment-methods/send") return json(route, { methods: [{ id: "m1", name: "Bank transfer", provider: "manual", isDefault: true }] })
     if (p === "/api/limits") return json(route, { configured: true, level: 2, inReview: false, levels: [], current: { currency: "RUB", monthly_amount: 600000, min_per_transfer: 1000, max_per_transfer: 300000, used: 500000, remaining: 100000, resetsAt: new Date(Date.now() + 12 * 86400000).toISOString() } })
     if (/^\/api\/send\/transfers\/.+\/payment-status$/i.test(p)) return json(route, { payment: { amount: 45450, link: "https://example.com/pay", qrData: "data:image/svg+xml;base64," + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="white"/><g fill="black"><rect x="10" y="10" width="50" height="50"/><rect x="140" y="10" width="50" height="50"/><rect x="10" y="140" width="50" height="50"/><rect x="80" y="80" width="40" height="40"/><rect x="130" y="130" width="20" height="20"/></g></svg>').toString("base64") } })
@@ -167,6 +174,8 @@ const SHOTS = [
   { name: "cart-empty", path: "/hub/food/cart", wait: 2000, full: true },
   { name: "cart-filled", path: "/hub/food/cart", wait: 2500, full: true, filled: true },
   { name: "checkout-page", path: "/hub/food/checkout", wait: 3000, full: true, filled: true },
+  { name: "verification-needed", path: "/verification/bitbanker", wait: 3500, full: true, kyc: true },
+  { name: "verification-sheet", path: "/verification/bitbanker", wait: 1500, full: false, kyc: true, click: "Open verification window", after: 2500 },
   { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
   { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
   { name: "expert-profile", path: "/experts/ada-obi", wait: 2500, full: true },
@@ -202,9 +211,16 @@ const failed = []
 for (const shot of SHOTS) {
   if (only.length && !only.includes(shot.name)) continue
   filledCart = Boolean(shot.filled)
+  if (shot.kyc) process.env.CAPTURE_KYC = "1"; else delete process.env.CAPTURE_KYC
   if (shot.env) process.env.CAPTURE_FULFIL = shot.env; else if (!process.env.CAPTURE_FULFIL_KEEP) delete process.env.CAPTURE_FULFIL
   await page.goto(BASE + shot.path, { waitUntil: "load", timeout: 60000 }).catch((e) => failed.push(`${shot.name}: ${e.message}`))
   await page.waitForTimeout(shot.wait)
+  if (shot.click) {
+    // popups the tap opens (the verification window) are caught so they do not stay open behind the screenshot
+    page.once("popup", (pop) => pop.close().catch(() => {}))
+    await page.getByRole("button", { name: shot.click }).first().click().catch((e) => failed.push(`${shot.name}: click failed ${String(e).slice(0, 80)}`))
+    await page.waitForTimeout(shot.after || 1500)
+  }
   const where = new URL(page.url()).pathname
   if (where.startsWith("/auth")) { failed.push(`${shot.name}: redirected to ${where} (no session)`); continue }
   // CAPTURE_OFFLINE=1: tell the page the browser went offline, to see the offline pill.
