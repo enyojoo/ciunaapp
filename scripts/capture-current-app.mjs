@@ -73,6 +73,8 @@ async function mock(page) {
     const m = p.match(/^\/api\/hub\/products\/(.+)$/)
     if (m) { const pr = products.find((x) => x.id === m[1]); return pr ? json(route, { product: pr }) : json(route, { error: "Not found" }, 404) }
     if (p === "/api/hub/checkout/preview") {
+      // CAPTURE_CONVERTED=1: the cart was already turned into an order (the API answers 409 CART_CONVERTED).
+      if (process.env.CAPTURE_CONVERTED) return json(route, { error: "CART_CONVERTED", errorCode: "CART_CONVERTED" }, 409)
       const future = new Date(Date.now() + 15 * 60000).toISOString()
       // CAPTURE_FULFIL=pickup|request: the store offers pickup points and delivery requests, so the checkout shows the new steps.
       let fx = {}
@@ -179,6 +181,7 @@ const SHOTS = [
   { name: "verification-needed", path: "/verification/check", wait: 3500, full: true, kyc: true },
   { name: "verification-sheet", path: "/verification/check", wait: 2500, full: false, kyc: true, click: "Start verification", after: 1500, thenClick: "Open verification window", thenAfter: 2500 },
   { name: "checkout-resume", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, restored: true },
+  { name: "checkout-ordered", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, converted: true },
   { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
   { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
   { name: "expert-profile", path: "/experts/ada-obi", wait: 2500, full: true },
@@ -216,6 +219,7 @@ for (const shot of SHOTS) {
   filledCart = Boolean(shot.filled)
   if (shot.kyc) process.env.CAPTURE_KYC = "1"; else delete process.env.CAPTURE_KYC
   if (shot.restored) process.env.CAPTURE_RESTORED = "1"; else delete process.env.CAPTURE_RESTORED
+  if (shot.converted) process.env.CAPTURE_CONVERTED = "1"; else delete process.env.CAPTURE_CONVERTED
   if (shot.env) process.env.CAPTURE_FULFIL = shot.env; else if (!process.env.CAPTURE_FULFIL_KEEP) delete process.env.CAPTURE_FULFIL
   await page.goto(BASE + shot.path, { waitUntil: "load", timeout: 60000 }).catch((e) => failed.push(`${shot.name}: ${e.message}`))
   await page.waitForTimeout(shot.wait)

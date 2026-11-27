@@ -1,3 +1,4 @@
+import { hubLineHomePath } from "@/lib/hub"
 import { useEffect, useRef, useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { shortDay } from "@/lib/store-hours"
@@ -225,6 +226,8 @@ export function MarketplaceCheckout({
   seed,
   onSlotUnavailable,
   vendorSlug,
+  lineSlug,
+  onCartGone,
 }: {
   source: PurchaseSource
   customAmount?: boolean
@@ -232,6 +235,10 @@ export function MarketplaceCheckout({
   vendorSlug?: string
   /** Booking: the chosen time was taken by someone else; the caller returns to the time picker. */
   onSlotUnavailable?: () => void
+  /** Food or Mart: where "back to the store" goes when the cart was already ordered. */
+  lineSlug?: string
+  /** Called once when the cart turns out to be already ordered, so the caller can forget it. */
+  onCartGone?: () => void
   /** Instant paint from cart/product while quote loads. */
   seed?: {
     title: string
@@ -393,6 +400,12 @@ export function MarketplaceCheckout({
     autoOnline.current = false
   }, [q?.id])
 
+  const cartOrdered = source.kind === "cart" && c.cartGone && !c.order
+  useEffect(() => {
+    if (cartOrdered) onCartGone?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it becomes true
+  }, [cartOrdered])
+
   useEffect(() => {
     if (step !== "review" || doneOrder || paying || !q || activePayTab !== "yookassa") return
     if (!q.methods.some((m) => m.rail === "yookassa")) return
@@ -405,6 +418,16 @@ export function MarketplaceCheckout({
       if (!order || (Platform.OS === "web" && !token)) autoOnline.current = false
     })
   }, [step, q?.id, canAct, activePayTab, paying, doneOrder, c.busy, c.contactName, onlinePayment?.confirmationToken])
+
+  if (cartOrdered)
+    return (
+      <View style={styles.orderedWrap}>
+        <Text style={styles.orderedTitle}>{label("cartOrderedTitle", "This cart was already ordered")}</Text>
+        <Text style={styles.orderedBody}>{label("cartOrderedBody", "Your order is in Activities. Add items to start a new one.")}</Text>
+        <PrimaryButton label={label("viewOrders", "View my orders")} onPress={() => router.replace("/activities" as never)} />
+        <PrimaryButton label={label("backToStore", "Back to the store")} variant="secondary" onPress={() => router.replace(hubLineHomePath(String(lineSlug || "food")) as never)} />
+      </View>
+    )
 
   if (doneOrder)
     return (
@@ -1387,6 +1410,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   warn: { fontSize: typeSize.meta, color: colors.primaryDeep, lineHeight: 18 },
+  orderedWrap: { gap: 12, padding: 24, alignItems: "stretch" },
+  orderedTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text, textAlign: "center" },
+  orderedBody: { fontSize: typeSize.body, lineHeight: 22, color: colors.muted, textAlign: "center", marginBottom: 8 },
   resumeCard: { gap: 10, padding: 16, borderRadius: radius.card, borderWidth: 1, borderColor: colors.warningBorder, backgroundColor: colors.warningSurface },
   resumeTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.warningText },
   resumeBody: { fontSize: typeSize.meta, lineHeight: 20, color: colors.text },

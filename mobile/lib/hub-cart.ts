@@ -245,7 +245,8 @@ export async function refreshHubCart(vendorId: string): Promise<HubCart | null> 
     if (inFlightWrites > 0) return getState(vendorId).cart
     const cart = (data.cart || null) as HubCart | null
     const local = getState(vendorId).cart
-    const merged = cart ? (local ? mergeServerCart(cart, local) : cart) : local
+    // The server has no active cart. A cart we hold that is not an optimistic one is stale (already ordered): drop it.
+    const merged = cart ? (local ? mergeServerCart(cart, local) : cart) : local && !local.id.startsWith("optimistic:") ? null : local
     if (merged) setCartState(merged)
     else setState(vendorId, { cart: null, loading: false })
     return merged
@@ -267,7 +268,8 @@ export async function refreshHubCartByLine(lineSlug: "food" | "mart"): Promise<H
     if (inFlightWrites > 0) return getState(key).cart
     const cart = (data.cart || null) as HubCart | null
     const local = getState(key).cart
-    const merged = cart ? (local ? mergeServerCart(cart, local) : cart) : local
+    // The server has no active cart. A cart we hold that is not an optimistic one is stale (already ordered): drop it.
+    const merged = cart ? (local ? mergeServerCart(cart, local) : cart) : local && !local.id.startsWith("optimistic:") ? null : local
     if (merged) setCartState(merged)
     else {
       setState(key, { cart: null, loading: false })

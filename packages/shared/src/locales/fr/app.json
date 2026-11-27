@@ -1628,7 +1628,11 @@
     "ownDelivery": "Livraison par le vendeur",
     "resumeTitle": "Vous avez une commande non payée",
     "resumeBody": "La commande {{id}} attend son paiement. Continuez pour la payer, ou annulez-la et recommencez.",
-    "resumeContinue": "Continuer vers le paiement"
+    "resumeContinue": "Continuer vers le paiement",
+    "cartOrderedTitle": "Ce panier a déjà été commandé",
+    "cartOrderedBody": "Votre commande est dans Activités. Ajoutez des articles pour en commencer une nouvelle.",
+    "viewOrders": "Voir mes commandes",
+    "backToStore": "Retour à la boutique"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

@@ -1628,7 +1628,11 @@
     "ownDelivery": "Entrega propia del vendedor",
     "resumeTitle": "Tienes un pedido sin pagar",
     "resumeBody": "El pedido {{id}} está esperando el pago. Continúa para pagarlo, o cancélalo y empieza de nuevo.",
-    "resumeContinue": "Continuar al pago"
+    "resumeContinue": "Continuar al pago",
+    "cartOrderedTitle": "Este carrito ya se pidió",
+    "cartOrderedBody": "Tu pedido está en Actividad. Añade artículos para empezar uno nuevo.",
+    "viewOrders": "Ver mis pedidos",
+    "backToStore": "Volver a la tienda"
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",

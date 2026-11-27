@@ -1628,7 +1628,11 @@
     "ownDelivery": "Own delivery",
     "resumeTitle": "You have an unpaid order",
     "resumeBody": "Order {{id}} is waiting for payment. Continue to pay for it, or cancel it and start again.",
-    "resumeContinue": "Continue to payment"
+    "resumeContinue": "Continue to payment",
+    "cartOrderedTitle": "This cart was already ordered",
+    "cartOrderedBody": "Your order is in Activities. Add items to start a new one.",
+    "viewOrders": "View my orders",
+    "backToStore": "Back to the store"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

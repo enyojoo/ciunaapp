@@ -9,7 +9,7 @@ import type {
   DeliveryWindow,
 } from "./types"
 import { isPointError, isSlotError } from "./fulfilment"
-import { consumeCheckoutWarm, peekCheckoutWarm, shouldSkipCartPreview, markCartConverted } from "./checkout-warm"
+import { consumeCheckoutWarm, peekCheckoutWarm, shouldSkipCartPreview, markCartConverted, isOnlyFlaggedConverted, unmarkCartConverted } from "./checkout-warm"
 export type {
   MarketplaceOrder,
   MarketplaceQuote,
@@ -46,7 +46,9 @@ export function useMarketplaceCheckout({
     [order, setOrder] = useState<MarketplaceOrder | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [ready, setReady] = useState(false)
+    [ready, setReady] = useState(false),
+    // The cart was already turned into an order (and that order is not open), so there is nothing left to check out.
+    [cartGone, setCartGone] = useState(false)
   const [payCurrency, setPayCurrency] = useState(""),
     [fulfillmentMode, setFulfillmentMode] = useState<FulfillmentMode | undefined>(),
     [deliveryZoneId, setDeliveryZoneId] = useState(""),
@@ -110,6 +112,7 @@ export function useMarketplaceCheckout({
     setError("")
     setQuote(null)
     setOrder(null)
+    setCartGone(false)
     pending.current = null
     soft.current = false
     setRefreshing(false)
@@ -200,15 +203,17 @@ export function useMarketplaceCheckout({
   }, [initialName, initialPhone])
   useEffect(() => {
     if (!ready || order || pending.current) return
-    // Warm quote/submit owns networking for this cart — duplicate preview → CART_CONVERTED 409.
-    if (source.kind === "cart" && shouldSkipCartPreview(source.cartId)) return
+    // Warm quote/submit owns networking for this cart — duplicate preview → CART_CONVERTED 409. A bare "converted" flag is only
+    // a memory of this session (the order may since have been cancelled or expired, which restores the cart), so it is checked
+    // with the server once instead of hiding the delivery and pickup step for good.
+    if (source.kind === "cart" && shouldSkipCartPreview(source.cartId) && !isOnlyFlaggedConverted(source.cartId)) return
     // Already hydrated a quote from warm — don't re-preview unless options change (quote cleared, or a soft refresh).
     if (quote && !soft.current) return
     const version = ++request.current
     if (keepError.current) keepError.current = false
     else setError("")
     const timer = setTimeout(() => {
-      if (source.kind === "cart" && shouldSkipCartPreview(source.cartId)) return
+      if (source.kind === "cart" && shouldSkipCartPreview(source.cartId) && !isOnlyFlaggedConverted(source.cartId)) return
       const input: MarketplacePreviewInput = {
         source: JSON.parse(sourceKey),
         payCurrency: payCurrency || undefined,
@@ -222,6 +227,7 @@ export function useMarketplaceCheckout({
           if (version !== request.current) return
           soft.current = false
           setRefreshing(false)
+          if (source.kind === "cart") unmarkCartConverted(source.cartId)
           setQuote(d.quote)
           setMethodId((prev) => {
             if (d.quote.methods.some((m: any) => m.id === prev)) return prev
@@ -235,6 +241,7 @@ export function useMarketplaceCheckout({
           setRefreshing(false)
           if (source.kind === "cart" && (e as Error).message === "CART_CONVERTED") {
             markCartConverted(source.cartId)
+            setCartGone(true)
             return
           }
           const code = (e as Error).message
@@ -380,6 +387,7 @@ export function useMarketplaceCheckout({
   return {
     quote,
     order,
+    cartGone,
     error,
     busy,
     ready,

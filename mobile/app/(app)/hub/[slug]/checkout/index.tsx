@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { useHubCartByLine } from "@/lib/hub-cart"
+import { refreshHubCartByLine, useHubCartByLine } from "@/lib/hub-cart"
 import { MarketplaceCheckout } from "@/components/marketplace-checkout"
 import { hubProductEffectivePrice } from "@/lib/money"
 import type { HubCart } from "@/lib/types"
@@ -85,7 +85,14 @@ function HubCartCheckout() {
   }, [profile?.id, slug, cart?.id, loading, liveSeed])
   const id = cart?.id || saved
   const seed = liveSeed || savedSeed
-  if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} vendorSlug={seed?.vendorSlug || cart?.vendor?.slug} />
+  const forgetCart = () => {
+    const key = `marketplace:cart:${profile?.id}:${slug}`
+    void AsyncStorage.multiRemove([key, `${key}:seed`])
+    setSaved(null)
+    setSavedSeed(undefined)
+    void refreshHubCartByLine(slug as "food" | "mart")
+  }
+  if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} vendorSlug={seed?.vendorSlug || cart?.vendor?.slug} lineSlug={String(slug)} onCartGone={forgetCart} />
   if (loading || saved === null) {
     return (
       <View style={styles.boot}>

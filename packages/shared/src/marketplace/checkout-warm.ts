@@ -69,6 +69,20 @@ export function markCartConverted(cartId: string) {
   convertedCarts.add(cartId)
 }
 
+/**
+ * The cart is flagged as ordered only in this session's memory (no warm quote or order behind it). That flag can be stale: the
+ * order may have been cancelled or expired since, which puts the cart back to active on the server. Checkout asks the server
+ * once instead of trusting the flag.
+ */
+export function isOnlyFlaggedConverted(cartId: string): boolean {
+  return convertedCarts.has(cartId) && !warmByCart.has(cartId)
+}
+
+/** The server says this cart can be checked out again. */
+export function unmarkCartConverted(cartId: string) {
+  convertedCarts.delete(cartId)
+}
+
 export function peekCheckoutWarm(cartId: string): CheckoutWarmEntry | null {
   return warmByCart.get(cartId) || null
 }

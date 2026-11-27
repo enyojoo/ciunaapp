@@ -1628,7 +1628,11 @@
     "ownDelivery": "卖家自配送",
     "resumeTitle": "您有一个未付款的订单",
     "resumeBody": "订单 {{id}} 正在等待付款。继续付款，或取消后重新开始。",
-    "resumeContinue": "继续付款"
+    "resumeContinue": "继续付款",
+    "cartOrderedTitle": "此购物车已下单",
+    "cartOrderedBody": "您的订单在“动态”中。添加商品即可开始新订单。",
+    "viewOrders": "查看我的订单",
+    "backToStore": "返回商店"
   },
   "social": {
     "loadFailed": "加载失败，请重试",
