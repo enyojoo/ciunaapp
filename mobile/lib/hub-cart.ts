@@ -328,6 +328,7 @@ export async function updateHubCartItemQuantity(vendorId: string, itemId: string
   const optimistic = cartWithQuantity(current, itemId, quantity)
   const productId = current.items.find((i) => i.id === itemId)?.hub_product_id
   const knownId = itemId && !isOptimisticId(itemId) ? itemId : null
+  let staleCart = false
   beginWrite()
   publishCart(vendorId, lineSlug, optimistic)
 
@@ -348,10 +349,21 @@ export async function updateHubCartItemQuantity(vendorId: string, itemId: string
       if (local) setCartState(mergeServerCart(server, local))
     })
   } catch (e) {
-    restoreSnapshot(snap, vendorId, lineSlug)
+    // The cart was already ordered or cleared (CART_INACTIVE) or the item is gone: our copy is stale. Drop it and reload from the
+    // server, so the next tap works instead of failing again on the same dead item.
+    if (/no longer active|cart item not found/i.test(e instanceof Error ? e.message : "")) {
+      staleCart = true
+      publishCart(vendorId, lineSlug, null)
+    } else {
+      restoreSnapshot(snap, vendorId, lineSlug)
+    }
     throw e
   } finally {
     endWrite()
+    if (staleCart) {
+      void refreshHubCart(vendorId)
+      void refreshHubCartByLine(lineSlug)
+    }
   }
 
   return getState(vendorId).cart || current

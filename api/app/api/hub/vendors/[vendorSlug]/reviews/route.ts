@@ -28,7 +28,13 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
 
   const { limit, offset } = parsePaging(sp)
   const merchantId = (vendor as any).merchant_id as string | null
-  const data = merchantId && (await tableExists("reviews")) ? await listPublicReviews(merchantId, "vendor", limit, offset) : { summary: buildSummary(null), reviews: [] }
+  // Reviews are a nice-to-have on the store page: if the read fails, log it and show no reviews instead of an error.
+  let data: Awaited<ReturnType<typeof listPublicReviews>> = { summary: buildSummary(null), reviews: [] }
+  try {
+    if (merchantId && (await tableExists("reviews"))) data = await listPublicReviews(merchantId, "vendor", limit, offset)
+  } catch (e) {
+    console.error("vendor reviews read failed", e instanceof Error ? e.message : e, (e as { code?: string })?.code)
+  }
   const res = NextResponse.json(data)
   res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate")
   return res

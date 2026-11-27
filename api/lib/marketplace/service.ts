@@ -153,6 +153,12 @@ export function modesOfProduct(mode: string): FulfillmentMode[] {
   return [mode as FulfillmentMode]
 }
 
+/** Two products can share a cart when at least one way of receiving them is common (a pickup-only product with a deliver-or-collect product: pickup). */
+export function modesOverlap(a: string, b: string): boolean {
+  const mine = modesOfProduct(a)
+  return modesOfProduct(b).some((m) => mine.includes(m))
+}
+
 /**
  * The ways a cart can be received: what every product allows, narrowed to what the store offers
  * (an active pickup point, delivery requests switched on, an active zone in the product currency).

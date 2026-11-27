@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { modesOfProduct, storeModes } from "../../lib/marketplace/service"
+import { modesOfProduct, modesOverlap, storeModes } from "../../lib/marketplace/service"
 
 const none = { pickupPoints: 0, deliveryRequests: false, zones: 0 }
 
@@ -36,4 +36,13 @@ test("a pickup-only product is refused when the store has no pickup point", () =
 
 test("digital is untouched by store settings", () => {
   assert.deepEqual(storeModes(modesOfProduct("digital"), none), ["digital"])
+})
+
+test("cart: pickup-only and deliver-or-collect products can share a cart; digital cannot join a physical one", () => {
+  assert.equal(modesOverlap("pickup", "delivery"), true)
+  assert.equal(modesOverlap("delivery", "pickup"), true)
+  assert.equal(modesOverlap("delivery", "delivery"), true)
+  assert.equal(modesOverlap("pickup", "pickup"), true)
+  assert.equal(modesOverlap("digital", "delivery"), false)
+  assert.equal(modesOverlap("digital", "digital"), true)
 })

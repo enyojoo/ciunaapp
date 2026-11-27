@@ -33,7 +33,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     return NextResponse.json({ cart, clearedVendorName })
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : "Failed to add item"
-    const code = msg.includes("not found") ? 404 : msg.includes("sold out") || msg.includes("not available") || msg.includes("belong") || msg.includes("fixed-price") ? 400 : 500
+    const code = msg.includes("not found") ? 404 : msg.includes("sold out") || msg.includes("not available") || msg.includes("belong") || msg.includes("fixed-price") || msg.includes("must share") || msg.includes("Invalid quantity") ? 400 : 500
     return createErrorResponse(msg, code)
   }
 })

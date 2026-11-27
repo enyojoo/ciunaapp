@@ -1,3 +1,4 @@
+import { modesOverlap } from "@/lib/marketplace/service"
 import { createServerClient } from "@/lib/supabase"
 import { storefrontFields } from "@/lib/merchant/storefront"
 import { enrichHubProductsWithVendors } from "@/lib/hub-product-vendors"
@@ -284,15 +285,16 @@ export async function addCartItem(
     params.serviceLineSlug,
   )
 
+  // One currency per cart. Fulfilment modes only have to overlap: a pickup-only product and a product the store delivers or
+  // lets the buyer collect can share a cart (checkout then offers the way both allow, see modesOfProduct).
   if (
-    cart.items.some(
-      (i) =>
-        i.product &&
-        (i.product.fixed_currency !== product.fixed_currency ||
-          (i.product as any).fulfillment_mode !== product.fulfillment_mode),
-    )
+    cart.items.some((i) => {
+      if (!i.product) return false
+      if (i.product.fixed_currency !== product.fixed_currency) return true
+      return !modesOverlap(String(product.fulfillment_mode), String((i.product as any).fulfillment_mode))
+    })
   )
-    throw new Error("Cart items must share currency and fulfillment mode")
+    throw new Error("Cart items must share currency and a way to receive them")
 
   const { data: existingItem } = await server
     .from("hub_cart_items")

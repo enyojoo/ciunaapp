@@ -2,6 +2,12 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireAuth, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { removeCartItem, updateCartItemQuantity } from "@/lib/hub-cart-server"
 
+/** A cart that was already ordered or cleared is a conflict (409, CART_INACTIVE), so the app reloads its cart instead of retrying. */
+function cartItemError(msg: string) {
+  if (msg.includes("no longer active")) return createErrorResponse(msg, 409, "CART_INACTIVE")
+  return createErrorResponse(msg, msg.includes("not found") ? 404 : 400)
+}
+
 export const PATCH = withErrorHandling(
   async (request: NextRequest, { params }: { params: Promise<{ itemId: string }> }) => {
     let user: { id: string }
@@ -21,7 +27,7 @@ export const PATCH = withErrorHandling(
       return NextResponse.json({ cart })
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to update cart item"
-      return createErrorResponse(msg, msg.includes("not found") ? 404 : 400)
+      return cartItemError(msg)
     }
   },
 )
@@ -42,7 +48,7 @@ export const DELETE = withErrorHandling(
       return NextResponse.json({ cart })
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to remove cart item"
-      return createErrorResponse(msg, msg.includes("not found") ? 404 : 400)
+      return cartItemError(msg)
     }
   },
 )
