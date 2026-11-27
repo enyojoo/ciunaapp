@@ -67,8 +67,21 @@ function isAllowedOrigin(origin: string): boolean {
 }
 
 /**
+ * Public catalogue reads that the API lets a CDN cache (`Cache-Control: public`). A CDN keys its cache on the URL and ignores
+ * `Vary: Origin`, so an origin-specific Allow-Origin on these would be stored and then served to every other site, which the
+ * browser blocks (this happened: app.ciuna.com got ciunaapp.vercel.app's header). The data is public and the app sends no
+ * cookies, so they answer every origin with `*`, which is safe to cache. Anything private or per-user is not on this list.
+ */
+const PUBLIC_CACHED_READS = [/^\/api\/hub\/service-lines\/?$/, /^\/api\/expert\/(profiles|catalog-services)(\/[^/]+)?\/?$/]
+
+export function isPublicCachedRead(method: string, pathname: string): boolean {
+  if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") return false
+  return PUBLIC_CACHED_READS.some((re) => re.test(pathname))
+}
+
+/**
  * CORS for every /api/* call. Bearer-only — no credentials/cookies.
- * Unknown origins get no Allow-Origin (do not echo app.ciuna.com).
+ * Unknown origins get no Allow-Origin (do not echo app.ciuna.com); public cached reads get `*` (see above).
  */
 export function getCorsHeaders(request: NextRequest): Record<string, string> {
   const origin = request.headers.get("origin") || ""
@@ -77,6 +90,17 @@ export function getCorsHeaders(request: NextRequest): Record<string, string> {
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Merchant-Id, X-Webhook-Secret, X-Internal-Secret",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
+  }
+  let pathname = ""
+  try {
+    pathname = new URL(request.url).pathname
+  } catch {
+    pathname = ""
+  }
+  if (isPublicCachedRead(request.method, pathname)) {
+    headers["Access-Control-Allow-Origin"] = "*"
+    delete headers.Vary
+    return headers
   }
   if (origin && isAllowedOrigin(origin)) {
     headers["Access-Control-Allow-Origin"] = origin
