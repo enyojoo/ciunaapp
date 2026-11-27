@@ -1625,7 +1625,10 @@
       "track": "Seguir la entrega",
       "costLine": "El coste se acuerda con el vendedor y se paga al transportista. Ciuna cobró solo los productos."
     },
-    "ownDelivery": "Entrega propia del vendedor"
+    "ownDelivery": "Entrega propia del vendedor",
+    "resumeTitle": "Tienes un pedido sin pagar",
+    "resumeBody": "El pedido {{id}} está esperando el pago. Continúa para pagarlo, o cancélalo y empieza de nuevo.",
+    "resumeContinue": "Continuar al pago"
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",

@@ -113,7 +113,9 @@ async function mock(page) {
       const lines = [{ id: "ci1", productId: "p1", quantity: 2, title: "Jollof rice with chicken", unitPrice: 450, feePercent: 0, fields: [] }, { id: "ci2", productId: "p3", quantity: 1, title: "Chin chin (200 g)", unitPrice: 250, feePercent: 0, fields: [] }]
       const snapshot = { id: "q1", expiresAt: new Date(Date.now() + 900000).toISOString(), source: { kind: "cart", cartId: "c1" }, line: "food", title: "Mama T's Kitchen", lines, totals, modes: ["delivery"], fulfillmentMode: "delivery", zones: [], requirePhone: false, methods: [], payCurrencies: ["RUB"], instructions: "", checkoutReady: true, snapshot: null, contactName: "Amara N.", contactPhone: "+7 900 000 00 00", contactEmail: "amara@example.com", deliveryAddressLine: "Tverskaya 1, apt 12", note: "" }
       const attempts = [{ id: "a1", rail: "yookassa", state: "succeeded", confirmation_mode: "embedded", instructions: {} }]
-      return json(route, { order: { id: "o1", transaction_id: "t1", public_id: "CU-1042", line: "food", payment_state: "paid", fulfillment_state: "in_progress", fulfillment_mode: "delivery", payment_deadline: new Date(Date.now() + 900000).toISOString(), snapshot, owner_team: "marketplace", created_at: new Date(Date.now() - 7200000).toISOString(), attempts, events: [{ id: 3, kind: "start", created_at: new Date(Date.now() - 3600000).toISOString(), message: "Work started." }, { id: 2, kind: "accept", created_at: new Date(Date.now() - 5400000).toISOString(), message: "Accepted." }, { id: 1, kind: "paid", created_at: new Date(Date.now() - 6600000).toISOString(), message: "Paid." }], chat: { available: true, closed: false, closesAt: null }, canCancel: false, nextAction: "track", seller: { name: "Mama T's Kitchen" } } })
+      // CAPTURE_RESTORED=1: an unpaid order left from an earlier visit (checkout must not jump to its payment screen on its own).
+      const unpaid = Boolean(process.env.CAPTURE_RESTORED)
+      return json(route, { order: { id: "o1", transaction_id: "t1", public_id: "CU-1042", line: "food", payment_state: unpaid ? "awaiting_payment" : "paid", fulfillment_state: unpaid ? "awaiting_payment" : "in_progress",  fulfillment_mode: "delivery", payment_deadline: new Date(Date.now() + 900000).toISOString(), snapshot, owner_team: "marketplace", created_at: new Date(Date.now() - 7200000).toISOString(), attempts, events: [{ id: 3, kind: "start", created_at: new Date(Date.now() - 3600000).toISOString(), message: "Work started." }, { id: 2, kind: "accept", created_at: new Date(Date.now() - 5400000).toISOString(), message: "Accepted." }, { id: 1, kind: "paid", created_at: new Date(Date.now() - 6600000).toISOString(), message: "Paid." }], chat: { available: true, closed: false, closesAt: null }, canCancel: unpaid, nextAction: unpaid ? "pay" : "track", seller: { name: "Mama T's Kitchen" } } })
     }
     if (p === "/api/expert/profiles/ada-obi") return json(route, { profile: { id: "e1", slug: "ada-obi", display_name: "Ada Obi", headline: "Nutritionist for expats", bio: "I help people abroad eat well on a budget.", category: "Health", image_url: null, service_area: "Moscow and online", rating_avg: 4.8, rating_count: 12, languages: ["en", "ru", "fr"], time_zone: "Africa/Lagos", credentials: [{ title: "MSc Nutrition", issuer: "UCL", year: 2019 }], years_experience: 7, is_verified: true, verification_tier: 2 }, services: [] })
     if (p === "/api/expert/profiles/ada-obi/reviews" || p.startsWith("/api/expert/profiles/ada-obi/reviews")) return json(route, { summary: { avg: 4.8, count: 12, distribution: { "1": 0, "2": 0, "3": 1, "4": 2, "5": 9 } }, reviews: [], hasMore: false })
@@ -176,6 +178,7 @@ const SHOTS = [
   { name: "checkout-page", path: "/hub/food/checkout", wait: 3000, full: true, filled: true },
   { name: "verification-needed", path: "/verification/bitbanker", wait: 3500, full: true, kyc: true },
   { name: "verification-sheet", path: "/verification/bitbanker", wait: 1500, full: false, kyc: true, click: "Open verification window", after: 2500 },
+  { name: "checkout-resume", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, restored: true },
   { name: "checkout-pickup", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "pickup" },
   { name: "checkout-request", path: "/hub/food/checkout", wait: 3500, full: true, filled: true, env: "request" },
   { name: "expert-profile", path: "/experts/ada-obi", wait: 2500, full: true },
@@ -212,9 +215,14 @@ for (const shot of SHOTS) {
   if (only.length && !only.includes(shot.name)) continue
   filledCart = Boolean(shot.filled)
   if (shot.kyc) process.env.CAPTURE_KYC = "1"; else delete process.env.CAPTURE_KYC
+  if (shot.restored) process.env.CAPTURE_RESTORED = "1"; else delete process.env.CAPTURE_RESTORED
   if (shot.env) process.env.CAPTURE_FULFIL = shot.env; else if (!process.env.CAPTURE_FULFIL_KEEP) delete process.env.CAPTURE_FULFIL
   await page.goto(BASE + shot.path, { waitUntil: "load", timeout: 60000 }).catch((e) => failed.push(`${shot.name}: ${e.message}`))
   await page.waitForTimeout(shot.wait)
+  // the checkout remembers an open order per cart in local storage: seed it, then reload so the screen starts from it
+  await page.evaluate(([k, on]) => { try { on ? localStorage.setItem(k, JSON.stringify({ orderId: "o1" })) : localStorage.removeItem(k) } catch {} }, ["marketplace:checkout:demo-user:c1", Boolean(shot.restored)]).catch(() => {})
+  if (shot.restored && process.env.CAPTURE_DEBUG) console.log("before reload:", await page.evaluate(() => Object.keys(localStorage)))
+  if (shot.restored) { await page.reload({ waitUntil: "load" }); await page.waitForTimeout(shot.wait); if (process.env.CAPTURE_DEBUG) console.log("storage keys:", await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("checkout")))) }
   if (shot.click) {
     // popups the tap opens (the verification window) are caught so they do not stay open behind the screenshot
     page.once("popup", (pop) => pop.close().catch(() => {}))

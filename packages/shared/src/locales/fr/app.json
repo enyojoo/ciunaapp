@@ -1625,7 +1625,10 @@
       "track": "Suivre la livraison",
       "costLine": "Le coût est convenu avec le vendeur et payé au transporteur. Ciuna n’a facturé que les articles."
     },
-    "ownDelivery": "Livraison par le vendeur"
+    "ownDelivery": "Livraison par le vendeur",
+    "resumeTitle": "Vous avez une commande non payée",
+    "resumeBody": "La commande {{id}} attend son paiement. Continuez pour la payer, ou annulez-la et recommencez.",
+    "resumeContinue": "Continuer vers le paiement"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

@@ -1625,7 +1625,10 @@
       "track": "Track delivery",
       "costLine": "Cost is arranged with the seller and paid to the carrier. Ciuna charged the goods only."
     },
-    "ownDelivery": "Own delivery"
+    "ownDelivery": "Own delivery",
+    "resumeTitle": "You have an unpaid order",
+    "resumeBody": "Order {{id}} is waiting for payment. Continue to pay for it, or cancel it and start again.",
+    "resumeContinue": "Continue to payment"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

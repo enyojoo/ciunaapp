@@ -250,6 +250,9 @@ export function MarketplaceCheckout({
     [leaving, setLeaving] = useState(false),
     [step, setStep] = useState<"details" | "review">("details"),
     [showErrors, setShowErrors] = useState(false),
+    // An unpaid order found on opening (from an earlier visit) is not shown as the payment screen on its own: the person
+    // chooses to continue it or to cancel it. Set once they continue.
+    [resumeAccepted, setResumeAccepted] = useState(false),
     [slotsReload, setSlotsReload] = useState(0),
     [pointGone, setPointGone] = useState(false)
   const autoOnline = useRef(false)
@@ -280,8 +283,10 @@ export function MarketplaceCheckout({
   }, [c.error])
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
   const paying = !!(c.order && isOpenPay(c.order)) || leaving
-  /** Review is its own step: after Continue, or whenever a payment is already open. */
-  const inReview = step === "review" || paying
+  /** An unpaid order from an earlier visit, waiting for the person to continue or cancel it. */
+  const restored = paying && !leaving && step === "details" && !resumeAccepted
+  /** Review is its own step: after Continue, or when the person chose to resume an unpaid order. Never on its own. */
+  const inReview = step === "review" || leaving || (paying && resumeAccepted)
   const doneOrder = !leaving && !!(c.order && !isOpenPay(c.order))
   const q = c.quote
   const snap = c.order?.snapshot
@@ -456,6 +461,23 @@ export function MarketplaceCheckout({
     }
   }
 
+  /** Cancels the open order (and, for a cart, returns to the cart so the person can start again). */
+  async function cancelOrder() {
+    const slug = (c.order?.line || "mart") as "food" | "mart"
+    if (source.kind === "cart") setLeaving(true)
+    const result = await c.action("cancel", {})
+    if (!result?.order) {
+      setLeaving(false)
+      return
+    }
+    if (source.kind !== "cart") return
+    invalidateCheckoutWarm(source.cartId)
+    showInfo(label("orderCancelled", "Order cancelled"))
+    await refreshHubCartByLine(slug)
+    await c.newPurchase()
+    router.replace(hubCartPath(slug) as never)
+  }
+
   async function handlePay() {
     if (c.order && c.order.nextAction === "pay") {
       if (attempt?.rail !== "yookassa") {
@@ -590,7 +612,18 @@ export function MarketplaceCheckout({
             slot={q?.slotStart ? { start: q.slotStart, end: q.slotEnd, timezone: q.timezone } : undefined}
           />
 
-          {!inReview && (q || seed) && (
+          {restored && c.order ? (
+            <View style={styles.resumeCard} accessibilityRole="alert">
+              <Text style={styles.resumeTitle}>{label("resumeTitle", "You have an unpaid order")}</Text>
+              <Text style={styles.resumeBody}>
+                {t("marketplace.resumeBody", { id: c.order.public_id, defaultValue: "Order {{id}} is waiting for payment. Continue to pay for it, or cancel it and start again." })}
+              </Text>
+              <PrimaryButton label={label("resumeContinue", "Continue to payment")} onPress={() => setResumeAccepted(true)} />
+              {c.order.canCancel ? <PrimaryButton label={label("cancel", "Cancel order")} variant="secondary" busy={c.busy} onPress={() => void cancelOrder()} /> : null}
+            </View>
+          ) : null}
+
+          {!inReview && !restored && (q || seed) && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{destHeading}</Text>
               <View style={styles.sectionCard}>
@@ -919,29 +952,13 @@ export function MarketplaceCheckout({
             />
           )}
 
-          {(paying || leaving) && (c.order?.canCancel || leaving) ? (
+          {(paying || leaving) && !restored && (c.order?.canCancel || leaving) ? (
             <PrimaryButton
               label={label("cancel", "Cancel order")}
               variant="secondary"
               busy={c.busy || leaving}
               disabled={leaving}
-              onPress={() => {
-                void (async () => {
-                  const slug = (c.order?.line || "mart") as "food" | "mart"
-                  if (source.kind === "cart") setLeaving(true)
-                  const result = await c.action("cancel", {})
-                  if (!result?.order) {
-                    setLeaving(false)
-                    return
-                  }
-                  if (source.kind !== "cart") return
-                  invalidateCheckoutWarm(source.cartId)
-                  showInfo(label("orderCancelled", "Order cancelled"))
-                  await refreshHubCartByLine(slug)
-                  await c.newPurchase()
-                  router.replace(hubCartPath(slug) as never)
-                })()
-              }}
+              onPress={() => void cancelOrder()}
             />
           ) : null}
         </View>
@@ -1370,6 +1387,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   warn: { fontSize: typeSize.meta, color: colors.primaryDeep, lineHeight: 18 },
+  resumeCard: { gap: 10, padding: 16, borderRadius: radius.card, borderWidth: 1, borderColor: colors.warningBorder, backgroundColor: colors.warningSurface },
+  resumeTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.warningText },
+  resumeBody: { fontSize: typeSize.meta, lineHeight: 20, color: colors.text },
   zoneBanner: { gap: 8, padding: 14, borderRadius: radius.row, backgroundColor: colors.dangerSurface },
   zoneTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.danger },
   zoneBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.text },

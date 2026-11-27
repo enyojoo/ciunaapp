@@ -1625,7 +1625,10 @@
       "track": "查看配送进度",
       "costLine": "费用由您与卖家协商，并支付给承运方。Ciuna 仅收取了商品费用。"
     },
-    "ownDelivery": "卖家自配送"
+    "ownDelivery": "卖家自配送",
+    "resumeTitle": "您有一个未付款的订单",
+    "resumeBody": "订单 {{id}} 正在等待付款。继续付款，或取消后重新开始。",
+    "resumeContinue": "继续付款"
   },
   "social": {
     "loadFailed": "加载失败，请重试",
