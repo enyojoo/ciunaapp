@@ -99,6 +99,9 @@ with checks as (
   union all
   select 'pickup-and-delivery-requests.sql', 'function ' || f, exists (select 1 from pg_proc where proname = f)
     from unnest(array['marketplace_pickup_ready', 'marketplace_handover', 'marketplace_arrange_delivery', 'marketplace_claim_pickup_reminders', 'marketplace_claim_delivery_nudges', 'marketplace_logistics_exceptions', 'marketplace_logistics_stats', 'marketplace_add_note']) as f
+  union all
+  select 'user-phone-digits.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
+    from unnest(array['users.phone_digits']) as c
 )
 select file, what, ok from checks order by ok, file, what;
 

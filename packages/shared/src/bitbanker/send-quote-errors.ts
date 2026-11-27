@@ -9,6 +9,8 @@ export const SEND_QUOTE_ERROR_CODE = {
   SBP_DAILY_LIMIT: "sbp_daily_limit",
   SBP_MONTHLY_LIMIT: "sbp_monthly_limit",
   SBP_UNPAID_BLOCK: "sbp_unpaid_block",
+  SBP_VERIFY_REQUIRED: "sbp_verify_required",
+  SBP_UNAVAILABLE: "sbp_unavailable",
 } as const
 
 export type SendQuoteErrorCode = (typeof SEND_QUOTE_ERROR_CODE)[keyof typeof SEND_QUOTE_ERROR_CODE]
@@ -23,6 +25,8 @@ const CODE_TO_I18N: Record<SendQuoteErrorCode, string> = {
   [SEND_QUOTE_ERROR_CODE.SBP_DAILY_LIMIT]: "send.quoteSbpDailyLimit",
   [SEND_QUOTE_ERROR_CODE.SBP_MONTHLY_LIMIT]: "send.quoteSbpMonthlyLimit",
   [SEND_QUOTE_ERROR_CODE.SBP_UNPAID_BLOCK]: "send.quoteSbpUnpaidBlock",
+  [SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED]: "send.mobile.verifyRequired",
+  [SEND_QUOTE_ERROR_CODE.SBP_UNAVAILABLE]: "send.quoteSbpUnavailable",
 }
 
 export function i18nKeyForSendQuoteErrorCode(code: string | undefined | null): string | null {

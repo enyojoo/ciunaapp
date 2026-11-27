@@ -920,7 +920,8 @@
     "quoteSbpMaxQr": "This amount is above the limit for one payment. Send less to continue.",
     "quoteSbpDailyLimit": "You've reached today's payment limit. Try again tomorrow (it resets at midnight Moscow time).",
     "quoteSbpMonthlyLimit": "You've reached this month's payment limit. It resets on the 1st.",
-    "quoteSbpUnpaidBlock": "Several payment requests were left unpaid, so new ones are paused. Contact support to continue."
+    "quoteSbpUnpaidBlock": "Several payment requests were left unpaid, so new ones are paused. Contact support to continue.",
+    "quoteSbpUnavailable": "Payment by SBP is temporarily unavailable. Try again in a few minutes."
   },
   "recipients": {
     "title": "Recipients",

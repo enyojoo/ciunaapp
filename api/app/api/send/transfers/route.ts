@@ -8,6 +8,9 @@ import { requireBitbankerEligible } from "@/lib/bitbanker/eligibility-service"
 import { BitbankerApiError, formatBitbankerApiError } from "@/lib/bitbanker/client"
 import { acceptSendQuoteAndCreateInvoice } from "@/lib/bitbanker/send-transfer-service"
 import { SendQuoteError } from "@/lib/bitbanker/send-quote-errors"
+import { bitbankerErrorCode } from "@/lib/bitbanker/error-map"
+import { reportError } from "@/lib/error-report"
+import { SEND_QUOTE_ERROR_CODE } from "@ciuna/shared"
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   const limited = await limitOrResponse(request, "checkout", LIMITS.checkout)
@@ -53,8 +56,13 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     })
   } catch (e: unknown) {
     if (e instanceof SendQuoteError) return createErrorResponse(e.message, 400, e.code)
-    const message = formatBitbankerApiError(e)
-    const status = e instanceof BitbankerApiError ? e.status : 400
-    return createErrorResponse(message, status >= 400 && status < 600 ? status : 400)
+    // Ciuna's own failures (quote expired, amount changed) keep their message so the app can start the quote again.
+    const verifyBlocked = e instanceof Error && /requires a verified partner client/i.test(e.message)
+    if (!(e instanceof BitbankerApiError) && !verifyBlocked) return createErrorResponse(formatBitbankerApiError(e), 400)
+    // The provider's wording stays in the log; the customer gets a code the app translates.
+    void reportError({ source: "api", message: formatBitbankerApiError(e), route: "send/transfers" })
+    const code = bitbankerErrorCode(e)
+    if (code === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) return createErrorResponse("Verification required", 403, code)
+    return createErrorResponse("Payment is temporarily unavailable", 503, code)
   }
 })

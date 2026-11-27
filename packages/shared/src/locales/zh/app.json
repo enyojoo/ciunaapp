@@ -920,7 +920,8 @@
     "quoteSbpMaxQr": "此金额超过单笔付款限额。请减少金额后继续。",
     "quoteSbpDailyLimit": "您已达到今日付款上限。请明天再试（莫斯科时间午夜重置）。",
     "quoteSbpMonthlyLimit": "您已达到本月付款上限。每月1日重置。",
-    "quoteSbpUnpaidBlock": "多笔付款请求未支付，新的请求已暂停。请联系客服以继续。"
+    "quoteSbpUnpaidBlock": "多笔付款请求未支付，新的请求已暂停。请联系客服以继续。",
+    "quoteSbpUnavailable": "SBP 支付暂时不可用。请几分钟后再试。"
   },
   "recipients": {
     "title": "收款人",

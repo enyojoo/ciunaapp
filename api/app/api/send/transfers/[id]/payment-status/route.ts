@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireUser, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { getInvoice, readSbpQrPayload } from "@/lib/bitbanker/invoices"
+import { reconcileInvoice } from "@/lib/bitbanker/reconcile-payment"
 
 export const GET = withErrorHandling(
   async (request: NextRequest, context: { params: Promise<{ id: string }> | { id: string } }) => {
@@ -41,6 +42,16 @@ export const GET = withErrorHandling(
       try {
         const invoice = await getInvoice({ id: tx.gateway_payment_id })
         const record = Array.isArray(invoice) ? invoice[0] : invoice
+        // The waiting screen polls this route: apply what Bitbanker says now, so a missed webhook cannot leave a paid transfer pending.
+        if (tx.status === "pending" || tx.status === "processing") {
+          try {
+            await reconcileInvoice(admin, { ...(record as Record<string, unknown>), id: tx.gateway_payment_id })
+            const { data: fresh } = await admin.from("transactions").select("status").eq("id", tx.id).maybeSingle()
+            if (fresh?.status) tx.status = fresh.status
+          } catch (e) {
+            console.error("payment-status reconcile failed", (e as Error)?.message)
+          }
+        }
         const sbp = readSbpQrPayload(record as Record<string, unknown>)
         payment = {
           amount: sbp.amount,

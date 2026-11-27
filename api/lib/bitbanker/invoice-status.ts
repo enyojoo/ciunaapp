@@ -37,3 +37,29 @@ export function paidAmountMatches(payedAmount: number | null, expected: number):
   if (payedAmount == null) return true
   return payedAmount + 0.02 >= expected
 }
+
+export type ConversionResult = { done: boolean; usdtReceived: number | null; currency: string | null }
+
+/**
+ * What the conversion produced. Bitbanker: a non-empty exchange_deal confirms the conversion; the amount to count is
+ * volume_take_final (after the taker fee) and take_currency must be USDT.
+ */
+export function readConversion(invoice: Record<string, unknown>): ConversionResult {
+  const deals = (invoice.exchange_deal ?? invoice.exchange) as unknown
+  if (!Array.isArray(deals) || deals.length === 0) return { done: false, usdtReceived: null, currency: null }
+  let total = 0
+  let currency: string | null = null
+  for (const d of deals as Record<string, unknown>[]) {
+    const cur = String(d.take_currency ?? "").toUpperCase()
+    const amount = num(d.volume_take_final ?? d.volume_take)
+    if (cur) currency = cur
+    if (cur === "USDT" && amount != null) total += amount
+  }
+  return { done: currency === "USDT", usdtReceived: currency === "USDT" ? total : null, currency }
+}
+
+/** Fewer USDT than the payout needs (more than a thousandth of a USDT short). */
+export function usdtShort(received: number | null, required: number | null): boolean {
+  if (received == null || required == null) return false
+  return received + 0.001 < required
+}

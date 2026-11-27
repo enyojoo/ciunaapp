@@ -29,6 +29,8 @@ Source: Bitbanker's "Чек-лист Партнера по готовности 
 7. One real payment at the minimum amount on PROD, with its webhook and the reconciliation export (11).
 8. USDT withdrawal: with `auto_withdraw` off, USDT stays on your Bitbanker balance and is withdrawn by hand in their dashboard; the network fee comes out of the withdrawal.
 
-## Known limits of the Ciuna check
-- Bitbanker counts per phone number or tax id; Ciuna counts per account, the closest it can see. Their answer at payment time is final.
-- The prediction is a preview only: the rate is not locked between the quote and the payment, so the USDT amount can differ slightly.
+## Per-phone limits and the unlocked rate (fixed 2026-11-27)
+- **Limits per phone:** Bitbanker counts per phone number or tax id. Ciuna now adds up the usage of every account that shares a phone (`users.phone_digits`, SQL file 24; without the file it counts per account). A different phone, or a tax id Ciuna never sees, is still Bitbanker's call at payment time.
+- **Rate not locked:** the customer's receive amount is Ciuna's own rate and is fixed in the quote. What can move is the USDT Bitbanker buys after payment. The webhook now reads the conversion (`exchange_deal`, `volume_take_final`, USDT only) and stores it with the quote's prediction and the USDT the payout needs. `gateway_status` becomes `paid` (not converted yet), `converted`, or `usdt_shortfall` (less USDT than the payout needs; also logged). Office, Transactions shows a red flag for `usdt_shortfall`, `amount_mismatch` and `paid_after_cancel`. Release a payout only after `converted`.
+- **Missed webhooks:** the waiting screen and a per-minute sweep (`lib/bitbanker/sweep.ts`, from the notifications cron) read the invoice back and apply it the same way.
+- **Errors:** provider errors never reach the customer; they get "verify again" or "temporarily unavailable" in their language, and the provider text goes to the log.

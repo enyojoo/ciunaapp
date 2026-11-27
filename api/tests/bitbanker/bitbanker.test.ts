@@ -1,8 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { attachFullSign, verifyFullSign, canonicalJson, newNonce } from "../../lib/bitbanker/signing"
-import { sbpLimitError, mskPeriodStarts, EMPTY_SBP_USAGE } from "../../lib/bitbanker/sbp-limits"
-import { readInvoiceOutcome, paidAmountMatches } from "../../lib/bitbanker/invoice-status"
+import { sbpLimitError, mskPeriodStarts, EMPTY_SBP_USAGE, loadSbpUsage, accountsSharingPhone } from "../../lib/bitbanker/sbp-limits"
+import { readInvoiceOutcome, paidAmountMatches, readConversion, usdtShort } from "../../lib/bitbanker/invoice-status"
 import { bitbankerRequest, BitbankerApiError, isTransientBitbankerError } from "../../lib/bitbanker/client"
 import { reconcileInvoice } from "../../lib/bitbanker/reconcile-payment"
 
@@ -158,13 +158,13 @@ test("client: every request has a timeout signal and a timeout becomes a transie
 
 // ---- webhook reconciliation (in-memory stand-in for the database)
 
-function fakeAdmin(tx: Record<string, unknown>, payable = 1000) {
-  const rows = { transactions: { ...tx }, attempts: { sbp_payable_amount: payable, status: "invoice_created" } }
-  const chain = (table: "transactions" | "bitbanker_payment_attempts") => {
+function fakeAdmin(tx: Record<string, unknown>, payable = 1000, quote: Record<string, unknown> | null = null) {
+  const rows = { transactions: { ...tx }, attempts: { sbp_payable_amount: payable, status: "invoice_created" }, quote }
+  const chain = (table: "transactions" | "bitbanker_payment_attempts" | "send_quotes") => {
     const api: any = {
       select: () => api,
       eq: () => api,
-      maybeSingle: async () => ({ data: table === "transactions" ? rows.transactions : rows.attempts, error: null }),
+      maybeSingle: async () => ({ data: table === "transactions" ? rows.transactions : table === "send_quotes" ? rows.quote : rows.attempts, error: null }),
       update: (patch: Record<string, unknown>) => ({ eq: async () => { Object.assign(table === "transactions" ? rows.transactions : rows.attempts, patch); return { error: null } } }),
     }
     return api
@@ -216,4 +216,134 @@ test("webhook: when the invoice cannot be read back, the signed body is used", a
   const f = fakeAdmin(base)
   const failing = (async () => { throw new Error("down") }) as any
   assert.equal(await reconcileInvoice(f.admin, { id: "inv_1", payed: true, payed_amount: 1000, sbp_info: { status: "captured" } }, failing), "paid")
+})
+
+// ---- conversion: the rate is not locked, so what arrived is compared with what the payout needs
+
+const deal = (take: number, currency = "USDT") => [{ volume_give: 1000, give_currency: "RUBR", volume_take: take, take_currency: currency, volume_take_final: take }]
+
+test("conversion: a non-empty exchange_deal in USDT confirms it; empty or another currency does not", () => {
+  assert.deepEqual(readConversion({ exchange_deal: deal(10.5) }), { done: true, usdtReceived: 10.5, currency: "USDT" })
+  assert.equal(readConversion({ exchange: deal(4) }).usdtReceived, 4)
+  assert.equal(readConversion({ exchange_deal: [] }).done, false)
+  assert.equal(readConversion({}).done, false)
+  assert.equal(readConversion({ exchange_deal: deal(10, "BTC") }).done, false)
+  assert.equal(usdtShort(9.99, 10), true)
+  assert.equal(usdtShort(10, 10), false)
+  assert.equal(usdtShort(9.9995, 10), false)
+  assert.equal(usdtShort(null, 10), false)
+})
+
+test("webhook: paid without a conversion yet is 'paid'; once converted it is 'converted'; a USDT shortfall is flagged", async () => {
+  const quote = { quote_snapshot: { localFunding: { usdtRequiredForLocal: 10 } }, predicted_usdt_u: 10.2 }
+  const withQuote = { ...base, send_quote_id: "q1" }
+  let f = fakeAdmin(withQuote, 1000, quote)
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => invoice("captured", true, 1000)) as any), "paid")
+  assert.equal(f.rows.transactions.gateway_status, "paid")
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(10.2) })) as any), "converted")
+  assert.equal(f.rows.transactions.gateway_status, "converted")
+  assert.equal((f.rows.transactions.bitbanker_conversion_snapshot as any).ciuna_check.shortfall, 0)
+
+  f = fakeAdmin(withQuote, 1000, quote)
+  assert.equal(await reconcileInvoice(f.admin, { id: "inv_1" }, (async () => ({ ...invoice("captured", true, 1000), exchange_deal: deal(9.5) })) as any), "usdt_shortfall")
+  assert.equal(f.rows.transactions.status, "processing")
+  assert.equal(f.rows.transactions.gateway_status, "usdt_shortfall")
+  assert.equal((f.rows.transactions.bitbanker_conversion_snapshot as any).ciuna_check.shortfall, 0.5)
+})
+
+// ---- limits across accounts that share a phone
+
+type Row = Record<string, any>
+function fakeDb(tables: Record<string, Row[]>) {
+  const from = (name: string) => {
+    let rows = [...(tables[name] || [])]
+    const q: any = {
+      select: () => q,
+      eq: (c: string, v: unknown) => { rows = rows.filter((r) => r[c] === v); return q },
+      in: (c: string, vs: unknown[]) => { rows = rows.filter((r) => vs.includes(r[c])); return q },
+      gte: (c: string, v: string) => { rows = rows.filter((r) => r[c] >= v); return q },
+      order: (c: string, o: { ascending: boolean }) => { rows.sort((a, b) => (a[c] < b[c] ? 1 : -1) * (o.ascending ? -1 : 1)); return q },
+      limit: (n: number) => { rows = rows.slice(0, n); return q },
+      maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
+      then: (res: (v: unknown) => unknown) => res({ data: rows, error: null }),
+    }
+    return q
+  }
+  return { from } as any
+}
+const NOW = new Date("2026-11-27T12:00:00Z")
+const tx = (user: string, status: string, amount: number, at = "2026-11-27T08:00:00Z") => ({ user_id: user, payment_provider: "bitbanker", status, total_amount: amount, created_at: at })
+
+test("limits: accounts on one phone share one allowance; a different phone is separate", async () => {
+  const db = fakeDb({
+    users: [
+      { id: "a", phone_digits: "9991234567" },
+      { id: "b", phone_digits: "9991234567" },
+      { id: "c", phone_digits: "9990000000" },
+    ],
+    transactions: [tx("a", "completed", 50000), tx("b", "processing", 40000), tx("c", "completed", 50000)],
+  })
+  assert.deepEqual((await accountsSharingPhone(db, "a")).sort(), ["a", "b"])
+  const usage = await loadSbpUsage(db, "a", NOW)
+  assert.equal(usage.paidTodayAmount, 90000)
+  assert.equal(usage.paidTodayCount, 2)
+  assert.equal(sbpLimitError(20000, usage)?.code, "sbp_daily_limit")
+  assert.equal((await loadSbpUsage(db, "c", NOW)).paidTodayAmount, 50000)
+})
+
+test("limits: an unknown phone or a missing phone_digits column falls back to the account alone", async () => {
+  const noPhone = fakeDb({ users: [{ id: "a", phone_digits: "" }], transactions: [tx("a", "completed", 1000), tx("z", "completed", 99000)] })
+  assert.deepEqual(await accountsSharingPhone(noPhone, "a"), ["a"])
+  assert.equal((await loadSbpUsage(noPhone, "a", NOW)).paidTodayAmount, 1000)
+  const broken = { from: () => { throw new Error("column users.phone_digits does not exist") } } as any
+  assert.deepEqual(await accountsSharingPhone(broken, "a"), ["a"])
+})
+
+test("limits: unpaid streak counts the newest cancelled or failed QR codes and stops at a paid or waiting one", async () => {
+  const mk = (statuses: string[]) => fakeDb({ users: [{ id: "a", phone_digits: "" }], transactions: statuses.map((s, i) => tx("a", s, 1000, `2026-11-27T0${9 - i}:00:00Z`)) })
+  assert.equal((await loadSbpUsage(mk(["cancelled", "cancelled", "cancelled", "completed"]), "a", NOW)).unpaidStreak, 3)
+  assert.equal((await loadSbpUsage(mk(["cancelled", "pending", "cancelled", "cancelled"]), "a", NOW)).unpaidStreak, 1)
+  assert.equal((await loadSbpUsage(mk(["completed", "cancelled"]), "a", NOW)).unpaidStreak, 0)
+})
+
+// ---- errors shown to the customer, and the sweep for a missed webhook
+
+import { bitbankerErrorCode } from "../../lib/bitbanker/error-map"
+import { sweepBitbankerPayments } from "../../lib/bitbanker/sweep"
+
+test("provider errors become Ciuna codes, never provider text", () => {
+  const err = (status: number, body: unknown) => new BitbankerApiError("Bitbanker POST /api/v2/invoices failed", status, body)
+  assert.equal(bitbankerErrorCode(err(400, { code: "PartnerClientDoesNotExist" })), "sbp_verify_required")
+  assert.equal(bitbankerErrorCode(err(400, { code: "NeedCompleteKYC", data: { errors: ["PassportFailed"] } })), "sbp_verify_required")
+  assert.equal(bitbankerErrorCode(err(400, "PartnerClientRequiredForSbpInvoice")), "sbp_verify_required")
+  assert.equal(bitbankerErrorCode(new Error("Bitbanker SBP invoice requires a verified partner client.")), "sbp_verify_required")
+  assert.equal(bitbankerErrorCode(err(400, { code: "ApplicationTemporaryUnavailable" })), "sbp_unavailable")
+  assert.equal(bitbankerErrorCode(err(400, { code: "EmptyOrderbook" })), "sbp_unavailable")
+  assert.equal(bitbankerErrorCode(err(429, {})), "sbp_unavailable")
+  assert.equal(bitbankerErrorCode(err(503, null)), "sbp_unavailable")
+})
+
+test("sweep: reads back only pending or unconfirmed invoices and applies them like a webhook", async () => {
+  process.env.BITBANKER_API_KEY = "k"
+  const txs = [
+    { gateway_payment_id: "inv_a", status: "pending", gateway_status: "pending" },
+    { gateway_payment_id: "inv_b", status: "processing", gateway_status: "paid" },
+    { gateway_payment_id: "inv_c", status: "processing", gateway_status: "converted" },
+  ]
+  const fetched: string[] = []
+  const updates: Record<string, Record<string, unknown>> = {}
+  const admin = {
+    from: (table: string) => {
+      const q: any = {
+        select: () => q, eq: () => q, in: () => q, not: () => q, gte: () => q, order: () => q, limit: () => q,
+        maybeSingle: async () => ({ data: table === "transactions" ? { transaction_id: "CIU-1", status: "pending", payment_provider: "bitbanker", total_amount: 1000 } : { sbp_payable_amount: 1000 }, error: null }),
+        update: (patch: Record<string, unknown>) => ({ eq: async (_c: string, id: string) => { updates[`${table}:${id}`] = patch; return { error: null } } }),
+        then: (res: (v: unknown) => unknown) => res({ data: txs, error: null }),
+      }
+      return q
+    },
+  } as any
+  const result = await sweepBitbankerPayments(admin, 20, (async ({ id }: any) => { fetched.push(id); return { id, payed: true, payed_amount: 1000, sbp_info: { status: "captured" } } }) as any)
+  assert.deepEqual(fetched.sort(), ["inv_a", "inv_b"])
+  assert.equal(result.checked, 2)
 })

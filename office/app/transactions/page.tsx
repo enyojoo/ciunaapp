@@ -103,6 +103,7 @@ interface CombinedTransaction {
   transaction_source?: string | null
   payment_provider?: string | null
   gateway_payment_id?: string | null
+  gateway_status?: string | null
   payment_processing_fee?: number | null
   bitbanker_conversion_snapshot?: Record<string, unknown> | null
   settlement_metadata?: Record<string, unknown> | null
@@ -149,6 +150,7 @@ function mapSendTransaction(tx: any): CombinedTransaction {
     hub_product_category: tx.hub_product_category ?? null,
     payment_provider: tx.payment_provider ?? null,
     gateway_payment_id: tx.gateway_payment_id ?? null,
+    gateway_status: tx.gateway_status ?? null,
     payment_processing_fee: tx.payment_processing_fee ?? null,
     bitbanker_conversion_snapshot: tx.bitbanker_conversion_snapshot ?? null,
     settlement_metadata: tx.settlement_metadata ?? null,
@@ -427,6 +429,20 @@ export default function AdminTransactionsPage() {
     // Format: "Nov 07, 2025"
     return `${month} ${day}, ${year}`
   }
+
+  /** Payment states a person must look at: money arrived but something is off. Shown next to the status. */
+  const GATEWAY_FLAGS: Record<string, string> = {
+    amount_mismatch: "Paid less than asked",
+    paid_after_cancel: "Paid after cancel: refund",
+    usdt_shortfall: "USDT short for payout",
+  }
+  const getGatewayFlag = (tx: { gateway_status?: string | null }) =>
+    tx.gateway_status && GATEWAY_FLAGS[tx.gateway_status] ? (
+      <Badge className="mt-1 bg-red-100 text-red-800 hover:bg-red-100 flex w-fit items-center">
+        <AlertCircle className="h-3 w-3 mr-1" />
+        {GATEWAY_FLAGS[tx.gateway_status]}
+      </Badge>
+    ) : null
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -868,7 +884,7 @@ export default function AdminTransactionsPage() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{getStatusBadge(transaction.status)}</TableCell>
+                    <TableCell>{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2 flex-wrap">
                         <Dialog>
@@ -903,7 +919,7 @@ export default function AdminTransactionsPage() {
                                   </div>
                                   <div>
                                     <label className="text-sm font-medium text-gray-600">Status</label>
-                                    <div className="mt-1">{getStatusBadge(transaction.status)}</div>
+                                    <div className="mt-1">{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</div>
                                   </div>
                                   <div>
                                     <label className="text-sm font-medium text-gray-600">User</label>

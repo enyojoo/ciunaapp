@@ -756,7 +756,8 @@
     "quoteSbpMaxQr": "Ce montant dépasse la limite d'un paiement. Envoyez moins pour continuer.",
     "quoteSbpDailyLimit": "Vous avez atteint la limite de paiements du jour. Réessayez demain (remise à zéro à minuit, heure de Moscou).",
     "quoteSbpMonthlyLimit": "Vous avez atteint la limite de paiements du mois. Elle se remet à zéro le 1er.",
-    "quoteSbpUnpaidBlock": "Plusieurs demandes de paiement sont restées impayées, les nouvelles sont donc suspendues. Contactez le support pour continuer."
+    "quoteSbpUnpaidBlock": "Plusieurs demandes de paiement sont restées impayées, les nouvelles sont donc suspendues. Contactez le support pour continuer.",
+    "quoteSbpUnavailable": "Le paiement par SBP est temporairement indisponible. Réessayez dans quelques minutes."
   },
   "recipients": {
     "title": "Bénéficiaires",

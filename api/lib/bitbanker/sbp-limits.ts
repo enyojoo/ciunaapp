@@ -47,15 +47,34 @@ export function sbpLimitError(amount: number, usage: SbpUsage = EMPTY_SBP_USAGE)
 const PAID = new Set(["processing", "completed", "deposited", "refunded"])
 const UNPAID = new Set(["cancelled", "failed"])
 
-/** Reads this account's SBP usage from its Bitbanker transfers. Never throws: a failed read means no extra limit is applied. */
+/**
+ * Every Ciuna account that shares this account's phone (last ten digits). Bitbanker counts its limits per phone, so two accounts
+ * on one phone share one allowance. Falls back to the account alone when the phone is unknown or `users.phone_digits` is not
+ * there yet (file 24).
+ */
+export async function accountsSharingPhone(admin: SupabaseClient, userId: string): Promise<string[]> {
+  try {
+    const { data: me, error } = await admin.from("users").select("phone_digits").eq("id", userId).maybeSingle()
+    const digits = String((me as { phone_digits?: string | null } | null)?.phone_digits ?? "")
+    if (error || digits.length !== 10) return [userId]
+    const { data: siblings, error: sibError } = await admin.from("users").select("id").eq("phone_digits", digits).limit(50)
+    if (sibError || !siblings?.length) return [userId]
+    return Array.from(new Set([userId, ...(siblings as { id: string }[]).map((r) => r.id)]))
+  } catch {
+    return [userId]
+  }
+}
+
+/** Reads the SBP usage of this account and every account on the same phone. Never throws: a failed read means no extra limit is applied. */
 export async function loadSbpUsage(admin: SupabaseClient, userId: string, now = new Date()): Promise<SbpUsage> {
   try {
     const { day, month } = mskPeriodStarts(now)
     const utcDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    const ids = await accountsSharingPhone(admin, userId)
     const { data: txs, error } = await admin
       .from("transactions")
       .select("status, total_amount, created_at")
-      .eq("user_id", userId)
+      .in("user_id", ids)
       .eq("payment_provider", "bitbanker")
       .gte("created_at", new Date(Math.min(month.getTime(), utcDay.getTime())).toISOString())
       .order("created_at", { ascending: false })
@@ -75,7 +94,7 @@ export async function loadSbpUsage(admin: SupabaseClient, userId: string, now = 
     const { data: recent } = await admin
       .from("transactions")
       .select("status")
-      .eq("user_id", userId)
+      .in("user_id", ids)
       .eq("payment_provider", "bitbanker")
       .order("created_at", { ascending: false })
       .limit(SBP_LIMITS.unpaidStreak + 2)
