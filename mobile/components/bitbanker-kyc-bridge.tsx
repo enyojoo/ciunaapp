@@ -226,7 +226,9 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
 
     const primaryLabel = hasActiveSession
       ? t("verification.kycBridge.continueCta", { defaultValue: "Continue verification" })
-      : t("verification.kycBridge.verifyCta", { defaultValue: "Start verification" })
+      : state?.eligibility.status === "not_verified"
+        ? t("verification.kycBridge.retryCta", { defaultValue: "Start again" })
+        : t("verification.kycBridge.verifyCta", { defaultValue: "Start verification" })
 
     const trigger =
       renderTrigger?.({
@@ -246,6 +248,17 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
                 defaultValue: "Sending money by SBP needs a one-time identity check. It takes a few minutes and you only do it once.",
               })}
             </Text>
+
+            {state?.eligibility.status === "not_verified" ? (
+              <View style={styles.rejected}>
+                <Text style={styles.readyTitle}>{t("verification.kycBridge.rejected", { defaultValue: "We couldn't confirm your identity. Check the details below and start again." })}</Text>
+                {(state.eligibility.reasons?.length ? state.eligibility.reasons : ["other"]).map((r) => (
+                  <Text key={r} style={styles.readyText}>
+                    {t(`verification.kycBridge.${{ passport: "reasonPassport", phone: "reasonPhone", passport_used: "reasonPassportUsed", tax_id: "reasonTaxId" }[r] ?? "reasonOther"}`, { defaultValue: "The check wasn't accepted. Please start again." })}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
 
             <View style={styles.ready}>
               <Text style={styles.readyTitle}>{t("verification.kycBridge.readyTitle", { defaultValue: "Have ready" })}</Text>
@@ -315,6 +328,7 @@ const styles = StyleSheet.create({
   readyTitle: { fontSize: typeSize.meta, fontWeight: "700", color: colors.text },
   readyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   readyText: { flex: 1, fontSize: typeSize.meta, lineHeight: 20, color: colors.text },
+  rejected: { gap: 8, padding: 16, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger ?? colors.border },
   privacy: { fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
   meta: { fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
 })

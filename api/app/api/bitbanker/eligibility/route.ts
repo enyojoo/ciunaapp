@@ -18,5 +18,6 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     status: result.status,
     isVerifiedForSbp: result.isVerifiedForSbp,
     clientId: result.clientId,
+    reasons: result.reasons,
   })
 })

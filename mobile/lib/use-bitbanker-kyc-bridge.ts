@@ -18,6 +18,7 @@ export type KycBridgeState = {
     status: string
     isVerifiedForSbp: boolean
     clientId: string | null
+    reasons?: string[]
   }
 }
 

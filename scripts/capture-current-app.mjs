@@ -14,7 +14,7 @@ const REF = "seeqjiebmrnolcyydewj"
 fs.mkdirSync(out, { recursive: true })
 
 const now = new Date().toISOString()
-const vendorBase = { id: "v1", name: "Mama T's Kitchen", slug: "mama-ts-kitchen", photo_url: null, service_line_slug: "food", is_verified: true, location: "Moscow, Tverskaya", pickup_location: "Tverskaya 12, counter by the entrance", pickup_hours: "Mon–Sat 10:00–20:00", hours_configured: true, is_open: !process.env.CAPTURE_CLOSED, closes_at: process.env.CAPTURE_CLOSED ? null : "21:00", opens_at: process.env.CAPTURE_CLOSED ? { day: "mon", time: "09:00" } : null, min_order_amount: 1500, min_order_currency: "RUB", verification_tier: 2, fulfillment_notes: "Call ahead for orders over 5 kg." }
+const vendorBase = { id: "v1", name: "Mama T's Kitchen", slug: "mama-ts-kitchen", photo_url: null, service_line_slug: "food", is_verified: true, location: "Moscow, Tverskaya", pickup_location: "Tverskaya 12, counter by the entrance", pickup_hours: "Mon–Sat 10:00–20:00", hours_configured: true, is_open: !process.env.CAPTURE_CLOSED, closes_at: process.env.CAPTURE_CLOSED ? null : "21:00", opens_at: process.env.CAPTURE_CLOSED ? { day: "mon", time: "09:00" } : null, min_order_amount: 1500, min_order_currency: "RUB", verification_tier: 2, fulfillment_notes: "Call ahead for orders over 5 kg.", communities: ["nigerian"] }
 // CAPTURE_VENDOR_VARIANT=sparse: very long name, no location, no hours, not verified (header consistency check)
 const vendor = process.env.CAPTURE_VENDOR_VARIANT === "sparse"
   ? { ...vendorBase, name: "Mama Tunde's Traditional Home Kitchen and Catering Services of Moscow", location: "", hours_configured: false, is_open: true, closes_at: null, opens_at: null, is_verified: false, verification_tier: 0 }
@@ -26,10 +26,10 @@ const base = (id, title, sub, price, sale, cat, extra = {}) => ({
   pricing_type: "fixed", is_featured: false, updated_at: now, created_at: now, sla_text: "Ready in 30 min", ...extra,
 })
 const products = [
-  base("p1", "Jollof rice with chicken", "Home cooking, made fresh daily", 500, 450, "Meals"),
-  base("p2", "Egusi soup with pounded yam", "Slow-cooked with spinach", 700, null, "Meals"),
-  base("p3", "Chin chin (200 g)", "Crunchy snack, packed", 250, null, "Snacks"),
-  base("p4", "Zobo drink, 1 L", "Hibiscus, chilled", 180, 160, "Drinks", { sold_out: true }),
+  base("p1", "Jollof rice with chicken", "Home cooking, made fresh daily", 500, 450, "Meals", { main_category: "mains" }),
+  base("p2", "Egusi soup with pounded yam", "Slow-cooked with spinach", 700, null, "Meals", { main_category: "soups" }),
+  base("p3", "Chin chin (200 g)", "Crunchy snack, packed", 250, null, "Snacks", { main_category: "snacks" }),
+  base("p4", "Zobo drink, 1 L", "Hibiscus, chilled", 180, 160, "Drinks", { sold_out: true, main_category: "drinks" }),
 ]
 const profile = { id: "demo-user", email: "amara@example.com", first_name: "Amara", last_name: "Okafor", status: "active", preferred_language: "en", base_currency: "RUB", kyc_status: "approved", avatar_url: null }
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url")

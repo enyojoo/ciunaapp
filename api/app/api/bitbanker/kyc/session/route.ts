@@ -37,6 +37,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
       status: eligibility.status,
       isVerifiedForSbp: eligibility.isVerifiedForSbp,
       clientId: eligibility.clientId,
+    reasons: eligibility.reasons,
     },
     session: session
       ? {

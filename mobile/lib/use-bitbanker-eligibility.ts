@@ -5,6 +5,7 @@ export type BitbankerEligibility = {
   status: string
   isVerifiedForSbp: boolean
   clientId: string | null
+  reasons?: string[]
 }
 
 const TTL_MS = 2 * 60_000
