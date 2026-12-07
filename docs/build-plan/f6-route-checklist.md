@@ -21,4 +21,4 @@ Walk these on Expo web at 375px with the API slow, stopped, and empty.
 | Transfer detail `/pay/[id]` | Skeleton | LoadError | — |
 | Activities fulfillment | — | — | Delivery, pickup, or delivery-on-request chip |
 
-Home also shows the exchange-rate chip, Send again, and an “orders need you” row when a seller message is unread. Checkout and Send show a maintenance banner and refuse payment while Office maintenance mode is on. Food and Mart catalogs show 24 products, then Show more.
+Home shows an “orders need you” row when a seller message is unread. The exchange-rate chip and Send again are not on Home. Checkout and Send show a maintenance banner and refuse payment while Office maintenance mode is on. Food and Mart catalogs show 24 products, then Show more.

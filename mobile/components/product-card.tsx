@@ -226,7 +226,7 @@ export function ProductCard({
             {cartOrCta}
           </View>
         </View>
-        <FavouriteHeart type="product" id={product.id} style={showCategory ? styles.heartLeft : undefined} />
+        <FavouriteHeart type="product" id={product.id} />
       </View>
       {guard.dialog}
     </View>
@@ -280,7 +280,6 @@ export function ProductCardSkeleton() {
 
 const styles = StyleSheet.create({
   hit: { width: "48.5%" },
-  heartLeft: { left: 6, right: undefined },
   card: {
     overflow: "hidden",
     borderRadius: radius.card,
@@ -313,13 +312,13 @@ const styles = StyleSheet.create({
   },
   catBadge: {
     position: "absolute",
-    top: 6,
-    right: 6,
-    maxWidth: "72%",
+    left: 8,
+    bottom: 8,
+    maxWidth: "78%",
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.92)",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   catBadgeText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.neutralText },
   body: { paddingHorizontal: 10, paddingTop: 0, paddingBottom: 10 },
