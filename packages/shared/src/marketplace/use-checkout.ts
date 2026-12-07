@@ -229,6 +229,7 @@ export function useMarketplaceCheckout({
           setRefreshing(false)
           if (source.kind === "cart") unmarkCartConverted(source.cartId)
           setQuote(d.quote)
+          setFulfillmentMode(d.quote.fulfillmentMode)
           setMethodId((prev) => {
             if (d.quote.methods.some((m: any) => m.id === prev)) return prev
             const online = d.quote.methods.find((m: any) => m.rail === "yookassa")
@@ -398,10 +399,11 @@ export function useMarketplaceCheckout({
     },
     fulfillmentMode,
     setFulfillmentMode: (v: FulfillmentMode | undefined) => {
-      setQuote(null)
-      // A chosen time belongs to a point and a mode; leaving the mode drops it.
+      if (v === fulfillmentMode) return
+      // Keep the current quote on screen. Clearing it unmounts the picker under the tap and the click lands on Continue.
       setPickupSlotStartState("")
       setFulfillmentMode(v)
+      refreshQuote()
     },
     pickupPointId,
     setPickupPointId: (v: string) => {
@@ -427,8 +429,9 @@ export function useMarketplaceCheckout({
     setDeliveryNote,
     deliveryZoneId,
     setDeliveryZoneId: (v: string) => {
-      setQuote(null)
+      if (v === deliveryZoneId) return
       setDeliveryZoneId(v)
+      refreshQuote()
     },
     methodId,
     setMethodId,

@@ -263,6 +263,8 @@ export function MarketplaceCheckout({
     // An unpaid order found on opening (from an earlier visit) is not shown as the payment screen on its own: the person
     // chooses to continue it or to cancel it. Set once they continue.
     [resumeAccepted, setResumeAccepted] = useState(false),
+    // True from the moment a delivery option is chosen until the quote for that option is back. Continue stays off so the tap cannot skip ahead.
+    [holdContinue, setHoldContinue] = useState(false),
     [slotsReload, setSlotsReload] = useState(0),
     [pointGone, setPointGone] = useState(false)
   const autoOnline = useRef(false)
@@ -316,7 +318,8 @@ export function MarketplaceCheckout({
       }
     : null
   const totals = snap?.totals || q?.totals || seedTotals
-  const fulfillmentMode = snap?.fulfillmentMode || q?.fulfillmentMode
+  const chosenMode = c.fulfillmentMode || q?.fulfillmentMode
+  const fulfillmentMode = snap?.fulfillmentMode || chosenMode
   const modes = snap?.modes || q?.modes || []
   const title = snap?.title || q?.title || seed?.title || ""
   // An empty array is truthy, so pick the first source that actually has lines.
@@ -330,12 +333,14 @@ export function MarketplaceCheckout({
   /** Everything Details needs except what a delivery request validates on Continue. A time or point change holds it until the quote is fresh. */
   const detailsReady =
     !!q?.checkoutReady &&
+    q.fulfillmentMode === chosenMode &&
     !!c.contactName.trim() &&
     (!q.requirePhone || !!c.contactPhone.trim()) &&
-    (q.fulfillmentMode !== "delivery" || (!!c.deliveryZoneId && !!c.address.trim())) &&
-    !c.refreshing
+    (chosenMode !== "delivery" || (!!c.deliveryZoneId && !!c.address.trim())) &&
+    !c.refreshing &&
+    !holdContinue
   /** Address and phone for a delivery request: errors show under the fields when Continue is pressed. */
-  const requestIncomplete = q?.fulfillmentMode === "delivery_request" && (!c.address.trim() || !c.contactPhone.trim())
+  const requestIncomplete = chosenMode === "delivery_request" && (!c.address.trim() || !c.contactPhone.trim())
   const canAct = !!paying || (detailsReady && !requestIncomplete)
   const point = q?.pickupPoints?.find((p) => p.id === (c.pickupPointId || q.pickupPointId))
   const pointZone = point?.timeZone || q?.pickupTimeZone || ""
@@ -402,6 +407,12 @@ export function MarketplaceCheckout({
   useEffect(() => {
     autoOnline.current = false
   }, [q?.id])
+
+  useEffect(() => {
+    if (!holdContinue || c.refreshing) return
+    if (c.fulfillmentMode && q?.fulfillmentMode !== c.fulfillmentMode) return
+    setHoldContinue(false)
+  }, [holdContinue, c.refreshing, c.fulfillmentMode, q?.fulfillmentMode, c.error])
 
   const cartOrdered = source.kind === "cart" && c.cartGone && !c.order
   useEffect(() => {
@@ -685,9 +696,11 @@ export function MarketplaceCheckout({
                 {q && (modes.length > 1 || modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")) && (
                   <FulfilmentPicker
                     modes={modes}
-                    selected={q.fulfillmentMode}
+                    selected={chosenMode || q.fulfillmentMode}
                     hint={modeHint}
                     onSelect={(mode) => {
+                      if (mode === (c.fulfillmentMode || q.fulfillmentMode)) return
+                      setHoldContinue(true)
                       setShowErrors(false)
                       setPointGone(false)
                       c.setFulfillmentMode(mode)
@@ -695,7 +708,7 @@ export function MarketplaceCheckout({
                   />
                 )}
 
-                {q?.fulfillmentMode === "pickup" && (
+                {chosenMode === "pickup" && q && (
                   <View style={styles.blockGap}>
                     <PickupSection
                       quote={q}
@@ -735,7 +748,7 @@ export function MarketplaceCheckout({
                   </View>
                 )}
 
-                {q?.fulfillmentMode === "delivery_request" && (
+                {chosenMode === "delivery_request" && q && (
                   <View style={styles.blockGap}>
                     {q.minOrder && !q.minOrder.met ? (
                       <View style={styles.zoneBanner} accessibilityRole="alert">
@@ -747,7 +760,7 @@ export function MarketplaceCheckout({
                           })}
                         </Text>
                         {modes.includes("pickup") ? (
-                          <PrimaryButton label={label("pickupInstead", "Pick up instead")} variant="secondary" onPress={() => c.setFulfillmentMode("pickup")} />
+                          <PrimaryButton label={label("pickupInstead", "Pick up instead")} variant="secondary" onPress={() => { setHoldContinue(true); c.setFulfillmentMode("pickup") }} />
                         ) : null}
                       </View>
                     ) : null}
@@ -763,7 +776,7 @@ export function MarketplaceCheckout({
                   </View>
                 )}
 
-                {q?.fulfillmentMode === "delivery" && (
+                {chosenMode === "delivery" && q && (
                   <View style={styles.blockGap}>
                     {q.minOrder && !q.minOrder.met ? (
                       <View style={styles.zoneBanner} accessibilityRole="alert">
@@ -778,7 +791,7 @@ export function MarketplaceCheckout({
                           <PrimaryButton
                             label={label("pickupInstead", "Pick up instead")}
                             variant="secondary"
-                            onPress={() => c.setFulfillmentMode("pickup")}
+                            onPress={() => { setHoldContinue(true); c.setFulfillmentMode("pickup") }}
                           />
                         ) : null}
                       </View>
@@ -792,7 +805,7 @@ export function MarketplaceCheckout({
                           <PrimaryButton
                             label={label("pickupInstead", "Pick up instead")}
                             variant="secondary"
-                            onPress={() => c.setFulfillmentMode("pickup")}
+                            onPress={() => { setHoldContinue(true); c.setFulfillmentMode("pickup") }}
                           />
                         ) : null}
                       </View>
@@ -823,7 +836,7 @@ export function MarketplaceCheckout({
                   </View>
                 )}
 
-                {(q?.fulfillmentMode === "digital" || (!q && seed)) && (
+                {(chosenMode === "digital" || (!q && seed)) && (
                   <Text style={styles.note}>
                     {label(
                       "digitalAccessNote",
@@ -876,7 +889,7 @@ export function MarketplaceCheckout({
                     )
                   : null}
 
-                {q?.fulfillmentMode !== "delivery_request" ? (
+                {chosenMode !== "delivery_request" ? (
                   <>
                     <Field
                       label={label("note", "Order note")}
@@ -903,6 +916,7 @@ export function MarketplaceCheckout({
                 label={continueLabel}
                 disabled={!detailsReady || c.busy}
                 onPress={() => {
+                  if (holdContinue || c.refreshing || !detailsReady) return
                   if (requestIncomplete) {
                     setShowErrors(true)
                     return
