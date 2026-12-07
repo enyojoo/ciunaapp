@@ -180,3 +180,4 @@ The customer app (Expo `mobile/` and `web/`) is to match `design-system/` and is
 - **Seller Telegram alerts removed (2026-11-27):** email is the only seller alert channel for now. The Telegram connect screen, the link and webhook routes and the sender are gone; the old tables stay, unused. The customer support Telegram link is a separate feature and stays.
 - **Sentry and heartbeat pings removed (2026-11-27):** errors are scrubbed and logged to Vercel; no vendor, no `SENTRY_DSN`, no `HEARTBEAT_URL_*`.
 - **Supabase keys:** the API reads `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` first and only falls back to `NEXT_PUBLIC_SUPABASE_ANON_KEY`, so Vercel needs the publishable key only.
+- **Web identity verification (2026-12-07):** the partner cannot allow framing, so on web the check opens in a small window from the Start tap, with Ciuna's drop-up showing the status. Native keeps the in-sheet WebView. No iframe.

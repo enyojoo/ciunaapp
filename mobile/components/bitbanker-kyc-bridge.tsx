@@ -25,8 +25,6 @@ export type BitbankerKycBridgeHandle = {
   startVerification: () => Promise<void>
 }
 
-const EMBED_ON_WEB = process.env.EXPO_PUBLIC_KYC_EMBED_WEB === "1"
-
 /**
  * Web: opens the verification window. It must be called straight from a tap: a browser only allows a window the person asked
  * for, so it cannot wait for the session request to finish. It opens blank and the page is pointed at the link afterwards.
@@ -142,7 +140,7 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
         }
         setHostedUrl(url)
         setSheetOpen(true)
-        if (Platform.OS === "web" && !EMBED_ON_WEB) {
+        if (Platform.OS === "web") {
           const w = popupRef.current
           if (w && !w.closed) {
             w.location.href = url
@@ -164,7 +162,7 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
         setStarting(true)
         setPartnerClosed(false)
         // Web, straight from the tap: open the window now (before any await) so the browser allows it.
-        if (opts?.gesture && Platform.OS === "web" && !EMBED_ON_WEB) {
+        if (opts?.gesture && Platform.OS === "web") {
           const w = openVerificationWindow()
           popupRef.current = w
           setPopupBlocked(!w)
@@ -295,7 +293,7 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
           visible={sheetOpen && Boolean(hostedUrl)}
           url={hostedUrl ?? ""}
           waitingForPartner={Boolean(sheetOpen && !state?.eligibility.isVerifiedForSbp)}
-          onOpenPartner={Platform.OS === "web" && !EMBED_ON_WEB ? openPartnerWindow : undefined}
+          onOpenPartner={Platform.OS === "web" ? openPartnerWindow : undefined}
           partnerOpened={partnerOpened}
           partnerClosed={partnerClosed}
           popupBlocked={popupBlocked}

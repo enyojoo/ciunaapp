@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { createElement } from "react"
 import { WebView } from "react-native-webview"
 import { Lock, ShieldCheck, X } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
@@ -23,14 +22,10 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 /**
  * Identity verification surface, one sheet on every platform.
  * - Native: the verification page runs inside the sheet in a WebView (a top-level document, not an iframe).
- * - Web: the partner page answers `X-Frame-Options: DENY`, so a browser refuses to show it in an iframe. The sheet stays as
- *   Ciuna's own drop-up with the status, and the page opens in a small window that the tap itself opens (see the bridge).
- *   If the partner ever allows framing from our domains, set EXPO_PUBLIC_KYC_EMBED_WEB=1 and the page loads inside this sheet.
+ * - Web: the partner page answers `X-Frame-Options: DENY` and the partner has no setting to allow framing (confirmed with
+ *   them, not planned), so it can never sit in an iframe. The sheet is Ciuna's own drop-up with the status, and the page opens in
+ *   a small window that the tap itself opens (see the bridge).
  */
-const EMBED_ON_WEB = process.env.EXPO_PUBLIC_KYC_EMBED_WEB === "1"
-
-/** A DOM iframe (web only; never rendered on native). */
-const Iframe = (props: Record<string, unknown>) => createElement("iframe", props)
 export function BitbankerKycSheet({
   visible,
   url,
@@ -65,8 +60,8 @@ export function BitbankerKycSheet({
   const [loading, setLoading] = useState(true)
   const [opening, setOpening] = useState(false)
 
-  /** Native always embeds. Web embeds only when the partner allows framing (see the flag above). */
-  const embedInSheet = Platform.OS !== "web" || EMBED_ON_WEB
+  /** Only native embeds the page. Web opens it in a window (see the note above). */
+  const embedInSheet = Platform.OS !== "web"
 
   useEffect(() => {
     if (visible && url) setLoading(true)
@@ -117,15 +112,7 @@ export function BitbankerKycSheet({
           <Text style={styles.spinnerText}>{t("verification.kycBridge.nativeLoading", { defaultValue: "Opening secure verification…" })}</Text>
         </View>
       ) : null}
-      {url && Platform.OS === "web" ? (
-        <Iframe
-          src={url}
-          title={title}
-          allow="camera; microphone; fullscreen; clipboard-write"
-          onLoad={() => setLoading(false)}
-          style={{ border: 0, width: "100%", height: "100%", flex: 1 }}
-        />
-      ) : url ? (
+      {url ? (
         <WebView
           source={{ uri: url }}
           style={styles.webView}
