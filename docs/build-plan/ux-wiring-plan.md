@@ -13,7 +13,7 @@ Keep sidebar and expert tiles; keep product categories; static home slides; no s
 ## Release (no staging)
 1. Backup, then run SQL files 17 to 22 and `verify-all.sql` (`supabase/deploy/RUN-ORDER.md`).
 2. Deploy `main` (API first, then apps). The API tolerates SQL not yet run.
-3. Pilot switches: delivery requests are off per store until switched on; `MARKETPLACE_CHECKOUT_LINES` limits checkout lines.
+3. Checkout is on for every hub service line that Office has enabled. Delivery requests are on per store (file 23) and a seller can switch them off.
 4. Watch Office Exceptions and Analytics, Logistics.
 
 ## Not built, by decision

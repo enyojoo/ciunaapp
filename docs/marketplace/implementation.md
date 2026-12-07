@@ -14,7 +14,7 @@ This implementation replaces cart, direct-product and Expert checkout orchestrat
 
 API environment:
 
-- `MARKETPLACE_CHECKOUT_LINES`: optional allow-list. **Empty (default) = Food, Mart, and Experts may check out**, subject to Office **Settings → Hub service lines → Enabled**. Set e.g. `food` only for an API-level restrict. Changing this does not turn off callbacks, worker recovery, existing-attempt completion or refunds.
+- Checkout is part of the app for Food, Mart, and Experts, subject to Office **Settings → Hub service lines → Enabled**. `MARKETPLACE_CHECKOUT_LINES` is ignored. Turning a line off does not stop callbacks, worker recovery, existing-attempt completion or refunds.
 - `MARKETPLACE_WORKER_SECRET`: random Bearer secret, mirrored in Vault.
 - `MARKETPLACE_TOKEN_KEY`: base64 32-byte key (`openssl rand -base64 32`). Back it up securely; changing it while native replay records exist makes them unrecoverable. Tokens are AES-256-GCM encrypted, bound to the attempt ID, omitted from responses/logs, and cleared when a provider reference is persisted or an attempt terminates.
 - Existing YooKassa shop/secret configuration, `NEXT_PUBLIC_APP_URL`, service-role Supabase access and SES settings remain required.
@@ -72,7 +72,7 @@ Update (2026-09-25):
 - Local worker invoke writes `marketplace_worker_health` successfully.
 - Generate Vault+Cron paste SQL: `./scripts/marketplace-print-vault-cron.sh` (requires SQL Editor login).
 - Production `https://api.ciuna.com/api/cron/marketplace` still 404 until API deploy includes the route + `MARKETPLACE_WORKER_SECRET`.
-- Local staff checkout: `api/.env` may set `MARKETPLACE_CHECKOUT_LINES=food`; keep production empty until Cron + sandbox gates pass.
+- Local and production checkout follow Office hub service lines. The old `MARKETPLACE_CHECKOUT_LINES` allow-list is ignored.
 - Catalog: live products clean; published Expert `meeting_instructions` backfilled; `marketplace_zones` may still be empty.
 
 
@@ -82,5 +82,5 @@ Update (2026-09-25):
 
 ## Rollout (Stage 6)
 
-Keep `MARKETPLACE_CHECKOUT_LINES` empty until release gates pass. Then enable `food` → `food,mart` → `food,mart,experts`. Rollback = empty the flag only; leave worker, webhooks, order access, cancel, proof, and refunds running. Office `/marketplace` surfaces worker heartbeat age and overdue/exception queues.
+Food, mart, and experts check out when Office has the hub service line enabled. Incident stop: disable the hub service line, or turn on maintenance mode. Leave worker, webhooks, order access, cancel, proof, and refunds running. Office `/marketplace` surfaces worker heartbeat age and overdue/exception queues.
 

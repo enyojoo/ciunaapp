@@ -13,6 +13,7 @@ import { mainCategory, serviceMainCategory } from "@/lib/expert-category"
 import type { ExpertCatalogService, ExpertProfile, ExpertService } from "@/lib/types"
 import { seedExpertCatalogService } from "@/lib/use-expert-catalog-services"
 import { catalogCardWidth, useCatalogGridColumns } from "@/lib/responsive-layout"
+import { RatingStars } from "@/components/rating-stars"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
 
 export function expertProfilePath(p: { id: string; slug?: string | null }): string {
@@ -93,9 +94,12 @@ export function ExpertFeaturedChip({ expert }: { expert: ExpertProfile }) {
           <Text style={styles.featWhat} numberOfLines={2}>
             {what || " "}
           </Text>
-          <Text style={styles.featMeta} numberOfLines={1}>
-            {[rated ? `★ ${Number(expert.rating_avg).toFixed(1)}` : null, price].filter(Boolean).join(" · ") || " "}
-          </Text>
+          <View style={styles.ratingRow}>
+            {rated ? <RatingStars value={Number(expert.rating_avg)} size={12} /> : null}
+            <Text style={styles.featMeta} numberOfLines={1}>
+              {price || (rated ? Number(expert.rating_avg).toFixed(1) : " ")}
+            </Text>
+          </View>
         </View>
       </PressableScale>
       <FavouriteHeart type="expert" id={expert.id} />
@@ -149,11 +153,16 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
             <Highlighted style={styles.dirName} numberOfLines={1} ellipsizeMode="tail" text={expert.display_name} />
             {expert.is_verified ? <VerifiedBadge size={13} kind="expert" tier={expert.verification_tier} /> : null}
           </View>
-          <Text style={styles.rating} numberOfLines={1}>
-            {Number(expert.rating_count) > 0 && Number(expert.rating_avg) > 0
-              ? `★ ${Number(expert.rating_avg).toFixed(1)} (${expert.rating_count})`
-              : " "}
-          </Text>
+          <View style={styles.ratingRow}>
+            {Number(expert.rating_count) > 0 && Number(expert.rating_avg) > 0 ? (
+              <>
+                <RatingStars value={Number(expert.rating_avg)} size={12} />
+                <Text style={styles.rating}>{`${Number(expert.rating_avg).toFixed(1)} (${expert.rating_count})`}</Text>
+              </>
+            ) : (
+              <Text style={styles.rating}> </Text>
+            )}
+          </View>
           {/* Both lines are always drawn so every expert card has the same height. */}
           <Text style={styles.hint} numberOfLines={1}>
             {priceLine || " "}
@@ -240,19 +249,19 @@ export function ExpertServiceCard({
             <View style={styles.svcPrice}>
               <ServicePriceRow service={service} />
             </View>
-            {quote ? null : (
-              <PressableScale
-                onPress={() => router.push(expertBookPath(service.id) as never)}
-                haptics
-                scaleTo={0.92}
-                accessibilityRole="button"
-                accessibilityLabel={t("experts.profile.bookSession", { defaultValue: "Book a session" })}
-                hitSlop={6}
-                style={styles.book}
-              >
-                <Text style={styles.bookText}>{t("experts.card.book", { defaultValue: "Book" })}</Text>
-              </PressableScale>
-            )}
+            <PressableScale
+              onPress={() => (quote ? openDetail() : router.push(expertBookPath(service.id) as never))}
+              haptics
+              scaleTo={0.92}
+              accessibilityRole="button"
+              accessibilityLabel={quote ? t("experts.card.request", { defaultValue: "Request a quote" }) : t("experts.profile.bookSession", { defaultValue: "Book a session" })}
+              hitSlop={4}
+              style={quote ? styles.request : styles.book}
+            >
+              <Text style={quote ? styles.requestText : styles.bookText}>
+                {quote ? t("experts.card.request", { defaultValue: "Request" }) : t("experts.card.book", { defaultValue: "Book" })}
+              </Text>
+            </PressableScale>
           </View>
         </View>
       </PressableScale>
@@ -334,8 +343,9 @@ const styles = StyleSheet.create({
   dirCaption: { paddingHorizontal: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   dirNameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   dirName: { flexShrink: 1, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
-  rating: { marginTop: 2, fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
-  hint: { marginTop: 4, fontSize: typeSize.caption, fontWeight: "500", color: colors.primary },
+  ratingRow: { marginTop: 2, flexDirection: "row", alignItems: "center", gap: 4, minHeight: 16 },
+  rating: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
+  hint: { marginTop: 4, fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },
   svcHit: { width: "48.5%" },
   svcSkeleton: { height: 236, borderRadius: radius.card, backgroundColor: colors.fill },
   svcCard: { flex: 1, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
@@ -348,8 +358,10 @@ const styles = StyleSheet.create({
   svcTitle: { fontSize: typeSize.label, fontWeight: "700", lineHeight: 19, letterSpacing: -0.2, color: colors.text, minHeight: 38 },
   svcFoot: { marginTop: "auto", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   svcPrice: { flexShrink: 1, minWidth: 0 },
-  book: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.selected },
+  book: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.selected },
   bookText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onSelected },
+  request: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  requestText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.text },
   expertRow: { marginTop: 2, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
   expertName: { flexShrink: 1, minWidth: 0, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 4 },

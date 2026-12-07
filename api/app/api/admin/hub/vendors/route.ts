@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
+import { audit } from "@/lib/merchant/audit"
+import { parseVendorCommunities } from "@/lib/hub/vendor-communities"
 
 const ALLOWED_LINES = new Set(["food", "mart"])
 
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    await requireAdmin(request)
+    const admin = await requireAdmin(request)
     const body = await request.json()
     const server = createServerClient()
 
@@ -60,6 +62,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "slug is required" }, { status: 400 })
     }
 
+    let communities: string[] | undefined
+    if (body.communities !== undefined) {
+      try {
+        communities = parseVendorCommunities(body.communities)
+      } catch {
+        return NextResponse.json({ error: "COMMUNITIES_INVALID" }, { status: 400 })
+      }
+    }
+
     const row = {
       service_line_slug,
       name,
@@ -69,6 +80,7 @@ export async function POST(request: NextRequest) {
       location: body.location != null ? String(body.location).trim() || null : null,
       is_published: Boolean(body.is_published),
       is_verified: Boolean(body.is_verified),
+      ...(communities !== undefined ? { communities } : {}),
       updated_at: new Date().toISOString(),
     }
 
@@ -79,6 +91,19 @@ export async function POST(request: NextRequest) {
       }
       throw error
     }
+    if (communities && data.merchant_id) {
+      await server.from("merchants").update({ communities }).eq("id", data.merchant_id)
+    }
+    await audit({
+      actorKind: "admin",
+      actorId: admin.id,
+      actorRole: admin.role,
+      merchantId: data.merchant_id ?? null,
+      action: "hub.vendor.create",
+      entityType: "hub_vendor",
+      entityId: data.id,
+      details: { communities: communities ?? [] },
+    })
     return NextResponse.json({ vendor: data })
   } catch (e) {
     if (e instanceof AdminForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 })

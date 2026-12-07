@@ -32,7 +32,7 @@ select id, merchant_id, amount, currency from payouts where status = 'approved' 
 
 ## When something is wrong
 
-1. **Stop the harm first.** Money: switch checkout off by emptying `MARKETPLACE_CHECKOUT_LINES` (or disable the service line in Office). Webhooks, the worker, order access, cancel, proof upload and refunds keep running. A payment rail misbehaving (YooKassa or Bitbanker): disable it in Office, Payment methods; manual bank transfer continues.
+1. **Stop the harm first.** Money: turn the hub service line off in Office, or turn on maintenance mode. Webhooks, the worker, order access, cancel, proof upload and refunds keep running. A payment rail misbehaving (YooKassa or Bitbanker): disable it in Office, Payment methods; manual bank transfer continues.
 2. **Tell people.** Use the message templates in Office, Support. Pause stores in Seller if orders cannot be fulfilled.
 3. **Find it.** Take the `x-request-id` from the customer's screenshot or the Sentry event, search the Vercel logs for it. `ERROR_REPORT` lines carry the route and request id.
 4. **Roll back code** with Vercel's instant rollback to the previous deployment (api, seller, office). Migrations are additive and old code ignores new columns, so code rollback needs no database rollback. **Never** roll back by dropping a table or column.

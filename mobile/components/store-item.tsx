@@ -10,6 +10,7 @@ import { storeOpenLine } from "@/lib/store-hours"
 import { formatCardPrice } from "@/lib/money"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
 import { FavouriteHeart } from "@/components/favourite-heart"
+import { RatingStars } from "@/components/rating-stars"
 import type { HubVendor } from "@/lib/types"
 
 export function StoreChip({
@@ -108,11 +109,14 @@ function StoreFace({
           <LinearGradient colors={[art.from, art.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         )}
         {closed ? (
-          <View style={styles.closedShade}>
-            <View style={styles.closedChip}>
-              <Text style={styles.closedText} numberOfLines={1}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+          <>
+            <View style={styles.closedShade} pointerEvents="none" />
+            <View style={styles.closedChipWrap}>
+              <View style={styles.closedChip}>
+                <Text style={styles.closedText} numberOfLines={1}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+              </View>
             </View>
-          </View>
+          </>
         ) : null}
       </View>
       {/* Logo: round, white ring, overlapping the cover. */}
@@ -132,9 +136,19 @@ function StoreFace({
         <Text style={styles.bio} numberOfLines={2}>
           {bio || " "}
         </Text>
-        <Text style={styles.rating} numberOfLines={1}>
-          {[rated ? `★ ${avg.toFixed(1)} (${count})` : null, fulfil].filter(Boolean).join(" · ") || " "}
-        </Text>
+        <View style={styles.meta}>
+          {rated ? (
+            <View style={styles.ratingRow}>
+              <RatingStars value={avg} size={12} />
+              <Text style={styles.rating}>{`${avg.toFixed(1)} (${count})`}</Text>
+            </View>
+          ) : null}
+          {fulfil ? (
+            <Text style={styles.rating} numberOfLines={1}>
+              {fulfil}
+            </Text>
+          ) : null}
+        </View>
         {showLocation && loc ? (
           <View style={styles.locRow}>
             <MapPin size={12} color={colors.muted} strokeWidth={2} />
@@ -149,7 +163,8 @@ function StoreFace({
 }
 
 const styles = StyleSheet.create({
-  closedShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(17,24,39,0.35)", justifyContent: "flex-end", alignItems: "flex-end", padding: 8 },
+  closedShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim, opacity: 0.35 },
+  closedChipWrap: { position: "absolute", right: 8, bottom: 8 },
   closedChip: { borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 3 },
   closedText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
   stripHit: { width: 220 },
@@ -188,6 +203,8 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4, minWidth: 0 },
   name: { flexShrink: 1, minWidth: 0, fontSize: typeSize.label, fontWeight: "700", color: colors.text },
   bio: { fontSize: typeSize.meta, lineHeight: 17, minHeight: 34, color: colors.muted },
+  meta: { gap: 2 },
+  ratingRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   rating: { fontSize: typeSize.caption, lineHeight: 16, fontWeight: "600", color: colors.text, fontVariant: ["tabular-nums"] },
   locRow: { marginTop: 2, flexDirection: "row", alignItems: "center", gap: 4, minWidth: 0 },
   loc: { flexShrink: 1, minWidth: 0, fontSize: typeSize.caption, lineHeight: 16, color: colors.muted },

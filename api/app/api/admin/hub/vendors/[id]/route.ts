@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
+import { audit } from "@/lib/merchant/audit"
+import { parseVendorCommunities } from "@/lib/hub/vendor-communities"
 
 const ALLOWED_LINES = new Set(["food", "mart"])
 
@@ -30,7 +32,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin(request)
+    const admin = await requireAdmin(request)
     const { id } = await params
     const body = await request.json()
     const server = createServerClient()
@@ -61,6 +63,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (body.is_published !== undefined) row.is_published = Boolean(body.is_published)
     if (body.is_verified !== undefined) row.is_verified = Boolean(body.is_verified)
     if (body.service_line_slug != null) row.service_line_slug = service_line_slug
+    if (body.communities !== undefined) {
+      try {
+        row.communities = parseVendorCommunities(body.communities)
+      } catch {
+        return NextResponse.json({ error: "COMMUNITIES_INVALID" }, { status: 400 })
+      }
+    }
 
     const { data, error } = await server.from("hub_vendors").update(row).eq("id", id).select().maybeSingle()
     if (error) {
@@ -70,6 +79,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       throw error
     }
     if (!data) return NextResponse.json({ error: "Vendor not found" }, { status: 404 })
+    if (body.communities !== undefined && data.merchant_id) {
+      await server.from("merchants").update({ communities: data.communities ?? [] }).eq("id", data.merchant_id)
+    }
+    await audit({
+      actorKind: "admin",
+      actorId: admin.id,
+      actorRole: admin.role,
+      merchantId: data.merchant_id ?? null,
+      action: "hub.vendor.update",
+      entityType: "hub_vendor",
+      entityId: data.id,
+      details: body.communities !== undefined ? { communities: data.communities ?? [] } : {},
+    })
     return NextResponse.json({ vendor: data })
   } catch (e) {
     if (e instanceof AdminForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
@@ -81,14 +103,25 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin(request)
+    const admin = await requireAdmin(request)
     const { id } = await params
     const server = createServerClient()
-    const { error } = await server
+    const { data, error } = await server
       .from("hub_vendors")
       .update({ is_published: false, updated_at: new Date().toISOString() })
       .eq("id", id)
+      .select("id, merchant_id")
+      .maybeSingle()
     if (error) throw error
+    await audit({
+      actorKind: "admin",
+      actorId: admin.id,
+      actorRole: admin.role,
+      merchantId: data?.merchant_id ?? null,
+      action: "hub.vendor.unpublish",
+      entityType: "hub_vendor",
+      entityId: id,
+    })
     return NextResponse.json({ ok: true })
   } catch (e) {
     if (e instanceof AdminForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 })

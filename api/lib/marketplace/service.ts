@@ -54,20 +54,9 @@ export const hash = (value: unknown) =>
 /** Marketplace purchase lines. Office Settings → Hub service lines (`is_enabled`) is the product switch. */
 const MARKETPLACE_LINES = new Set(["food", "mart", "experts"])
 
-/**
- * Optional env allow-list. Empty / unset = all marketplace lines may check out
- * (still subject to Office `hub_service_lines.is_enabled`).
- * Set e.g. `food` only if you need an emergency API-level restrict without touching Office.
- */
+/** Food, Mart, and Experts may check out. Office `hub_service_lines.is_enabled` is the switch. */
 export function envAllowsLine(line: string) {
-  if (!MARKETPLACE_LINES.has(line)) return false
-  const raw = (process.env.MARKETPLACE_CHECKOUT_LINES || "").trim()
-  if (!raw) return true
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .includes(line)
+  return MARKETPLACE_LINES.has(line)
 }
 
 /** @deprecated use envAllowsLine / lineCheckoutEnabled — empty env now means on, not off */

@@ -16,6 +16,7 @@ import {
 import { invalidateCheckoutWarm } from "@ciuna/shared/marketplace/checkout-warm"
 import { deliveryRequestStage, isPointError, isSlotError, pickupNeedsSlot, pickupStage, DELIVERY_WINDOW_HOURS } from "@ciuna/shared"
 import { fetchWithAuth } from "@/lib/api"
+import { usePublicFlags } from "@/lib/use-public-flags"
 import { useAuth } from "@/lib/auth-context"
 import { Field } from "@/components/field"
 import { PrimaryButton } from "@/components/primary-button"
@@ -247,6 +248,8 @@ export function MarketplaceCheckout({
     total?: number
   }
 }) {
+  const { data: flags } = usePublicFlags()
+  const maintenance = Boolean(flags?.maintenanceMode)
   const { profile } = useAuth(),
     { t, i18n } = useTranslation("app"),
     router = useRouter(),
@@ -502,6 +505,7 @@ export function MarketplaceCheckout({
   }
 
   async function handlePay() {
+    if (maintenance) return
     if (c.order && c.order.nextAction === "pay") {
       if (attempt?.rail !== "yookassa") {
         await c.action("payment-attempts", { rail: "yookassa", gatewayMode })
@@ -610,6 +614,12 @@ export function MarketplaceCheckout({
 
       {(q || snap || seed) && totals && (
         <View style={styles.stack}>
+          {maintenance ? (
+            <View style={styles.zoneBanner} accessibilityRole="alert">
+              <Text style={styles.zoneTitle}>{label("maintenanceTitle", "Checkout is paused")}</Text>
+              <Text style={styles.zoneBody}>{label("maintenanceBody", "We are in maintenance. You can look around, and pay when we are back.")}</Text>
+            </View>
+          ) : null}
           {q?.storeClosed ? (
             <View style={styles.zoneBanner} accessibilityRole="alert">
               <Text style={styles.zoneTitle}>{q.storeClosed.paused ? label("storePausedTitle", "This store is taking a break") : label("storeClosedTitle", "This store is closed right now")}</Text>

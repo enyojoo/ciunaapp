@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Plus, Pencil, Loader2, Trash2, Store } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { uploadHubVendorPhoto } from "@/lib/upload-hub-assets"
+import { COMMUNITY_IDS, MAX_STORE_COMMUNITIES } from "@ciuna/shared"
 import { type HubMarketplaceLineSlug } from "@/lib/hub-office-paths"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { OFFICE_UI_CACHE_TTL_MS } from "@/lib/office-ui-cache"
@@ -52,7 +53,7 @@ type HubVendor = {
   photo_url: string | null
   short_bio: string | null
   location?: string | null
-  /** Communities the store serves (set by the seller; read-only here). Ids from @ciuna/shared. */
+  /** Communities the store serves. Ids from @ciuna/shared. */
   communities?: string[]
   is_published: boolean
   is_verified?: boolean
@@ -132,6 +133,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
     location: "",
     is_published: false,
     is_verified: false,
+    communities: [] as string[],
   })
 
   const load = async () => {
@@ -208,6 +210,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       location: "",
       is_published: false,
       is_verified: false,
+      communities: [] as string[],
     })
     setEditingId(null)
     setSlugTouched(false)
@@ -232,6 +235,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       location: (v.location || "").trim(),
       is_published: v.is_published,
       is_verified: Boolean(v.is_verified),
+      communities: [...(v.communities || [])],
     })
     setDialogOpen(true)
   }
@@ -250,6 +254,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
         location: form.location.trim() || null,
         is_published: form.is_published,
         is_verified: form.is_verified,
+        communities: form.communities,
       }
       const path = editingId ? `/api/admin/hub/vendors/${editingId}` : "/api/admin/hub/vendors"
       const method = editingId ? "PATCH" : "POST"
@@ -407,6 +412,33 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                       ) : null}
                     </div>
                     <p className="text-xs text-muted-foreground">Shown on the vendor storefront. Pick a suggestion or type your own.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Communities</Label>
+                    <p className="text-xs text-muted-foreground">Up to {MAX_STORE_COMMUNITIES}. Shoppers use these to filter Food and Mart.</p>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Communities">
+                      {COMMUNITY_IDS.map((id) => {
+                        const on = form.communities.includes(id)
+                        const full = !on && form.communities.length >= MAX_STORE_COMMUNITIES
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            disabled={full}
+                            aria-pressed={on}
+                            className={`min-h-10 rounded-full border px-3 text-sm ${on ? "border-primary bg-primary/10" : "border-input"} disabled:opacity-40`}
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                communities: on ? prev.communities.filter((c) => c !== id) : [...prev.communities, id],
+                              }))
+                            }
+                          >
+                            {communityName(id)}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                 </section>
                 <section className="space-y-3">

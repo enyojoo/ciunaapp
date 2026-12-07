@@ -32,7 +32,7 @@ Missing from `env.example` today (add placeholders, no values): `MERCHANT_PAYOUT
 | `MERCHANT_PAYOUT_KEY` | api | 32 random bytes base64 (`openssl rand -base64 32`). Separate from `MARKETPLACE_TOKEN_KEY` (used only as fallback; remove the fallback before launch). **Loss makes stored payout details unreadable.** Back up in a password manager vault with two holders. Rotation needs a re-encrypt script; write and test it before launch (key id stored beside ciphertext). |
 | `MARKETPLACE_TOKEN_KEY` | api | base64 32 bytes; changing it while native replay records exist makes them unrecoverable. |
 | `MARKETPLACE_WORKER_SECRET` | api + Supabase Vault | Bearer secret; mirrored as Vault secret `marketplace_worker_secret`. |
-| `MARKETPLACE_CHECKOUT_LINES` | api | **Empty in production until gates pass**, then `food`, `food,mart`, `food,mart,experts` (rollout in `docs/marketplace/implementation.md`). |
+| `MARKETPLACE_CHECKOUT_LINES` | api | Ignored. Checkout follows Office Hub service lines. |
 | `CRON_SECRET` | api | Used by `cron/merchant-money`, `cron/seller-notifications`, `cron/sync-exchange-rates` and as fallback in `send-email-notification`. All reject if empty; confirm it is set and long (32+ chars). |
 | `INTERNAL_API_SECRET`, `WEBHOOK_SECRET`, `JWT_SECRET` | api | Distinct random values, not reused. |
 | `SUPABASE_SERVICE_ROLE_KEY` | api only | Never in `NEXT_PUBLIC_*`, Seller, Office client bundles, or Expo. Grep the built bundles for the key prefix before release. |
@@ -166,7 +166,7 @@ Ship nothing that says "approved" until counsel signs. Each needs owner, text, s
 Mix: 2 food stores, 1 mart, 2 experts (one Russian, one remote in another timezone). Staff-only customers first.
 
 Before:
-- [ ] Sections 1 to 6 gates passed on staging, evidence logged; production migrations applied; fee rules, KYC limits set in Office; `MARKETPLACE_CHECKOUT_LINES` still empty
+- [ ] Sections 1 to 6 gates passed, evidence logged; production migrations applied; fee rules and KYC limits set in Office; hub service lines enabled so Food, Mart, and Experts can check out; Send stays behind Bitbanker KYC (`CIUNA_SEND_VERIFICATION_GATE` not set to off)
 - [ ] Office users created with correct roles (finance, compliance, ops); at least two humans per role for cover; `admin` legacy users mapped
 - [ ] Alerts delivered to a named on-call channel; test alert fired
 - [ ] Telegram bot live and a test link works; SES out of sandbox; push tested on one iOS and one Android build
@@ -187,7 +187,7 @@ Pilot run:
 
 ## 10. Rollback plan
 
-- **Checkout kill switch**: empty `MARKETPLACE_CHECKOUT_LINES` (or disable a service line in Office). Leave webhooks, worker, order access, cancel, proof upload and refunds running (stated rule in marketplace docs).
+- **Checkout kill switch**: turn the hub service line off in Office, or turn on maintenance mode. Leave webhooks, worker, order access, cancel, proof upload and refunds running.
 - **Maintenance mode** (after WP4): blocks new money requests with 503 while reads, webhooks and crons continue.
 - **Payouts pause**: add `payouts_enabled` setting; when off, `payout_request` returns a clear error; existing requests stay.
 - **Code**: Vercel instant rollback to the previous deployment for api, seller, office, web. Because migrations are additive and the previous code ignores new columns, code rollback needs no database rollback. Never roll back by dropping a table or column.

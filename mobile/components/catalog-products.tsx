@@ -1,5 +1,5 @@
 import { FilterChips } from "@/components/filter-chips"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
@@ -44,12 +44,14 @@ export function CatalogProducts({
 }) {
   const { t } = useTranslation("app")
   const [innerCategory, setInnerCategory] = useState("")
+  const [shown, setShown] = useState(24)
   const controlled = categoryProp !== undefined && onCategoryChange !== undefined
   const category = controlled ? categoryProp : innerCategory
   const setCategory = controlled ? onCategoryChange : setInnerCategory
   const ordered = useMemo(() => sortHubCatalogProducts(products), [products])
   const options = useMemo(() => catalogCategories(ordered, category), [ordered, category])
   const visible = useMemo(() => filterCatalogByCategory(ordered, category), [ordered, category])
+  useEffect(() => { setShown(24) }, [category])
   const buy = t("hub.buy", { defaultValue: "Buy" })
   const order = t("hub.order", { defaultValue: "Order" })
   const allLabel = t("hub.allCategories", { defaultValue: "All categories" })
@@ -107,7 +109,7 @@ export function CatalogProducts({
         />
       ) : (
         <View style={styles.grid}>
-          {visible.map((p) => (
+          {visible.slice(0, shown).map((p) => (
             <ProductCard
               key={p.id}
               product={p}
@@ -119,6 +121,11 @@ export function CatalogProducts({
               cartLineSlug={cartLineSlug}
             />
           ))}
+          {visible.length > shown ? (
+            <Pressable onPress={() => setShown((n) => n + 24)} style={styles.more} accessibilityRole="button">
+              <Text style={styles.moreText}>{t("hub.showMore", { defaultValue: "Show more" })}</Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
     </View>
@@ -151,6 +158,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.row,
     backgroundColor: colors.paper,
   },
+  more: { width: "100%", minHeight: 44, alignItems: "center", justifyContent: "center" },
+  moreText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",

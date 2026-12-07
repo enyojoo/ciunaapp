@@ -15,8 +15,8 @@ Updated: 2026-09-25
 | `npm run test:marketplace` | Done | Pass (DB + payments + pricing) |
 | Vault secrets + cron.schedule | Pending human | Dashboard login required. Generate paste SQL: `./scripts/marketplace-print-vault-cron.sh` then run in SQL Editor; or create Vault secrets then `supabase/deploy/marketplace-cron.sql` |
 | Production `api.ciuna.com` cron route | Pending deploy | Currently **404** — deploy API with `MARKETPLACE_WORKER_SECRET` + `MARKETPLACE_TOKEN_KEY` before Cron can succeed |
-| Local staff enablement | Done | `api/.env` `MARKETPLACE_CHECKOUT_LINES=food` (local only; production env must stay empty until deploy + gates) |
-| Production line enablement | Not started | Keep production `MARKETPLACE_CHECKOUT_LINES` empty until Vault/Cron live + staff sandbox |
+| Local staff enablement | Done | Checkout follows Office hub service lines. |
+| Production line enablement | Default on | Office Hub service lines are the switch. Send requires Bitbanker KYC in production. |
 
 ## External gates (still open)
 
@@ -26,8 +26,8 @@ Updated: 2026-09-25
 | Physical iOS/Android EAS build | Open |
 | Real Postgres multi-connection races (`DATABASE_URL` + `./scripts/marketplace-postgres-races.sh`) | Open (script ready; needs DB URL) |
 | Staff E2E cart/direct/user_input × manual+RUB + Office accept/refund | Open (creation available on **local API** with `food`) |
-| Production `MARKETPLACE_CHECKOUT_LINES=food` | Blocked on deploy + sandbox |
+| Production checkout | On when the Office hub service line is enabled |
 
 ## Rollback
 
-Empty `MARKETPLACE_CHECKOUT_LINES` only. Leave webhooks, worker, order access, cancel, proof, refunds running.
+Disable the hub service line in Office, or turn on maintenance mode. Leave webhooks, worker, order access, cancel, proof, refunds running.

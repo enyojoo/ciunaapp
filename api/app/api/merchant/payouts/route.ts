@@ -4,6 +4,7 @@ import { assert, check } from "@/lib/merchant/errors"
 import { loadFeeRules, moneyError, setting } from "@/lib/merchant/money"
 import { resolveFee } from "@/lib/merchant/fees"
 import { audit } from "@/lib/merchant/audit"
+import { assertMoneyMovementsOpen } from "@/lib/maintenance-guard"
 
 export const GET = merchantRoute("payouts", async (_req, { merchant }) => {
   const { data, error } = await createServerClient().from("payouts").select("id,currency,amount,fee,net,status,reference,reason,method_snapshot,requested_at,decided_at,paid_at").eq("merchant_id", merchant.id).order("requested_at", { ascending: false }).limit(100)
@@ -22,6 +23,7 @@ export const POST = merchantRoute("payouts", async (req, { user, merchant }) => 
   const fee = resolveFee(rules, null, { kind: "payout", merchantId: merchant.id, currency }, amount).fee
   const min = (await setting<Record<string, number>>("min_payout", {}))[currency] ?? 0
   if (body.preview) return { fee, net: Math.round((amount - fee) * 100) / 100, min }
+  await assertMoneyMovementsOpen()
   const { data, error } = await createServerClient().rpc("payout_request", { p_merchant: merchant.id, p_method: body.methodId, p_amount: amount, p_currency: currency, p_user: user.id, p_min: min, p_fee: fee })
   if (error) moneyError(error)
   await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "payout.requested", entityType: "payout", entityId: data as string, details: { amount, currency, fee } })

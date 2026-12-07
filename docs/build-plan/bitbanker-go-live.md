@@ -23,7 +23,7 @@ Source: Bitbanker's "Чек-лист Партнера по готовности 
 1. Signed agent contract, commercial terms, and your company's own KYC (checklist 1).
 2. A PROD account with its own API key and secret, and `BITBANKER_ENVIRONMENT=production` with the PROD keys on Vercel (2). Dev and prod keys differ.
 3. Send Bitbanker your outgoing IPs and whitelist theirs (3). Vercel functions have no fixed outgoing address: enable Vercel Static IPs for the `api` project, or send the calls through a proxy with a fixed IP, and give Bitbanker that address.
-4. Run the sandbox cases with a test customer: below 1,000 RUB captured, 1,000 to 2,000 declined, 2,000 to 3,000 failed, 4,000 to 5,000 expired, 5,000 to 6,000 authorized (4). The code paths are unit tested; the sandbox run proves the wiring.
+4. Run the sandbox cases with a test customer: below 1,000 RUB captured, 1,000 to 2,000 declined, 2,000 to 3,000 failed, 4,000 to 5,000 expired, 5,000 to 6,000 authorized (4). The code paths are unit tested; the sandbox run proves the wiring. Also force one rejected identity check and confirm the payload maps through `api/lib/bitbanker/kyc-reasons.ts` (unknown codes stay generic). Do not set `CIUNA_SEND_VERIFICATION_GATE=off` on production.
 5. Name the people who watch the launch, the escalation channel to Bitbanker and your plan if conversions fail (rubles then stay on your Bitbanker balance) (9, 10).
 6. Give Bitbanker 24 hours notice of the release date. Launch Monday to Thursday, not on a weekend or holiday (12).
 7. One real payment at the minimum amount on PROD, with its webhook and the reconciliation export (11).

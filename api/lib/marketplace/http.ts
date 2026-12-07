@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/auth-utils"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
 import { rateLimit } from "@/lib/rate-limit"
 import { MarketplaceError } from "./service"
+import { MaintenanceError } from "@/lib/maintenance-guard"
 export function marketplaceRoute(
   fn: (request: NextRequest, context: any, user: any) => Promise<unknown>,
   admin = false,
@@ -18,6 +19,8 @@ export function marketplaceRoute(
       return NextResponse.json(await fn(request, { ...context, params }, user))
     } catch (e) {
       if (e instanceof AdminForbiddenError) return NextResponse.json({ error: "FORBIDDEN", errorCode: "FORBIDDEN" }, { status: 403 })
+      if (e instanceof MaintenanceError)
+        return NextResponse.json({ error: "MAINTENANCE", errorCode: "MAINTENANCE" }, { status: 503, headers: { "Retry-After": "120" } })
       if (e instanceof MarketplaceError)
         return NextResponse.json({ error: e.code, errorCode: e.code }, { status: e.status })
       const message = e instanceof Error ? e.message : ""

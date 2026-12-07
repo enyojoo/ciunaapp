@@ -41,6 +41,7 @@ import { useBitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import { seedTransactionCache } from "@/lib/use-transaction"
 import { useSendPaymentMethods } from "@/lib/use-send-payment-methods"
 import { isSendVerificationGateEnabled } from "@/lib/send-verification-gate"
+import { usePublicFlags } from "@/lib/use-public-flags"
 import type { CombinedTransaction } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
@@ -69,6 +70,8 @@ export default function SendScreen() {
   const desktop = isWeb && mode === "desktop"
   const [panelOpen, setPanelOpen] = useState(false)
   const { data: eligibility } = useBitbankerEligibility(user?.id)
+  const { data: flags } = usePublicFlags()
+  const maintenance = Boolean(flags?.maintenanceMode)
   const params = useLocalSearchParams<{ from?: string; to?: string; amount?: string; recipient?: string }>()
   const [step, setStep] = useState<SendFlowStep>("amount")
   const [sendAmount, setSendAmount] = useState(SEND_DEFAULT_AMOUNT)
@@ -255,6 +258,7 @@ export default function SendScreen() {
   }
 
   const submit = async () => {
+    if (maintenance) return
     if (!recipientId || !displayQuote) return
     if (bitbankerGateActive) {
       requireVerification()
@@ -325,6 +329,11 @@ export default function SendScreen() {
           />
         }
       >
+      {maintenance ? (
+        <Text style={styles.verifyBannerTitle}>
+          {t("send.maintenance", { defaultValue: "Sending is paused for maintenance. Try again shortly." })}
+        </Text>
+      ) : null}
       {bitbankerGateActive ? (
         <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/check" as never)}>
           <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />

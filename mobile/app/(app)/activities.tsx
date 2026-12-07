@@ -28,6 +28,8 @@ import { fetchWithAuth } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { formatMoney } from "@/lib/money"
 import {
+  activityKind,
+  activityKindLabelKey,
   type FilterChip,
   formatDateTimeLine,
   groupByDay,
@@ -127,10 +129,7 @@ export default function TransactionsScreen() {
   const groups = useMemo(() => groupByDay(filtered, t, locale), [filtered, t, locale])
 
   if (desktop) {
-    const kindLabel = (x: CombinedTransaction) => {
-      const k = transactionListLineIconKind(resolveTransactionListLine({ type: x.type, transaction_source: x.transaction_source, reference: x.reference }, x.hub_product_category, x.hub_snapshot))
-      return t(k === "referral" ? "orders.chipPayout" : k === "experts" ? "orders.chipBookings" : k === "hub_food" || k === "hub_mart" ? "orders.chipHub" : "orders.chipSend")
-    }
+    const kindLabel = (x: CombinedTransaction) => t(activityKindLabelKey(activityKind(x)))
     return (
       <Screen>
         <OrdersDesktop
@@ -249,12 +248,17 @@ export default function TransactionsScreen() {
                     <Text style={styles.rowTitle} numberOfLines={1}>
                       {counterparty(tx, t)}
                     </Text>
-                    <Text style={styles.rowMeta} numberOfLines={1}>
-                      {formatDateTimeLine(tx.created_at, locale)}
-                      {tx.marketplace_order?.fulfillment_mode === "delivery" || tx.marketplace_order?.fulfillment_mode === "pickup" || tx.marketplace_order?.fulfillment_mode === "delivery_request"
-                        ? " · " + t(`marketplace.${tx.marketplace_order.fulfillment_mode}`)
-                        : ""}
-                    </Text>
+                    <View style={styles.metaLine}>
+                      <Text style={styles.kind}>{t(activityKindLabelKey(activityKind(tx)))}</Text>
+                      <Text style={styles.rowMeta} numberOfLines={1}>
+                        {formatDateTimeLine(tx.created_at, locale)}
+                      </Text>
+                      {tx.marketplace_order?.fulfillment_mode === "delivery" || tx.marketplace_order?.fulfillment_mode === "pickup" || tx.marketplace_order?.fulfillment_mode === "delivery_request" ? (
+                        <View style={styles.modeChip}>
+                          <Text style={styles.modeChipText}>{t(`marketplace.${tx.marketplace_order.fulfillment_mode}`)}</Text>
+                        </View>
+                      ) : null}
+                    </View>
                   </View>
                   <View style={styles.rowTrail}>
                     <Text style={styles.rowAmount} numberOfLines={1}>
@@ -316,6 +320,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  kind: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
+  metaLine: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
+  modeChip: { borderRadius: radius.pill, backgroundColor: colors.neutralSurface, paddingHorizontal: 8, paddingVertical: 2 },
+  modeChipText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.neutralText },
   chipText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
   chipTextActive: { color: colors.onPrimary },
   list: { flex: 1 },
@@ -352,7 +360,7 @@ const styles = StyleSheet.create({
   },
   rowBody: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  rowMeta: { fontSize: typeSize.caption, color: colors.muted },
+  rowMeta: { flexShrink: 1, fontSize: typeSize.caption, color: colors.muted },
   rowTrail: { alignItems: "flex-end", gap: 4 },
   rowAmount: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
 })

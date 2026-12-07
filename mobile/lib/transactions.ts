@@ -1,3 +1,4 @@
+import { resolveTransactionListLine, transactionListLineIconKind, type TransactionListLineIconKind } from "@ciuna/shared"
 import type { CombinedTransaction } from "./types"
 
 export const REFERRAL_PAYOUT_PREFIX = "REFERRAL_PAYOUT:"
@@ -12,6 +13,24 @@ export function isHubTransaction(tx: Pick<CombinedTransaction, "transaction_sour
 
 export type FilterChip = "all" | "send" | "hub" | "bookings" | "referral"
 
+export function activityKind(tx: CombinedTransaction): TransactionListLineIconKind {
+  return transactionListLineIconKind(
+    resolveTransactionListLine(
+      { type: tx.type, transaction_source: tx.transaction_source, reference: tx.reference },
+      tx.hub_product_category,
+      tx.hub_snapshot,
+    ),
+  )
+}
+
+export function activityKindLabelKey(kind: TransactionListLineIconKind): string {
+  if (kind === "referral") return "orders.badgeReferral"
+  if (kind === "experts") return "orders.chipBookings"
+  if (kind === "hub_food") return "orders.badgeFood"
+  if (kind === "hub_mart") return "orders.badgeMart"
+  return "orders.chipSend"
+}
+
 /** An expert booking: a marketplace order on the experts line. */
 export function isBookingTransaction(tx: CombinedTransaction): boolean {
   return tx.marketplace_order?.line === "experts"
@@ -19,10 +38,12 @@ export function isBookingTransaction(tx: CombinedTransaction): boolean {
 
 export function matchesFilterChip(tx: CombinedTransaction, chip: FilterChip): boolean {
   if (chip === "all") return true
-  if (chip === "referral") return isReferralPayout(tx)
-  if (isReferralPayout(tx)) return false
-  if (chip === "bookings") return isBookingTransaction(tx)
-  return chip === "hub" ? isHubTransaction(tx) : !isHubTransaction(tx)
+  const kind = activityKind(tx)
+  if (chip === "referral") return kind === "referral"
+  if (chip === "bookings") return kind === "experts"
+  if (chip === "hub") return kind === "hub_food" || kind === "hub_mart"
+  if (chip === "send") return kind === "send"
+  return false
 }
 
 export function matchesSearch(tx: CombinedTransaction, query: string): boolean {
@@ -139,7 +160,7 @@ export function transactionTitle(tx: CombinedTransaction, t: TFunc): string {
     })
   }
   if (tx.delivery_address_line?.trim()) return tx.delivery_address_line
-  return t("orders.rowHubOrder", { defaultValue: "Hub order" })
+  return t(activityKindLabelKey(activityKind(tx)), { defaultValue: "Activity" })
 }
 
 const ACTIVE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000

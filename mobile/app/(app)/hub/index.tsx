@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { hubServiceLineTileCopy, type HubServiceLineRow } from "@ciuna/shared"
@@ -17,12 +17,23 @@ import { lineHref } from "@/lib/hub"
 import { useCatalogGridColumns } from "@/lib/responsive-layout"
 import { useTabContentPadding } from "@/lib/use-tab-content-padding"
 import { colors, space } from "@/lib/theme"
+import { useAuth } from "@/lib/auth-context"
+import { useRecipients } from "@/lib/use-recipients"
+import { useFx } from "@/lib/use-fx"
+import { RateChip, SendAgainRail } from "@/components/home/send-again"
+import { useChatUnread } from "@/lib/order-chat"
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation("app")
   const tabContentPadding = useTabContentPadding()
   const router = useRouter()
   const { openLink } = useExternalLink()
+  const { user } = useAuth()
+  const { data: recipients } = useRecipients(user?.id)
+  const { rates } = useFx()
+  const chat = useChatUnread(null, Boolean(user))
+  const people = recipients || []
+  const corridor = { from: "RUB", to: (people[0]?.currency || "USDT").toUpperCase() }
   const { data, loading, error, refreshing, refresh, revalidate } = useHubServiceLines()
   const lines = data || []
   // Phones show two tiles per row and fill the screen. Wide web screens show them all in one row,
@@ -58,6 +69,21 @@ export default function HomeScreen() {
         }
       >
         <HomeSlider slides={HOME_SLIDES} />
+        {chat.count > 0 ? (
+          <Pressable
+            onPress={() => router.push("/activities" as never)}
+            style={styles.attention}
+            accessibilityRole="button"
+          >
+            <Text style={styles.attentionText}>
+              {t("home.needsYou", { count: chat.count, defaultValue: "{{count}} orders need you" })}
+            </Text>
+          </Pressable>
+        ) : null}
+        <View style={styles.money}>
+          <RateChip corridor={corridor} rates={rates} />
+          <SendAgainRail recipients={people} corridor={corridor} />
+        </View>
         {loading ? (
           <View style={styles.grid}>
             {[0, 1, 2].map((r) => (
@@ -102,6 +128,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingTop: 16, paddingBottom: 40 },
+  money: { paddingHorizontal: space.page, gap: 8, marginBottom: 8 },
+  attention: { marginHorizontal: space.page, marginBottom: 8, minHeight: 44, justifyContent: "center" },
+  attentionText: { fontWeight: "600", color: colors.primary },
   grid: { paddingHorizontal: space.page, gap: 12, paddingBottom: 10 },
   row: { flexDirection: "row", gap: 12 },
   rowWide: { flexGrow: 0, flexShrink: 0, flexBasis: 320, height: 320 },

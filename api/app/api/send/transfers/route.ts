@@ -11,8 +11,17 @@ import { SendQuoteError } from "@/lib/bitbanker/send-quote-errors"
 import { bitbankerErrorCode } from "@/lib/bitbanker/error-map"
 import { reportError } from "@/lib/error-report"
 import { SEND_QUOTE_ERROR_CODE } from "@ciuna/shared"
+import { MaintenanceError, assertMoneyMovementsOpen } from "@/lib/maintenance-guard"
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
+  try {
+    await assertMoneyMovementsOpen()
+  } catch (e) {
+    if (e instanceof MaintenanceError) {
+      return NextResponse.json({ error: "MAINTENANCE", errorCode: "MAINTENANCE" }, { status: 503, headers: { "Retry-After": "120" } })
+    }
+    throw e
+  }
   const limited = await limitOrResponse(request, "checkout", LIMITS.checkout)
   if (limited) return limited
   const user = await requireUser(request)

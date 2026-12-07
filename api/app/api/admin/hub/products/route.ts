@@ -3,6 +3,7 @@ import { MarketplaceError } from "@/lib/marketplace/service"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
+import { audit } from "@/lib/merchant/audit"
 import { assertHubProductCategoryAllowed } from "@/lib/hub-product-category-validation"
 import { readProductMainCategory, withProductMainCategoryFallback } from "@/lib/product-main-category"
 import { hubMarketplaceLineFromCategory } from "@/lib/hub-slug"
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    await requireAdmin(request)
+    const admin = await requireAdmin(request)
     const body = await request.json()
     const server = createServerClient()
 
@@ -126,6 +127,14 @@ export async function POST(request: NextRequest) {
     await validateProduct(row)
     const { data, error } = await withProductMainCategoryFallback(row, (r) => server.from("hub_products").insert(r).select().single())
     if (error) throw error
+    await audit({
+      actorKind: "admin",
+      actorId: admin.id,
+      actorRole: admin.role,
+      action: "hub.product.create",
+      entityType: "hub_product",
+      entityId: data.id,
+    })
     return NextResponse.json({ product: data })
   } catch (e) {
     if (e instanceof AdminForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 })

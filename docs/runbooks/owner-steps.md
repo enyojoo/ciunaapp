@@ -38,7 +38,7 @@ There is no staging project. Changes ship from `main` to the live database, so t
 
 1. Always take the backup in step 1 first and write its time in `docs/marketplace/release-gate-log.md`.
 2. Run SQL files one at a time, then `verify-all.sql`. Stop at the first error and send me the text.
-3. Money paths stay switched off until you choose to open them: `MARKETPLACE_CHECKOUT_LINES` in the API environment limits which service lines can check out, and delivery requests are on for every store (file 23) and can be switched off per store.
+3. Marketplace checkout is part of the app for Food, Mart, and Experts. Each line is switched on in Office under Settings, Hub service lines. `MARKETPLACE_CHECKOUT_LINES` is not a switch. Send is on for a customer after Bitbanker identity verification; do not set `CIUNA_SEND_VERIFICATION_GATE=off` in production. Delivery requests are on for every store (file 23) and can be switched off per store. To stop new checkouts in an incident, turn the hub service line off in Office, or turn on maintenance mode.
 4. Keep the production service-role key off laptops: put it only in the Vercel production project. Local development uses `api/.env` with the sandbox payment keys and your own test account.
 5. Demo data stays out of production (step 6). Use the Seller and Office mock modes (`NEXT_PUBLIC_SELLER_MOCK`, the Office mock) and the design-review captures for demos.
 

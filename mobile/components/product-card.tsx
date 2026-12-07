@@ -81,12 +81,18 @@ export function ProductCard({
   const media = (
     <View style={styles.imageWrap}>
       {product.image_url ? (
-        <Image source={{ uri: product.image_url }} style={styles.image} contentFit="contain" />
+        <Image source={{ uri: product.image_url }} style={[styles.image, soldOut && styles.imageSold]} contentFit="contain" cachePolicy="memory-disk" />
       ) : (
         <View style={styles.imageFallback} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })}>
           <Icon name={cartLineSlug === "food" ? "food" : "mart"} size={28} color={colors.subtle} />
         </View>
       )}
+      {soldOut ? <View style={styles.soldShade} pointerEvents="none" /> : null}
+      {strike && !soldOut ? (
+        <View style={styles.saleBadge}>
+          <Text style={styles.saleBadgeText}>{t("hub.sale", { defaultValue: "Sale" })}</Text>
+        </View>
+      ) : null}
       {showCategory ? (
         <View style={styles.catBadge}>
           <Text style={styles.catBadgeText} numberOfLines={1}>
@@ -286,6 +292,18 @@ const styles = StyleSheet.create({
   skeleton: { borderColor: colors.border, ...shadowNone },
   imageWrap: { width: "100%", aspectRatio: 4 / 3, backgroundColor: colors.fill },
   image: { width: "100%", height: "100%" },
+  imageSold: { opacity: 0.45 },
+  soldShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(17,24,39,0.08)" },
+  saleBadge: {
+    position: "absolute",
+    left: 8,
+    top: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  saleBadgeText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.onPrimary },
   imageFallback: {
     width: "100%",
     aspectRatio: 4 / 3,
@@ -311,10 +329,10 @@ const styles = StyleSheet.create({
   lowStock: { color: colors.warningText, fontWeight: "600" },
   fulfillmentCue: {
     marginTop: 2,
-    minHeight: 14,
+    minHeight: 16,
     fontSize: typeSize.caption,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.muted,
     textTransform: "capitalize",
   },
   vendorHit: { marginTop: 6, alignSelf: "flex-start", maxWidth: "100%" },
@@ -333,7 +351,7 @@ const styles = StyleSheet.create({
   vendorName: { flexShrink: 1, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceBlock: { marginTop: 4, gap: 8, minHeight: 40, justifyContent: "flex-end" },
   cta: {
-    minHeight: 32,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
@@ -343,7 +361,7 @@ const styles = StyleSheet.create({
   ctaText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.onPrimary },
   ctaWithIcon: { flexDirection: "row", alignItems: "center", gap: 5 },
   stepper: {
-    minHeight: 32,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -353,7 +371,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.heroBody,
     paddingHorizontal: 6,
   },
-  stepperBtn: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  stepperBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   stepperValue: { flex: 1, textAlign: "center", fontSize: typeSize.meta, fontWeight: "700", color: colors.primary },
   skelTitle: { height: 14, width: "80%", borderRadius: 4, backgroundColor: colors.paper },
   skelMeta: { marginTop: 8, height: 10, width: "50%", borderRadius: 4, backgroundColor: colors.paper },

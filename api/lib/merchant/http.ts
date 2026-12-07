@@ -6,10 +6,14 @@ import { MerchantError } from "./errors"
 import { requireMerchant, type MerchantContext } from "./auth"
 import type { MerchantPermission } from "./permissions"
 import { adminCan, type AdminPermission } from "@/lib/admin-roles"
+import { MaintenanceError } from "@/lib/maintenance-guard"
 
 type Params = Record<string, string>
 
 function handle(e: unknown) {
+  if (e instanceof MaintenanceError) {
+    return NextResponse.json({ error: "MAINTENANCE", errorCode: "MAINTENANCE" }, { status: 503, headers: { "Retry-After": "120" } })
+  }
   if (e instanceof MerchantError) {
     return NextResponse.json({ error: e.code, errorCode: e.code, ...(e.details ? { details: e.details } : {}) }, { status: e.status })
   }
