@@ -343,7 +343,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (res.status === 403) return { error: "suspended" }
       if (!res.ok) return { error: "failed" }
       const { error } = await supabase.auth.signInWithOtp({ email: trimmed, options: { shouldCreateUser: false } })
-      return { error: error ? error.message : null }
+      if (error) {
+        console.warn("signInWithOtp:", error.message, error.code ?? "", error.status ?? "")
+        return { error: `code:${error.message}` }
+      }
+      return { error: null }
     } catch {
       return { error: "failed" }
     }

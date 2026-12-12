@@ -1351,7 +1351,9 @@
     "newToCiuna": "New to Ciuna?",
     "createAccountLink": "Create an account",
     "confirmEmailSent": "Account created. Confirm your email at {{email}}, then sign in.",
-    "accountLockedShort": "Too many attempts. Try again in a few minutes."
+    "accountLockedShort": "Too many attempts. Try again in a few minutes.",
+    "codeTooSoon": "A code was just sent. Wait a minute and try again.",
+    "codeNotSent": "We could not send the code. Try again in a moment."
   },
   "referralLanding": {
     "redirecting": "Redirecting…",

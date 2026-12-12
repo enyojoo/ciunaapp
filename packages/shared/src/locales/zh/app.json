@@ -1351,7 +1351,9 @@
     "newToCiuna": "初次使用 Ciuna？",
     "createAccountLink": "创建账户",
     "confirmEmailSent": "账户已创建。请先确认邮箱 {{email}}，然后登录。",
-    "accountLockedShort": "尝试次数过多，请几分钟后再试。"
+    "accountLockedShort": "尝试次数过多，请几分钟后再试。",
+    "codeTooSoon": "验证码刚刚发送过，请等一分钟再试。",
+    "codeNotSent": "验证码发送失败，请稍后再试。"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",

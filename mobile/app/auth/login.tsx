@@ -46,6 +46,17 @@ export default function LoginScreen() {
         setNotice({ tone: "error", text: t("auth.invalidCredentials", { defaultValue: "Invalid email or password" }) })
         return
       }
+      if (err?.startsWith("code:")) {
+        // The password was right but the email could not be sent (template, SMTP, or the once-a-minute limit).
+        const rate = /seconds|rate limit|too many/i.test(err)
+        setNotice({
+          tone: "error",
+          text: rate
+            ? t("auth.codeTooSoon", { defaultValue: "A code was just sent. Wait a minute and try again." })
+            : t("auth.codeNotSent", { defaultValue: "We could not send the code. Try again in a moment." }),
+        })
+        return
+      }
       if (err) {
         setNotice({ tone: "error", text: t("auth.genericError", { defaultValue: "An unexpected error occurred" }) })
         return

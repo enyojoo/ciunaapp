@@ -1187,7 +1187,9 @@
     "newToCiuna": "¿Nuevo en Ciuna?",
     "createAccountLink": "Crear una cuenta",
     "confirmEmailSent": "Cuenta creada. Confirma tu correo {{email}} y luego inicia sesión.",
-    "accountLockedShort": "Demasiados intentos. Inténtalo de nuevo en unos minutos."
+    "accountLockedShort": "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
+    "codeTooSoon": "Acabamos de enviar un código. Espera un minuto e inténtalo de nuevo.",
+    "codeNotSent": "No pudimos enviar el código. Inténtalo de nuevo en un momento."
   },
   "experts": {
     "profile": {
