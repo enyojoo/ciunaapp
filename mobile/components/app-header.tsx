@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Gift } from "lucide-react-native"
+import { Gift, Search } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "./avatar"
 import { PressableScale } from "@/components/ui/pressable-scale"
@@ -25,6 +25,15 @@ export function AppHeader() {
       <View style={styles.actions}>
         {/* Static style: a function style on Pressable is dropped by NativeWind on native, which stacked the icon
             over the label with no pill. */}
+        <PressableScale
+          onPress={() => router.push("/search" as never)}
+          accessibilityRole="search"
+          accessibilityLabel={t("search.placeholder", { defaultValue: "Search" })}
+          style={styles.iconBtn}
+          hitSlop={6}
+        >
+          <Search size={20} color={colors.text} strokeWidth={2} />
+        </PressableScale>
         <PressableScale
           onPress={() => router.push("/referrals")}
           haptics
@@ -67,6 +76,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
   },
   actions: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 12, flexShrink: 1 },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   pill: {
     height: 36,
     flexDirection: "row",

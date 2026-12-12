@@ -2,21 +2,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { FlagIcon } from "@/components/flag-icon"
+import { onestFor } from "@/lib/fonts"
 import { Icon } from "@/components/ui/icon"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import type { HomeSlide, HomeSlideId } from "@/lib/home-slides"
+import { designColors } from "@ciuna/shared/design"
 import { colors, illustration, radius, space, type as typeSize } from "@/lib/theme"
 
-/** One flat colour per slide. White text on each is 6:1 or better. */
-const BG: Record<HomeSlideId, string> = illustration.slide
 
 const AUTO_MS = 6000
 const RESUME_MS = 8000
 
 /** Hero height follows the screen, clamped so small phones keep room for the tiles. */
 export function bannerHeight(windowHeight: number): number {
-  return Math.min(152, Math.max(124, Math.round(windowHeight * 0.16)))
+  return Math.min(176, Math.max(150, Math.round(windowHeight * 0.16)))
 }
 
 /** The small picture on the right of each slide: one quiet sign of the idea, not decoration. */
@@ -42,12 +41,12 @@ function Motif({ id }: { id: HomeSlideId }): ReactNode {
         </View>
       )
     case "language":
-      // One flag chip per app language (same flags as the language picker).
+      // One code chip per app language. Languages never carry flags.
       return (
         <View style={styles.methods}>
-          {["GB", "RU", "FR", "ES", "CN", "BR"].map((c) => (
+          {["EN", "RU", "FR", "ES", "ZH", "PT"].map((c) => (
             <View key={c} style={styles.method}>
-              <FlagIcon code={c} size={16} />
+              <Text style={styles.methodText}>{c}</Text>
             </View>
           ))}
         </View>
@@ -127,7 +126,7 @@ export function HomeSlider({ slides }: { slides: HomeSlide[] }) {
                   scaleTo={href ? 0.985 : 1}
                   accessibilityRole={href ? "button" : "text"}
                   accessibilityLabel={`${title}. ${body}`}
-                  style={[styles.slide, { width: page, height: h, backgroundColor: BG[item.id] }]}
+                  style={[styles.slide, { width: page, height: h, backgroundColor: designColors.hero }]}
                 >
                   <View style={styles.top}>
                     <View style={styles.copy}>
@@ -179,22 +178,23 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: space.page, marginBottom: 12 },
   frame: { borderRadius: radius.hero, overflow: "hidden", backgroundColor: colors.fill },
   // Words sit at the bottom-left, the motif top-right: a calm, poster-like slide.
-  slide: { padding: 18, justifyContent: "flex-end" },
+  slide: { padding: 20, justifyContent: "flex-end", overflow: "hidden" },
   top: { flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 12 },
   copy: { flex: 1, minWidth: 0, gap: 4 },
-  title: { fontSize: typeSize.title, lineHeight: 27, fontWeight: "700", color: colors.onPrimary, letterSpacing: -0.4 },
-  body: { fontSize: typeSize.meta, lineHeight: 19, color: "rgba(255,255,255,0.82)" },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: designColors.onHero, letterSpacing: -0.24, fontFamily: onestFor("700") },
+  body: { fontSize: typeSize.meta, lineHeight: 19, color: designColors.onHeroMuted },
   motif: { position: "absolute", top: 0, right: 0 },
   adLabel: { position: "absolute", right: 14, bottom: 14, backgroundColor: "rgba(255,255,255,0.92)", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   adText: { fontSize: typeSize.caption, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: colors.text },
   mark: { width: 34, flexDirection: "row", flexWrap: "wrap", gap: 4 },
-  markDot: { width: 15, height: 15, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.22)" },
-  markDotOn: { backgroundColor: illustration.accent },
+  markDot: { width: 15, height: 15, borderRadius: 8, backgroundColor: designColors.heroLine },
+  markDotOn: { backgroundColor: designColors.heroAccent },
   people: { flexDirection: "row", alignItems: "center" },
   person: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: illustration.slide.community },
   methods: { flexDirection: "row", gap: 5 },
+  methodText: { fontSize: 10, fontWeight: "700", color: designColors.onHero },
   method: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)" },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
-  dotOn: { width: 18, backgroundColor: colors.text },
+  dotOn: { width: 18, backgroundColor: designColors.heroAccent },
 })
