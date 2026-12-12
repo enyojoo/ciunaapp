@@ -1353,7 +1353,9 @@
     "confirmEmailSent": "Conta criada. Confirme seu e-mail {{email}} e depois entre.",
     "accountLockedShort": "Muitas tentativas. Tente de novo em alguns minutos.",
     "codeTooSoon": "Acabamos de enviar um código. Aguarde um minuto e tente de novo.",
-    "codeNotSent": "Não foi possível enviar o código. Tente de novo em instantes."
+    "codeNotSent": "Não foi possível enviar o código. Tente de novo em instantes.",
+    "otpAria": "Código de verificação",
+    "accountSuspended": "Esta conta está suspensa. Fale com o suporte."
   },
   "referralLanding": {
     "redirecting": "Redirecionando…",
@@ -1780,20 +1782,16 @@
       "adLabel": "Anúncio",
       "position": "Slide {{n}} de {{total}}",
       "community": {
-        "eyebrow": "Comunidade",
         "title": "Sua comunidade, por perto.",
         "body": "Lojas e especialistas de gente como você."
       },
       "language": {
-        "eyebrow": "Idioma",
         "title": "Seu app, no seu idioma.",
         "body": "English, Русский, Français, Español, 中文, Português."
       },
       "send": {
-        "eyebrow": "Envio",
         "title": "Dinheiro para casa em poucos toques",
-        "body": "Veja a taxa primeiro. Sem taxas surpresa.",
-        "cta": "Enviar agora"
+        "body": "Veja a taxa primeiro. Sem taxas surpresa."
       }
     },
     "now": {

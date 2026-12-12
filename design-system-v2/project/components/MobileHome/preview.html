@@ -14,10 +14,9 @@ var Refer = function (t) { return h('span', { style: { display: 'inline-flex', a
 var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
 var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
 
-var hero = function (ru) { return D('cn-pad', null, h(C.HeroCard, { eyebrow: ru ? 'Перевод' : 'Send', style: { minHeight: 176 } },
+var hero = function (ru) { return D('cn-pad', null, h(C.HeroCard, { style: { minHeight: 176 } },
   h('div', { style: { fontSize: 24, lineHeight: '30px', fontWeight: 700, letterSpacing: '-.01em', maxWidth: 215 } }, ru ? 'Деньги домой — без лишних шагов' : 'Money home, in a few taps'),
-  h('div', { style: { fontSize: 14, color: 'var(--on-hero-2)', margin: '8px 0 16px', maxWidth: 230 } }, ru ? 'Курс виден заранее. Комиссия — без сюрпризов.' : 'See the rate first. No surprise fees.'),
-  h(C.Button, { size: 'sm' }, ru ? 'Отправить' : 'Send now'),
+  h('div', { style: { fontSize: 14, color: 'var(--on-hero-2)', margin: '8px 0 28px', maxWidth: 230 } }, ru ? 'Курс виден заранее. Комиссия — без сюрпризов.' : 'See the rate first. No surprise fees.'),
   h('div', { style: { position: 'absolute', right: -64, top: -56, width: 150, height: 150 } }, h(C.Logo, { mark: true, height: 150, color: 'var(--hero-line)' })),
   h('div', { style: { position: 'absolute', right: 18, bottom: 16, display: 'flex', gap: 5 } }, [1, 0, 0].map(function (a, i) { return h('i', { key: i, style: { width: a ? 18 : 6, height: 6, borderRadius: 3, background: a ? 'var(--hero-accent)' : 'var(--hero-line)' } }); })))); };
 var tiles = function (ru) { return D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 },

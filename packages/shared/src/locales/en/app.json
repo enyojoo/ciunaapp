@@ -1353,7 +1353,9 @@
     "confirmEmailSent": "Account created. Confirm your email at {{email}}, then sign in.",
     "accountLockedShort": "Too many attempts. Try again in a few minutes.",
     "codeTooSoon": "A code was just sent. Wait a minute and try again.",
-    "codeNotSent": "We could not send the code. Try again in a moment."
+    "codeNotSent": "We could not send the code. Try again in a moment.",
+    "otpAria": "Verification code",
+    "accountSuspended": "This account is suspended. Contact support."
   },
   "referralLanding": {
     "redirecting": "Redirecting…",
@@ -1780,20 +1782,16 @@
       "adLabel": "Ad",
       "position": "Slide {{n}} of {{total}}",
       "community": {
-        "eyebrow": "Community",
         "title": "Your community, close by.",
         "body": "Stores and experts run by people like you."
       },
       "language": {
-        "eyebrow": "Language",
         "title": "Your app, in your language.",
         "body": "English, Русский, Français, Español, 中文, Português."
       },
       "send": {
-        "eyebrow": "Send",
         "title": "Money home, in a few taps",
-        "body": "See the rate first. No surprise fees.",
-        "cta": "Send now"
+        "body": "See the rate first. No surprise fees."
       }
     },
     "now": {

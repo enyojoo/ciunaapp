@@ -340,7 +340,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       if (res.status === 423) return { error: "locked", locked: true }
       if (res.status === 401) return { error: "invalid" }
-      if (res.status === 403) return { error: "suspended" }
+      if (res.status === 403) {
+        const body = (await res.json().catch(() => ({}))) as { code?: string }
+        if (body.code === "email_not_confirmed") {
+          // Signed up but never entered the code: send a fresh one and finish the sign-up step instead.
+          await supabase.auth.resend({ type: "signup", email: trimmed })
+          return { error: "unconfirmed" }
+        }
+        return { error: "suspended" }
+      }
       if (!res.ok) return { error: "failed" }
       const { error } = await supabase.auth.signInWithOtp({ email: trimmed, options: { shouldCreateUser: false } })
       if (error) {

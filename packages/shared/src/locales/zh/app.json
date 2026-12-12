@@ -1353,7 +1353,9 @@
     "confirmEmailSent": "账户已创建。请先确认邮箱 {{email}}，然后登录。",
     "accountLockedShort": "尝试次数过多，请几分钟后再试。",
     "codeTooSoon": "验证码刚刚发送过，请等一分钟再试。",
-    "codeNotSent": "验证码发送失败，请稍后再试。"
+    "codeNotSent": "验证码发送失败，请稍后再试。",
+    "otpAria": "验证码",
+    "accountSuspended": "此账户已被停用，请联系客服。"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",
@@ -1780,20 +1782,16 @@
       "adLabel": "广告",
       "position": "第 {{n}} 张，共 {{total}} 张",
       "community": {
-        "eyebrow": "社区",
         "title": "你的社区，就在身边。",
         "body": "由和你一样的人经营的商店与专家。"
       },
       "language": {
-        "eyebrow": "语言",
         "title": "用你的语言使用应用。",
         "body": "English, Русский, Français, Español, 中文, Português."
       },
       "send": {
-        "eyebrow": "汇款",
         "title": "几步把钱汇回家",
-        "body": "先看汇率，没有隐藏费用。",
-        "cta": "立即汇款"
+        "body": "先看汇率，没有隐藏费用。"
       }
     },
     "now": {

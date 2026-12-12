@@ -12,12 +12,14 @@ export function OtpCodeInput({
   onComplete,
   autoFocus,
   disabled,
+  accessibilityLabel,
 }: {
   value: string
   onChange: (digits: string) => void
   onComplete?: (digits: string) => void
   autoFocus?: boolean
   disabled?: boolean
+  accessibilityLabel?: string
 }) {
   const inputRef = useRef<TextInput>(null)
   const digits = value.replace(/\D/g, "").slice(0, LENGTH)
@@ -41,7 +43,7 @@ export function OtpCodeInput({
 
   return (
     <View style={styles.wrap}>
-      <Pressable onPress={() => inputRef.current?.focus()} disabled={disabled} accessibilityLabel="Verification code">
+      <Pressable onPress={() => inputRef.current?.focus()} disabled={disabled} accessibilityLabel={accessibilityLabel ?? "Verification code"}>
         <View style={styles.row}>
           {Array.from({ length: LENGTH }, (_, i) => (
             <View key={i} style={[styles.box, active === i && !disabled ? styles.boxActive : null]}>

@@ -42,6 +42,14 @@ export default function LoginScreen() {
         setNotice({ tone: "warn", text: t("auth.accountLockedShort", { defaultValue: "Too many attempts. Try again in a few minutes." }) })
         return
       }
+      if (err === "unconfirmed") {
+        router.push({ pathname: "/auth/verify", params: { email: trimmed, kind: "signup" } } as never)
+        return
+      }
+      if (err === "suspended") {
+        setNotice({ tone: "error", text: t("auth.accountSuspended", { defaultValue: "This account is suspended. Contact support." }) })
+        return
+      }
       if (err === "invalid") {
         setNotice({ tone: "error", text: t("auth.invalidCredentials", { defaultValue: "Invalid email or password" }) })
         return

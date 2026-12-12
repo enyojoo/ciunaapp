@@ -35,7 +35,8 @@ export default function VerifyEmailScreen() {
 
   useEffect(() => {
     if (user) router.replace("/")
-  }, [router, user])
+    else if (!email) router.replace("/auth/login")
+  }, [email, router, user])
 
   const onVerify = async (digits: string) => {
     if (digits.length !== 6 || checking.current || !email) return
@@ -72,7 +73,7 @@ export default function VerifyEmailScreen() {
       <AuthTitle compact>{t("auth.enterCodeTitle", { defaultValue: "Enter the code" })}</AuthTitle>
       <AuthSubtitle>{t("auth.codeSentTo", { email, defaultValue: "We sent it to {{email}}." })}</AuthSubtitle>
       <View style={styles.form}>
-        <OtpCodeInput value={code} onChange={setCode} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy} />
+        <OtpCodeInput accessibilityLabel={t("auth.otpAria", { defaultValue: "Verification code" })} value={code} onChange={setCode} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy} />
         <Pressable onPress={() => void onResend()} disabled={cooldown > 0 || busy} style={styles.resend} accessibilityRole="button">
           <Text style={[styles.resendText, (cooldown > 0 || busy) && styles.resendMuted]}>
             {cooldown > 0 ? t("auth.resendIn", { time: mmss, defaultValue: "Resend code in {{time}}" }) : t("auth.resendCode", { defaultValue: "Resend code" })}

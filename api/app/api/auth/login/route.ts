@@ -35,6 +35,11 @@ export async function POST(request: NextRequest) {
       password,
     })
 
+    if (authError?.code === "email_not_confirmed") {
+      // Supabase checks the password before it checks confirmation, so this only happens for a correct password.
+      return NextResponse.json({ error: "Email not confirmed", code: "email_not_confirmed" }, { status: 403 })
+    }
+
     if (authError || !authData.user) {
       // Record failed login attempt
       await LoginAttemptService.recordAttempt(email, false, ipAddress, userAgent)

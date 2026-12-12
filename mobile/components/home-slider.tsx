@@ -3,7 +3,6 @@ import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type 
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { designColors } from "@ciuna/shared/design"
-import { Button } from "@/components/ui/button"
 import { onestFor } from "@/lib/fonts"
 import type { HomeSlide } from "@/lib/home-slides"
 import { radius, space, type as typeSize } from "@/lib/theme"
@@ -88,19 +87,13 @@ export function HomeSlider({ slides }: { slides: HomeSlide[] }) {
             onMomentumScrollEnd={onMomentumEnd}
             getItemLayout={(_, i) => ({ length: page, offset: page * i, index: i })}
             renderItem={({ item }) => {
-              const eyebrow = t(`home.slide.${item.id}.eyebrow`)
               const title = t(`home.slide.${item.id}.title`)
               const body = t(`home.slide.${item.id}.body`)
-              const href = item.href
               return (
                 <View style={[styles.slide, { width: page }]} accessible accessibilityLabel={`${title}. ${body}`}>
                   <Mark />
-                  <Text style={styles.eyebrow}>{eyebrow}</Text>
                   <Text style={styles.title}>{title}</Text>
                   <Text style={styles.body}>{body}</Text>
-                  {href ? (
-                    <Button size="sm" fullWidth={false} label={t(`home.slide.${item.id}.cta`)} onPress={() => router.push(href as never)} />
-                  ) : null}
                   {item.ad ? (
                     <View style={styles.adLabel}>
                       <Text style={styles.adText}>{t("home.slide.adLabel", { defaultValue: "Ad" })}</Text>
@@ -138,9 +131,8 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: space.page, marginBottom: 16 },
   frame: { borderRadius: radius.hero, overflow: "hidden", backgroundColor: designColors.hero, minHeight: HERO_HEIGHT },
   slide: { minHeight: HERO_HEIGHT, padding: space.xl, overflow: "hidden", alignItems: "flex-start" },
-  eyebrow: { fontSize: 12, fontWeight: "600", letterSpacing: 0.48, textTransform: "uppercase", color: designColors.onHeroMuted, marginBottom: 8, fontFamily: onestFor("600") },
   title: { fontSize: 24, lineHeight: 30, fontWeight: "700", letterSpacing: -0.24, color: designColors.onHero, maxWidth: 215, fontFamily: onestFor("700") },
-  body: { fontSize: 14, lineHeight: 20, color: designColors.onHeroMuted, marginTop: 8, marginBottom: 16, maxWidth: 230, fontFamily: onestFor("400") },
+  body: { fontSize: 14, lineHeight: 20, color: designColors.onHeroMuted, marginTop: 8, marginBottom: 36, maxWidth: 230, fontFamily: onestFor("400") },
   mark: { position: "absolute", right: -64, top: -56, width: 150, height: 150, flexDirection: "row", flexWrap: "wrap", gap: 10 },
   markDot: { width: 70, height: 70, borderRadius: 35, backgroundColor: designColors.heroLine },
   adLabel: { position: "absolute", right: 14, top: 14, backgroundColor: "rgba(255,255,255,0.92)", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
