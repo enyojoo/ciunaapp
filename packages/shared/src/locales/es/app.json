@@ -37,7 +37,7 @@
     "serviceLineTiles": {
       "food": {
         "title": "Comida",
-        "shortDescription": "Todo lo que se te antoje"
+        "shortDescription": "Restaurantes cerca de ti"
       },
       "mart": {
         "title": "Abarrotes",

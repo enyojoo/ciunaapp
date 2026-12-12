@@ -37,7 +37,7 @@
     "serviceLineTiles": {
       "food": {
         "title": "美食",
-        "shortDescription": "想吃的，这里都有"
+        "shortDescription": "附近的餐厅"
       },
       "mart": {
         "title": "超市",

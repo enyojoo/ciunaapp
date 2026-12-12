@@ -37,7 +37,7 @@
     "serviceLineTiles": {
       "food": {
         "title": "Restauration",
-        "shortDescription": "Toutes vos envies, sans compromis"
+        "shortDescription": "Restaurants près de vous"
       },
       "mart": {
         "title": "Épicerie",
