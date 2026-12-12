@@ -106,6 +106,7 @@ export default function ResetPasswordScreen() {
           </>
         ) : (
           <PrimaryButton
+            size="lg"
             label={t("auth.forgotPasswordTitle", { defaultValue: "Forgot Password" })}
             onPress={() => router.replace("/auth/forgot-password")}
           />
@@ -115,6 +116,7 @@ export default function ResetPasswordScreen() {
       {session ? (
         <StickyActionBar>
           <PrimaryButton
+            size="lg"
             label={busy ? t("auth.resetting", { defaultValue: "Resetting..." }) : t("auth.updatePassword", { defaultValue: "Update password" })}
             onPress={() => void onSubmit()}
             busy={busy}
@@ -127,6 +129,6 @@ export default function ResetPasswordScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 24 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: 24 },
   form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 16 },
 })

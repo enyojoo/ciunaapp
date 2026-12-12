@@ -39,8 +39,8 @@ export function Field({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 14 },
-  label: { marginBottom: 8, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
+  wrap: { marginBottom: 16 },
+  label: { marginBottom: 6, fontSize: 13, lineHeight: 18, fontWeight: "600", color: colors.text },
   box: {
     minHeight: space.tap,
     flexDirection: "row",

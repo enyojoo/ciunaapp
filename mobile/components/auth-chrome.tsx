@@ -7,46 +7,30 @@ import Svg, { Path } from "react-native-svg"
 import { BRAND } from "@ciuna/shared"
 import { useToast } from "@/components/toast-provider"
 import { LanguageChip } from "@/components/language-picker"
-import { colors, radius, space, textStyles, type as typeSize } from "@/lib/theme"
+import { colors, elevation, radius, space, textStyles, type as typeSize } from "@/lib/theme"
 
 export function useAuthBack() {
   const router = useRouter()
   return () => {
     if (router.canGoBack()) router.back()
-    else router.replace("/auth/login")
+    else router.replace("/auth/welcome" as Href)
   }
 }
 
+/** Back, and nothing else: the design's auth header is one 40 pt white circle. Language is chosen on Welcome. */
 export function AuthTopBar({ onBack }: { onBack?: () => void }) {
+  const fallback = useAuthBack()
   const { t } = useTranslation("app")
-  const { showInfo } = useToast()
   return (
     <View style={styles.topBar}>
-      {onBack ? (
-        <Pressable onPress={onBack} style={styles.iconHit} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
-          <ArrowLeft size={22} color={colors.primary} strokeWidth={2} />
-        </Pressable>
-      ) : null}
-      {/* Top-level auth screens (sign in, sign up) show the language chip at the left end; subpages (forgot and reset
-          password) show Back instead and no language chip. Help stays on the right either way. */}
-      <View style={styles.langSlot}>{onBack ? null : <LanguageChip />}</View>
       <Pressable
-        onPress={() =>
-          showInfo(
-            t("auth.helpToast", {
-              defaultValue: "Need assistance? Contact support at {{email}}",
-              email: BRAND.email,
-            }),
-          )
-        }
-        style={styles.iconHit}
+        onPress={onBack ?? fallback}
+        style={styles.backCircle}
         accessibilityRole="button"
-        accessibilityLabel="Help"
-        hitSlop={8}
+        accessibilityLabel={t("common.back", { defaultValue: "Back" })}
+        hitSlop={4}
       >
-        <View style={styles.helpCircle}>
-          <HelpCircle size={20} color={colors.text} strokeWidth={2} />
-        </View>
+        <ArrowLeft size={20} color={colors.text} strokeWidth={2} />
       </Pressable>
     </View>
   )
@@ -214,12 +198,8 @@ const styles = StyleSheet.create({
   noticeText: { fontSize: typeSize.meta, lineHeight: 20, fontWeight: "600" },
   noticeTextError: { color: colors.danger },
   noticeTextWarn: { color: colors.warningText },
-  topBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
+  topBar: { flexDirection: "row", alignItems: "center", minHeight: 48, marginBottom: 8 },
+  backCircle: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, ...elevation.raised },
   iconHit: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   langSlot: { flex: 1, alignItems: "flex-start" },
   helpCircle: {
@@ -236,23 +216,23 @@ const styles = StyleSheet.create({
   titleCompact: { ...textStyles.largeTitle, fontSize: 28, lineHeight: 34, color: colors.text, marginBottom: 8 },
   subtitle: { ...textStyles.body, color: colors.muted, marginBottom: 16 },
   socialBtn: {
-    minHeight: space.tap,
+    minHeight: 52,
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.row,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     paddingHorizontal: 16,
   },
-  socialLabel: { marginLeft: 10, fontSize: typeSize.body, fontWeight: "500", color: colors.text },
-  appleWrap: { marginBottom: 12 },
+  socialLabel: { marginLeft: 10, fontSize: 16, lineHeight: 20, fontWeight: "600", color: colors.text },
+  appleWrap: { marginBottom: 16 },
   appleBtn: { backgroundColor: "#000000", borderColor: "#000000" },
   appleLabel: { color: "#FFFFFF" },
   disabled: { opacity: 0.45 },
-  orWrap: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
+  orWrap: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
   orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   orLabel: {
     paddingHorizontal: 12,
@@ -266,7 +246,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 16,
   },
-  footerMuted: { fontSize: typeSize.meta, color: colors.muted },
-  footerLink: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
+  footerMuted: { fontSize: 14, color: colors.muted },
+  footerLink: { fontSize: 14, fontWeight: "600", color: colors.primary },
   eye: { height: 44, width: 44, alignItems: "center", justifyContent: "center" },
 })

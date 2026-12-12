@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button, type ButtonSize } from "@/components/ui/button"
 
 /**
  * Legacy entry point kept so existing screens pick up the new button (press feedback, haptics, sizes) without a
@@ -10,12 +10,14 @@ export function PrimaryButton({
   busy,
   disabled,
   variant = "primary",
+  size,
 }: {
   label: string
   onPress?: () => void
   busy?: boolean
   disabled?: boolean
   variant?: "primary" | "secondary" | "ghost" | "danger"
+  size?: ButtonSize
 }) {
-  return <Button label={label} onPress={onPress} busy={busy} disabled={disabled} variant={variant === "danger" ? "dangerGhost" : variant} />
+  return <Button label={label} onPress={onPress} busy={busy} disabled={disabled} variant={variant === "danger" ? "dangerGhost" : variant} size={size} />
 }

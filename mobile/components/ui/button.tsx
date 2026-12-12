@@ -2,12 +2,13 @@ import { type ReactNode } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { AppText } from "@/components/ui/app-text"
 import { PressableScale } from "@/components/ui/pressable-scale"
+import { onestFor } from "@/lib/fonts"
 import { colors, radius, space } from "@/lib/theme"
 
 export type ButtonVariant = "primary" | "secondary" | "tinted" | "ghost" | "destructive" | "dangerGhost"
 export type ButtonSize = "sm" | "md" | "lg"
 
-const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: space.tap, lg: 56 }
+const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: space.tap, lg: 52 }
 
 /**
  * The one button. Primary is the single filled action on a screen; secondary is outlined; tinted is a soft
@@ -51,12 +52,12 @@ export function Button({
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: Boolean(dimmed), busy: Boolean(busy) }}
-      style={[styles.base, { minHeight: HEIGHT[size] }, fullWidth ? styles.full : styles.hug, neutral ? styles.neutral : BG[variant], dimmed && !neutral && styles.dimmed]}
+      style={[styles.base, { minHeight: HEIGHT[size] }, size === "lg" && styles.lgRadius, fullWidth ? styles.full : styles.hug, neutral ? styles.neutral : BG[variant], dimmed && !neutral && styles.dimmed]}
     >
       {busy ? <ActivityIndicator color={fg} /> : null}
       <View style={[styles.content, busy && styles.hidden]}>
         {leading}
-        <AppText variant={size === "sm" ? "meta" : "bodyStrong"} style={[{ color: fg }, size === "sm" && { fontWeight: "600" }, styles.label]} numberOfLines={2}>
+        <AppText variant={size === "sm" ? "meta" : "bodyStrong"} style={[{ color: fg, fontWeight: "600", fontFamily: onestFor("600") }, size === "lg" ? styles.labelLg : styles.labelMd, styles.label]} numberOfLines={2}>
           {label}
         </AppText>
       </View>
@@ -87,12 +88,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.control,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
   },
+  lgRadius: { borderRadius: 16 },
   full: { width: "100%" },
   hug: { alignSelf: "flex-start" },
   content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
   label: { flexShrink: 1, textAlign: "center" },
+  labelMd: { fontSize: 15, lineHeight: 20 },
+  labelLg: { fontSize: 16, lineHeight: 20 },
   hidden: { position: "absolute", opacity: 0 },
   dimmed: { opacity: 0.5 },
   neutral: { backgroundColor: colors.fill },

@@ -177,6 +177,7 @@ export default function ForgotPasswordScreen() {
       {step === "email" ? (
         <StickyActionBar>
           <PrimaryButton
+            size="lg"
             label={
               busy
                 ? t("auth.sending", { defaultValue: "Sending…" })
@@ -193,7 +194,7 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 24 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: 24 },
   form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 8 },
   resend: { alignItems: "center", paddingVertical: 12, minHeight: 48 },
   resendText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },

@@ -10,7 +10,7 @@ import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { supabase } from "@/lib/supabase"
-import { ui } from "@/lib/theme"
+import { colors } from "@/lib/theme"
 
 export default function LoginScreen() {
   const { t } = useTranslation("app")
@@ -96,7 +96,7 @@ export default function LoginScreen() {
 
   return (
     <ScreenScroll keyboard contentStyle={styles.content}>
-      <AuthTopBar onBack={router.canGoBack() ? goBack : undefined} />
+      <AuthTopBar onBack={goBack} />
       <AuthTitle>{t("auth.welcomeBack", { defaultValue: "Welcome back" })}</AuthTitle>
       <View style={styles.form}>
         <SocialAuth
@@ -142,11 +142,12 @@ export default function LoginScreen() {
           trailing={<PasswordEye show={show} onToggle={() => setShow((s) => !s)} />}
         />
         <Link href="/auth/forgot-password" asChild>
-          <Pressable hitSlop={8} style={styles.forgot}>
-            <Text style={ui.linkLeft}>{t("auth.forgotPassword", { defaultValue: "Forgot password?" })}</Text>
+          <Pressable hitSlop={8} style={styles.forgot} accessibilityRole="link">
+            <Text style={styles.forgotText}>{t("auth.forgotPassword", { defaultValue: "Forgot password?" })}</Text>
           </Pressable>
         </Link>
         <PrimaryButton
+          size="lg"
           label={busy ? t("auth.signingIn", { defaultValue: "Signing in…" }) : t("auth.signIn", { defaultValue: "Sign in" })}
           onPress={() => void onSubmit()}
           busy={busy}
@@ -175,7 +176,8 @@ function friendlyLoginError(err: string, fallback: string) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 8 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16 },
   form: { width: "100%", maxWidth: 448, alignSelf: "center" },
-  forgot: { alignSelf: "flex-start", marginBottom: 16 },
+  forgot: { alignSelf: "flex-start", minHeight: 48, justifyContent: "center", marginBottom: 8 },
+  forgotText: { fontSize: 15, lineHeight: 20, fontWeight: "600", color: colors.primaryText },
 })

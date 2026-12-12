@@ -155,6 +155,7 @@ export default function RegisterScreen() {
           .
         </Text>
         <PrimaryButton
+          size="lg"
           label={busy ? t("auth.creatingAccount", { defaultValue: "Creating account…" }) : t("auth.createAccount", { defaultValue: "Create account" })}
           onPress={() => void onSubmit()}
           busy={busy}
@@ -166,7 +167,7 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 24 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: 24 },
   form: { width: "100%", maxWidth: 448, alignSelf: "center" },
   terms: { fontSize: typeSize.meta, lineHeight: 20, color: colors.muted, textAlign: "center" },
   termsLink: { fontWeight: "600", color: colors.primaryText },

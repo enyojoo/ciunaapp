@@ -20,7 +20,7 @@ import { AuthProvider, useAuth } from "@/lib/auth-context"
 import { PushRegistration } from "@/components/push-registration"
 import { ExternalLinkProvider } from "@/lib/external-link"
 import { installErrorReporting, reportClientError } from "@/lib/error-reporting"
-import { fontFiles } from "@/lib/fonts"
+import { fontFiles, installOnestEverywhere } from "@/lib/fonts"
 import { hydrateLocale } from "@/lib/i18n"
 import { ResponsiveLayoutProvider } from "@/lib/responsive-layout"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -40,6 +40,8 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
     </View>
   )
 }
+
+installOnestEverywhere()
 
 export default function RootLayout() {
   const { t } = useTranslation("app")
