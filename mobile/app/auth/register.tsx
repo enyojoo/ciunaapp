@@ -20,7 +20,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function RegisterScreen() {
   const { t } = useTranslation("app")
   const { signUp, signInWithGoogle, signInWithApple } = useAuth()
-  const { showError, showSuccess } = useToast()
+  const { showError } = useToast()
   const { openLink } = useExternalLink()
   const router = useRouter()
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/auth/login"))
@@ -59,8 +59,7 @@ export default function RegisterScreen() {
       router.replace("/")
       return
     }
-    showSuccess(t("auth.confirmEmailSent", { email: trimmedEmail, defaultValue: "Account created. Confirm your email at {{email}}, then sign in." }))
-    router.replace("/auth/login")
+    router.push({ pathname: "/auth/verify", params: { email: trimmedEmail, kind: "signup" } } as never)
   }
 
   const onSocial = async (fn: () => Promise<{ error: string | null }>) => {

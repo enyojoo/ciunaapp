@@ -1186,7 +1186,8 @@
     "emailInvalid": "Saisissez un e-mail valide, comme nom@exemple.com",
     "newToCiuna": "Nouveau sur Ciuna ?",
     "createAccountLink": "Créer un compte",
-    "confirmEmailSent": "Compte créé. Confirmez votre e-mail {{email}}, puis connectez-vous."
+    "confirmEmailSent": "Compte créé. Confirmez votre e-mail {{email}}, puis connectez-vous.",
+    "accountLockedShort": "Trop de tentatives. Réessayez dans quelques minutes."
   },
   "experts": {
     "profile": {
@@ -2023,8 +2024,8 @@
   "security": {
     "title": "Sécurité",
     "lead": "Choisissez comment Ciuna se verrouille sur ce téléphone.",
-    "pin": "Verrouillage par PIN",
-    "pinHint": "Demander un PIN à 4 chiffres à l'ouverture de l'application.",
+    "pin": "Verrouillage de l'app",
+    "pinHint": "Demander Face ID, l'empreinte ou un PIN à l'ouverture de l'application. Désactivé par défaut.",
     "changePin": "Changer le PIN",
     "change": "Changer",
     "biometric": "Face ID ou empreinte",

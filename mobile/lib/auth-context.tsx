@@ -35,6 +35,8 @@ type Profile = {
   preferred_language?: AppLocale | null
 }
 
+export type EmailCodeKind = "login" | "signup"
+
 type AuthCtx = {
   user: User | null
   profile: Profile | null
@@ -42,6 +44,15 @@ type AuthCtx = {
   pinUnlocked: boolean
   unlockPin: () => void
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  /**
+   * Step 1 of email sign-in: checks the password on the server (lockout and attempt logging included) without creating a
+   * session on this device, then emails a 6-digit code. Finish with `verifyEmailCode(email, code, "login")`.
+   */
+  startEmailSignIn: (email: string, password: string) => Promise<{ error: string | null; locked?: boolean }>
+  /** Confirms the emailed code and signs the person in. `signup` confirms a new account; `login` completes a sign-in. */
+  verifyEmailCode: (email: string, code: string, kind: EmailCodeKind) => Promise<{ error: string | null }>
+  /** Sends a fresh code for the same step. */
+  resendEmailCode: (email: string, kind: EmailCodeKind) => Promise<{ error: string | null }>
   signInWithGoogle: () => Promise<{ error: string | null }>
   signInWithApple: () => Promise<{ error: string | null }>
   /** `signedIn` is true when the account is usable at once; false when the project requires email confirmation first. */
@@ -319,6 +330,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return signInWithOAuth("apple")
   }, [signInWithOAuth])
 
+  const startEmailSignIn = useCallback(async (email: string, password: string) => {
+    const trimmed = email.trim()
+    try {
+      const res = await apiFetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed, password }),
+      })
+      if (res.status === 423) return { error: "locked", locked: true }
+      if (res.status === 401) return { error: "invalid" }
+      if (res.status === 403) return { error: "suspended" }
+      if (!res.ok) return { error: "failed" }
+      const { error } = await supabase.auth.signInWithOtp({ email: trimmed, options: { shouldCreateUser: false } })
+      return { error: error ? error.message : null }
+    } catch {
+      return { error: "failed" }
+    }
+  }, [])
+
+  const verifyEmailCode = useCallback(async (email: string, code: string, kind: EmailCodeKind) => {
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: kind === "signup" ? "signup" : "email" })
+    return { error: error ? error.message : null }
+  }, [])
+
+  const resendEmailCode = useCallback(async (email: string, kind: EmailCodeKind) => {
+    const { error } =
+      kind === "signup"
+        ? await supabase.auth.resend({ type: "signup", email: email.trim() })
+        : await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } })
+    return { error: error ? error.message : null }
+  }, [])
+
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {
     const check = await apiFetch("/api/auth/check-email", {
       method: "POST",
@@ -381,6 +424,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pinUnlocked,
       unlockPin,
       signIn,
+      startEmailSignIn,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithGoogle,
       signInWithApple,
       signUp,
@@ -394,6 +440,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pinUnlocked,
       unlockPin,
       signIn,
+      startEmailSignIn,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithGoogle,
       signInWithApple,
       signUp,

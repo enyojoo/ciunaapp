@@ -1350,7 +1350,8 @@
     "emailInvalid": "Informe um e-mail válido, como nome@exemplo.com",
     "newToCiuna": "Novo na Ciuna?",
     "createAccountLink": "Criar uma conta",
-    "confirmEmailSent": "Conta criada. Confirme seu e-mail {{email}} e depois entre."
+    "confirmEmailSent": "Conta criada. Confirme seu e-mail {{email}} e depois entre.",
+    "accountLockedShort": "Muitas tentativas. Tente de novo em alguns minutos."
   },
   "referralLanding": {
     "redirecting": "Redirecionando…",
@@ -2023,8 +2024,8 @@
   "security": {
     "title": "Segurança",
     "lead": "Escolha como o Ciuna bloqueia neste telefone.",
-    "pin": "Bloqueio por PIN",
-    "pinHint": "Pedir um PIN de 4 dígitos ao abrir o app.",
+    "pin": "Bloqueio do app",
+    "pinHint": "Pedir Face ID, digital ou PIN ao abrir o app. Desativado por padrão.",
     "changePin": "Alterar PIN",
     "change": "Alterar",
     "biometric": "Face ID ou digital",

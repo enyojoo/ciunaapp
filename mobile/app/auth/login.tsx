@@ -7,14 +7,13 @@ import { Field } from "@/components/field"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { useToast } from "@/components/toast-provider"
-import { apiFetch } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { supabase } from "@/lib/supabase"
 import { colors } from "@/lib/theme"
 
 export default function LoginScreen() {
   const { t } = useTranslation("app")
-  const { user, signIn, signInWithGoogle, signInWithApple } = useAuth()
+  const { user, startEmailSignIn, signInWithGoogle, signInWithApple } = useAuth()
   const { showError } = useToast()
   const router = useRouter()
   const goBack = useAuthBack()
@@ -37,44 +36,21 @@ export default function LoginScreen() {
     setNotice(null)
     setBusy(true)
     try {
-      try {
-        const statusRes = await apiFetch("/api/auth/login-attempt/status", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: trimmed }),
-        })
-        if (statusRes.ok) {
-          const lockBody = (await statusRes.json()) as { locked?: boolean; remainingMinutes?: number }
-          if (lockBody.locked) {
-            setNotice({
-              tone: "warn",
-              text: t("auth.accountTemporarilyLocked", {
-                defaultValue: "Account locked. Try again in {{minutes}} minutes.",
-                minutes: lockBody.remainingMinutes ?? 0,
-              }),
-            })
-            return
-          }
-        }
-      } catch {
-        // Lock check is best-effort. CORS / offline must not block sign-in.
-      }
-      const { error: err } = await signIn(trimmed, password)
-      if (err) {
-        await apiFetch("/api/auth/login-attempt/failure", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: trimmed }),
-        }).catch(() => {})
-        setNotice({ tone: "error", text: friendlyLoginError(err, t("auth.invalidCredentials", { defaultValue: "Invalid email or password" })) })
+      // The server checks the password, applies the lockout and records the attempt, then we email the 6-digit code.
+      const { error: err, locked } = await startEmailSignIn(trimmed, password)
+      if (locked) {
+        setNotice({ tone: "warn", text: t("auth.accountLockedShort", { defaultValue: "Too many attempts. Try again in a few minutes." }) })
         return
       }
-      await apiFetch("/api/auth/login-attempt/success", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
-      }).catch(() => {})
-      router.replace("/")
+      if (err === "invalid") {
+        setNotice({ tone: "error", text: t("auth.invalidCredentials", { defaultValue: "Invalid email or password" }) })
+        return
+      }
+      if (err) {
+        setNotice({ tone: "error", text: t("auth.genericError", { defaultValue: "An unexpected error occurred" }) })
+        return
+      }
+      router.push({ pathname: "/auth/verify", params: { email: trimmed, kind: "login" } } as never)
     } catch {
       setNotice({ tone: "error", text: t("auth.genericError", { defaultValue: "An unexpected error occurred" }) })
     } finally {
@@ -163,18 +139,6 @@ export default function LoginScreen() {
       </View>
     </AuthFrame>
   )
-}
-
-function friendlyLoginError(err: string, fallback: string) {
-  const lower = err.toLowerCase()
-  if (
-    lower.includes("invalid login") ||
-    lower.includes("invalid email or password") ||
-    lower.includes("invalid credentials")
-  ) {
-    return fallback
-  }
-  return err
 }
 
 const styles = StyleSheet.create({

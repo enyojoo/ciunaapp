@@ -1350,7 +1350,8 @@
     "emailInvalid": "请输入有效邮箱，例如 name@example.com",
     "newToCiuna": "初次使用 Ciuna？",
     "createAccountLink": "创建账户",
-    "confirmEmailSent": "账户已创建。请先确认邮箱 {{email}}，然后登录。"
+    "confirmEmailSent": "账户已创建。请先确认邮箱 {{email}}，然后登录。",
+    "accountLockedShort": "尝试次数过多，请几分钟后再试。"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",
@@ -2023,8 +2024,8 @@
   "security": {
     "title": "安全",
     "lead": "选择 Ciuna 在这部手机上的锁定方式。",
-    "pin": "PIN 锁",
-    "pinHint": "打开应用时要求输入 4 位 PIN。",
+    "pin": "应用锁",
+    "pinHint": "打开应用时要求 Face ID、指纹或 PIN。默认关闭。",
     "changePin": "更改 PIN",
     "change": "更改",
     "biometric": "面容 ID 或指纹",

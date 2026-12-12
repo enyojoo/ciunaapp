@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     maxWidth: BOX,
     borderRadius: radius.row,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.inputEdge,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
