@@ -5,4 +5,4 @@
 update hub_service_lines set short_description = 'Restaurants near you'  where slug = 'food';
 update hub_service_lines set short_description = 'Foodstuffs and more'   where slug = 'mart';
 update hub_service_lines set title = 'Send', short_description = 'Money home' where slug in ('send', 'send-money', 'transfer');
-update hub_service_lines set short_description = 'Stylist, tutor, guide' where slug = 'experts';
+update hub_service_lines set short_description = 'Hire stylist, tutor' where slug = 'experts';

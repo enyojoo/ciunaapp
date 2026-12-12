@@ -24,7 +24,7 @@ var tiles = function (ru) { return D('cn-pad cn-grid', { gridTemplateColumns: '1
   h(C.ServiceTile, { line: 'food', icon: 'food', title: ru ? 'Еда' : 'Food', sub: ru ? 'Рестораны рядом' : 'Restaurants near you' }),
   h(C.ServiceTile, { line: 'mart', icon: 'bag', title: ru ? 'Маркет' : 'Mart', sub: ru ? 'Продукты и не только' : 'Foodstuffs and more' }),
   h(C.ServiceTile, { line: 'send', icon: 'send', title: ru ? 'Перевод' : 'Send', sub: ru ? 'Деньги домой' : 'Money home' }),
-  h(C.ServiceTile, { line: 'experts', icon: 'expert', title: ru ? 'Эксперты' : 'Experts', sub: ru ? 'Стилисты, гиды' : 'Stylist, tutor, guide' }),
+  h(C.ServiceTile, { line: 'experts', icon: 'expert', title: ru ? 'Эксперты' : 'Experts', sub: ru ? 'Стилисты, репетиторы' : 'Hire stylist, tutor' }),
   h(C.ServiceTile, { line: 'move', icon: 'truck', title: ru ? 'Дорога' : 'Move', sub: ru ? 'Поездки и переезд' : 'Rides and relocation', soon: ru ? 'Скоро' : 'Soon' }),
   h(C.ServiceTile, { line: 'home', icon: 'home', title: ru ? 'Дом' : 'Home', sub: ru ? 'Жильё и услуги' : 'Housing, utilities', soon: ru ? 'Скоро' : 'Soon' })); };
 var head = function (ru) { return h(C.Header, { logo: true, end: [h(Search, { key: 's' }), h('span', { key: 'r' }, Refer(ru ? 'Пригласить' : 'Refer')), h(C.Avatar, { key: 'a', name: 'Ada Obi', size: 36 })] }); };
