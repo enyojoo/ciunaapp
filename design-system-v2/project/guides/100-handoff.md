@@ -58,7 +58,6 @@ Everything needed to start building. The design is wide enough; the work is now 
 - **Service cities** on stores and experts (list of region-pack city ids); the city filter reads them instead of delivery zones.
 - **Inbox:** an endpoint merging chats and notifications with unread counts.
 - **Cancel order** until the seller accepts, with automatic refund (Decision 6).
-- **Phone sign-in:** the app signs in with email and password and Apple or Google today. The v2 sign-in is phone first with a one-time code, so it needs an SMS provider, phone auth on the identity service, and the region's phone mask. Email and password stay as the fallback, so nothing is lost for existing users.
 - **Region pack API:** currency, locales, money format, phone and address masks, pay-in methods, documents, time zone, cities, service lines, legal.
 - **Per-region Hub services** (Office), and Office-defined verification fields and documents per tier and country (already modelled).
 

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Onboarding: region and language first, phone sign-in, one-time code" -->
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Onboarding: region and language first, then sign in or create an account with email" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileAuth — preview</title></head><body>
 <div id="root"></div>
@@ -18,13 +18,17 @@ mount(Row3(
  h(C.Phone, { caption: 'Welcome. Region and language are the first decisions, detected and confirmable.' }, Sc({ gap: 20, padding: '24px 16px 0' }, h(C.Logo, { height: 32 }), h('h1', { style: { fontSize: 40, lineHeight: '44px', fontWeight: 700, letterSpacing: '-.02em', marginTop: 24 } }, 'Everything for life abroad'), D('cn-row-meta', { fontSize: 16 }, 'Order food, shop, send money home and book experts. One account.'),
   D(null, { flex: 1 }), h(C.Group, { title: 'Where you are' }, h(C.ListRow, { lead: h(C.Flag, { code: 'RU', size: 32 }), title: 'Russia', meta: 'Rouble · cards and SBP' }), h(C.ListRow, { icon: 'globe', title: 'Language', value: 'Русский' }))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue'))),
- h(C.Phone, { caption: 'Sign in. Phone first for the region; email and Apple/Google as alternatives. Mask comes from the region pack.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Your phone number'), D('cn-row-meta', { fontSize: 15 }, 'We will text you a code.'),
-  h(C.Field, { label: 'Phone number', prefix: '+7', placeholder: '900 123-45-67' }), h(C.Button, { size: 'lg', block: true }, 'Get a code'),
+ h(C.Phone, { caption: 'Sign in. Apple and Google first, then email and password. Forgot password is one tap away.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Welcome back'),
+  h(C.SocialButton, { provider: 'apple' }, 'Sign in with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign in with Google'),
   D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
-  h(C.SocialButton, { provider: 'apple' }), h(C.SocialButton, { provider: 'google' }), h(C.Button, { variant: 'ghost' }, 'Use email instead'))),
- h(C.Phone, { caption: 'One-time code. Auto-fill from SMS, resend timer, change number link.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'Sent to +7 900 123-45-67. ', h('b', { style: { color: 'var(--primary-text)' } }, 'Change')),
-  D(null, { display: 'flex', gap: 10 }, [4, 8, 2, '', '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 60, justifyContent: 'center', fontSize: 24, fontWeight: 700, color: 'var(--ink)', borderColor: i === 3 ? 'var(--primary)' : undefined } }, n); })),
-  D('cn-row-meta', null, 'Resend code in 0:42')), h(C.Keypad, null), D(null, { height: 20 }))
+  h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', placeholder: 'Your password' }),
+  h(C.Button, { variant: 'ghost', style: { alignSelf: 'flex-start', padding: 0 } }, 'Forgot password?'), h(C.Button, { size: 'lg', block: true }, 'Sign in'),
+  D(null, { textAlign: 'center', fontSize: 14, color: 'var(--ink-2)', paddingBottom: 24 }, 'New to Ciuna? ', h('b', { style: { color: 'var(--primary-text)' } }, 'Create an account')))),
+ h(C.Phone, { caption: 'Create an account. Name, email and password with a live rule; Apple and Google as shortcuts; terms in one line.' }, h(C.Header, { back: true }), Sc({ gap: 14, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Create your account'),
+  h(C.SocialButton, { provider: 'apple' }, 'Sign up with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign up with Google'),
+  D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
+  h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters' })),
+  h(C.StickyBar, { note: 'By continuing you accept the Terms and Privacy policy.' }, h(C.Button, { size: 'lg' }, 'Create account')))
 ));
 
 </script>

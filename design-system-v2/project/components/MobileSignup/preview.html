@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Register, forgot password, new password: short forms that say what to fix" -->
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Password reset: forgot password and confirmation" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileSignup — preview</title></head><body>
 <div id="root"></div>
@@ -22,16 +22,13 @@ var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, t
 var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
 var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
 
-var P1 = h(C.Phone, { caption: 'Register. Name, contact, password with a live rule list; terms in one line.' }, h(C.Header, { back: true }),
-  Sc({ gap: 14 }, H1('Create your account'), Pad({ gap: 14 }, h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters, one number' }))),
-  h(C.StickyBar, { note: 'By continuing you accept the Terms and Privacy policy.' }, h(C.Button, { size: 'lg' }, 'Create account')));
 var P2 = h(C.Phone, { caption: 'Forgot password. One field; the confirmation never says whether the email exists.' }, h(C.Header, { back: true }),
   Sc({ gap: 14 }, H1('Reset your password', 'Enter your email and we will send a link.'), Pad({ gap: 14 }, h(C.Field, { label: 'Email', placeholder: 'you@example.com', error: 'Enter a valid email, like name@example.com' }))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Send link')));
 var P3 = h(C.Phone, { caption: 'Link sent, then new password. Success returns to sign in with a toast.' }, Sc({ alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 12, padding: '0 32px' },
   D(null, { width: 88, height: 88, borderRadius: 44, background: 'var(--success-surface)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center' }, h(C.Icon, { name: 'inbox', size: 40 })), h('h1', { style: { fontSize: 26, fontWeight: 700 } }, 'Check your email'), D('cn-row-meta', { fontSize: 15 }, 'If an account exists for ada@example.com, a reset link is on its way.')),
   h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Back to sign in')));
-mount(Row3(P1, P2, P3));
+mount(Row3(P2, P3));
 
 </script>
 </body></html>

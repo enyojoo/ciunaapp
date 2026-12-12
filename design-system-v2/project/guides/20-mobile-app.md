@@ -45,7 +45,7 @@ Large title and search; **Needs action** pinned (awaiting payment with countdown
 Titled **Account**. Identity header with a Verified or Not verified badge, a nudge card, grouped lists (Money, App, Help). Verification is one guided path with progress ("Step 1 of 3 · Document"). PIN is a full-screen keypad outside the tabs with a biometric key.
 
 ### Onboarding and sign-in (`MobileAuth`)
-Region and language first (detected, confirmable), then phone with the region mask, a one-time code with SMS autofill and a resend timer, and Apple or Google as alternatives.
+Region and language first (detected, confirmable), then sign in or create an account with email and password, with Apple or Google as shortcuts. No phone sign-in.
 
 ## Bugs to fix before any redesign
 
