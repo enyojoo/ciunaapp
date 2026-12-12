@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n"
+
 export function hubProductListPrice(p: {
   list_price?: number | null
   fixed_amount?: number | null
@@ -67,20 +69,42 @@ export function getCurrencyNarrowSymbol(currencyCode: string | null | undefined)
   }
 }
 
-export function formatMoney(amount: number | null | undefined, currency?: string | null): string {
+/** Languages that put the number first and the symbol after it (`12 500 ₽`); every other language keeps `₽12,500`. */
+const SYMBOL_AFTER_LANGS = new Set(["ru", "kk", "uz", "fr"])
+
+function activeMoneyLang(): string {
+  return String(i18n?.language || "en").split("-")[0].toLowerCase()
+}
+
+/** Groups digits with a narrow no-break space and uses a decimal comma, without relying on Intl locale data. */
+function formatNumberAfterStyle(rounded: number): string {
+  const [whole, dec] = Math.abs(rounded).toFixed(2).split(".")
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f")
+  return `${rounded < 0 ? "-" : ""}${grouped},${dec}`
+}
+
+/**
+ * Money in the reader's language: `₽12,500.00` in English, `12 500,00 ₽` in Russian, Kazakh, Uzbek and French. Pass
+ * `lang` to force one (receipts, documents); otherwise the app language is used.
+ */
+export function formatMoney(amount: number | null | undefined, currency?: string | null, lang?: string): string {
   if (amount == null || !Number.isFinite(Number(amount))) return "—"
   const rounded = roundMoney(Number(amount))
   const cur = String(currency || "").trim().toUpperCase()
-  const num = rounded.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  const after = SYMBOL_AFTER_LANGS.has((lang || activeMoneyLang()).toLowerCase())
+  const num = after
+    ? formatNumberAfterStyle(rounded)
+    : rounded.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
   if (!cur) return num
   const symbol = getCurrencyNarrowSymbol(cur)
+  if (after) return `${num}\u00a0${symbol}`
   return `${symbol === cur ? `${cur} ` : symbol}${num}`
 }
 
 /** Catalog card amount: drop trailing .00 like web. */
-export function formatCardPrice(amount: number | null | undefined, currency?: string | null): string {
-  return formatMoney(amount, currency).replace(/\.00\b/, "")
+export function formatCardPrice(amount: number | null | undefined, currency?: string | null, lang?: string): string {
+  return formatMoney(amount, currency, lang).replace(/([.,])00(?!\d)/, "")
 }

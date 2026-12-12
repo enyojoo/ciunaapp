@@ -1,22 +1,31 @@
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { AppText } from "@/components/ui/app-text"
+import { Skeleton } from "@/components/ui/skeleton"
+import { colors, radius } from "@/lib/theme"
 
-/** Stable pay frame while the YooKassa attempt / widget boots. */
-export function OnlinePaySkeleton({
-  caption,
-}: {
-  caption?: string
-}) {
+/**
+ * Stable pay frame while the payment attempt and widget boot. It is a skeleton in the shape of the form, never a
+ * "Loading" message. `hint` is only for a real instruction ("Complete the details above to continue."); the loading
+ * state itself stays silent on screen and is announced to screen readers through the accessibility label.
+ */
+export function OnlinePaySkeleton({ hint }: { hint?: string }) {
   const { t } = useTranslation("app")
-  const label =
-    caption ||
-    t("hub.pay.loading", { defaultValue: "Loading secure payment…" })
+  const label = t("hub.pay.loading", { defaultValue: "Loading secure payment" })
 
   return (
-    <View style={styles.frame} accessibilityRole="progressbar" accessibilityLabel={label}>
-      <ActivityIndicator color={colors.primary} />
-      <Text style={styles.text}>{label}</Text>
+    <View style={styles.frame} accessibilityRole="progressbar" accessibilityLabel={hint ? undefined : label}>
+      <Skeleton height={52} rounded={radius.control} />
+      <View style={styles.row}>
+        <Skeleton height={52} rounded={radius.control} style={styles.half} />
+        <Skeleton height={52} rounded={radius.control} style={styles.half} />
+      </View>
+      <Skeleton height={52} rounded={radius.control} />
+      {hint ? (
+        <AppText variant="meta" tone="muted" style={styles.hint}>
+          {hint}
+        </AppText>
+      ) : null}
     </View>
   )
 }
@@ -26,8 +35,6 @@ const styles = StyleSheet.create({
     minHeight: 280,
     width: "100%",
     alignSelf: "stretch",
-    alignItems: "center",
-    justifyContent: "center",
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 24,
@@ -36,10 +43,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  text: {
-    fontSize: typeSize.meta,
-    lineHeight: 20,
-    color: colors.muted,
-    textAlign: "center",
-  },
+  row: { flexDirection: "row", gap: 12 },
+  half: { flex: 1 },
+  hint: { textAlign: "center", marginTop: 4 },
 })

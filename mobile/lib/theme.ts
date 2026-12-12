@@ -1,5 +1,6 @@
 import { Platform, StyleSheet, type TextStyle, type ViewStyle } from "react-native"
-import { designColors, designRadius, designSpace, designType } from "@ciuna/shared/design"
+import { designColors, designMotion, designRadius, designSpace, designType } from "@ciuna/shared/design"
+import { onestFor } from "@/lib/fonts"
 
 function hexToRgba(hex: string, opacity: number): string {
   const h = hex.replace("#", "")
@@ -127,12 +128,12 @@ export const illustration = {
 
 export const radius = {
   /** Inputs, buttons, chips with a box. */
-  control: 12,
-  card: 16,
+  control: designRadius.control,
+  card: designRadius.card,
   row: 12,
   /** Bottom sheets and dialogs. */
-  sheet: 24,
-  pill: 999,
+  sheet: designRadius.sheet,
+  pill: designRadius.pill,
   /** Hero media (store cover, gallery, banners). */
   hero: designRadius.hero,
 } as const
@@ -168,9 +169,11 @@ export const space = {
 } as const
 
 export const motion = {
-  fastMs: 150,
-  sheetMs: 180,
-  normalMs: 220,
+  fastMs: designMotion.fast,
+  sheetMs: designMotion.sheet,
+  normalMs: designMotion.normal,
+  pressMs: designMotion.press,
+  pageMs: designMotion.page,
   /** Scale a pressable settles to while held. */
   pressScale: 0.97,
 } as const
@@ -190,20 +193,20 @@ export const elevation = {
   floating: shadows.cartBar,
 } as const
 
-type TextStyleSpec = { fontSize: number; lineHeight: number; fontWeight: "400" | "500" | "600" | "700"; letterSpacing?: number }
+type TextStyleSpec = { fontSize: number; lineHeight: number; fontWeight: "400" | "500" | "600" | "700"; letterSpacing?: number; fontFamily: string }
 
 /** Text styles. Money and quantities add `numeric` for tabular figures. */
 export const textStyles = {
-  largeTitle: { fontSize: type.largeTitle, lineHeight: 38, fontWeight: "700", letterSpacing: -0.6 },
-  display: { fontSize: type.display, lineHeight: 52, fontWeight: "700", letterSpacing: -1.2 },
-  title: { fontSize: type.title, lineHeight: 30, fontWeight: "700", letterSpacing: -0.4 },
-  headline: { fontSize: type.headline, lineHeight: 26, fontWeight: "600", letterSpacing: -0.2 },
-  listTitle: { fontSize: type.listTitle, lineHeight: 21, fontWeight: "600" },
-  body: { fontSize: type.body, lineHeight: 22, fontWeight: "400" },
-  bodyStrong: { fontSize: type.body, lineHeight: 22, fontWeight: "600" },
-  label: { fontSize: type.label, lineHeight: 20, fontWeight: "600" },
-  meta: { fontSize: type.meta, lineHeight: 18, fontWeight: "400" },
-  caption: { fontSize: type.caption, lineHeight: 16, fontWeight: "600", letterSpacing: 0.2 },
+  largeTitle: { fontSize: type.largeTitle, lineHeight: 38, fontWeight: "700", letterSpacing: -0.6, fontFamily: onestFor("700") },
+  display: { fontSize: type.display, lineHeight: 52, fontWeight: "700", letterSpacing: -1.2, fontFamily: onestFor("700") },
+  title: { fontSize: type.title, lineHeight: 30, fontWeight: "700", letterSpacing: -0.4, fontFamily: onestFor("700") },
+  headline: { fontSize: type.headline, lineHeight: 26, fontWeight: "600", letterSpacing: -0.2, fontFamily: onestFor("600") },
+  listTitle: { fontSize: type.listTitle, lineHeight: 21, fontWeight: "600", fontFamily: onestFor("600") },
+  body: { fontSize: type.body, lineHeight: 22, fontWeight: "400", fontFamily: onestFor("400") },
+  bodyStrong: { fontSize: type.body, lineHeight: 22, fontWeight: "600", fontFamily: onestFor("600") },
+  label: { fontSize: type.label, lineHeight: 20, fontWeight: "600", fontFamily: onestFor("600") },
+  meta: { fontSize: type.meta, lineHeight: 18, fontWeight: "400", fontFamily: onestFor("400") },
+  caption: { fontSize: type.caption, lineHeight: 16, fontWeight: "600", letterSpacing: 0.2, fontFamily: onestFor("600") },
 } as const satisfies Record<string, TextStyleSpec>
 
 export type TextVariant = keyof typeof textStyles

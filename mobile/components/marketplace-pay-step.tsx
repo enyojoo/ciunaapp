@@ -191,11 +191,7 @@ export function MarketplacePayStep({
             />
           ) : (
             <OnlinePaySkeleton
-              caption={
-                canAct || onlineCreating || busy || hideOnlineCta
-                  ? t("hub.pay.loading", { defaultValue: "Loading secure payment…" })
-                  : m("completeDetails", "Complete the details above to continue.")
-              }
+              hint={canAct || onlineCreating || busy || hideOnlineCta ? undefined : m("completeDetails", "Complete the details above to continue.")}
             />
           )}
         </View>

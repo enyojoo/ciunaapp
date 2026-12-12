@@ -243,9 +243,7 @@ export function YooKassaCheckoutWidget({
     <View style={styles.wrap}>
       {!widgetReady ? (
         <View style={styles.skeletonLayer}>
-          <OnlinePaySkeleton
-            caption={t("hub.pay.loading", { defaultValue: "Loading secure payment…" })}
-          />
+          <OnlinePaySkeleton />
         </View>
       ) : null}
       <View ref={hostRef as never} style={styles.host} collapsable={false} />

@@ -13,8 +13,8 @@
   --primary-foreground: #FFFFFF;
   --brand-primary: #F97316;
   --primary-hover: #B8420B;
-  --primary-text: #C2410C;
-  --primary-tint: #FFF3E8;
+  --primary-text: #B23C08;
+  --primary-tint: #FFF1E5;
   --primary-border: #FDBA74;
   --ring: #CD4B0E;
   --chart-1: #F97316;
@@ -24,20 +24,20 @@
   --destructive: #B91C1C;
   --destructive-foreground: #ffffff;
   --success: #047857;
-  --success-surface: #ECFDF5;
+  --success-surface: #E7F5EE;
   --success-text: #065F46;
   --warning: #B45309;
-  --warning-surface: #FFFBEB;
-  --warning-text: #92400E;
-  --destructive-surface: #FEF2F2;
+  --warning-surface: #FFF5DD;
+  --warning-text: #8A4308;
+  --destructive-surface: #FDECEC;
   --destructive-text: #991B1B;
-  --neutral-surface: #F3F4F6;
-  --neutral-text: #374151;
+  --neutral-surface: #ECEAE4;
+  --neutral-text: #3A4152;
   --refer: #0F766E;
-  --refer-surface: #F0FDFA;
-  --paper: #FAFAF8;
-  --ink: #111827;
-  --hairline: #E8E4DC;
+  --refer-surface: #E1F4F1;
+  --paper: #F6F4EF;
+  --ink: #14161C;
+  --hairline: #E7E3DA;
   --input-edge: #8A8578;
 }
 
