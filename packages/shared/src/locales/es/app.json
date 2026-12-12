@@ -37,11 +37,11 @@
     "serviceLineTiles": {
       "food": {
         "title": "Comida",
-        "shortDescription": "Todo lo que se te antoje"
+        "shortDescription": "Restaurantes cerca de ti"
       },
       "mart": {
-        "title": "Abarrotes",
-        "shortDescription": "Encuentra víveres y mucho más"
+        "title": "Mercado",
+        "shortDescription": "Alimentos y productos"
       },
       "assistant": {
         "title": "Asistente",
@@ -49,7 +49,7 @@
       },
       "send": {
         "title": "Envío",
-        "shortDescription": "Transferencias internacionales"
+        "shortDescription": "Dinero a casa"
       },
       "experts": {
         "title": "Expertos",

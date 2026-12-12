@@ -36,20 +36,20 @@
     "heroBody": "Tout ce qu'il vous faut : courses, transferts et services au même endroit sur Ciuna.",
     "serviceLineTiles": {
       "food": {
-        "title": "Restauration",
-        "shortDescription": "Toutes vos envies, sans compromis"
+        "title": "Repas",
+        "shortDescription": "Restaurants près de vous"
       },
       "mart": {
-        "title": "Épicerie",
-        "shortDescription": "Produits alimentaires et bien plus encore"
+        "title": "Marché",
+        "shortDescription": "Courses et articles"
       },
       "assistant": {
         "title": "Assistant",
         "shortDescription": "Envoi de colis et de documents"
       },
       "send": {
-        "title": "Transfert",
-        "shortDescription": "Transfert d’argent à l’international"
+        "title": "Envoi",
+        "shortDescription": "L’argent à la maison"
       },
       "experts": {
         "title": "Experts",

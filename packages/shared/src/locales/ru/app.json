@@ -37,19 +37,19 @@
     "serviceLineTiles": {
       "food": {
         "title": "Еда",
-        "shortDescription": "Всё, на что захотите"
+        "shortDescription": "Рестораны рядом"
       },
       "mart": {
-        "title": "Товары",
-        "shortDescription": "Продукты и многое другое"
+        "title": "Маркет",
+        "shortDescription": "Продукты и товары"
       },
       "assistant": {
         "title": "Ассистент",
         "shortDescription": "Посылки и документы"
       },
       "send": {
-        "title": "Переводы",
-        "shortDescription": "Денежные переводы за рубеж"
+        "title": "Перевод",
+        "shortDescription": "Деньги домой"
       },
       "experts": {
         "title": "Эксперты",

@@ -37,19 +37,19 @@
     "serviceLineTiles": {
       "food": {
         "title": "美食",
-        "shortDescription": "想吃的，这里都有"
+        "shortDescription": "附近的餐厅"
       },
       "mart": {
         "title": "超市",
-        "shortDescription": "食品杂货及更多商品"
+        "shortDescription": "食品杂货与商品"
       },
       "assistant": {
         "title": "助手",
         "shortDescription": "寄送包裹和文件"
       },
       "send": {
-        "title": "转账",
-        "shortDescription": "跨境汇款"
+        "title": "汇款",
+        "shortDescription": "汇钱回家"
       },
       "experts": {
         "title": "专家",

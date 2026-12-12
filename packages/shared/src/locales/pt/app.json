@@ -37,19 +37,19 @@
     "serviceLineTiles": {
       "food": {
         "title": "Comida",
-        "shortDescription": "Peça o que você quiser comer"
+        "shortDescription": "Restaurantes perto de você"
       },
       "mart": {
         "title": "Mercado",
-        "shortDescription": "Alimentos e muito mais"
+        "shortDescription": "Mercado e produtos"
       },
       "assistant": {
         "title": "Assistente",
         "shortDescription": "Envie encomendas e documentos"
       },
       "send": {
-        "title": "Transferência",
-        "shortDescription": "Transferência internacional de dinheiro"
+        "title": "Envio",
+        "shortDescription": "Dinheiro para casa"
       },
       "experts": {
         "title": "Especialistas",
