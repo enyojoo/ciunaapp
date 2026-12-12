@@ -1272,7 +1272,7 @@
     "loginError": "Ocorreu um erro ao entrar",
     "registerError": "Ocorreu um erro durante o cadastro",
     "passwordValidationFailed": "Falha na validação da senha",
-    "createAccountTitle": "Criar uma conta",
+    "createAccountTitle": "Crie sua conta",
     "termsPrefix": "Ao criar uma conta, você concorda com nossos",
     "termsLink": "Termos",
     "signUpGoogle": "Cadastrar-se com Google",
@@ -1339,9 +1339,17 @@
     "passwordMinLength": "A senha deve ter pelo menos {{count}} caracteres",
     "helpToast": "Precisa de ajuda? Fale com o suporte em {{email}}",
     "passwordRuleLength": "Pelo menos {{count}} caracteres",
-    "termsAnd": "e a",
+    "termsAnd": "e",
     "privacyLink": "Política de Privacidade",
-    "invalidCredentials": "E-mail ou senha incorretos"
+    "invalidCredentials": "E-mail ou senha incorretos",
+    "welcome": {
+      "title": "Tudo para a vida no exterior",
+      "body": "Peça comida, compre, envie dinheiro para casa e reserve especialistas. Uma só conta.",
+      "whereYouAre": "Onde você está",
+      "regionRu": "Rússia",
+      "regionRuMeta": "Rublo · cartões e SBP",
+      "continue": "Continuar"
+    }
   },
   "referralLanding": {
     "redirecting": "Redirecionando…",

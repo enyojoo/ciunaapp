@@ -5,7 +5,6 @@ import { ChevronDown, Globe } from "lucide-react-native"
 import i18n, { setAppLocale, SUPPORTED_LOCALES, type AppLocale } from "@/lib/i18n"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
-import { FlagIcon } from "@/components/flag-icon"
 import { SheetPicker } from "@/components/sheet-picker"
 import { Icon } from "@/components/ui/icon"
 import { IconWell, ListRow } from "@/components/ui/list-row"
@@ -18,16 +17,6 @@ const LANG_LABEL: Record<AppLocale, string> = {
   es: "Español",
   zh: "中文",
   pt: "Português",
-}
-
-/** Country whose nucleo-flags icon represents each language, matching web's LanguagePicker choices. */
-const LANG_FLAG_COUNTRY: Record<AppLocale, string> = {
-  en: "GB",
-  ru: "RU",
-  fr: "FR",
-  es: "ES",
-  zh: "CN",
-  pt: "BR",
 }
 
 export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render as a `ListRow` for use inside a `ListGroup`. */ asListRow?: boolean }) {
@@ -50,7 +39,6 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
           leading={<IconWell><Icon name="globe" size={18} color={colors.neutralText} /></IconWell>}
           title={t("app.language", { defaultValue: "Language" })}
           value={LANG_LABEL[current]}
-          trailing={<FlagIcon code={LANG_FLAG_COUNTRY[current]} size={16} />}
           onPress={() => setOpen(true)}
         />
       ) : (
@@ -60,7 +48,6 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
         </View>
         <Text style={styles.label}>{t("app.language", { defaultValue: "Language" })}</Text>
         <View style={styles.trail}>
-          <FlagIcon code={LANG_FLAG_COUNTRY[current]} size={16} />
           <Text style={styles.current}>{LANG_LABEL[current]}</Text>
           <ChevronDown size={16} color={colors.muted} strokeWidth={2.2} />
         </View>
@@ -72,7 +59,6 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
         items={[...SUPPORTED_LOCALES]}
         keyExtractor={(lng) => lng}
         labelExtractor={(lng) => LANG_LABEL[lng]}
-        leadingExtractor={(lng) => <FlagIcon code={LANG_FLAG_COUNTRY[lng]} size={18} />}
         selectedId={current}
         onSelect={(lng) => void changeLang(lng)}
         onClose={() => setOpen(false)}
@@ -81,7 +67,7 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
   )
 }
 
-/** Compact flag-and-code chip that opens the same language sheet; for screens before sign-in (login, register). */
+/** Compact language-code chip (a flag is a country, so none here) that opens the same language sheet; for screens before sign-in (login, register). */
 export function LanguageChip() {
   const { t } = useTranslation("common")
   const [open, setOpen] = useState(false)
@@ -95,7 +81,6 @@ export function LanguageChip() {
         hitSlop={8}
         style={styles.chip}
       >
-        <FlagIcon code={LANG_FLAG_COUNTRY[current]} size={16} />
         <Text style={styles.chipText}>{current.toUpperCase()}</Text>
         <ChevronDown size={14} color={colors.muted} strokeWidth={2.2} />
       </Pressable>
@@ -105,7 +90,6 @@ export function LanguageChip() {
         items={[...SUPPORTED_LOCALES]}
         keyExtractor={(lng) => lng}
         labelExtractor={(lng) => LANG_LABEL[lng]}
-        leadingExtractor={(lng) => <FlagIcon code={LANG_FLAG_COUNTRY[lng]} size={18} />}
         selectedId={current}
         onSelect={(lng) => void setAppLocale(lng)}
         onClose={() => setOpen(false)}

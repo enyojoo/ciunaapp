@@ -1272,7 +1272,7 @@
     "loginError": "登录时出现错误",
     "registerError": "注册时出现错误",
     "passwordValidationFailed": "密码验证未通过",
-    "createAccountTitle": "创建账户",
+    "createAccountTitle": "创建你的账户",
     "termsPrefix": "创建账户即表示您同意我们的",
     "termsLink": "服务条款",
     "signUpGoogle": "使用 Google 注册",
@@ -1341,7 +1341,15 @@
     "passwordRuleLength": "至少 {{count}} 个字符",
     "termsAnd": "和",
     "privacyLink": "隐私政策",
-    "invalidCredentials": "邮箱或密码不正确"
+    "invalidCredentials": "邮箱或密码不正确",
+    "welcome": {
+      "title": "海外生活，一应俱全",
+      "body": "点餐、购物、汇款回家、预约专家。一个账户搞定。",
+      "whereYouAre": "你所在的地方",
+      "regionRu": "俄罗斯",
+      "regionRuMeta": "卢布 · 银行卡和 SBP",
+      "continue": "继续"
+    }
   },
   "referralLanding": {
     "redirecting": "正在跳转…",

@@ -2,7 +2,7 @@ import { Link, useRouter } from "expo-router"
 import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { AuthFooter, AuthNotice, AuthTitle, AuthTopBar, PasswordEye, SocialAuth } from "@/components/auth-chrome"
+import { AuthFooter, AuthNotice, AuthTitle, AuthTopBar, PasswordEye, SocialAuth, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
 import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
@@ -17,6 +17,7 @@ export default function LoginScreen() {
   const { user, signIn, signInWithGoogle, signInWithApple } = useAuth()
   const { showError } = useToast()
   const router = useRouter()
+  const goBack = useAuthBack()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [show, setShow] = useState(false)
@@ -95,7 +96,7 @@ export default function LoginScreen() {
 
   return (
     <ScreenScroll keyboard contentStyle={styles.content}>
-      <AuthTopBar />
+      <AuthTopBar onBack={router.canGoBack() ? goBack : undefined} />
       <AuthTitle>{t("auth.welcomeBack", { defaultValue: "Welcome back" })}</AuthTitle>
       <View style={styles.form}>
         <SocialAuth

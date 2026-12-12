@@ -1114,7 +1114,7 @@
     "loginError": "Ошибка входа",
     "registerError": "Ошибка регистрации",
     "passwordValidationFailed": "Пароль не соответствует требованиям",
-    "createAccountTitle": "Создать аккаунт",
+    "createAccountTitle": "Создайте аккаунт",
     "termsPrefix": "Регистрируясь, вы принимаете",
     "termsLink": "Условия",
     "signUpGoogle": "Регистрация через Google",
@@ -1183,7 +1183,15 @@
     "passwordRuleLength": "Не менее {{count}} символов",
     "termsAnd": "и",
     "privacyLink": "Политикой конфиденциальности",
-    "invalidCredentials": "Неверный email или пароль"
+    "invalidCredentials": "Неверный email или пароль",
+    "welcome": {
+      "title": "Всё для жизни за границей",
+      "body": "Заказывайте еду, покупайте, отправляйте деньги домой и записывайтесь к экспертам. Один аккаунт.",
+      "whereYouAre": "Где вы находитесь",
+      "regionRu": "Россия",
+      "regionRuMeta": "Рубль · карты и СБП",
+      "continue": "Продолжить"
+    }
   },
   "experts": {
     "profile": {

@@ -1108,7 +1108,7 @@
     "loginError": "Error al iniciar sesión",
     "registerError": "Error al registrarse",
     "passwordValidationFailed": "La contraseña no cumple los requisitos",
-    "createAccountTitle": "Crear cuenta",
+    "createAccountTitle": "Crea tu cuenta",
     "termsPrefix": "Al crear una cuenta aceptas nuestros",
     "termsLink": "Términos",
     "signUpGoogle": "Registrarse con Google",
@@ -1175,9 +1175,17 @@
     "passwordMinLength": "La contraseña debe tener al menos {{count}} caracteres",
     "helpToast": "¿Necesitas ayuda? Contacta a {{email}}",
     "passwordRuleLength": "Al menos {{count}} caracteres",
-    "termsAnd": "y la",
+    "termsAnd": "y",
     "privacyLink": "Política de privacidad",
-    "invalidCredentials": "Correo o contraseña incorrectos"
+    "invalidCredentials": "Correo o contraseña incorrectos",
+    "welcome": {
+      "title": "Todo para la vida en el extranjero",
+      "body": "Pide comida, compra, envía dinero a casa y reserva expertos. Una sola cuenta.",
+      "whereYouAre": "Dónde estás",
+      "regionRu": "Rusia",
+      "regionRuMeta": "Rublo · tarjetas y SBP",
+      "continue": "Continuar"
+    }
   },
   "experts": {
     "profile": {

@@ -1272,7 +1272,7 @@
     "loginError": "An error occurred during login",
     "registerError": "An error occurred during registration",
     "passwordValidationFailed": "Password validation failed",
-    "createAccountTitle": "Create an Account",
+    "createAccountTitle": "Create your account",
     "termsPrefix": "By creating an account you agree to our",
     "termsLink": "Terms",
     "signUpGoogle": "Sign up with Google",
@@ -1341,7 +1341,15 @@
     "passwordRuleLength": "At least {{count}} characters",
     "termsAnd": "and",
     "privacyLink": "Privacy Policy",
-    "invalidCredentials": "Invalid email or password"
+    "invalidCredentials": "Invalid email or password",
+    "welcome": {
+      "title": "Everything for life abroad",
+      "body": "Order food, shop, send money home and book experts. One account.",
+      "whereYouAre": "Where you are",
+      "regionRu": "Russia",
+      "regionRuMeta": "Rouble · cards and SBP",
+      "continue": "Continue"
+    }
   },
   "referralLanding": {
     "redirecting": "Redirecting…",
