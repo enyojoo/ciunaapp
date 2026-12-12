@@ -21,8 +21,8 @@ var hero = function (ru) { return D('cn-pad', null, h(C.HeroCard, { eyebrow: ru 
   h('div', { style: { position: 'absolute', right: -64, top: -56, width: 150, height: 150 } }, h(C.Logo, { mark: true, height: 150, color: 'var(--hero-line)' })),
   h('div', { style: { position: 'absolute', right: 18, bottom: 16, display: 'flex', gap: 5 } }, [1, 0, 0].map(function (a, i) { return h('i', { key: i, style: { width: a ? 18 : 6, height: 6, borderRadius: 3, background: a ? 'var(--hero-accent)' : 'var(--hero-line)' } }); })))); };
 var tiles = function (ru) { return D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 },
-  h(C.ServiceTile, { line: 'food', icon: 'food', title: ru ? 'Еда' : 'Food', sub: ru ? 'Рестораны рядом' : 'Restaurants near you' }),
-  h(C.ServiceTile, { line: 'mart', icon: 'bag', title: ru ? 'Маркет' : 'Mart', sub: ru ? 'Продукты и товары' : 'Groceries and goods' }),
+  h(C.ServiceTile, { line: 'food', icon: 'food', title: ru ? 'Еда' : 'Food', sub: ru ? 'Всё, на что захотите' : 'Have all your cravings' }),
+  h(C.ServiceTile, { line: 'mart', icon: 'bag', title: ru ? 'Маркет' : 'Mart', sub: ru ? 'Продукты и многое другое' : 'Foodstuffs and more' }),
   h(C.ServiceTile, { line: 'send', icon: 'send', title: ru ? 'Перевод' : 'Send', sub: ru ? 'Деньги домой' : 'Money home' }),
   h(C.ServiceTile, { line: 'experts', icon: 'expert', title: ru ? 'Эксперты' : 'Experts', sub: ru ? 'Стилисты, гиды' : 'Stylist, tutor, guide' }),
   h(C.ServiceTile, { line: 'move', icon: 'truck', title: ru ? 'Дорога' : 'Move', sub: ru ? 'Поездки и переезд' : 'Rides and relocation', soon: ru ? 'Скоро' : 'Soon' }),

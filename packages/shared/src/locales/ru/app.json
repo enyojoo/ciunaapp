@@ -37,11 +37,11 @@
     "serviceLineTiles": {
       "food": {
         "title": "Еда",
-        "shortDescription": "Рестораны рядом"
+        "shortDescription": "Всё, на что захотите"
       },
       "mart": {
-        "title": "Маркет",
-        "shortDescription": "Продукты и товары"
+        "title": "Товары",
+        "shortDescription": "Продукты и многое другое"
       },
       "assistant": {
         "title": "Ассистент",

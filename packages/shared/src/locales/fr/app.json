@@ -36,12 +36,12 @@
     "heroBody": "Tout ce qu'il vous faut : courses, transferts et services au même endroit sur Ciuna.",
     "serviceLineTiles": {
       "food": {
-        "title": "Repas",
-        "shortDescription": "Restaurants près de vous"
+        "title": "Restauration",
+        "shortDescription": "Toutes vos envies, sans compromis"
       },
       "mart": {
-        "title": "Marché",
-        "shortDescription": "Courses et articles"
+        "title": "Épicerie",
+        "shortDescription": "Produits alimentaires et bien plus encore"
       },
       "assistant": {
         "title": "Assistant",

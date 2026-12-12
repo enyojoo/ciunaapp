@@ -37,11 +37,11 @@
     "serviceLineTiles": {
       "food": {
         "title": "美食",
-        "shortDescription": "附近的餐厅"
+        "shortDescription": "想吃的，这里都有"
       },
       "mart": {
         "title": "超市",
-        "shortDescription": "食品杂货与商品"
+        "shortDescription": "食品杂货及更多商品"
       },
       "assistant": {
         "title": "助手",

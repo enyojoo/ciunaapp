@@ -37,11 +37,11 @@
     "serviceLineTiles": {
       "food": {
         "title": "Comida",
-        "shortDescription": "Restaurantes perto de você"
+        "shortDescription": "Peça o que você quiser comer"
       },
       "mart": {
         "title": "Mercado",
-        "shortDescription": "Mercado e produtos"
+        "shortDescription": "Alimentos e muito mais"
       },
       "assistant": {
         "title": "Assistente",
