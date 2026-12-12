@@ -7,7 +7,7 @@ import { formatMoney as formatMoneyText, formatCardPrice } from "@/lib/money"
 import { SendDesktopFrame, SendQuoteAside, SendStepper, SidePanel } from "@/components/send/send-desktop"
 import { maskAccount } from "@/lib/mask-account"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -27,6 +27,13 @@ import { SendRecipientStep } from "@/components/send/send-recipient-step"
 import { SendReviewStep } from "@/components/send/send-review-step"
 import { SendStepProgress, type SendFlowStep } from "@/components/send/send-step-progress"
 import { PrimaryButton } from "@/components/primary-button"
+import { Screen } from "@/components/screen"
+import { RecipientSheet } from "@/components/send/recipient-sheet"
+import { SendReviewDesign } from "@/components/send/send-review-design"
+import { Button } from "@/components/ui/button"
+import { NavBar } from "@/components/ui/nav-bar"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { fetchWithAuth } from "@/lib/api"
@@ -305,6 +312,102 @@ export default function SendScreen() {
     setStep("recipient")
   }
 
+  // Phone: two screens from the design system. 1 Amount, breakdown and Recipient (a sheet) on one screen; 2 Review and pay.
+  if (!desktop) {
+    const onPay = step === "pay" && Boolean(displayQuote)
+    const goBack = () => {
+      if (onPay) setStep("amount")
+      else if (router.canGoBack()) router.back()
+      else router.replace("/(app)/hub" as never)
+    }
+    const payLabel = displayQuote
+      ? usesBitbanker
+        ? t("send.mobile.paySbpAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}} by SBP" })
+        : t("send.payAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}}" })
+      : ""
+    const needsRecipient = !bitbankerGateActive && canAmount && !recipientId
+    return (
+      <Screen edges={["left", "right"]} keyboard>
+        <NavBar title={onPay ? t("send.reviewTitle", { defaultValue: "Review" }) : labels.title} onBack={goBack} backLabel={t("send.back", { defaultValue: "Back" })} />
+        <ScrollView contentContainerStyle={styles.mScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {maintenance ? (
+            <Text style={styles.verifyBannerTitle}>{t("send.maintenance", { defaultValue: "Sending is paused for maintenance. Try again shortly." })}</Text>
+          ) : null}
+          {bitbankerGateActive ? (
+            <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/check" as never)}>
+              <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
+              <Text style={styles.verifyBannerTitle} numberOfLines={2}>{t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}</Text>
+              <Text style={styles.verifyBannerAction}>{t("send.mobile.verifyBannerAction", { defaultValue: "Begin" })}</Text>
+            </Pressable>
+          ) : null}
+          {onPay && displayQuote ? (
+            <SendReviewDesign
+              sendCurrency={sendCurrency}
+              receiveCurrency={receiveCurrency}
+              quote={displayQuote}
+              recipient={selected}
+              usesBitbanker={usesBitbanker}
+              qrData={bitbankerPayment?.qrData}
+              onChangeRecipient={() => setPanelOpen(true)}
+            />
+          ) : !sendCorridorReady ? (
+            <View style={styles.mSkeleton}>
+              <Skeleton height={44} width="70%" />
+              <Skeleton height={44} width="70%" />
+              <Skeleton height={140} rounded={radius.card} />
+              <Skeleton height={72} rounded={radius.card} />
+            </View>
+          ) : (
+            <SendAmountStep
+              design
+              sendAmount={sendAmount}
+              onChangeAmount={setSendAmount}
+              sendCurrency={sendCurrency}
+              receiveCurrency={receiveCurrency}
+              onChangeSendCurrency={handleSendCurrencyChange}
+              onChangeReceiveCurrency={handleReceiveCurrencyChange}
+              currencies={currencies}
+              rates={rates}
+              usesBitbanker={bitbankerLiveFees}
+              bitbankerPreview={bitbankerLiveFees ? bitbankerPreview : null}
+              quoteNotice={bitbankerLiveFees ? quoteNotice : null}
+              quotePreviewLoading={bitbankerLiveFees ? quotePreviewLoading : false}
+              bitbankerFeesConfirmed={bitbankerLiveFees ? feesConfirmed : true}
+              ratesLoading={fxLoading}
+              limitRange={range && sendCurrency ? { min: range.min != null ? formatCardPrice(range.min, sendCurrency) : null, max: range.max != null ? formatCardPrice(range.max, sendCurrency) : null } : null}
+              limitText={limitText}
+              onSeeLimits={() => router.push("/limits" as never)}
+              recipient={selected}
+              onOpenRecipient={() => setPanelOpen(true)}
+            />
+          )}
+        </ScrollView>
+        <StickyActionBar hint={onPay ? t("send.payTermsNote", { defaultValue: "By paying you accept the transfer terms." }) : needsRecipient || (!recipientId && !bitbankerGateActive) ? t("send.chooseRecipientHint", { defaultValue: "Choose a recipient to continue." }) : t("send.sameFeesNote", { defaultValue: "Same fees as the website." })}>
+          {onPay ? (
+            <Button size="lg" label={payLabel} onPress={() => void submit()} busy={busy} disabled={maintenance} />
+          ) : (
+            <Button
+              size="lg"
+              label={bitbankerGateActive ? t("send.mobile.verifyCta", { defaultValue: "Verify identity" }) : t("send.continue")}
+              onPress={() => (bitbankerGateActive ? requireVerification() : setStep("pay"))}
+              disabled={bitbankerGateActive ? false : !canAmount || !recipientId}
+            />
+          )}
+        </StickyActionBar>
+        <RecipientSheet
+          open={panelOpen}
+          onClose={() => setPanelOpen(false)}
+          recipients={recipients}
+          recipientId={recipientId}
+          receiveCurrency={receiveCurrency}
+          currencies={currencies}
+          onSelect={setRecipientId}
+          onCreated={(rec) => mutateRecipients((prev) => [rec, ...(prev || [])])}
+        />
+      </Screen>
+    )
+  }
+
   return (
     <HubLinePageShell
       title={labels.title}
@@ -464,6 +567,8 @@ function FrameIf({ desktop, aside, children }: { desktop: boolean; aside: React.
 }
 
 const styles = StyleSheet.create({
+  mScroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 16 },
+  mSkeleton: { gap: 16 },
   sendLoading: { paddingVertical: 48, alignItems: "center" },
   recipientPick: { gap: 12 },
   recipientPickTitle: { fontSize: typeSize.title, fontWeight: "700", color: colors.text, letterSpacing: -0.3 },

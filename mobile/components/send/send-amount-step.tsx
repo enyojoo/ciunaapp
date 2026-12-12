@@ -20,6 +20,12 @@ import { formatMoney, getCurrencyNarrowSymbol, roundMoney } from "@/lib/money"
 import { findRate, quoteSend, type RateRow } from "@/lib/fx"
 import type { BitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import type { CurrencyRow } from "@/lib/types"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { DesignIcon } from "@/components/ui/icon"
+import { Avatar } from "@/components/avatar"
+import { onestFor } from "@/lib/fonts"
+import { maskAccount } from "@/lib/mask-account"
+import type { RecipientRow } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 export const SEND_DEFAULT_AMOUNT = "10"
@@ -78,6 +84,18 @@ function CurrencyPickerButton({
   )
 }
 
+/** Currency pill from the design: flag, code, down chevron, 40px, white with a hairline. */
+function CurrencyPill({ code, currencies, enabled, onPress, label }: { code: string; currencies: CurrencyRow[]; enabled: boolean; onPress: () => void; label: string }) {
+  const row = currencies.find((c) => c.code === code)
+  return (
+    <Pressable onPress={enabled ? onPress : undefined} disabled={!enabled} accessibilityRole="button" accessibilityLabel={`${label} ${code}`} style={styles.dPill}>
+      <CurrencyFlag code={code} flagSvg={row?.flag_svg} size={22} />
+      <Text style={styles.dPillCode}>{code}</Text>
+      {enabled ? <DesignIcon name="down" size={16} color={colors.text} /> : null}
+    </Pressable>
+  )
+}
+
 export function SendAmountStep({
   sendAmount,
   onChangeAmount,
@@ -97,6 +115,9 @@ export function SendAmountStep({
   limitText,
   onSeeLimits,
   hideQuote,
+  design,
+  recipient,
+  onOpenRecipient,
 }: {
   sendAmount: string
   onChangeAmount: (v: string) => void
@@ -121,6 +142,10 @@ export function SendAmountStep({
   onSeeLimits?: () => void
   /** Wide screens show the quote in the side column, so it is not repeated under the lanes. */
   hideQuote?: boolean
+  /** Phone layout from the design system: numbers on the canvas, rate line, breakdown group, Recipient group. */
+  design?: boolean
+  recipient?: RecipientRow
+  onOpenRecipient?: () => void
 }) {
   const { t } = useTranslation("app")
   const [openSend, setOpenSend] = useState(false)
@@ -195,6 +220,146 @@ export function SendAmountStep({
       return
     }
     onChangeAmount(cleaned)
+  }
+
+  if (design) {
+    const rateLine = rateReady ? `${getCurrencyNarrowSymbol(sendCurrency)}1 = ${getCurrencyNarrowSymbol(receiveCurrency)}${formatExchangeRateDisplay(displayRate)}` : null
+    const canSwap = sendable.some((c) => c.code === receiveCurrency)
+    return (
+      <View style={styles.dRoot}>
+        <View style={styles.dLane}>
+          <Text style={styles.dLabel}>{t("send.youSendLabel", { defaultValue: "You send" })}</Text>
+          <View style={styles.dRow}>
+            <View style={styles.dAmountWrap}>
+              <Text style={styles.dSymbol}>{sendSymbol}</Text>
+              <AppTextInput
+              value={sendAmount}
+              onChangeText={(v) => onChangeAmount(sanitizeAmountInput(v))}
+              onBlur={() => commitAmount(sendAmount)}
+              keyboardType="decimal-pad"
+              placeholder={amountPlaceholder}
+              placeholderTextColor={colors.subtle}
+              style={styles.dAmount}
+              maxLength={14}
+              accessibilityLabel={t("send.youSend")}
+              />
+            </View>
+            <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
+          </View>
+        </View>
+        <View style={styles.dDivider}>
+          <View style={styles.dLine} />
+          <Pressable
+            onPress={() => onChangeSendCurrency(receiveCurrency)}
+            disabled={!canSwap}
+            accessibilityRole="button"
+            accessibilityLabel={t("send.swap", { defaultValue: "Swap currencies" })}
+            style={[styles.dSwap, !canSwap && { opacity: 0.4 }]}
+          >
+            <DesignIcon name="swap" size={18} color={colors.text} />
+          </Pressable>
+          <View style={styles.dLine} />
+        </View>
+        <View style={styles.dLane}>
+          <Text style={styles.dLabel}>{t("send.theyGet", { defaultValue: "They get" })}</Text>
+          <View style={styles.dRow}>
+            <Text style={styles.dAmount} numberOfLines={1} adjustsFontSizeToFit>
+              {rateReady ? `${recvSymbol}${receiveDigits}` : `${recvSymbol}0.00`}
+            </Text>
+            <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
+          </View>
+        </View>
+
+        {rateLine ? (
+          <View style={styles.dRate}>
+            <View style={styles.dRateDot} />
+            <Text style={styles.dRateText}>{rateLine}</Text>
+          </View>
+        ) : null}
+
+        {limitText ? (
+          <View style={styles.limitError} accessibilityRole="alert">
+            <Text style={styles.limitErrorText}>{limitText}</Text>
+            {onSeeLimits ? (
+              <Pressable onPress={onSeeLimits} accessibilityRole="link" hitSlop={8} style={styles.limitLinkHit}>
+                <Text style={styles.limitLink}>{t("send.seeLimits", { defaultValue: "See limits" })}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : limitRange ? (
+          <Text style={styles.limitHint}>
+            {limitRange.min && limitRange.max
+              ? t("send.limitHint", { min: limitRange.min, max: limitRange.max, defaultValue: "Min {{min}} · Max {{max}} per transfer" })
+              : limitRange.max
+                ? t("send.limitHintMax", { max: limitRange.max, defaultValue: "Max {{max}} per transfer" })
+                : t("send.limitHintMin", { min: limitRange.min, defaultValue: "Min {{min}} per transfer" })}
+          </Text>
+        ) : null}
+
+        <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
+          <ListRow
+            title={t("send.transferFee", { defaultValue: "Transfer fee" })}
+            value={showProcessingFeeSkeleton ? "…" : processingFeeDisplay}
+            chevron={false}
+          />
+          <ListRow
+            title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
+            value={showProcessingFeeSkeleton ? "…" : formatMoney(totalToPay, sendCurrency)}
+            chevron={false}
+          />
+        </ListGroup>
+        {showBelowMinNotice ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.mobile.quoteBelowMinRub" }} /> : null}
+        {!ratesLoading && !rateReady && sendCurrency && receiveCurrency ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} /> : null}
+        {quoteNotice && !quotePreviewLoading ? <SendQuoteNotice notice={quoteNotice} /> : null}
+
+        <ListGroup title={t("send.recipientLabel", { defaultValue: "Recipient" })}>
+          {recipient ? (
+            <ListRow
+              leading={<Avatar name={recipient.full_name} size={40} />}
+              title={recipient.full_name}
+              subtitle={[recipient.bank_name, maskAccount(recipient.account_number)].filter(Boolean).join(" · ")}
+              value={t("send.change", { defaultValue: "Change" })}
+              onPress={onOpenRecipient}
+              chevron={false}
+            />
+          ) : (
+            <ListRow
+              leading={<DesignIcon name="user" size={22} color={colors.text} />}
+              title={t("send.aside.choose", { defaultValue: "Choose recipient" })}
+              subtitle={t("send.whoGetsMoney", { defaultValue: "Who gets the money" })}
+              onPress={onOpenRecipient}
+            />
+          )}
+        </ListGroup>
+
+        {sendPickerEnabled ? (
+          <SheetPicker
+            open={openSend}
+            title={t("send.youSend")}
+            items={sendable}
+            keyExtractor={(c) => c.code}
+            labelExtractor={(c) => `${c.code}${c.name ? ` · ${c.name}` : ""}`}
+            leadingExtractor={(c) => <CurrencyFlag code={c.code} flagSvg={c.flag_svg} size={20} />}
+            selectedId={sendCurrency}
+            onSelect={(c) => onChangeSendCurrency(c.code)}
+            onClose={() => setOpenSend(false)}
+          />
+        ) : null}
+        {receivePickerEnabled ? (
+          <SheetPicker
+            open={openRecv}
+            title={t("send.receiverGets")}
+            items={receivable}
+            keyExtractor={(c) => c.code}
+            labelExtractor={(c) => `${c.code}${c.name ? ` · ${c.name}` : ""}`}
+            leadingExtractor={(c) => <CurrencyFlag code={c.code} flagSvg={c.flag_svg} size={20} />}
+            selectedId={receiveCurrency}
+            onSelect={(c) => onChangeReceiveCurrency(c.code)}
+            onClose={() => setOpenRecv(false)}
+          />
+        ) : null}
+      </View>
+    )
   }
 
   return (
@@ -349,6 +514,21 @@ export function SendAmountStep({
 }
 
 const styles = StyleSheet.create({
+  dRoot: { gap: 16 },
+  dLane: { gap: 4 },
+  dAmountWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
+  dSymbol: { fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
+  dLabel: { fontSize: 13, lineHeight: 18, fontWeight: "500", color: colors.muted, fontFamily: onestFor("500") },
+  dRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  dAmount: { flex: 1, minWidth: 0, fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, letterSpacing: -0.5, paddingVertical: 0, fontFamily: onestFor("700"), fontVariant: ["tabular-nums"] },
+  dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  dPillCode: { fontSize: 15, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
+  dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },
+  dLine: { flex: 1, height: 1, backgroundColor: colors.border },
+  dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  dRate: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 99, backgroundColor: colors.surface },
+  dRateDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  dRateText: { fontSize: 14, fontWeight: "600", color: colors.text, fontFamily: onestFor("600") },
   limitHint: { marginTop: 8, fontSize: typeSize.meta, color: colors.muted },
   limitError: { marginTop: 10, padding: 12, gap: 4, borderRadius: radius.row, borderWidth: 1, borderColor: colors.dangerBorder, backgroundColor: colors.dangerSurface },
   limitErrorText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.dangerText },
