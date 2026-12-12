@@ -1173,7 +1173,6 @@
     "passwordMinLength": "Le mot de passe doit contenir au moins {{count}} caractères",
     "helpToast": "Besoin d’aide ? Contactez {{email}}",
     "passwordRuleLength": "Au moins {{count}} caractères",
-    "termsAnd": "et",
     "privacyLink": "Politique de confidentialité",
     "invalidCredentials": "E-mail ou mot de passe incorrect",
     "welcome": {

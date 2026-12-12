@@ -1337,7 +1337,6 @@
     "passwordMinLength": "Password must be at least {{count}} characters long",
     "helpToast": "Need assistance? Contact support at {{email}}",
     "passwordRuleLength": "At least {{count}} characters",
-    "termsAnd": "and",
     "privacyLink": "Privacy policy",
     "invalidCredentials": "Invalid email or password",
     "welcome": {

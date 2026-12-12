@@ -10,6 +10,7 @@ import { PrimaryButton } from "@/components/primary-button"
 import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
 import { useExternalLink } from "@/lib/external-link"
+import { LEGAL_URLS } from "@/lib/legal-links"
 import { supabase } from "@/lib/supabase"
 import { colors, type as typeSize } from "@/lib/theme"
 
@@ -68,19 +69,13 @@ export default function RegisterScreen() {
   return (
     <AuthFrame footer={<>
         <Text style={styles.terms}>
-          {t("auth.termsPrefix", { defaultValue: "By creating an account you agree to our" })}{" "}
+          {t("auth.termsPrefix", { defaultValue: "By continuing you accept the" })}{" "}
           <Text
             style={styles.termsLink}
-            onPress={() => void openLink("https://www.ciuna.com/terms", t("auth.termsLink", { defaultValue: "Terms" }))}
+            accessibilityRole="link"
+            onPress={() => void openLink(LEGAL_URLS.terms, t("auth.termsLink", { defaultValue: "Terms" }))}
           >
             {t("auth.termsLink", { defaultValue: "Terms" })}
-          </Text>{" "}
-          {t("auth.termsAnd", { defaultValue: "and" })}{" "}
-          <Text
-            style={styles.termsLink}
-            onPress={() => void openLink("https://www.ciuna.com/privacy", t("auth.privacyLink", { defaultValue: "Privacy Policy" }))}
-          >
-            {t("auth.privacyLink", { defaultValue: "Privacy Policy" })}
           </Text>
           .
         </Text>

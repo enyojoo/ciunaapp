@@ -1,3 +1,4 @@
+import { LEGAL_URLS } from "@/lib/legal-links"
 import { useTranslation } from "react-i18next"
 import { FileText } from "lucide-react-native"
 import { ScreenScroll } from "@/components/screen"
@@ -19,12 +20,12 @@ export default function LegalScreen() {
         <Row
           icon={<FileText size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
           label={t("more.privacyPolicy")}
-          onPress={() => void openLink("https://www.ciuna.com/privacy", t("more.privacyPolicy"))}
+          onPress={() => void openLink(LEGAL_URLS.privacy, t("more.privacyPolicy"))}
         />
         <Row
           icon={<FileText size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
           label={t("more.termsOfService")}
-          onPress={() => void openLink("https://www.ciuna.com/terms", t("more.termsOfService"))}
+          onPress={() => void openLink(LEGAL_URLS.terms, t("more.termsOfService"))}
           last
         />
       </GroupCard>

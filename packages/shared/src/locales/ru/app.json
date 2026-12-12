@@ -1179,7 +1179,6 @@
     "passwordMinLength": "Пароль должен содержать не менее {{count}} символов",
     "helpToast": "Нужна помощь? Напишите на {{email}}",
     "passwordRuleLength": "Не менее {{count}} символов",
-    "termsAnd": "и",
     "privacyLink": "Политику конфиденциальности",
     "invalidCredentials": "Неверный email или пароль",
     "welcome": {

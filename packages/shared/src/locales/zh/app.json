@@ -1337,7 +1337,6 @@
     "passwordMinLength": "密码至少需要 {{count}} 个字符",
     "helpToast": "需要帮助？请联系客服：{{email}}",
     "passwordRuleLength": "至少 {{count}} 个字符",
-    "termsAnd": "和",
     "privacyLink": "隐私政策",
     "invalidCredentials": "邮箱或密码不正确",
     "welcome": {

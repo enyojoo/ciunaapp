@@ -1173,7 +1173,6 @@
     "passwordMinLength": "La contraseña debe tener al menos {{count}} caracteres",
     "helpToast": "¿Necesitas ayuda? Contacta a {{email}}",
     "passwordRuleLength": "Al menos {{count}} caracteres",
-    "termsAnd": "y",
     "privacyLink": "Política de privacidad",
     "invalidCredentials": "Correo o contraseña incorrectos",
     "welcome": {

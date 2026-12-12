@@ -1337,7 +1337,6 @@
     "passwordMinLength": "A senha deve ter pelo menos {{count}} caracteres",
     "helpToast": "Precisa de ajuda? Fale com o suporte em {{email}}",
     "passwordRuleLength": "Pelo menos {{count}} caracteres",
-    "termsAnd": "e",
     "privacyLink": "Política de privacidade",
     "invalidCredentials": "E-mail ou senha incorretos",
     "welcome": {
