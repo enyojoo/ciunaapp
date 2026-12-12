@@ -1,3 +1,4 @@
+import { AuthFrame } from "@/components/auth-chrome"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
@@ -6,8 +7,6 @@ import { AuthTitle, AuthTopBar, PasswordEye, SocialAuth, AuthNotice, useAuthBack
 import { Field } from "@/components/field"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
-import { Screen } from "@/components/screen"
-import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
 import { useExternalLink } from "@/lib/external-link"
@@ -67,8 +66,31 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen keyboard>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <AuthFrame footer={<>
+        <Text style={styles.terms}>
+          {t("auth.termsPrefix", { defaultValue: "By creating an account you agree to our" })}{" "}
+          <Text
+            style={styles.termsLink}
+            onPress={() => void openLink("https://www.ciuna.com/terms", t("auth.termsLink", { defaultValue: "Terms" }))}
+          >
+            {t("auth.termsLink", { defaultValue: "Terms" })}
+          </Text>{" "}
+          {t("auth.termsAnd", { defaultValue: "and" })}{" "}
+          <Text
+            style={styles.termsLink}
+            onPress={() => void openLink("https://www.ciuna.com/privacy", t("auth.privacyLink", { defaultValue: "Privacy Policy" }))}
+          >
+            {t("auth.privacyLink", { defaultValue: "Privacy Policy" })}
+          </Text>
+          .
+        </Text>
+        <PrimaryButton
+          size="lg"
+          label={busy ? t("auth.creatingAccount", { defaultValue: "Creating account…" }) : t("auth.createAccount", { defaultValue: "Create account" })}
+          onPress={() => void onSubmit()}
+          busy={busy}
+        />
+</>}>
         <AuthTopBar onBack={goBack} />
         <AuthTitle>{t("auth.createAccountTitle", { defaultValue: "Create your account" })}</AuthTitle>
         <View style={styles.form}>
@@ -131,33 +153,7 @@ export default function RegisterScreen() {
             trailing={<PasswordEye show={show} onToggle={() => setShow((s) => !s)} />}
           />
         </View>
-      </ScrollView>
-      <StickyActionBar>
-        <Text style={styles.terms}>
-          {t("auth.termsPrefix", { defaultValue: "By creating an account you agree to our" })}{" "}
-          <Text
-            style={styles.termsLink}
-            onPress={() => void openLink("https://www.ciuna.com/terms", t("auth.termsLink", { defaultValue: "Terms" }))}
-          >
-            {t("auth.termsLink", { defaultValue: "Terms" })}
-          </Text>{" "}
-          {t("auth.termsAnd", { defaultValue: "and" })}{" "}
-          <Text
-            style={styles.termsLink}
-            onPress={() => void openLink("https://www.ciuna.com/privacy", t("auth.privacyLink", { defaultValue: "Privacy Policy" }))}
-          >
-            {t("auth.privacyLink", { defaultValue: "Privacy Policy" })}
-          </Text>
-          .
-        </Text>
-        <PrimaryButton
-          size="lg"
-          label={busy ? t("auth.creatingAccount", { defaultValue: "Creating account…" }) : t("auth.createAccount", { defaultValue: "Create account" })}
-          onPress={() => void onSubmit()}
-          busy={busy}
-        />
-      </StickyActionBar>
-    </Screen>
+      </AuthFrame>
   )
 }
 

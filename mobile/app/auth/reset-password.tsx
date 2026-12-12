@@ -1,3 +1,4 @@
+import { AuthFrame } from "@/components/auth-chrome"
 import { useEffect, useMemo, useState } from "react"
 import { ScrollView, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
@@ -6,8 +7,6 @@ import { AuthSubtitle, AuthTitle, AuthTopBar, PasswordEye, useAuthBack } from "@
 import { Field } from "@/components/field"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
-import { Screen } from "@/components/screen"
-import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { colors } from "@/lib/theme"
@@ -66,8 +65,14 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <Screen keyboard>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <AuthFrame footer={session ? <>
+          <PrimaryButton
+            size="lg"
+            label={busy ? t("auth.resetting", { defaultValue: "Resetting..." }) : t("auth.updatePassword", { defaultValue: "Update password" })}
+            onPress={() => void onSubmit()}
+            busy={busy}
+          />
+</> : null}>
       <AuthTopBar onBack={onBack} />
       <AuthTitle compact>{t("auth.resetPasswordTitle", { defaultValue: "Reset Password" })}</AuthTitle>
       <AuthSubtitle>
@@ -115,18 +120,7 @@ export default function ResetPasswordScreen() {
           />
         )}
       </View>
-      </ScrollView>
-      {session ? (
-        <StickyActionBar>
-          <PrimaryButton
-            size="lg"
-            label={busy ? t("auth.resetting", { defaultValue: "Resetting..." }) : t("auth.updatePassword", { defaultValue: "Update password" })}
-            onPress={() => void onSubmit()}
-            busy={busy}
-          />
-        </StickyActionBar>
-      ) : null}
-    </Screen>
+      </AuthFrame>
   )
 }
 

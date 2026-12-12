@@ -1,14 +1,13 @@
 import { useRouter } from "expo-router"
 import { useState } from "react"
-import { ScrollView, StyleSheet, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { AuthFrame } from "@/components/auth-chrome"
 import { BrandLogo } from "@/components/brand-logo"
 import { FlagIcon } from "@/components/flag-icon"
 import { LanguagePicker } from "@/components/language-picker"
 import { PrimaryButton } from "@/components/primary-button"
-import { Screen } from "@/components/screen"
 import { SheetPicker } from "@/components/sheet-picker"
-import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { AppText } from "@/components/ui/app-text"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { markWelcomeSeen } from "@/lib/welcome"
@@ -30,8 +29,14 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <Screen>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <>
+      <AuthFrame
+        hasOwnLogo
+        footer={
+        <PrimaryButton size="lg" label={t("auth.welcome.continue", { defaultValue: "Continue" })} onPress={() => void onContinue()} />
+        }
+      >
+        <View style={styles.page}>
         <View style={styles.top}>
           <BrandLogo height={32} />
           <AppText variant="largeTitle" accessibilityRole="header" style={styles.headline}>
@@ -50,10 +55,8 @@ export default function WelcomeScreen() {
           />
           <LanguagePicker asListRow />
         </ListGroup>
-      </ScrollView>
-      <StickyActionBar>
-        <PrimaryButton size="lg" label={t("auth.welcome.continue", { defaultValue: "Continue" })} onPress={() => void onContinue()} />
-      </StickyActionBar>
+        </View>
+      </AuthFrame>
       <SheetPicker
         open={regionOpen}
         title={t("auth.welcome.whereYouAre", { defaultValue: "Where you are" })}
@@ -65,13 +68,12 @@ export default function WelcomeScreen() {
         onSelect={() => setRegionOpen(false)}
         onClose={() => setRegionOpen(false)}
       />
-    </Screen>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: "space-between", paddingTop: space.xl, paddingHorizontal: 16, paddingBottom: space.lg, gap: space.xl },
+  page: { flexGrow: 1, justifyContent: "space-between", paddingTop: space.xl, gap: space.xl },
   top: { gap: space.md },
   headline: { ...textStyles.largeTitle, fontSize: 40, lineHeight: 44, letterSpacing: -0.8, marginTop: space.xl },
 })

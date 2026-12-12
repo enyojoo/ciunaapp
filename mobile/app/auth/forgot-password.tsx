@@ -1,3 +1,4 @@
+import { AuthFrame } from "@/components/auth-chrome"
 import { useEffect, useRef, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
@@ -6,8 +7,6 @@ import { AuthSubtitle, AuthTitle, AuthTopBar, useAuthBack } from "@/components/a
 import { Field } from "@/components/field"
 import { OtpCodeInput } from "@/components/otp-code-input"
 import { PrimaryButton } from "@/components/primary-button"
-import { Screen } from "@/components/screen"
-import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { setResetSession } from "@/lib/reset-session"
@@ -119,8 +118,18 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen keyboard>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <AuthFrame footer={step === "email" ? <>
+          <PrimaryButton
+            size="lg"
+            label={
+              busy
+                ? t("auth.sending", { defaultValue: "Sending…" })
+                : t("auth.sendVerificationCode", { defaultValue: "Send Verification Code" })
+            }
+            onPress={() => void onEmailSubmit()}
+            busy={busy}
+          />
+</> : null}>
       <AuthTopBar onBack={onBack} />
       <AuthTitle compact>
         {step === "email"
@@ -173,22 +182,7 @@ export default function ForgotPasswordScreen() {
           </>
         )}
       </View>
-      </ScrollView>
-      {step === "email" ? (
-        <StickyActionBar>
-          <PrimaryButton
-            size="lg"
-            label={
-              busy
-                ? t("auth.sending", { defaultValue: "Sending…" })
-                : t("auth.sendVerificationCode", { defaultValue: "Send Verification Code" })
-            }
-            onPress={() => void onEmailSubmit()}
-            busy={busy}
-          />
-        </StickyActionBar>
-      ) : null}
-    </Screen>
+      </AuthFrame>
   )
 }
 

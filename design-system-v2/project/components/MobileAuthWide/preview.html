@@ -1,0 +1,25 @@
+<!-- @dsCard group="Mobile" height=2000 width=1400 subtitle="Auth on tablet, laptop and desktop: one centred 440px card" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileAuthWide — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+
+var Or = function () { return D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })); };
+var Card = function () { var a = [].slice.call(arguments); return D(null, { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, background: 'var(--canvas)' }, h(C.Logo, { height: 28 }), h.apply(null, ['div', { style: { width: 440, maxWidth: '100%', background: 'var(--canvas)', border: '1px solid var(--hairline)', borderRadius: 28, padding: '24px 32px 32px', boxShadow: 'var(--shadow-raised)', display: 'flex', flexDirection: 'column', gap: 16 } }].concat(a))); };
+var Back = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Back', style: { alignSelf: 'flex-start' } }, h(C.Icon, { name: 'back', size: 20 })); };
+var H1 = function (t) { return h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, t); };
+var eye = h(C.Icon, { name: 'eye', size: 18 });
+var Tab = h(C.Browser, { width: 820, height: 880, url: 'app.ciuna.com/auth/login', caption: 'Tablet · 768px and up. The phone screen becomes one centred card, 440px wide, with the logo above it. The bottom bar is gone; the action sits under the form.' },
+  Card(Back(), H1('Welcome back'), h(C.SocialButton, { provider: 'apple' }, 'Sign in with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign in with Google'), Or(), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', placeholder: 'Your password', suffix: eye }), h(C.Button, { variant: 'ghost', style: { alignSelf: 'flex-start', padding: 0 } }, 'Forgot password?'), h(C.Button, { size: 'lg', block: true }, 'Sign in'), D(null, { textAlign: 'center', fontSize: 14, color: 'var(--ink-2)' }, 'New to Ciuna? ', h('b', { style: { color: 'var(--primary-text)' } }, 'Create an account'))));
+var Dk = h(C.Browser, { width: 1280, height: 880, url: 'app.ciuna.com/auth/register', caption: 'Desktop and laptop · 1024px and up. The same card, never wider than 440px. The terms line and Create account sit inline under the last field.' },
+  Card(Back(), H1('Create your account'), h(C.SocialButton, { provider: 'apple' }, 'Sign up with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign up with Google'), Or(), h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters', suffix: eye }), D('cn-row-meta', { textAlign: 'center' }, 'By continuing you accept the Terms and Privacy policy.'), h(C.Button, { size: 'lg', block: true }, 'Create account')));
+mount(D(null, { display: 'flex', flexDirection: 'column', gap: 36, alignItems: 'center', padding: '28px 24px 36px' }, Tab, Dk));
+</script>
+</body></html>

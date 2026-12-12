@@ -2,11 +2,10 @@ import { Link, useRouter } from "expo-router"
 import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { AuthFooter, AuthNotice, AuthTitle, AuthTopBar, PasswordEye, SocialAuth, useAuthBack } from "@/components/auth-chrome"
+import { AuthFrame, AuthFooter, AuthNotice, AuthTitle, AuthTopBar, PasswordEye, SocialAuth, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
-import { ScreenScroll } from "@/components/screen"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
@@ -96,7 +95,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <ScreenScroll keyboard contentStyle={styles.content}>
+    <AuthFrame>
       <AuthTopBar onBack={goBack} />
       <AuthTitle>{t("auth.welcomeBack", { defaultValue: "Welcome back" })}</AuthTitle>
       <View style={styles.form}>
@@ -161,7 +160,7 @@ export default function LoginScreen() {
           href="/auth/register"
         />
       </View>
-    </ScreenScroll>
+    </AuthFrame>
   )
 }
 

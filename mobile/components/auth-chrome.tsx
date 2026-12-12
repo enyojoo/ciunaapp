@@ -1,13 +1,54 @@
 import { type ReactNode } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { Link, useRouter, type Href } from "expo-router"
 import { ArrowLeft, Eye, EyeOff, HelpCircle } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import Svg, { Path } from "react-native-svg"
 import { BRAND } from "@ciuna/shared"
 import { useToast } from "@/components/toast-provider"
-import { LanguageChip } from "@/components/language-picker"
+import { BrandLogo } from "@/components/brand-logo"
+import { Screen } from "@/components/screen"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { colors, elevation, radius, space, textStyles, type as typeSize } from "@/lib/theme"
+
+/** Width at which auth stops being a full-bleed phone screen and becomes a centred card (the design's 768 breakpoint). */
+const AUTH_CARD_BREAKPOINT = 768
+const AUTH_CARD_WIDTH = 440
+
+/**
+ * The one shell for every signed-out screen. Under 768px it is the phone layout: 16px gutters and the main action in
+ * a bar pinned to the bottom. From 768px up it is a single centred card, 440px wide, on the canvas with the logo
+ * above it, and the action sits inline under the form so nothing stretches across a laptop screen.
+ */
+export function AuthFrame({ children, footer, hasOwnLogo = false }: { children: ReactNode; footer?: ReactNode; hasOwnLogo?: boolean }) {
+  const { width } = useWindowDimensions()
+  const wide = width >= AUTH_CARD_BREAKPOINT
+  if (!wide) {
+    return (
+      <Screen keyboard>
+        <ScrollView style={styles.frameScroll} contentContainerStyle={styles.frameContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+        {footer ? <StickyActionBar>{footer}</StickyActionBar> : null}
+      </Screen>
+    )
+  }
+  return (
+    <Screen keyboard>
+      <ScrollView style={styles.frameScroll} contentContainerStyle={styles.wideContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {hasOwnLogo ? null : (
+          <View style={styles.wideLogo}>
+            <BrandLogo height={28} />
+          </View>
+        )}
+        <View style={styles.card}>
+          {children}
+          {footer ? <View style={styles.cardFooter}>{footer}</View> : null}
+        </View>
+      </ScrollView>
+    </Screen>
+  )
+}
 
 export function useAuthBack() {
   const router = useRouter()
@@ -192,6 +233,23 @@ function AppleMark() {
 }
 
 const styles = StyleSheet.create({
+  frameScroll: { flex: 1 },
+  frameContent: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 16, paddingBottom: 24 },
+  wideContent: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 24 },
+  wideLogo: { marginBottom: 24 },
+  card: {
+    width: "100%",
+    maxWidth: AUTH_CARD_WIDTH,
+    backgroundColor: colors.paper,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 32,
+    paddingTop: 24,
+    paddingBottom: 32,
+    ...elevation.raised,
+  },
+  cardFooter: { marginTop: 8, gap: 12 },
   notice: { borderRadius: radius.row, padding: 12, marginBottom: 12 },
   noticeError: { backgroundColor: colors.dangerSurface },
   noticeWarn: { backgroundColor: colors.warningSurface },
