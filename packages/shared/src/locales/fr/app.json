@@ -1812,6 +1812,17 @@
         "title": "Invitez vos amis et gagnez",
         "body": "Partagez votre code et gagnez une commission sur leurs transferts."
       }
+    },
+    "soon": {
+      "badge": "Bientôt",
+      "move": {
+        "title": "Trajets",
+        "sub": "Courses et déménagement"
+      },
+      "home": {
+        "title": "Maison",
+        "sub": "Logement et services"
+      }
     }
   },
   "offline": {

@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
-  refer: { backgroundColor: colors.referBg, borderColor: colors.referBorder, maxWidth: 140 },
-  label: { fontSize: typeSize.meta, fontWeight: "600" },
+  refer: { backgroundColor: colors.referBg, borderColor: colors.referBg, maxWidth: 140 },
+  label: { fontSize: typeSize.meta, fontWeight: "700" },
   // A white ring with a hairline edge lifts the photo off the paper. Orange is kept for meaning (a dot when the account
   // needs action), not decoration, so it never reads as a "new story" ring.
   avatarRing: { padding: 2, borderRadius: 22, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.inputEdge },

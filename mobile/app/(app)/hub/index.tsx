@@ -32,6 +32,8 @@ export default function HomeScreen() {
   // Phones show two tiles per row and fill the screen. Wide web screens show them all in one row,
   // with a height cap so the tiles stay a sensible size instead of stretching across a big window.
   const wide = useCatalogGridColumns() > 2
+  // Lines the design shows as "Soon" until Office switches them on: they appear dashed after the live ones.
+  const soonSlugs = (loading || (lines.length === 0)) ? [] : ((["move", "home"] as const).filter((slug) => !lines.some((l) => l.slug === slug)))
   const perRow = wide ? Math.max(2, lines.length || 4) : 2
 
   useFocusRevalidate(revalidate)
@@ -107,6 +109,20 @@ export default function HomeScreen() {
                 })}
               </View>
             ))}
+            {soonSlugs.length > 0 ? (
+              <View style={styles.row}>
+                {soonSlugs.map((slug) => (
+                  <View key={slug} style={styles.cell}>
+                    <Tile
+                      slug={slug}
+                      title={t(`home.soon.${slug}.title`)}
+                      description={t(`home.soon.${slug}.sub`)}
+                      soon={t("home.soon.badge")}
+                    />
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
         )}
       </ScrollView>

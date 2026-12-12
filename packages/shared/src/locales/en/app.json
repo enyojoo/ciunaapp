@@ -1812,6 +1812,17 @@
         "title": "Invite friends, earn commission",
         "body": "Share your code and earn on their transfers."
       }
+    },
+    "soon": {
+      "badge": "Soon",
+      "move": {
+        "title": "Move",
+        "sub": "Rides and relocation"
+      },
+      "home": {
+        "title": "Home",
+        "sub": "Housing, utilities"
+      }
     }
   },
   "offline": {

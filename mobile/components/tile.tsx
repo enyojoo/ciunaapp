@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { Image } from "expo-image"
-import { Briefcase, Gift, GraduationCap, Send, ShoppingBasket, Sparkles, Utensils, type LucideIcon } from "lucide-react-native"
+import { Briefcase, Gift, House, Truck, GraduationCap, Send, ShoppingBasket, Sparkles, Utensils, type LucideIcon } from "lucide-react-native"
 import { designColors } from "@ciuna/shared/design"
 import { onestFor } from "@/lib/fonts"
 import { colors, elevation, illustration, radius, space, type as typeSize } from "@/lib/theme"
@@ -17,6 +17,8 @@ export const TILE_ART: Record<string, TileArt> = {
   mart: { ...illustration.tile.mart, icon: ShoppingBasket },
   send: { ...illustration.tile.send, icon: Send },
   experts: { ...illustration.tile.experts, icon: GraduationCap },
+  move: { ...illustration.tile.fallback, icon: Truck },
+  home: { ...illustration.tile.fallback, icon: House },
   /** Hero slides (not tiles). */
   refer: { ...illustration.tile.refer, icon: Gift },
   pick: { ...illustration.tile.food, icon: Sparkles },
@@ -53,6 +55,7 @@ export function Tile({
   slug,
   onPress,
   disabled,
+  soon,
 }: {
   title: string
   description?: string | null
@@ -60,12 +63,14 @@ export function Tile({
   slug?: string
   onPress?: () => void
   disabled?: boolean
+  /** Badge text for a line that is not open yet: the tile shows dashed and quiet and does nothing. */
+  soon?: string
 }) {
   const art = tileArtFor(slug ?? "")
   const tint = tintFor(slug ?? "")
   const Icon = art.icon
   const inner = (
-    <View style={styles.card}>
+    <View style={[styles.card, soon ? styles.soonCard : null]}>
       <View style={[styles.art, { backgroundColor: tint.bg }]}>
         {iconUrl ? (
           <Image source={{ uri: iconUrl }} style={styles.artImage} contentFit="contain" />
@@ -81,9 +86,14 @@ export function Tile({
           {description}
         </Text>
       ) : null}
+      {soon ? (
+        <View style={styles.soonBadge}>
+          <Text style={styles.soonText}>{soon}</Text>
+        </View>
+      ) : null}
     </View>
   )
-  if (!onPress || disabled) return inner
+  if (!onPress || disabled || soon) return inner
   return (
     <PressableScale onPress={onPress} haptics style={styles.press} accessibilityRole="button" accessibilityLabel={description ? `${title}. ${description}` : title}>
       {inner}
@@ -112,6 +122,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     ...elevation.raised,
   },
+  soonCard: { backgroundColor: "transparent", borderWidth: 1, borderStyle: "dashed", borderColor: colors.inputEdge, shadowOpacity: 0, elevation: 0, boxShadow: undefined } as object,
+  soonBadge: { position: "absolute", top: 12, right: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.fill },
+  soonText: { fontSize: 11, fontWeight: "700", color: colors.muted },
   skeletonCard: { gap: 8, shadowOpacity: 0, elevation: 0 },
   art: { width: 56, height: 56, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   artImage: { width: 40, height: 40 },

@@ -1812,6 +1812,17 @@
         "title": "Invita a tus amigos y gana",
         "body": "Comparte tu código y gana una comisión por sus envíos."
       }
+    },
+    "soon": {
+      "badge": "Pronto",
+      "move": {
+        "title": "Movilidad",
+        "sub": "Viajes y mudanzas"
+      },
+      "home": {
+        "title": "Hogar",
+        "sub": "Vivienda y servicios"
+      }
     }
   },
   "offline": {
