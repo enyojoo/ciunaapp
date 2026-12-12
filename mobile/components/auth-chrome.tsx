@@ -1,7 +1,8 @@
 import { type ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { Link, useRouter, type Href } from "expo-router"
-import { ArrowLeft, Eye, EyeOff, HelpCircle } from "lucide-react-native"
+import { Eye, EyeOff, HelpCircle } from "lucide-react-native"
+import { BackButton } from "@/components/ui/back-button"
 import { useTranslation } from "react-i18next"
 import Svg, { Path } from "react-native-svg"
 import { BRAND } from "@ciuna/shared"
@@ -64,15 +65,7 @@ export function AuthTopBar({ onBack }: { onBack?: () => void }) {
   const { t } = useTranslation("app")
   return (
     <View style={styles.topBar}>
-      <Pressable
-        onPress={onBack ?? fallback}
-        style={styles.backCircle}
-        accessibilityRole="button"
-        accessibilityLabel={t("common.back", { defaultValue: "Back" })}
-        hitSlop={4}
-      >
-        <ArrowLeft size={20} color={colors.text} strokeWidth={2} />
-      </Pressable>
+      <BackButton onPress={onBack ?? fallback} label={t("common.back", { defaultValue: "Back" })} />
     </View>
   )
 }

@@ -22,6 +22,7 @@ import type { BitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import type { CurrencyRow } from "@/lib/types"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { DesignIcon } from "@/components/ui/icon"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Avatar } from "@/components/avatar"
 import { onestFor } from "@/lib/fonts"
 import { maskAccount } from "@/lib/mask-account"
@@ -299,12 +300,14 @@ export function SendAmountStep({
         <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
           <ListRow
             title={t("send.transferFee", { defaultValue: "Transfer fee" })}
-            value={showProcessingFeeSkeleton ? "…" : processingFeeDisplay}
+            value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
+            trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
             chevron={false}
           />
           <ListRow
             title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
-            value={showProcessingFeeSkeleton ? "…" : formatMoney(totalToPay, sendCurrency)}
+            value={showProcessingFeeSkeleton ? undefined : formatMoney(totalToPay, sendCurrency)}
+            trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
             chevron={false}
           />
         </ListGroup>

@@ -14,6 +14,7 @@ import { useRouter } from "expo-router"
 import { MapPin } from "lucide-react-native"
 import { Icon } from "@/components/ui/icon"
 import { NavBar } from "@/components/ui/nav-bar"
+import { BackButton } from "@/components/ui/back-button"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { CommunityPill } from "@/components/community-picker"
@@ -31,9 +32,7 @@ export function goBack(router: ReturnType<typeof useRouter>, backHref: string) {
 export function HeroBack({ label, onPress }: { label: string; onPress: () => void }) {
   const ios = Platform.OS === "ios"
   return (
-    <PressableScale onPress={onPress} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={label} hitSlop={8} style={styles.backHit}>
-      <Icon name="back" size={ios ? 22 : 24} color={colors.text} strokeWidth={2.2} />
-    </PressableScale>
+    <BackButton onPress={onPress} label={label} />
   )
 }
 

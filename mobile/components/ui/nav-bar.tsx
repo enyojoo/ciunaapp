@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { AppText } from "@/components/ui/app-text"
 import { Icon } from "@/components/ui/icon"
+import { BackButton } from "@/components/ui/back-button"
 import { IconButton } from "@/components/ui/icon-button"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { colors, space, type as typeSize } from "@/lib/theme"
@@ -98,9 +99,7 @@ export function NavBar({
         <Icon name="back" size={ios ? 17 : 20} color={colors.text} strokeWidth={2.4} />
       </IconButton>
     ) : (
-      <PressableScale onPress={onBack} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={backLabel} hitSlop={8} style={styles.back}>
-        <Icon name="back" size={ios ? 22 : 24} color={colors.text} strokeWidth={2.2} />
-      </PressableScale>
+      <BackButton onPress={onBack} label={backLabel} />
     )
   ) : null
 

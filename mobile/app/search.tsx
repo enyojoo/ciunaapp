@@ -1,9 +1,10 @@
+import { BackButton } from "@/components/ui/back-button"
 import { HighlightProvider } from "@/components/highlight"
 import { FilterChips } from "@/components/filter-chips"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
-import { ArrowLeft, Clock, Search as SearchIcon, X } from "lucide-react-native"
+import { Clock, Search as SearchIcon, X } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { ExpertDirectoryCard, expertProfilePath } from "@/components/expert-catalog"
@@ -138,15 +139,7 @@ export default function SearchScreen() {
     <HighlightProvider query={text}>
     <Screen edges={["top", "left", "right"]}>
       <View style={styles.header}>
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("search.back", { defaultValue: "Back" })}
-          hitSlop={8}
-          style={styles.back}
-        >
-          <ArrowLeft size={22} color={colors.text} strokeWidth={2.2} />
-        </Pressable>
+        <BackButton onPress={goBack} label={t("search.back", { defaultValue: "Back" })} />
         <View style={styles.field}>
           <SearchIcon size={18} color={colors.muted} strokeWidth={2.2} />
           <AppTextInput

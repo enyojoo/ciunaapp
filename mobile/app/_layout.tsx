@@ -3,7 +3,7 @@ import { OfflineBanner } from "@/components/offline-banner"
 import "../global.css"
 import "@/lib/web-crypto"
 import { useFonts } from "expo-font"
-import { Stack } from "expo-router"
+import { Stack, useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
@@ -20,7 +20,8 @@ import { AuthProvider, useAuth } from "@/lib/auth-context"
 import { PushRegistration } from "@/components/push-registration"
 import { ExternalLinkProvider } from "@/lib/external-link"
 import { installErrorReporting, reportClientError } from "@/lib/error-reporting"
-import { fontFiles, installOnestEverywhere } from "@/lib/fonts"
+import { BackButton } from "@/components/ui/back-button"
+import { fontFiles, installOnestEverywhere, onestFor } from "@/lib/fonts"
 import { hydrateLocale } from "@/lib/i18n"
 import { ResponsiveLayoutProvider } from "@/lib/responsive-layout"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -42,6 +43,14 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 }
 
 installOnestEverywhere()
+
+/** The design's Back control inside native stack headers. */
+function StackBack() {
+  const router = useRouter()
+  const { t } = useTranslation("common")
+  // A deep link has no history: Back then goes Home instead of disappearing.
+  return <BackButton onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} label={t("back", { defaultValue: "Back" })} />
+}
 
 export default function RootLayout() {
   const { t } = useTranslation("app")
@@ -91,8 +100,9 @@ export default function RootLayout() {
                         headerStyle: { backgroundColor: colors.paper },
                         headerShadowVisible: false,
                         headerTintColor: colors.text,
-                        headerBackButtonDisplayMode: "minimal",
-                        headerTitleStyle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
+                        headerBackVisible: false,
+                        headerLeft: () => <StackBack />,
+                        headerTitleStyle: { fontSize: 17, fontWeight: "600", color: colors.text, fontFamily: onestFor("600") },
                         headerTitleAlign: "center",
                         animationDuration: 180,
                         // Screens that show a header get the native one (system back, swipe, iOS glass). Screens with a
