@@ -34,7 +34,8 @@ Every customer-app route now has a card.
 | Favourites, Referrals, Profile | `favourites`, `referrals`, `profile` | `MobileRewards` |
 | Security, PIN setup, Delete account | `security`, `pin-setup`, `delete-account` | `MobileSecurity` |
 | Account, PIN entry | `(app)/more`, `pin` | `MobileAccount` |
-| Sign in, create account, reset by emailed code | `auth/*` | `MobileAuth` |
+| Onboarding, phone sign-in, code | `auth/login` | `MobileAuth` |
+| Register, forgot and reset password | `auth/*` | `MobileSignup` |
 | Receipt, payment failed, expired, offline | `receipt/*`, `pay/[id]` | `MobileStates` |
 | Legal | `legal` | `MobileBrowse` |
 

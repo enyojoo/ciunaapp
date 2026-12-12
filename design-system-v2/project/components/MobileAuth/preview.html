@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=2300 subtitle="Sign in and create account as built: Apple and Google first, then email and password; reset by emailed code. Language chip and Help on every auth screen" -->
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Onboarding: region and language first, phone sign-in, one-time code" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileAuth — preview</title></head><body>
 <div id="root"></div>
@@ -14,23 +14,18 @@ var Refer = function (t) { return h('span', { style: { display: 'inline-flex', a
 var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
 var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
 
-var Row5 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 40, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
-var Top = function (back) { return D(null, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 16px', minHeight: 52 }, back ? h('button', { className: 'cn-iconbtn', 'aria-label': 'Back' }, h(C.Icon, { name: 'back', size: 22 })) : h('button', { type: 'button', className: 'cn-chip', style: { minHeight: 36 } }, h(C.Icon, { name: 'globe', size: 16 }), 'EN', h(C.Icon, { name: 'down', size: 14 })), h('button', { className: 'cn-iconbtn', 'aria-label': 'Help' }, h(C.Icon, { name: 'support', size: 20 }))); };
-var Or = function () { return D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'Or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })); };
-var Body = function () { var a = [].slice.call(arguments); return Sc.apply(null, [{ gap: 16, padding: '8px 16px 0' }].concat(a)); };
-var P1 = h(C.Phone, { caption: 'Sign in. The language chip (a globe and the code, no flag: a flag is a country) opens the language sheet; Help opens support. Apple and Google come first, email and password follow.' }, Top(false),
-  Body(h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700, textAlign: 'center' } }, 'Welcome back'), h(C.SocialButton, { provider: 'apple', size: 'md' }, 'Sign in with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign in with Google'), Or(), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', placeholder: 'Enter your password', suffix: h(C.Icon, { name: 'eye', size: 18 }) }), h(C.Button, { variant: 'ghost', style: { alignSelf: 'flex-start', padding: 0 } }, 'Forgot password?'), h(C.Button, { size: 'lg', block: true }, 'Sign in')),
-  D(null, { textAlign: 'center', padding: '0 0 40px', fontSize: 14, color: 'var(--ink-2)' }, "Don't have an account? ", h('b', { style: { color: 'var(--primary-text)' } }, 'Sign up')));
-var P2 = h(C.Phone, { caption: 'Create an account. Terms in one line at the top; Apple and Google first; name, email and password with a live rule that turns green when met.' }, Top(false),
-  Body(h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700, textAlign: 'center' } }, 'Create an account'), D('cn-row-meta', { textAlign: 'center' }, 'By creating an account you agree to our ', h('b', { style: { color: 'var(--primary-text)' } }, 'Terms')), h(C.SocialButton, { provider: 'apple' }, 'Sign up with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign up with Google'), Or(), h(C.Field, { label: 'Full name', placeholder: 'Jane Doe' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', placeholder: 'Create a password', hint: 'At least 8 characters' }), h(C.Button, { size: 'lg', block: true }, 'Create account')),
-  D(null, { textAlign: 'center', padding: '0 0 40px', fontSize: 14, color: 'var(--ink-2)' }, 'Already have an account? ', h('b', { style: { color: 'var(--primary-text)' } }, 'Sign in')));
-var P3 = h(C.Phone, { caption: 'Forgot password, step 1. One field; the next screen never says whether the email has an account.' }, Top(true),
-  Body(h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Reset your password'), D('cn-row-meta', { fontSize: 15 }, 'Enter your email and we will send you a 6-digit code.'), h(C.Field, { label: 'Email', placeholder: 'you@example.com', error: 'Enter a valid email address' }), h(C.Button, { size: 'lg', block: true }, 'Send code')));
-var P4 = h(C.Phone, { caption: 'Step 2. Six boxes with autofill from the email; resend after a timer; the code is checked as soon as the sixth digit is entered.' }, Top(true),
-  Body(h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'We sent it to ada@example.com. ', h('b', { style: { color: 'var(--primary-text)' } }, 'Change')), D(null, { display: 'flex', gap: 8 }, [4, 8, 2, 7, '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 56, justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--ink)', borderColor: i === 4 ? 'var(--primary)' : undefined } }, n); })), D('cn-row-meta', null, 'Resend code in 0:42')));
-var P5 = h(C.Phone, { caption: 'Step 3. A new password with the same live rule, then back to sign in with a confirmation toast.' }, Top(true),
-  Body(h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Choose a new password'), h(C.Field, { label: 'New password', placeholder: 'Create a password', hint: 'At least 8 characters' }), h(C.Field, { label: 'Repeat password', placeholder: 'Repeat it' }), h(C.Button, { size: 'lg', block: true }, 'Save password')));
-mount(Row5(P1, P2, P3, P4, P5));
+mount(Row3(
+ h(C.Phone, { caption: 'Welcome. Region and language are the first decisions, detected and confirmable.' }, Sc({ gap: 20, padding: '24px 16px 0' }, h(C.Logo, { height: 32 }), h('h1', { style: { fontSize: 40, lineHeight: '44px', fontWeight: 700, letterSpacing: '-.02em', marginTop: 24 } }, 'Everything for life abroad'), D('cn-row-meta', { fontSize: 16 }, 'Order food, shop, send money home and book experts. One account.'),
+  D(null, { flex: 1 }), h(C.Group, { title: 'Where you are' }, h(C.ListRow, { lead: h(C.Flag, { code: 'RU', size: 32 }), title: 'Russia', meta: 'Rouble · cards and SBP' }), h(C.ListRow, { icon: 'globe', title: 'Language', value: 'Русский' }))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue'))),
+ h(C.Phone, { caption: 'Sign in. Phone first for the region; email and Apple/Google as alternatives. Mask comes from the region pack.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Your phone number'), D('cn-row-meta', { fontSize: 15 }, 'We will text you a code.'),
+  h(C.Field, { label: 'Phone number', prefix: '+7', placeholder: '900 123-45-67' }), h(C.Button, { size: 'lg', block: true }, 'Get a code'),
+  D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
+  h(C.SocialButton, { provider: 'apple' }), h(C.SocialButton, { provider: 'google' }), h(C.Button, { variant: 'ghost' }, 'Use email instead'))),
+ h(C.Phone, { caption: 'One-time code. Auto-fill from SMS, resend timer, change number link.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'Sent to +7 900 123-45-67. ', h('b', { style: { color: 'var(--primary-text)' } }, 'Change')),
+  D(null, { display: 'flex', gap: 10 }, [4, 8, 2, '', '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 60, justifyContent: 'center', fontSize: 24, fontWeight: 700, color: 'var(--ink)', borderColor: i === 3 ? 'var(--primary)' : undefined } }, n); })),
+  D('cn-row-meta', null, 'Resend code in 0:42')), h(C.Keypad, null), D(null, { height: 20 }))
+));
 
 </script>
 </body></html>
