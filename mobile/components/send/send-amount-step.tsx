@@ -27,7 +27,7 @@ import { Avatar } from "@/components/avatar"
 import { onestFor } from "@/lib/fonts"
 import { maskAccount } from "@/lib/mask-account"
 import type { RecipientRow } from "@/lib/types"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { colors, elevation, radius, type as typeSize } from "@/lib/theme"
 
 export const SEND_DEFAULT_AMOUNT = "10"
 
@@ -228,46 +228,48 @@ export function SendAmountStep({
     const canSwap = sendable.some((c) => c.code === receiveCurrency)
     return (
       <View style={styles.dRoot}>
-        <View style={styles.dLane}>
-          <Text style={styles.dLabel}>{t("send.youSendLabel", { defaultValue: "You send" })}</Text>
-          <View style={styles.dRow}>
-            <View style={styles.dAmountWrap}>
-              <Text style={styles.dSymbol}>{sendSymbol}</Text>
-              <AppTextInput
-              value={sendAmount}
-              onChangeText={(v) => onChangeAmount(sanitizeAmountInput(v))}
-              onBlur={() => commitAmount(sendAmount)}
-              keyboardType="decimal-pad"
-              placeholder={amountPlaceholder}
-              placeholderTextColor={colors.subtle}
-              style={styles.dAmount}
-              maxLength={14}
-              accessibilityLabel={t("send.youSend")}
-              />
+        <View style={styles.dFrame}>
+          <View style={styles.dLane}>
+            <Text style={styles.dLabel}>{t("send.youSendLabel", { defaultValue: "You send" })}</Text>
+            <View style={styles.dRow}>
+              <View style={styles.dAmountWrap}>
+                <Text style={styles.dSymbol}>{sendSymbol}</Text>
+                <AppTextInput
+                value={sendAmount}
+                onChangeText={(v) => onChangeAmount(sanitizeAmountInput(v))}
+                onBlur={() => commitAmount(sendAmount)}
+                keyboardType="decimal-pad"
+                placeholder={amountPlaceholder}
+                placeholderTextColor={colors.subtle}
+                style={styles.dAmount}
+                maxLength={14}
+                accessibilityLabel={t("send.youSend")}
+                />
+              </View>
+              <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
             </View>
-            <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
           </View>
-        </View>
-        <View style={styles.dDivider}>
-          <View style={styles.dLine} />
-          <Pressable
-            onPress={() => onChangeSendCurrency(receiveCurrency)}
-            disabled={!canSwap}
-            accessibilityRole="button"
-            accessibilityLabel={t("send.swap", { defaultValue: "Swap currencies" })}
-            style={[styles.dSwap, !canSwap && { opacity: 0.4 }]}
-          >
-            <DesignIcon name="swap" size={18} color={colors.text} />
-          </Pressable>
-          <View style={styles.dLine} />
-        </View>
-        <View style={styles.dLane}>
-          <Text style={styles.dLabel}>{t("send.theyGet", { defaultValue: "They get" })}</Text>
-          <View style={styles.dRow}>
-            <Text style={styles.dAmount} numberOfLines={1} adjustsFontSizeToFit>
-              {rateReady ? `${recvSymbol}${receiveDigits}` : `${recvSymbol}0.00`}
-            </Text>
-            <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
+          <View style={styles.dDivider}>
+            <View style={styles.dLine} />
+            <Pressable
+              onPress={() => onChangeSendCurrency(receiveCurrency)}
+              disabled={!canSwap}
+              accessibilityRole="button"
+              accessibilityLabel={t("send.swap", { defaultValue: "Swap currencies" })}
+              style={[styles.dSwap, !canSwap && { opacity: 0.4 }]}
+            >
+              <DesignIcon name="swap" size={18} color={colors.text} />
+            </Pressable>
+            <View style={styles.dLine} />
+          </View>
+          <View style={styles.dLane}>
+            <Text style={styles.dLabel}>{t("send.theyGet", { defaultValue: "They get" })}</Text>
+            <View style={styles.dRow}>
+              <Text style={styles.dAmount} numberOfLines={1} adjustsFontSizeToFit>
+                {rateReady ? `${recvSymbol}${receiveDigits}` : `${recvSymbol}0.00`}
+              </Text>
+              <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
+            </View>
           </View>
         </View>
 
@@ -518,17 +520,18 @@ export function SendAmountStep({
 
 const styles = StyleSheet.create({
   dRoot: { gap: 16 },
+  dFrame: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 16, gap: 8, ...elevation.raised },
   dLane: { gap: 4 },
   dAmountWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
   dSymbol: { fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
   dLabel: { fontSize: 13, lineHeight: 18, fontWeight: "500", color: colors.muted, fontFamily: onestFor("500") },
   dRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   dAmount: { flex: 1, minWidth: 0, fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, letterSpacing: -0.5, paddingVertical: 0, fontFamily: onestFor("700"), fontVariant: ["tabular-nums"] },
-  dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.fill },
   dPillCode: { fontSize: 15, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
   dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },
   dLine: { flex: 1, height: 1, backgroundColor: colors.border },
-  dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" },
   dRate: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 99, backgroundColor: colors.surface },
   dRateDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   dRateText: { fontSize: 14, fontWeight: "600", color: colors.text, fontFamily: onestFor("600") },

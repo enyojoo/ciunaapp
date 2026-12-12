@@ -169,7 +169,7 @@
   }
 
   /* ---------- Send ---------- */
-  function CurrencyPill(p) { return h('button', { type: 'button', className: 'cn-curpill' }, h(Flag, { code: p.flag, size: 22 }), h('b', null, p.code), h(Icon, { name: 'down', size: 16 })); }
+  function CurrencyPill(p) { return h('button', { type: 'button', className: 'cn-curpill', style: p.style }, h(Flag, { code: p.flag, size: 22 }), h('b', null, p.code), h(Icon, { name: 'down', size: 16 })); }
   function RateLine(p) {
     return h('div', { className: 'cn-rate' }, h('span', { className: 'cn-rate-dot' }), h('span', null, p.children), p.hold && h('span', { className: 'cn-rate-hold' }, p.hold));
   }
