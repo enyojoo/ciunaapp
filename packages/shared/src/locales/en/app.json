@@ -1289,7 +1289,7 @@
     "creatingAccount": "Creating Account...",
     "createAccount": "Create account",
     "alreadyHaveAccount": "Already have an account?",
-    "signInLink": "Sign In",
+    "signInLink": "Sign in",
     "registrationDisabled": "New registrations are currently disabled. Please sign in if you already have an account.",
     "registrationClosedBanner": "Public registration is closed.",
     "accountTemporarilyLocked": "Account is temporarily locked. Please try again in {{minutes}} minutes.",

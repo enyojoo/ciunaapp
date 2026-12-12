@@ -3,7 +3,7 @@ import { useRouter } from "expo-router"
 import { useState } from "react"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { AuthTitle, AuthTopBar, PasswordEye, SocialAuth, AuthNotice, useAuthBack } from "@/components/auth-chrome"
+import { AuthFooter, AuthTitle, AuthTopBar, PasswordEye, SocialAuth, AuthNotice } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
@@ -23,7 +23,7 @@ export default function RegisterScreen() {
   const { showError } = useToast()
   const { openLink } = useExternalLink()
   const router = useRouter()
-  const goBack = useAuthBack()
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/auth/login"))
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -84,6 +84,12 @@ export default function RegisterScreen() {
           label={busy ? t("auth.creatingAccount", { defaultValue: "Creating account…" }) : t("auth.createAccount", { defaultValue: "Create account" })}
           onPress={() => void onSubmit()}
           busy={busy}
+        />
+        <AuthFooter
+          replace
+          prompt={t("auth.alreadyHaveAccount", { defaultValue: "Already have an account?" })}
+          action={t("auth.signInLink", { defaultValue: "Sign in" })}
+          href="/auth/login"
         />
 </>}>
         <AuthTopBar onBack={goBack} />

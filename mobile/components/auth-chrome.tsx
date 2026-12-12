@@ -177,12 +177,12 @@ export function OrDivider({ label = "Or" }: { label?: string }) {
   )
 }
 
-export function AuthFooter({ prompt, href, action }: { prompt: string; href: Href; action: string }) {
+export function AuthFooter({ prompt, href, action, replace }: { prompt: string; href: Href; action: string; /** Swap this screen instead of stacking another on top (sign in and sign up point at each other). */ replace?: boolean }) {
   return (
     <View style={styles.footer}>
       <Text style={styles.footerMuted}>{prompt} </Text>
-      <Link href={href} asChild>
-        <Pressable hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}>
+      <Link href={href} replace={replace} asChild>
+        <Pressable hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} accessibilityRole="link">
           <Text style={styles.footerLink}>{action}</Text>
         </Pressable>
       </Link>

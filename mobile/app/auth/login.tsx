@@ -158,6 +158,7 @@ export default function LoginScreen() {
           prompt={t("auth.newToCiuna", { defaultValue: "New to Ciuna?" })}
           action={t("auth.createAccountLink", { defaultValue: "Create an account" })}
           href="/auth/register"
+          replace
         />
       </View>
     </AuthFrame>
