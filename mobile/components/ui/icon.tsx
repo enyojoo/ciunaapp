@@ -1,4 +1,6 @@
 import { Platform, type ColorValue } from "react-native"
+import Svg, { Path } from "react-native-svg"
+import { DESIGN_ICON_PATHS, type DesignIconName } from "./design-icon-paths"
 import { SymbolView, type SFSymbol } from "expo-symbols"
 import {
   ArrowLeft, BadgeCheck, Inbox, Bell, Briefcase, Candy, Cookie, CupSoda, Droplets, Flame, Footprints, Smartphone, Snowflake, Soup, Sunrise, Wheat, ChevronLeft, Check, ChevronRight, Clock, CircleHelp, FileText, Gauge, Gift, Globe, GraduationCap, Heart, History, House,
@@ -65,12 +67,24 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS
 
+/**
+ * App icon names that exist in the design system's own icon set. These draw the design's paths (24px grid, 1.75 stroke,
+ * round caps) on every platform, so an icon looks the same on iOS, Android and web. Names not listed fall back to
+ * SF Symbols / Lucide until the design adds them.
+ */
+const DESIGN_NAME: Partial<Record<IconName, DesignIconName>> = {
+  home: "home", activity: "activity", inbox: "inbox", account: "user", search: "search", gift: "gift", heart: "heart",
+  cart: "cart", chevronRight: "chevron", chevronLeft: "back", back: "back", plus: "plus", minus: "minus", check: "check",
+  close: "x", bell: "bell", lock: "lock", shield: "shield", globe: "globe", help: "info", bank: "store", clock: "clock",
+  send: "send", food: "food", mart: "bag", experts: "expert", document: "receipt", verified: "verified",
+}
+
 export function Icon({
   name,
   size = 22,
   color,
   filled,
-  strokeWidth = 2,
+  strokeWidth,
 }: {
   name: IconName
   size?: number
@@ -79,9 +93,18 @@ export function Icon({
   filled?: boolean
   strokeWidth?: number
 }) {
+  const designName = DESIGN_NAME[name]
+  if (designName) {
+    const fill = filled && name === "heart" ? (color as string) : "none"
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d={DESIGN_ICON_PATHS[designName]} fill={fill} stroke={color as string} strokeWidth={strokeWidth ?? 1.75} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    )
+  }
   const entry: Entry = ICONS[name]
   const Fallback = entry.lucide
-  const lucide = <Fallback size={size} color={color as string} strokeWidth={strokeWidth} fill={filled && name === "heart" ? (color as string) : "none"} />
+  const lucide = <Fallback size={size} color={color as string} strokeWidth={strokeWidth ?? 2} fill={filled && name === "heart" ? (color as string) : "none"} />
   if (Platform.OS !== "ios") return lucide
   return (
     <SymbolView
@@ -93,5 +116,14 @@ export function Icon({
       style={{ width: size, height: size }}
       fallback={lucide}
     />
+  )
+}
+
+/** An icon straight from the design set by its design name (for names the app does not use elsewhere, such as `truck`). */
+export function DesignIcon({ name, size = 24, color, strokeWidth = 1.75 }: { name: DesignIconName; size?: number; color: ColorValue; strokeWidth?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d={DESIGN_ICON_PATHS[name]} stroke={color as string} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
   )
 }

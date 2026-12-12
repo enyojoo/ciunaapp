@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Gift, Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "./avatar"
 import { PressableScale } from "@/components/ui/pressable-scale"
@@ -32,7 +32,7 @@ export function AppHeader() {
           style={styles.iconBtn}
           hitSlop={6}
         >
-          <Search size={20} color={colors.text} strokeWidth={2} />
+          <Icon name="search" size={20} color={colors.text} />
         </PressableScale>
         <PressableScale
           onPress={() => router.push("/referrals")}
@@ -42,7 +42,7 @@ export function AppHeader() {
           style={[styles.pill, styles.refer]}
           hitSlop={8}
         >
-          <Gift size={16} color={colors.refer} strokeWidth={2} />
+          <Icon name="gift" size={16} color={colors.refer} />
           <Text style={[styles.label, { color: colors.refer }]} numberOfLines={1}>
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </Text>
