@@ -87,6 +87,7 @@ export default function RegisterScreen() {
         />
         <AuthFooter
           replace
+          tight
           prompt={t("auth.alreadyHaveAccount", { defaultValue: "Already have an account?" })}
           action={t("auth.signInLink", { defaultValue: "Sign in" })}
           href="/auth/login"

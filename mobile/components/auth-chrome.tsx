@@ -177,9 +177,9 @@ export function OrDivider({ label = "Or" }: { label?: string }) {
   )
 }
 
-export function AuthFooter({ prompt, href, action, replace }: { prompt: string; href: Href; action: string; /** Swap this screen instead of stacking another on top (sign in and sign up point at each other). */ replace?: boolean }) {
+export function AuthFooter({ prompt, href, action, replace, tight }: { prompt: string; href: Href; action: string; /** Inside a footer bar that already spaces its children by 8: add 8 more so the link sits 16 under the button, as on sign in. */ tight?: boolean; /** Swap this screen instead of stacking another on top (sign in and sign up point at each other). */ replace?: boolean }) {
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, tight && styles.footerTight]}>
       <Text style={styles.footerMuted}>{prompt} </Text>
       <Link href={href} replace={replace} asChild>
         <Pressable hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} accessibilityRole="link">
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     ...elevation.raised,
   },
-  cardFooter: { marginTop: 8, gap: 12 },
+  cardFooter: { marginTop: 8, gap: 8 },
   notice: { borderRadius: radius.row, padding: 12, marginBottom: 12 },
   noticeError: { backgroundColor: colors.dangerSurface },
   noticeWarn: { backgroundColor: colors.warningSurface },
@@ -304,6 +304,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 16,
   },
+  footerTight: { marginTop: 8 },
   footerMuted: { fontSize: 14, color: colors.muted },
   footerLink: { fontSize: 14, fontWeight: "600", color: colors.primary },
   eye: { height: 44, width: 44, alignItems: "center", justifyContent: "center" },
