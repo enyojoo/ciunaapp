@@ -11,7 +11,8 @@
     "logout": "退出登录",
     "login": "登录",
     "orders": "订单",
-    "account": "账户"
+    "account": "账户",
+    "inbox": "消息"
   },
   "more": {
     "title": "更多",

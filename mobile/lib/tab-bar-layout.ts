@@ -3,15 +3,15 @@ import { TAB_BAR_CONTENT_HEIGHT } from "@/lib/layout-metrics"
 
 const TAB_BAR_PADDING_TOP = 8
 
-const MAIN_TAB_SEGMENTS = new Set(["hub", "activities", "more"])
+const MAIN_TAB_SEGMENTS = new Set(["hub", "activities", "inbox", "more"])
 
 /**
- * True on the three tab roots (Home, Activities, Account). The tab bar shows only there: Food, Mart, store, product,
+ * True on the three tab roots (Home, Activity, Inbox, Account). The tab bar shows only there: Food, Mart, store, product,
  * cart and checkout push over it so their own bottom action owns the bottom of the screen.
  */
 export function isTabRootPath(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, "") || "/"
-  return p === "/" || p === "/hub" || p === "/activities" || p === "/more"
+  return p === "/" || p === "/hub" || p === "/activities" || p === "/inbox" || p === "/more"
 }
 
 export function isMainTabSegment(segment: string | undefined): boolean {

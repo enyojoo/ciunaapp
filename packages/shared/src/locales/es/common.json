@@ -6,12 +6,13 @@
     "hub": "Inicio",
     "recipients": "Destinatarios",
     "transactions": "Actividades",
-    "activities": "Actividades",
+    "activities": "Actividad",
     "more": "Más",
     "logout": "Cerrar sesión",
     "login": "Iniciar sesión",
     "orders": "Pedidos",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "inbox": "Mensajes"
   },
   "more": {
     "title": "Más",

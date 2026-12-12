@@ -98,16 +98,22 @@ export default function AppTabs() {
       <Tabs.Screen
         name="activities"
         options={{
-          title: t("nav.activities", { defaultValue: "Activities" }),
-          tabBarBadge: badge(chatUnread.count),
+          title: t("nav.activities", { defaultValue: "Activity" }),
           tabBarIcon: ({ color }) => <Icon name="activity" size={TAB_BAR_ICON_SIZE} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="inbox"
+        options={{
+          title: t("nav.inbox", { defaultValue: "Inbox" }),
+          tabBarBadge: badge(chatUnread.count + supportUnread.count),
+          tabBarIcon: ({ color, focused }) => <Icon name="inbox" size={TAB_BAR_ICON_SIZE} color={color} filled={focused} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: t("nav.account", { defaultValue: "Account" }),
-          tabBarBadge: badge(supportUnread.count),
           tabBarIcon: ({ color, focused }) => <Icon name="account" size={TAB_BAR_ICON_SIZE} color={color} filled={focused} />,
         }}
       />

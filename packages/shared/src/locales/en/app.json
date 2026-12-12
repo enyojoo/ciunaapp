@@ -2039,5 +2039,18 @@
     "clear": "Clear",
     "loading": "Loading",
     "retry": "Retry"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "chats": "Chats",
+    "support": "Support",
+    "noChatsTitle": "No chats yet",
+    "noChatsBody": "Messages from sellers about your paid orders appear here.",
+    "noSupportTitle": "No support requests",
+    "noSupportBody": "Ask us anything. Replies appear here.",
+    "you": "You",
+    "seller": "Seller",
+    "closed": "Closed",
+    "order": "Order {{id}}"
   }
 }

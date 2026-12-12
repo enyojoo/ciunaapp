@@ -6,12 +6,13 @@
     "hub": "Home",
     "recipients": "Recipients",
     "transactions": "Activities",
-    "activities": "Activities",
+    "activities": "Activity",
     "more": "More",
     "logout": "Logout",
     "login": "Log in",
     "orders": "Orders",
-    "account": "Account"
+    "account": "Account",
+    "inbox": "Inbox"
   },
   "more": {
     "title": "More",

@@ -1,5 +1,5 @@
 import { usePathname, useRouter, type Href } from "expo-router"
-import { Grip, History, Home } from "lucide-react-native"
+import { Grip, History, Home, Inbox } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -10,7 +10,8 @@ import { colors, shadow, type as typeSize } from "@/lib/theme"
 const NAV = [
   { id: "home", href: "/(app)/hub" as Href, match: ["/hub", "/food", "/mart", "/experts", "/send"] },
   { id: "activities", href: "/activities" as Href, match: ["/activities", "/orders"] },
-  { id: "more", href: "/more" as Href, match: ["/more", "/profile", "/verification", "/referrals", "/support", "/recipients"] },
+  { id: "inbox", href: "/inbox" as Href, match: ["/inbox", "/support", "/notifications"] },
+  { id: "more", href: "/more" as Href, match: ["/more", "/profile", "/verification", "/referrals", "/recipients"] },
 ] as const
 
 function pathActive(pathname: string, prefixes: readonly string[]) {
@@ -26,8 +27,9 @@ export function DesktopNav() {
 
   const items = [
     { ...NAV[0], label: t("nav.home", { defaultValue: "Home" }), icon: Home },
-    { ...NAV[1], label: t("nav.activities", { defaultValue: "Activities" }), icon: History },
-    { ...NAV[2], label: t("nav.more", { defaultValue: "More" }), icon: Grip },
+    { ...NAV[1], label: t("nav.activities", { defaultValue: "Activity" }), icon: History },
+    { ...NAV[2], label: t("nav.inbox", { defaultValue: "Inbox" }), icon: Inbox },
+    { ...NAV[3], label: t("nav.account", { defaultValue: "Account" }), icon: Grip },
   ]
 
   return (

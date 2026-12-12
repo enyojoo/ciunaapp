@@ -1,7 +1,7 @@
 import { Platform, type ColorValue } from "react-native"
 import { SymbolView, type SFSymbol } from "expo-symbols"
 import {
-  ArrowLeft, BadgeCheck, Bell, Briefcase, Candy, Cookie, CupSoda, Droplets, Flame, Footprints, Smartphone, Snowflake, Soup, Sunrise, Wheat, ChevronLeft, Check, ChevronRight, Clock, CircleHelp, FileText, Gauge, Gift, Globe, GraduationCap, Heart, History, House,
+  ArrowLeft, BadgeCheck, Inbox, Bell, Briefcase, Candy, Cookie, CupSoda, Droplets, Flame, Footprints, Smartphone, Snowflake, Soup, Sunrise, Wheat, ChevronLeft, Check, ChevronRight, Clock, CircleHelp, FileText, Gauge, Gift, Globe, GraduationCap, Heart, History, House,
   Landmark, Languages, Laptop, Lock, LogOut, Minus, Plus, Scissors, Search, Send, Share2, Sparkles, ShieldCheck, ShoppingBasket, ShoppingCart, Trash2, User, UtensilsCrossed, X,
   type LucideIcon,
 } from "lucide-react-native"
@@ -12,6 +12,7 @@ type Entry = { sf: SFSymbol; sfFilled?: SFSymbol; lucide: LucideIcon }
 const ICONS = {
   home: { sf: "house", sfFilled: "house.fill", lucide: House },
   activity: { sf: "clock.arrow.circlepath", lucide: History },
+  inbox: { sf: "tray", sfFilled: "tray.fill", lucide: Inbox },
   account: { sf: "person", sfFilled: "person.fill", lucide: User },
   search: { sf: "magnifyingglass", lucide: Search },
   gift: { sf: "gift", sfFilled: "gift.fill", lucide: Gift },

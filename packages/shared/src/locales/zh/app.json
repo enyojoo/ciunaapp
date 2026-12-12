@@ -2039,5 +2039,18 @@
     "clear": "清除",
     "loading": "加载中",
     "retry": "重试"
+  },
+  "inbox": {
+    "title": "消息",
+    "chats": "聊天",
+    "support": "支持",
+    "noChatsTitle": "暂无聊天",
+    "noChatsBody": "已付款订单的卖家消息会显示在这里。",
+    "noSupportTitle": "暂无支持请求",
+    "noSupportBody": "有任何问题都可以问我们，回复会显示在这里。",
+    "you": "你",
+    "seller": "卖家",
+    "closed": "已关闭",
+    "order": "订单 {{id}}"
   }
 }

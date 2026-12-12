@@ -2039,5 +2039,18 @@
     "clear": "Effacer",
     "loading": "Chargement",
     "retry": "Réessayer"
+  },
+  "inbox": {
+    "title": "Messages",
+    "chats": "Discussions",
+    "support": "Assistance",
+    "noChatsTitle": "Aucune discussion",
+    "noChatsBody": "Les messages des vendeurs sur vos commandes payées apparaîtront ici.",
+    "noSupportTitle": "Aucune demande",
+    "noSupportBody": "Posez-nous toutes vos questions. Les réponses apparaîtront ici.",
+    "you": "Vous",
+    "seller": "Vendeur",
+    "closed": "Fermé",
+    "order": "Commande {{id}}"
   }
 }

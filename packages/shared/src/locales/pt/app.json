@@ -2039,5 +2039,18 @@
     "clear": "Limpar",
     "loading": "Carregando",
     "retry": "Tentar de novo"
+  },
+  "inbox": {
+    "title": "Mensagens",
+    "chats": "Chats",
+    "support": "Suporte",
+    "noChatsTitle": "Ainda não há chats",
+    "noChatsBody": "As mensagens dos vendedores sobre seus pedidos pagos aparecem aqui.",
+    "noSupportTitle": "Nenhum pedido de suporte",
+    "noSupportBody": "Pergunte o que quiser. As respostas aparecem aqui.",
+    "you": "Você",
+    "seller": "Vendedor",
+    "closed": "Fechado",
+    "order": "Pedido {{id}}"
   }
 }
