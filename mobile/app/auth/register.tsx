@@ -20,7 +20,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function RegisterScreen() {
   const { t } = useTranslation("app")
   const { signUp, signInWithGoogle, signInWithApple } = useAuth()
-  const { showError } = useToast()
+  const { showError, showSuccess } = useToast()
   const { openLink } = useExternalLink()
   const router = useRouter()
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/auth/login"))
@@ -48,10 +48,19 @@ export default function RegisterScreen() {
     }
     setNotice(null)
     setBusy(true)
-    const { error: err } = await signUp(trimmedEmail, password, fullName)
+    const { error: err, signedIn } = await signUp(trimmedEmail, password, fullName)
     setBusy(false)
-    if (err) setNotice(err)
-    else router.replace("/auth/login")
+    if (err) {
+      setNotice(err)
+      return
+    }
+    if (signedIn) {
+      // The session is already live: go to the app (the root route sends a new account to Home).
+      router.replace("/")
+      return
+    }
+    showSuccess(t("auth.confirmEmailSent", { email: trimmedEmail, defaultValue: "Account created. Confirm your email at {{email}}, then sign in." }))
+    router.replace("/auth/login")
   }
 
   const onSocial = async (fn: () => Promise<{ error: string | null }>) => {

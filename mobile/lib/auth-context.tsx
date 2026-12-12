@@ -44,7 +44,8 @@ type AuthCtx = {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signInWithGoogle: () => Promise<{ error: string | null }>
   signInWithApple: () => Promise<{ error: string | null }>
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>
+  /** `signedIn` is true when the account is usable at once; false when the project requires email confirmation first. */
+  signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null; signedIn: boolean }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -326,18 +327,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     if (check.ok) {
       const body = (await check.json()) as { exists?: boolean }
-      if (body.exists) return { error: "An account with this email already exists" }
+      if (body.exists) return { error: "An account with this email already exists", signedIn: false }
     }
     const name = fullName.trim()
     const parts = name.split(/\s+/).filter(Boolean)
     const firstName = parts[0] ?? ""
     const lastName = parts.slice(1).join(" ")
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { name, full_name: name, first_name: firstName, last_name: lastName } },
     })
-    return { error: error?.message ?? null }
+    return { error: error?.message ?? null, signedIn: Boolean(data?.session) }
   }, [])
 
   const signOut = useCallback(async () => {

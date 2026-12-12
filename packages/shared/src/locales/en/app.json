@@ -1349,7 +1349,8 @@
     },
     "emailInvalid": "Enter a valid email, like name@example.com",
     "newToCiuna": "New to Ciuna?",
-    "createAccountLink": "Create an account"
+    "createAccountLink": "Create an account",
+    "confirmEmailSent": "Account created. Confirm your email at {{email}}, then sign in."
   },
   "referralLanding": {
     "redirecting": "Redirecting…",

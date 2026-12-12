@@ -1349,7 +1349,8 @@
     },
     "emailInvalid": "请输入有效邮箱，例如 name@example.com",
     "newToCiuna": "初次使用 Ciuna？",
-    "createAccountLink": "创建账户"
+    "createAccountLink": "创建账户",
+    "confirmEmailSent": "账户已创建。请先确认邮箱 {{email}}，然后登录。"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",

@@ -1185,7 +1185,8 @@
     },
     "emailInvalid": "Escribe un correo válido, como nombre@ejemplo.com",
     "newToCiuna": "¿Nuevo en Ciuna?",
-    "createAccountLink": "Crear una cuenta"
+    "createAccountLink": "Crear una cuenta",
+    "confirmEmailSent": "Cuenta creada. Confirma tu correo {{email}} y luego inicia sesión."
   },
   "experts": {
     "profile": {

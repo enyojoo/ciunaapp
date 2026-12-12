@@ -1191,7 +1191,8 @@
     },
     "emailInvalid": "Введите почту в формате name@example.com",
     "newToCiuna": "Впервые в Ciuna?",
-    "createAccountLink": "Создать аккаунт"
+    "createAccountLink": "Создать аккаунт",
+    "confirmEmailSent": "Аккаунт создан. Подтвердите почту {{email}} и войдите."
   },
   "experts": {
     "profile": {
