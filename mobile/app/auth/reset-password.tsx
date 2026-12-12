@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
-import { StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { AuthFooter, AuthSubtitle, AuthTitle, AuthTopBar, PasswordEye, useAuthBack } from "@/components/auth-chrome"
+import { AuthSubtitle, AuthTitle, AuthTopBar, PasswordEye, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
 import { PrimaryButton } from "@/components/primary-button"
-import { ScreenScroll } from "@/components/screen"
+import { Screen } from "@/components/screen"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { takeResetSession } from "@/lib/reset-session"
@@ -37,8 +38,8 @@ export default function ResetPasswordScreen() {
       showError(t("auth.passwordMismatch", { defaultValue: "Passwords do not match" }))
       return
     }
-    if (password.length < 6) {
-      showError(t("auth.passwordMinLength", { defaultValue: "Password must be at least 6 characters long" }))
+    if (password.length < 8) {
+      showError(t("auth.passwordMinLength", { defaultValue: "Password must be at least 8 characters long" }))
       return
     }
     setBusy(true)
@@ -63,7 +64,8 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <ScreenScroll keyboard contentStyle={styles.content}>
+    <Screen keyboard>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <AuthTopBar onBack={onBack} />
       <AuthTitle compact>{t("auth.resetPasswordTitle", { defaultValue: "Reset Password" })}</AuthTitle>
       <AuthSubtitle>
@@ -101,11 +103,6 @@ export default function ResetPasswordScreen() {
               onSubmitEditing={() => void onSubmit()}
               trailing={<PasswordEye show={showConfirm} onToggle={() => setShowConfirm((s) => !s)} />}
             />
-            <PrimaryButton
-              label={busy ? t("auth.resetting", { defaultValue: "Resetting..." }) : t("auth.updatePassword", { defaultValue: "Update password" })}
-              onPress={() => void onSubmit()}
-              busy={busy}
-            />
           </>
         ) : (
           <PrimaryButton
@@ -113,17 +110,23 @@ export default function ResetPasswordScreen() {
             onPress={() => router.replace("/auth/forgot-password")}
           />
         )}
-        <AuthFooter
-          prompt={t("auth.alreadyHaveAccount", { defaultValue: "Already have an account?" })}
-          action={t("auth.signInLink", { defaultValue: "Sign in" })}
-          href="/auth/login"
-        />
       </View>
-    </ScreenScroll>
+      </ScrollView>
+      {session ? (
+        <StickyActionBar>
+          <PrimaryButton
+            label={busy ? t("auth.resetting", { defaultValue: "Resetting..." }) : t("auth.updatePassword", { defaultValue: "Update password" })}
+            onPress={() => void onSubmit()}
+            busy={busy}
+          />
+        </StickyActionBar>
+      ) : null}
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 8 },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 24 },
   form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 16 },
 })

@@ -1119,7 +1119,7 @@
     "termsLink": "Условия",
     "signUpGoogle": "Регистрация через Google",
     "fullName": "Полное имя",
-    "fullNamePlaceholder": "Анна Иванова",
+    "fullNamePlaceholder": "Как в паспорте",
     "firstNameRequired": "Имя *",
     "lastNameRequired": "Фамилия *",
     "firstNamePlaceholder": "Имя",
@@ -1139,9 +1139,9 @@
     "registerSuccessBody": "Добро пожаловать в Ciuna! Проверьте почту для подтверждения.",
     "registerSuccessHint": "После подтверждения войдите, чтобы отправлять переводы.",
     "redirectingLogin": "Переход к входу…",
-    "forgotPasswordTitle": "Восстановление пароля",
-    "enterCodeTitle": "Код подтверждения",
-    "forgotEmailDesc": "Введите email, и мы пришлём код",
+    "forgotPasswordTitle": "Сброс пароля",
+    "enterCodeTitle": "Введите код",
+    "forgotEmailDesc": "Введите почту, и мы пришлём 6-значный код.",
     "codeSentTo": "Мы отправили 6-значный код на {{email}}",
     "emailAddress": "Email",
     "enterEmailAddress": "Введите email",
@@ -1166,10 +1166,10 @@
     "resetPasswordDesc": "Введите новый пароль ниже",
     "newPassword": "Новый пароль",
     "newPasswordPlaceholder": "Новый пароль",
-    "confirmPassword": "Подтвердите пароль",
+    "confirmPassword": "Повторите пароль",
     "confirmPasswordPlaceholder": "Повторите новый пароль",
     "passwordMismatch": "Пароли не совпадают",
-    "updatePassword": "Обновить пароль",
+    "updatePassword": "Сохранить пароль",
     "resetting": "Сохранение…",
     "resetPasswordFailed": "Не удалось сбросить пароль",
     "invalidResetLink": "Ссылка недействительна или истекла. Запросите сброс снова.",
@@ -1191,7 +1191,10 @@
       "regionRu": "Россия",
       "regionRuMeta": "Рубль · карты и СБП",
       "continue": "Продолжить"
-    }
+    },
+    "emailInvalid": "Введите почту в формате name@example.com",
+    "newToCiuna": "Впервые в Ciuna?",
+    "createAccountLink": "Создать аккаунт"
   },
   "experts": {
     "profile": {

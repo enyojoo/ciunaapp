@@ -7,7 +7,7 @@ import Svg, { Path } from "react-native-svg"
 import { BRAND } from "@ciuna/shared"
 import { useToast } from "@/components/toast-provider"
 import { LanguageChip } from "@/components/language-picker"
-import { colors, radius, space, type as typeSize } from "@/lib/theme"
+import { colors, radius, space, textStyles, type as typeSize } from "@/lib/theme"
 
 export function useAuthBack() {
   const router = useRouter()
@@ -134,9 +134,9 @@ export function AppleSignInButton({
       accessibilityLabel={label}
       style={styles.appleWrap}
     >
-      <View style={[styles.socialBtn, disabled && styles.disabled]}>
+      <View style={[styles.socialBtn, styles.appleBtn, disabled && styles.disabled]}>
         <AppleMark />
-        <Text style={styles.socialLabel}>{label}</Text>
+        <Text style={[styles.socialLabel, styles.appleLabel]}>{label}</Text>
       </View>
     </Pressable>
   )
@@ -200,7 +200,7 @@ function AppleMark() {
   return (
     <Svg width={18} height={18} viewBox="0 0 24 24">
       <Path
-        fill={colors.text}
+        fill="#FFFFFF"
         d="M16.37 12.76c.03-2.53 2.07-3.75 2.16-3.8-1.18-1.72-3.01-1.96-3.66-1.98-1.56-.16-3.04.92-3.83.92-.79 0-2.01-.9-3.31-.87-1.7.02-3.27 1-4.14 2.53-1.77 3.06-.45 7.59 1.27 10.07.84 1.21 1.84 2.57 3.15 2.52 1.26-.05 1.74-.82 3.26-.82 1.52 0 1.95.82 3.28.79 1.36-.02 2.22-1.23 3.05-2.45.96-1.4 1.36-2.76 1.38-2.83-.03-.01-2.65-1.02-2.68-4.08zM14.5 6.4c.7-.84 1.16-2.01 1.04-3.18-1 .04-2.22.67-2.94 1.51-.64.74-1.21 1.94-1.06 3.08 1.12.09 2.27-.57 2.96-1.41z"
       />
     </Svg>
@@ -232,29 +232,9 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  title: {
-    fontSize: typeSize.title,
-    fontWeight: "700",
-    color: colors.text,
-    letterSpacing: -0.4,
-    textAlign: "center",
-    marginBottom: 24,
-  },
-  titleCompact: {
-    fontSize: typeSize.headline,
-    fontWeight: "700",
-    color: colors.text,
-    letterSpacing: -0.3,
-    textAlign: "center",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: typeSize.body,
-    lineHeight: 22,
-    color: colors.muted,
-    textAlign: "center",
-    marginBottom: 8,
-  },
+  title: { ...textStyles.largeTitle, color: colors.text, marginBottom: 20 },
+  titleCompact: { ...textStyles.largeTitle, fontSize: 28, lineHeight: 34, color: colors.text, marginBottom: 8 },
+  subtitle: { ...textStyles.body, color: colors.muted, marginBottom: 16 },
   socialBtn: {
     minHeight: space.tap,
     width: "100%",
@@ -269,16 +249,15 @@ const styles = StyleSheet.create({
   },
   socialLabel: { marginLeft: 10, fontSize: typeSize.body, fontWeight: "500", color: colors.text },
   appleWrap: { marginBottom: 12 },
+  appleBtn: { backgroundColor: "#000000", borderColor: "#000000" },
+  appleLabel: { color: "#FFFFFF" },
   disabled: { opacity: 0.45 },
   orWrap: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
   orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   orLabel: {
     paddingHorizontal: 12,
     fontSize: typeSize.meta,
-    fontWeight: "600",
     color: colors.muted,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   footer: {
     flexDirection: "row",

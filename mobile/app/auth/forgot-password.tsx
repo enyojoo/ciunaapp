@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { AuthSubtitle, AuthTitle, AuthTopBar, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
 import { OtpCodeInput } from "@/components/otp-code-input"
 import { PrimaryButton } from "@/components/primary-button"
-import { ScreenScroll } from "@/components/screen"
+import { Screen } from "@/components/screen"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
 import { setResetSession } from "@/lib/reset-session"
@@ -23,6 +24,7 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("")
   const [otp, setOtp] = useState("")
   const [busy, setBusy] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [resendCooldown, setResendCooldown] = useState(0)
   const verifying = useRef(false)
 
@@ -44,14 +46,11 @@ export default function ForgotPasswordScreen() {
 
   const sendCode = async () => {
     const trimmed = email.trim()
-    if (!trimmed) {
-      showError(t("auth.enterEmail", { defaultValue: "Enter your email" }))
-      return false
-    }
     if (!EMAIL_RE.test(trimmed)) {
-      showError(t("auth.enterEmailAddress", { defaultValue: "Enter your email address" }))
+      setEmailError(t("auth.emailInvalid", { defaultValue: "Enter a valid email, like name@example.com" }))
       return false
     }
+    setEmailError(null)
     setBusy(true)
     try {
       const res = await apiFetch("/api/auth/forgot-password", {
@@ -120,7 +119,8 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <ScreenScroll keyboard contentStyle={styles.content}>
+    <Screen keyboard>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <AuthTopBar onBack={onBack} />
       <AuthTitle compact>
         {step === "email"
@@ -136,27 +136,22 @@ export default function ForgotPasswordScreen() {
         {step === "email" ? (
           <>
             <Field
-              label={t("auth.emailAddress", { defaultValue: "Email Address" })}
+              label={t("auth.email", { defaultValue: "Email" })}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
               autoComplete="email"
               textContentType="emailAddress"
-              placeholder={t("auth.enterEmailAddress", { defaultValue: "Enter your email address" })}
+              placeholder={t("auth.emailPlaceholder", { defaultValue: "you@example.com" })}
               value={email}
-              onChangeText={setEmail}
+              error={emailError || undefined}
+              onChangeText={(v) => {
+                setEmail(v)
+                setEmailError(null)
+              }}
               returnKeyType="go"
               onSubmitEditing={() => void onEmailSubmit()}
               editable={!busy}
-            />
-            <PrimaryButton
-              label={
-                busy
-                  ? t("auth.sending", { defaultValue: "Sending..." })
-                  : t("auth.sendVerificationCode", { defaultValue: "Send Verification Code" })
-              }
-              onPress={() => void onEmailSubmit()}
-              busy={busy}
             />
           </>
         ) : (
@@ -178,13 +173,28 @@ export default function ForgotPasswordScreen() {
           </>
         )}
       </View>
-    </ScreenScroll>
+      </ScrollView>
+      {step === "email" ? (
+        <StickyActionBar>
+          <PrimaryButton
+            label={
+              busy
+                ? t("auth.sending", { defaultValue: "Sending…" })
+                : t("auth.sendVerificationCode", { defaultValue: "Send Verification Code" })
+            }
+            onPress={() => void onEmailSubmit()}
+            busy={busy}
+          />
+        </StickyActionBar>
+      ) : null}
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 8 },
-  form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 16 },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 24 },
+  form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 8 },
   resend: { alignItems: "center", paddingVertical: 12, minHeight: 48 },
   resendText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
   resendMuted: { color: colors.muted },

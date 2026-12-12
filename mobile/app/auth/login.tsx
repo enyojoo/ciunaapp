@@ -102,7 +102,7 @@ export default function LoginScreen() {
         <SocialAuth
           appleLabel={t("auth.signInApple", { defaultValue: "Sign in with Apple" })}
           googleLabel={t("auth.signInGoogle", { defaultValue: "Sign in with Google" })}
-          orLabel={t("auth.or", { defaultValue: "Or" })}
+          orLabel={t("auth.or", { defaultValue: "or" })}
           onApple={() => void onSocial(signInWithApple)}
           onGoogle={() => void onSocial(signInWithGoogle)}
           disabled={busy}
@@ -153,8 +153,8 @@ export default function LoginScreen() {
           disabled={notice?.tone === "warn"}
         />
         <AuthFooter
-          prompt={t("auth.noAccount", { defaultValue: "Don't have an account?" })}
-          action={t("auth.signUp", { defaultValue: "Sign up" })}
+          prompt={t("auth.newToCiuna", { defaultValue: "New to Ciuna?" })}
+          action={t("auth.createAccountLink", { defaultValue: "Create an account" })}
           href="/auth/register"
         />
       </View>
