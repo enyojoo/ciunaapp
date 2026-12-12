@@ -1779,17 +1779,21 @@
     "slide": {
       "adLabel": "广告",
       "position": "第 {{n}} 张，共 {{total}} 张",
-      "sorted": {
-        "title": "海外生活，轻松搞定。",
-        "body": "汇款、美食和家乡帮助，尽在一个应用。"
-      },
       "community": {
-        "title": "你的社群，就在身边。",
-        "body": "由和你一样的人开设的店铺和专家。"
+        "eyebrow": "社区",
+        "title": "你的社区，就在身边。",
+        "body": "由和你一样的人经营的商店与专家。"
       },
       "language": {
-        "title": "你的应用，用你的语言。",
+        "eyebrow": "语言",
+        "title": "用你的语言使用应用。",
         "body": "English, Русский, Français, Español, 中文, Português."
+      },
+      "send": {
+        "eyebrow": "汇款",
+        "title": "几步把钱汇回家",
+        "body": "先看汇率，没有隐藏费用。",
+        "cta": "立即汇款"
       }
     },
     "now": {

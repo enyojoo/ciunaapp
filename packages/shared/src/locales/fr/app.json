@@ -1779,17 +1779,21 @@
     "slide": {
       "adLabel": "Publicité",
       "position": "Diapositive {{n}} sur {{total}}",
-      "sorted": {
-        "title": "La vie ailleurs, simplifiée.",
-        "body": "Argent, repas et aide, dans une seule app."
-      },
       "community": {
-        "title": "Votre communauté, à côté.",
-        "body": "Boutiques et experts de gens comme vous."
+        "eyebrow": "Communauté",
+        "title": "Votre communauté, tout près.",
+        "body": "Des boutiques et des experts tenus par des gens comme vous."
       },
       "language": {
-        "title": "Votre appli, votre langue.",
+        "eyebrow": "Langue",
+        "title": "Votre appli, dans votre langue.",
         "body": "English, Русский, Français, Español, 中文, Português."
+      },
+      "send": {
+        "eyebrow": "Envoi",
+        "title": "L’argent à la maison, en quelques gestes",
+        "body": "Le taux d’abord. Aucun frais caché.",
+        "cta": "Envoyer"
       }
     },
     "now": {

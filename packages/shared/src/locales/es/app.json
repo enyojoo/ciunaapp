@@ -1779,17 +1779,21 @@
     "slide": {
       "adLabel": "Anuncio",
       "position": "Diapositiva {{n}} de {{total}}",
-      "sorted": {
-        "title": "La vida fuera, resuelta.",
-        "body": "Dinero, comida y ayuda de casa, en una app."
-      },
       "community": {
+        "eyebrow": "Comunidad",
         "title": "Tu comunidad, cerca.",
         "body": "Tiendas y expertos de gente como tú."
       },
       "language": {
+        "eyebrow": "Idioma",
         "title": "Tu app, en tu idioma.",
         "body": "English, Русский, Français, Español, 中文, Português."
+      },
+      "send": {
+        "eyebrow": "Envío",
+        "title": "Dinero a casa en pocos toques",
+        "body": "Mira el tipo de cambio primero. Sin comisiones sorpresa.",
+        "cta": "Enviar ahora"
       }
     },
     "now": {

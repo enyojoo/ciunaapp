@@ -1,15 +1,15 @@
 /**
- * Home hero: Ciuna's promise in three short statements, never a repeat of the service grid under it. Statements, not
- * calls to action, so the slides carry no buttons. Copy: `home.slide.<id>.title|body`. Office will supply paid
- * slides later (`ad: true`, with an `href`).
+ * Home hero (`HeroCard` in the design): an eyebrow, a headline, one line, and for a slide that goes somewhere a small
+ * button. Copy: `home.slide.<id>.eyebrow|title|body` and `.cta` when `href` is set. Office will supply paid slides
+ * later (`ad: true`, with an `href`).
  */
-export type HomeSlideId = "sorted" | "community" | "language"
+export type HomeSlideId = "send" | "community" | "language"
 
 export interface HomeSlide {
   id: HomeSlideId
-  /** Only paid or linked slides open something; the promise slides do not. */
+  /** Slides with a destination show a button; the others are statements. */
   href?: string
   ad?: boolean
 }
 
-export const HOME_SLIDES: HomeSlide[] = [{ id: "sorted" }, { id: "community" }, { id: "language" }]
+export const HOME_SLIDES: HomeSlide[] = [{ id: "send", href: "/send" }, { id: "community" }, { id: "language" }]

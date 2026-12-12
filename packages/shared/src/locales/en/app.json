@@ -1779,17 +1779,21 @@
     "slide": {
       "adLabel": "Ad",
       "position": "Slide {{n}} of {{total}}",
-      "sorted": {
-        "title": "Life abroad, sorted.",
-        "body": "Money, meals and help from home, in one app."
-      },
       "community": {
+        "eyebrow": "Community",
         "title": "Your community, close by.",
         "body": "Stores and experts run by people like you."
       },
       "language": {
+        "eyebrow": "Language",
         "title": "Your app, in your language.",
         "body": "English, Русский, Français, Español, 中文, Português."
+      },
+      "send": {
+        "eyebrow": "Send",
+        "title": "Money home, in a few taps",
+        "body": "See the rate first. No surprise fees.",
+        "cta": "Send now"
       }
     },
     "now": {
