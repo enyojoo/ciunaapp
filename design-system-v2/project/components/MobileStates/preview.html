@@ -1,0 +1,36 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Receipt, payment failed, payment expired, offline and error patterns" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileStates — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var P1 = h(C.Phone, { caption: 'Receipt. An in-app screen like any other, with no logo: status, amount, who and when, breakdown, reference. The saved PDF is the branded document.' }, h(C.Header, { back: true, title: 'Receipt', end: [h('button', { key: 's', className: 'cn-iconbtn' }, h(C.Icon, { name: 'upload', size: 20 }))] }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-panel', { gap: 14, alignItems: 'center', textAlign: 'center', borderRadius: 24 }, h(C.StatusBadge, null, 'Completed'), h(C.Amount, { value: 1340, currency: 'RUB', size: 'hero' }), D('cn-row-meta', null, 'Samarkand Kitchen · Dec 12, 2026 · 18:02')), h(C.Group, null, h(C.ListRow, { title: 'Subtotal', value: '₽1,340.00', chevron: false }), h(C.ListRow, { title: 'Paid with', value: 'SBP', chevron: false }), h(C.ListRow, { title: 'Reference', value: 'CT-58644', chevron: false })))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save as PDF')));
+var P2 = h(C.Phone, { caption: 'Payment failed. Say what happened, that no money was taken, and what to do next.' }, h(C.Header, { back: true, title: 'Payment' }),
+  Sc({ alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 12, padding: '0 32px' }, D(null, { width: 88, height: 88, borderRadius: 44, background: 'var(--destructive-surface)', color: 'var(--destructive)', display: 'flex', alignItems: 'center', justifyContent: 'center' }, h(C.Icon, { name: 'x', size: 40, stroke: 2.2 })), h('h1', { style: { fontSize: 26, fontWeight: 700 } }, 'Payment did not go through'), D('cn-row-meta', { fontSize: 15 }, 'Your bank declined it. No money was taken. Try another method or contact your bank.')),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Get help'), h(C.Button, { size: 'lg' }, 'Try another method')));
+var P3 = h(C.Phone, { caption: 'Expired payment and offline. Countdown ends calmly; offline keeps cached content with a quiet banner.' }, D('cn-banner', { paddingTop: 4 }, h(C.Icon, { name: 'info', size: 16 }), 'You are offline. Showing saved data.'), Title('Activity'),
+  Sc({ gap: 12 }, h(C.Group, { title: 'Needs action' }, D('cn-row', { padding: '12px 16px' }, h(C.Icon, { name: 'clock', size: 20 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, 'Payment window ended'), D('cn-row-meta', null, 'Samarkand Kitchen · ₽1,340')), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Order again'))), h(C.Group, { title: 'Today' }, h(C.ListRow, { icon: 'send', line: 'send', title: 'To Ada Obi', meta: 'Send', value: '₽50,250', badge: h(C.StatusBadge, { tone: 'success', plain: true }, 'Completed'), chevron: false }))), h(C.TabBar, { active: 1 }));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 subtitle="The Ciuna Design System cover: the four-circle mark, service-line tints and what the system covers" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Ciuna — cover</title>
+<style>
+  html, body { margin: 0; background: var(--canvas); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--canvas); font-family: var(--font-sans); }
+  svg { position: absolute; left: 0; top: 0; }
+  .t { rx: 28px; }
+  .text { position: absolute; left: 48px; bottom: 40px; max-width: 420px; }
+  .name { margin: 0; font-size: 96px; line-height: .95; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+  .tag { margin: 16px 0 0; font-size: 15px; line-height: 22px; color: var(--ink-2); font-weight: 500; }
+</style></head>
+<body>
+<div class="cover">
+  <!--
+    blocks: hero ink tile 288x184 bleeding top+right (radius 28); four service-line tiles; the brand four-circle mark in orange.
+    arrangement: a tall apricot (food) slab, the ink hero to its right with the mark, small sky, leaf and violet tiles bleeding off the bottom.
+    pattern: the Ciuna mark is a 2x2 of circles; echoed as four discs inside the hero tile.
+    scales: gaps 16px, tile radius 28px (radius-xl).
+  -->
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <rect class="t" x="480" y="-28" width="168" height="244" style="fill:var(--line-food)"/>
+    <rect class="t" x="664" y="-28" width="320" height="212" style="fill:var(--hero)"/>
+    <circle cx="760" cy="58" r="30" style="fill:var(--brand)"/><circle cx="828" cy="58" r="30" style="fill:var(--brand)"/>
+    <circle cx="760" cy="126" r="30" style="fill:var(--brand)"/><circle cx="828" cy="126" r="30" style="fill:var(--brand)"/>
+    <rect class="t" x="480" y="232" width="120" height="80" style="fill:var(--line-send)"/>
+    <rect class="t" x="616" y="200" width="144" height="112" style="fill:var(--line-mart)"/>
+    <rect class="t" x="776" y="200" width="208" height="112" style="fill:var(--line-experts)"/>
+    <circle cx="564" cy="116" r="44" style="fill:var(--primary)"/>
+  </svg>
+  <div class="text">
+    <h1 class="name">Ciuna</h1>
+    <p class="tag">A super app for life abroad. Food, Mart, Send and Experts, starting in Russia and built for every next country.</p>
+  </div>
+</div>
+</body>
+</html>

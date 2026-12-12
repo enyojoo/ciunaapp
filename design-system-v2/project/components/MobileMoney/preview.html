@@ -1,0 +1,38 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Recipients with swipe to delete, country-aware recipient form, limits with a meter" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileMoney — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var rec = function (n, b, c) { return h(C.ListRow, { lead: h(C.Avatar, { name: n, size: 44 }), title: n, meta: b, trail: h(C.Flag, { code: c, size: 22 }), chevron: false }); };
+var P1 = h(C.Phone, { caption: 'Recipients. Search, grouped by country with flags; swipe a row to delete; Add is the one orange action.' }, Title('Recipients', [h(C.Button, { key: 'a', size: 'sm', icon: 'plus' }, 'Add')]),
+  Sc({ gap: 12 }, SearchBar('', 'Search recipients'), h(C.Group, { title: h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, h(C.Flag, { code: 'NG', size: 16 }), 'Nigeria') }, rec('Ada Obi', 'GTBank · ···4821', 'NG'), rec('Chidi Eze', 'Access · ···0193', 'NG')), h(C.Group, { title: h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, h(C.Flag, { code: 'GH', size: 16 }), 'Ghana') }, rec('Kofi Mensah', 'MTN MoMo · ···7710', 'GH'))), h(C.TabBar, { active: 3 }));
+var P2 = h(C.Phone, { caption: 'New recipient. The fields come from the destination country: bank, mobile money or card, with the right mask.' }, h(C.Header, { back: true, title: 'New recipient' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Field, { label: 'Country', flag: 'NG', value: 'Nigeria' }), h(C.Segmented, { items: ['Bank', 'Mobile money'], value: 'Bank' }), h(C.Field, { label: 'Full name', placeholder: 'As on the account' }), h(C.Field, { label: 'Bank', value: 'GTBank' }), h(C.Field, { label: 'Account number', hint: '10 digits', placeholder: '0123456789' }))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save recipient')));
+var P3 = h(C.Phone, { caption: 'Limits. A meter for what you used this month and what raises the limit.' }, h(C.Header, { back: true, title: 'Limits' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-stat', { gap: 10 }, D('cn-row-meta', null, 'Sent this month'), h(C.Amount, { value: 62000, currency: 'RUB', size: 'lg' }), D('cn-meter', null, h('i', { style: { width: '62%' } })), D('cn-row-meta', null, '₽38,000 left of ₽100,000. Resets Jan 1.')),
+   D('cn-stat is-alert', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'shield', size: 24, style: { color: 'var(--primary-text)' } }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, 'Raise to ₽500,000'), D('cn-row-meta', null, 'Verify your address')), h(C.Button, { size: 'sm' }, 'Verify')),
+   h(C.Group, { title: 'Per transfer' }, h(C.ListRow, { title: 'Minimum', value: '₽500', chevron: false }), h(C.ListRow, { title: 'Maximum', value: '₽100,000', chevron: false })))));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

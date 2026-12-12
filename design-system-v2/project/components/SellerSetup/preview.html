@@ -1,0 +1,66 @@
+<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Delivery and pickup page: where you serve (service cities), store hours, pickup points with slots, and delivery requests" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SellerSetup — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+var DAY = function (d, t, on) { return D('cn-row', { padding: '8px 16px' }, D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, d)), D('cn-row-meta', { color: on ? 'var(--ink)' : 'var(--ink-2)' }, t), Toggle(on)); };
+var DShell = function (active, title, end) { var kids = [].slice.call(arguments, 3); var nav = [['home', 'Home'], ['receipt', 'Orders'], ['box', 'Catalog'], ['calendar', 'Bookings'], ['chat', 'Messages'], ['wallet', 'Earnings'], ['star', 'Reviews'], ['user', 'Team'], ['filter', 'Settings']];
+ return D('cn-web', { height: 760, width: 1280 }, D('cn-side', null, D(null, { padding: '4px 12px 14px' }, h(C.Logo, { height: 24 })), nav.map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); }), D(null, { flex: 1 }), h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 36 }), title: 'Samarkand Kitchen', meta: 'Switch store', chevron: false }))),
+  h.apply(null, ['div', { className: 'cn-main', style: { padding: '20px 28px' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 24, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Search', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h('button', { className: 'cn-iconbtn' }, h(C.Icon, { name: 'bell', size: 20 }))))].concat(kids))); };
+
+var NAVG = [['Work', [['chart', 'Dashboard'], ['list', 'Queues']]], ['Records', [['store', 'Merchants'], ['user', 'Users'], ['send', 'Transfers'], ['receipt', 'Orders'], ['wallet', 'Payouts'], ['star', 'Reviews']]], ['Controls', [['bolt', 'Rates and fees'], ['shield', 'Compliance'], ['lock', 'Audit log'], ['support', 'Support']]], ['Settings', [['globe', 'Regions'], ['filter', 'Hub services'], ['card', 'Payment methods'], ['user', 'Roles']]]];
+var OShell = function (active, title, end) { var kids = [].slice.call(arguments, 3);
+ return h(C.Browser, { width: 1280, height: 780, url: 'office.ciuna.com' },
+  D('cn-side', { width: 232, overflow: 'hidden' }, D(null, { padding: '4px 12px 8px' }, h(C.Logo, { height: 22 }), D('cn-row-meta', { marginTop: 4 }, 'Office')), NAVG.map(function (g, gi) { return h(React.Fragment, { key: gi }, D('cn-side-h', null, g[0]), g[1].map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); })); })),
+  h.apply(null, ['div', { className: 'cn-main', style: { padding: '18px 24px', gap: 14, flex: 1, minWidth: 0, overflow: 'hidden' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 22, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Jump to anything', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h(C.RegionChip, { flag: 'RU' }, 'Russia'), h(C.Avatar, { name: 'Anna K', size: 34 })))].concat(kids))); };
+var Split = function (l, r) { return D(null, { display: 'flex', gap: 14, flex: 1, minHeight: 0 }, l, r); };
+var PanelH = function (t, st) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, t), st); };
+var Tabs = function (items, v) { return D(null, { display: 'flex', gap: 8 }, items.map(function (x, i) { return h(C.Chip, { key: i, selected: x === v }, x); })); };
+var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return D(null, { display: 'flex', alignItems: 'flex-end', gap: 10, height: 140 }, vals.map(function (v, i) { return D(null, { key: i, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }, D(null, { width: '100%', height: Math.round(v / m * 110), background: i === vals.length - 1 ? 'var(--ink)' : 'var(--plate-quiet)', borderRadius: 8 }), D('cn-row-meta', { fontSize: 11 }, labels[i])); })); };
+var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
+
+var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
+var Pill = function (c) { return h(C.LocationPill, { city: c }); };
+var CommRow = function (sel) { return D('cn-hscroll', null, ['All communities', 'Nigerian', 'African', 'Chinese', 'Indian', 'Arab'].map(function (t, i) { return h(C.Chip, { key: i, selected: t === sel }, t); })); };
+var ZoneRow = function (city, dist, fee, eta, sel) { return h(C.PaymentMethodRow, { icon: 'pin', title: city + ' · ' + dist, meta: fee + ' · ' + eta, selected: sel }); };
+
+var P1 = h(C.Phone, { web: true, caption: 'Delivery and pickup. Starts with Where you serve: the cities shoppers can find the store in. Then store hours, pickup points and delivery requests.' }, h(C.Header, { back: true, title: 'Delivery and pickup' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Group, { title: 'Where you serve', footer: 'Shoppers who choose these cities see your store. Delivery requests are arranged only here.' }, h(C.ListRow, { icon: 'pin', title: 'Service cities', meta: 'Moscow · Saint Petersburg' })),
+   h(C.Group, { title: 'Store hours · MSK' }, h(C.ListRow, { icon: 'bolt', title: 'Accepting orders now', trail: Toggle(true), chevron: false }), h(C.ListRow, { icon: 'clock', title: 'Weekly hours', meta: 'Mon–Thu 10:00–23:00 · up to 3 ranges a day' })),
+   h(C.Group, { title: 'Pickup points' }, h(C.ListRow, { icon: 'pin', title: 'Pyatnitskaya St 25', meta: 'Moscow · 30 min slots · 4 per slot', badge: h(C.StatusBadge, null, 'Live') }), h(C.ListRow, { icon: 'plus', title: 'Add pickup point' })),
+   h(C.Group, { title: 'Delivery requests', footer: 'Customers give an address; you arrange a carrier and add the details. The buyer pays the carrier directly. Ciuna charges the goods only.' }, h(C.ListRow, { icon: 'truck', title: 'Delivery requests are on', trail: Toggle(true), chevron: false })))));
+var P2 = h(C.Phone, { web: true, caption: 'Pickup point editor. The city is required and comes from the same list shoppers choose from; it also adds the city to the store\'s service cities. Address, weekly hours in the point\'s zone, slot length, prep time, orders per slot.' }, h(C.Header, { back: true, title: 'Pickup point' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Field, { label: 'Name', value: 'Main kitchen' }), h(C.Field, { label: 'City', flag: 'RU', value: 'Moscow · Москва' }), h(C.Field, { label: 'Address', icon: 'pin', value: 'Pyatnitskaya St 25' }), h(C.Field, { label: 'Note for customers', placeholder: 'Entrance from the yard', hint: 'Where the door is, where to park.' }),
+   h(C.Group, { title: 'Weekly hours · MSK' }, DAY('Mon–Fri', '10:00–23:00', true), DAY('Saturday', '12:00–23:00', true), DAY('Sunday', 'Closed', false)),
+   D('cn-eyebrow', null, 'Slot length'), D('cn-hscroll', { padding: 0 }, [15, 30, 60].map(function (m, i) { return h(C.Chip, { key: i, selected: m === 30 }, m + ' min'); })), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 10, padding: 0 }, h(C.Field, { label: 'Prep time (min)', value: '20' }), h(C.Field, { label: 'Orders per slot', value: '4' })))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save pickup point')));
+var city = function (en, ru, on) { return h(C.ListRow, { lead: h(C.Flag, { code: 'RU', size: 28 }), title: ru, meta: en, trail: Toggle(on), chevron: false }); };
+var P3 = h(C.Phone, { web: true, caption: 'Service cities. Pick the cities from the region pack list (searchable in English or Russian). At least one is required to go live; pickup points add their city automatically.' }, h(C.Header, { back: true, title: 'Service cities' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Field, { icon: 'search', placeholder: 'Search cities' }), D('cn-eyebrow', null, 'Selected'), h(C.Group, null, city('Moscow', 'Москва', true), city('Saint Petersburg', 'Санкт-Петербург', true)), D('cn-eyebrow', null, 'Popular'), h(C.Group, null, city('Kazan', 'Казань', false), city('Novosibirsk', 'Новосибирск', false), city('Yekaterinburg', 'Екатеринбург', false)))),
+  h(C.StickyBar, { note: '2 cities selected' }, h(C.Button, { size: 'lg' }, 'Save')));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

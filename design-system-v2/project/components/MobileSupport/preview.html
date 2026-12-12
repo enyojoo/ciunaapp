@@ -1,0 +1,39 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Support: chat first, searchable help, new request with context, request thread" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileSupport — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+mount(Row3(
+ h(C.Phone, { caption: 'Support home. Lead with Message us, then search the help centre; contact options last.' }, h(C.Header, { back: true, title: 'Support' }),
+  Sc({ gap: 16 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'We reply in about 5 minutes' }, h('div', { style: { fontSize: 22, lineHeight: '28px', fontWeight: 700 } }, 'Need a hand?'), D(null, { margin: '12px 0 0' }, h(C.Button, { size: 'sm', icon: 'chat' }, 'Message us'))), h(C.Field, { icon: 'search', placeholder: 'Search help' }),
+   h(C.Group, { title: 'Topics' }, h(C.ListRow, { icon: 'send', line: 'send', title: 'Sending money' }), h(C.ListRow, { icon: 'bag', line: 'food', title: 'Orders and delivery' }), h(C.ListRow, { icon: 'expert', line: 'experts', title: 'Experts and bookings' }), h(C.ListRow, { icon: 'shield', title: 'Verification and limits' })),
+   h(C.Group, null, h(C.ListRow, { icon: 'list', title: 'My requests', badge: h(C.StatusBadge, null, 'Pending') })))), h(C.TabBar, { active: 3 })),
+ h(C.Phone, { caption: 'New request. Pick what it is about; the order or transfer is attached automatically.' }, h(C.Header, { back: true, title: 'New request' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Group, { title: 'About' }, h(C.ListRow, { icon: 'bag', line: 'food', title: 'Order CT-58644', meta: 'Samarkand Kitchen · ₽1,340' })), h(C.Field, { label: 'What went wrong?', placeholder: 'Describe the problem' }), D('cn-photo', { aspectRatio: 'auto', padding: 16, flexDirection: 'row', gap: 8 }, h(C.Icon, { name: 'camera', size: 20 }), 'Add photos (optional)'))),
+  h(C.StickyBar, { note: 'We reply here and by push.' }, h(C.Button, { size: 'lg' }, 'Send request'))),
+ h(C.Phone, { caption: 'Request thread. Status on top, the conversation, and a resolve or reopen action.' }, h(C.Header, { back: true, title: 'Request 2041' }),
+  Sc({ gap: 8, padding: '12px 16px' }, D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }, D('cn-row-title', null, 'Order arrived cold'), h(C.StatusBadge, null, 'In review')), Me('The food was cold and 40 minutes late.', '18:22'), Them('Sorry about that. We are checking with the kitchen and will refund part of the order.', '18:30'), D('cn-row-meta', { textAlign: 'center' }, 'Refund of ₽300 approved · 18:41'), Them('It arrives in 3 to 5 days. Is there anything else?', '18:41')),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Mark resolved'), h(C.Button, { size: 'lg' }, 'Reply')))
+));
+
+</script>
+</body></html>

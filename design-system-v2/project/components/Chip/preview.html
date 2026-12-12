@@ -1,0 +1,17 @@
+<!-- @dsCard group="Actions" height=190 subtitle="Ink when selected, region and currency chips, segmented control" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chip — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-stack', null,
+ D('cn-row-flex', null, h(C.Chip,{selected:true},'All'), h(C.Chip,{icon:'food'},'Food'), h(C.Chip,{icon:'bag'},'Mart'), h(C.Chip,{icon:'expert'},'Experts'), h(C.Chip,{count:3},'Open now')),
+ D('cn-row-flex', null, h(C.RegionChip,{flag:'RU'},'Russia · RUB'), h(C.CurrencyPill,{flag:'RU',code:'RUB'}), h(C.CurrencyPill,{flag:'NG',code:'NGN'}), h(C.Chip,{flag:'UZ',selected:true},'UZS')),
+ D(null,{maxWidth:360}, h(C.Segmented,{items:['Pickup','Delivery request'],value:'Pickup'})),
+ D(null,{maxWidth:360}, h(C.Segmented,{items:['Active','Past','Drafts'],value:'Past'}))));
+
+</script>
+</body></html>

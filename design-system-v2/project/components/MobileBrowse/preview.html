@@ -1,0 +1,35 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Expert service page, category listing in two columns, legal document" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileBrowse — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var P1 = h(C.Phone, { caption: 'Expert service. What you get, duration and format, the expert, price, and a sticky Book bar.' }, h(C.Header, { back: true, end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] }),
+  Sc({ gap: 14 }, H1('Residence permit consultation', '60 min · Video call or in person'), Pad({ gap: 14 }, h(C.ExpertCard, { name: 'Anna Petrova', verified: true, role: 'Migration lawyer', meta: '4.9 · 128 sessions' }), h(C.Group, { title: 'What is included' }, h(C.ListRow, { icon: 'check', title: 'Review of your documents', chevron: false }), h(C.ListRow, { icon: 'check', title: 'A written summary of next steps', chevron: false }), h(C.ListRow, { icon: 'check', title: 'Free follow-up question within 3 days', chevron: false })))),
+  h(C.StickyBar, { note: 'Free cancellation until 24 hours before.' }, h(C.Button, { size: 'lg' }, 'Book · ₽2,400')));
+var P2 = h(C.Phone, { caption: 'Category page. The same two-column grid with the category as the title and quick filters.' }, h(C.Header, { large: true, back: true, title: 'Nigerian food' }),
+  Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true }, 'All'), h(C.Chip, null, 'Open now'), h(C.Chip, null, 'Pickup'), h(C.Chip, null, 'Halal')), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 }, h(C.StoreCard, { compact: true, name: 'Mama Ngozi', meta: '4.7', sub: 'Jollof, suya' }), h(C.StoreCard, { compact: true, name: 'Lagos Kitchen', meta: '4.6', sub: 'Egusi, pounded yam' }), h(C.StoreCard, { compact: true, name: 'Abuja Grill', meta: '4.4', sub: 'Suya, plantain' }), h(C.StoreCard, { compact: true, name: 'Naija Bites', meta: '4.3', sub: 'Snacks' }))));
+var P3 = h(C.Phone, { caption: 'Legal document. Plain reading view with a contents list; version and date at the top.' }, h(C.Header, { back: true, title: 'Terms of use' }),
+  Sc({ gap: 12, padding: '0 16px' }, D('cn-row-meta', null, 'Version 3 · Effective Dec 1, 2026'), h(C.Group, { title: 'Contents' }, h(C.ListRow, { title: '1. Using Ciuna' }), h(C.ListRow, { title: '2. Money transfers' }), h(C.ListRow, { title: '3. Orders and bookings' })), D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, h('b', { style: { color: 'var(--ink)' } }, '1. Using Ciuna'), h('p', { style: { marginTop: 6 } }, 'You must be 18 or older and provide accurate information when you register. You are responsible for keeping your PIN private.'))));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

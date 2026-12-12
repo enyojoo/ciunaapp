@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=230 subtitle="Toast, skeleton and empty state" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Toast — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-stack',{maxWidth:420},
+ h(C.Toast,{action:'Undo'},'Removed from cart'),
+ h(C.Toast,{tone:'danger'},'Payment did not go through. Try another method.'),
+ D('cn-row-flex',{gap:12,alignItems:'center'},h(C.Skeleton,{w:56,h:56,round:true}),D(null,{flex:1,display:'flex',flexDirection:'column',gap:8},h(C.Skeleton,{w:'60%'}),h(C.Skeleton,{w:'35%',h:12}))),
+ h(C.EmptyState,{icon:'receipt',title:'No orders yet',action:'Browse stores'},'Your orders and transfers will show up here.')));
+
+</script>
+</body></html>

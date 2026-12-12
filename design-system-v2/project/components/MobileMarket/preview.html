@@ -1,0 +1,44 @@
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Store pages: Food storefront with menu rows, Mart storefront with a two-column product grid, product sheet" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileMarket — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var cats = function () { return D('cn-hscroll', { padding: '0 16px' }, h(C.Chip, { selected: true, icon: 'food' }, 'All'), h(C.Chip, { icon: 'food' }, 'Uzbek'), h(C.Chip, { icon: 'food' }, 'Pizza'), h(C.Chip, { icon: 'food' }, 'Asian')); };
+var menuRow = function (t, d, p, qty) { return D('cn-row', { alignItems: 'flex-start', padding: '14px 16px' }, D('cn-row-main', null, D('cn-row-title', null, t), D('cn-row-meta', { margin: '2px 0 6px' }, d), h(C.Amount, { value: p, currency: 'RUB', size: 'md' })), D(null, { position: 'relative' }, h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 108, borderRadius: 16 }, glyph: 28 }), D(null, { position: 'absolute', right: 0, bottom: 0 }, qty ? h('button', { className: 'cn-fab is-on', style: { height: 32, minWidth: 32, padding: '0 10px', boxShadow: 'var(--shadow-raised)' } }, h('b', { className: 'cn-qty', style: { fontSize: 13 } }, '+' + qty)) : h('button', { className: 'cn-fab', style: { width: 32, height: 32, minWidth: 32, boxShadow: 'var(--shadow-raised)' } }, h(C.Icon, { name: 'plus', size: 15, stroke: 2.4 }))))); };
+mount(Row3(
+ h(C.Phone, { caption: 'Food storefront. Transparent header over the cover, sticky categories, menu rows (dishes need descriptions) with + quick add, floating cart bar. Tab bar hidden in flows.' },
+  D(null, { position: 'relative', flex: 'none' }, h(C.Media, { line: 'food', icon: 'food', ratio: '390/180', className: 'is-fill', glyph: 40 }),
+   h(C.Header, { overlay: true, back: true, end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] })),
+  Sc({ gap: 0, background: 'var(--plate)', marginTop: -20, borderRadius: '24px 24px 0 0', position: 'relative' },
+   D(null, { padding: '20px 16px 12px' }, D('cn-row-title', { fontSize: 22, lineHeight: '28px' }, 'Samarkand Kitchen ', h(C.Icon, { name: 'verified', size: 18, className: 'cn-ver' })), D('cn-row-meta', { marginTop: 4 }, '★ 4.8 (320) · Pickup · Delivery on request'), D('cn-row', { padding: '10px 0 0', minHeight: 0 }, h(C.Icon, { name: 'pin', size: 16 }), D('cn-row-main', null, D('cn-row-meta', { color: 'var(--ink)' }, 'Pickup at Pyatnitskaya St 25 · Serves Moscow')), h(C.Icon, { name: 'chevron', size: 16, className: 'cn-chev' }))),
+   D('cn-hscroll', { padding: '4px 16px 12px' }, h(C.Chip, { selected: true }, 'Popular'), h(C.Chip, null, 'Plov'), h(C.Chip, null, 'Soups'), h(C.Chip, null, 'Drinks')),
+   menuRow('Plov with lamb', 'Rice, lamb, carrot, garlic, 450 g', 540, 2), menuRow('Lagman', 'Hand-pulled noodles, beef, vegetables', 420), menuRow('Samsa with beef', 'Baked, 2 pieces', 260)),
+  D(null, { position: 'absolute', left: 16, right: 16, bottom: 34 }, h('button', { className: 'cn-btn cn-btn-primary cn-btn-lg cn-block', style: { justifyContent: 'space-between', boxShadow: 'var(--shadow-float)' } }, h('span', null, '2 items'), h('span', null, 'View cart'), h('b', { className: 'cn-amount' }, '₽1,080')))),
+ h(C.Phone, { caption: 'Mart storefront. Same header and cart bar, but products sit in a two-column grid because they are bought by look and price.' },
+  D(null, { position: 'relative', flex: 'none' }, h(C.Media, { line: 'mart', icon: 'bag', ratio: '390/150', className: 'is-fill', glyph: 40 }), h(C.Header, { overlay: true, back: true, end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] })),
+  Sc({ gap: 12, background: 'var(--plate)', marginTop: -20, borderRadius: '24px 24px 0 0', position: 'relative' },
+   D(null, { padding: '20px 16px 0' }, D('cn-row-title', { fontSize: 22, lineHeight: '28px' }, 'Zelenyi Dvor ', h(C.Icon, { name: 'verified', size: 18, className: 'cn-ver' })), D('cn-row-meta', { marginTop: 4 }, '★ 4.7 (210) · Pickup · Delivery on request')),
+   D('cn-hscroll', { padding: '4px 16px 0' }, h(C.Chip, { selected: true }, 'All'), h(C.Chip, null, 'Grains'), h(C.Chip, null, 'Dairy'), h(C.Chip, null, 'Drinks')),
+   D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: '16px 12px' }, h(C.ProductCard, { line: 'mart', icon: 'bag', price: 329, title: 'Buckwheat, 900 g', vendor: '900 g', qty: 2 }), h(C.ProductCard, { line: 'mart', icon: 'bag', price: 189, title: 'Basmati rice, 1 kg', vendor: '1 kg' }), h(C.ProductCard, { line: 'mart', icon: 'bag', price: 99, was: 119, title: 'Kefir 1%, 1 L', vendor: '1 L' }), h(C.ProductCard, { line: 'mart', icon: 'bag', price: 249, title: 'Oat flakes, 800 g', vendor: '800 g' }))),
+  D(null, { position: 'absolute', left: 16, right: 16, bottom: 34 }, h('button', { className: 'cn-btn cn-btn-primary cn-btn-lg cn-block', style: { justifyContent: 'space-between', boxShadow: 'var(--shadow-float)' } }, h('span', null, '2 items'), h('span', null, 'View cart'), h('b', { className: 'cn-amount' }, '₽658')))),
+ h(C.Phone, { caption: 'Product sheet. Image, price, note and quantity; one sticky Add bar.' }, h(C.Header, { back: true, title: 'Samarkand Kitchen' }), Sc(null, h(C.Media, { line: 'food', icon: 'food', ratio: '390/240', className: 'is-fill', glyph: 48 })),
+  h(C.Sheet, { style: { paddingTop: 8 } },
+   D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }, h('h2', { style: { fontSize: 22, fontWeight: 700 } }, 'Plov with lamb'), h(C.Amount, { value: 540, currency: 'RUB', size: 'lg' })),
+   D('cn-row-meta', null, 'Rice, lamb, carrot, garlic · 450 g · Ready in 20 min'),
+   h(C.Field, { label: 'Note for the kitchen', placeholder: 'No garlic, please' }),
+   D(null, { display: 'flex', gap: 12, alignItems: 'center', marginTop: 6 }, h(C.Stepper, { value: 2 }), h(C.Button, { size: 'lg', style: { flex: 1 } }, 'Add · ₽1,080'))))
+));
+
+</script>
+</body></html>

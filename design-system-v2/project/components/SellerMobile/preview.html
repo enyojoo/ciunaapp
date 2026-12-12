@@ -1,0 +1,37 @@
+<!-- @dsCard group="Seller" height=990 width=1360 subtitle="Ciuna Seller on a phone: Home leads with what needs you now, orders with SLA timers, accept and reject in one tap" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SellerMobile — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var order = function (n, t, items, amt, sla, status) { return D('cn-row', { alignItems: 'flex-start', padding: '14px 16px', gap: 12 }, D('cn-row-main', null, D('cn-row-title', null, '#' + n + ' · ' + t), D('cn-row-meta', null, items), D(null, { display: 'flex', gap: 8, marginTop: 10 }, status ? h(C.StatusBadge, null, status) : [h(C.Button, { key: 'a', size: 'sm' }, 'Accept'), h(C.Button, { key: 'r', size: 'sm', variant: 'danger-quiet' }, 'Reject')])), D('cn-row-end', null, h(C.Amount, { value: amt, currency: 'RUB', size: 'md' }), sla && h(C.StatusBadge, { tone: sla[1], plain: true }, sla[0]))); };
+mount(Row3(
+ h(C.Phone, { web: true, caption: 'Home. Actions first, numbers second. Store switcher in the header.' }, h(C.Header, { title: 'Samarkand Kitchen', end: [h('button', { key: 'b', className: 'cn-iconbtn' }, h(C.Icon, { name: 'bell', size: 20 }))] }),
+  Sc({ gap: 16 }, Pad({ gap: 10 }, D('cn-eyebrow', null, 'Needs you now'),
+   D('cn-stat is-alert', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'bolt', size: 24, style: { color: 'var(--primary-text)' } }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, '3 new orders'), D('cn-row-meta', null, 'Oldest waiting 2 min')), h(C.Button, { size: 'sm' }, 'Review')),
+   D('cn-stat', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'calendar', size: 24 }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, '1 booking to accept'), D('cn-row-meta', null, 'Tue 9, 10:00')), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Open')),
+   D('cn-stat', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'box', size: 24 }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, '2 items low on stock'), D('cn-row-meta', null, 'Lagman, Samsa')), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Restock'))),
+   D('cn-pad', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }, h(C.StatTile, { label: 'Today · orders', value: '24', delta: '+4 vs last Tue' }), h(C.StatTile, { label: 'Today · net', value: '₽18,420', delta: '+12%' }))), h(C.TabBar, { items: SN, active: 0 })),
+ h(C.Phone, { web: true, caption: 'Orders. Segmented by status with counts; each card has SLA and the next action.' }, h(C.Header, { large: true, title: 'Orders' }),
+  Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true, count: 3 }, 'New'), h(C.Chip, { count: 2 }, 'Preparing'), h(C.Chip, { count: 1 }, 'Ready'), h(C.Chip, null, 'Done')),
+   h(C.Group, null, order('58644', 'Ada O.', 'Plov ×2, Samsa ×1 · Delivery', 1340, ['Accept in 3:20', 'warning']), order('58642', 'Chidi E.', 'Lagman ×1 · Pickup', 420, ['Accept in 8:05', 'warning']), order('58640', 'Mei L.', 'Plov ×3 · Delivery', 1770, ['Accept in 9:40', 'neutral']))), h(C.TabBar, { items: SN, active: 1 })),
+ h(C.Phone, { web: true, caption: 'Order detail. Customer, fulfilment, items, then a sticky Accept or Reject with a reason list.' }, h(C.Header, { back: true, title: 'Order 58644' }),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, h(C.HeroCard, { eyebrow: 'New order' }, h('div', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Accept in 3:20'), D(null, { color: 'var(--on-hero-2)', fontSize: 14, marginTop: 6 }, 'It is released to another seller after that.')),
+   h(C.Group, { title: 'Customer' }, h(C.ListRow, { icon: 'user', title: 'Ada O.', meta: 'Moscow · Delivery by 19:00', trail: h(C.Icon, { name: 'chat', size: 20 }) })),
+   h(C.Group, { title: 'Items' }, h(C.ListRow, { title: 'Plov with lamb ×2', value: '₽1,080', chevron: false }), h(C.ListRow, { title: 'Samsa with beef ×1', value: '₽260', chevron: false }), h(C.ListRow, { title: 'Ciuna fee (8%)', value: '−₽107', chevron: false }), h(C.ListRow, { title: 'You earn', value: '₽1,233', chevron: false })))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'danger-quiet' }, 'Reject'), h(C.Button, { size: 'lg' }, 'Accept order')))
+));
+
+</script>
+</body></html>

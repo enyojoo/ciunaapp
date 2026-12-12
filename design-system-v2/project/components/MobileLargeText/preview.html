@@ -1,0 +1,59 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Large text check: the same screens at about 160% text, reflowed with no clipped controls and the primary action still visible" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileLargeText — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+var DAY = function (d, t, on) { return D('cn-row', { padding: '8px 16px' }, D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, d)), D('cn-row-meta', { color: on ? 'var(--ink)' : 'var(--ink-2)' }, t), Toggle(on)); };
+var DShell = function (active, title, end) { var kids = [].slice.call(arguments, 3); var nav = [['home', 'Home'], ['receipt', 'Orders'], ['box', 'Catalog'], ['calendar', 'Bookings'], ['chat', 'Messages'], ['wallet', 'Earnings'], ['star', 'Reviews'], ['user', 'Team'], ['filter', 'Settings']];
+ return D('cn-web', { height: 760, width: 1280 }, D('cn-side', null, D(null, { padding: '4px 12px 14px' }, h(C.Logo, { height: 24 })), nav.map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); }), D(null, { flex: 1 }), h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 36 }), title: 'Samarkand Kitchen', meta: 'Switch store', chevron: false }))),
+  h.apply(null, ['div', { className: 'cn-main', style: { padding: '20px 28px' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 24, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Search', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h('button', { className: 'cn-iconbtn' }, h(C.Icon, { name: 'bell', size: 20 }))))].concat(kids))); };
+
+var NAVG = [['Work', [['chart', 'Dashboard'], ['list', 'Queues']]], ['Records', [['store', 'Merchants'], ['user', 'Users'], ['send', 'Transfers'], ['receipt', 'Orders'], ['wallet', 'Payouts'], ['star', 'Reviews']]], ['Controls', [['bolt', 'Rates and fees'], ['shield', 'Compliance'], ['lock', 'Audit log'], ['support', 'Support']]], ['Settings', [['globe', 'Regions'], ['filter', 'Hub services'], ['card', 'Payment methods'], ['user', 'Roles']]]];
+var OShell = function (active, title, end) { var kids = [].slice.call(arguments, 3);
+ return h(C.Browser, { width: 1280, height: 780, url: 'office.ciuna.com' },
+  D('cn-side', { width: 232, overflow: 'hidden' }, D(null, { padding: '4px 12px 8px' }, h(C.Logo, { height: 22 }), D('cn-row-meta', { marginTop: 4 }, 'Office')), NAVG.map(function (g, gi) { return h(React.Fragment, { key: gi }, D('cn-side-h', null, g[0]), g[1].map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); })); })),
+  h.apply(null, ['div', { className: 'cn-main', style: { padding: '18px 24px', gap: 14, flex: 1, minWidth: 0, overflow: 'hidden' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 22, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Jump to anything', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h(C.RegionChip, { flag: 'RU' }, 'Russia'), h(C.Avatar, { name: 'Anna K', size: 34 })))].concat(kids))); };
+var Split = function (l, r) { return D(null, { display: 'flex', gap: 14, flex: 1, minHeight: 0 }, l, r); };
+var PanelH = function (t, st) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, t), st); };
+var Tabs = function (items, v) { return D(null, { display: 'flex', gap: 8 }, items.map(function (x, i) { return h(C.Chip, { key: i, selected: x === v }, x); })); };
+var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return D(null, { display: 'flex', alignItems: 'flex-end', gap: 10, height: 140 }, vals.map(function (v, i) { return D(null, { key: i, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }, D(null, { width: '100%', height: Math.round(v / m * 110), background: i === vals.length - 1 ? 'var(--ink)' : 'var(--plate-quiet)', borderRadius: 8 }), D('cn-row-meta', { fontSize: 11 }, labels[i])); })); };
+var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
+
+var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
+var Pill = function (c) { return h(C.LocationPill, { city: c }); };
+var CommRow = function (sel) { return D('cn-hscroll', null, ['All communities', 'Nigerian', 'African', 'Chinese', 'Indian', 'Arab'].map(function (t, i) { return h(C.Chip, { key: i, selected: t === sel }, t); })); };
+var ZoneRow = function (city, dist, fee, eta, sel) { return h(C.PaymentMethodRow, { icon: 'pin', title: city + ' · ' + dist, meta: fee + ' · ' + eta, selected: sel }); };
+
+var Big = function (cap) { var a = [].slice.call(arguments, 1); return h.apply(null, [C.Phone, { caption: cap, style: { zoom: 1.6, width: 244, height: 528 } }].concat(a)); };
+var P1 = Big('Send at about 160% text. Amounts shrink a step before they wrap; the currency pill drops under the amount; the breakdown rows wrap; Continue stays pinned.', h(C.Header, { back: true, title: 'Send' }),
+  Sc({ gap: 12 }, D(null, { padding: '8px 12px 0' }, D('cn-row-meta', null, 'You send'), h(C.Amount, { value: 50000, currency: 'RUB', size: 'lg' }), h(C.CurrencyPill, { flag: 'RU', code: 'RUB' })), D('cn-pad', { padding: '0 12px' }, h(C.Group, { title: 'Breakdown' }, h(C.ListRow, { title: 'Transfer fee', value: '₽250.00', chevron: false }), h(C.ListRow, { title: 'You pay in total', value: '₽50,250.00', chevron: false })))), h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue')));
+var P2 = Big('Checkout at about 160% text. Option rows grow in height, fields stack, and the window chips wrap to one per line.', h(C.Header, { back: true, title: 'Details' }),
+  Sc({ gap: 12 }, Pad({ gap: 10 }, h(C.PaymentMethodRow, { icon: 'bag', title: 'Pickup', meta: 'Free · Pyatnitskaya St 25' }), h(C.PaymentMethodRow, { icon: 'send', title: 'Delivery request', meta: 'Cost arranged with the seller', selected: true }), h(C.Field, { label: 'Delivery address', placeholder: 'Street, house' }))), h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue')));
+var P3 = Big('Activity at about 160% text. Row titles wrap to two lines; amount and status stay on the right and never overlap.', h(C.Header, { large: true, title: 'Activity' }),
+  Sc({ gap: 12 }, h(C.Group, null, h(C.ListRow, { icon: 'send', line: 'send', title: 'To Ada Obi', meta: 'Send · NGN 1,125,000', value: '₽50,250', chevron: false }), h(C.ListRow, { icon: 'food', line: 'food', title: 'Samarkand Kitchen', meta: 'Food · 3 items', value: '₽1,340', chevron: false }))), h(C.TabBar, { active: 1 }));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

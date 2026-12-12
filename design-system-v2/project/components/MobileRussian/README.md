@@ -1,0 +1,2 @@
+# MobileRussian
+Russian is the first language, so its screens are written natively rather than translated. Send, Food home, checkout details and Account are drawn in full Russian with the Russian money format (`50 000 ₽`, comma for decimals, no-break space). Rules this card shows: buttons are verbs (Продолжить, Начать), a tab says what it holds (Профиль, not "Ещё"), "вы" in lower case in running text, names of shops and people in their own script, and place names as people say them (Москва). The glossary and rules are in `guides/95-localisation.md`.

@@ -1,0 +1,38 @@
+<!-- @dsCard group="Mobile" height=990 width=1000 subtitle="Home keeps the slider and the 2-column tile grid; polished header, tints and the first-load skeleton" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileHome — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var hero = function (ru) { return D('cn-pad', null, h(C.HeroCard, { eyebrow: ru ? 'Перевод' : 'Send', style: { minHeight: 176 } },
+  h('div', { style: { fontSize: 24, lineHeight: '30px', fontWeight: 700, letterSpacing: '-.01em', maxWidth: 215 } }, ru ? 'Деньги домой — без лишних шагов' : 'Money home, in a few taps'),
+  h('div', { style: { fontSize: 14, color: 'var(--on-hero-2)', margin: '8px 0 16px', maxWidth: 230 } }, ru ? 'Курс виден заранее. Комиссия — без сюрпризов.' : 'See the rate first. No surprise fees.'),
+  h(C.Button, { size: 'sm' }, ru ? 'Отправить' : 'Send now'),
+  h('div', { style: { position: 'absolute', right: -64, top: -56, width: 150, height: 150 } }, h(C.Logo, { mark: true, height: 150, color: 'var(--hero-line)' })),
+  h('div', { style: { position: 'absolute', right: 18, bottom: 16, display: 'flex', gap: 5 } }, [1, 0, 0].map(function (a, i) { return h('i', { key: i, style: { width: a ? 18 : 6, height: 6, borderRadius: 3, background: a ? 'var(--hero-accent)' : 'var(--hero-line)' } }); })))); };
+var tiles = function (ru) { return D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 },
+  h(C.ServiceTile, { line: 'food', icon: 'food', title: ru ? 'Еда' : 'Food', sub: ru ? 'Рестораны рядом' : 'Restaurants near you' }),
+  h(C.ServiceTile, { line: 'mart', icon: 'bag', title: ru ? 'Маркет' : 'Mart', sub: ru ? 'Продукты и товары' : 'Groceries and goods' }),
+  h(C.ServiceTile, { line: 'send', icon: 'send', title: ru ? 'Перевод' : 'Send', sub: ru ? 'Деньги домой' : 'Money home' }),
+  h(C.ServiceTile, { line: 'experts', icon: 'expert', title: ru ? 'Эксперты' : 'Experts', sub: ru ? 'Юристы, врачи, гиды' : 'Lawyers, doctors, guides' }),
+  h(C.ServiceTile, { line: 'move', icon: 'truck', title: ru ? 'Дорога' : 'Move', sub: ru ? 'Поездки и переезд' : 'Rides and relocation', soon: ru ? 'Скоро' : 'Soon' }),
+  h(C.ServiceTile, { line: 'home', icon: 'home', title: ru ? 'Дом' : 'Home', sub: ru ? 'Жильё и услуги' : 'Housing, utilities', soon: ru ? 'Скоро' : 'Soon' })); };
+var head = function (ru) { return h(C.Header, { logo: true, end: [h(Search, { key: 's' }), h('span', { key: 'r' }, Refer(ru ? 'Пригласить' : 'Refer')), h(C.Avatar, { key: 'a', name: 'Ada Obi', size: 36 })] }); };
+mount(Row3(
+ h(C.Phone, { caption: 'Home, Russian. Slider and tiles from Office Hub Services; active orders show as a count on Activity.' }, head(true), Sc(null, hero(true), tiles(true)), h(C.TabBar, { items: TabsRU, active: 0 })),
+ h(C.Phone, { caption: 'First load, no cache: skeleton matching the layout. Never shown over cached data.' }, head(false),
+  Sc(null, D('cn-pad', null, h(C.Skeleton, { h: 176, w: '100%' })), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 }, [0,1,2,3,4,5].map(function (i) { return h('div', { key: i, className: 'cn-tile', style: { boxShadow: 'none', gap: 8 } }, h(C.Skeleton, { w: 56, h: 56 }), h(C.Skeleton, { w: '60%', h: 16 }), h(C.Skeleton, { w: '85%', h: 12 })); }))), h(C.TabBar, { active: 0 }))
+));
+
+</script>
+</body></html>

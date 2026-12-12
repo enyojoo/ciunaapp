@@ -1,0 +1,2 @@
+# MobileCheckout
+Cart as a sheet (`MobileCart`), then **Details**: Pickup or Delivery request (Pickup is free; a Delivery request has no price, the cost is arranged with the seller and paid to the carrier), the chosen way's fields (`MobileFulfilment`), contact, a summary and a sticky Pay bar. Success shows the check, a success haptic, the timeline and the next two actions. Marketplace checkout is a merchant flow, not Send's FX shell.

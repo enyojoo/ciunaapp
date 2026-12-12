@@ -1,0 +1,20 @@
+<!-- @dsCard group="Home" height=360 subtitle="Home grid: office artwork, title, one line. Each service line has its own tint" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ServiceTile — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-page',{maxWidth:430},
+ D('cn-grid',{gridTemplateColumns:'1fr 1fr'},
+  h(C.ServiceTile,{line:'food',icon:'food',title:'Food',sub:'Restaurants near you'}),
+  h(C.ServiceTile,{line:'mart',icon:'bag',title:'Mart',sub:'Groceries and home goods'}),
+  h(C.ServiceTile,{line:'send',icon:'send',title:'Send',sub:'Money home in minutes'}),
+  h(C.ServiceTile,{line:'experts',icon:'expert',title:'Experts',sub:'Lawyers, doctors, guides'}),
+  h(C.ServiceTile,{line:'move',icon:'truck',title:'Move',sub:'Rides and relocation',soon:'Soon'}),
+  h(C.ServiceTile,{line:'home',icon:'home',title:'Home',sub:'Housing and utilities',soon:'Soon'}))));
+
+</script>
+</body></html>

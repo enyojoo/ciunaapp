@@ -1,0 +1,2 @@
+# MobileOrderDelivery
+After paying. **Pickup:** the status hero, where and when (in the point's zone), the 4-digit code the seller asks for, and an Open in maps link. **Delivery request, waiting:** the request is shown back (address, window, note) with what happens next. **Delivery arranged:** the carrier, what the buyer pays the carrier (not charged by Ciuna), the expected time, a tracking link (only https links appear) and the seller's note. Any change the seller makes notifies the buyer.

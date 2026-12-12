@@ -1,0 +1,21 @@
+<!-- @dsCard group="Lists" height=420 subtitle="Inset grouped lists replace cards inside cards" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ListRow — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-stack',{maxWidth:390},
+ h(C.Group,{title:'Money'},
+  h(C.ListRow,{icon:'user',title:'Recipients',meta:'3 saved'}),
+  h(C.ListRow,{icon:'shield',title:'Limits',value:'₽500,000',meta:'per month'}),
+  h(C.ListRow,{icon:'verified',title:'Verification',badge:h(C.StatusBadge,null,'Verified')})),
+ h(C.Group,{title:'App',footer:'Changes apply on every device you are signed in on.'},
+  h(C.ListRow,{icon:'globe',title:'Language',value:'Русский'}),
+  h(C.ListRow,{icon:'bell',title:'Notifications'}),
+  h(C.ListRow,{icon:'x',title:'Delete account',danger:true,chevron:false}))));
+
+</script>
+</body></html>

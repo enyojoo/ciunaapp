@@ -1,0 +1,66 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-12T15:13:05Z"
+ },
+ "title": "Ciuna Design System",
+ "namespace": "Ciuna",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18"
+  },
+  {
+   "name": "react-dom",
+   "version": "18"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Logos"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "ciuna.svg",
+    "ciuna-white.svg",
+    "ciuna-mark.svg"
+   ],
+   "files": {
+    "ciuna.svg": {
+     "name": "ciuna.svg",
+     "blob": "d1b696769ec6cd6c1083aaec11b44c33",
+     "size": 4148,
+     "type": "image/svg+xml"
+    },
+    "ciuna-white.svg": {
+     "name": "ciuna-white.svg",
+     "blob": "5d875dab387dc5ea3867aedcff42d76e",
+     "size": 4148,
+     "type": "image/svg+xml"
+    },
+    "ciuna-mark.svg": {
+     "name": "ciuna-mark.svg",
+     "blob": "c3db59f2da7dbcbdbacd99a58e6fdffc",
+     "size": 354,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-12T15:13:05Z",
+  "via": "Claude Code",
+  "note": "Ciuna Design System v2: tokens, bundle, 12 screen cards, guides, regions"
+ }
+}

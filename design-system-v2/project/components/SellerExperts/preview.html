@@ -1,0 +1,38 @@
+<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Expert tools: services, weekly availability with time zones, booking requests with accept or decline" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SellerExperts — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Prog = function (n, t) { return D(null, { padding: '0 16px 12px' }, D('cn-row-meta', { marginBottom: 6 }, n + ' of ' + t + ' done'), D(null, { height: 6, background: 'var(--plate-quiet)', borderRadius: 3 }, D(null, { width: (n / t * 100) + '%', height: 6, background: 'var(--success)', borderRadius: 3 }))); };
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+
+var DAY = function (d, t, on) { return D('cn-row', { padding: '8px 16px' }, D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, d)), D('cn-row-meta', { color: on ? 'var(--ink)' : 'var(--ink-2)' }, t), Toggle(on)); };
+mount(Row3(
+ h(C.Phone, { web: true, caption: 'Services. Each service has duration, price, format and a status; reorder by drag.' }, h(C.Header, { large: true, title: 'Services', end: [h(C.Button, { key: 'a', size: 'sm', icon: 'plus' }, 'Add')] }),
+  Sc({ gap: 12 }, h(C.Group, null, h(C.ListRow, { title: 'Residence permit consultation', meta: '60 min · Video call', value: '₽2,400', badge: h(C.StatusBadge, null, 'Live') }), h(C.ListRow, { title: 'Document check', meta: '30 min · Video call', value: '₽1,500', badge: h(C.StatusBadge, null, 'Live') }), h(C.ListRow, { title: 'Court representation', meta: 'In person · Moscow', value: 'From ₽15,000', badge: h(C.StatusBadge, null, 'In review') }))), h(C.TabBar, { items: [['home', 'Home'], ['calendar', 'Bookings', 1], ['expert', 'Services'], ['wallet', 'Earnings'], ['dots', 'More']], active: 2 })),
+ h(C.Phone, { web: true, caption: 'Availability. Weekly hours, one time zone shown clearly, time off and holidays as exceptions.' }, h(C.Header, { back: true, title: 'Availability' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Field, { label: 'Time zone', icon: 'globe', value: 'Moscow (MSK, UTC+3)' }), h(C.Group, { title: 'Weekly hours' }, DAY('Monday', '10:00–18:00', true), DAY('Tuesday', '10:00–18:00', true), DAY('Wednesday', '12:00–20:00', true), DAY('Thursday', '10:00–18:00', true), DAY('Friday', '10:00–15:00', true), DAY('Saturday', 'Off', false)), h(C.Group, null, h(C.ListRow, { icon: 'calendar', title: 'Time off and holidays', meta: 'Dec 30 – Jan 8' })))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save hours'))),
+ h(C.Phone, { web: true, caption: 'Booking request. Client time in both zones, notes, accept or decline with a reason; accepted bookings get a join link.' }, h(C.Header, { back: true, title: 'Booking request' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'Requested' }, h('div', { style: { fontSize: 24, lineHeight: '30px', fontWeight: 700 } }, 'Tue 9 Dec, 10:00'), D(null, { color: 'var(--on-hero-2)', fontSize: 14, marginTop: 6 } , '60 min · Client time 07:00 (Lagos)'), D(null, { color: 'var(--on-hero-2)', fontSize: 14 }, 'Reply within 4 hours')),
+   h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Chidi Eze' }), title: 'Chidi Eze', meta: 'First booking with you', trail: h(C.Icon, { name: 'chat', size: 20 }) }), h(C.ListRow, { title: 'Residence permit consultation', value: '₽2,400', chevron: false }), h(C.ListRow, { title: 'You earn after fee', value: '₽2,208', chevron: false })),
+   h(C.Group, { title: 'Client note' }, D('cn-row', { padding: 16 }, D('cn-row-meta', { color: 'var(--ink)', fontSize: 15 }, 'My student permit expires in March. What are my options?'))))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'danger-quiet' }, 'Decline'), h(C.Button, { size: 'lg' }, 'Accept')))
+));
+
+</script>
+</body></html>

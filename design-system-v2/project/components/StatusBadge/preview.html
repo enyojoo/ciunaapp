@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=150 subtitle="One status vocabulary, one colour pair each, always a word and an icon" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>StatusBadge — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-stack', null,
+ D('cn-row-flex', null, h(C.StatusBadge,null,'Completed'),h(C.StatusBadge,null,'Paid'),h(C.StatusBadge,null,'Live'),h(C.StatusBadge,null,'Verified')),
+ D('cn-row-flex', null, h(C.StatusBadge,null,'Pending'),h(C.StatusBadge,null,'Preparing'),h(C.StatusBadge,null,'In review'),h(C.StatusBadge,null,'Awaiting')),
+ D('cn-row-flex', null, h(C.StatusBadge,null,'Failed'),h(C.StatusBadge,null,'Rejected'),h(C.StatusBadge,null,'Overdue')),
+ D('cn-row-flex', null, h(C.StatusBadge,null,'Draft'),h(C.StatusBadge,null,'Paused'),h(C.StatusBadge,null,'Cancelled'),h(C.StatusBadge,null,'Refunded'))));
+
+</script>
+</body></html>

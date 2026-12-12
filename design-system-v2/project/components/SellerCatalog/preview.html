@@ -1,0 +1,41 @@
+<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Food and Mart vendor tools: catalog list with stock toggles, product or dish editor, CSV import" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SellerCatalog — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Prog = function (n, t) { return D(null, { padding: '0 16px 12px' }, D('cn-row-meta', { marginBottom: 6 }, n + ' of ' + t + ' done'), D(null, { height: 6, background: 'var(--plate-quiet)', borderRadius: 3 }, D(null, { width: (n / t * 100) + '%', height: 6, background: 'var(--success)', borderRadius: 3 }))); };
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+
+var prow = function (t, p, st, on) { return h(C.ListRow, { lead: h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 48 }, glyph: 20 }), title: t, meta: '₽' + p, badge: h(C.StatusBadge, null, st), trail: Toggle(on), chevron: false }); };
+mount(Row3(
+ h(C.Phone, { web: true, caption: 'Catalog. Search, status filters, a stock toggle on every row (out of stock is one tap), Add in the header.' }, h(C.Header, { large: true, title: 'Catalog', end: [h(Search, { key: 's' }), h(C.Button, { key: 'a', size: 'sm', icon: 'plus' }, 'Add')] }),
+  Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true, count: 24 }, 'All'), h(C.Chip, { count: 2 }, 'In review'), h(C.Chip, { count: 3 }, 'Out of stock'), h(C.Chip, null, 'Drafts')),
+   h(C.Group, null, prow('Plov with lamb', 540, 'Live', true), prow('Lagman', 420, 'Live', true), prow('Samsa with beef', 260, 'Live', false), prow('Manti, 6 pcs', 380, 'In review', true), prow('Chuchvara soup', 350, 'Draft', false))), h(C.TabBar, { items: SN, active: 2 })),
+ h(C.Phone, { web: true, caption: 'Product or dish editor. Photos first, language tabs, price, stock, options; sticky Save draft and Publish.' }, h(C.Header, { back: true, title: 'Plov with lamb' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D(null, { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8 }, h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', glyph: 22 }), D('cn-photo', null, h(C.Icon, { name: 'camera', size: 22 })), D('cn-photo', null, h(C.Icon, { name: 'plus', size: 22 })), D('cn-photo', null, h(C.Icon, { name: 'plus', size: 22 }))),
+   h(C.Segmented, { items: ['Русский', 'English', 'Uzbek'], value: 'Русский' }), h(C.Field, { label: 'Name', value: 'Плов с ягнёнком' }), h(C.Field, { label: 'Price', prefix: '₽', value: '540' }),
+   h(C.Group, null, h(C.ListRow, { title: 'Category', value: 'Plov' }), h(C.ListRow, { title: 'In stock', trail: Toggle(true), chevron: false })))),
+  h(C.StickyBar, { note: 'Autosaved 2 seconds ago' }, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Save draft'), h(C.Button, { size: 'lg' }, 'Publish'))),
+ h(C.Phone, { web: true, caption: 'CSV import with a dry run: see what will be created or fixed before anything goes live.' }, h(C.Header, { back: true, title: 'Import products' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-photo', { aspectRatio: 'auto', padding: 20, flexDirection: 'column', gap: 6 }, h(C.Icon, { name: 'upload', size: 26 }), D('cn-row-title', null, 'products.csv'), D('cn-row-meta', null, '51 rows read')),
+   h(C.Group, { title: 'Dry run' }, h(C.ListRow, { icon: 'check', title: '48 ready to create', chevron: false }), h(C.ListRow, { icon: 'info', title: '3 need a fix', meta: 'Row 7: price is missing', badge: h(C.StatusBadge, null, 'Failed') })),
+   D('cn-row-meta', null, 'New items are saved as drafts. Nothing goes live until you publish.'))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Download errors'), h(C.Button, { size: 'lg' }, 'Create 48')))
+));
+
+</script>
+</body></html>

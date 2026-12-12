@@ -1,0 +1,18 @@
+<!-- @dsCard group="Cards" height=520 subtitle="Product, store and expert cards: price first, quick add, ratings, next availability" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cards — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-page',{maxWidth:900},
+ D('cn-grid',{gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:12},
+  h(C.ProductCard,{line:'mart',icon:'bag',price:329,title:'Buckwheat, 900 g',vendor:'Zelenyi Dvor',qty:2}),h(C.ProductCard,{line:'mart',icon:'bag',price:189,title:'Basmati rice, 1 kg',vendor:'Zelenyi Dvor',qty:10}),h(C.ProductCard,{line:'mart',icon:'bag',price:99,title:'Plantain chips',vendor:'Afro Market',qty:120}),
+  h(C.ProductCard,{line:'food',icon:'food',price:540,was:640,title:'Plov with lamb',vendor:'Samarkand Kitchen'})),
+ h(C.StoreCard,{line:'food',icon:'food',name:'Samarkand Kitchen',verified:true,meta:'4.8',sub:'Pickup · Delivery on request'}),
+ h(C.ExpertCard,{name:'Anna Petrova',verified:true,role:'Migration lawyer · RU, EN',meta:'4.9 · 128 sessions',next:'Next: Tue 10:00'})));
+
+</script>
+</body></html>

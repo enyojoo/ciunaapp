@@ -1,0 +1,36 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Security settings, PIN creation with confirmation, delete account with consequences" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileSecurity — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var P1 = h(C.Phone, { caption: 'Security. PIN, biometrics and signed-in devices in one grouped list.' }, h(C.Header, { back: true, title: 'Security' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Group, null, h(C.ListRow, { icon: 'lock', title: 'App PIN', value: 'On' }), h(C.ListRow, { icon: 'user', title: 'Face ID', trail: D(null, { display: 'flex' }, h('span', { className: 'cn-toggle is-on' })), chevron: false })), h(C.Group, { title: 'Signed in on' }, h(C.ListRow, { icon: 'box', title: 'iPhone 15 · This device', meta: 'Moscow · Now', chevron: false }), h(C.ListRow, { icon: 'globe', title: 'Chrome on Mac', meta: 'Moscow · Dec 10', trail: h(C.Button, { size: 'sm', variant: 'danger-quiet' }, 'Sign out'), chevron: false })))));
+var P2 = h(C.Phone, { caption: 'Create PIN. Same fixed keypad; confirm step; no shuffling.' }, Sc({ alignItems: 'center', justifyContent: 'center', gap: 26, paddingBottom: 40 },
+  D(null, { textAlign: 'center' }, h('h1', { style: { fontSize: 24, fontWeight: 700 } }, 'Create a PIN'), D('cn-row-meta', { marginTop: 4 }, 'Step 1 of 2 · Choose 4 digits')),
+  D(null, { display: 'flex', gap: 18 }, [1, 1, 0, 0].map(function (a, i) { return h('i', { key: i, style: { width: 16, height: 16, borderRadius: 8, background: a ? 'var(--ink)' : 'transparent', border: '2px solid ' + (a ? 'var(--ink)' : 'var(--input-edge)') } }); })), h(C.Keypad, null)));
+var P3 = h(C.Phone, { caption: 'Delete account. Says what is removed, what is kept by law, and blocks on open money.' }, h(C.Header, { back: true, title: 'Delete account' }),
+  Sc({ gap: 14 }, H1('Delete your Ciuna account?', 'This cannot be undone.'), Pad({ gap: 14 }, h(C.Group, { title: 'What happens' }, h(C.ListRow, { icon: 'x', title: 'Your profile, recipients and favourites are deleted', chevron: false }), h(C.ListRow, { icon: 'receipt', title: 'Transaction records are kept as the law requires', chevron: false })), D('cn-banner', { borderRadius: 14, background: 'var(--warning-surface)', color: 'var(--warning-text)' }, h(C.Icon, { name: 'clock', size: 18 }), 'You have 1 order in progress. Finish it first.'))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Keep account'), h(C.Button, { size: 'lg', disabled: true }, 'Delete')));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

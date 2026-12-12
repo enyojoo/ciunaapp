@@ -1,0 +1,35 @@
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Cart sheet, one-page checkout with tappable rows and a sticky Pay bar, success" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileCheckout — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var line = function (t, p, q) { return D('cn-row', { minHeight: 72 }, h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 56 }, glyph: 22 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, t), D('cn-row-meta', null, h(C.Amount, { value: p, currency: 'RUB', size: 'md' }), ' each')), D(null, { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }, h(C.Stepper, { value: q, small: true }), h(C.Amount, { value: p * q, currency: 'RUB', size: 'md' }))); };
+mount(Row3(
+ h(C.Phone, { caption: 'Cart is a sheet over the store. Totals never clip; Stepper at 1 shows ×, which removes.' }, h(C.Header, { back: true, title: 'Samarkand Kitchen' }), Sc(null, h(C.Media, { line: 'food', icon: 'food', ratio: '390/240', className: 'is-fill' })),
+  h(C.Sheet, { title: 'Your cart' }, h(C.Group, null, line('Plov with lamb', 540, 2), line('Samsa with beef', 260, 1)),
+   D('cn-row', { padding: '4px 4px' }, D('cn-row-main', null, 'Subtotal'), h(C.Amount, { value: 1340, currency: 'RUB' })),
+   h(C.Button, { block: true, size: 'lg' }, 'Go to checkout · ₽1,340'))),
+ h(C.Phone, { caption: 'Checkout, details. The store offers Pickup, a Delivery request, or both. Pickup is free and shows its hours; a Delivery request has no price (the cost is arranged with the seller and paid to the carrier) and no fixed time (you choose a window). The chosen way opens its own fields (see MobileFulfilment).' }, h(C.Header, { back: true, title: 'Details' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-fieldlabel', null, 'How you get it'), h(C.PaymentMethodRow, { icon: 'bag', title: 'Pickup', meta: 'Free · Pyatnitskaya St 25' }), h(C.PaymentMethodRow, { icon: 'send', title: 'Delivery request', meta: 'Cost arranged with the seller', selected: true }), D('cn-banner', { borderRadius: 14 }, h(C.Icon, { name: 'pin', size: 16 }), 'This store arranges delivery in Moscow and Saint Petersburg.'), h(C.Field, { label: 'Delivery address', placeholder: 'Street, house, apartment' }), D('cn-fieldlabel', null, 'When'), D('cn-row-flex', { gap: 8 }, [['Any time', '9:00–21:00', 0], ['Morning', '9:00–12:00', 0], ['Afternoon', '12:00–17:00', 1], ['Evening', '17:00–21:00', 0]].map(function (w, i) { return h('button', { key: i, className: 'cn-chip' + (w[2] ? ' is-selected' : ''), style: { flexDirection: 'column', gap: 0, height: 52, borderRadius: 14 } }, h('b', { style: { fontSize: 14 } }, w[0]), h('small', null, w[1])); })), h(C.Field, { label: 'Note for the seller · Optional', placeholder: 'Call at the gate' }), h(C.Field, { label: 'Phone *', prefix: '+7', placeholder: '900 123-45-67' }),
+   D('cn-note', null, h('b', null, 'Cost is arranged with the seller'), h('span', null, 'Ciuna charges the price of the goods only. You pay the carrier directly.')))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue'))),
+ h(C.Phone, { caption: 'Success: animated check, success haptic, one next step. Order page has the timeline.' }, Sc({ alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 12, padding: '0 32px' },
+  D(null, { width: 96, height: 96, borderRadius: 48, background: 'var(--success-surface)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center' }, h(C.Icon, { name: 'check', size: 48, stroke: 2.5 })),
+  h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Order placed'), D('cn-row-meta', { fontSize: 15 }, 'Samarkand Kitchen is preparing it. Arriving in 25–35 min.'),
+  D(null, { marginTop: 12 }, h(C.OrderTimeline, { compact: true, steps: [{ title: 'Placed', state: 'done' }, { title: 'Preparing', state: 'now', meta: 'Ready by 18:35' }, { title: 'On the way' }] }))),
+  h(C.StickyBar, null, h(C.Button, { variant: 'secondary', size: 'lg' }, 'Chat'), h(C.Button, { size: 'lg' }, 'Track order')))
+));
+
+</script>
+</body></html>

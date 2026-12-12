@@ -1,0 +1,2 @@
+# MobileLongText
+A long-text check in French, the longest of our languages after Russian. Labels such as "Le destinataire reçoit" and "Arrive aujourd'hui, avant 18 h 00", "Demande de livraison" and "Coût à convenir avec le vendeur" must wrap, never clip. Rules: amounts never wrap and never shrink below `money-lg`; a button label wraps to two lines before it is truncated; tab labels fit up to eight characters and are written to fit; a row title wraps to two lines and the value stays on the right.

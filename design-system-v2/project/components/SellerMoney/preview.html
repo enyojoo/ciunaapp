@@ -1,0 +1,35 @@
+<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Earnings that add up, payout request, reviews with replies" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SellerMoney — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Prog = function (n, t) { return D(null, { padding: '0 16px 12px' }, D('cn-row-meta', { marginBottom: 6 }, n + ' of ' + t + ' done'), D(null, { height: 6, background: 'var(--plate-quiet)', borderRadius: 3 }, D(null, { width: (n / t * 100) + '%', height: 6, background: 'var(--success)', borderRadius: 3 }))); };
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+
+mount(Row3(
+ h(C.Phone, { web: true, caption: 'Earnings. Available balance on the hero, pending below, a statement where every row shows gross, fee and net.' }, h(C.Header, { large: true, title: 'Earnings' }),
+  Sc({ gap: 14 }, Pad({ gap: 12 }, h(C.HeroCard, { eyebrow: 'Available to pay out' }, h(C.Amount, { value: 48210, currency: 'RUB', size: 'hero' }), D(null, { display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 14, color: 'var(--on-hero-2)' }, h('span', null, 'Pending ₽6,980'), h(C.Button, { size: 'sm' }, 'Pay out'))),
+   h(C.Group, { title: 'This week' }, h(C.ListRow, { title: '#58644 · Ada O.', meta: 'Gross ₽1,340 · Fee −₽107', value: '₽1,233', chevron: false }), h(C.ListRow, { title: '#58642 · Chidi E.', meta: 'Gross ₽420 · Fee −₽34', value: '₽386', chevron: false }), h(C.ListRow, { title: 'Payout to Sber ···4417', meta: 'Dec 8', value: '−₽30,000', chevron: false })))), h(C.TabBar, { items: SN, active: 3 })),
+ h(C.Phone, { web: true, caption: 'Payout request. Method, amount and the date it lands, in one sheet.' }, h(C.Header, { large: true, title: 'Earnings' }), Sc(null, D('cn-pad', null, h(C.Skeleton, { h: 160 }))),
+  h(C.Sheet, { title: 'Pay out' }, h(C.Field, { label: 'Amount', prefix: '₽', value: '48 210' }), h(C.PaymentMethodRow, { icon: 'wallet', title: 'Sber ···4417', meta: 'Arrives Dec 15', selected: true }), h(C.PaymentMethodRow, { icon: 'plus', title: 'Add payout method' }), D('cn-row-meta', null, 'No fee. Payouts run on weekdays before 18:00 MSK.'), h(C.Button, { size: 'lg', block: true }, 'Request ₽48,210'))),
+ h(C.Phone, { web: true, caption: 'Reviews. Summary, filter by rating, reply from the row; replies are public and moderated.' }, h(C.Header, { large: true, title: 'Reviews' }),
+  Sc({ gap: 12 }, Pad({ gap: 12 }, D('cn-stat', { flexDirection: 'row', alignItems: 'center', gap: 16 }, D('cn-stat-v', { fontSize: 40, lineHeight: '44px' }, '4.8'), D(null, null, D('cn-row-title', null, '320 reviews'), D('cn-row-meta', null, '12 need a reply'))),
+   h(C.Group, null, D('cn-row', { alignItems: 'flex-start', padding: 16 }, h(C.Avatar, { name: 'Ada Obi' }), D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, 'Ada O. · 5 ★'), D('cn-row-meta', { color: 'var(--ink)', fontSize: 14, margin: '2px 0 8px' }, 'Hot and on time. The plov was excellent.'), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Reply'))), D('cn-row', { alignItems: 'flex-start', padding: 16 }, h(C.Avatar, { name: 'Mei Li' }), D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, 'Mei L. · 3 ★'), D('cn-row-meta', { color: 'var(--ink)', fontSize: 14, margin: '2px 0 8px' }, 'Tasty, but it arrived lukewarm.'), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Reply')))))), h(C.TabBar, { items: SN, active: 4 }))
+));
+
+</script>
+</body></html>

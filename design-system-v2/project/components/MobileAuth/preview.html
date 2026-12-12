@@ -1,0 +1,31 @@
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Onboarding: region and language first, phone sign-in, one-time code" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileAuth — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+mount(Row3(
+ h(C.Phone, { caption: 'Welcome. Region and language are the first decisions, detected and confirmable.' }, Sc({ gap: 20, padding: '24px 16px 0' }, h(C.Logo, { height: 32 }), h('h1', { style: { fontSize: 40, lineHeight: '44px', fontWeight: 700, letterSpacing: '-.02em', marginTop: 24 } }, 'Everything for life abroad'), D('cn-row-meta', { fontSize: 16 }, 'Order food, shop, send money home and book experts. One account.'),
+  D(null, { flex: 1 }), h(C.Group, { title: 'Where you are' }, h(C.ListRow, { lead: h(C.Flag, { code: 'RU', size: 32 }), title: 'Russia', meta: 'Rouble · cards and SBP' }), h(C.ListRow, { icon: 'globe', title: 'Language', value: 'Русский' }))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue'))),
+ h(C.Phone, { caption: 'Sign in. Phone first for the region; email and Apple/Google as alternatives. Mask comes from the region pack.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Your phone number'), D('cn-row-meta', { fontSize: 15 }, 'We will text you a code.'),
+  h(C.Field, { label: 'Phone number', prefix: '+7', placeholder: '900 123-45-67' }), h(C.Button, { size: 'lg', block: true }, 'Get a code'),
+  D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
+  h(C.SocialButton, { provider: 'apple' }), h(C.SocialButton, { provider: 'google' }), h(C.Button, { variant: 'ghost' }, 'Use email instead'))),
+ h(C.Phone, { caption: 'One-time code. Auto-fill from SMS, resend timer, change number link.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'Sent to +7 900 123-45-67. ', h('b', { style: { color: 'var(--primary-text)' } }, 'Change')),
+  D(null, { display: 'flex', gap: 10 }, [4, 8, 2, '', '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 60, justifyContent: 'center', fontSize: 24, fontWeight: 700, color: 'var(--ink)', borderColor: i === 3 ? 'var(--primary)' : undefined } }, n); })),
+  D('cn-row-meta', null, 'Resend code in 0:42')), h(C.Keypad, null), D(null, { height: 20 }))
+));
+
+</script>
+</body></html>

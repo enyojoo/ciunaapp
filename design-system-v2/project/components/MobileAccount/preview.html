@@ -1,0 +1,40 @@
+<!-- @dsCard group="Mobile" height=990 width=1800 subtitle="Account as inset grouped lists, one guided verification path, full-screen PIN keypad" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileAccount — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+mount(Row3(
+ h(C.Phone, { caption: 'Account (not "More"). Identity header, verify nudge, grouped lists, region and language.' }, h(C.Header, { large: true, title: 'Account' }),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-row', { padding: 0 }, h(C.Avatar, { name: 'Ada Obi', size: 56 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 20 }, 'Ada Obi'), D('cn-row-meta', null, 'ada@example.com')), h(C.StatusBadge, { tone: 'warning' }, 'Not verified')),
+   D('cn-stat is-alert', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'shield', size: 24, style: { color: 'var(--primary-text)' } }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, 'Verify to raise your limit'), D('cn-row-meta', null, 'Takes about 3 minutes')), h(C.Button, { size: 'sm' }, 'Start')),
+   h(C.Group, { title: 'Money' }, h(C.ListRow, { icon: 'user', title: 'Recipients' }), h(C.ListRow, { icon: 'shield', title: 'Limits', value: '₽100,000' })),
+   h(C.Group, { title: 'App' }, h(C.ListRow, { flag: 'RU', title: 'Region and language', meta: 'Russia · Русский' }), h(C.ListRow, { icon: 'bell', title: 'Notifications' }), h(C.ListRow, { icon: 'heart', title: 'Favourites' })),
+   h(C.Group, { title: 'Help' }, h(C.ListRow, { icon: 'support', title: 'Support' }), h(C.ListRow, { icon: 'gift', title: 'Invite friends', value: '₽300 each' })))), h(C.TabBar, { active: 3 })),
+ h(C.Phone, { caption: 'Verification. One guided path with progress, never two entry points at once.' }, h(C.Header, { back: true, title: 'Verify identity' }),
+  D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: '33%', height: 3, background: 'var(--ink)', borderRadius: 2 })),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-eyebrow', null, 'Step 1 of 3 · Document'), h('h1', { style: { fontSize: 24, lineHeight: '30px', fontWeight: 700 } }, 'Choose your document'),
+   h(C.PaymentMethodRow, { icon: 'card', title: 'Passport', meta: 'Any country', selected: true }), h(C.PaymentMethodRow, { icon: 'card', title: 'Residence permit or ID' }), h(C.PaymentMethodRow, { icon: 'card', title: 'Driving licence' }),
+   h(C.Group, null, h(C.ListRow, { icon: 'lock', title: 'Stored encrypted. Only used to verify you.', chevron: false })))),
+  h(C.StickyBar, { note: 'You can come back to finish later.' }, h(C.Button, { size: 'lg' }, 'Continue'))),
+ h(C.Phone, { caption: 'PIN. Full-screen keypad outside the tab bar; biometrics as the bottom-left key.' }, Sc({ alignItems: 'center', justifyContent: 'center', gap: 28, paddingBottom: 40 },
+  D(null, { textAlign: 'center' }, h(C.Logo, { mark: true, height: 44 }), h('h1', { style: { fontSize: 24, fontWeight: 700, marginTop: 14 } }, 'Enter your PIN'), D('cn-row-meta', { marginTop: 4 }, 'To open Ciuna')),
+  D(null, { display: 'flex', gap: 18 }, [1, 1, 1, 0].map(function (a, i) { return h('i', { key: i, style: { width: 16, height: 16, borderRadius: 8, background: a ? 'var(--ink)' : 'transparent', border: '2px solid ' + (a ? 'var(--ink)' : 'var(--input-edge)') } }); })),
+  h(C.Keypad, { bio: true }), h(C.Button, { variant: 'ghost' }, 'Forgot PIN?')))
+,
+ h(C.Phone, { caption: 'Region and language sheet, opened from the Account row. One sheet: the region with its flag, then a language search and a scrolling list of native names. No flags on languages. It lives here, not on Home.' }, h(C.Header, { large: true, title: 'Account' }), Sc({ gap: 16 }, Pad({ gap: 16 }, h(C.Group, { title: 'App' }, h(C.ListRow, { flag: 'RU', title: 'Region and language', meta: 'Russia · Русский' }), h(C.ListRow, { icon: 'bell', title: 'Notifications' })))), h(C.TabBar, { active: 3 }),
+  h(C.Sheet, { title: 'Region and language' }, D('cn-eyebrow', null, 'Region'), h(C.PaymentMethodRow, { flag: 'RU', title: 'Russia', meta: 'Rouble · cards, SBP, bank transfer', selected: true }), h(C.PaymentMethodRow, { flag: 'KZ', title: 'Kazakhstan', meta: 'Tenge · coming soon' }), D('cn-eyebrow', { marginTop: 4 }, 'Language'), h(C.Field, { icon: 'search', placeholder: 'Search languages' }), D(null, { maxHeight: 214, overflow: 'hidden', borderRadius: 16 }, h(C.Group, null, [['Русский', 'Russian', 1], ['English', 'English', 0], ['Français', 'French', 0], ['Español', 'Spanish', 0], ['中文', 'Chinese', 0], ['Português', 'Portuguese', 0], ['Қазақша', 'Kazakh', 0], ['Oʻzbekcha', 'Uzbek', 0]].map(function (l, i) { return h(C.ListRow, { key: i, title: l[0], meta: l[1], trail: l[2] ? h(C.Icon, { name: 'check', size: 20, stroke: 2.5 }) : null, chevron: false, style: { minHeight: 48, padding: '6px 16px' } }); }))), h(C.Button, { block: true, size: 'lg' }, 'Save')))
+));
+
+</script>
+</body></html>

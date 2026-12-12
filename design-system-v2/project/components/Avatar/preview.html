@@ -1,0 +1,21 @@
+<!-- @dsCard group="Foundations" height=240 subtitle="Monograms on soft hues, square for stores, verified dot for experts" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Avatar — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+mount(D('cn-stack',null,D('cn-row-flex',{gap:16},[28,40,56,88].map(function(s){return h(C.Avatar,{key:s,name:'Ada Obi',size:s});}),h(C.Avatar,{name:'Chidi Eze',size:56}),h(C.Avatar,{name:'Mei Li',size:56}),h(C.Avatar,{name:'Tom Brown',size:56})),
+ D('cn-row-flex',{gap:16},h(C.Avatar,{name:'Samarkand Kitchen',size:56,square:true}),h(C.Avatar,{name:'Anna Petrova',size:56,verified:true}),h(C.Avatar,{name:'Li Wei',size:88,verified:true}))));
+
+</script>
+</body></html>

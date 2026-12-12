@@ -1,0 +1,33 @@
+<!-- @dsCard group="Office" height=780 width=1280 subtitle="Office at 1280px: grouped sidebar, ⌘K, queue with age and SLA, split review with templated reasons" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>OfficeReview — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var rows = [{ n: 'Kuhnya na Rayone', t: 'Food', a: '2h 10m', o: 'Anna K.', s: h(C.StatusBadge, { tone: 'warning' }, 'In review') }, { n: 'Dar Market', t: 'Mart', a: '5h 40m', o: 'Unclaimed', s: h(C.StatusBadge, { tone: 'warning' }, 'In review') }, { n: 'Lex Consulting', t: 'Experts', a: '1d 3h', o: 'Ivan S.', s: h(C.StatusBadge, { tone: 'destructive' }, 'Overdue') }, { n: 'Chai & Co', t: 'Food', a: '1d 8h', o: 'Unclaimed', s: h(C.StatusBadge, { tone: 'neutral' }, 'Draft') }];
+mount(D('cn-web', { height: 780, width: 1280 },
+ D('cn-side', { width: 232 }, D(null, { padding: '4px 12px 10px' }, h(C.Logo, { height: 22 }), D('cn-row-meta', { marginTop: 4 }, 'Office · Ops')),
+  [['chart', 'Dashboard'], ['list', 'Queues', true], ['store', 'Merchants'], ['user', 'Users'], ['send', 'Transfers'], ['receipt', 'Orders'], ['wallet', 'Payouts'], ['shield', 'Compliance']].map(function (x, i) { return h('a', { key: i, href: '#', className: x[2] ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); }),
+  D('cn-side-h', null, 'Settings'), [['globe', 'Regions'], ['grid', 'Hub services'], ['bolt', 'Rates and fees']].map(function (x, i) { return h('a', { key: i, href: '#' }, h(C.Icon, { name: x[0] === 'grid' ? 'list' : x[0], size: 18 }), x[1]); })),
+ D('cn-main', { padding: '20px 24px', gap: 16 }, D('cn-topbar', null, h('h1', { style: { fontSize: 22, fontWeight: 700 } }, 'Merchant applications'), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Jump to anything', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8 }, h(C.RegionChip, { flag: 'RU' }, 'Russia'), h(C.Avatar, { name: 'Anna K', size: 36 }))),
+  D(null, { display: 'flex', gap: 12 }, h(C.StatTile, { label: 'Waiting', value: '14' }), h(C.StatTile, { label: 'Median age', value: '3h 20m' }), h(C.StatTile, { label: 'Over SLA', value: '2', alert: true, delta: 'Target under 24h', down: true })),
+  D(null, { display: 'flex', gap: 14, flex: 1, minHeight: 0 },
+   D(null, { flex: 1.1, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }, D(null, { display: 'flex', gap: 8 }, h(C.Chip, { selected: true, count: 14 }, 'All'), h(C.Chip, null, 'Mine'), h(C.Chip, null, 'Unclaimed'), h(C.Chip, null, 'Over SLA')),
+    h(C.Table, { active: 0, cols: [{ key: 'n', label: 'Merchant' }, { key: 't', label: 'Line' }, { key: 'a', label: 'Age', num: true }, { key: 'o', label: 'Owner' }, { key: 's', label: 'Status' }], rows: rows })),
+   D('cn-panel', { flex: 1, gap: 14 }, D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, 'Kuhnya na Rayone'), h(C.StatusBadge, { tone: 'warning' }, 'In review')), D('cn-row-meta', null, 'Food · Moscow · Applied 2h 10m ago · Claimed by Anna K.'),
+    h(C.Group, { title: 'Store' }, h(C.ListRow, { icon: 'pin', title: 'Service cities', meta: 'Moscow · Saint Petersburg', chevron: false })), h(C.Group, { title: 'Documents' }, h(C.ListRow, { icon: 'receipt', title: 'Business registration', meta: 'Checked against the registry', badge: h(C.StatusBadge, null, 'Verified') }), h(C.ListRow, { icon: 'shield', title: 'Owner ID', meta: 'Photo is blurry', badge: h(C.StatusBadge, null, 'Pending') }), h(C.ListRow, { icon: 'wallet', title: 'Payout account', meta: 'Name matches owner', badge: h(C.StatusBadge, null, 'Verified') })),
+    D(null, { display: 'flex', flexDirection: 'column', gap: 8 }, D('cn-eyebrow', null, 'Reason shown to the merchant, word for word'), h(C.PaymentMethodRow, { icon: 'info', title: 'Owner ID photo is unreadable. Upload a clear photo of both sides.', selected: true })),
+    D(null, { flex: 1 }), D(null, { display: 'flex', gap: 8 }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Request changes'), h(C.Button, { block: true }, 'Approve store')), D('cn-row-meta', { textAlign: 'center' }, 'Every decision is logged: who, when, why.'))))));
+
+</script>
+</body></html>

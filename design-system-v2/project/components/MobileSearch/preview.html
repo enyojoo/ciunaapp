@@ -1,0 +1,38 @@
+<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Search: recent and popular before typing, results in tabs, a no-results state that helps" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileSearch — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+mount(Row3(
+ h(C.Phone, { caption: 'Before typing: recent searches and popular near you. Region-aware suggestions.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar(''),
+  Sc({ gap: 18 }, h(C.Group, { title: 'Recent' }, h(C.ListRow, { icon: 'clock', title: 'plov', chevron: false, trail: h(C.Icon, { name: 'x', size: 16, className: 'cn-chev' }) }), h(C.ListRow, { icon: 'clock', title: 'residence permit lawyer', chevron: false, trail: h(C.Icon, { name: 'x', size: 16, className: 'cn-chev' }) })),
+   D('cn-pad', null, D('cn-eyebrow', { marginBottom: 8 }, 'Popular near you'), D('cn-row-flex', { gap: 8 }, ['Jollof rice', 'Buckwheat', 'Translator', 'Samsa', 'Halal meat'].map(function (t, i) { return h(C.Chip, { key: i }, t); }))))),
+ h(C.Phone, { caption: 'Results grouped by tabs with counts. Stores, products and experts keep their own card shapes.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plov'),
+  Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true, count: 14 }, 'All'), h(C.Chip, { count: 6 }, 'Products'), h(C.Chip, { count: 5 }, 'Stores'), h(C.Chip, { count: 3 }, 'Experts')),
+   h(C.Group, { title: 'Stores' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 44 }), title: 'Samarkand Kitchen', meta: '★ 4.8 · Pickup · Delivery on request' }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Plov Center', square: true, size: 44 }), title: 'Plov Center', meta: '★ 4.5 · Pickup' })),
+   h(C.Group, { title: 'Dishes' }, h(C.ListRow, { lead: h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 44 }, glyph: 20 }), title: 'Plov with lamb', meta: 'Samarkand Kitchen', value: '₽540' })))),
+ h(C.Phone, { caption: 'No results: say so, offer a fix (check spelling, widen the area), and show where to go next.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plovv'),
+  Sc(null, h(C.EmptyState, { icon: 'search', title: 'No results for "plovv"', action: 'Clear search' }, 'Check the spelling or try a shorter word. You can also browse Food.'), Pad({ gap: 8 }, h(C.Button, { variant: 'secondary', block: true }, 'Browse Food'))))
+));
+
+</script>
+</body></html>
