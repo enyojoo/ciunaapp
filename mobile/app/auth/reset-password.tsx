@@ -4,11 +4,13 @@ import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { AuthSubtitle, AuthTitle, AuthTopBar, PasswordEye, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
+import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { Screen } from "@/components/screen"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useToast } from "@/components/toast-provider"
 import { apiFetch } from "@/lib/api"
+import { colors } from "@/lib/theme"
 import { takeResetSession } from "@/lib/reset-session"
 
 export default function ResetPasswordScreen() {
@@ -78,12 +80,13 @@ export default function ResetPasswordScreen() {
           <>
             <Field
               label={t("auth.newPassword", { defaultValue: "New Password" })}
+              leading={<Icon name="lock" size={16} color={colors.muted} />}
+              hint={t("auth.passwordRuleLength", { count: 8, defaultValue: "At least {{count}} characters" })}
               secureTextEntry={!show}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="password-new"
               textContentType="newPassword"
-              placeholder={t("auth.newPasswordPlaceholder", { defaultValue: "Enter new password" })}
               value={password}
               onChangeText={setPassword}
               returnKeyType="next"
@@ -91,12 +94,12 @@ export default function ResetPasswordScreen() {
             />
             <Field
               label={t("auth.confirmPassword", { defaultValue: "Confirm password" })}
+              leading={<Icon name="lock" size={16} color={colors.muted} />}
               secureTextEntry={!showConfirm}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="password-new"
               textContentType="newPassword"
-              placeholder={t("auth.confirmPasswordPlaceholder", { defaultValue: "Confirm new password" })}
               value={confirm}
               onChangeText={setConfirm}
               returnKeyType="done"

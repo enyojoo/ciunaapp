@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { AuthFooter, AuthNotice, AuthTitle, AuthTopBar, PasswordEye, SocialAuth, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
+import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
 import { useToast } from "@/components/toast-provider"
@@ -125,6 +126,7 @@ export default function LoginScreen() {
         />
         <Field
           label={t("auth.password", { defaultValue: "Password" })}
+          leading={<Icon name="lock" size={16} color={colors.muted} />}
           secureTextEntry={!show}
           autoCapitalize="none"
           autoCorrect={false}

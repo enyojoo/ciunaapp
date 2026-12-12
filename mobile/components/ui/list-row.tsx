@@ -3,6 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native"
 import { AppText } from "@/components/ui/app-text"
 import { Icon } from "@/components/ui/icon"
 import { PressableScale } from "@/components/ui/pressable-scale"
+import { onestFor } from "@/lib/fonts"
 import { colors, radius, space } from "@/lib/theme"
 
 type WellTone = "neutral" | "primary" | "success" | "warning" | "danger" | "surface"
@@ -54,7 +55,7 @@ export function ListRow({
   const aside = (
     <>
       {value ? (
-        <AppText variant="meta" tone="muted" numberOfLines={stacked ? 2 : 1} style={stacked ? undefined : styles.value}>
+        <AppText variant="label" tone="default" numberOfLines={stacked ? 2 : 1} style={[styles.valueText, stacked ? undefined : styles.value]}>
           {value}
         </AppText>
       ) : null}
@@ -65,11 +66,11 @@ export function ListRow({
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
-        <AppText variant="body" tone={destructive ? "danger" : "default"} numberOfLines={2}>
+        <AppText variant="bodyStrong" tone={destructive ? "danger" : "default"} numberOfLines={2} style={styles.title}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="meta" tone="muted" numberOfLines={2}>
+          <AppText variant="meta" tone="muted" numberOfLines={2} style={styles.sub}>
             {subtitle}
           </AppText>
         ) : null}
@@ -120,6 +121,9 @@ const styles = StyleSheet.create({
   well: { alignItems: "center", justifyContent: "center" },
   row: { minHeight: space.tap + 8, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   leading: { flexShrink: 0 },
+  title: { fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  sub: { fontSize: 13, lineHeight: 18, fontWeight: "500", fontFamily: onestFor("500") },
+  valueText: { fontSize: 15, fontWeight: "600" },
   text: { flex: 1, minWidth: 0, gap: 2 },
   value: { flexShrink: 0, maxWidth: "45%" },
   groupWrap: { marginBottom: space.xl },

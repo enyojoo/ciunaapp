@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
-import { Check, Circle } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { AuthTitle, AuthTopBar, PasswordEye, SocialAuth, AuthNotice, useAuthBack } from "@/components/auth-chrome"
 import { Field } from "@/components/field"
+import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { Screen } from "@/components/screen"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
@@ -111,7 +111,9 @@ export default function RegisterScreen() {
           />
           <Field
             label={t("auth.password", { defaultValue: "Password" })}
-            secureTextEntry={!show}
+            leading={<Icon name="lock" size={16} color={colors.muted} />}
+          hint={t("auth.passwordRuleLength", { count: MIN_PASSWORD, defaultValue: "At least {{count}} characters" })}
+          secureTextEntry={!show}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="password-new"
@@ -128,12 +130,6 @@ export default function RegisterScreen() {
             error={passwordError || undefined}
             trailing={<PasswordEye show={show} onToggle={() => setShow((s) => !s)} />}
           />
-          <View style={styles.rule} accessibilityLiveRegion="polite">
-            {password.length >= MIN_PASSWORD ? <Check size={14} color={colors.successText} strokeWidth={2.6} /> : <Circle size={14} color={colors.subtle} strokeWidth={2} />}
-            <Text style={[styles.ruleText, password.length >= MIN_PASSWORD && styles.ruleOk]}>
-              {t("auth.passwordRuleLength", { count: MIN_PASSWORD, defaultValue: "At least {{count}} characters" })}
-            </Text>
-          </View>
         </View>
       </ScrollView>
       <StickyActionBar>

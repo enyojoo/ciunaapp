@@ -28,7 +28,7 @@ var P2 = h(C.Phone, { caption: 'Reset, step 1. One field; the error sits under i
 var P3 = h(C.Phone, { caption: 'Step 2. Six boxes with email autofill; checked on the sixth digit; resend after a timer. The reply never says whether the email has an account.' }, h(C.Header, { back: true }),
   Sc({ gap: 14 }, H1('Enter the code', 'We sent it to ada@example.com.'), Pad({ gap: 14 }, D(null, { display: 'flex', gap: 8 }, [4, 8, 2, 7, '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 56, justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--ink)', borderColor: i === 4 ? 'var(--primary)' : undefined } }, n); })), D('cn-row-meta', { textAlign: 'center' }, 'Resend code in 0:42'))));
 var P4 = h(C.Phone, { caption: 'Step 3. New password and a repeat; saving returns to sign in with a toast.' }, h(C.Header, { back: true }),
-  Sc({ gap: 14 }, H1('Choose a new password'), Pad({ gap: 14 }, h(C.Field, { label: 'New password', icon: 'lock', hint: 'At least 8 characters' }), h(C.Field, { label: 'Repeat password', icon: 'lock' }))),
+  Sc({ gap: 14 }, H1('Choose a new password'), Pad({ gap: 14 }, h(C.Field, { label: 'New password', icon: 'lock', hint: 'At least 8 characters', suffix: h(C.Icon, { name: 'eye', size: 18 }) }), h(C.Field, { label: 'Repeat password', icon: 'lock', suffix: h(C.Icon, { name: 'eye', size: 18 }) }))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save password')));
 mount(Row3(P2, P3, P4));
 

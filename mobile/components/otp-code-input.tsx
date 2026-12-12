@@ -4,7 +4,7 @@ import { AppTextInput } from "@/components/app-text-input"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const LENGTH = 6
-const BOX = 48
+const BOX = 56
 
 export function OtpCodeInput({
   value,
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   boxActive: { borderColor: colors.primary },
-  digit: { fontSize: typeSize.title, fontWeight: "600", color: colors.text },
+  digit: { fontSize: 22, fontWeight: "700", color: colors.text },
   hidden: {
     ...StyleSheet.absoluteFill,
     opacity: 0.02,

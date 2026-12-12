@@ -166,7 +166,7 @@ export default function ForgotPasswordScreen() {
             <Pressable onPress={() => void onResend()} disabled={resendCooldown > 0 || busy} style={styles.resend}>
               <Text style={[styles.resendText, (resendCooldown > 0 || busy) && styles.resendMuted]}>
                 {resendCooldown > 0
-                  ? t("auth.resendIn", { seconds: resendCooldown, defaultValue: "Resend code in {{seconds}}s" })
+                  ? t("auth.resendIn", { time: `${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, "0")}`, defaultValue: "Resend code in {{time}}" })
                   : t("auth.resendCode", { defaultValue: "Resend code" })}
               </Text>
             </Pressable>

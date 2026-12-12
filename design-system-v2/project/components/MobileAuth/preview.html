@@ -21,13 +21,13 @@ mount(Row3(
  h(C.Phone, { caption: 'Sign in. Apple and Google first, then email and password. Forgot password is one tap away.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Welcome back'),
   h(C.SocialButton, { provider: 'apple' }, 'Sign in with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign in with Google'),
   D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
-  h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', placeholder: 'Your password' }),
+  h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', placeholder: 'Your password', suffix: h(C.Icon, { name: 'eye', size: 18 }) }),
   h(C.Button, { variant: 'ghost', style: { alignSelf: 'flex-start', padding: 0 } }, 'Forgot password?'), h(C.Button, { size: 'lg', block: true }, 'Sign in'),
   D(null, { textAlign: 'center', fontSize: 14, color: 'var(--ink-2)', paddingBottom: 24 }, 'New to Ciuna? ', h('b', { style: { color: 'var(--primary-text)' } }, 'Create an account')))),
  h(C.Phone, { caption: 'Create an account. Name, email and password with a live rule; Apple and Google as shortcuts; terms in one line.' }, h(C.Header, { back: true }), Sc({ gap: 14, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Create your account'),
   h(C.SocialButton, { provider: 'apple' }, 'Sign up with Apple'), h(C.SocialButton, { provider: 'google' }, 'Sign up with Google'),
   D(null, { display: 'flex', alignItems: 'center', gap: 12, color: 'var(--ink-2)', fontSize: 13 }, D(null, { flex: 1, height: 1, background: 'var(--hairline)' }), 'or', D(null, { flex: 1, height: 1, background: 'var(--hairline)' })),
-  h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters' })),
+  h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters', suffix: h(C.Icon, { name: 'eye', size: 18 }) })),
   h(C.StickyBar, { note: 'By continuing you accept the Terms and Privacy policy.' }, h(C.Button, { size: 'lg' }, 'Create account')))
 ));
 
