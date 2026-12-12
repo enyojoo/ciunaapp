@@ -37,19 +37,19 @@
     "serviceLineTiles": {
       "food": {
         "title": "Food",
-        "shortDescription": "Have all your cravings"
+        "shortDescription": "Restaurants near you"
       },
       "mart": {
         "title": "Mart",
-        "shortDescription": "Find foodstuffs and more"
+        "shortDescription": "Groceries and goods"
       },
       "assistant": {
         "title": "Assistant",
         "shortDescription": "Send packages and docs"
       },
       "send": {
-        "title": "Transfer",
-        "shortDescription": "Cross-border money transfer"
+        "title": "Send",
+        "shortDescription": "Money home"
       },
       "experts": {
         "title": "Experts",
