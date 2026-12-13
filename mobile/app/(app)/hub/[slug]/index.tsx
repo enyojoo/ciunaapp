@@ -100,9 +100,9 @@ export default function HubLineCatalog() {
   // Food home is the stores (MobileCatalog); Mart home is the product grid under a row of categories.
   const catalog = (
     <>
-      {marketplace && line === "mart" && catalogProducts.length > 0 ? (
+      {marketplace && catalogProducts.length > 0 ? (
         <View style={styles.catBlock}>
-          <HubCategoryRow line="mart" counts={categoryCounts} />
+          <HubCategoryRow line={line as "food" | "mart"} counts={categoryCounts} />
         </View>
       ) : null}
       {marketplace ? <CommunityChips /> : null}
@@ -112,17 +112,7 @@ export default function HubLineCatalog() {
           <Text style={styles.noDeliveryBody}>{t("hub.noDeliveryBody", { defaultValue: "These stores offer pickup. Delivery will appear here as stores open it." })}</Text>
         </View>
       ) : null}
-      {marketplace && line === "food" ? (
-        <View style={styles.storesBlock}>
-          <View style={styles.storesHead}>
-            <Text style={styles.storesTitle}>
-              {cityName ? t("hub.storesFor", { city: cityName, defaultValue: "Stores for {{city}}" }) : t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}
-            </Text>
-          </View>
-          {storesGrid}
-        </View>
-      ) : null}
-      {marketplace && line === "mart" && (storesLoading || vendors.length > 0) ? (
+      {marketplace && (storesLoading || vendors.length > 0) ? (
         <View style={styles.storesBlock}>
           <View style={styles.storesHead}>
             <Text style={styles.storesTitle}>{cityName ? t("hub.storesFor", { city: cityName, defaultValue: "Stores for {{city}}" }) : t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}</Text>
@@ -138,7 +128,7 @@ export default function HubLineCatalog() {
           </ScrollView>
         </View>
       ) : null}
-      {!marketplace || line === "mart" ? (
+      {true ? (
         <CatalogProducts
           products={marketplace ? catalogProducts : previewProducts}
           hideHeading={marketplace}
@@ -180,8 +170,7 @@ export default function HubLineCatalog() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
         }
         locationPicker={marketplace}
-                searchLine={marketplace && line === "food" ? "food" : undefined}
-        trailingAction={marketplace && line === "mart" ? <HubCartHeaderButton lineSlug="mart" /> : undefined}
+                trailingAction={marketplace ? <HubCartHeaderButton lineSlug={line as "food" | "mart"} /> : undefined}
       >
         {catalog}
       </HubLinePageShell>
