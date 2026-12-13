@@ -2182,7 +2182,12 @@
     "you": "你",
     "seller": "卖家",
     "closed": "已关闭",
-    "order": "订单 {{id}}"
+    "order": "订单 {{id}}",
+    "notifications": "通知",
+    "noNotificationsTitle": "暂无通知",
+    "noNotificationsBody": "订单、转账和请求的动态会显示在这里。",
+    "today": "今天",
+    "earlier": "更早"
   },
   "activity": {
     "needsAction": "待处理",

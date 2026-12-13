@@ -2182,7 +2182,12 @@
     "you": "You",
     "seller": "Seller",
     "closed": "Closed",
-    "order": "Order {{id}}"
+    "order": "Order {{id}}",
+    "notifications": "Notifications",
+    "noNotificationsTitle": "No notifications yet",
+    "noNotificationsBody": "Updates about your orders, transfers and requests appear here.",
+    "today": "Today",
+    "earlier": "Earlier"
   },
   "activity": {
     "needsAction": "Needs action",

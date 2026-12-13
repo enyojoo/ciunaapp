@@ -2182,7 +2182,12 @@
     "you": "Tú",
     "seller": "Vendedor",
     "closed": "Cerrado",
-    "order": "Pedido {{id}}"
+    "order": "Pedido {{id}}",
+    "notifications": "Notificaciones",
+    "noNotificationsTitle": "Aún no hay notificaciones",
+    "noNotificationsBody": "Aquí aparecen las novedades de tus pedidos, envíos y solicitudes.",
+    "today": "Hoy",
+    "earlier": "Antes"
   },
   "activity": {
     "needsAction": "Requiere acción",

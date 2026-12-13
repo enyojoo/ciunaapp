@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -15,11 +15,13 @@ import { useAuth } from "@/lib/auth-context"
 import { inboxTime, useInboxThreads } from "@/lib/inbox"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { authJson } from "@/lib/social-api"
+import { routeForNotification } from "@/lib/push-registration"
 import { colors, radius, space } from "@/lib/theme"
 import { useCachedQuery } from "@/lib/use-cached-query"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 
-type Tab = "chats" | "support"
+type Tab = "chats" | "notifications" | "support"
+type Note = { id: number; title: string; body: string; data: Record<string, unknown>; created_at: string; read_at: string | null }
 
 /** A round monogram on a soft tint; the name is the identity, so no photo is needed. */
 function Monogram({ name }: { name: string }) {
@@ -41,8 +43,7 @@ function UnreadDot() {
 }
 
 /**
- * Inbox: order chats with sellers and support requests in one place. A notifications feed will join as a third
- * segment when the API has one. Unread chats and replies show on the tab and on the row.
+ * Inbox: order chats with sellers and support requests in one place. Notifications (a copy of each push) is the middle segment. Unread chats and replies show on the tab and on the row.
  */
 export default function InboxScreen() {
   const { t, i18n } = useTranslation("app")
@@ -56,14 +57,50 @@ export default function InboxScreen() {
     async () => (await authJson<{ requests: SupportRequestRow[] }>("/api/support/requests")).requests,
     { ttlMs: 60_000 },
   )
+  const notes = useCachedQuery<{ notifications: Note[]; unread: number }>(
+    user ? `ciuna_notifications_${user.id}` : null,
+    () => authJson<{ notifications: Note[]; unread: number }>("/api/notifications"),
+    { ttlMs: 30_000 },
+  )
+  // Opening the list clears the dots once; the rows keep their dot until the next visit.
+  const unreadNotes = notes.data?.unread || 0
+  useEffect(() => {
+    if (tab !== "notifications" || !unreadNotes) return
+    const timer = setTimeout(() => void authJson("/api/notifications/read", { method: "POST", body: {} }).catch(() => undefined), 1500)
+    return () => clearTimeout(timer)
+  }, [tab, unreadNotes])
   useFocusRevalidate(() => {
+    void notes.revalidate()
     void chats.revalidate()
     void support.revalidate()
   })
 
   const lang = i18n.language || "en"
-  const active = tab === "chats" ? chats : support
-  const empty = useMemo(() => (tab === "chats" ? (chats.data || []).length === 0 : (support.data || []).length === 0), [tab, chats.data, support.data])
+  const active = tab === "chats" ? chats : tab === "notifications" ? notes : support
+  const empty = useMemo(
+    () => (tab === "chats" ? (chats.data || []).length === 0 : tab === "notifications" ? (notes.data?.notifications || []).length === 0 : (support.data || []).length === 0),
+    [tab, chats.data, notes.data, support.data],
+  )
+  const startOfToday = new Date().setHours(0, 0, 0, 0)
+  const today = (notes.data?.notifications || []).filter((n) => new Date(n.created_at).getTime() >= startOfToday)
+  const earlier = (notes.data?.notifications || []).filter((n) => new Date(n.created_at).getTime() < startOfToday)
+  const noteRows = (list: Note[]) => (
+    <ListGroup>
+      {list.map((n) => (
+        <ListRow
+          key={n.id}
+          title={n.title}
+          subtitle={n.body}
+          value={inboxTime(n.created_at, lang)}
+          trailing={!n.read_at ? <UnreadDot /> : undefined}
+          onPress={() => {
+            const to = routeForNotification(n.data)
+            if (to) router.push(to as never)
+          }}
+        />
+      ))}
+    </ListGroup>
+  )
 
   return (
     <ScreenScroll contentStyle={NARROW_COLUMN}>
@@ -74,6 +111,7 @@ export default function InboxScreen() {
         <FilterChips<Tab>
           options={[
             { id: "chats", label: t("inbox.chats", { defaultValue: "Chats" }) },
+            { id: "notifications", label: t("inbox.notifications", { defaultValue: "Notifications" }) },
             { id: "support", label: t("inbox.support", { defaultValue: "Support" }) },
           ]}
           value={tab}
@@ -94,6 +132,11 @@ export default function InboxScreen() {
           <EmptyState
             title={t("inbox.noChatsTitle", { defaultValue: "No chats yet" })}
             body={t("inbox.noChatsBody", { defaultValue: "Messages from sellers about your paid orders appear here." })}
+          />
+        ) : tab === "notifications" ? (
+          <EmptyState
+            title={t("inbox.noNotificationsTitle", { defaultValue: "No notifications yet" })}
+            body={t("inbox.noNotificationsBody", { defaultValue: "Updates about your orders, transfers and requests appear here." })}
           />
         ) : (
           <EmptyState
@@ -122,6 +165,13 @@ export default function InboxScreen() {
             )
           })}
         </ListGroup>
+      ) : tab === "notifications" ? (
+        <View style={styles.skeletons}>
+          {today.length ? <AppText variant="label">{t("inbox.today", { defaultValue: "Today" })}</AppText> : null}
+          {today.length ? noteRows(today) : null}
+          {earlier.length ? <AppText variant="label">{t("inbox.earlier", { defaultValue: "Earlier" })}</AppText> : null}
+          {earlier.length ? noteRows(earlier) : null}
+        </View>
       ) : (
         <ListGroup>
           {(support.data || []).map((r) => (

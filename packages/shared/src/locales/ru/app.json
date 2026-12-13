@@ -2196,7 +2196,12 @@
     "you": "Вы",
     "seller": "Продавец",
     "closed": "Закрыт",
-    "order": "Заказ {{id}}"
+    "order": "Заказ {{id}}",
+    "notifications": "Уведомления",
+    "noNotificationsTitle": "Пока нет уведомлений",
+    "noNotificationsBody": "Здесь появятся новости о заказах, переводах и обращениях.",
+    "today": "Сегодня",
+    "earlier": "Ранее"
   },
   "activity": {
     "needsAction": "Требует действия",

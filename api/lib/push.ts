@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase"
 import { inQuietHours } from "@/lib/quiet-hours"
+import { recordNotification } from "@/lib/notifications"
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 const TOKEN = /^Expo(?:nent)?PushToken\[[A-Za-z0-9_-]{8,}\]$/
@@ -31,6 +32,8 @@ export const chunk = <T,>(items: T[], size: number): T[][] => Array.from({ lengt
  * reply is not undone by a push failure.
  */
 export async function sendPushToUser(userId: string, payload: PushPayload, category?: PushCategory): Promise<number> {
+  // Chat messages have their own list; everything else is kept in the Inbox, whatever the push settings say.
+  if (payload.data?.type !== "chat") await recordNotification(userId, payload.title, payload.body, payload.data)
   try {
     const db = createServerClient()
     if (category) {
