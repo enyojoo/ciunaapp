@@ -28,8 +28,8 @@ var tiles = function (ru) { return D('cn-pad cn-grid', { gridTemplateColumns: '1
   h(C.ServiceTile, { line: 'home', icon: 'home', title: ru ? 'Дом' : 'Home', sub: ru ? 'Жильё и услуги' : 'Housing, utilities', soon: ru ? 'Скоро' : 'Soon' })); };
 var head = function (ru) { return h(C.Header, { logo: true, end: [h(Search, { key: 's' }), h('span', { key: 'r' }, Refer(ru ? 'Пригласить' : 'Refer')), h(C.Avatar, { key: 'a', name: 'Ada Obi', size: 36 })] }); };
 mount(Row3(
- h(C.Phone, { caption: 'Home, Russian. Slider and tiles from Office Hub Services; active orders show as a count on Activity.' }, head(true), Sc(null, hero(true), tiles(true)), h(C.TabBar, { items: TabsRU, active: 0 })),
- h(C.Phone, { caption: 'First load, no cache: skeleton matching the layout. Never shown over cached data.' }, head(false),
+ h(C.Phone, { caption: 'Home, Russian. Header, hero slider (headline and one line; slides set in Office > Home slides, up to six, built-in three if none), tiles with Soon ones dashed last. Active orders show only as a count on Activity.' }, head(true), Sc(null, hero(true), tiles(true)), h(C.TabBar, { items: TabsRU, active: 0 })),
+ h(C.Phone, { caption: 'First load, no cache: hero and six tiles as skeletons. Never shown over cached data.' }, head(false),
   Sc(null, D('cn-pad', null, h(C.Skeleton, { h: 176, w: '100%' })), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 }, [0,1,2,3,4,5].map(function (i) { return h('div', { key: i, className: 'cn-tile', style: { boxShadow: 'none', gap: 8 } }, h(C.Skeleton, { w: 56, h: 56 }), h(C.Skeleton, { w: '60%', h: 16 }), h(C.Skeleton, { w: '85%', h: 12 })); }))), h(C.TabBar, { active: 0 }))
 ));
 

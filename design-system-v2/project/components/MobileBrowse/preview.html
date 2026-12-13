@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Expert service page, category listing in two columns, legal document" -->
+<!-- @dsCard group="Mobile" height=1010 width=2000 subtitle="Expert service page, quote-priced service, category listing in two columns, legal list" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileBrowse — preview</title></head><body>
 <div id="root"></div>
@@ -25,11 +25,14 @@ var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 
 var P1 = h(C.Phone, { caption: 'Expert service. What you get, duration and format, the expert, price, and a sticky Book bar.' }, h(C.Header, { back: true, end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] }),
   Sc({ gap: 14 }, H1('Residence permit consultation', '60 min · Video call or in person'), Pad({ gap: 14 }, h(C.ExpertCard, { name: 'Anna Petrova', verified: true, role: 'Migration lawyer', meta: '4.9 · 128 sessions' }), h(C.Group, { title: 'What is included' }, h(C.ListRow, { icon: 'check', title: 'Review of your documents', chevron: false }), h(C.ListRow, { icon: 'check', title: 'A written summary of next steps', chevron: false }), h(C.ListRow, { icon: 'check', title: 'Free follow-up question within 3 days', chevron: false })))),
   h(C.StickyBar, { note: 'Free cancellation until 24 hours before.' }, h(C.Button, { size: 'lg' }, 'Book · ₽2,400')));
-var P2 = h(C.Phone, { caption: 'Category page. The same two-column grid with the category as the title and quick filters.' }, h(C.Header, { large: true, back: true, title: 'Nigerian food' }),
+var P2 = h(C.Phone, { caption: 'Quote-priced service. The price reads Price on request and the sticky bar is Ask for a quote; it opens a support request with the service and expert in the subject, and Ciuna relays to the expert (no direct chat with an expert yet).' }, h(C.Header, { back: true, end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] }),
+  Sc({ gap: 14 }, H1('Business visa support', '90 min · Video call'), Pad({ gap: 14 }, h(C.ExpertCard, { name: 'Anna Petrova', verified: true, role: 'Migration lawyer', meta: '4.9 · 128 sessions' }), h(C.Group, { title: 'What is included' }, h(C.ListRow, { icon: 'check', title: 'Review of your documents', chevron: false }), h(C.ListRow, { icon: 'check', title: 'A written summary of next steps', chevron: false })), h(C.Group, { title: 'Price' }, h(C.ListRow, { title: 'Price on request', chevron: false })))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Ask for a quote')));
+var P3 = h(C.Phone, { caption: 'Category page. The same two-column grid with the category as the title and quick filters.' }, h(C.Header, { large: true, back: true, title: 'Nigerian food' }),
   Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true }, 'All'), h(C.Chip, null, 'Open now'), h(C.Chip, null, 'Pickup'), h(C.Chip, null, 'Halal')), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 }, h(C.StoreCard, { compact: true, name: 'Mama Ngozi', meta: '4.7', sub: 'Jollof, suya' }), h(C.StoreCard, { compact: true, name: 'Lagos Kitchen', meta: '4.6', sub: 'Egusi, pounded yam' }), h(C.StoreCard, { compact: true, name: 'Abuja Grill', meta: '4.4', sub: 'Suya, plantain' }), h(C.StoreCard, { compact: true, name: 'Naija Bites', meta: '4.3', sub: 'Snacks' }))));
-var P3 = h(C.Phone, { caption: 'Legal document. Plain reading view with a contents list; version and date at the top.' }, h(C.Header, { back: true, title: 'Terms of use' }),
-  Sc({ gap: 12, padding: '0 16px' }, D('cn-row-meta', null, 'Version 3 · Effective Dec 1, 2026'), h(C.Group, { title: 'Contents' }, h(C.ListRow, { title: '1. Using Ciuna' }), h(C.ListRow, { title: '2. Money transfers' }), h(C.ListRow, { title: '3. Orders and bookings' })), D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, h('b', { style: { color: 'var(--ink)' } }, '1. Using Ciuna'), h('p', { style: { marginTop: 6 } }, 'You must be 18 or older and provide accurate information when you register. You are responsible for keeping your PIN private.'))));
-mount(Row3(P1, P2, P3));
+var P4 = h(C.Phone, { caption: 'Legal, as built. A grouped list of Terms of service and Privacy policy; each opens the published website page inside the app, so the site stays the single source of the legal text. No in-app reading view.' }, h(C.Header, { back: true, title: 'Legal' }),
+  Sc({ gap: 12 }, Pad({ gap: 12 }, h(C.Group, null, h(C.ListRow, { icon: 'list', title: 'Terms of service' }), h(C.ListRow, { icon: 'list', title: 'Privacy policy' })))));
+mount(Row3(P1, P2, P3, P4));
 
 </script>
 </body></html>

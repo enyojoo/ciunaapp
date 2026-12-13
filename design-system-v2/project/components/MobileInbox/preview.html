@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Inbox tab: order chats and notifications, a chat thread, quick replies, and the system message pattern" -->
+<!-- @dsCard group="Mobile" height=1010 width=1800 subtitle="Inbox tab: Chats, Notifications and Support, a chat thread, quick replies, and the system message pattern" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileInbox — preview</title></head><body>
 <div id="root"></div>
@@ -21,20 +21,26 @@ var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { s
 var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
 var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
 var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+var Seg3 = function (v) { return D('cn-pad', null, h(C.Segmented, { items: [{ label: 'Chats', value: 'c' }, { label: 'Notifications', value: 'n' }, { label: 'Support', value: 's' }], value: v })); };
+var UDot = function () { return h('span', { style: { width: 10, height: 10, borderRadius: 5, background: 'var(--primary)', flex: 'none' } }); };
 
 mount(Row3(
- h(C.Phone, { caption: 'Inbox (new tab). Chats with sellers and experts, and notifications. Unread count on the tab.' }, Title('Inbox'),
-  Sc({ gap: 12 }, D('cn-pad', null, h(C.Segmented, { items: [{ label: 'Chats', value: 'c' }, { label: 'Notifications', value: 'n' }], value: 'c' })),
-   h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', size: 48 }), title: 'Samarkand Kitchen', meta: 'Your order is ready by 18:35', badge: h('span', { style: { fontSize: 12, color: 'var(--primary-text)', fontWeight: 700 } }, '18:10'), chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Anna Petrova', size: 48 }), title: 'Anna Petrova', meta: 'See you Tuesday at 10:00', badge: h('span', { style: { fontSize: 12, color: 'var(--ink-2)' } }, 'Dec 11'), chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Zelenyi Dvor', size: 48 }), title: 'Zelenyi Dvor', meta: 'Thank you for your review', badge: h('span', { style: { fontSize: 12, color: 'var(--ink-2)' } }, 'Dec 8'), chevron: false }))), h(C.TabBar, { items: TabsEN, active: 2 })),
+ h(C.Phone, { caption: 'Inbox, three tabs: Chats, Notifications, Support. Unread dots mark rows; the tab badge counts chats and support replies, not notifications.' }, Title('Inbox'),
+  Sc({ gap: 12 }, Seg3('c'),
+   h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', size: 48 }), title: 'Samarkand Kitchen', meta: 'Your order is ready by 18:35', badge: h('span', { style: { fontSize: 12, color: 'var(--primary-text)', fontWeight: 700 } }, '18:10'), trail: UDot() }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Anna Petrova', size: 48 }), title: 'Anna Petrova', meta: 'See you Tuesday at 10:00', badge: h('span', { style: { fontSize: 12, color: 'var(--ink-2)' } }, 'Dec 11'), chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Zelenyi Dvor', size: 48 }), title: 'Zelenyi Dvor', meta: 'Thank you for your review', badge: h('span', { style: { fontSize: 12, color: 'var(--ink-2)' } }, 'Dec 8'), chevron: false }))), h(C.TabBar, { items: TabsEN, active: 2 })),
  h(C.Phone, { caption: 'Chat thread. Order context pinned on top, bubbles, system messages, quick replies, attach photo.' }, h(C.Header, { back: true, title: 'Samarkand Kitchen' }),
   D('cn-row', { background: 'var(--plate)', minHeight: 56, margin: '0 16px', borderRadius: 16 }, h(C.Icon, { name: 'bag', size: 18 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 14 }, 'Order CT-58644'), D('cn-row-meta', null, 'Preparing · ₽1,340')), h(C.StatusBadge, null, 'Preparing')),
   Sc({ gap: 8, padding: '12px 16px', justifyContent: 'flex-end' }, Them('Hello! We got your order and started cooking.', '18:04'), Me('Great, can you skip the garlic?', '18:05'), D('cn-row-meta', { textAlign: 'center' }, 'Order marked Preparing · 18:06'), Them('Of course. Ready by 18:35.', '18:06')),
-  D('cn-hscroll', { padding: '0 16px 8px' }, h(C.Chip, null, 'Where is my order?'), h(C.Chip, null, 'Change address')),
+  D('cn-hscroll', { padding: '0 16px 8px' }, h(C.Chip, null, 'Where is my order?'), h(C.Chip, null, 'Change delivery time')),
   D(null, { display: 'flex', gap: 8, padding: '0 16px 32px', alignItems: 'center' }, h('button', { className: 'cn-iconbtn' }, h(C.Icon, { name: 'camera', size: 20 })), D(null, { flex: 1 }, h(C.Field, { placeholder: 'Message' })), h('button', { className: 'cn-iconbtn', style: { background: 'var(--primary)', color: '#fff' } }, h(C.Icon, { name: 'send', size: 18 })))),
- h(C.Phone, { caption: 'Notifications. Grouped by day; each opens the order, booking or transfer it is about.' }, Title('Inbox'),
-  Sc({ gap: 12 }, D('cn-pad', null, h(C.Segmented, { items: [{ label: 'Chats', value: 'c' }, { label: 'Notifications', value: 'n' }], value: 'n' })),
-   h(C.Group, { title: 'Today' }, h(C.ListRow, { icon: 'check', title: 'Transfer delivered', meta: 'Ada Obi received ₦1,125,000', line: 'send', chevron: false }), h(C.ListRow, { icon: 'bag', title: 'Order accepted', meta: 'Samarkand Kitchen is preparing it', line: 'food', chevron: false })),
-   h(C.Group, { title: 'Earlier' }, h(C.ListRow, { icon: 'calendar', title: 'Booking reminder', meta: 'Anna Petrova · Tue 9, 10:00', line: 'experts', chevron: false }), h(C.ListRow, { icon: 'gift', title: 'You earned ₽300', meta: 'Chidi joined with your code', chevron: false }))), h(C.TabBar, { items: TabsEN, active: 2 }))
+ h(C.Phone, { caption: 'Notifications. A copy of every push (orders, transfers, support replies, bookings), grouped Today and Earlier; each opens what it is about. Unread dots clear after the list has been open a moment.' }, Title('Inbox'),
+  Sc({ gap: 12 }, Seg3('n'),
+   h(C.Group, { title: 'Today' }, h(C.ListRow, { icon: 'check', title: 'Transfer delivered', meta: 'Ada Obi received ₦1,125,000', line: 'send', trail: UDot() }), h(C.ListRow, { icon: 'bag', title: 'Order accepted', meta: 'Samarkand Kitchen is preparing it', line: 'food', trail: UDot() })),
+   h(C.Group, { title: 'Earlier' }, h(C.ListRow, { icon: 'calendar', title: 'Booking reminder', meta: 'Anna Petrova · Tue 9, 10:00', line: 'experts', chevron: false }), h(C.ListRow, { icon: 'gift', title: 'You earned ₽300', meta: 'Chidi joined with your code', chevron: false }))), h(C.TabBar, { items: TabsEN, active: 2 })),
+ h(C.Phone, { caption: 'Support, empty and loading. Each tab has its own skeleton, empty and error state.' }, Title('Inbox'),
+  Sc({ gap: 12 }, Seg3('s'),
+   h(C.Group, null, [0, 1].map(function (i) { return h(C.ListRow, { key: i, lead: h(C.Skeleton, { w: 48, h: 48 }), title: h(C.Skeleton, { w: '55%', h: 16 }), meta: h(C.Skeleton, { w: '80%', h: 12 }), chevron: false }); })),
+   h(C.EmptyState, { icon: 'info', title: 'No support requests', action: 'New request' }, 'Ask us anything. Replies appear here.')), h(C.TabBar, { items: TabsEN, active: 2 }))
 ));
 
 </script>

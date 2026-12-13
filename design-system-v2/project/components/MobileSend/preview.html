@@ -26,11 +26,11 @@ var amt = function () { return D(null, { margin: '12px 16px 0', background: 'var
  ); };
 var rate = function () { return D(null, { padding: '12px 16px 0' }, h(C.RateLine, null, '₽1 = ₦22.50')); };
 var fees = function () { return D('cn-pad', { padding: '0 16px' }, h(C.Group, { title: 'Breakdown' },
- h(C.ListRow, { title: 'Transfer fee', value: '₽250.00', chevron: false }), h(C.ListRow, { title: 'You pay in total', value: '₽50,250.00', chevron: false }))); };
+ h(C.ListRow, { title: 'Send fee', value: '₽250.00', chevron: false }), h(C.ListRow, { title: 'You pay in total', value: '₽50,250.00', chevron: false }))); };
 var rec = function (chosen) { return D('cn-pad', { padding: '0 16px' }, h(C.Group, { title: 'Recipient' }, chosen
  ? h(C.ListRow, { lead: h(C.Flag, { code: 'NG', size: 40 }), title: 'Ada Obi', meta: 'GTBank · ···4821', value: 'Change' })
  : h(C.ListRow, { icon: 'user', title: 'Choose recipient', meta: 'Who gets the money' }))); };
-var sheet = function () { return h(C.Sheet, { title: 'Who gets it?' }, h(C.Field, { icon: 'search', placeholder: 'Search name or card' }),
+var sheet = function () { return h(C.Sheet, { title: 'Choose recipient' }, h(C.Field, { icon: 'search', placeholder: 'Search name or card' }),
    h(C.Group, null, h(C.ListRow, { icon: 'plus', title: 'New recipient' }), h(C.ListRow, { lead: h(C.Flag, { code: 'NG', size: 40 }), title: 'Ada Obi', meta: 'GTBank · ···4821', value: h(C.Icon, { name: 'check', size: 20 }) }), h(C.ListRow, { lead: h(C.Flag, { code: 'NG', size: 40 }), title: 'Chidi Eze', meta: 'Access · ···0193' }))); };
 var reviewBody = function () { return Sc({ gap: 16 }, D('cn-pad', null, h(C.HeroCard, { eyebrow: 'You pay' }, h(C.Amount, { value: 50250, currency: 'RUB', size: 'hero' }), D(null, { marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--on-hero-2)' }, h('span', null, 'Ada Obi gets'), h('b', { style: { color: 'var(--hero-accent)' } }, '₦1,125,000')))),
    Pad({ gap: 10 }, D('cn-sh', { padding: 0 }, h('h2', null, 'Pay with')), h(C.PaymentMethodRow, { logo: SBP, title: 'SBP', meta: 'Instant, from your bank app', selected: true }))); };

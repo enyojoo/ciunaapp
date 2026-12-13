@@ -16,16 +16,16 @@ var Sk = function (hh, w) { return h(C.Skeleton, { height: hh, width: w || '100%
 var Form = function (kids) { return D(null, { border: '1px solid var(--plate-quiet)', borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, background: 'var(--plate)' }, kids); };
 var Fake = function (t) { return D(null, { flex: 1, height: 48, borderRadius: 12, background: 'var(--plate-quiet)', display: 'flex', alignItems: 'center', padding: '0 14px', color: 'var(--ink-2)', fontSize: 15 }, t); };
 var Total = '₽1,340';
-var P1 = h(C.Phone, { caption: '1 · Store build (iOS, Android). One screen, one button. Pay opens the provider secure sheet, which lists what the shop accepts (card, SBP, SberPay, Apple Pay, Google Pay) and handles 3-D Secure. We do not draw a method list because the sheet owns it.' }, Hd('Pay'),
-  Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Total to pay', Total, 'Samarkand Kitchen · Pickup today 13:00'),
+var P1 = h(C.Phone, { caption: '1 · Store build (iOS, Android). One screen, one button; a closed or failed sheet shows "Payment did not go through / You were not charged / Try again" above. Pay opens the provider secure sheet, which lists what the shop accepts (card, SBP, SberPay, Apple Pay, Google Pay) and handles 3-D Secure. We do not draw a method list because the sheet owns it.' }, Hd('Pay'),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-panel', { gap: 6 }, h('h3', null, 'Payment did not go through'), D('cn-row-meta', null, 'You were not charged.'), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Try again')), Hero('Total to pay', Total, 'Samarkand Kitchen · Pickup today 13:00'),
    h(C.Group, { title: 'Your order' }, h(C.ListRow, { title: 'Plov with lamb ×2', value: '₽1,080', chevron: false }), h(C.ListRow, { title: 'Service fee', value: '₽260', chevron: false })),
-   Note('Pay within 58:00. The order is held until 18:35 (MSK), then released.'))),
+   D('cn-row-meta', { textAlign: 'center' }, 'Pay by 13 Dec, 18:35. After that the order is released.'))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Pay ' + Total), Note('A secure sheet opens with card, SBP and SberPay. Card details go straight to the payment provider.')));
 var P2 = h(C.Phone, { caption: '2 · Web and Expo web. The provider form sits inline under the amount and carries its own method choice (card, SBP, SberPay) and fields; we set only its colours. The amount, the order and the secure note stay ours.' }, Hd('Pay'),
   Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Total to pay', Total, 'Samarkand Kitchen · Pickup today 13:00'),
    D(null, { fontSize: 13, fontWeight: 700, letterSpacing: '.04em', color: 'var(--ink-2)' }, 'PAY ONLINE'),
    Form([D(null, { display: 'flex', gap: 8 }, h(C.Chip, { selected: true }, 'Card'), h(C.Chip, null, 'SBP'), h(C.Chip, null, 'SberPay')), D(null, { display: 'flex' }, Fake('Card number')), D(null, { display: 'flex', gap: 10 }, Fake('MM/YY'), Fake('CVC')), h(C.Button, { size: 'lg' }, 'Pay ' + Total)]),
-   Note('Provider form. Card details go straight to the payment provider; we never see them.'), Note('Pay within 58:00 · held until 18:35 (MSK)'))));
+   Note('Provider form. Card details go straight to the payment provider; we never see them.'), Note('Pay by 13 Dec, 18:35. After that the order is released.'))));
 var P3 = h(C.Phone, { caption: '3 · Confirming. After the form or sheet says success, the bank and gateway still settle it. A skeleton, one plain line and "do not pay again"; the screen polls and moves to the order when the webhook lands. Never a blank form that invites a second payment.' }, Hd('Pay'),
   Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Confirming', Total, 'Samarkand Kitchen'),
    Form([Sk(48), D(null, { display: 'flex', gap: 10 }, Sk(48), Sk(48)), Sk(48)]),

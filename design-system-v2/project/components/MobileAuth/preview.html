@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=990 width=1800 subtitle="Onboarding: region and language, sign in or create an account with email, then a code from your email" -->
+<!-- @dsCard group="Mobile" height=990 width=2300 subtitle="Onboarding: region and language, sign in or create an account with email, then a code from your email" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileAuth — preview</title></head><body>
 <div id="root"></div>
@@ -30,8 +30,13 @@ mount(Row3(
   h(C.Field, { label: 'Full name', placeholder: 'As in your passport' }), h(C.Field, { label: 'Email', placeholder: 'you@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', hint: 'At least 8 characters', suffix: h(C.Icon, { name: 'eye', size: 18 }) })),
   h(C.StickyBar, { note: 'By continuing you accept the Terms.' }, h(C.Button, { size: 'lg' }, 'Create account'), D(null, { textAlign: 'center', fontSize: 14, color: 'var(--ink-2)', marginTop: 16 }, 'Already have an account? ', h('b', { style: { color: 'var(--primary-text)' } }, 'Sign in'))))
  ,
- h(C.Phone, { caption: 'Email code. After Sign in or Create account a 6-digit code is emailed; it is checked on the sixth digit, then the person lands on Home. Apple and Google skip this step.' }, h(C.Header, { back: true }), Sc({ gap: 14, padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'We sent it to ada@example.com.'),
-  D(null, { display: 'flex', gap: 8 }, [4, 8, 2, 7, '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 56, justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--ink)', borderColor: i === 4 ? 'var(--primary)' : undefined } }, n); })), D('cn-row-meta', { textAlign: 'center' }, 'Resend code in 0:42')))
+ h(C.Phone, { caption: 'Email code. After Sign in or Create account a 6-digit code is emailed; it is checked on the sixth digit, then the person lands on Home. Verify is there for a missed auto-submit. Apple and Google skip this step.' }, h(C.Header, { back: true }), Sc({ gap: 14, padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, 'Enter the code'), D('cn-row-meta', { fontSize: 15 }, 'We sent it to ada@example.com.'),
+  D(null, { display: 'flex', gap: 8 }, [4, 8, 2, 7, '', ''].map(function (n, i) { return h('div', { key: i, className: 'cn-field-box', style: { flex: 1, height: 56, justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--ink)', borderColor: i === 4 ? 'var(--primary)' : undefined } }, n); })), h(C.Button, { size: 'lg', block: true }, 'Verify'), D('cn-row-meta', { textAlign: 'center' }, 'Resend code in 0:42')))
+ ,
+ h(C.Phone, { caption: 'Sign in, when it goes wrong. Too many attempts shows a banner and holds the button; a wrong email or password shows its error under the field. A suspended account or a code that could not be sent shows its message the same way.' }, h(C.Header, { back: true }), Sc({ gap: 16, padding: '8px 16px 0' }, h('h1', { style: { fontSize: 32, lineHeight: '38px', fontWeight: 700 } }, 'Welcome back'),
+  D('cn-banner', { borderRadius: 14, background: 'var(--warning-surface)', color: 'var(--warning-text)' }, h(C.Icon, { name: 'lock', size: 16 }), 'Too many attempts. Try again in a few minutes.'),
+  h(C.Field, { label: 'Email', value: 'ada@example.com' }), h(C.Field, { label: 'Password', icon: 'lock', value: '••••••••', error: 'Invalid email or password', suffix: h(C.Icon, { name: 'eye', size: 18 }) }),
+  h(C.Button, { variant: 'ghost', style: { alignSelf: 'flex-start', padding: 0 } }, 'Forgot password?'), h(C.Button, { size: 'lg', block: true, disabled: true }, 'Sign in')))
 ));
 
 </script>

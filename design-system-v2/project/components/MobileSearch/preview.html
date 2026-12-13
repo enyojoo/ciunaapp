@@ -23,15 +23,17 @@ var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', nul
 var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
 
 mount(Row3(
- h(C.Phone, { caption: 'Before typing: recent searches and popular near you. Region-aware suggestions.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar(''),
+ h(C.Phone, { caption: 'Before typing: Recent (clock, term, x to remove) and Popular near you chips, the categories most live Food and Mart products belong to.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar(''),
   Sc({ gap: 18 }, h(C.Group, { title: 'Recent' }, h(C.ListRow, { icon: 'clock', title: 'plov', chevron: false, trail: h(C.Icon, { name: 'x', size: 16, className: 'cn-chev' }) }), h(C.ListRow, { icon: 'clock', title: 'residence permit lawyer', chevron: false, trail: h(C.Icon, { name: 'x', size: 16, className: 'cn-chev' }) })),
-   D('cn-pad', null, D('cn-eyebrow', { marginBottom: 8 }, 'Popular near you'), D('cn-row-flex', { gap: 8 }, ['Jollof rice', 'Buckwheat', 'Translator', 'Samsa', 'Halal meat'].map(function (t, i) { return h(C.Chip, { key: i }, t); }))))),
- h(C.Phone, { caption: 'Results grouped by tabs with counts. Stores, products and experts keep their own card shapes.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plov'),
+   D('cn-pad', null, D('cn-eyebrow', { marginBottom: 8 }, 'Popular near you'), D('cn-row-flex', { gap: 8 }, ['Rice', 'Chicken', 'Soup', 'Bakery', 'Drinks'].map(function (t, i) { return h(C.Chip, { key: i }, t); }))))),
+ h(C.Phone, { caption: 'Chips with counts (All, Products, Stores, Experts), then Stores, Products and Experts groups, four rows each with See all (n). Rows: photo, name, rating and city; title, store, price; name, rating, from price.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plov'),
   Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true, count: 14 }, 'All'), h(C.Chip, { count: 6 }, 'Products'), h(C.Chip, { count: 5 }, 'Stores'), h(C.Chip, { count: 3 }, 'Experts')),
-   h(C.Group, { title: 'Stores' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 44 }), title: 'Samarkand Kitchen', meta: '★ 4.8 · Pickup · Delivery on request' }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Plov Center', square: true, size: 44 }), title: 'Plov Center', meta: '★ 4.5 · Pickup' })),
-   h(C.Group, { title: 'Dishes' }, h(C.ListRow, { lead: h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 44 }, glyph: 20 }), title: 'Plov with lamb', meta: 'Samarkand Kitchen', value: '₽540' })))),
- h(C.Phone, { caption: 'No results: say so, offer a fix (check spelling, widen the area), and show where to go next.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plovv'),
-  Sc(null, h(C.EmptyState, { icon: 'search', title: 'No results for "plovv"', action: 'Clear search' }, 'Check the spelling or try a shorter word. You can also browse Food.'), Pad({ gap: 8 }, h(C.Button, { variant: 'secondary', block: true }, 'Browse Food'))))
+   h(C.Group, { title: 'Stores' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 44 }), title: 'Samarkand Kitchen', meta: '★ 4.8 · Moscow' }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Plov Center', square: true, size: 44 }), title: 'Plov Center', meta: '★ 4.5 · Moscow' })),
+   h(C.Group, { title: 'Products' }, h(C.ListRow, { lead: h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', style: { width: 44 }, glyph: 20 }), title: 'Plov with lamb', meta: 'Samarkand Kitchen', value: '₽540' })),
+   h(C.Group, { title: 'Experts' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Aisha Karim', size: 44 }), title: 'Aisha Karim', meta: '★ 4.9 · From ₽1,500/hr' })),
+   D('cn-pad', { fontWeight: 700, fontSize: 14 }, 'See all (5)'))),
+ h(C.Phone, { caption: 'No results: the title, a line to fix it, then Clear search, Search everywhere (when a line is chosen) and Browse Food.' }, h(C.Header, { back: true, title: 'Search' }), SearchBar('plovv'),
+  Sc(null, h(C.EmptyState, { icon: 'search', title: 'No results for "plovv"', action: 'Clear search' }, 'Check the spelling or try a shorter word. You can also browse Food.'), Pad({ gap: 8 }, h(C.Button, { variant: 'secondary', block: true }, 'Search everywhere'), h(C.Button, { variant: 'secondary', block: true }, 'Browse Food'))))
 ));
 
 </script>

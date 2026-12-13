@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Checkout, how you get it: pickup with a point and time, or a delivery request the seller arranges" -->
+<!-- @dsCard group="Mobile" height=1010 width=1800 subtitle="Checkout, how you get it: pickup with a point and time, or a delivery request the seller arranges" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileFulfilment — preview</title></head><body>
 <div id="root"></div>
@@ -55,11 +55,14 @@ var P2 = h(C.Phone, { caption: 'Pickup. Choose a point, then a day and a time sl
    D('cn-hscroll', { padding: 0 }, ['Today', 'Tue 9', 'Wed 10', 'Thu 11'].map(function (d, i) { return h('button', { key: i, className: 'cn-chip' + (i === 0 ? ' is-selected' : ''), style: { minHeight: 52 } }, d); })),
    D('cn-hscroll', { padding: 0, flexWrap: 'wrap' }, ['12:00', '12:30', '13:00', '13:30', '14:00'].map(function (t, i) { return h('button', { key: i, className: 'cn-chip' + (i === 2 ? ' is-selected' : ''), disabled: i === 0, style: { minWidth: 76, justifyContent: 'center', opacity: i === 0 ? .45 : 1 } }, t); })), D('cn-row-meta', null, 'Full slots are dimmed. Times are Moscow (MSK).'), h(C.Field, { label: 'Name', value: 'Ada Obi' }))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue · Pickup today 13:00')));
-var P3 = h(C.Phone, { caption: 'Delivery request. For stores that arrange a carrier: address, a time window with its hours, a note. No price: cost is agreed afterwards and paid to the carrier.' }, Hd('Delivery request'),
-  Sc({ gap: 14 }, Pad({ gap: 12 }, D('cn-banner', { borderRadius: 14 }, h(C.Icon, { name: 'pin', size: 16 }), 'This store arranges delivery in Moscow and Saint Petersburg.'), h(C.Field, { label: 'Delivery address', placeholder: 'Street, house, apartment' }), D('cn-fieldlabel', null, 'When'), D('cn-row-flex', { gap: 8 }, [['Any time', '9:00–21:00', 0], ['Morning', '9:00–12:00', 0], ['Afternoon', '12:00–17:00', 1], ['Evening', '17:00–21:00', 0]].map(function (w, i) { return h('button', { key: i, className: 'cn-chip' + (w[2] ? ' is-selected' : ''), style: { flexDirection: 'column', gap: 0, height: 52, borderRadius: 14 } }, h('b', { style: { fontSize: 14 } }, w[0]), h('small', null, w[1])); })), h(C.Field, { label: 'Note for the seller · Optional', placeholder: 'Call at the gate' }), h(C.Field, { label: 'Phone *', prefix: '+7', placeholder: '900 123-45-67' }),
+var P3 = h(C.Phone, { caption: 'Delivery request. For stores that arrange a carrier: a note names the store\'s service cities, then address, a time window with its hours, a note. No price: cost is agreed afterwards and paid to the carrier.' }, Hd('Delivery request'),
+  Sc({ gap: 14 }, Pad({ gap: 12 }, D('cn-banner', { borderRadius: 14 }, h(C.Icon, { name: 'pin', size: 16 }), 'This store arranges delivery in Moscow, Saint Petersburg.'), h(C.Field, { label: 'Delivery address', placeholder: 'Street, house, apartment' }), D('cn-fieldlabel', null, 'When'), D('cn-row-flex', { gap: 8 }, [['Any time', '9:00–21:00', 0], ['Morning', '9:00–12:00', 0], ['Afternoon', '12:00–17:00', 1], ['Evening', '17:00–21:00', 0]].map(function (w, i) { return h('button', { key: i, className: 'cn-chip' + (w[2] ? ' is-selected' : ''), style: { flexDirection: 'column', gap: 0, height: 52, borderRadius: 14 } }, h('b', { style: { fontSize: 14 } }, w[0]), h('small', null, w[1])); })), h(C.Field, { label: 'Note for the seller · Optional', placeholder: 'Call at the gate' }), h(C.Field, { label: 'Phone *', prefix: '+7', placeholder: '900 123-45-67' }),
    D('cn-note', null, h('b', null, 'Cost is arranged with the seller'), h('span', null, 'Ciuna charges the price of the goods only. You pay the carrier directly.')), D('cn-note', null, h('b', null, 'How it works'), h('span', null, '1 You pay for the goods. 2 The seller books a carrier. 3 You get the carrier, cost and tracking here.')))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue')));
-mount(Row3(P1, P2, P3));
+var P4 = h(C.Phone, { caption: 'An appointment that offers both ways. How you get it shows two rows with icons: online and in person. In person says where the expert meets (their city and instructions); the buyer is never asked for an address.' }, Hd('Details'),
+  Sc({ gap: 14 }, Pad({ gap: 12 }, D('cn-fieldlabel', null, 'How you get it'), h(C.PaymentMethodRow, { icon: 'camera', title: 'Online', meta: 'The meeting link arrives after payment', selected: true }), h(C.PaymentMethodRow, { icon: 'pin', title: 'In person', meta: 'Meets in Moscow · Tverskaya 12, second floor' }))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Continue')));
+mount(Row3(P1, P2, P3, P4));
 
 </script>
 </body></html>

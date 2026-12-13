@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Favourites by type, referrals with a share code, profile edit" -->
+<!-- @dsCard group="Mobile" height=1010 width=2000 subtitle="Favourites by type, referrals with a share code, profile preview and edit" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileRewards — preview</title></head><body>
 <div id="root"></div>
@@ -22,16 +22,23 @@ var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, t
 var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
 var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
 
-var P1 = h(C.Phone, { caption: 'Favourites. Tabs by type; hearts are ink outlines and red when saved; swipe to remove.' }, Title('Favourites'),
+var P1 = h(C.Phone, { caption: 'Favourites. Stores, Products and Experts tabs show the same two-column cards as browsing; tap the heart to remove (no swipe).' }, Title('Favourites'),
   Sc({ gap: 12 }, D('cn-pad', null, h(C.Segmented, { items: ['Stores', 'Products', 'Experts'], value: 'Stores' })), D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: 12 }, h(C.StoreCard, { compact: true, name: 'Samarkand Kitchen', meta: '4.8', sub: 'Uzbek' }), h(C.StoreCard, { compact: true, name: 'Mama Ngozi', meta: '4.7', sub: 'Nigerian' }))), h(C.TabBar, { active: 3 }));
-var P2 = h(C.Phone, { caption: 'Referrals. The code is the hero; reward rules in one line; progress and history below.' }, h(C.Header, { back: true, title: 'Invite friends' }),
-  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'Your code' }, D('cn-code', { color: '#fff' }, 'ADA-3K9X'), D(null, { color: 'var(--on-hero-2)', fontSize: 14, margin: '8px 0 14px' }, 'You and your friend each get ₽300 after their first transfer.'), D(null, { display: 'flex', gap: 8 }, h(C.Button, { size: 'sm', icon: 'copy' }, 'Copy'), h(C.Button, { size: 'sm', variant: 'secondary', icon: 'send' }, 'Share'))),
+var P2 = h(C.Phone, { caption: 'Invite friends. The code is the hero with the reward rule; Friends joined and Earned (lifetime); share link with QR and commission rules; withdrawable balance with Withdraw; history.' }, h(C.Header, { back: true, title: 'Invite friends' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'Your code' }, D('cn-code', { color: '#fff' }, 'ADA-3K9X'), D(null, { color: 'var(--on-hero-2)', fontSize: 14, margin: '8px 0 14px' }, 'You and your friend each get ₽300 after their first send.'), D(null, { display: 'flex', gap: 8 }, h(C.Button, { size: 'sm', icon: 'copy' }, 'Copy'), h(C.Button, { size: 'sm', variant: 'secondary', icon: 'send' }, 'Share'))),
    D('cn-pad', { padding: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }, h(C.StatTile, { label: 'Friends joined', value: '4' }), h(C.StatTile, { label: 'Earned', value: '₽900' })),
-   h(C.Group, { title: 'History' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Chidi Eze' }), title: 'Chidi Eze', meta: 'First transfer done', value: '+₽300', chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Kofi M' }), title: 'Kofi M.', meta: 'Joined, no transfer yet', badge: h(C.StatusBadge, null, 'Pending'), chevron: false })))));
-var P3 = h(C.Phone, { caption: 'Profile. Photo, name, contact, language; changing email or phone asks for a code.' }, h(C.Header, { back: true, title: 'Profile' }),
-  Sc({ gap: 14 }, Pad({ gap: 14 }, D(null, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }, h(C.Avatar, { name: 'Ada Obi', size: 88 }), h(C.Button, { size: 'sm', variant: 'quiet' }, 'Change photo')), h(C.Field, { label: 'Full name', value: 'Ada Obi' }), h(C.Field, { label: 'Email', value: 'ada@example.com', hint: 'We email receipts here.' }), h(C.Field, { label: 'Phone', prefix: '+7', value: '900 123-45-67' }))),
-  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save changes')));
-mount(Row3(P1, P2, P3));
+   h(C.Group, null, h(C.ListRow, { icon: 'qr', title: 'Share link', meta: 'ciuna.app/r/ADA-3K9X', trail: h(C.Icon, { name: 'copy', size: 18 }), chevron: false }), h(C.ListRow, { icon: 'info', title: 'Commission rules', meta: '2 of 5 friends this quarter for your next level', chevron: false })),
+   h(C.Group, null, h(C.ListRow, { icon: 'wallet', title: 'Available to withdraw', meta: '₽900 earned in total', value: '₽600', chevron: false })),
+   h(C.Button, { size: 'lg', variant: 'secondary' }, 'Withdraw'),
+   h(C.Group, { title: 'History' }, h(C.ListRow, { lead: h(C.Avatar, { name: 'Chidi Eze' }), title: 'Chidi Eze', meta: '3 completed sends · Rewards until Mar 2027', value: '+₽300', chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Kofi M' }), title: 'Kofi M.', meta: '0 completed sends · Rewards until Mar 2027', value: '₽0', chevron: false })))));
+var P3 = h(C.Phone, { caption: 'Profile, preview first. Read-only: photo, name, Edit profile, then first name, last name, email and phone as rows; Delete account last.' }, h(C.Header, { back: true, title: 'Profile' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D(null, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }, h(C.Avatar, { name: 'Ada Obi', size: 88 }), D(null, { fontSize: 20, fontWeight: 700 }, 'Ada Obi'), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Edit profile')),
+   h(C.Group, null, h(C.ListRow, { title: 'First name', value: 'Ada', chevron: false }), h(C.ListRow, { title: 'Last name', value: 'Obi', chevron: false }), h(C.ListRow, { title: 'Email', value: 'ada@example.com', chevron: false }), h(C.ListRow, { title: 'Phone', value: '+7 900 123-45-67', chevron: false })),
+   h(C.Button, { size: 'lg', variant: 'quiet' }, 'Delete account'))));
+var P4 = h(C.Phone, { caption: 'Profile, editing. Change photo, first and last name, email read-only (contact support to change), phone; sticky Cancel and Save changes (Save enabled once something changed). Save returns to the preview with a Profile saved toast; Cancel with edits asks Discard changes?' }, h(C.Header, { back: true, title: 'Profile' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D(null, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }, h(C.Avatar, { name: 'Ada Obi', size: 88 }), h(C.Button, { size: 'sm', variant: 'quiet' }, 'Change photo')), h(C.Field, { label: 'First name', value: 'Ada' }), h(C.Field, { label: 'Last name', value: 'Obi' }), h(C.Field, { label: 'Email', value: 'ada@example.com', hint: 'We email receipts here. To change it, contact support.' }), h(C.Field, { label: 'Phone', value: '+7 900 123-45-67' }))),
+  h(C.StickyBar, null, D(null, { display: 'flex', gap: 8 }, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Cancel'), h(C.Button, { size: 'lg' }, 'Save changes'))));
+mount(Row3(P1, P2, P3, P4));
 
 </script>
 </body></html>

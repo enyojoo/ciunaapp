@@ -19,7 +19,7 @@ var Summary = function () { return h(C.Group, { title: 'Summary' }, h(C.ListRow,
 var Ref = function () { return D('cn-row-meta', { textAlign: 'center' }, 'Order CT-61207 · Copy · Receipt · Help'); };
 var Plus = function (t, m, st) { return { title: t, meta: m, state: st }; };
 
-var P1 = h(C.Phone, { caption: '1 · Packing. The first thing a shopper wants after paying: is the store on it, and what is in my order. The seller is shown by name with a chat icon; the item list sits right under the hero (sold-by-weight items say so); how you get it is a single row; progress is collapsed to the current step; the reference is last.' }, Hd('Order'),
+var P1 = h(C.Phone, { caption: '1 · Packing. One order page shared with Food and Experts; only the blocks change by line. The first thing a shopper wants after paying: is the store on it, and what is in my order. The seller is shown by name with a chat icon; the item list sits right under the hero (sold-by-weight items say so); how you get it is a single row; progress is collapsed to the current step; the reference is last.' }, Hd('Order'),
   Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Packing', 'Zelenyi Dvor is packing your order', 'Usually ready within 2 hours. We will tell you when it is.'),
    Store(), Items(5),
    h(C.Group, { title: 'How you get it' }, h(C.ListRow, { icon: 'pin', title: 'Pickup · Today 17:00–19:00', meta: 'Pyatnitskaya St 25 (MSK)', chevron: false })),
@@ -27,16 +27,16 @@ var P1 = h(C.Phone, { caption: '1 · Packing. The first thing a shopper wants af
    Summary(), Ref())),
   h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary', icon: 'chat' }, 'Chat with the seller')));
 
-var P2 = h(C.Phone, { caption: '2 · Ready for pickup. The code and the window lead. Mart orders wait for the shopper (the hero says until when); the items collapse to one row so the code stays above the fold. Not collected in time is amber, never red.' }, Hd('Order'),
+var P2 = h(C.Phone, { caption: '2 · Ready for pickup. The code and the window lead. Mart orders wait for the shopper (the hero says until when); the items collapse to one row ("5 items") so the code stays above the fold. Not collected in time is amber, never red.' }, Hd('Order'),
   Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Ready for pickup', 'Collect until Saturday 19:00', 'Show the code at the counter.'),
    D('cn-panel', { gap: 10 }, h('h3', null, 'Pickup code'), D('cn-code', { fontSize: 36, textAlign: 'center', padding: '8px 0' }, '4 8 2 7'), D('cn-row', { padding: 0, minHeight: 0 }, h(C.Icon, { name: 'pin', size: 16 }), D('cn-row-meta', { color: 'var(--ink)' }, 'Zelenyi Dvor · Pyatnitskaya St 25')), h(C.Button, { size: 'sm', variant: 'secondary', icon: 'pin' }, 'Open in maps')),
    Store(), h(C.Group, null, h(C.ListRow, { icon: 'bag', title: '5 items', meta: 'Sunflower oil, Buckwheat, Tomatoes and 2 more' })),
    h(C.Group, { title: 'Progress' }, D('cn-row', { alignItems: 'flex-start', padding: 16 }, h(C.OrderTimeline, { steps: [Plus('Placed', '15:42', 'done'), Plus('Packed', '16:31', 'done'), Plus('Ready for pickup', '16:33', 'now'), Plus('Collected')] }))), Ref())),
   h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary', icon: 'chat' }, 'Chat with the seller')));
 
-var P3 = h(C.Phone, { caption: '3 · Delivered. Quiet success: a check, the day, then the next actions: Buy again (refills the cart from this order with current prices), rate the seller, receipt. Report a problem is always one tap away and attaches the order.' }, Hd('Order'),
+var P3 = h(C.Phone, { caption: '3 · Delivered. Quiet success: a check, the day, then the next actions: Buy again (adds the same items to the cart at today\'s prices and opens it; an item that is gone is flagged), rate the seller, receipt. Report a problem is always one tap away and attaches the order.' }, Hd('Order'),
   Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Delivered', 'Delivered Saturday, 14:20', 'Thank you for shopping with Zelenyi Dvor.'),
-   h(C.Group, null, h(C.ListRow, { icon: 'swap', title: 'Buy again', meta: 'Adds these 5 items to your cart' }), h(C.ListRow, { icon: 'star', title: 'Rate Zelenyi Dvor' })),
+   h(C.Group, null, h(C.ListRow, { icon: 'swap', title: 'Buy again', meta: 'Adds these 5 items at today\'s prices and opens your cart' }), h(C.ListRow, { icon: 'star', title: 'Rate Zelenyi Dvor' })),
    Store(), Items(5), Summary(),
    h(C.Group, null, h(C.ListRow, { icon: 'receipt', title: 'Download receipt' }), h(C.ListRow, { icon: 'support', title: 'Report a problem', meta: 'Something missing or not as described' })), Ref())));
 
