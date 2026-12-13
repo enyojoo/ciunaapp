@@ -1817,7 +1817,9 @@
     "buyAgainFailed": "Some items are not available right now.",
     "payBy": "Pay by {{time}}. After that the order is released.",
     "itemsCount": "{{count}} items",
-    "not_paid": "Not paid"
+    "not_paid": "Not paid",
+    "cancelledRefund": "Order cancelled. Your refund is on its way.",
+    "cancelFailed": "We could not cancel this order. Try again, or report a problem."
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

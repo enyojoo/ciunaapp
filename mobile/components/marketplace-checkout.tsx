@@ -1026,10 +1026,24 @@ export function MarketplaceOrderView({
     [payFailed, setPayFailed] = useState(false),
     [busy, setBusy] = useState(false),
     [cancelOpen, setCancelOpen] = useState(false),
+    [cancelling, setCancelling] = useState(false),
     { t, i18n } = useTranslation("app")
   const router = useRouter()
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
-  const { showError } = useToast()
+  const { showError, showSuccess } = useToast()
+  // The sheet stays open with a busy button while the order is cancelled; then a toast confirms it, or says it did not work.
+  const confirmCancel = async () => {
+    setCancelling(true)
+    const done = await action("cancel")
+    setCancelling(false)
+    if (done) {
+      setCancelOpen(false)
+      haptic.success()
+      showSuccess(done.order?.payment_state === "refund_pending" || order.payment_state === "paid" ? label("cancelledRefund", "Order cancelled. Your refund is on its way.") : label("orderCancelled", "Order cancelled"))
+    } else {
+      showError(label("cancelFailed", "We could not cancel this order. Try again, or report a problem."))
+    }
+  }
   // Mart and Food: put the same items back in the cart at today's prices, then open the cart.
   const buyAgain = async () => {
     const slug = order.snapshot.vendorSlug
@@ -1271,7 +1285,7 @@ export function MarketplaceOrderView({
             leading={<IconWell><DesignIcon name="support" size={18} color={colors.text} /></IconWell>}
             onPress={() => router.push({ pathname: "/support/new", params: { topic: "order", subject: order.public_id, orderId: order.id } } as never)}
           />
-          {order.canCancel ? (
+          {order.canCancel && order.payment_state !== "expired" ? (
             <ListRow title={label("cancel", "Cancel order")} destructive leading={<IconWell tone="danger"><DesignIcon name="x" size={18} color={colors.dangerText} /></IconWell>} onPress={() => setCancelOpen(true)} />
           ) : !["cancelled", "fulfilled", "refunded"].includes(order.fulfillment_state) && order.payment_state === "paid" ? (
             <ListRow title={label("cancel", "Cancel order")} subtitle={label("cancelNotAllowed", "The seller has already started. Report a problem if something is wrong.")} leading={<IconWell><DesignIcon name="x" size={18} color={colors.muted} /></IconWell>} chevron={false} />
@@ -1280,8 +1294,8 @@ export function MarketplaceOrderView({
         <Sheet open={cancelOpen} title={label("cancelTitle", "Cancel this order?")} onClose={() => setCancelOpen(false)}
           footer={
             <View style={{ gap: 8 }}>
-              <Button size="lg" label={label("keepOrder", "Keep order")} onPress={() => setCancelOpen(false)} />
-              <Button size="lg" variant="secondary" label={label("cancel", "Cancel order")} onPress={() => { setCancelOpen(false); void action("cancel") }} />
+              <Button size="lg" label={label("keepOrder", "Keep order")} disabled={cancelling} onPress={() => setCancelOpen(false)} />
+              <Button size="lg" variant="secondary" label={label("cancel", "Cancel order")} busy={cancelling} onPress={() => void confirmCancel()} />
             </View>
           }>
           <Text style={styles.infoValue}>

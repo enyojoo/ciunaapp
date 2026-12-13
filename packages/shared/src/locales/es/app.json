@@ -1817,7 +1817,9 @@
     "buyAgainFailed": "Algunos artículos no están disponibles ahora.",
     "payBy": "Paga antes de {{time}}. Después se libera el pedido.",
     "itemsCount": "{{count}} artículos",
-    "not_paid": "Sin pagar"
+    "not_paid": "Sin pagar",
+    "cancelledRefund": "Pedido cancelado. Tu reembolso está en camino.",
+    "cancelFailed": "No pudimos cancelar este pedido. Inténtalo de nuevo o informa de un problema."
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",
