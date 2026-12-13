@@ -33,6 +33,7 @@ Paste each file into the Supabase SQL Editor, in this order. Every file is addit
 | check | `verify-all.sql` | Read-only. Lists every table, function and column the files above should have created. Run it any time; rows with `ok = false` come first and name the file that was not fully run. A second query at the bottom checks the seeded data. Changes nothing. | no row shows `false` |
 | optional | `demo-data.sql` | Demo content: 9 Food products on lacabana and harvest-lane, 2 demo Mart stores with 9 products, Moscow delivery zones, 3 demo experts with services and weekday slots (next 14 days). Run after file 3 (needs file 1). Safe to re-run. | `select count(*) from hub_products where owner_team = 'demo';` returns 18 |
 | separate | `demo-data-remove.sql` | Removes only the demo rows. Refuses to run if a real order or booking references demo data. Not part of the normal order. | the count above returns 0 |
+| optional | `rub-rate-for-usd-items.sql` | Lets items priced in US dollars be paid online in rubles. **Open it and set `v_rate` (USD per 1 RUB) first**; it refuses to run until you do. Re-run with a new rate to change it. | `select * from exchange_rates where from_currency='RUB' and to_currency='USD' and status='active';` returns one row |
 
 New SQL files from future work are appended to this table in the order to run them (see the rule in `docs/build-plan/00-kickoff.md`).
 

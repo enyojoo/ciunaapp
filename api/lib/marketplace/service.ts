@@ -127,7 +127,7 @@ export async function methods(
         .map((k) => [k, m[k]]),
     ),
   }))
-  if (currency === "RUB" && productCurrency === "RUB" && isYooKassaConfigured())
+  if (currency === "RUB" && isYooKassaConfigured())
     options.unshift({ id: "yookassa", rail: "yookassa", name: "YooKassa", currency, instructions: {} })
   return { options, rows: Object.fromEntries(rows.map((r) => [r.id, r])) }
 }
@@ -359,7 +359,22 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
   const zones = (zoneRows || []).filter((z) => z.currency === currency)
   const zone = zones.find((z) => z.id === input.deliveryZoneId)
   if (input.deliveryZoneId) assert(zone, "DELIVERY_UNAVAILABLE")
-  const payCurrency = String(input.payCurrency || currency).toUpperCase()
+  // Items priced in another currency are paid online in rubles at the active RUB rate, when YooKassa is on and that rate exists.
+  let payCurrency = String(input.payCurrency || "").toUpperCase()
+  if (!payCurrency) {
+    payCurrency = currency
+    if (currency !== "RUB" && isYooKassaConfigured()) {
+      const rub = await db()
+        .from("exchange_rates")
+        .select("id")
+        .eq("from_currency", "RUB")
+        .eq("to_currency", currency)
+        .eq("status", "active")
+        .maybeSingle()
+      check(rub.error)
+      if (rub.data) payCurrency = "RUB"
+    }
+  }
   let rate: any = { rate: 1, fee_type: "free", fee_amount: 0 }
   if (payCurrency !== currency) {
     const result = await db()
@@ -388,6 +403,7 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
   const payCurrencies = [
     ...new Set([
       currency,
+      ...(isYooKassaConfigured() && (corridors || []).some((r) => r.from_currency === "RUB") ? ["RUB"] : []),
       ...(payRows || [])
         .filter(
           (m) =>

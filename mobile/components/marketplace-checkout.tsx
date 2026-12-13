@@ -270,6 +270,17 @@ export function MarketplaceCheckout({
   const chosenMode = c.fulfillmentMode || q?.fulfillmentMode
   const fulfillmentMode = snap?.fulfillmentMode || chosenMode
   const modes = snap?.modes || q?.modes || []
+  /**
+   * One-time online purchases (digital items, appointments) have nothing to ask: the name and phone come from the
+   * profile, so checkout opens on Review and pay. Details appear only when the order needs a pickup, a delivery
+   * request, extra answers for the seller, or a profile that lacks the name (or the phone the store requires).
+   */
+  const needsFulfilment = modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")
+  const needsAnswers = !!q && q.lines.some((l) => l.fields.length > 0)
+  const skipDetails = !!q && !needsFulfilment && !needsAnswers && !!c.contactName.trim() && (!q.requirePhone || !!c.contactPhone.trim())
+  useEffect(() => {
+    if (skipDetails && step === "details" && !c.order) setStep("review")
+  }, [skipDetails, step, c.order])
   const title = snap?.title || q?.title || seed?.title || ""
   // An empty array is truthy, so pick the first source that actually has lines.
   const lines = (snap?.lines?.length ? snap.lines : q?.lines?.length ? q.lines : seed?.lines) || []
@@ -324,7 +335,7 @@ export function MarketplaceCheckout({
   const payMethods =
     methods.length > 0
       ? methods
-      : seed
+      : seed && !q
         ? [
             {
               id: "_pending_online",
@@ -525,16 +536,20 @@ export function MarketplaceCheckout({
         />
       )}
 
-      <StepBar
-        steps={
-          source.kind === "expert"
-            ? [label("progressTime", "Time"), label("progressDetails", "Details"), label("progressReview", "Review")]
-            : [label("progressDetails", "Details"), label("progressReview", "Review")]
-        }
-        active={(source.kind === "expert" ? 1 : 0) + (inReview || doneOrder ? 1 : 0)}
-      />
+      {skipDetails && source.kind !== "expert" ? null : (
+        <StepBar
+          steps={
+            source.kind === "expert"
+              ? skipDetails
+                ? [label("progressTime", "Time"), label("progressReview", "Review")]
+                : [label("progressTime", "Time"), label("progressDetails", "Details"), label("progressReview", "Review")]
+              : [label("progressDetails", "Details"), label("progressReview", "Review")]
+          }
+          active={(source.kind === "expert" && !skipDetails ? 1 : 0) + (inReview || doneOrder ? 1 : 0)}
+        />
+      )}
 
-      {!q && !c.order && !c.error && !seed ? (
+      {!q && !c.order && !c.error ? (
         <View style={styles.boot}>
           <ActivityIndicator color={colors.primary} />
         </View>
@@ -575,7 +590,7 @@ export function MarketplaceCheckout({
             </View>
           ) : null}
 
-          {!inReview && !restored && (q || seed) && (
+          {!inReview && !restored && q && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{destHeading}</Text>
               <View style={styles.sectionCard}>
@@ -824,7 +839,7 @@ export function MarketplaceCheckout({
 
           {!inReview && !restored && (q || seed) ? summaryEl : null}
 
-          {!paying && inReview && (q || seed) && (
+          {!paying && inReview && (q || seed) && !skipDetails && (
             <View style={styles.section}>
               <View style={styles.recapHead}>
                 <Text style={styles.sectionTitle}>{destHeading}</Text>
@@ -856,7 +871,7 @@ export function MarketplaceCheckout({
             </View>
           )}
 
-          {inReview && payMethods.length > 0 && (
+          {inReview && (payMethods.length > 0 || !!q) && (
 <MarketplacePayStep
               methods={payMethods}
               amountLabel={moneyLabel}
