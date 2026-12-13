@@ -1,34 +1,35 @@
-import { LEGAL_URLS } from "@/lib/legal-links"
+import { View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { FileText } from "lucide-react-native"
 import { ScreenScroll } from "@/components/screen"
-import { GroupCard, Row } from "@/components/row"
+import { Icon } from "@/components/ui/icon"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { useExternalLink } from "@/lib/external-link"
-import { colors, type as typeSize } from "@/lib/theme"
-import { Text } from "react-native"
+import { LEGAL_URLS } from "@/lib/legal-links"
+import { colors } from "@/lib/theme"
 
-/** Legal documents in one place (was two rows on More). Opens the public pages in-app. */
+/** Legal documents in one place. Each opens the published page in-app (the text is owned by the website, not the app). */
 export default function LegalScreen() {
   const { t } = useTranslation("common")
   const { openLink } = useExternalLink()
+  const row = (label: string, url: string) => (
+    <ListRow
+      leading={
+        <IconWell>
+          <Icon name="document" size={18} color={colors.neutralText} />
+        </IconWell>
+      }
+      title={label}
+      onPress={() => void openLink(url, label)}
+    />
+  )
   return (
     <ScreenScroll>
-      <Text style={{ fontSize: typeSize.title, fontWeight: "700", color: colors.text, marginBottom: 12 }}>
-        {t("more.legal", { defaultValue: "Legal" })}
-      </Text>
-      <GroupCard>
-        <Row
-          icon={<FileText size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
-          label={t("more.privacyPolicy")}
-          onPress={() => void openLink(LEGAL_URLS.privacy, t("more.privacyPolicy"))}
-        />
-        <Row
-          icon={<FileText size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
-          label={t("more.termsOfService")}
-          onPress={() => void openLink(LEGAL_URLS.terms, t("more.termsOfService"))}
-          last
-        />
-      </GroupCard>
+      <View>
+        <ListGroup>
+          {row(t("more.termsOfService"), LEGAL_URLS.terms)}
+          {row(t("more.privacyPolicy"), LEGAL_URLS.privacy)}
+        </ListGroup>
+      </View>
     </ScreenScroll>
   )
 }
