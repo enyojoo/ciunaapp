@@ -36,6 +36,7 @@ Paste each file into the Supabase SQL Editor, in this order. Every file is addit
 | optional | `rub-rate-for-usd-items.sql` | Lets items priced in US dollars be paid online in rubles. **Open it and set `v_rate` (USD per 1 RUB) first**; it refuses to run until you do. Re-run with a new rate to change it. | `select * from exchange_rates where from_currency='RUB' and to_currency='USD' and status='active';` returns one row |
 | optional | `service-cities.sql` | Adds the store's delivery-request cities and the expert's city, shown at checkout. Nothing changes until they are filled in. Safe to re-run. | `select column_name from information_schema.columns where column_name in ('delivery_request_cities','city') and table_name in ('hub_vendors','expert_profiles');` returns 2 rows |
 | optional | `demo-expert-slots-refresh.sql` | Fresh open times for the demo experts only (next 14 weekdays). Re-run when they have passed. Safe to re-run. | `select count(*) from expert_service_slots where source='schedule' and status='available' and slot_start>now();` is above 0 |
+| optional | `expert-time-zones.sql` | New experts default to Moscow time instead of UTC; sets the demo experts to it. Existing real experts are not changed. Safe to re-run. | `select column_default from information_schema.columns where table_name='expert_profiles' and column_name='time_zone';` shows Europe/Moscow |
 
 New SQL files from future work are appended to this table in the order to run them (see the rule in `docs/build-plan/00-kickoff.md`).
 

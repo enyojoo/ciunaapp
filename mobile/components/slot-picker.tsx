@@ -18,6 +18,17 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 
 type Day = { key: string; date: Date; slots: ExpertSlot[] }
 
+/** UTC is what an unset expert zone falls back to, so it is not worth naming; a zone with the same offset as the phone adds nothing. */
+function showExpertZone(zone: string | null | undefined, at: Date): zone is string {
+  if (!zone || zone === "UTC" || zone === "Etc/UTC") return false
+  try {
+    const offset = (tz?: string) => new Intl.DateTimeFormat("en", { timeZoneName: "longOffset", ...(tz ? { timeZone: tz } : {}) }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value
+    return offset(zone) !== offset()
+  } catch {
+    return false
+  }
+}
+
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 
 /** Short zone name for the device ("MSK", "GMT+3"), shown beside the times. */
@@ -217,7 +228,7 @@ function ExpertSlotPicker({
 
       <Text style={styles.zone}>
         {t("experts.slots.timezone", { zone: zoneName(locale, new Date(activeDay.date)), defaultValue: "Times shown in your time zone ({{zone}})" })}
-        {expertZone && expertZone !== Intl.DateTimeFormat().resolvedOptions().timeZone
+        {showExpertZone(expertZone, activeDay.date)
           ? " · " +
             t("experts.slots.expertZone", {
               place: expertZone.split("/").pop()?.replace(/_/g, " ") || expertZone,
