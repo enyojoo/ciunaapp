@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
@@ -65,6 +66,13 @@ export function ProductCard({
   const { cart } = useHubCart(cartMode ? product.vendor_id : null)
   const cartItem = cart?.items.find((i) => i.hub_product_id === product.id) || null
   const cartQuantity = cartItem?.quantity ?? 0
+
+  // The round button scales with the card: full size at about 180px wide, down to 70% on the narrow cards of a "More from" row.
+  const [cardW, setCardW] = useState(0)
+  const k = cardW > 0 ? Math.min(1, Math.max(0.7, cardW / 180)) : 1
+  const fabBox = { minWidth: 32 * k, height: 32 * k, borderRadius: 16 * k, right: 8 * k, bottom: 8 * k }
+  const stepBox = { width: 30 * k, height: 32 * k }
+  const ic = 18 * k
 
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
@@ -163,25 +171,25 @@ export function ProductCard({
     cartMode && !soldOut ? (
       cartQuantity > 0 ? (
         // In the cart: a small stepper right on the picture, so it can be changed or removed without opening the product.
-        <View style={[styles.fab, styles.fabOn, styles.fabStepper]}>
+        <View style={[styles.fab, styles.fabOn, styles.fabStepper, fabBox, { paddingHorizontal: 2 * k }]}>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity - 1)}
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
-            style={styles.fabStep}
+            style={[styles.fabStep, stepBox]}
           >
-            <Minus size={16} color={colors.onPrimary} strokeWidth={2.6} />
+            <Minus size={ic} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
-          <Text style={styles.fabQty}>{cartQuantity}</Text>
+          <Text style={[styles.fabQty, { fontSize: 13 * k }]}>{cartQuantity}</Text>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity + 1)}
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
-            style={styles.fabStep}
+            style={[styles.fabStep, stepBox]}
           >
-            <Plus size={16} color={colors.onPrimary} strokeWidth={2.6} />
+            <Plus size={ic} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
         </View>
       ) : (
@@ -189,15 +197,15 @@ export function ProductCard({
           onPress={() => handleAddToCart()}
           accessibilityRole="button"
           accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
-          style={styles.fab}
+          style={[styles.fab, fabBox]}
         >
-          <Plus size={18} color={colors.text} strokeWidth={2.4} />
+          <Plus size={ic} color={colors.text} strokeWidth={2.4} />
         </Pressable>
       )
     ) : userInput && !soldOut ? (
       // Pay-any-amount items can't be added in one tap: the plus opens the page where the amount is set.
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={styles.fab}>
-        <Plus size={18} color={colors.text} strokeWidth={2.4} />
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={[styles.fab, fabBox]}>
+        <Plus size={ic} color={colors.text} strokeWidth={2.4} />
       </Pressable>
     ) : null
 
@@ -209,7 +217,7 @@ export function ProductCard({
 
   return (
     <View style={[styles.hit, { width: catalogCardWidth(columns) }, style]}>
-      <View style={styles.mediaBox}>
+      <View style={styles.mediaBox} onLayout={(e) => setCardW(e.nativeEvent.layout.width)}>
         <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
           {media}
         </Pressable>

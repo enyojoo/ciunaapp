@@ -20,3 +20,5 @@ Pickup point and time, or a delivery address, are chosen later, per store, at ch
 **Product page (Food, Mart, other services).** Gallery, title, price (with the stock line at the right), cue chips (Pickup, Usually within…), a **store row** (logo, name, tick, rating and city; opens the store), **About**, then **More from <store>**. The one action lives in a sticky bar: **Add to cart · price**; once it is in the cart, a stepper beside **View cart**; **Order** for pay-any-amount items; **Sold out** disabled. The floating cart bar is not shown on this page, because the sticky bar and the header cart button already carry the cart.
 
 **More from <store or expert>** is one pattern on product and service pages: the heading, then a sideways row of the same cards as the catalogue (product card or service card, same width, same + / stepper), running to the screen edge.
+
+**Button size follows the card.** The round + (and the stepper) are full size at about 180px of card width and shrink to 70% on narrower cards, such as the "More from" row, so they never cover the picture.
