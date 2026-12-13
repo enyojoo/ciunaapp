@@ -282,7 +282,9 @@
       "anItem": "An item",
       "goCheckoutTotal": "Go to checkout · {{total}}",
       "chosenAtCheckout": "Pickup or a delivery request is chosen at checkout.",
-      "keepCart": "You can keep your cart."
+      "keepCart": "You can keep your cart.",
+      "browseFood": "Browse Food",
+      "browseMart": "Browse Mart"
     },
     "stock": {
       "onlyLeft": "Only {{n}} left",

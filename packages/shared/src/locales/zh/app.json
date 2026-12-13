@@ -282,7 +282,9 @@
       "anItem": "商品",
       "goCheckoutTotal": "去结算 · {{total}}",
       "chosenAtCheckout": "自提或配送申请在结算时选择。",
-      "keepCart": "购物车会保留。"
+      "keepCart": "购物车会保留。",
+      "browseFood": "浏览餐饮",
+      "browseMart": "浏览超市"
     },
     "stock": {
       "onlyLeft": "仅剩 {{n}} 件",

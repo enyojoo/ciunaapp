@@ -282,7 +282,9 @@
       "anItem": "Un article",
       "goCheckoutTotal": "Passer au paiement · {{total}}",
       "chosenAtCheckout": "Le retrait ou la demande de livraison se choisit au paiement.",
-      "keepCart": "Vous pouvez garder votre panier."
+      "keepCart": "Vous pouvez garder votre panier.",
+      "browseFood": "Parcourir Food",
+      "browseMart": "Parcourir Mart"
     },
     "stock": {
       "onlyLeft": "Plus que {{n}}",

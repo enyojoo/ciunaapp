@@ -164,7 +164,7 @@ function HubCartScreen() {
           icon={<DesignIcon name="bag" size={26} color={colors.primaryText} />}
           title={t("hub.cart.empty", { defaultValue: "Your cart is empty." })}
           body={t("hub.cart.emptyBody", { defaultValue: "Add something from a store to start your order." })}
-          actionLabel={t("hub.cart.browse", { defaultValue: "Back to the menu" })}
+          actionLabel={line === "mart" ? t("hub.cart.browseMart", { defaultValue: "Browse Mart" }) : t("hub.cart.browseFood", { defaultValue: "Browse Food" })}
           onAction={() => router.replace(hubLineHomePath(line) as never)}
         />
       </View>
