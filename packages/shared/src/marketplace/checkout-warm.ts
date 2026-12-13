@@ -208,6 +208,17 @@ export function warmCartCheckout(opts: {
         w.phase = "idle"
         return w
       }
+      // Only orders that need nothing more from the buyer are created ahead of time. If Checkout opens on Details (pickup or
+      // delivery choice, a note, answers for the seller, a required phone), the order is created when the buyer taps Continue;
+      // creating it here would leave an unpaid order behind them while they are still choosing.
+      const modes = quote.modes || []
+      const needsFulfilment = modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")
+      const needsAnswers = (quote.lines || []).some((l) => (l.fields || []).length > 0)
+      const needsPhone = !!quote.requirePhone && !opts.contactPhone?.trim()
+      if (modes.length > 1 || needsFulfilment || needsAnswers || needsPhone) {
+        w.phase = "idle"
+        return w
+      }
       const body: MarketplaceSubmit = {
         quoteId: quote.id,
         idempotencyKey: opts.uuid(),
