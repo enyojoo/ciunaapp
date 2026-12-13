@@ -1,15 +1,19 @@
-import { useMemo, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react"
+import { Pressable, ScrollView, StyleSheet, Text, type TextInput, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { useTranslation } from "react-i18next"
 import {
+  applySendAmountInput,
   clampSendAmountForCurrency,
   currenciesForReceivePicker,
   currenciesForSendPicker,
   defaultSendAmountForCurrency,
   formatExchangeRateDisplay,
+  isSendAmountEditing,
   minSendAmountForCurrency,
+  sanitizeSendAmountInput,
+  sendAmountForQuotePreview,
 } from "@ciuna/shared"
 import { CurrencyFlag } from "@/components/currency-flag"
 import { InlineSkeleton } from "@/components/inline-skeleton"
@@ -29,21 +33,8 @@ import { maskAccount } from "@/lib/mask-account"
 import type { RecipientRow } from "@/lib/types"
 import { colors, elevation, radius, type as typeSize } from "@/lib/theme"
 
-export const SEND_DEFAULT_AMOUNT = "10"
-
-function sanitizeAmountInput(raw: string): string {
-  const normalized = raw.replace(/,/g, ".")
-  let out = ""
-  let dot = false
-  for (const ch of normalized) {
-    if (ch >= "0" && ch <= "9") out += ch
-    else if (ch === "." && !dot) {
-      dot = true
-      out += ch
-    }
-  }
-  return out
-}
+/** RUB SBP minimum; keep in sync with {@link MIN_RUB_SEND_AMOUNT} until send currency is known. */
+export const SEND_DEFAULT_AMOUNT = "1000"
 
 function CurrencyPickerButton({
   code,
@@ -97,6 +88,64 @@ function CurrencyPill({ code, currencies, enabled, onPress, label }: { code: str
   )
 }
 
+const DesignSendAmountInput = forwardRef<
+  TextInput,
+  {
+    value: string
+    placeholder: string
+    onChangeText: (v: string) => void
+    onBlur: () => void
+    accessibilityLabel: string
+    autoFocus?: boolean
+  }
+>(function DesignSendAmountInput(
+  { value, placeholder, onChangeText, onBlur, accessibilityLabel, autoFocus },
+  ref,
+) {
+  return (
+    <AppTextInput
+      ref={ref}
+      value={value}
+      onChangeText={onChangeText}
+      onBlur={onBlur}
+      autoFocus={autoFocus}
+      selectTextOnFocus
+      keyboardType="decimal-pad"
+      placeholder={placeholder}
+      placeholderTextColor={colors.subtle}
+      scrollEnabled={false}
+      maxLength={14}
+      accessibilityLabel={accessibilityLabel}
+      style={styles.dAmountDigitsInput}
+    />
+  )
+})
+
+/** Currency symbol stays fixed; only the amount scrolls when it is longer than the lane. */
+function DesignAmountRow({ symbol, pill, children }: { symbol: string; pill: ReactNode; children: ReactNode }) {
+  return (
+    <View style={styles.dRow}>
+      <View style={styles.dAmountWrap}>
+        {symbol ? <Text style={styles.dSymbol}>{symbol}</Text> : null}
+        <View style={styles.dAmountScrollSlot}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            directionalLockEnabled
+            bounces
+            contentContainerStyle={styles.dAmountScrollContent}
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </View>
+      <View style={styles.dPillSlot}>{pill}</View>
+    </View>
+  )
+}
+
 export function SendAmountStep({
   sendAmount,
   onChangeAmount,
@@ -111,6 +160,7 @@ export function SendAmountStep({
   quoteNotice,
   quotePreviewLoading,
   bitbankerFeesConfirmed,
+  quoteSendAmount,
   ratesLoading,
   limitRange,
   limitText,
@@ -134,6 +184,8 @@ export function SendAmountStep({
   quotePreviewLoading?: boolean
   /** From useBitbankerQuotePreview — do not re-derive (desk hint is not a failure). */
   bitbankerFeesConfirmed?: boolean
+  /** Debounced amount for quote lines (input uses {@link sendAmount}). */
+  quoteSendAmount?: string
   /** Office FX still loading — suppress false "rate unavailable" warnings. */
   ratesLoading?: boolean
   /** Per-transfer limits for the customer's level (already formatted), or null when there are none. */
@@ -151,7 +203,12 @@ export function SendAmountStep({
   const { t } = useTranslation("app")
   const [openSend, setOpenSend] = useState(false)
   const [openRecv, setOpenRecv] = useState(false)
+  const sendAmountInputRef = useRef<TextInput>(null)
   const sendAmountFocus = useInputFocusRing()
+
+  const focusDesignSendAmount = () => {
+    sendAmountInputRef.current?.focus()
+  }
   const sendable = useMemo(
     () => currenciesForSendPicker(currencies, receiveCurrency),
     [currencies, receiveCurrency],
@@ -166,30 +223,45 @@ export function SendAmountStep({
   const rate = findRate(rates, sendCurrency, receiveCurrency)
   const amtNum = Number(sendAmount)
   const hasSendAmount = Number.isFinite(amtNum) && amtNum > 0
-  const quoteAmount = hasSendAmount ? amtNum : 0
+  const amountForQuote = quoteSendAmount ?? sendAmount
+  const amountEditing = isSendAmountEditing(amountForQuote, sendCurrency)
+  const quoteAmount = sendAmountForQuotePreview(amountForQuote, sendCurrency)
   const minSend = minSendAmountForCurrency(sendCurrency)
   const belowMin = minSend != null && hasSendAmount && amtNum > 0 && amtNum < minSend
-  const showBelowMinNotice =
-    belowMin && !ratesLoading && !(usesBitbanker && quotePreviewLoading)
+  const quoteNoticeToShow =
+    quoteNotice && !quotePreviewLoading && quoteNotice.messageKey !== "send.mobile.quoteBelowMinRub"
+      ? quoteNotice
+      : null
   const fxQuote = quoteSend(quoteAmount, rate)
   const corridorFee = fxQuote?.feeAmount ?? 0
-  const processingFeeAmount =
-    usesBitbanker && bitbankerPreview
-      ? roundMoney(bitbankerPreview.feeAmount + bitbankerPreview.paymentProcessingFee)
-      : corridorFee
-  const receiveAmount =
-    bitbankerPreview?.receiveAmount ?? fxQuote?.receiveAmount ?? 0
-  const displayRate = bitbankerPreview?.exchangeRate ?? fxQuote?.rate ?? 0
-  const totalToPay =
-    usesBitbanker && bitbankerPreview
-      ? bitbankerPreview.totalAmount
-      : fxQuote?.totalAmount ?? roundMoney(quoteAmount + corridorFee)
+  const sendMeetsMin = minSend == null || (hasSendAmount && amtNum >= minSend)
+  const useBitbankerQuote = Boolean(usesBitbanker && bitbankerPreview && sendMeetsMin)
+  const processingFeeAmount = useBitbankerQuote
+    ? roundMoney(bitbankerPreview!.feeAmount + bitbankerPreview!.paymentProcessingFee)
+    : corridorFee
+  const receiveAmount = useBitbankerQuote
+    ? bitbankerPreview!.receiveAmount
+    : fxQuote?.receiveAmount ?? 0
+  const displayRate = useBitbankerQuote ? bitbankerPreview!.exchangeRate : fxQuote?.rate ?? 0
+  const totalToPay = useBitbankerQuote
+    ? bitbankerPreview!.totalAmount
+    : fxQuote?.totalAmount ?? roundMoney(quoteAmount + corridorFee)
   const rateReady = Boolean(rate && displayRate > 0)
   const feesConfirmed = usesBitbanker ? Boolean(bitbankerFeesConfirmed) : true
   const bitbankerFeesIndeterminate = Boolean(
-    usesBitbanker && !quoteNotice && (belowMin || !feesConfirmed),
+    usesBitbanker && !quoteNotice && !bitbankerPreview && quotePreviewLoading,
   )
-  const showProcessingFeeSkeleton = bitbankerFeesIndeterminate
+  const awaitingBitbankerQuote = Boolean(usesBitbanker && !amountEditing && bitbankerFeesIndeterminate)
+  const showRateUnavailableNotice = Boolean(
+    sendCurrency &&
+      receiveCurrency &&
+      !ratesLoading &&
+      !rateReady &&
+      !amountEditing &&
+      !belowMin &&
+      !awaitingBitbankerQuote,
+  )
+  const showProcessingFeeSkeleton = bitbankerFeesIndeterminate && !amountEditing && !useBitbankerQuote
   const processingFeeDisplay = (() => {
     if (showProcessingFeeSkeleton) return ""
     if (!usesBitbanker) {
@@ -197,11 +269,10 @@ export function SendAmountStep({
       if (processingFeeAmount > 0) return formatMoney(processingFeeAmount, sendCurrency)
       return t("send.free")
     }
-    if (!feesConfirmed) return ""
     if (processingFeeAmount > 0) return formatMoney(processingFeeAmount, sendCurrency)
     return t("send.free")
   })()
-  const amountPlaceholder = defaultSendAmountForCurrency(sendCurrency)
+  const amountPlaceholder = ""
   const sendSymbol = getCurrencyNarrowSymbol(sendCurrency)
   const recvSymbol = getCurrencyNarrowSymbol(receiveCurrency)
   const receiveDigits = roundMoney(receiveAmount).toLocaleString("en-US", {
@@ -209,8 +280,12 @@ export function SendAmountStep({
     maximumFractionDigits: 2,
   })
 
+  const changeAmount = (raw: string) => {
+    onChangeAmount(applySendAmountInput(raw, sendCurrency))
+  }
+
   const commitAmount = (raw: string) => {
-    const cleaned = sanitizeAmountInput(raw)
+    const cleaned = sanitizeSendAmountInput(raw)
     if (!cleaned || cleaned === ".") {
       onChangeAmount(defaultSendAmountForCurrency(sendCurrency))
       return
@@ -229,26 +304,25 @@ export function SendAmountStep({
     return (
       <View style={styles.dRoot}>
         <View style={styles.dFrame}>
-          <View style={styles.dLane}>
+          <Pressable onPress={focusDesignSendAmount} style={styles.dLane} accessibilityRole="none">
             <Text style={styles.dLabel}>{t("send.youSendLabel", { defaultValue: "You send" })}</Text>
-            <View style={styles.dRow}>
-              <View style={styles.dAmountWrap}>
-                <Text style={styles.dSymbol}>{sendSymbol}</Text>
-                <AppTextInput
+            <DesignAmountRow
+              symbol={sendSymbol}
+              pill={
+                <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
+              }
+            >
+              <DesignSendAmountInput
+                ref={sendAmountInputRef}
+                autoFocus
                 value={sendAmount}
-                onChangeText={(v) => onChangeAmount(sanitizeAmountInput(v))}
-                onBlur={() => commitAmount(sendAmount)}
-                keyboardType="decimal-pad"
                 placeholder={amountPlaceholder}
-                placeholderTextColor={colors.subtle}
-                style={styles.dAmount}
-                maxLength={14}
+                onChangeText={changeAmount}
+                onBlur={() => commitAmount(sendAmount)}
                 accessibilityLabel={t("send.youSend")}
-                />
-              </View>
-              <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
-            </View>
-          </View>
+              />
+            </DesignAmountRow>
+          </Pressable>
           <View style={styles.dDivider}>
             <View style={styles.dLine} />
             <Pressable
@@ -264,12 +338,14 @@ export function SendAmountStep({
           </View>
           <View style={styles.dLane}>
             <Text style={styles.dLabel}>{t("send.theyGet", { defaultValue: "They get" })}</Text>
-            <View style={styles.dRow}>
-              <Text style={styles.dAmount} numberOfLines={1} adjustsFontSizeToFit>
-                {rateReady ? `${recvSymbol}${receiveDigits}` : `${recvSymbol}0.00`}
-              </Text>
-              <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
-            </View>
+            <DesignAmountRow
+              symbol={recvSymbol}
+              pill={
+                <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
+              }
+            >
+              <Text style={styles.dAmountDigits}>{rateReady ? receiveDigits : "0.00"}</Text>
+            </DesignAmountRow>
           </View>
         </View>
 
@@ -313,9 +389,8 @@ export function SendAmountStep({
             chevron={false}
           />
         </ListGroup>
-        {showBelowMinNotice ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.mobile.quoteBelowMinRub" }} /> : null}
-        {!ratesLoading && !rateReady && sendCurrency && receiveCurrency ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} /> : null}
-        {quoteNotice && !quotePreviewLoading ? <SendQuoteNotice notice={quoteNotice} /> : null}
+        {showRateUnavailableNotice ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} /> : null}
+        {quoteNoticeToShow ? <SendQuoteNotice notice={quoteNoticeToShow} /> : null}
 
         <ListGroup title={t("send.recipientLabel", { defaultValue: "Recipient" })}>
           {recipient ? (
@@ -384,7 +459,7 @@ export function SendAmountStep({
               <Text style={styles.amountSymbol}>{sendSymbol}</Text>
               <AppTextInput
                 value={sendAmount}
-                onChangeText={(v) => onChangeAmount(sanitizeAmountInput(v))}
+                onChangeText={changeAmount}
                 onFocus={sendAmountFocus.onFocus}
                 onBlur={() => {
                   sendAmountFocus.onBlur()
@@ -477,15 +552,10 @@ export function SendAmountStep({
             <Text style={styles.totalValue}>{formatMoney(totalToPay, sendCurrency)}</Text>
           )}
         </View>
-        {showBelowMinNotice ? (
-          <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.mobile.quoteBelowMinRub" }} />
+        {showRateUnavailableNotice ? (
+          <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} />
         ) : null}
-        {!ratesLoading && !rateReady && sendCurrency && receiveCurrency ? (
-          <SendQuoteNotice
-            notice={{ kind: "warning", messageKey: "send.rateUnavailable" }}
-          />
-        ) : null}
-        {quoteNotice && !quotePreviewLoading ? <SendQuoteNotice notice={quoteNotice} /> : null}
+        {quoteNoticeToShow ? <SendQuoteNotice notice={quoteNoticeToShow} /> : null}
       </View>}
 
       {sendPickerEnabled ? (
@@ -522,11 +592,35 @@ const styles = StyleSheet.create({
   dRoot: { gap: 16 },
   dFrame: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 16, gap: 8, ...elevation.raised },
   dLane: { gap: 4 },
-  dAmountWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
-  dSymbol: { fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
-  dLabel: { fontSize: 13, lineHeight: 18, fontWeight: "500", color: colors.muted, fontFamily: onestFor("500") },
   dRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  dAmount: { flex: 1, minWidth: 0, fontSize: 36, lineHeight: 44, fontWeight: "700", color: colors.text, letterSpacing: -0.5, paddingVertical: 0, fontFamily: onestFor("700"), fontVariant: ["tabular-nums"] },
+  dAmountWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: 6 },
+  dAmountScrollSlot: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center", overflow: "hidden" },
+  dAmountScrollContent: { alignItems: "baseline", paddingVertical: 2 },
+  dAmountDigitsInput: {
+    minWidth: 48,
+    fontSize: 36,
+    lineHeight: 44,
+    fontWeight: "700",
+    color: colors.text,
+    letterSpacing: -0.5,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    fontFamily: onestFor("700"),
+    fontVariant: ["tabular-nums"],
+  },
+  dPillSlot: { flexShrink: 0 },
+  dSymbol: { flexShrink: 0, fontSize: 22, lineHeight: 28, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
+  dAmountDigits: {
+    flexShrink: 0,
+    fontSize: 36,
+    lineHeight: 44,
+    fontWeight: "700",
+    color: colors.text,
+    letterSpacing: -0.5,
+    fontFamily: onestFor("700"),
+    fontVariant: ["tabular-nums"],
+  },
+  dLabel: { fontSize: 13, lineHeight: 18, fontWeight: "500", color: colors.muted, fontFamily: onestFor("500") },
   dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.fill },
   dPillCode: { fontSize: 15, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
   dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },

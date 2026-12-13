@@ -28,13 +28,84 @@ export function minSendAmountForCurrency(code: string | null | undefined): numbe
   return null
 }
 
+/** Per-transfer ceiling for send currency (RUB: one SBP QR). */
+export function maxSendAmountForCurrency(code: string | null | undefined): number | null {
+  const c = String(code || "")
+    .trim()
+    .toUpperCase()
+  if (c === "RUB") return SBP_LIMITS.maxQr
+  return null
+}
+
+export function sanitizeSendAmountInput(raw: string): string {
+  const normalized = raw.replace(/,/g, ".")
+  let out = ""
+  let dot = false
+  for (const ch of normalized) {
+    if (ch >= "0" && ch <= "9") out += ch
+    else if (ch === "." && !dot) {
+      dot = true
+      out += ch
+    }
+  }
+  return out
+}
+
+/** Parses and cleans send amount input; snaps to max while typing (min is applied on blur). */
+export function applySendAmountInput(raw: string, code: string | null | undefined): string {
+  const cleaned = sanitizeSendAmountInput(raw)
+  if (!cleaned || cleaned === ".") return cleaned
+  const n = Number(cleaned)
+  if (!Number.isFinite(n)) return cleaned
+  const max = maxSendAmountForCurrency(code)
+  if (max != null && n > max) return String(max)
+  return cleaned
+}
+
 export function defaultSendAmountForCurrency(code: string | null | undefined): string {
   const min = minSendAmountForCurrency(code)
   return min != null ? String(min) : "10"
 }
 
-export function clampSendAmountForCurrency(amount: number, code: string | null | undefined): number {
+/** FX / “they get” line while typing — follows digits; empty field uses the currency minimum. */
+export function sendAmountForQuotePreview(raw: string, code: string | null | undefined): number {
   const min = minSendAmountForCurrency(code)
-  if (min == null || !Number.isFinite(amount)) return amount
-  return amount < min ? min : amount
+  const fallback = min ?? 10
+  const cleaned = sanitizeSendAmountInput(raw)
+  if (!cleaned || cleaned === ".") return fallback
+  const n = Number(cleaned)
+  if (!Number.isFinite(n) || n <= 0) return fallback
+  const max = maxSendAmountForCurrency(code)
+  if (max != null && n > max) return max
+  return n
+}
+
+/** Bitbanker fee preview runs only at or above the minimum; idle empty field uses the minimum. */
+export function bitbankerQuotePreviewAmount(raw: string, code: string | null | undefined): number | null {
+  const min = minSendAmountForCurrency(code)
+  const fallback = min ?? 10
+  const cleaned = sanitizeSendAmountInput(raw)
+  if (!cleaned || cleaned === ".") return fallback
+  const n = Number(cleaned)
+  if (!Number.isFinite(n) || n <= 0) return fallback
+  if (min != null && n < min) return null
+  const max = maxSendAmountForCurrency(code)
+  if (max != null && n > max) return max
+  return n
+}
+
+/** True when the send field has no amount yet (quote UI keeps the minimum preview). */
+export function isSendAmountEditing(raw: string, _code?: string | null | undefined): boolean {
+  const cleaned = sanitizeSendAmountInput(raw)
+  return !cleaned || cleaned === "."
+}
+
+export function clampSendAmountForCurrency(amount: number, code: string | null | undefined): number {
+  if (!Number.isFinite(amount)) return amount
+  let n = amount
+  const min = minSendAmountForCurrency(code)
+  const max = maxSendAmountForCurrency(code)
+  if (min != null && n < min) n = min
+  if (max != null && n > max) n = max
+  return n
 }

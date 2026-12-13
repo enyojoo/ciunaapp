@@ -6,7 +6,7 @@ export type BitbankerQuotePreviewShape = {
   receiveCurrency?: string
 }
 
-export const BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS = 120
+export const BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS = 350
 
 export function bitbankerQuotePreviewMatchesInput(
   preview: BitbankerQuotePreviewShape | null | undefined,

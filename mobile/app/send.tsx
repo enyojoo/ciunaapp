@@ -15,9 +15,11 @@ import {
   applySendCurrencyChange,
   ensureValidReceiveCurrency,
   hubServiceLineShellLabels,
+  clampSendAmountForCurrency,
   defaultSendAmountForCurrency,
   initialSendReceivePair,
   minSendAmountForCurrency,
+  sendAmountForQuotePreview,
   i18nKeyForSendQuoteErrorCode,
 } from "@ciuna/shared"
 import { ShieldAlert } from "lucide-react-native"
@@ -44,6 +46,7 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useFx } from "@/lib/use-fx"
 import { useRecipients } from "@/lib/use-recipients"
 import { useBitbankerEligibility } from "@/lib/use-bitbanker-eligibility"
+import { useDebouncedValue } from "@/lib/use-debounced-value"
 import { useBitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import { seedTransactionCache } from "@/lib/use-transaction"
 import { useSendPaymentMethods } from "@/lib/use-send-payment-methods"
@@ -102,7 +105,9 @@ export default function SendScreen() {
         prevSendCurrencyRef.current = String(params.from)
         setSendCurrency(String(params.from))
         setReceiveCurrency(String(params.to))
-        if (Number(params.amount) > 0) setSendAmount(String(params.amount))
+        if (Number(params.amount) > 0) {
+          setSendAmount(String(clampSendAmountForCurrency(Number(params.amount), String(params.from))))
+        }
         if (params.recipient) setRecipientId(String(params.recipient))
         return
       }
@@ -139,8 +144,9 @@ export default function SendScreen() {
     [currencies, sendCurrency],
   )
 
+  const quoteSendAmount = useDebouncedValue(sendAmount, 300)
   const rate = findRate(rates, sendCurrency, receiveCurrency)
-  const quote = quoteSend(Number(sendAmount) || 0, rate)
+  const quote = quoteSend(sendAmountForQuotePreview(quoteSendAmount, sendCurrency), rate)
   const selected = recipients.find((r) => r.id === recipientId)
 
   const defaultMethod = sendMethods.find((m) => m.isDefault) || sendMethods[0]
@@ -155,7 +161,7 @@ export default function SendScreen() {
   const meetsMin = minSend == null || (Number.isFinite(sendNum) && sendNum >= minSend)
 
   const bitbankerQuotePreviewActive = Boolean(
-    bitbankerLiveFees && user?.id && meetsMin && sendCurrency && receiveCurrency,
+    bitbankerLiveFees && user?.id && sendCurrency && receiveCurrency,
   )
 
   const {
@@ -165,7 +171,7 @@ export default function SendScreen() {
     feesConfirmed,
   } = useBitbankerQuotePreview({
     enabled: bitbankerQuotePreviewActive,
-    sendAmount,
+    sendAmount: quoteSendAmount,
     sendCurrency,
     receiveCurrency,
   })
@@ -329,7 +335,8 @@ export default function SendScreen() {
     return (
       <Screen edges={["left", "right"]} keyboard>
         <NavBar title={onPay ? t("send.reviewTitle", { defaultValue: "Review" }) : labels.title} onBack={goBack} backLabel={t("send.back", { defaultValue: "Back" })} />
-        <ScrollView contentContainerStyle={styles.mScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={styles.mBody}>
+        <ScrollView style={styles.mScrollView} contentContainerStyle={styles.mScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {maintenance ? (
             <Text style={styles.verifyBannerTitle}>{t("send.maintenance", { defaultValue: "Sending is paused for maintenance. Try again shortly." })}</Text>
           ) : null}
@@ -361,6 +368,7 @@ export default function SendScreen() {
             <SendAmountStep
               design
               sendAmount={sendAmount}
+              quoteSendAmount={quoteSendAmount}
               onChangeAmount={setSendAmount}
               sendCurrency={sendCurrency}
               receiveCurrency={receiveCurrency}
@@ -382,7 +390,15 @@ export default function SendScreen() {
             />
           )}
         </ScrollView>
-        <StickyActionBar hint={onPay ? t("send.payTermsNote", { defaultValue: "By paying you accept the transfer terms." }) : needsRecipient || (!recipientId && !bitbankerGateActive) ? t("send.chooseRecipientHint", { defaultValue: "Choose a recipient to continue." }) : t("send.sameFeesNote", { defaultValue: "Same fees as the website." })}>
+        <StickyActionBar
+          hint={
+            onPay
+              ? t("send.payTermsNote", { defaultValue: "By paying you accept the transfer terms." })
+              : needsRecipient || (!recipientId && !bitbankerGateActive)
+                ? t("send.chooseRecipientHint", { defaultValue: "Choose a recipient to continue." })
+                : undefined
+          }
+        >
           {onPay ? (
             <Button size="lg" label={payLabel} onPress={() => void submit()} busy={busy} disabled={maintenance} />
           ) : (
@@ -394,6 +410,7 @@ export default function SendScreen() {
             />
           )}
         </StickyActionBar>
+        </View>
         <RecipientSheet
           open={panelOpen}
           onClose={() => setPanelOpen(false)}
@@ -458,6 +475,7 @@ export default function SendScreen() {
         <>
           <SendAmountStep
             sendAmount={sendAmount}
+            quoteSendAmount={quoteSendAmount}
             onChangeAmount={setSendAmount}
             sendCurrency={sendCurrency}
             receiveCurrency={receiveCurrency}
@@ -567,7 +585,9 @@ function FrameIf({ desktop, aside, children }: { desktop: boolean; aside: React.
 }
 
 const styles = StyleSheet.create({
-  mScroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 16 },
+  mBody: { flex: 1, minHeight: 0 },
+  mScrollView: { flex: 1, minHeight: 0 },
+  mScroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 120, gap: 16 },
   mSkeleton: { gap: 16 },
   sendLoading: { paddingVertical: 48, alignItems: "center" },
   recipientPick: { gap: 12 },

@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import {
   BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS,
   bitbankerQuotePreviewMatchesInput,
+} from "../../packages/shared/src/bitbanker/quote-preview-match"
+import {
+  bitbankerQuotePreviewAmount,
   minSendAmountForCurrency,
-} from "@ciuna/shared"
+} from "../../packages/shared/src/money/send-amount-limits"
 import {
   noticeForQuotePreviewFailure,
   noticeForQuotePreviewNetworkFailure,
@@ -33,18 +36,14 @@ export function useBitbankerQuotePreview(opts: {
   const [notice, setNotice] = useState<SendQuotePreviewNotice | null>(null)
   const [loading, setLoading] = useState(false)
   const requestId = useRef(0)
+  const hasPreviewRef = useRef(false)
+  hasPreviewRef.current = Boolean(preview)
 
-  const parsedAmount = Number(opts.sendAmount)
-  const min = minSendAmountForCurrency(opts.sendCurrency)
-  const amountValid =
-    Number.isFinite(parsedAmount) &&
-    parsedAmount > 0 &&
-    (min == null || parsedAmount >= min)
+  const previewAmount = bitbankerQuotePreviewAmount(opts.sendAmount, opts.sendCurrency)
 
   const inputKey = useMemo(
-    () =>
-      `${opts.sendCurrency}:${opts.receiveCurrency}:${opts.sendAmount}`,
-    [opts.sendCurrency, opts.receiveCurrency, opts.sendAmount],
+    () => `${opts.sendCurrency}:${opts.receiveCurrency}:${previewAmount ?? "idle"}`,
+    [opts.sendCurrency, opts.receiveCurrency, previewAmount],
   )
 
   useEffect(() => {
@@ -55,18 +54,18 @@ export function useBitbankerQuotePreview(opts: {
       return
     }
 
-    if (!amountValid) {
+    if (previewAmount == null || !Number.isFinite(previewAmount) || previewAmount <= 0) {
       setPreview(null)
       setNotice(null)
       setLoading(false)
       return
     }
 
-    const amount = parsedAmount
+    const amount = previewAmount
     const sendCurrency = opts.sendCurrency
     const receiveCurrency = opts.receiveCurrency
     const id = ++requestId.current
-    setLoading(true)
+    setLoading(!hasPreviewRef.current)
     setNotice(null)
 
     const timer = setTimeout(() => {
@@ -116,28 +115,49 @@ export function useBitbankerQuotePreview(opts: {
     return () => {
       clearTimeout(timer)
     }
-  }, [opts.enabled, inputKey, amountValid])
+  }, [opts.enabled, inputKey, previewAmount, opts.sendCurrency, opts.receiveCurrency])
 
-  const previewForInput = useMemo(() => {
-    if (!preview || !amountValid) return null
-    return bitbankerQuotePreviewMatchesInput(preview, {
-      sendAmount: parsedAmount,
+  const previewForDisplay = useMemo(() => {
+    if (!preview || previewAmount == null) return null
+    const corridor = {
       sendCurrency: opts.sendCurrency,
       receiveCurrency: opts.receiveCurrency,
-    })
-      ? preview
-      : null
-  }, [preview, amountValid, parsedAmount, opts.sendCurrency, opts.receiveCurrency])
+    }
+    const previewSend = preview.sendCurrency?.trim().toUpperCase()
+    const previewRecv = preview.receiveCurrency?.trim().toUpperCase()
+    const sendOk = !previewSend || previewSend === corridor.sendCurrency.trim().toUpperCase()
+    const recvOk = !previewRecv || previewRecv === corridor.receiveCurrency.trim().toUpperCase()
+    if (!sendOk || !recvOk) return null
+    const key = { sendAmount: previewAmount, ...corridor }
+    if (bitbankerQuotePreviewMatchesInput(preview, key)) return preview
+    if (loading) return preview
+    return null
+  }, [preview, previewAmount, loading, opts.sendCurrency, opts.receiveCurrency])
 
-  const feesConfirmed = Boolean(previewForInput) && !loading && !notice
-  const feesPending = opts.enabled && amountValid && !feesConfirmed && !notice
+  const parsedSend = Number(opts.sendAmount)
+  const minSend = minSendAmountForCurrency(opts.sendCurrency)
+  const sendMeetsMin =
+    minSend == null || (Number.isFinite(parsedSend) && parsedSend >= minSend)
+
+  const feesConfirmed = Boolean(
+    preview &&
+      !loading &&
+      !notice &&
+      sendMeetsMin &&
+      bitbankerQuotePreviewMatchesInput(preview, {
+        sendAmount: parsedSend,
+        sendCurrency: opts.sendCurrency,
+        receiveCurrency: opts.receiveCurrency,
+      }),
+  )
+  const feesPending = opts.enabled && !feesConfirmed && !notice
 
   return {
-    preview: previewForInput,
+    preview: previewForDisplay,
     notice,
     loading,
     feesPending,
     feesConfirmed,
-    hasFreshPreview: Boolean(previewForInput),
+    hasFreshPreview: feesConfirmed,
   }
 }
