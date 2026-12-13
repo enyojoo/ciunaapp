@@ -1718,7 +1718,11 @@
     "orderPlacedBodyNoSeller": "The seller has your order and will confirm it shortly.",
     "chat": "Chat",
     "trackOrder": "Track order",
-    "noPayMethod": "Online payment is not available for this item yet."
+    "noPayMethod": "Online payment is not available for this item yet.",
+    "appt": {
+      "onlineHint": "The meeting link arrives after payment",
+      "inPersonHint": "The expert shares the place after payment"
+    }
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

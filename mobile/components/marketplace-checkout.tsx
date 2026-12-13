@@ -277,7 +277,7 @@ export function MarketplaceCheckout({
    */
   const needsFulfilment = modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")
   const needsAnswers = !!q && q.lines.some((l) => l.fields.length > 0)
-  const skipDetails = !!q && !needsFulfilment && !needsAnswers && !!c.contactName.trim() && (!q.requirePhone || !!c.contactPhone.trim())
+  const skipDetails = !!q && modes.length <= 1 && !needsFulfilment && !needsAnswers && !!c.contactName.trim() && (!q.requirePhone || !!c.contactPhone.trim())
   useEffect(() => {
     if (skipDetails && step === "details" && !c.order) setStep("review")
   }, [skipDetails, step, c.order])
@@ -433,6 +433,8 @@ export function MarketplaceCheckout({
       // One point: its hours. Several: the buyer sees each point's hours in the list below.
       return [label("free", "Free"), points.length > 1 ? undefined : points[0]?.hoursText || q.pickupHours].filter(Boolean).join(" · ")
     }
+    if (mode === "online_appointment") return t("marketplace.appt.onlineHint", { defaultValue: "The meeting link arrives after payment" })
+    if (mode === "in_person_appointment") return q.instructions?.trim() || t("marketplace.appt.inPersonHint", { defaultValue: "The expert shares the place after payment" })
     if (mode === "delivery_request") return t("marketplace.fulfil.costArranged", { defaultValue: "Cost arranged with the seller" })
     return undefined
   }
@@ -838,6 +840,15 @@ export function MarketplaceCheckout({
           )}
 
           {!inReview && !restored && (q || seed) ? summaryEl : null}
+
+          {!paying && inReview && q && skipDetails && source.kind === "expert" && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>{t(`marketplace.${q.fulfillmentMode}`, { defaultValue: q.fulfillmentMode })}</Text>
+              <View style={styles.sectionCard}>
+                <Text style={styles.infoValue}>{modeHint(q.fulfillmentMode)}</Text>
+              </View>
+            </View>
+          )}
 
           {!paying && inReview && (q || seed) && !skipDetails && (
             <View style={styles.section}>

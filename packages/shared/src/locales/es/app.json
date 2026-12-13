@@ -1718,7 +1718,11 @@
     "orderPlacedBodyNoSeller": "El vendedor tiene tu pedido y lo confirmará pronto.",
     "chat": "Chat",
     "trackOrder": "Seguir pedido",
-    "noPayMethod": "El pago en línea aún no está disponible para este artículo."
+    "noPayMethod": "El pago en línea aún no está disponible para este artículo.",
+    "appt": {
+      "onlineHint": "El enlace de la reunión llega tras el pago",
+      "inPersonHint": "El experto comparte el lugar tras el pago"
+    }
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",
