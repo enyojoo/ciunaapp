@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle } from "@ciuna/ui-web"
 import { Button, Card, Amount, ConfirmDialog, StatusBadge, buttonVariants, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { BookingTime } from "@/components/expert/booking-time"

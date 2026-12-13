@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "@ciuna/ui-web"
 import { Banner, Button, PageHeader, Skeleton, StatusBadge } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"

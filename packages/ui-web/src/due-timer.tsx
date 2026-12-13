@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Timer } from "lucide-react"
+import { Timer } from "./icons"
 import { cn } from "./cn"
 
 export type DueTimerState = "running" | "warning" | "overdue"

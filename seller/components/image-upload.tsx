@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { ImagePlus, Loader2, Trash2 } from "lucide-react"
+import { ImagePlus, Loader2, Trash2 } from "@ciuna/ui-web"
 import { cn } from "@ciuna/ui-web"
 import { uploadFile, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"

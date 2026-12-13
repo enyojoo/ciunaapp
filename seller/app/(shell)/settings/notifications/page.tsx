@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Mail } from "lucide-react"
+import { Mail } from "@ciuna/ui-web"
 import { Card, CardBody, CardHeader, PageHeader, Skeleton, Switch, useToast } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useQuery } from "@/lib/query"

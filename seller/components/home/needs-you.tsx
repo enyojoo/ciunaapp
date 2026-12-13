@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Timer, Truck, Store, MessageSquare, PackageMinus, FileWarning, ChevronRight, CheckCircle2 } from "lucide-react"
+import { Timer, Truck, Store, MessageSquare, PackageMinus, FileWarning, ChevronRight, CheckCircle2 } from "@ciuna/ui-web"
 import { Card, CardHeader, Skeleton, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { useSeller } from "@/lib/session"

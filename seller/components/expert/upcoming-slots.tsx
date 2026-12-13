@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Ban, RotateCcw, Trash2 } from "lucide-react"
+import { Ban, RotateCcw, Trash2 } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardHeader, ConfirmDialog, EmptyState, Select, Skeleton, StatusBadge, useToast } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"

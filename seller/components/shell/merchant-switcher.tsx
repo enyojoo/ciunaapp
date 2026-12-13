@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, ChevronsUpDown, Plus } from "lucide-react"
+import { Check, ChevronsUpDown, Plus } from "@ciuna/ui-web"
 import { Sheet, cn } from "@ciuna/ui-web"
 import { useSeller, type SellerMerchant } from "@/lib/session"
 import { useT } from "@/lib/i18n"

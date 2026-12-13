@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Send } from "lucide-react"
+import { Send } from "@ciuna/ui-web"
 import { Button, Textarea, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { insertQuick, MAX_BODY, QUICK_REPLY_KEYS } from "./format"

@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Briefcase } from "lucide-react"
+import { Briefcase } from "@ciuna/ui-web"
 import { Button, EmptyState, Skeleton, cn } from "@ciuna/ui-web"
 import { ApiError, api } from "@/lib/api"
 import { useQuery } from "@/lib/query"

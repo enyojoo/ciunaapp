@@ -2,7 +2,7 @@
 import * as React from "react"
 import { formatMoneyDisplay } from "@ciuna/shared"
 import Link from "next/link"
-import { CalendarCheck } from "lucide-react"
+import { CalendarCheck } from "@ciuna/ui-web"
 import { Amount, Banner, Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge, Tabs, useToast } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api } from "@/lib/api"

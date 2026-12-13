@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, Check, ChevronDown, Circle, HelpCircle, Plus, Trash2 } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Circle, HelpCircle, Plus, Trash2 } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, Chip, Field, Input, PageHeader, Select, Skeleton, Switch, Textarea, useToast } from "@ciuna/ui-web"
 import { RU_CITIES } from "@ciuna/shared"
 import { api, ApiError } from "@/lib/api"

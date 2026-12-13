@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CheckCircle2, Clock, XCircle, MinusCircle } from "lucide-react"
+import { CheckCircle2, Clock, XCircle, MinusCircle } from "./icons"
 import { cn } from "./cn"
 
 export type StatusTone = "success" | "warning" | "destructive" | "neutral"

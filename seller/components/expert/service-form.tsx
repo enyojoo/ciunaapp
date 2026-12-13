@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, Field, Input, LanguageTabs, PageHeader, Select, StatusBadge, Textarea, useToast } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { invalidate } from "@/lib/query"

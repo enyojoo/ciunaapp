@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { AlertCircle, CheckCircle2, Loader2, UploadCloud, X } from "lucide-react"
+import { AlertCircle, CheckCircle2, Loader2, UploadCloud, X } from "./icons"
 import { cn } from "./cn"
 
 export type FileDropState = "idle" | "dragging" | "uploading" | "error" | "done"

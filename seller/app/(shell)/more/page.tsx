@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "lucide-react"
+import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "@ciuna/ui-web"
 import { Amount, Card, Chip, PageHeader, LANGUAGE_LABELS, cn, type ChipTone } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"

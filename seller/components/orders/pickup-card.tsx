@@ -1,5 +1,5 @@
 "use client"
-import { MapPin, ExternalLink, KeyRound } from "lucide-react"
+import { MapPin, ExternalLink, KeyRound } from "@ciuna/ui-web"
 import { Card, CardBody, CardHeader } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { mapsUrl, slotRange, type SellerOrder } from "./format"

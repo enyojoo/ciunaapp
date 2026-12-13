@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Inbox } from "lucide-react"
+import { Inbox } from "@ciuna/ui-web"
 import { Button, EmptyState, PageHeader, SidePanel, Skeleton, Tabs, Banner, useToast } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api } from "@/lib/api"

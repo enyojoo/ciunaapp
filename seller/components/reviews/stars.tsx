@@ -1,4 +1,4 @@
-import { Star } from "lucide-react"
+import { Star } from "@ciuna/ui-web"
 import { cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 

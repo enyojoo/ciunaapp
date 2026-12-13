@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { CalendarOff } from "lucide-react"
+import { CalendarOff } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, Field, Input, Select } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { invalidate } from "@/lib/query"

@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Briefcase, Plus } from "lucide-react"
+import { Briefcase, Plus } from "@ciuna/ui-web"
 import { Amount, Banner, Button, Card, ConfirmDialog, EmptyState, PageHeader, Skeleton, StatusBadge, Switch, useToast } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api } from "@/lib/api"

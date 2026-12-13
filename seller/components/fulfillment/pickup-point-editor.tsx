@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { AlertCircle, Trash2 } from "lucide-react"
+import { AlertCircle, Trash2 } from "@ciuna/ui-web"
 import { Banner, Button, ConfirmDialog, Field, Input, Select, Sheet, SidePanel, Switch, Textarea, useToast } from "@ciuna/ui-web"
 import { ApiError } from "@/lib/api"
 import { invalidate } from "@/lib/query"

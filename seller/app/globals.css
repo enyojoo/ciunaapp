@@ -100,8 +100,8 @@
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { @apply bg-background text-foreground antialiased;  font-size: 15px; line-height: 1.5; overscroll-behavior-y: none; }
   /* One icon set: Lucide drawn on a 24px grid, 1.75 stroke, round caps and joins (design-system README, Iconography). */
-  svg.lucide { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  svg.lucide[data-active="true"], [aria-current="page"] > svg.lucide { stroke-width: 2; }
+  svg.lucide, svg.ds-icon { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  svg[data-active="true"], [aria-current="page"] > svg { stroke-width: 2; }
   button, a, [role="tab"], [role="button"] { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }

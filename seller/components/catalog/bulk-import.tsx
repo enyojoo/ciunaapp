@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Download, FileUp } from "lucide-react"
+import { Download, FileUp } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, ProgressBar, useToast } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { invalidate } from "@/lib/query"

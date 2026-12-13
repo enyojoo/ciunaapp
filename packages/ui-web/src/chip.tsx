@@ -1,5 +1,5 @@
 import * as React from "react"
-import { X } from "lucide-react"
+import { X } from "./icons"
 import { cn } from "./cn"
 
 export type ChipTone = "neutral" | "primary" | "success" | "warning" | "destructive"

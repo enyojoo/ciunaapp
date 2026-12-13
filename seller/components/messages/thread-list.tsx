@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { MessageSquare } from "lucide-react"
+import { MessageSquare } from "@ciuna/ui-web"
 import { Banner, Button, EmptyState, Skeleton } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"

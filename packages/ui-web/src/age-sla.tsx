@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Clock } from "lucide-react"
+import { Clock } from "./icons"
 import { cn } from "./cn"
 
 /** Age of an item as a chip that turns warning once it passes `limitMinutes`. */

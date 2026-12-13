@@ -1,4 +1,4 @@
-import { Home, ClipboardList, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Menu, Star, Users, Settings, type LucideIcon } from "lucide-react"
+import { Home, ClipboardList, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Menu, Star, Users, Settings, type LucideIcon } from "@ciuna/ui-web"
 
 export interface NavItem { href: string; labelKey: string; icon: LucideIcon; permission?: string; primary?: boolean; ready: boolean; /** Count badge key: orders or bookings waiting. */ badge?: "new" }
 

@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Store, Briefcase } from "lucide-react"
+import { Store, Briefcase } from "@ciuna/ui-web"
 import { BrandLogo } from "@ciuna/shared"
 import { Button, Card, Field, Input, Select, Banner, LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"

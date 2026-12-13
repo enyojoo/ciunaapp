@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { format, formatDistanceToNow } from "date-fns"
-import { ArrowLeft, Mail, MapPin, MessageSquare, Phone, SearchX } from "lucide-react"
+import { ArrowLeft, Mail, MapPin, MessageSquare, Phone, SearchX } from "@ciuna/ui-web"
 import { Amount, Banner, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Skeleton, StatusBadge } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"

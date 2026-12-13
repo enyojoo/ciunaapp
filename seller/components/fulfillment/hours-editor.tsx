@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Copy, Plus, Trash2 } from "lucide-react"
+import { Copy, Plus, Trash2 } from "@ciuna/ui-web"
 import { Button, Field, Input, Switch } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { DAY_KEYS, type Range, type Sched } from "./shared"

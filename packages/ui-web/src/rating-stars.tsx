@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Star } from "lucide-react"
+import { Star } from "./icons"
 import { cn } from "./cn"
 
 const SIZE = { sm: "size-3.5", md: "size-4", lg: "size-5" } as const

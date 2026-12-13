@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Landmark, Plus, Trash2, Send } from "lucide-react"
+import { Landmark, Plus, Trash2, Send } from "@ciuna/ui-web"
 import { Banner, Button, Card, Chip, ConfirmDialog, EmptyState, PageHeader, Skeleton, StatusBadge, useToast } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api, ApiError } from "@/lib/api"

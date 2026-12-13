@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Star } from "lucide-react"
+import { Star } from "@ciuna/ui-web"
 import { Banner, Button, EmptyState, PageHeader, Skeleton, Tabs } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api } from "@/lib/api"

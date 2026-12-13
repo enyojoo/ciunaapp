@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Timer } from "lucide-react"
+import { Timer } from "@ciuna/ui-web"
 import { DueTimer, minutesUntil, cn, type DueTimerLabels } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 

@@ -1,5 +1,5 @@
 "use client"
-import { MessageSquare } from "lucide-react"
+import { MessageSquare } from "@ciuna/ui-web"
 import { EmptyState } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 

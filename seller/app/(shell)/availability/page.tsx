@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Clock } from "lucide-react"
+import { Clock } from "@ciuna/ui-web"
 import { Banner, Button, Card, EmptyState, Field, PageHeader, Select, Skeleton } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api } from "@/lib/api"

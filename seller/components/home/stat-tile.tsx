@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, ArrowDownRight, ArrowUpRight } from "lucide-react"
+import { ArrowRight, ArrowDownRight, ArrowUpRight } from "@ciuna/ui-web"
 import { Card, Skeleton, cn } from "@ciuna/ui-web"
 
 /** Icon and label, one large value, one line below. Links to its list when `href` is set. `delta` renders only when the API supplies it (arrow plus words, never colour alone). */

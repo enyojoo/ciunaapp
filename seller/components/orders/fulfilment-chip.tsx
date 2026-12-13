@@ -1,5 +1,5 @@
 "use client"
-import { Truck, Store, FileText, CalendarClock, PackageCheck } from "lucide-react"
+import { Truck, Store, FileText, CalendarClock, PackageCheck } from "@ciuna/ui-web"
 import { cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { fulfilmentKind } from "./format"

@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { AlertCircle, CheckCircle2, ExternalLink, Phone } from "lucide-react"
+import { AlertCircle, CheckCircle2, ExternalLink, Phone } from "@ciuna/ui-web"
 import { formatMoneyDisplay } from "@ciuna/shared"
 import { Button, Card, CardBody, CardHeader, Chip, ConfirmDialog, Field, Input, Select, Textarea, cn } from "@ciuna/ui-web"
 import { useSeller } from "@/lib/session"

@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Plus, Trash2 } from "lucide-react"
+import { Plus, Trash2 } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, Field, Input, Skeleton, useToast } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useQuery, invalidate } from "@/lib/query"

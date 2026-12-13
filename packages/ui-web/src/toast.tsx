@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { CheckCircle2, XCircle } from "lucide-react"
+import { CheckCircle2, XCircle } from "./icons"
 import { cn } from "./cn"
 
 type Toast = { id: number; message: string; tone: "success" | "error" }

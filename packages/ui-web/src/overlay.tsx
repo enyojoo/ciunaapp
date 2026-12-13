@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { X } from "lucide-react"
+import { X } from "./icons"
 import { cn } from "./cn"
 import { Button } from "./button"
 import { useUiStrings } from "./strings"

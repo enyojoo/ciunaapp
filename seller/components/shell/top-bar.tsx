@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Bell, Globe, LogOut } from "lucide-react"
+import { Bell, Globe, LogOut } from "@ciuna/ui-web"
 import { LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
 import { useNewCount } from "./use-new-count"
 import { useSeller } from "@/lib/session"

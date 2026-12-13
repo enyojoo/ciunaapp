@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Lock } from "lucide-react"
+import { Lock } from "./icons"
 import { cn } from "./cn"
 
 /** Lock screen for a page the signed-in person has no permission for: title, reason, a way back. */

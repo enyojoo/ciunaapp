@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Receipt, Hourglass, CheckCircle2, Undo2 } from "lucide-react"
+import { Receipt, Hourglass, CheckCircle2, Undo2 } from "@ciuna/ui-web"
 import { Amount, Banner, Button, Card, EmptyState, Skeleton, StatusBadge, Tabs, cn } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"

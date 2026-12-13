@@ -1,6 +1,6 @@
 "use client"
 import { format } from "date-fns"
-import { Clock, Lock } from "lucide-react"
+import { Clock, Lock } from "@ciuna/ui-web"
 import { Button, Card } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { dateLocale } from "@/components/orders/format"

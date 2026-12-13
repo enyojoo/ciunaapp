@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Check } from "lucide-react"
+import { Check } from "./icons"
 import { cn } from "./cn"
 
 /** Horizontal steps: done (check), current (filled), upcoming. The current step is announced with aria-current. */

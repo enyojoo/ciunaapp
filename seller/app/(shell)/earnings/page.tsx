@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Wallet } from "lucide-react"
+import { Wallet } from "@ciuna/ui-web"
 import { Banner, Button, Card, EmptyState, Skeleton } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api } from "@/lib/api"

@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "@ciuna/ui-web"
 import { PageHeader } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { BulkImport } from "@/components/catalog/bulk-import"

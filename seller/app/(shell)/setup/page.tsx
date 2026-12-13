@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { CheckCircle2, Circle, FileText, Trash2, Upload } from "lucide-react"
+import { CheckCircle2, Circle, FileText, Trash2, Upload } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, Field, Input, PageHeader, Skeleton, StatusBadge, cn, useToast } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api, ApiError, uploadFile } from "@/lib/api"
