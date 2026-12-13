@@ -67,12 +67,12 @@ export function ProductCard({
   const cartItem = cart?.items.find((i) => i.hub_product_id === product.id) || null
   const cartQuantity = cartItem?.quantity ?? 0
 
-  // The round button scales with the card: full size at about 180px wide, down to 70% on the narrow cards of a "More from" row.
+  // The round button scales with the card: full size at about 200px wide, down to 70% on the narrow cards of a "More from" row.
   const [cardW, setCardW] = useState(0)
   const k = cardW > 0 ? Math.min(1, Math.max(0.7, cardW / 180)) : 1
-  const fabBox = { minWidth: 32 * k, height: 32 * k, borderRadius: 16 * k, right: 8 * k, bottom: 8 * k }
-  const stepBox = { width: 30 * k, height: 32 * k }
-  const ic = 18 * k
+  const fabBox = { minWidth: 28 * k, height: 28 * k, borderRadius: 14 * k, right: 8 * k, bottom: 8 * k }
+  const stepBox = { width: 26 * k, height: 28 * k }
+  const ic = 16 * k
 
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
@@ -181,7 +181,7 @@ export function ProductCard({
           >
             <Minus size={ic} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
-          <Text style={[styles.fabQty, { fontSize: 13 * k }]}>{cartQuantity}</Text>
+          <Text style={[styles.fabQty, { fontSize: 12 * k }]}>{cartQuantity}</Text>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity + 1)}
             hitSlop={6}

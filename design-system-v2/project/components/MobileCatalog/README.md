@@ -21,4 +21,4 @@ Pickup point and time, or a delivery address, are chosen later, per store, at ch
 
 **More from <store or expert>** is one pattern on product and service pages: the heading, then a sideways row of the same cards as the catalogue (product card or service card, same width, same + / stepper), running to the screen edge.
 
-**Button size follows the card.** The round + (and the stepper) are full size at about 180px of card width and shrink to 70% on narrower cards, such as the "More from" row, so they never cover the picture.
+**Button size follows the card.** The round + (and the stepper) are a compact 28px at about 200px of card width, shrinking to 70% on narrower cards, such as the "More from" row, so they never cover the picture.
