@@ -2309,5 +2309,8 @@
     "helpTransfer": "Get help with this transfer",
     "transfer": "Transfer",
     "order": "Order"
+  },
+  "picker": {
+    "search": "Search"
   }
 }

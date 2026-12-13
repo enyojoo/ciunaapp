@@ -2309,5 +2309,8 @@
     "helpTransfer": "获取此笔汇款的帮助",
     "transfer": "汇款",
     "order": "订单"
+  },
+  "picker": {
+    "search": "搜索"
   }
 }

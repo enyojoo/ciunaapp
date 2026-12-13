@@ -1,10 +1,12 @@
-import type { ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Check, X } from "lucide-react-native"
+import { Check, Search, X } from "lucide-react-native"
+import { AppTextInput } from "@/components/app-text-input"
 import { WebAwareModal } from "@/components/web-aware-modal"
 import { useWebCenteredModal } from "@/lib/web-centered-modal"
-import { colors, type as typeSize } from "@/lib/theme"
+import { colors, radius, type as typeSize } from "@/lib/theme"
 
 export function SheetPicker<T>({
   open,
@@ -29,6 +31,19 @@ export function SheetPicker<T>({
   onClose: () => void
 }) {
   const dialog = useWebCenteredModal()
+  const { t } = useTranslation("app")
+  const [query, setQuery] = useState("")
+  // Long lists (countries, currencies) get a search box; short ones stay a plain list.
+  const searchable = items.length > 7
+  useEffect(() => {
+    if (!open) setQuery("")
+  }, [open])
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!searchable || !q) return items
+    return items.filter((it) => labelExtractor(it).toLowerCase().includes(q) || keyExtractor(it).toLowerCase().includes(q))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, query, searchable])
 
   return (
     <WebAwareModal visible={open} onRequestClose={onClose}>
@@ -39,8 +54,21 @@ export function SheetPicker<T>({
             <X size={20} color={colors.text} />
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-          {items.map((item) => {
+        {searchable ? (
+          <View style={styles.searchBox}>
+            <Search size={16} color={colors.muted} />
+            <AppTextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t("picker.search", { defaultValue: "Search" })}
+              placeholderTextColor={colors.subtle}
+              style={styles.searchInput}
+              autoCorrect={false}
+            />
+          </View>
+        ) : null}
+        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" style={searchable ? styles.tall : undefined}>
+          {shown.map((item) => {
             const id = keyExtractor(item)
             const selected = selectedId === id
             return (
@@ -68,6 +96,9 @@ export function SheetPicker<T>({
 }
 
 const styles = StyleSheet.create({
+  tall: { maxHeight: 420 },
+  searchBox: { marginHorizontal: 20, marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderRadius: radius.row, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 12 },
+  searchInput: { flex: 1, fontSize: typeSize.body, color: colors.text, paddingVertical: 10 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 16 },
   title: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
   close: { height: 44, width: 44, alignItems: "center", justifyContent: "center" },

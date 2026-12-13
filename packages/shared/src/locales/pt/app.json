@@ -2309,5 +2309,8 @@
     "helpTransfer": "Ajuda com este envio",
     "transfer": "Envio",
     "order": "Pedido"
+  },
+  "picker": {
+    "search": "Pesquisar"
   }
 }
