@@ -3,6 +3,8 @@ import {
   SEND_QUOTE_ERROR_CODE,
   type SendQuoteErrorCode,
 } from "@ciuna/shared"
+import { BitbankerApiError } from "./client"
+import { bitbankerErrorCode } from "./error-map"
 
 export { SEND_QUOTE_ERROR_CODE, type SendQuoteErrorCode }
 
@@ -27,6 +29,16 @@ const MESSAGE_TO_CODE: Record<string, SendQuoteErrorCode> = {
 export function sendQuoteErrorResponse(error: unknown) {
   if (error instanceof SendQuoteError) {
     return { message: error.message, code: error.code, status: 400 as const }
+  }
+  if (error instanceof BitbankerApiError) {
+    const code = bitbankerErrorCode(error)
+    const message =
+      code === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED
+        ? "Verification required"
+        : "Payment is temporarily unavailable"
+    const status =
+      code === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED ? (403 as const) : (503 as const)
+    return { message, code, status }
   }
   const message = error instanceof Error ? error.message : "Failed to create quote"
   let code: SendQuoteErrorCode | undefined = MESSAGE_TO_CODE[message]

@@ -6,8 +6,32 @@ import { BitbankerApiError } from "./client"
  * (client missing, KYC not passed, SBP switched off for the client, passport already used) ask for verification; everything
  * else (maintenance, liquidity, rate limit, 5xx, unknown) is "temporarily unavailable". The raw detail goes to the log only.
  */
+function bitbankerBodyCode(e: BitbankerApiError): string {
+  const body = e.body
+  if (body && typeof body === "object" && !Array.isArray(body)) {
+    const code = (body as Record<string, unknown>).code
+    if (typeof code === "string") return code.trim()
+  }
+  return ""
+}
+
 export function bitbankerErrorCode(e: unknown): SendQuoteErrorCode {
   const message = e instanceof Error ? e.message : String(e ?? "")
+  if (e instanceof BitbankerApiError) {
+    const code = bitbankerBodyCode(e)
+    if (
+      code === "PartnerClientDoesNotExist" ||
+      code === "NeedCompleteKYC" ||
+      code === "PartnerClientRequiredForSbpInvoice" ||
+      code === "PassportAlreadyUsed" ||
+      code === "PhoneNumberFailed" ||
+      code === "PassportFailed" ||
+      code === "SecurityFailed" ||
+      code === "InnFailed"
+    ) {
+      return SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED
+    }
+  }
   let body = ""
   if (e instanceof BitbankerApiError) {
     try {

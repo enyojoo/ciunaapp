@@ -755,7 +755,6 @@
     },
     "quoteSbpMaxQr": "Este importe supera el límite de un pago. Envía menos para continuar.",
     "quoteSbpDailyLimit": "Has alcanzado el límite de pagos de hoy. Inténtalo mañana (se reinicia a medianoche, hora de Moscú).",
-    "quoteSbpMonthlyLimit": "Has alcanzado el límite de pagos de este mes. Se reinicia el día 1.",
     "quoteSbpUnpaidBlock": "Varias solicitudes de pago quedaron sin pagar, por lo que las nuevas están en pausa. Contacta con soporte para continuar.",
     "quoteSbpUnavailable": "El pago por SBP no está disponible temporalmente. Inténtalo de nuevo en unos minutos.",
     "kycUnavailable": "La verificación de identidad no está disponible temporalmente. Inténtalo de nuevo en unos minutos.",
@@ -776,7 +775,26 @@
     "methodBank": "Transferencia bancaria",
     "methodBankHint": "Sube un comprobante después de pagar",
     "theyGet": "Reciben",
-    "youPayTotal": "Pagas en total"
+    "youPayTotal": "Pagas en total",
+    "quoteSbpWeeklyLimit": "Alcanzaste el límite de pagos de los últimos 7 días. Inténtalo de nuevo cuando se libere.",
+    "quoteSbpLastChance": "Tus últimas solicitudes de pago quedaron sin pagar. Otra más sin pagar pausaría el SBP para ti. Continúa solo si vas a pagar ahora.",
+    "sbp": {
+      "title": "Pagar por SBP",
+      "later": "Pagaré más tarde",
+      "openBank": "Abrir mi app del banco",
+      "pickBank": "Elige tu banco en la siguiente pantalla y confirma el pago allí.",
+      "orScan": "O escanea este código desde otro dispositivo.",
+      "copyLink": "Copiar enlace de pago",
+      "copied": "Enlace copiado",
+      "waiting": "Esperando tu pago",
+      "unpaidNote": "Paga esta solicitud: varias sin pagar seguidas pausan el SBP para ti.",
+      "expired": "Esta solicitud de pago caducó. Inicia un nuevo envío para pagar.",
+      "closed": "Esta solicitud de pago fue cancelada.",
+      "openPay": "Pagar por SBP"
+    },
+    "lastChanceTitle": "Paga esta ahora",
+    "lastChancePay": "Pagaré ahora",
+    "lastChanceNo": "Ahora no"
   },
   "recipients": {
     "title": "Beneficiarios",

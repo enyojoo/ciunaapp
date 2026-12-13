@@ -57,6 +57,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
       userId: user.id,
       quoteId,
       idempotencyKey,
+      acknowledgeLastChance: body.acknowledgeLastChance === true,
     })
     return NextResponse.json({
       transaction: result.transaction,

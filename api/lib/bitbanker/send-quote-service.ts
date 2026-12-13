@@ -160,7 +160,8 @@ export async function computeSendQuoteBreakdown(
   )
   const totalAmount = grossG
   // Bitbanker's per-customer SBP limits: tell the customer now, not when the bank refuses the QR.
-  const limitError = sbpLimitError(totalAmount, input.userId ? await loadSbpUsage(createServerClient(), input.userId) : undefined)
+  // The "last chance" confirmation belongs to paying (send-transfer-service), not to showing a price.
+  const limitError = sbpLimitError(totalAmount, input.userId ? await loadSbpUsage(createServerClient(), input.userId) : undefined, { acknowledgeLastChance: true })
   if (limitError) throw limitError
 
   const localFunding: LocalPayoutFundingSnapshot = {

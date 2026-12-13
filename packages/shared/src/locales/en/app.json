@@ -919,7 +919,6 @@
     },
     "quoteSbpMaxQr": "This amount is above the limit for one payment. Send less to continue.",
     "quoteSbpDailyLimit": "You've reached today's payment limit. Try again tomorrow (it resets at midnight Moscow time).",
-    "quoteSbpMonthlyLimit": "You've reached this month's payment limit. It resets on the 1st.",
     "quoteSbpUnpaidBlock": "Several payment requests were left unpaid, so new ones are paused. Contact support to continue.",
     "quoteSbpUnavailable": "Payment by SBP is temporarily unavailable. Try again in a few minutes.",
     "kycUnavailable": "Identity verification is temporarily unavailable. Try again in a few minutes.",
@@ -940,7 +939,26 @@
     "methodBank": "Bank transfer",
     "methodBankHint": "Upload a receipt after you pay",
     "theyGet": "They get",
-    "youPayTotal": "You pay in total"
+    "youPayTotal": "You pay in total",
+    "quoteSbpWeeklyLimit": "You've reached the payment limit for the last 7 days. Try again when it frees up.",
+    "quoteSbpLastChance": "Your last payment requests were left unpaid. Another unpaid one would pause SBP for you. Continue only if you will pay now.",
+    "sbp": {
+      "title": "Pay by SBP",
+      "later": "I'll pay later",
+      "openBank": "Open my bank app",
+      "pickBank": "Choose your bank on the next screen, then confirm the payment there.",
+      "orScan": "Or scan this code from another device.",
+      "copyLink": "Copy payment link",
+      "copied": "Link copied",
+      "waiting": "Waiting for your payment",
+      "unpaidNote": "Pay this request: several unpaid requests in a row pause SBP for you.",
+      "expired": "This payment request has expired. Start a new send to pay.",
+      "closed": "This payment request was cancelled.",
+      "openPay": "Pay by SBP"
+    },
+    "lastChanceTitle": "Pay this one now",
+    "lastChancePay": "I'll pay now",
+    "lastChanceNo": "Not now"
   },
   "recipients": {
     "title": "Recipients",

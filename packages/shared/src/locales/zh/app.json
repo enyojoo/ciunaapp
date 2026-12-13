@@ -919,7 +919,6 @@
     },
     "quoteSbpMaxQr": "此金额超过单笔付款限额。请减少金额后继续。",
     "quoteSbpDailyLimit": "您已达到今日付款上限。请明天再试（莫斯科时间午夜重置）。",
-    "quoteSbpMonthlyLimit": "您已达到本月付款上限。每月1日重置。",
     "quoteSbpUnpaidBlock": "多笔付款请求未支付，新的请求已暂停。请联系客服以继续。",
     "quoteSbpUnavailable": "SBP 支付暂时不可用。请几分钟后再试。",
     "kycUnavailable": "身份验证暂时不可用。请几分钟后再试。",
@@ -940,7 +939,26 @@
     "methodBank": "银行转账",
     "methodBankHint": "付款后上传收据",
     "theyGet": "对方收到",
-    "youPayTotal": "你共需支付"
+    "youPayTotal": "你共需支付",
+    "quoteSbpWeeklyLimit": "您已达到最近 7 天的付款上限，额度释放后再试。",
+    "quoteSbpLastChance": "您最近的付款请求未支付。再有一次未支付，SBP 将对您暂停。仅在现在就付款时再继续。",
+    "sbp": {
+      "title": "通过 SBP 支付",
+      "later": "稍后支付",
+      "openBank": "打开我的银行应用",
+      "pickBank": "在下一屏选择您的银行，并在那里确认付款。",
+      "orScan": "或用另一台设备扫描此二维码。",
+      "copyLink": "复制付款链接",
+      "copied": "链接已复制",
+      "waiting": "正在等待您付款",
+      "unpaidNote": "请完成此笔付款：连续多笔未支付会让 SBP 对您暂停。",
+      "expired": "此付款请求已过期。请重新发起汇款再支付。",
+      "closed": "此付款请求已取消。",
+      "openPay": "通过 SBP 支付"
+    },
+    "lastChanceTitle": "请现在完成这笔付款",
+    "lastChancePay": "我现在就付",
+    "lastChanceNo": "暂不"
   },
   "recipients": {
     "title": "收款人",

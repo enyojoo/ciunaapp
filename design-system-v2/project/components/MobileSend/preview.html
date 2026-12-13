@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=990 width=1800 subtitle="Send in two screens: amount with breakdown and Recipient (sheet on tap), then review and pay" -->
+<!-- @dsCard group="Mobile" height=990 width=2600 subtitle="Send: amount with breakdown and Recipient (sheet on tap), review and pay, the Pay by SBP sheet, and the last-chance confirmation" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileSend — preview</title></head><body>
 <div id="root"></div>
@@ -32,16 +32,32 @@ var rec = function (chosen) { return D('cn-pad', { padding: '0 16px' }, h(C.Grou
  : h(C.ListRow, { icon: 'user', title: 'Choose recipient', meta: 'Who gets the money' }))); };
 var sheet = function () { return h(C.Sheet, { title: 'Who gets it?' }, h(C.Field, { icon: 'search', placeholder: 'Search name or card' }),
    h(C.Group, null, h(C.ListRow, { icon: 'plus', title: 'New recipient' }), h(C.ListRow, { lead: h(C.Flag, { code: 'NG', size: 40 }), title: 'Ada Obi', meta: 'GTBank · ···4821', value: h(C.Icon, { name: 'check', size: 20 }) }), h(C.ListRow, { lead: h(C.Flag, { code: 'NG', size: 40 }), title: 'Chidi Eze', meta: 'Access · ···0193' }))); };
+var reviewBody = function () { return Sc({ gap: 16 }, D('cn-pad', null, h(C.HeroCard, { eyebrow: 'You pay' }, h(C.Amount, { value: 50250, currency: 'RUB', size: 'hero' }), D(null, { marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--on-hero-2)' }, h('span', null, 'Ada Obi gets'), h('b', { style: { color: 'var(--hero-accent)' } }, '₦1,125,000')))),
+   Pad({ gap: 10 }, D('cn-sh', { padding: 0 }, h('h2', null, 'Pay with')), h(C.PaymentMethodRow, { logo: SBP, title: 'SBP', meta: 'Instant, from your bank app', selected: true }))); };
+var qr = function () { var cells = []; for (var i = 0; i < 169; i++) { cells.push(h('i', { key: i, style: { background: ((i * 7 + (i >> 3) * 3) % 5 < 2) ? 'var(--ink)' : 'transparent', borderRadius: 1 } })); } return D(null, { width: 160, height: 160, padding: 8, background: '#fff', border: '1px solid var(--hairline)', borderRadius: 'var(--radius-md)', display: 'grid', gridTemplateColumns: 'repeat(13,1fr)', gap: 0 }, cells); };
+var paySheet = function () { return h(C.Sheet, { title: 'Pay by SBP' },
+  D(null, { display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'stretch' },
+   D(null, { textAlign: 'center' }, D('cn-row-meta', null, 'Pay exactly'), h(C.Amount, { value: 50250, currency: 'RUB', size: 'lg' })),
+   h(C.Button, { size: 'lg', block: true }, 'Open my bank app'),
+   D('cn-row-meta', { textAlign: 'center' }, 'Choose your bank on the next screen, then confirm the payment there.'),
+   D(null, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }, qr(), D('cn-row-meta', null, 'Or scan this code from another device.'), h(C.Button, { variant: 'tinted', size: 'sm' }, 'Copy payment link')),
+   D(null, { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14 }, h('span', { className: 'cn-rate-dot' }), 'Waiting for your payment  ·  57:41'),
+   D(null, { background: 'var(--plate-quiet)', borderRadius: 'var(--radius-md)', padding: 12, textAlign: 'center', fontSize: 13, color: 'var(--ink-2)' }, 'Pay this request: several unpaid requests in a row pause SBP for you.'),
+   h(C.Button, { variant: 'ghost', size: 'lg', block: true }, "I'll pay later"))); };
+var lastChance = function () { return h(C.Sheet, { title: 'Pay this one now' },
+  D(null, { display: 'flex', flexDirection: 'column', gap: 14 },
+   D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, 'Your last payment requests were left unpaid. Another unpaid one would pause SBP for you. Continue only if you will pay now.'),
+   h(C.Button, { size: 'lg', block: true }, "I'll pay now"), h(C.Button, { variant: 'ghost', size: 'lg', block: true }, 'Not now'))); };
 mount(Row3(
  h(C.Phone, { caption: '1 · Amount, breakdown and Recipient on one screen. The Recipient row sits under the breakdown; empty, it says Choose recipient and Continue waits.' }, h(C.Header, { back: true, title: 'Send' }), Sc({ gap: 0 }, amt(), rate(), D(null, { height: 16 }), fees(), D(null, { height: 16 }), rec(false)),
   h(C.StickyBar, { note: 'Choose a recipient to continue.' }, h(C.Button, { size: 'lg', disabled: true }, 'Continue'))),
  h(C.Phone, { caption: '2 · Tapping the Recipient row opens the sheet over the same screen: recent people first, search, New recipient.' }, h(C.Header, { back: true, title: 'Send' }), Sc({ gap: 0 }, amt(), rate(), D(null, { height: 16 }), fees(), D(null, { height: 16 }), rec(false)), sheet()),
  h(C.Phone, { caption: '3 · Back on the same screen with the recipient chosen. The row shows who and where, and Change reopens the sheet. Continue is now enabled.' }, h(C.Header, { back: true, title: 'Send' }), Sc({ gap: 0 }, amt(), rate(), D(null, { height: 16 }), fees(), D(null, { height: 16 }), rec(true)),
   h(C.StickyBar, { note: 'Same fees as the website.' }, h(C.Button, { size: 'lg' }, 'Continue'))),
- h(C.Phone, { caption: '4 · Review and pay, the last step. One ink hero for the total, then Pay with (SBP in Russia).' }, h(C.Header, { back: true, title: 'Review' }),
-  Sc({ gap: 16 }, D('cn-pad', null, h(C.HeroCard, { eyebrow: 'You pay' }, h(C.Amount, { value: 50250, currency: 'RUB', size: 'hero' }), D(null, { marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 14, color: 'var(--on-hero-2)' }, h('span', null, 'Ada Obi gets'), h('b', { style: { color: 'var(--hero-accent)' } }, '₦1,125,000')))),
-   Pad({ gap: 10 }, D('cn-sh', { padding: 0 }, h('h2', null, 'Pay with')), h(C.PaymentMethodRow, { logo: SBP, title: 'SBP', meta: 'Instant, from your bank app', selected: true }))),
-  h(C.StickyBar, { note: 'By paying you accept the transfer terms.' }, h(C.Button, { size: 'lg' }, 'Pay ₽50,250 by SBP')))
+ h(C.Phone, { caption: '4 · Review and pay, the last step. One ink hero for the total, then Pay with (SBP in Russia). Pay creates the SBP request and opens the sheet.' }, h(C.Header, { back: true, title: 'Review' }), reviewBody(),
+  h(C.StickyBar, { note: 'By paying you accept the transfer terms.' }, h(C.Button, { size: 'lg' }, 'Pay ₽50,250 by SBP'))),
+ h(C.Phone, { caption: "5 · The Pay by SBP sheet over Review. Open my bank app hands the link to the phone, which lists the customer's banks; the QR is for another device. The sheet polls and closes itself when the bank confirms, then the order opens. I'll pay later keeps the request open: it can be reopened from the order, and sending the same amount to the same person again reuses it." }, h(C.Header, { back: true, title: 'Review' }), reviewBody(), paySheet()),
+ h(C.Phone, { caption: '6 · After three unpaid requests in a row the bank is one unpaid QR from blocking SBP, so Pay asks first. Four in a row is blocked by the bank and cannot be lifted by us.' }, h(C.Header, { back: true, title: 'Review' }), reviewBody(), lastChance())
 ));
 
 </script>

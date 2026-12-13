@@ -2,22 +2,25 @@
 export const MIN_RUB_SEND_AMOUNT = 1000
 
 /**
- * What Bitbanker lets one customer do over SBP (their go-live document, "Лимиты по операциям"). Checked before a quote or an
+ * What Bitbanker lets one customer do over SBP (their notice of the new SBP provider; earlier: go-live document "Лимиты по операциям"). Checked before a quote or an
  * invoice so the customer is told up front instead of failing at the bank. Amounts are the QR amount the customer pays.
  */
 export const SBP_LIMITS = {
   /** One QR: minimum and maximum, RUB. */
   minQr: 1000,
-  maxQr: 50000,
-  /** Successful payments per day (resets 00:00 Moscow time) and per month (resets on the 1st), RUB. */
-  dailyAmount: 100000,
-  monthlyAmount: 600000,
-  /** Successful payments per day. */
-  dailyPaidCount: 2,
+  maxQr: 500000,
+  /** Successful payments per day (resets 00:00 Moscow time), RUB. */
+  dailyAmount: 500000,
+  /** Successful payments in any rolling 7 days, RUB. */
+  weeklyAmount: 900000,
+  /** Successful QR payments per day. */
+  dailyPaidCount: 5,
   /** QR codes created per day with any outcome (resets 00:00 UTC). */
-  dailyCreated: 4,
-  /** Unpaid QR codes in a row before Bitbanker blocks the customer (their FAQ says 3, the table says 5: use the lower). */
-  unpaidStreak: 3,
+  dailyCreated: 8,
+  /** Unpaid QR codes in a row after which the bank's anti-fraud blocks the customer. It cannot be lifted or avoided once hit. */
+  unpaidStreak: 4,
+  /** Ciuna asks for a confirmation at this many unpaid in a row: the next one left unpaid would trigger the bank's block. */
+  unpaidWarnAt: 3,
 } as const
 
 export function minSendAmountForCurrency(code: string | null | undefined): number | null {

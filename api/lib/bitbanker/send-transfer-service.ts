@@ -1,30 +1,39 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { generateTransactionId } from "@/lib/transaction-id"
 import { roundMoney } from "@/utils/currency"
-import { isTransientBitbankerError } from "./client"
+import { BitbankerApiError, isTransientBitbankerError } from "./client"
 import { getOrCreateClientRef } from "./db"
 import { createBitbankerSendInvoice, readSbpQrPayload } from "./invoices"
 import { getOpenQuote } from "./send-quote-service"
+import { SendQuoteError, SEND_QUOTE_ERROR_CODE } from "./send-quote-errors"
+import { bitbankerErrorCode } from "./error-map"
 import { getPartnerClient, readVerifiedForSbp } from "./partner-clients"
 import { assertWithinSbpLimits } from "./sbp-limits"
 
-const SBP_INVOICE_BLOCKED =
-  "Bitbanker SBP invoice requires a verified partner client. Complete identity verification once in sandbox (Bitbanker IDX), then retry. Ciuna’s verification gate bypass does not skip Bitbanker’s API."
-
-async function assertPartnerClientReadyForSbpInvoice(clientId: string, localVerified: boolean): Promise<void> {
-  if (localVerified) return
+/** Bitbanker must see a registered partner client with `is_verified_for_sbp` (local DB flags are not enough). */
+async function assertPartnerClientReadyForSbpInvoice(clientId: string, _localVerified: boolean): Promise<void> {
   try {
     const remote = await getPartnerClient(clientId)
     if (readVerifiedForSbp(remote)) return
-  } catch {
-    /* fall through */
+    throw new SendQuoteError(
+      SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
+      "Complete identity verification before paying by SBP.",
+    )
+  } catch (e) {
+    if (e instanceof SendQuoteError) throw e
+    if (e instanceof BitbankerApiError && bitbankerErrorCode(e) === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
+      throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
+    }
+    throw new SendQuoteError(
+      SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
+      "Complete identity verification before paying by SBP.",
+    )
   }
-  throw new Error(SBP_INVOICE_BLOCKED)
 }
 
 export async function acceptSendQuoteAndCreateInvoice(
   admin: SupabaseClient,
-  params: { userId: string; quoteId: string; idempotencyKey: string },
+  params: { userId: string; quoteId: string; idempotencyKey: string; acknowledgeLastChance?: boolean },
 ) {
   const quote = await getOpenQuote(admin, params.quoteId, params.userId)
   const ref = await getOrCreateClientRef(admin, params.userId)
@@ -71,6 +80,14 @@ export async function acceptSendQuoteAndCreateInvoice(
     }
   }
 
+  // A QR cannot be cancelled at the bank and four unpaid ones in a row get the customer blocked. So an open request for the same
+  // money to the same person is handed back instead of creating another QR.
+  const open = await findOpenSbpTransfer(admin, params.userId, quote)
+  if (open) return open
+
+  await assertPartnerClientReadyForSbpInvoice(ref.client_id, ref.is_verified_for_sbp)
+  await assertWithinSbpLimits(admin, params.userId, Number(quote.total_amount), { acknowledgeLastChance: params.acknowledgeLastChance })
+
   const { data: pendingAttempt, error: attemptErr } = await admin
     .from("bitbanker_payment_attempts")
     .insert({
@@ -82,9 +99,6 @@ export async function acceptSendQuoteAndCreateInvoice(
     .single()
 
   if (attemptErr) throw attemptErr
-
-  await assertPartnerClientReadyForSbpInvoice(ref.client_id, ref.is_verified_for_sbp)
-  await assertWithinSbpLimits(admin, params.userId, Number(quote.total_amount))
 
   let invoice: Record<string, unknown>
   try {
@@ -99,6 +113,22 @@ export async function acceptSendQuoteAndCreateInvoice(
   } catch (e) {
     // A timeout or 5xx leaves the attempt pending: the next try repeats the call with the same Idempotency-Key, which cannot double-create.
     if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", pendingAttempt.id)
+    if (e instanceof BitbankerApiError) {
+      const mapped = bitbankerErrorCode(e)
+      if (mapped === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
+        throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
+      }
+      const bodyCode =
+        e.body && typeof e.body === "object" && !Array.isArray(e.body)
+          ? String((e.body as Record<string, unknown>).code || "")
+          : ""
+      if (bodyCode === "BadRequestParameters") {
+        throw new SendQuoteError(
+          SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
+          "Complete identity verification before paying by SBP.",
+        )
+      }
+    }
     throw e
   }
 
@@ -183,6 +213,22 @@ async function finishAttemptFromPendingInvoice(
     )) as Record<string, unknown>
   } catch (e) {
     if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", attempt.id)
+    if (e instanceof BitbankerApiError) {
+      const mapped = bitbankerErrorCode(e)
+      if (mapped === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
+        throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
+      }
+      const bodyCode =
+        e.body && typeof e.body === "object" && !Array.isArray(e.body)
+          ? String((e.body as Record<string, unknown>).code || "")
+          : ""
+      if (bodyCode === "BadRequestParameters") {
+        throw new SendQuoteError(
+          SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
+          "Complete identity verification before paying by SBP.",
+        )
+      }
+    }
     throw e
   }
 
@@ -294,4 +340,45 @@ async function insertTransactionFromQuote(
 
   if (txErr) throw txErr
   return transaction
+}
+
+
+/**
+ * The customer's still-open SBP transfer for this same send (same recipient, currencies and amount), shaped like a fresh result.
+ * Reusing it keeps one QR instead of leaving an unpaid one behind.
+ */
+async function findOpenSbpTransfer(admin: SupabaseClient, userId: string, quote: Record<string, unknown>) {
+  if (!quote.recipient_id) return null
+  const { data: rows } = await admin
+    .from("transactions")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("payment_provider", "bitbanker")
+    .eq("status", "pending")
+    .eq("recipient_id", quote.recipient_id as string)
+    .eq("send_currency", quote.send_currency as string)
+    .eq("receive_currency", quote.receive_currency as string)
+    .gt("payment_expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(5)
+  const tx = (rows as Record<string, unknown>[] | null)?.find((r) => Math.abs(Number(r.send_amount) - Number(quote.send_amount)) < 0.005 && r.gateway_payment_id)
+  if (!tx) return null
+  const { data: attempt } = await admin
+    .from("bitbanker_payment_attempts")
+    .select("sbp_payload, sbp_payable_amount")
+    .eq("bitbanker_invoice_id", String(tx.gateway_payment_id))
+    .maybeSingle()
+  if (!attempt?.sbp_payload) return null
+  const sbp = readSbpQrPayload(attempt.sbp_payload as Record<string, unknown>)
+  return {
+    transaction: { ...tx, gateway_confirmation_url: sbp.link },
+    payment: {
+      amount: roundMoney(Number(sbp.amount ?? attempt.sbp_payable_amount ?? tx.total_amount)),
+      currency: "RUB",
+      link: sbp.link,
+      qrData: sbp.qrData,
+      invoiceId: String(tx.gateway_payment_id),
+    },
+    reused: true,
+  }
 }

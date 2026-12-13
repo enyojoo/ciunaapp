@@ -755,7 +755,6 @@
     },
     "quoteSbpMaxQr": "Ce montant dépasse la limite d'un paiement. Envoyez moins pour continuer.",
     "quoteSbpDailyLimit": "Vous avez atteint la limite de paiements du jour. Réessayez demain (remise à zéro à minuit, heure de Moscou).",
-    "quoteSbpMonthlyLimit": "Vous avez atteint la limite de paiements du mois. Elle se remet à zéro le 1er.",
     "quoteSbpUnpaidBlock": "Plusieurs demandes de paiement sont restées impayées, les nouvelles sont donc suspendues. Contactez le support pour continuer.",
     "quoteSbpUnavailable": "Le paiement par SBP est temporairement indisponible. Réessayez dans quelques minutes.",
     "kycUnavailable": "La vérification d'identité est temporairement indisponible. Réessayez dans quelques minutes.",
@@ -776,7 +775,26 @@
     "methodBank": "Virement bancaire",
     "methodBankHint": "Téléversez un reçu après le paiement",
     "theyGet": "Ils reçoivent",
-    "youPayTotal": "Total à payer"
+    "youPayTotal": "Total à payer",
+    "quoteSbpWeeklyLimit": "Vous avez atteint la limite de paiements des 7 derniers jours. Réessayez quand elle se libérera.",
+    "quoteSbpLastChance": "Vos dernières demandes de paiement sont restées impayées. Une de plus suspendrait le SBP pour vous. Continuez seulement si vous payez maintenant.",
+    "sbp": {
+      "title": "Payer par SBP",
+      "later": "Je paierai plus tard",
+      "openBank": "Ouvrir mon appli bancaire",
+      "pickBank": "Choisissez votre banque à l'écran suivant, puis confirmez le paiement.",
+      "orScan": "Ou scannez ce code depuis un autre appareil.",
+      "copyLink": "Copier le lien de paiement",
+      "copied": "Lien copié",
+      "waiting": "En attente de votre paiement",
+      "unpaidNote": "Réglez cette demande : plusieurs demandes impayées d'affilée suspendent le SBP pour vous.",
+      "expired": "Cette demande de paiement a expiré. Lancez un nouvel envoi pour payer.",
+      "closed": "Cette demande de paiement a été annulée.",
+      "openPay": "Payer par SBP"
+    },
+    "lastChanceTitle": "Payez celle-ci maintenant",
+    "lastChancePay": "Je paie maintenant",
+    "lastChanceNo": "Pas maintenant"
   },
   "recipients": {
     "title": "Bénéficiaires",

@@ -32,28 +32,28 @@ test("nonce is a UUID and never repeats", () => {
 
 // ---- limits
 
-test("SBP limits: one QR between 1,000 and 50,000; day, month, count and unpaid-streak rules", () => {
-  assert.equal(sbpLimitError(50000, EMPTY_SBP_USAGE), null)
-  assert.equal(sbpLimitError(50000.01, EMPTY_SBP_USAGE)?.code, "sbp_max_qr")
-  assert.equal(sbpLimitError(20000, { ...EMPTY_SBP_USAGE, paidTodayAmount: 80000 }), null)
-  assert.equal(sbpLimitError(20000.01, { ...EMPTY_SBP_USAGE, paidTodayAmount: 80000 })?.code, "sbp_daily_limit")
+test("SBP limits: one QR up to 500,000, daily amount exactly at 500,000 passes, one kopeck over fails", () => {
+  const usage = { ...EMPTY_SBP_USAGE, paidTodayAmount: 250000, paidTodayCount: 1 }
+  assert.equal(sbpLimitError(250000, usage), null)
+  assert.equal(sbpLimitError(500000, EMPTY_SBP_USAGE), null)
+  assert.equal(sbpLimitError(500000.01, EMPTY_SBP_USAGE)?.code, "sbp_max_qr")
+  assert.equal(sbpLimitError(250000.01, usage)?.code, "sbp_daily_limit")
 })
 
-test("SBP limits: daily amount exactly at 100,000 passes, one kopeck over fails", () => {
-  const usage = { ...EMPTY_SBP_USAGE, paidTodayAmount: 50000, paidTodayCount: 1 }
-  assert.equal(sbpLimitError(50000, usage), null)
-  assert.equal(sbpLimitError(50000.01, usage)?.code, "sbp_max_qr")
-  assert.equal(sbpLimitError(40000, { ...usage, paidTodayAmount: 60000.01 })?.code, "sbp_daily_limit")
+test("SBP limits: five paid today, eight created today, rolling 7-day total", () => {
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, paidTodayCount: 4 }), null)
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, paidTodayCount: 5 })?.code, "sbp_daily_limit")
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, createdToday: 7 }), null)
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, createdToday: 8 })?.code, "sbp_daily_limit")
+  assert.equal(sbpLimitError(1000, { ...EMPTY_SBP_USAGE, paidWeekAmount: 899000 }), null)
+  assert.equal(sbpLimitError(1000.01, { ...EMPTY_SBP_USAGE, paidWeekAmount: 899000 })?.code, "sbp_weekly_limit")
 })
 
-test("SBP limits: two paid today, four created today, three unpaid in a row, month total", () => {
-  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, paidTodayCount: 2 })?.code, "sbp_daily_limit")
-  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, createdToday: 4 })?.code, "sbp_daily_limit")
-  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, createdToday: 3 }), null)
-  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, unpaidStreak: 3 })?.code, "sbp_unpaid_block")
+test("SBP limits: unpaid QR codes: two pass, three need a confirmation, four are blocked", () => {
   assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, unpaidStreak: 2 }), null)
-  assert.equal(sbpLimitError(1000, { ...EMPTY_SBP_USAGE, paidMonthAmount: 599000 }), null)
-  assert.equal(sbpLimitError(1000.01, { ...EMPTY_SBP_USAGE, paidMonthAmount: 599000 })?.code, "sbp_monthly_limit")
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, unpaidStreak: 3 })?.code, "sbp_last_chance")
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, unpaidStreak: 3 }, { acknowledgeLastChance: true }), null)
+  assert.equal(sbpLimitError(2000, { ...EMPTY_SBP_USAGE, unpaidStreak: 4 }, { acknowledgeLastChance: true })?.code, "sbp_unpaid_block")
 })
 
 test("Moscow day and month start at midnight Moscow time", () => {
@@ -342,7 +342,7 @@ test("limits: accounts on one phone share one allowance; a different phone is se
   const usage = await loadSbpUsage(db, "a", NOW)
   assert.equal(usage.paidTodayAmount, 90000)
   assert.equal(usage.paidTodayCount, 2)
-  assert.equal(sbpLimitError(20000, usage)?.code, "sbp_daily_limit")
+  assert.equal(sbpLimitError(410001, usage)?.code, "sbp_daily_limit")
   assert.equal((await loadSbpUsage(db, "c", NOW)).paidTodayAmount, 50000)
 })
 
@@ -359,6 +359,19 @@ test("limits: unpaid streak counts the newest cancelled or failed QR codes and s
   assert.equal((await loadSbpUsage(mk(["cancelled", "cancelled", "cancelled", "completed"]), "a", NOW)).unpaidStreak, 3)
   assert.equal((await loadSbpUsage(mk(["cancelled", "pending", "cancelled", "cancelled"]), "a", NOW)).unpaidStreak, 1)
   assert.equal((await loadSbpUsage(mk(["completed", "cancelled"]), "a", NOW)).unpaidStreak, 0)
+})
+
+test("limits: a QR left pending past its payment window counts as unpaid, an open one does not", async () => {
+  const row = (status: string, i: number, exp: string | null) => ({ ...tx("a", status, 1000, `2026-11-27T0${9 - i}:00:00Z`), payment_expires_at: exp })
+  const lapsed = fakeDb({ users: [{ id: "a", phone_digits: "" }], transactions: [row("pending", 0, "2026-11-27T10:00:00Z"), row("cancelled", 1, null), row("completed", 2, null)] })
+  assert.equal((await loadSbpUsage(lapsed, "a", NOW)).unpaidStreak, 2)
+  const open = fakeDb({ users: [{ id: "a", phone_digits: "" }], transactions: [row("pending", 0, "2026-11-27T12:30:00Z"), row("cancelled", 1, null)] })
+  assert.equal((await loadSbpUsage(open, "a", NOW)).unpaidStreak, 0)
+})
+
+test("limits: the week window is a rolling 7 days", async () => {
+  const db = fakeDb({ users: [{ id: "a", phone_digits: "" }], transactions: [tx("a", "completed", 400000, "2026-11-21T13:00:00Z"), tx("a", "completed", 300000, "2026-11-19T12:00:00Z")] })
+  assert.equal((await loadSbpUsage(db, "a", NOW)).paidWeekAmount, 400000)
 })
 
 // ---- errors shown to the customer, and the sweep for a missed webhook

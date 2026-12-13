@@ -919,7 +919,6 @@
     },
     "quoteSbpMaxQr": "Este valor está acima do limite de um pagamento. Envie menos para continuar.",
     "quoteSbpDailyLimit": "Você atingiu o limite de pagamentos de hoje. Tente amanhã (reinicia à meia-noite, horário de Moscou).",
-    "quoteSbpMonthlyLimit": "Você atingiu o limite de pagamentos deste mês. Ele reinicia no dia 1.",
     "quoteSbpUnpaidBlock": "Vários pedidos de pagamento ficaram sem pagar, então novos estão em pausa. Fale com o suporte para continuar.",
     "quoteSbpUnavailable": "O pagamento por SBP está temporariamente indisponível. Tente novamente em alguns minutos.",
     "kycUnavailable": "A verificação de identidade está temporariamente indisponível. Tente novamente em alguns minutos.",
@@ -940,7 +939,26 @@
     "methodBank": "Transferência bancária",
     "methodBankHint": "Envie um comprovante após pagar",
     "theyGet": "Recebem",
-    "youPayTotal": "Você paga no total"
+    "youPayTotal": "Você paga no total",
+    "quoteSbpWeeklyLimit": "Você atingiu o limite de pagamentos dos últimos 7 dias. Tente de novo quando ele liberar.",
+    "quoteSbpLastChance": "Seus últimos pedidos de pagamento ficaram sem pagar. Mais um sem pagar pausaria o SBP para você. Continue só se for pagar agora.",
+    "sbp": {
+      "title": "Pagar por SBP",
+      "later": "Pagarei depois",
+      "openBank": "Abrir o app do meu banco",
+      "pickBank": "Escolha seu banco na próxima tela e confirme o pagamento lá.",
+      "orScan": "Ou escaneie este código de outro dispositivo.",
+      "copyLink": "Copiar link de pagamento",
+      "copied": "Link copiado",
+      "waiting": "Aguardando seu pagamento",
+      "unpaidNote": "Pague este pedido: vários sem pagar em sequência pausam o SBP para você.",
+      "expired": "Este pedido de pagamento expirou. Inicie um novo envio para pagar.",
+      "closed": "Este pedido de pagamento foi cancelado.",
+      "openPay": "Pagar por SBP"
+    },
+    "lastChanceTitle": "Pague este agora",
+    "lastChancePay": "Vou pagar agora",
+    "lastChanceNo": "Agora não"
   },
   "recipients": {
     "title": "Destinatários",
