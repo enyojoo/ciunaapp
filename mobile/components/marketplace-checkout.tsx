@@ -159,7 +159,8 @@ function SummaryCard({
       {fulfillmentMode === "delivery" && totals.deliveryFee > 0 ? row("df", label("deliveryFee", "Delivery fee"), formatMoney(totals.deliveryFee, totals.productCurrency)) : null}
       {!!totals.corridorFee ? row("cf", label("conversionFee", "Conversion fee"), formatMoney(totals.corridorFee, totals.payCurrency)) : null}
       {row("total", label("total", "Total to pay"), formatMoney(totals.total, totals.payCurrency))}
-      {paymentState ? row("pay", label("payment", "Payment"), label(paymentState, paymentState)) : null}
+      {/* Only "Paid" adds anything here: unpaid, expired and checking are said by the header and banner, refunds by the refund row. */}
+      {paymentState === "paid" ? row("pay", label("payment", "Payment"), label("paid", "Paid")) : null}
       {refund
         ? row(
             "refund",
@@ -1210,7 +1211,7 @@ export function MarketplaceOrderView({
           lines={order.snapshot.lines}
           totals={order.snapshot.totals}
           fulfillmentMode={order.fulfillment_mode}
-          paymentState={order.fulfillment_state === "cancelled" && ["awaiting_payment", "expired"].includes(order.payment_state) ? "not_paid" : order.payment_state}
+          paymentState={order.payment_state}
           label={label}
           slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
           images={order.lineImages}
