@@ -31,6 +31,7 @@ export function SwipeRow({ children, actions, rounded = 0 }: { children: ReactNo
             <Icon name={a.icon} size={18} color={a.tone === "neutral" ? colors.neutralText : colors.danger} />
           </PressableScale>
         ))}
+        <View style={styles.webEnd} />
       </View>
     )
   }
@@ -74,7 +75,8 @@ const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
   webRow: { flexDirection: "row", alignItems: "center" },
   webBody: { flex: 1, minWidth: 0 },
-  webAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: space.sm },
+  webAction: { width: 36, height: 44, alignItems: "center", justifyContent: "center" },
+  webEnd: { width: space.sm },
   actions: { flexDirection: "row", overflow: "hidden" },
   action: { width: 80, alignItems: "center", justifyContent: "center", gap: space.xs },
 })
