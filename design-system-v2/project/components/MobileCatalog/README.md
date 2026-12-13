@@ -14,3 +14,5 @@ Pickup point and time, or a delivery address, are chosen later, per store, at ch
 - Chip and category rows start at the page's left edge and scroll to the right.
 
 **Filters, as built.** A **Filters** button sits under the community chips on Food and Mart (with a count when some are on). The sheet has How you get it (Any, Pickup, Delivery request) and Sort (Recommended, Top rated), and one button "Show N stores" with Reset. Community and city are chosen with the chips and the header pill, not in the sheet. Store cards carry no fee or delivery time until own delivery exists (the code for them stays dormant).
+
+**Pay-any-amount products ("Pay from $x", "Set amount").** They cannot be added to the cart in one tap because the amount is the customer's. The round button on the picture is an **arrow** instead of the plus: it opens the product page, where the amount is set. Sold-out products show no button.

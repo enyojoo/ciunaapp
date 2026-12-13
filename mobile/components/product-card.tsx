@@ -1,7 +1,7 @@
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
-import { Minus, Plus, ShoppingCart } from "lucide-react-native"
+import { Minus, Plus, ShoppingCart, ArrowRight } from "lucide-react-native"
 import { formatCardPrice } from "@/lib/money"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
@@ -168,6 +168,11 @@ export function ProductCard({
         style={[styles.fab, cartQuantity > 0 && styles.fabOn]}
       >
         {cartQuantity > 0 ? <Text style={styles.fabQty}>{`+${cartQuantity}`}</Text> : <Plus size={18} color={colors.text} strokeWidth={2.4} />}
+      </Pressable>
+    ) : userInput && !soldOut ? (
+      // Pay-any-amount items can't be added in one tap: the button opens the page where you set the amount.
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={styles.fab}>
+        <ArrowRight size={18} color={colors.text} strokeWidth={2.4} />
       </Pressable>
     ) : null
 
