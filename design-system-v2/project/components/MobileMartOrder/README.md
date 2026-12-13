@@ -8,3 +8,5 @@ What a Mart order looks like after paying. Mart is Food's sibling (same checkout
 
 **Same as Food:** Pickup (4-digit code, hours, point) and Delivery request (address, window, note; the carrier is paid directly), cancel only until the seller accepts (`MobileOrderHelp`), reviews, receipts.
 **Not in this phase, on purpose:** item substitutions, partial refunds when an item is out of stock, variants, and own delivery by area. A store that cannot fill an item talks to the shopper in chat, and the shopper can cancel until the order is accepted or report a problem after.
+
+**As built.** A Mart order reads store first (chat row with the seller's name), then the items and totals, then how you get it (pickup code or delivery request), then progress, review and receipt. Food and Experts keep their own order. Not built yet: Buy again, the collapsed items row on the ready screen, and chat quick replies.

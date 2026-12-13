@@ -1153,6 +1153,9 @@ export function MarketplaceOrderView({
   /** While the seller is still working on it, Message seller also sits in a bar at the bottom. */
   const live = order.payment_state === "paid" && ["awaiting_acceptance", "accepted", "in_progress"].includes(order.fulfillment_state)
 
+  /** Mart reads store first, then the items in the bag, then how it is collected (MobileMartOrder). */
+  const isMart = order.line === "mart"
+
   const pay =
     order.nextAction === "pay" && !["failed", "superseded", "succeeded"].includes(attempt?.state || "")
   const onlinePayment =
@@ -1189,6 +1192,43 @@ export function MarketplaceOrderView({
               : undefined
           }
         />
+        {isMart ? (
+          <>
+        <SellerChatCard
+          orderId={order.id}
+          sellerName={(order as { seller?: { name?: string } }).seller?.name}
+          photoUrl={(order as { seller?: { photoUrl?: string | null } }).seller?.photoUrl}
+        />
+
+        <SummaryCard
+          title={order.snapshot.title}
+          publicId={order.public_id}
+          lines={order.snapshot.lines}
+          totals={order.snapshot.totals}
+          fulfillmentMode={order.fulfillment_mode}
+          paymentState={order.payment_state}
+          label={label}
+          slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
+          images={order.lineImages}
+          methodName={order.paymentMethodName}
+          refund={order.refund}
+        />
+        <BookingSessionCard order={order as unknown as Parameters<typeof BookingSessionCard>[0]["order"]} />
+        {order.fulfillment_mode === "pickup" && (order.pickup_point_id || order.pickup_code || order.snapshot.pickupPointName) ? (
+          <PickupCodeCard order={order} stage={pickupStage(order)} />
+        ) : order.fulfillment_mode === "delivery_request" ? (
+          <DeliveryRequestCard order={order} stage={deliveryRequestStage(order)} />
+        ) : (
+          <OrderPlaceCard order={order} />
+        )}
+        <View style={styles.timelineCard}>
+          <Text style={styles.sectionTitle}>{t("marketplace.orderProgress", { defaultValue: "Order progress" })}</Text>
+          <OrderTimeline order={order} />
+        </View>
+        <OrderReviewCard orderId={order.id} fulfilled={order.fulfillment_state === "fulfilled"} line={order.line} />
+          </>
+        ) : (
+          <>
         <SummaryCard
           title={order.snapshot.title}
           publicId={order.public_id}
@@ -1220,6 +1260,8 @@ export function MarketplaceOrderView({
           sellerName={(order as { seller?: { name?: string } }).seller?.name}
           photoUrl={(order as { seller?: { photoUrl?: string | null } }).seller?.photoUrl}
         />
+          </>
+        )}
         {chatClosesAt ? (
           <Text style={styles.meta}>
             {t("chat.openUntil", { date: chatClosesAt.toLocaleDateString(i18n.language, { dateStyle: "medium" }), defaultValue: "Chat with the seller stays open until {{date}}." })}
