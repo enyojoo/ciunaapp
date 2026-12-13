@@ -1059,7 +1059,9 @@
     },
     "confirmDeleteTitleNamed": "删除 {{name}}？",
     "failedDelete": "无法删除，请重试。",
-    "addShort": "添加"
+    "addShort": "添加",
+    "country": "国家",
+    "saveRecipient": "保存收款人"
   },
   "referrals": {
     "pageTitle": "合作伙伴与推荐",

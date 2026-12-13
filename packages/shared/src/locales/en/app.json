@@ -1059,7 +1059,9 @@
     },
     "confirmDeleteTitleNamed": "Delete {{name}}?",
     "failedDelete": "Could not delete. Try again.",
-    "addShort": "Add"
+    "addShort": "Add",
+    "country": "Country",
+    "saveRecipient": "Save recipient"
   },
   "referrals": {
     "pageTitle": "Affiliates & Referrals",

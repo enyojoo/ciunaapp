@@ -878,7 +878,9 @@
     },
     "confirmDeleteTitleNamed": "Удалить {{name}}?",
     "failedDelete": "Не удалось удалить. Попробуйте ещё раз.",
-    "addShort": "Добавить"
+    "addShort": "Добавить",
+    "country": "Страна",
+    "saveRecipient": "Сохранить получателя"
   },
   "referrals": {
     "pageTitle": "Рефералы",

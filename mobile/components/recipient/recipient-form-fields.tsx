@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { flagCountryForCurrency } from "@/lib/currency-flag-country"
 import { ChevronDown } from "lucide-react-native"
 import { accountFieldLabel, accountFieldPlaceholder } from "@/lib/account-field-i18n"
 import { Field } from "@/components/field"
@@ -39,18 +40,28 @@ export function RecipientFormFields({
   submitting?: boolean
   onOpenCurrencyPicker?: () => void
 }) {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const set = (patch: Partial<RecipientFormData>) => onChange(patch)
 
   const selectedCurrency = currencies.find((c) => c.code === form.currency)
   const accountConfig = useMemo(() => getAccountTypeConfigFromCurrency(form.currency), [form.currency])
+
+  /** The country the money goes to, named in the app language; the currency follows from it. */
+  const countryName = (code: string) => {
+    const c = flagCountryForCurrency(code)
+    try {
+      return (c && new Intl.DisplayNames([i18n.language || "en"], { type: "region" }).of(c)) || code
+    } catch {
+      return code
+    }
+  }
 
   const label = (key: string, fallback: string) => accountFieldLabel(t, key, fallback)
   const placeholder = (key: string, fallback: string) => accountFieldPlaceholder(t, key, fallback)
 
   return (
     <View style={styles.root}>
-      <Text style={styles.sectionLabel}>{t("recipients.currency")}</Text>
+      <Text style={styles.sectionLabel}>{t("recipients.country", { defaultValue: "Country" })}</Text>
       <Pressable
         onPress={() => !currencyLocked && onOpenCurrencyPicker?.()}
         style={[styles.selectBox, currencyLocked && styles.selectBoxLocked]}
@@ -59,7 +70,7 @@ export function RecipientFormFields({
         <View style={styles.currencyValue}>
           <CurrencyFlag code={form.currency} flagSvg={selectedCurrency?.flag_svg} size={20} />
           <Text style={styles.selectText}>
-            {selectedCurrency ? `${selectedCurrency.code} — ${selectedCurrency.name || ""}` : form.currency}
+            {selectedCurrency ? `${countryName(selectedCurrency.code)} · ${selectedCurrency.code}` : form.currency}
           </Text>
         </View>
         {currencyLocked ? (

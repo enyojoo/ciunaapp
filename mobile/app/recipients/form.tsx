@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
 import { CurrencyFlag } from "@/components/currency-flag"
 import { SheetPicker } from "@/components/sheet-picker"
@@ -21,10 +20,13 @@ import {
   type RecipientFormData,
 } from "@/lib/recipient-form-data"
 import { colors } from "@/lib/theme"
+import { flagCountryForCurrency } from "@/lib/currency-flag-country"
+import { Button } from "@/components/ui/button"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import type { CurrencyRow } from "@/lib/types"
 
 export default function RecipientFormScreen() {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const navigation = useNavigation()
   const router = useRouter()
   const { showError, showSuccess } = useToast()
@@ -48,6 +50,15 @@ export default function RecipientFormScreen() {
     const found = recipients.find((r) => r.id === id)
     if (found) setForm(recipientFormFromRow(found))
   }, [isEdit, id, recipients])
+
+  const countryLabel = (code: string) => {
+    const c = flagCountryForCurrency(code)
+    try {
+      return (c && new Intl.DisplayNames([i18n.language || "en"], { type: "region" }).of(c)) || code
+    } catch {
+      return code
+    }
+  }
 
   const isValid = isRecipientFormValid(form, submitting)
 
@@ -109,7 +120,8 @@ export default function RecipientFormScreen() {
   }
 
   return (
-    <ScreenScroll edges={["left", "right"]} keyboard>
+    <View style={{ flex: 1 }}>
+    <ScreenScroll edges={["left", "right"]} keyboard contentStyle={{ paddingBottom: 112 }}>
       <RecipientFormFields
         form={form}
         onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
@@ -119,27 +131,28 @@ export default function RecipientFormScreen() {
         onOpenCurrencyPicker={isEdit ? undefined : () => setCurrencyOpen(true)}
       />
 
-      <View style={styles.submitWrap}>
-        <PrimaryButton
-          label={submitting ? t("recipients.saving") : isEdit ? t("recipients.updateRecipient") : t("recipients.addRecipient")}
-          onPress={() => void submit()}
-          busy={submitting}
-          disabled={!isValid}
-        />
-      </View>
-
       <SheetPicker<CurrencyRow>
         open={currencyOpen}
-        title={t("recipients.currency")}
+        title={t("recipients.country", { defaultValue: "Country" })}
         items={currencies}
         keyExtractor={(c) => c.code}
-        labelExtractor={(c) => `${c.code} — ${c.name || ""}`}
+        labelExtractor={(c) => `${countryLabel(c.code)} · ${c.code}`}
         leadingExtractor={(c) => <CurrencyFlag code={c.code} flagSvg={c.flag_svg} size={20} />}
         selectedId={form.currency}
         onSelect={(c) => setForm((prev) => ({ ...prev, currency: c.code }))}
         onClose={() => setCurrencyOpen(false)}
       />
     </ScreenScroll>
+    <StickyActionBar>
+      <Button
+        size="lg"
+        label={submitting ? t("recipients.saving") : isEdit ? t("recipients.updateRecipient") : t("recipients.saveRecipient", { defaultValue: "Save recipient" })}
+        onPress={() => void submit()}
+        busy={submitting}
+        disabled={!isValid}
+      />
+    </StickyActionBar>
+    </View>
   )
 }
 

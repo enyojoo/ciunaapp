@@ -1059,7 +1059,9 @@
     },
     "confirmDeleteTitleNamed": "Excluir {{name}}?",
     "failedDelete": "Não foi possível excluir. Tente de novo.",
-    "addShort": "Adicionar"
+    "addShort": "Adicionar",
+    "country": "País",
+    "saveRecipient": "Salvar destinatário"
   },
   "referrals": {
     "pageTitle": "Afiliados e indicações",

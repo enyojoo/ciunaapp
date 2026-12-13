@@ -872,7 +872,9 @@
     },
     "confirmDeleteTitleNamed": "Supprimer {{name}} ?",
     "failedDelete": "Suppression impossible. Réessayez.",
-    "addShort": "Ajouter"
+    "addShort": "Ajouter",
+    "country": "Pays",
+    "saveRecipient": "Enregistrer le bénéficiaire"
   },
   "referrals": {
     "pageTitle": "Parrainage",

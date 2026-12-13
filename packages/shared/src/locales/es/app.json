@@ -872,7 +872,9 @@
     },
     "confirmDeleteTitleNamed": "¿Eliminar a {{name}}?",
     "failedDelete": "No se pudo eliminar. Inténtalo de nuevo.",
-    "addShort": "Añadir"
+    "addShort": "Añadir",
+    "country": "País",
+    "saveRecipient": "Guardar destinatario"
   },
   "referrals": {
     "pageTitle": "Referidos",
