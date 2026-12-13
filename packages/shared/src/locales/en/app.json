@@ -1717,7 +1717,8 @@
     "orderPlacedBody": "{{seller}} has your order and will confirm it shortly.",
     "orderPlacedBodyNoSeller": "The seller has your order and will confirm it shortly.",
     "chat": "Chat",
-    "trackOrder": "Track order"
+    "trackOrder": "Track order",
+    "noPayMethod": "Online payment is not available for this item yet."
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

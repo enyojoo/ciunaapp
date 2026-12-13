@@ -1717,7 +1717,8 @@
     "orderPlacedBody": "{{seller}} recebeu seu pedido e vai confirmá-lo em breve.",
     "orderPlacedBodyNoSeller": "O vendedor recebeu seu pedido e vai confirmá-lo em breve.",
     "chat": "Conversar",
-    "trackOrder": "Acompanhar pedido"
+    "trackOrder": "Acompanhar pedido",
+    "noPayMethod": "O pagamento online ainda não está disponível para este item."
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",

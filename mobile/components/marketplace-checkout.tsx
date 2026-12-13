@@ -813,10 +813,9 @@ export function MarketplaceCheckout({
 
                 {q && !q.checkoutReady && !needsSlot && (
                   <Text style={styles.warn}>
-                    {label(
-                      "unavailable",
-                      "Choose the required options. Checkout may not yet be available for this offering.",
-                    )}
+                    {q.methods.length === 0
+                      ? label("noPayMethod", "Online payment is not available for this item yet.")
+                      : label("unavailable", "Choose the required options. Checkout may not yet be available for this offering.")}
                   </Text>
                 )}
               </View>

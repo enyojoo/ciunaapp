@@ -1717,7 +1717,8 @@
     "orderPlacedBody": "{{seller}} 已收到您的订单，稍后会确认。",
     "orderPlacedBodyNoSeller": "卖家已收到您的订单，稍后会确认。",
     "chat": "聊天",
-    "trackOrder": "查看订单"
+    "trackOrder": "查看订单",
+    "noPayMethod": "此商品暂不支持在线支付。"
   },
   "social": {
     "loadFailed": "加载失败，请重试",
