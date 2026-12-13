@@ -322,7 +322,9 @@
       "loading": "Chargement du paiement sécurisé…",
       "missingToken": "Ce lien de paiement a expiré.",
       "success": "Paiement reçu.",
-      "widgetError": "Impossible de lancer le paiement."
+      "widgetError": "Impossible de lancer le paiement.",
+      "confirming": "Confirmation de votre paiement",
+      "confirmingBody": "Cela prend quelques secondes. Ne payez pas une seconde fois."
     },
     "soldOut": "Épuisé",
     "vendorProductCount_one": "{{count}} produit",
@@ -1691,7 +1693,10 @@
     "cartOrderedTitle": "Ce panier a déjà été commandé",
     "cartOrderedBody": "Votre commande est dans Activités. Ajoutez des articles pour en commencer une nouvelle.",
     "viewOrders": "Voir mes commandes",
-    "backToStore": "Retour à la boutique"
+    "backToStore": "Retour à la boutique",
+    "payOnlineHint": "Carte, SBP ou SberPay. Confirmé aussitôt.",
+    "payNativeNote": "Une fenêtre sécurisée s'ouvre avec votre carte, SBP et SberPay. Les données de carte vont directement au prestataire de paiement.",
+    "onlineUnavailable": "Le paiement en ligne n'est pas disponible pour le moment. Réessayez dans un instant."
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

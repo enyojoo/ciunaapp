@@ -17,7 +17,7 @@ Each phase is one or more PRs. A PR updates the matching card README first, then
 ## Phase 2: money and orders
 9. **Send:** amount screen with Recipient row and sheet, review and pay, no progress bar.
 10. **Cart sheet and checkout:** Pickup and Delivery request only; `MobileFulfilment` fields; success and order detail with the status hero and `MobileOrderDelivery` states.
-11. **Pay step:** manual methods with receipt upload, online form skeleton, SBP panel.
+11. **Pay step:** online only for Food, Mart and Experts (provider sheet or inline form, confirming state); SBP stays in Send.
 12. **Activity:** needs-action group, row titles, status text; reviews; Report a problem; Cancel with the API change.
 13. **Documents:** push, email and receipt PDF with the logo.
 

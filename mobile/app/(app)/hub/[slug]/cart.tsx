@@ -1,20 +1,19 @@
 import { useEffect, useMemo } from "react"
-import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { shortDay } from "@/lib/store-hours"
-import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native"
-import { StatusBar } from "expo-status-bar"
+import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import * as Crypto from "expo-crypto"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react-native"
 import {
   prefetchCheckoutQuote,
   warmCartCheckout,
 } from "@ciuna/shared/marketplace/checkout-warm"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
-import { PrimaryButton } from "@/components/primary-button"
-import { ScreenScroll } from "@/components/screen"
+import { AppText } from "@/components/ui/app-text"
+import { Button } from "@/components/ui/button"
+import { DesignIcon } from "@/components/ui/icon"
+import { IconButton } from "@/components/ui/icon-button"
 import { useToast } from "@/components/toast-provider"
 import { prefetchYooKassaWidgetScript } from "@/components/yookassa-checkout-widget"
 import { fetchWithAuth } from "@/lib/api"
@@ -22,10 +21,8 @@ import { useAuth } from "@/lib/auth-context"
 import { hubCartCheckoutPath, hubLineHomePath, hubMarketplaceVendorPath } from "@/lib/hub"
 import { addToHubCart, refreshHubCartByLine, removeHubCartItem, updateHubCartItemQuantity, useHubCartByLine } from "@/lib/hub-cart"
 import { hubProductEffectivePrice, formatMoney } from "@/lib/money"
-import { HubTopBar } from "@/components/hub-top-bar"
-import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { SwipeRow } from "@/components/ui/swipe-row"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { colors, radius } from "@/lib/theme"
 import { Skeleton } from "@/components/ui"
 
 function HubCartScreen() {
@@ -118,260 +115,179 @@ function HubCartScreen() {
     router.push(hubCartCheckoutPath(line) as never)
   }
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace(hubLineHomePath(line) as never))
+  const sheetHead = (
+    <View style={styles.head}>
+      <View style={styles.headText}>
+        <AppText variant="headline" numberOfLines={1}>
+          {t("hub.cart.title", { defaultValue: "Cart" })}
+        </AppText>
+        {cart?.vendor?.name ? (
+          <AppText variant="meta" tone="muted" numberOfLines={1}>
+            {cart.vendor.name}
+          </AppText>
+        ) : null}
+      </View>
+      <IconButton label={t("common.close", { defaultValue: "Close" })} onPress={close} size={36}>
+        <DesignIcon name="x" size={18} color={colors.text} />
+      </IconButton>
+    </View>
+  )
+
   if (loading && !cart) {
     return (
-      <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-      <StatusBar style="dark" />
-        <View style={styles.list}>
+      <View style={styles.sheet}>
+        {sheetHead}
+        <View style={styles.pad}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} width="100%" height={84} rounded={radius.card} />
+            <Skeleton key={i} width="100%" height={72} rounded={radius.card} />
           ))}
         </View>
-      </ScreenScroll>
+      </View>
     )
   }
 
   if (!cart && cartError) {
     return (
-      <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-        <StatusBar style="dark" />
+      <View style={styles.sheet}>
+        {sheetHead}
         <LoadError onRetry={() => void refreshHubCartByLine(line)} />
-      </ScreenScroll>
+      </View>
     )
   }
 
   if (!cart || items.length === 0) {
     return (
-      <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-      <StatusBar style="dark" />
+      <View style={styles.sheet}>
+        {sheetHead}
         <EmptyState
-          icon={<ShoppingCart size={26} color={colors.primaryText} strokeWidth={2} />}
+          icon={<DesignIcon name="bag" size={26} color={colors.primaryText} />}
           title={t("hub.cart.empty", { defaultValue: "Your cart is empty." })}
           body={t("hub.cart.emptyBody", { defaultValue: "Add something from a store to start your order." })}
-          actionLabel={t("hub.cart.browse", { defaultValue: "Browse Food" })}
+          actionLabel={t("hub.cart.browse", { defaultValue: "Back to the menu" })}
           onAction={() => router.replace(hubLineHomePath(line) as never)}
         />
-      </ScreenScroll>
+      </View>
     )
   }
 
+  const blocked = availableItems.length === 0 || unavailableItems.length > 0 || storeClosed
+  const note = storeClosed
+    ? (storePaused ? t("hub.cart.storePausedNote", { defaultValue: "This store is taking a break, so checkout is unavailable for now." }) : t("hub.cart.storeClosedNote", { defaultValue: "This store is closed, so checkout is unavailable until it opens." })) +
+      (opensAt ? " " + t("marketplace.storeOpensAt", { day: shortDay(opensAt.day, i18n.language), time: opensAt.time, defaultValue: "It opens {{day}} {{time}}." }) : "")
+    : null
+
   return (
-    <View style={{ flex: 1 }}>
-    <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 16 }}>
-      <StatusBar style="dark" />
-      {/* Store plate: who the cart is from, and a way back to add more. */}
-      <View style={styles.storePlate}>
-        <View style={styles.storeLogo}>
-          {cart.vendor?.photo_url ? (
-            <Image source={{ uri: cart.vendor.photo_url }} style={styles.storeLogoImg} resizeMode="cover" />
-          ) : (
-            <Text style={styles.storeLogoInitial}>{(cart.vendor?.name || "?").trim().charAt(0).toUpperCase()}</Text>
-          )}
-        </View>
-        <Text style={styles.storeName} numberOfLines={1}>
-          {cart.vendor?.name || ""}
-        </Text>
-        <Pressable onPress={() => (cart.vendor?.slug ? router.replace(hubMarketplaceVendorPath(line, cart.vendor.slug) as never) : router.back())} accessibilityRole="button" hitSlop={8} style={styles.addMoreHit}>
-          <Text style={styles.addMore}>{t("hub.cart.addMore", { defaultValue: "Add more" })}</Text>
-        </Pressable>
-      </View>
-      <View style={styles.list}>
+    <View style={styles.sheet}>
+      {sheetHead}
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.pad} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="automatic">
+        {unavailableItems.length > 0 ? (
+          <View style={styles.notice}>
+            <AppText variant="meta" style={styles.noticeText}>
+              {t("hub.cart.unavailableNamed", { name: unavailableItems.map((i) => i.product?.title).filter(Boolean).join(", ") || t("hub.cart.anItem", { defaultValue: "An item" }), defaultValue: "{{name}} is no longer available. Remove it to check out." })}
+            </AppText>
+          </View>
+        ) : null}
         {unavailableItems.map((item) => (
-          <View key={item.id} style={[styles.row, styles.rowOff]}>
-            <View style={styles.rowBody}>
-              <Text style={styles.rowTitleOff} numberOfLines={2}>
+          <View key={item.id} style={[styles.line, styles.lineOff]}>
+            <View style={styles.lineBody}>
+              <AppText variant="bodyStrong" tone="muted" numberOfLines={2} style={styles.strike}>
                 {item.product?.title || ""}
-              </Text>
-              <Text style={styles.rowPrice}>{t("hub.cart.unavailable", { defaultValue: "No longer available" })}</Text>
+              </AppText>
+              <AppText variant="meta" tone="muted">{t("hub.cart.unavailable", { defaultValue: "No longer available" })}</AppText>
             </View>
-            <Pressable
-              onPress={() => onRemove(item.id)}
-              hitSlop={8}
-              style={styles.removeBtn}
-              accessibilityRole="button"
-              accessibilityLabel={t("hub.cart.remove", { defaultValue: "Remove item" })}
-            >
-              <Trash2 size={16} color={colors.danger} strokeWidth={2} />
-            </Pressable>
+            <Button size="sm" variant="secondary" fullWidth={false} label={t("hub.cart.removeShort", { defaultValue: "Remove" })} onPress={() => onRemove(item.id)} />
           </View>
         ))}
         {availableItems.map((item) => {
           const product = item.product!
           const unitPrice = hubProductEffectivePrice(product)
           return (
-            <SwipeRow key={item.id} rounded={radius.card} actions={[{ label: t("hub.cart.removeShort", { defaultValue: "Delete" }), icon: "trash", onPress: () => onRemove(item.id) }]}>
-            <View style={styles.row}>
-              <View style={styles.thumbWrap}>
-                {product.image_url ? (
-                  <Image source={{ uri: product.image_url }} style={styles.thumb} resizeMode="cover" />
-                ) : null}
-              </View>
-              <View style={styles.rowBody}>
-                <View style={styles.rowTop}>
-                  <Text style={styles.rowTitle} numberOfLines={2}>
-                    {product.title}
-                  </Text>
-                  <Text style={styles.lineTotal}>{formatMoney(unitPrice * item.quantity, product.fixed_currency)}</Text>
-                </View>
-                <Text style={styles.rowPrice}>{formatMoney(unitPrice, product.fixed_currency)}</Text>
-                <View style={styles.rowBottom}>
+            <SwipeRow key={item.id} rounded={radius.card} actions={[{ label: t("hub.cart.removeShort", { defaultValue: "Remove" }), icon: "trash", onPress: () => onRemove(item.id) }]}>
+              <View style={styles.line}>
+                <View style={styles.thumb}>{product.image_url ? <Image source={{ uri: product.image_url }} style={styles.thumbImg} resizeMode="cover" /> : null}</View>
+                <View style={styles.lineBody}>
+                  <AppText variant="bodyStrong" numberOfLines={2}>{product.title}</AppText>
+                  <AppText variant="meta" tone="muted" numeric>{formatMoney(unitPrice, product.fixed_currency)}</AppText>
                   <View style={styles.stepper}>
                     <Pressable
-                      onPress={() => onQuantityChange(item.id, item.quantity - 1)}
-                      disabled={item.quantity <= 1}
-                      hitSlop={4}
-                      style={[styles.stepperBtn, item.quantity <= 1 && styles.stepperOff]}
+                      onPress={() => (item.quantity <= 1 ? onRemove(item.id) : onQuantityChange(item.id, item.quantity - 1))}
+                      hitSlop={6}
+                      style={styles.stepBtn}
                       accessibilityRole="button"
-                      accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
+                      accessibilityLabel={item.quantity <= 1 ? t("hub.cart.remove", { defaultValue: "Remove item" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
                     >
-                      <Minus size={16} color={colors.text} strokeWidth={2.2} />
+                      <DesignIcon name={item.quantity <= 1 ? "x" : "minus"} size={14} color={colors.text} />
                     </Pressable>
-                    <Text style={styles.stepperValue}>{item.quantity}</Text>
-                    <Pressable
-                      onPress={() => onQuantityChange(item.id, item.quantity + 1)}
-                      hitSlop={4}
-                      style={styles.stepperBtn}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
-                    >
-                      <Plus size={16} color={colors.text} strokeWidth={2.2} />
+                    <AppText variant="bodyStrong" numeric style={styles.stepValue}>{item.quantity}</AppText>
+                    <Pressable onPress={() => onQuantityChange(item.id, item.quantity + 1)} hitSlop={6} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}>
+                      <DesignIcon name="plus" size={14} color={colors.text} />
                     </Pressable>
                   </View>
-                  <Pressable
-                    onPress={() => onRemove(item.id)}
-                    hitSlop={4}
-                    style={styles.removeBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("hub.cart.remove", { defaultValue: "Remove item" })}
-                  >
-                    <Trash2 size={18} color={colors.muted} strokeWidth={2} />
-                  </Pressable>
                 </View>
+                <AppText variant="bodyStrong" numeric>{formatMoney(unitPrice * item.quantity, product.fixed_currency)}</AppText>
               </View>
-            </View>
             </SwipeRow>
           )
         })}
-      </View>
 
-      {/* Summary plate: subtotal and total. Delivery is added at checkout, once the address is known. */}
-      <View style={styles.summary}>
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>{t("hub.cart.total", { defaultValue: "Total" })}</Text>
-          <Text style={styles.totalValue}>{formatMoney(subtotal, currency)}</Text>
+        {/* Subtotal only: pickup or a delivery request is chosen at checkout, so no total here ever changes. */}
+        <View style={styles.subtotal}>
+          <AppText variant="body" tone="muted">{t("hub.cart.subtotal", { defaultValue: "Subtotal" })}</AppText>
+          <AppText variant="headline" numeric>{formatMoney(subtotal, currency)}</AppText>
         </View>
-        <Text style={styles.deliveryNote}>
-          {t("hub.cart.deliveryAtCheckout", { defaultValue: "Delivery is added at checkout." })}
-        </Text>
-      </View>
-
-      {belowMin ? (
-        <Text style={styles.minNote}>
-          {t("hub.cart.minOrderMore", {
-            more: formatMoney(shortBy, currency),
-            min: formatMoney(minAmount as number, currency),
-            defaultValue: "Add {{more}} more for delivery. Minimum order is {{min}}.",
-          })}
-        </Text>
-      ) : null}
-      {storeClosed ? (
-        <Text style={styles.blockedNote}>
-          {storePaused ? t("hub.cart.storePausedNote", { defaultValue: "This store is taking a break, so checkout is unavailable for now." }) : t("hub.cart.storeClosedNote", { defaultValue: "This store is closed, so checkout is unavailable until it opens." })}
-          {opensAt ? " " + t("marketplace.storeOpensAt", { day: shortDay(opensAt.day, i18n.language), time: opensAt.time, defaultValue: "It opens {{day}} {{time}}." }) : ""}
-        </Text>
-      ) : null}
-    </ScreenScroll>
-    <StickyActionBar
-      hint={
-        unavailableItems.length > 0
-          ? t("hub.cart.unavailableNote", { defaultValue: "Remove unavailable items to check out." })
-          : storeClosed
-            ? t("hub.cart.storeClosedShort", { defaultValue: "The store is closed right now." })
-            : null
-      }
-    >
-      <View style={styles.stickyInner}>
-        <PrimaryButton
-          label={t("hub.cart.checkoutWithTotal", {
-            defaultValue: "Checkout · {{total}}",
-            total: formatMoney(subtotal, currency),
-          })}
+        {belowMin ? (
+          <AppText variant="meta" tone="muted" style={styles.center}>
+            {t("hub.cart.minOrderMore", { more: formatMoney(shortBy, currency), min: formatMoney(minAmount as number, currency), defaultValue: "Add {{more}} more for delivery. Minimum order is {{min}}." })}
+          </AppText>
+        ) : null}
+        {note ? (
+          <AppText variant="meta" style={[styles.center, styles.warn]}>
+            {note}
+          </AppText>
+        ) : null}
+      </ScrollView>
+      <View style={styles.footer}>
+        <Button
+          size="lg"
+          label={t("hub.cart.goCheckout", { defaultValue: "Go to checkout" })}
           onPress={goCheckout}
-          disabled={availableItems.length === 0 || unavailableItems.length > 0 || storeClosed}
+          disabled={blocked}
         />
+        <Pressable onPress={() => (cart.vendor?.slug ? router.replace(hubMarketplaceVendorPath(line, cart.vendor.slug) as never) : close())} accessibilityRole="button" style={styles.addMore}>
+          <AppText variant="meta" style={styles.addMoreText}>{t("hub.cart.addMore", { defaultValue: "Add more" })}</AppText>
+        </Pressable>
       </View>
-    </StickyActionBar>
     </View>
   )
 }
 
-/** Same top bar as Food, store and product: back chip and the screen title. */
+/** The cart is a sheet over the store (MobileCart); a deep link with no store behind it opens it as a full screen. */
 export default function HubCartScreenScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>()
-  const { t } = useTranslation("app")
-  return (
-    <View style={{ flex: 1 }}>
-      <HubTopBar title={t("hub.cart.title", { defaultValue: "Cart" })} backHref={hubLineHomePath(String(slug || "food").toLowerCase())} />
-      <HubCartScreen />
-    </View>
-  )
+  return <HubCartScreen />
 }
-
 
 const styles = StyleSheet.create({
-  storePlate: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 12, marginBottom: 12 },
-  storeLogo: { width: 40, height: 40, borderRadius: 20, overflow: "hidden", backgroundColor: colors.paper, alignItems: "center", justifyContent: "center" },
-  storeLogoImg: { width: "100%", height: "100%" },
-  storeLogoInitial: { fontSize: typeSize.body, fontWeight: "700", color: colors.primaryText },
-  storeName: { flex: 1, minWidth: 0, fontSize: typeSize.label, fontWeight: "700", color: colors.text },
-  addMore: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primaryText },
-  rowOff: { opacity: 0.7 },
-  rowTitleOff: { fontSize: typeSize.label, fontWeight: "600", color: colors.muted, textDecorationLine: "line-through" },
-  minNote: { marginTop: 12, fontSize: typeSize.meta, color: colors.primaryDeep, textAlign: "center" },
-  blockedNote: { marginTop: 12, fontSize: typeSize.meta, color: colors.warningText, textAlign: "center" },
-  lineTotal: { flexShrink: 0, fontSize: typeSize.label, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
-  summary: { marginTop: 16, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
-  totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  totalLabel: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
-  totalValue: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
-  deliveryNote: { fontSize: typeSize.caption, color: colors.muted },
-  vendorName: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted, marginBottom: 8 },
-  list: { gap: 10 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 10,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  thumbWrap: {
-    width: 80,
-    height: 80,
-    borderRadius: radius.control,
-    backgroundColor: colors.paper,
-    overflow: "hidden",
-  },
-  thumb: { width: "100%", height: "100%" },
-  rowBody: { flex: 1, minWidth: 0, gap: 4 },
-  rowTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 8 },
-  rowBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  addMoreHit: { minHeight: 44, justifyContent: "center" },
-  stepperOff: { opacity: 0.35 },
-  stickyInner: { width: "100%", maxWidth: 720, alignSelf: "center" },
-  rowTitle: { flex: 1, minWidth: 0, fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  rowPrice: { fontSize: typeSize.meta, color: colors.muted },
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  stepperBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  stepperValue: { width: 22, textAlign: "center", fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
-  removeBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  checkoutBtn: { marginTop: 16 },
+  sheet: { flex: 1, backgroundColor: colors.surface },
+  head: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
+  headText: { flex: 1, minWidth: 0 },
+  scroll: { flex: 1 },
+  pad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, gap: 12 },
+  notice: { backgroundColor: colors.warningSurface, borderRadius: radius.row, padding: 12 },
+  noticeText: { color: colors.warningText },
+  line: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, backgroundColor: colors.surface },
+  lineOff: { opacity: 0.8 },
+  strike: { textDecorationLine: "line-through" },
+  thumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: colors.paper, overflow: "hidden" },
+  thumbImg: { width: "100%", height: "100%" },
+  lineBody: { flex: 1, minWidth: 0, gap: 2 },
+  stepper: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", marginTop: 6, backgroundColor: colors.fill, borderRadius: radius.pill, padding: 2 },
+  stepBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  stepValue: { minWidth: 26, textAlign: "center" },
+  subtotal: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  center: { textAlign: "center" },
+  warn: { color: colors.warningText },
+  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20, gap: 4 },
+  addMore: { alignItems: "center", minHeight: 44, justifyContent: "center" },
+  addMoreText: { fontWeight: "600", color: colors.primaryText },
 })

@@ -322,7 +322,9 @@
       "loading": "正在加载安全支付…",
       "missingToken": "此付款链接已过期。",
       "success": "已收到付款。",
-      "widgetError": "无法开始付款。"
+      "widgetError": "无法开始付款。",
+      "confirming": "正在确认付款",
+      "confirmingBody": "通常只需几秒钟，请勿重复支付。"
     },
     "soldOut": "已售罄",
     "vendorProductCount_other": "{{count}} 件商品",
@@ -1691,7 +1693,10 @@
     "cartOrderedTitle": "此购物车已下单",
     "cartOrderedBody": "您的订单在“动态”中。添加商品即可开始新订单。",
     "viewOrders": "查看我的订单",
-    "backToStore": "返回商店"
+    "backToStore": "返回商店",
+    "payOnlineHint": "银行卡、SBP 或 SberPay，即时确认。",
+    "payNativeNote": "将打开安全窗口，可选银行卡、SBP 和 SberPay。卡信息直接发送给支付服务商。",
+    "onlineUnavailable": "在线支付暂不可用，请稍后再试。"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

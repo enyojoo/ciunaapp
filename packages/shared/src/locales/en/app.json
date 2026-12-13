@@ -322,7 +322,9 @@
       "loading": "Loading secure payment…",
       "missingToken": "This payment link has expired.",
       "success": "Payment received.",
-      "widgetError": "Payment could not be started."
+      "widgetError": "Payment could not be started.",
+      "confirming": "Confirming your payment",
+      "confirmingBody": "This usually takes a few seconds. Please do not pay again."
     },
     "soldOut": "Sold out",
     "vendorProductCount_one": "{{count}} product",
@@ -1691,7 +1693,10 @@
     "cartOrderedTitle": "This cart was already ordered",
     "cartOrderedBody": "Your order is in Activities. Add items to start a new one.",
     "viewOrders": "View my orders",
-    "backToStore": "Back to the store"
+    "backToStore": "Back to the store",
+    "payOnlineHint": "Card, SBP or SberPay. Confirmed at once.",
+    "payNativeNote": "A secure sheet opens with your card, SBP and SberPay. Card details go straight to the payment provider.",
+    "onlineUnavailable": "Online payment is not available right now. Please try again in a little while."
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

@@ -15,7 +15,7 @@ Every customer-app route now has a card.
 | After paying: pickup code, delivery request, arranged carrier | `orders/[id]`, `pickup-code-card`, `delivery-request-card` | `MobileOrderDelivery` |
 | Mart order after paying: packing with items, ready for pickup, delivered with Buy again, chat on the order | `orders/[id]` (Mart line), `orders/[id]/chat` | `MobileMartOrder` |
 | Storefronts (Food rows, Mart grid), product | `hub/[slug]/v|p` | `MobileMarket` |
-| Pay step: methods, bank transfer, receipt upload and review | `components/marketplace-pay-step` | `MobilePay` |
+| Pay step for Food, Mart and Experts: online only (provider sheet on store builds, inline form on web), confirming, did not go through | `components/marketplace-pay-step`, `yookassa-checkout-widget` | `MobilePay`, `MobilePayOnline` |
 | Online payment form, SBP QR panel | `components/sbp-payment-panel`, `checkout-pay-rails` | `MobilePayOnline` |
 | Reviews: prompt, sheet, edit window, locked | `components/review-sheet` | `MobileReview` |
 | Help with an order: cancel, report a problem (proposal) | `orders/[id]` | `MobileOrderHelp` |

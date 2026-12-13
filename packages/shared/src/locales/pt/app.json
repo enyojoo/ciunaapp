@@ -322,7 +322,9 @@
       "loading": "Carregando pagamento seguro…",
       "missingToken": "Este link de pagamento expirou.",
       "success": "Pagamento recebido.",
-      "widgetError": "Não foi possível iniciar o pagamento."
+      "widgetError": "Não foi possível iniciar o pagamento.",
+      "confirming": "Confirmando seu pagamento",
+      "confirmingBody": "Costuma levar alguns segundos. Não pague de novo."
     },
     "soldOut": "Esgotado",
     "vendorProductCount_one": "{{count}} produto",
@@ -1691,7 +1693,10 @@
     "cartOrderedTitle": "Este carrinho já foi pedido",
     "cartOrderedBody": "Seu pedido está em Atividades. Adicione itens para começar um novo.",
     "viewOrders": "Ver meus pedidos",
-    "backToStore": "Voltar à loja"
+    "backToStore": "Voltar à loja",
+    "payOnlineHint": "Cartão, SBP ou SberPay. Confirmado na hora.",
+    "payNativeNote": "Uma folha segura abre com seu cartão, SBP e SberPay. Os dados do cartão vão direto ao provedor de pagamento.",
+    "onlineUnavailable": "O pagamento online não está disponível agora. Tente novamente em instantes."
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",

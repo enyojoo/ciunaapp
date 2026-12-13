@@ -1,4 +1,10 @@
 # MobilePay
-The marketplace pay step. **Pay with** lists the methods for the pay currency: **Pay online** (card or SBP, confirmed instantly) and the office methods (**bank transfer**, **QR payment**) that need a receipt. A hero shows the amount, the order and a countdown to the payment window; the order is held until the deadline and the screen says it in the shopper's time zone.
+The pay step for **Food, Mart and Experts. Every marketplace payment is online (YooKassa); there is no manual bank transfer or receipt upload here.** The provider is never named on screen.
 
-**Bank transfer:** the exact amount, a payment reference to copy that must go in the comment, bank details with copy buttons, and an upload for the receipt (photo or PDF). Submit stays disabled until a file is chosen. **After submitting:** In review with how long it takes, the receipt shown with Replace, a small timeline, and "Pay another way". Names are generic; providers are never shown.
+How the provider works decides the screen:
+- **Store builds (iOS, Android):** a hero with the total and the order, a summary, and one sticky **Pay** button. It opens the provider's native sheet, which shows the methods the shop accepts (card, SBP, SberPay, Apple Pay, Google Pay as enabled) and handles 3-D Secure and the hand-off to a bank app. We do not draw our own method list because the sheet owns it.
+- **Web and Expo web:** the provider's form is embedded under the amount (a confirmation token creates it). It has its own method choice and fields; we set only its colours. The amount, the order, the deadline and the secure note stay ours.
+- **Confirming:** after success the gateway still settles the payment. Skeleton, "Confirming your payment" and "Please do not pay again"; the screen polls and moves to the order page.
+- **Deadline:** the order is held for the payment window and the screen says until when, in the shopper's time zone.
+
+If online payment is off for the store, the screen says it is unavailable and offers nothing else. For Send, SBP is its own sheet (`MobileSend`).

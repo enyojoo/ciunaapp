@@ -1,4 +1,5 @@
 import { Stack } from "expo-router"
+import { sheetOptions } from "@/lib/sheet-options"
 import { colors } from "@/lib/theme"
 
 export const unstable_settings = {
@@ -32,10 +33,7 @@ export default function HubStack() {
         name="[slug]/p/[productId]"
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="[slug]/cart"
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="[slug]/cart" options={sheetOptions({ detents: [0.6, 1] })} />
       <Stack.Screen
         name="[slug]/checkout/index"
         options={{ headerShown: false }}

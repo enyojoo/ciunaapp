@@ -75,6 +75,8 @@ export function YooKassaCheckoutWidget({
   const [error, setError] = useState<string | null>(null)
   const [widgetReady, setWidgetReady] = useState(false)
   const [done, setDone] = useState(false)
+  /** The form said success; we wait for the gateway to confirm before calling the order paid. */
+  const [confirming, setConfirming] = useState(false)
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const pollDeadline = useRef(0)
   const widgetRef = useRef<{ destroy?: () => void } | null>(null)
@@ -181,7 +183,7 @@ export function YooKassaCheckoutWidget({
           customization: {
             colors: {
               background: "#FFFFFF",
-              control_primary: "#F97316",
+              control_primary: colors.primary,
             },
           },
           error_callback: () => {
@@ -192,7 +194,10 @@ export function YooKassaCheckoutWidget({
         })
         widgetRef.current = widget
         widget.render(containerId)
-        widget.on("success", () => startPolling())
+        widget.on("success", () => {
+          setConfirming(true)
+          startPolling()
+        })
         widget.on("fail", () => {
           const msg = t("hub.pay.failed", { defaultValue: "Payment failed. Please try again." })
           setError(msg)
@@ -239,6 +244,18 @@ export function YooKassaCheckoutWidget({
     )
   }
 
+  // Confirming: the form accepted the payment, the bank and gateway are still settling it. Skeleton, a plain line, and
+  // an instruction not to pay again. Never a blank form that invites a second payment.
+  if (confirming) {
+    return (
+      <View style={styles.confirm} accessibilityLiveRegion="polite">
+        <OnlinePaySkeleton />
+        <Text style={styles.confirmTitle}>{t("hub.pay.confirming", { defaultValue: "Confirming your payment" })}</Text>
+        <Text style={styles.confirmBody}>{t("hub.pay.confirmingBody", { defaultValue: "This usually takes a few seconds. Please do not pay again." })}</Text>
+      </View>
+    )
+  }
+
   return (
     <View style={styles.wrap}>
       {!widgetReady ? (
@@ -277,6 +294,9 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     overflow: "hidden",
   },
+  confirm: { gap: 8, alignItems: "center" },
+  confirmTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, textAlign: "center" },
+  confirmBody: { fontSize: typeSize.meta, color: colors.muted, textAlign: "center" },
   boxError: {
     padding: 16,
     borderRadius: 12,

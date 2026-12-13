@@ -7,6 +7,9 @@ import type { MarketplaceMethod } from "@ciuna/shared"
 import { YooKassaCheckoutWidget } from "@/components/yookassa-checkout-widget"
 import { OnlinePaySkeleton } from "@/components/online-pay-skeleton"
 import { PrimaryButton } from "@/components/primary-button"
+import { Button } from "@/components/ui/button"
+import { DesignIcon } from "@/components/ui/icon"
+import { PaymentMethodRow } from "@/components/ui/payment-method-row"
 import { colors, radius, space, type as typeSize, ui } from "@/lib/theme"
 import type { MarketplacePayTab } from "./marketplace-pay-types"
 
@@ -112,12 +115,10 @@ export function MarketplacePayStep({
   const m = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
   const hasOnline = methods.some((x) => x.rail === "yookassa")
   const manuals = methods.filter((x) => x.rail === "manual")
-  const hasManual = manuals.length > 0
+  // Marketplace orders (Food, Mart, Experts) are paid online only. Manual bank transfer is not offered here.
   const selectedManual = manuals.find((x) => x.id === methodId) || manuals[0]
   const picking = useRef(false)
-  const showTabs = hasOnline && hasManual
-  const showOnline = hasOnline && (!showTabs || payTab === "yookassa")
-  const showManual = hasManual && payTab === "manual"
+  const showOnline = hasOnline
 
   async function pickReceipt() {
     if (picking.current || busy) return
@@ -143,34 +144,10 @@ export function MarketplacePayStep({
 
   return (
     <View style={styles.wrap}>
-      {showTabs ? (
-        <>
-          <Text style={styles.sectionTitle}>{m("payWith", "Pay with")}</Text>
-          <View style={styles.tabRow}>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: payTab === "yookassa" }}
-              onPress={() => onPayTab("yookassa")}
-              style={[styles.tab, payTab === "yookassa" && styles.tabActive]}
-            >
-              <CreditCard size={20} color={payTab === "yookassa" ? colors.primary : colors.muted} />
-              <Text style={[styles.tabLabel, payTab === "yookassa" && styles.tabLabelActive]}>
-                {m("payOnline", "Pay online")}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: payTab === "manual" }}
-              onPress={() => onPayTab("manual")}
-              style={[styles.tab, payTab === "manual" && styles.tabActive]}
-            >
-              <Landmark size={20} color={payTab === "manual" ? colors.primary : colors.muted} />
-              <Text style={[styles.tabLabel, payTab === "manual" && styles.tabLabelActive]}>
-                {m("payManual", "Bank transfer")}
-              </Text>
-            </Pressable>
-          </View>
-        </>
+      {!hasOnline ? (
+        <View style={styles.panel}>
+          <Text style={styles.secureNote}>{m("onlineUnavailable", "Online payment is not available right now. Please try again in a little while.")}</Text>
+        </View>
       ) : null}
 
       {showOnline ? (
@@ -183,12 +160,10 @@ export function MarketplacePayStep({
               onFailed={onWidgetFailed}
             />
           ) : showNativePay && onNativePay ? (
-            <PrimaryButton
-              label={`${m("pay", "Pay")} · ${amountLabel}`}
-              busy={busy}
-              disabled={!canAct}
-              onPress={onNativePay}
-            />
+            <View style={styles.nativeOnline}>
+              <Button size="lg" label={`${m("pay", "Pay")} ${amountLabel}`} busy={busy} disabled={!canAct} onPress={onNativePay} />
+              <Text style={styles.secureNote}>{m("payNativeNote", "A secure sheet opens with your card, SBP and SberPay. Card details go straight to the payment provider.")}</Text>
+            </View>
           ) : (
             <OnlinePaySkeleton
               hint={canAct || onlineCreating || busy || hideOnlineCta ? undefined : m("completeDetails", "Complete the details above to continue.")}
@@ -197,82 +172,14 @@ export function MarketplacePayStep({
         </View>
       ) : null}
 
-      {showManual ? (
-        <View style={styles.panel}>
-          {manuals.length > 1
-            ? manuals.map((method) => {
-                const selected = methodId === method.id
-                return (
-                  <Pressable
-                    key={method.id}
-                    onPress={() => onMethodId(method.id)}
-                    style={[styles.methodRow, selected && styles.methodRowActive]}
-                  >
-                    <Landmark size={18} color={selected ? colors.primary : colors.muted} />
-                    <Text style={[styles.methodName, selected && styles.methodNameActive]}>
-                      {method.name}
-                    </Text>
-                  </Pressable>
-                )
-              })
-            : null}
-
-          {selectedManual ? (
-            <InstructionRows instructions={selectedManual.instructions} reference={reference} />
-          ) : null}
-
-          {proofSubmitted ? (
-            <View style={styles.successBox}>
-              <Text style={styles.successText}>
-                {m("proof_submitted", "Proof submitted for review")}
-              </Text>
-            </View>
-          ) : (
-            <>
-              <Pressable
-                onPress={() => void pickReceipt()}
-                style={[styles.upload, receiptFile ? styles.uploadDone : null]}
-              >
-                <View style={[styles.uploadIcon, receiptFile ? styles.uploadIconDone : null]}>
-                  {receiptFile ? (
-                    <Check size={20} color={colors.success} />
-                  ) : (
-                    <Upload size={20} color={colors.muted} />
-                  )}
-                </View>
-                <View style={styles.uploadCopy}>
-                  <Text style={styles.uploadTitle} numberOfLines={1}>
-                    {receiptFile
-                      ? receiptFile.name
-                      : m("uploadReceipt", "Upload payment receipt")}
-                  </Text>
-                  <Text style={styles.uploadMeta}>
-                    {receiptFile && receiptFile.size
-                      ? `${(receiptFile.size / 1024 / 1024).toFixed(2)} MB`
-                      : m("fileTypesHint", "JPG, PNG or PDF (max 10 MB)")}
-                  </Text>
-                </View>
-                {receiptFile ? (
-                  <Pressable hitSlop={8} onPress={() => onReceiptFile(null)}>
-                    <X size={18} color={colors.muted} />
-                  </Pressable>
-                ) : null}
-              </Pressable>
-              <PrimaryButton
-                label={m("ivePaid", "I've paid")}
-                busy={busy}
-                disabled={!canAct || !receiptFile}
-                onPress={onIvePaid}
-              />
-            </>
-          )}
-        </View>
-      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  methodsGroup: { gap: 10 },
+  nativeOnline: { gap: 12 },
+  secureNote: { fontSize: typeSize.caption, lineHeight: 16, color: colors.muted, textAlign: "center" },
   wrap: { gap: 12, width: "100%", alignSelf: "stretch", minWidth: 0 },
   sectionTitle: {
     fontSize: typeSize.label,
