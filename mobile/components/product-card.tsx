@@ -1,7 +1,7 @@
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
-import { Minus, Plus, ShoppingCart } from "lucide-react-native"
+import { Minus, Plus, Trash2 } from "lucide-react-native"
 import { formatCardPrice } from "@/lib/money"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
@@ -161,18 +161,43 @@ export function ProductCard({
   // MobileCatalog product card: round fab on the picture (+N once in the cart), then price first, name, store as plain text.
   const fab =
     cartMode && !soldOut ? (
-      <Pressable
-        onPress={() => (cartQuantity > 0 ? handleQuantityChange(cartQuantity + 1) : handleAddToCart())}
-        accessibilityRole="button"
-        accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
-        style={[styles.fab, cartQuantity > 0 && styles.fabOn]}
-      >
-        {cartQuantity > 0 ? <Text style={styles.fabQty}>{`+${cartQuantity}`}</Text> : <Plus size={18} color={colors.text} strokeWidth={2.4} />}
-      </Pressable>
+      cartQuantity > 0 ? (
+        // In the cart: a small stepper right on the picture, so it can be changed or removed without opening the product.
+        <View style={[styles.fab, styles.fabOn, styles.fabStepper]}>
+          <Pressable
+            onPress={() => handleQuantityChange(cartQuantity - 1)}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={cartQuantity === 1 ? t("hub.cart.remove", { defaultValue: "Remove" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
+            style={styles.fabStep}
+          >
+            {cartQuantity === 1 ? <Trash2 size={15} color={colors.onPrimary} strokeWidth={2.2} /> : <Minus size={16} color={colors.onPrimary} strokeWidth={2.6} />}
+          </Pressable>
+          <Text style={styles.fabQty}>{cartQuantity}</Text>
+          <Pressable
+            onPress={() => handleQuantityChange(cartQuantity + 1)}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
+            style={styles.fabStep}
+          >
+            <Plus size={16} color={colors.onPrimary} strokeWidth={2.6} />
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          onPress={() => handleAddToCart()}
+          accessibilityRole="button"
+          accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
+          style={styles.fab}
+        >
+          <Plus size={18} color={colors.text} strokeWidth={2.4} />
+        </Pressable>
+      )
     ) : userInput && !soldOut ? (
-      // Pay-any-amount items can't be added in one tap: the button opens the page where you set the amount.
+      // Pay-any-amount items can't be added in one tap: the plus opens the page where the amount is set.
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={styles.fab}>
-        <ShoppingCart size={16} color={colors.text} strokeWidth={2.2} />
+        <Plus size={18} color={colors.text} strokeWidth={2.4} />
       </Pressable>
     ) : null
 
@@ -273,6 +298,8 @@ const styles = StyleSheet.create({
   mediaBox: { position: "relative" },
   fab: { position: "absolute", right: 8, bottom: 8, minWidth: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 7, ...shadow({ opacity: 0.16, radius: 6, offsetY: 2, elevation: 3 }) },
   fabOn: { backgroundColor: colors.primary, paddingHorizontal: 10 },
+  fabStepper: { flexDirection: "row", gap: 2, paddingHorizontal: 2 },
+  fabStep: { width: 30, height: 32, alignItems: "center", justifyContent: "center" },
   fabQty: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
   soldTag: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   soldTagText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },

@@ -356,7 +356,8 @@
       "rating": "Top rated",
       "show": "Show {{count}} stores",
       "reset": "Reset"
-    }
+    },
+    "about": "About"
   },
   "assistant": {
     "title": "Assistant",

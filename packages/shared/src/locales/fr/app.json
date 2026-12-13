@@ -356,7 +356,8 @@
       "rating": "Les mieux notés",
       "show": "Afficher {{count}} boutiques",
       "reset": "Réinitialiser"
-    }
+    },
+    "about": "À propos"
   },
   "assistant": {
     "title": "Assistant",

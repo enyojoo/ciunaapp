@@ -356,7 +356,8 @@
       "rating": "评分最高",
       "show": "显示 {{count}} 家店铺",
       "reset": "重置"
-    }
+    },
+    "about": "详情"
   },
   "assistant": {
     "title": "助手",

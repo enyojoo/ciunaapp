@@ -14,6 +14,7 @@ import {
   expertBookPath,
   expertProfilePath,
 } from "@/components/expert-catalog"
+import { MoreFromRail, RAIL_CARD_WIDTH } from "@/components/more-from-rail"
 import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
 import { SlotPicker } from "@/components/slot-picker"
@@ -166,19 +167,11 @@ function ExpertServiceDetailBody() {
         )}
 
         {moreFromExpert.length > 0 ? (
-          <View style={styles.more}>
-            <Text style={styles.moreHeading}>
-              {t("hub.cart.moreFromVendor", {
-                defaultValue: "More from {{vendor}}",
-                vendor: expert.display_name,
-              })}
-            </Text>
-            <View style={styles.grid}>
-              {moreFromExpert.map((s) => (
-                <ExpertServiceCard key={s.id} service={s} />
-              ))}
-            </View>
-          </View>
+          <MoreFromRail heading={t("hub.cart.moreFromVendor", { defaultValue: "More from {{vendor}}", vendor: expert.display_name })}>
+            {moreFromExpert.map((s) => (
+              <ExpertServiceCard key={s.id} service={s} showExpert={false} style={{ width: RAIL_CARD_WIDTH }} />
+            ))}
+          </MoreFromRail>
         ) : null}
       </ScreenScroll>
       {kind === "quote" ? (

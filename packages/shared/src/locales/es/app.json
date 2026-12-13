@@ -356,7 +356,8 @@
       "rating": "Mejor valorados",
       "show": "Mostrar {{count}} tiendas",
       "reset": "Restablecer"
-    }
+    },
+    "about": "Acerca de"
   },
   "assistant": {
     "title": "Asistente",

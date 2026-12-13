@@ -3,14 +3,16 @@ import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { StatusBar } from "expo-status-bar"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Minus, Plus } from "lucide-react-native"
+import { Minus, Plus, Trash2 } from "lucide-react-native"
+import { Image } from "expo-image"
+import { Button } from "@/components/ui/button"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { VerifiedBadge } from "@/components/verified-badge"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { HubRecommendedProducts } from "@/components/hub-recommended-products"
-import { HubCartBar } from "@/components/hub-cart-bar"
 import { HubCartHeaderButton } from "@/components/hub-cart-header-button"
-import { PrimaryButton } from "@/components/primary-button"
-import { VendorChip } from "@/components/product-card"
 import { ScreenScroll } from "@/components/screen"
 import { useToast } from "@/components/toast-provider"
 import { updateHubCartItemQuantity, useHubCart } from "@/lib/hub-cart"
@@ -20,6 +22,7 @@ import { ProductGallery, productImages } from "@/components/product-gallery"
 import { PriceTag } from "@/components/price-tag"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import {
+  hubCartPath,
   hubLineHomePath,
   hubMarketplaceCheckoutPath,
   hubMarketplaceVendorPath,
@@ -80,6 +83,7 @@ export default function HubProductDetailScreen() {
   const vendorProducts = useHubVendorProducts(line, marketplace ? product?.vendor?.slug : undefined)
   const moreFromVendor = vendorProducts.filter((p) => p.id !== product?.id)
 
+  const userInput = product?.pricing_type === "user_input"
   const price = product ? hubProductEffectivePrice(product) : 0
   const list = product ? hubProductListPrice(product) : null
   const strike = product ? hubProductShowListStrike(product) : false
@@ -94,6 +98,15 @@ export default function HubProductDetailScreen() {
       : stockQty <= 5
         ? t("hub.stock.onlyLeft", { n: stockQty, defaultValue: "Only {{n}} left" })
         : t("hub.stock.left", { n: stockQty, defaultValue: "{{n}} left" })
+
+  const cues: string[] = []
+  if (product?.fulfillment_mode === "delivery" || product?.fulfillment_mode === "pickup") {
+    cues.push(t(`marketplace.${product.fulfillment_mode}`, { defaultValue: String(product.fulfillment_mode).replace(/_/g, " ") }))
+  }
+  if (product?.sla_text) {
+    const sla = String(product.sla_text)
+    cues.push(/^\d+:\d{2}(:\d{2})?$/.test(sla) ? t("marketplace.usuallyWithin", { defaultValue: "Usually within {{duration}}", duration: sla.replace(/^(\d+):(\d{2}):\d{2}$/, "$1h $2m") }) : sla)
+  }
 
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
@@ -145,7 +158,7 @@ export default function HubProductDetailScreen() {
       {guard.dialog}
       <ScreenScroll
         edges={["left", "right"]}
-        contentStyle={marketplace ? { ...NARROW_COLUMN, ...styles.contentWithCartBar } : NARROW_COLUMN}
+        contentStyle={{ ...NARROW_COLUMN, ...styles.contentWithBar }}
       >
         <ProductGallery images={productImages(product)} line={line} />
         <Text style={styles.title}>{product.title}</Text>
@@ -153,128 +166,95 @@ export default function HubProductDetailScreen() {
           <PriceTag
             size="lg"
             prefix={
-              product.pricing_type === "user_input"
+              userInput
                 ? product.funded_min
                   ? t("hub.payFrom", { defaultValue: "Pay from" })
                   : t("hub.setAmount", { defaultValue: "Set amount" })
                 : undefined
             }
-            strike={product.pricing_type !== "user_input" && strike && list != null ? list : null}
-            amount={product.pricing_type === "user_input" ? (product.funded_min ? product.funded_min : null) : price}
+            strike={!userInput && strike && list != null ? list : null}
+            amount={userInput ? (product.funded_min ? product.funded_min : null) : price}
             currency={currency}
           />
+          {stockLine ? <Text style={[styles.stock, stockQty != null && stockQty <= 5 && styles.stockLow]}>{stockLine}</Text> : null}
         </View>
-
-        {stockLine ? <Text style={[styles.stock, product.stock_quantity != null && Number(product.stock_quantity) <= 5 && styles.stockLow]}>{stockLine}</Text> : null}
-        {(product.fulfillment_mode === "delivery" ||
-          product.fulfillment_mode === "pickup" ||
-          product.sla_text) ? (
+        {cues.length > 0 ? (
           <View style={styles.cueRow}>
-            {product.fulfillment_mode === "delivery" || product.fulfillment_mode === "pickup" ? (
-              <View style={styles.cueChip}>
-                <Text style={styles.cueText}>
-                  {t(`marketplace.${product.fulfillment_mode}`, {
-                    defaultValue: String(product.fulfillment_mode).replace(/_/g, " "),
-                  })}
-                </Text>
+            {cues.map((c) => (
+              <View key={c} style={styles.cueChip}>
+                <Text style={styles.cueText}>{c}</Text>
               </View>
-            ) : null}
-            {product.sla_text ? (
-              <View style={styles.cueChip}>
-                <Text style={styles.cueText}>
-                  {/^\d+:\d{2}(:\d{2})?$/.test(String(product.sla_text))
-                    ? t("marketplace.usuallyWithin", {
-                        defaultValue: "Usually within {{duration}}",
-                        duration: String(product.sla_text).replace(/^(\d+):(\d{2}):\d{2}$/, "$1h $2m"),
-                      })
-                    : String(product.sla_text)}
-                </Text>
-              </View>
-            ) : null}
+            ))}
           </View>
         ) : null}
+
         {product.vendor ? (
-          marketplace && product.vendor.slug ? (
-            <Pressable
-              onPress={() => router.push(hubMarketplaceVendorPath(line, product.vendor!.slug) as never)}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel={product.vendor.name}
-              style={styles.vendorHit}
-            >
-              <VendorChip vendor={product.vendor} detail />
-            </Pressable>
-          ) : (
-            <View style={styles.vendorHit}>
-              <VendorChip vendor={product.vendor} detail />
-            </View>
-          )
-        ) : null}
-        {product.long_description || product.short_description ? (
-          <Text style={styles.desc}>{product.long_description || product.short_description}</Text>
+          <ListGroup>
+            <ListRow
+              title={product.vendor.name}
+              subtitle={[
+                product.vendor.rating_avg != null && (product.vendor.rating_count ?? 0) > 0 ? `★ ${product.vendor.rating_avg.toFixed(1)} (${product.vendor.rating_count})` : "",
+                product.vendor.city || "",
+              ].filter(Boolean).join(" · ") || undefined}
+              leading={
+                product.vendor.photo_url ? (
+                  <Image source={{ uri: product.vendor.photo_url }} style={styles.vendorPhoto} contentFit="cover" />
+                ) : (
+                  <View style={[styles.vendorPhoto, styles.vendorFallback]}>
+                    <Text style={styles.vendorInitial}>{(product.vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
+                  </View>
+                )
+              }
+              trailing={product.vendor.is_verified ? <VerifiedBadge size={16} /> : undefined}
+              chevron={Boolean(marketplace && product.vendor.slug)}
+              onPress={marketplace && product.vendor.slug ? () => router.push(hubMarketplaceVendorPath(line, product.vendor!.slug) as never) : undefined}
+            />
+          </ListGroup>
         ) : null}
 
-        <View style={styles.ctaBlock}>
-          {product.pricing_type === "user_input" ? (
-            <PrimaryButton
-              label={t("hub.order", { defaultValue: "Order" })}
-              onPress={() => router.push(hubMarketplaceCheckoutPath(line, product.id) as never)}
-            />
-          ) : cartMode ? (
-            cartQuantity > 0 ? (
-              <View style={styles.stepper}>
-                <Pressable
-                  onPress={() => handleQuantityChange(cartQuantity - 1)}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
-                  style={styles.stepperBtn}
-                >
-                  <Minus size={18} color={colors.primary} strokeWidth={2.4} />
-                </Pressable>
-                <Text style={styles.stepperValue}>{cartQuantity}</Text>
-                <Pressable
-                  onPress={() => handleQuantityChange(cartQuantity + 1)}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
-                  style={styles.stepperBtn}
-                >
-                  <Plus size={18} color={colors.primary} strokeWidth={2.4} />
-                </Pressable>
-              </View>
-            ) : (
-              <PrimaryButton
-                label={
-                  soldOut
-                    ? t("hub.soldOut", { defaultValue: "Sold out" })
-                    : t("hub.cart.addToCartPrice", { price: formatMoney(price, currency), defaultValue: "Add to cart · {{price}}" })
-                }
-                onPress={() => handleAddToCart()}
-                disabled={soldOut}
-              />
-            )
-          ) : (
-            <PrimaryButton
-              label={t("hub.order", { defaultValue: "Order" })}
-              onPress={() => router.push(hubMarketplaceCheckoutPath(line, product.id) as never)}
-            />
-          )}
-        </View>
+        {product.long_description || product.short_description ? (
+          <>
+            <Text style={styles.sectionHead}>{t("hub.about", { defaultValue: "About" })}</Text>
+            <Text style={styles.desc}>{product.long_description || product.short_description}</Text>
+          </>
+        ) : null}
 
         <HubRecommendedProducts
           products={moreFromVendor}
-          // "More from {vendor}" — recommendations are always this product's own vendor, so
-          // adding one never conflicts with what's already in the cart.
-          heading={t("hub.cart.moreFromVendor", {
-            defaultValue: "More from {{vendor}}",
-            vendor: product.vendor?.name || "",
-          })}
+          heading={t("hub.cart.moreFromVendor", { defaultValue: "More from {{vendor}}", vendor: product.vendor?.name || "" })}
           onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
           cartLineSlug={cartMode ? (line as "food" | "mart") : undefined}
         />
       </ScreenScroll>
-      {marketplace ? <HubCartBar lineSlug={line as "food" | "mart"} vendorId={product.vendor_id} /> : null}
+
+      {/* One action, always in the same place: Add to cart, a stepper with View cart once it is in, or Order for pay-any-amount items. */}
+      <StickyActionBar>
+        {userInput || !cartMode ? (
+          <Button size="lg" label={t("hub.order", { defaultValue: "Order" })} disabled={soldOut} onPress={() => router.push(hubMarketplaceCheckoutPath(line, product.id) as never)} />
+        ) : cartQuantity > 0 ? (
+          <View style={styles.actionRow}>
+            <View style={styles.stepper}>
+              <Pressable onPress={() => handleQuantityChange(cartQuantity - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={cartQuantity === 1 ? t("hub.cart.remove", { defaultValue: "Remove" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })} style={styles.stepperBtn}>
+                {cartQuantity === 1 ? <Trash2 size={18} color={colors.primary} strokeWidth={2.2} /> : <Minus size={18} color={colors.primary} strokeWidth={2.4} />}
+              </Pressable>
+              <Text style={styles.stepperValue}>{cartQuantity}</Text>
+              <Pressable onPress={() => handleQuantityChange(cartQuantity + 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })} style={styles.stepperBtn}>
+                <Plus size={18} color={colors.primary} strokeWidth={2.4} />
+              </Pressable>
+            </View>
+            <View style={styles.viewCart}>
+              <Button size="lg" label={t("hub.cart.viewCart", { defaultValue: "View cart" })} onPress={() => router.push(hubCartPath(line) as never)} />
+            </View>
+          </View>
+        ) : (
+          <Button
+            size="lg"
+            label={soldOut ? t("hub.soldOut", { defaultValue: "Sold out" }) : t("hub.cart.addToCartPrice", { price: formatMoney(price, currency), defaultValue: "Add to cart · {{price}}" })}
+            disabled={soldOut}
+            onPress={() => handleAddToCart()}
+          />
+        )}
+      </StickyActionBar>
     </View>
   )
 }
@@ -286,35 +266,21 @@ const styles = StyleSheet.create({
   skelBar: { height: 14, borderRadius: 7, backgroundColor: colors.paper, marginBottom: 8 },
   stock: { marginTop: 4, fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
   stockLow: { color: colors.warningText },
-  // A small gap so the last content (the recommendations rail) doesn't end up pressed right up
-  // against the floating cart bar — not a big empty void at the end of the scroll.
-  contentWithCartBar: { paddingBottom: 56 },
+  // Clears the sticky action bar.
+  contentWithBar: { paddingBottom: 112 },
   title: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
-  cueRow: { marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  cueChip: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: colors.surface,
-  },
+  cueRow: { marginTop: 4, marginBottom: 16, flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  cueChip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: colors.surface },
   cueText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.text },
-  vendorHit: { marginTop: 6, alignSelf: "flex-start", maxWidth: "100%" },
-  desc: { marginTop: 10, fontSize: typeSize.body, lineHeight: 22, color: colors.text },
-  priceRow: { marginTop: 20 },
-  ctaBlock: { marginTop: 20 },
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 52,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.heroBody,
-    paddingHorizontal: 20,
-  },
-  stepperBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  stepperValue: { fontSize: typeSize.headline, fontWeight: "700", color: colors.primary },
+  vendorPhoto: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.paper },
+  vendorFallback: { alignItems: "center", justifyContent: "center" },
+  vendorInitial: { fontSize: typeSize.body, fontWeight: "700", color: colors.muted },
+  sectionHead: { marginTop: 24, marginBottom: 8, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
+  desc: { fontSize: typeSize.body, lineHeight: 22, color: colors.text },
+  priceRow: { marginTop: 12, marginBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  actionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  viewCart: { flex: 1 },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 52, borderRadius: radius.card, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.heroBody, paddingHorizontal: 6 },
+  stepperBtn: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  stepperValue: { minWidth: 20, textAlign: "center", fontSize: typeSize.headline, fontWeight: "700", color: colors.primary },
 })

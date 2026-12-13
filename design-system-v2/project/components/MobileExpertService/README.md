@@ -13,3 +13,5 @@ Order: title and expert, price with the session length, short description, **How
 | **Price on request** (quote) | As above, plus a Price row: the expert agrees the price; cannot be booked online yet | None | None |
 
 Rules: times are shown in the buyer's zone and the expert's zone is named when it differs; the buyer is never asked for an address (the expert hosts); name and phone come from the profile, so checkout opens on Review and pay (see MobileCheckout). Booking a quote service needs a way to message the expert first, which does not exist yet.
+
+**More from <expert>** is a sideways row of the same service cards the catalogue uses (the expert is already named in the heading, so the cards leave the expert out), the same pattern as "More from <store>" on a product page.

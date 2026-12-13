@@ -1,5 +1,5 @@
 import { Highlighted } from "@/components/highlight"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
 import { useRouter } from "expo-router"
 import { VerifiedBadge } from "@/components/verified-badge"
@@ -186,9 +186,12 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
 export function ExpertServiceCard({
   service,
   showExpert = true,
+  style,
 }: {
   service: ExpertCatalogService
   showExpert?: boolean
+  /** Overrides the grid width, e.g. a fixed width in the "More from" row. */
+  style?: StyleProp<ViewStyle>
   /** @deprecated Duration now always shows on the picture. */
   showTypicalSession?: boolean
 }) {
@@ -212,7 +215,7 @@ export function ExpertServiceCard({
   }
 
   return (
-    <View style={[styles.svcHit, { width: catalogCardWidth(columns) }]}>
+    <View style={[styles.svcHit, { width: catalogCardWidth(columns) }, style]}>
       <PressableScale onPress={openDetail} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcCard}>
         <View style={[styles.svcMedia, { backgroundColor: cat.bg }]}>
           <View style={styles.svcGlyph} pointerEvents="none">
