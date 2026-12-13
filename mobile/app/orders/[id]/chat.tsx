@@ -388,7 +388,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
           {!draft.trim() ? (
             // Quick replies fill the composer; they never send on their own.
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRow} keyboardShouldPersistTaps="handled">
-              {(["where", "changeTime", "allergy"] as const).map((k) => (
+              {((order?.snapshot?.line === "mart" ? ["fresh", "collectLater", "addItem"] : ["where", "changeTime", "allergy"]) as readonly string[]).map((k) => (
                 <Pressable
                   key={k}
                   onPress={() => setDraft(t(`chat.quick.${k}`, { defaultValue: "" }))}

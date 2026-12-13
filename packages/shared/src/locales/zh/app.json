@@ -1780,7 +1780,9 @@
     "cancelTitle": "取消此订单？",
     "keepOrder": "保留订单",
     "cancelPaidBody": "{{total}} 将退回原支付方式，可能需要几天到账。",
-    "cancelUnpaidBody": "你尚未付款，不会被扣款。"
+    "cancelUnpaidBody": "你尚未付款，不会被扣款。",
+    "buyAgain": "再次购买",
+    "buyAgainFailed": "部分商品暂时无货。"
   },
   "social": {
     "loadFailed": "加载失败，请重试",
@@ -1867,7 +1869,10 @@
     "quick": {
       "where": "我的订单在哪里？",
       "changeTime": "更改配送时间",
-      "allergy": "过敏问题"
+      "allergy": "过敏问题",
+      "fresh": "新鲜吗？",
+      "collectLater": "可以晚点取吗？",
+      "addItem": "请再加一件商品"
     },
     "openUntil": "与卖家的聊天将开放至 {{date}}。",
     "unreadDot": "卖家的新消息"
@@ -1895,7 +1900,7 @@
     "noticeNoName": "仅显示您的名字。",
     "editUntil": "您可以在 {{date}} 前编辑此评价。",
     "lockedNote": "评价可在 48 小时内编辑，此评价现已锁定。",
-    "submit": "提交评价",
+    "submit": "发布评价",
     "save": "保存修改",
     "cancel": "取消",
     "close": "关闭",

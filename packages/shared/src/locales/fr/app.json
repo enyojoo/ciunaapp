@@ -1780,7 +1780,9 @@
     "cancelTitle": "Annuler cette commande ?",
     "keepOrder": "Garder la commande",
     "cancelPaidBody": "{{total}} vous sont rendus par le moyen de paiement utilisé. Cela peut prendre quelques jours.",
-    "cancelUnpaidBody": "Vous n’avez pas payé, vous ne serez donc pas débité."
+    "cancelUnpaidBody": "Vous n’avez pas payé, vous ne serez donc pas débité.",
+    "buyAgain": "Racheter",
+    "buyAgainFailed": "Certains articles ne sont pas disponibles pour le moment."
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",
@@ -1867,7 +1869,10 @@
     "quick": {
       "where": "Où est ma commande ?",
       "changeTime": "Changer l’heure de livraison",
-      "allergy": "Question sur les allergies"
+      "allergy": "Question sur les allergies",
+      "fresh": "C'est frais ?",
+      "collectLater": "Puis-je venir plus tard ?",
+      "addItem": "Pouvez-vous ajouter un article ?"
     },
     "openUntil": "Le chat avec le vendeur reste ouvert jusqu’au {{date}}.",
     "unreadDot": "Nouveau message du vendeur"

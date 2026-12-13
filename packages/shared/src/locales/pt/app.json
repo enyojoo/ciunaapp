@@ -1780,7 +1780,9 @@
     "cancelTitle": "Cancelar este pedido?",
     "keepOrder": "Manter o pedido",
     "cancelPaidBody": "Você recebe {{total}} de volta na forma de pagamento usada. Pode levar alguns dias.",
-    "cancelUnpaidBody": "Você não pagou, então não será cobrado."
+    "cancelUnpaidBody": "Você não pagou, então não será cobrado.",
+    "buyAgain": "Comprar novamente",
+    "buyAgainFailed": "Alguns itens não estão disponíveis agora."
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",
@@ -1867,7 +1869,10 @@
     "quick": {
       "where": "Onde está meu pedido?",
       "changeTime": "Mudar o horário de entrega",
-      "allergy": "Pergunta sobre alergia"
+      "allergy": "Pergunta sobre alergia",
+      "fresh": "Está fresco?",
+      "collectLater": "Posso retirar mais tarde?",
+      "addItem": "Adicione um item, por favor"
     },
     "openUntil": "O chat com o vendedor fica aberto até {{date}}.",
     "unreadDot": "Nova mensagem do vendedor"
@@ -1895,7 +1900,7 @@
     "noticeNoName": "Exibida apenas com o seu primeiro nome.",
     "editUntil": "Você pode editar esta avaliação até {{date}}.",
     "lockedNote": "As avaliações podem ser editadas por 48 horas. Esta já está bloqueada.",
-    "submit": "Enviar avaliação",
+    "submit": "Publicar avaliação",
     "save": "Salvar alterações",
     "cancel": "Cancelar",
     "close": "Fechar",

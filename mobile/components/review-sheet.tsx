@@ -269,7 +269,7 @@ function ReviewSheet({
                 label={
                   review
                     ? t("reviews.save", { defaultValue: "Save changes" })
-                    : t("reviews.submit", { defaultValue: "Submit review" })
+                    : t("reviews.submit", { defaultValue: "Post review" })
                 }
                 busy={busy}
                 disabled={!rating || over}

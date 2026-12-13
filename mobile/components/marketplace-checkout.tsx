@@ -45,7 +45,7 @@ import { SellerChatCard, StickyMessageSeller } from "@/components/seller-chat-ca
 import { prefetchYooKassaWidgetScript } from "@/components/yookassa-checkout-widget"
 import { startYooKassaPayment, resumeYooKassaPayment, isYooKassaNativeAvailable } from "@/lib/yookassa-native"
 import { hubCartPath } from "@/lib/hub"
-import { refreshHubCartByLine } from "@/lib/hub-cart"
+import { addToHubCart, refreshHubCartByLine } from "@/lib/hub-cart"
 import { formatMoney } from "@/lib/money"
 import { colors, radius, space, type as typeSize, ui } from "@/lib/theme"
 
@@ -233,6 +233,7 @@ export function MarketplaceCheckout({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- react to the error code only
   }, [c.error])
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
+
   const paying = !!(c.order && isOpenPay(c.order)) || leaving
   /** An unpaid order from an earlier visit, waiting for the person to continue or cancel it. */
   const restored = paying && !leaving && step === "details" && !resumeAccepted
@@ -1008,6 +1009,26 @@ export function MarketplaceOrderView({
     { t, i18n } = useTranslation("app")
   const router = useRouter()
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
+  const { showError } = useToast()
+  // Mart and Food: put the same items back in the cart at today's prices, then open the cart.
+  const buyAgain = async () => {
+    const slug = order.snapshot.vendorSlug
+    const line = order.line === "mart" ? "mart" : "food"
+    const items = order.snapshot.lines.filter((l) => l.productId)
+    if (!slug || items.length === 0) return
+    setBusy(true)
+    try {
+      const res = await fetchWithAuth(`/api/hub/vendors/${encodeURIComponent(slug)}?service_line=${line}`)
+      const vendorId = res.ok ? ((await res.json()) as { vendor?: { id?: string } | null }).vendor?.id : null
+      if (!vendorId) throw new Error("store")
+      for (const l of items) await addToHubCart({ vendorId, serviceLineSlug: line, hubProductId: String(l.productId), quantity: l.quantity })
+      router.push(hubCartPath(line) as never)
+    } catch {
+      showError(label("buyAgainFailed", "Some items are not available right now."))
+    } finally {
+      setBusy(false)
+    }
+  }
   const methods = order.snapshot.methods
   const attempt = order.attempts[0]
   const methodKey = methods.map((m) => `${m.id}:${m.rail}`).join(",")
@@ -1193,6 +1214,10 @@ export function MarketplaceOrderView({
             </Text>
           </View>
         )}
+
+        {order.fulfillment_state === "fulfilled" && (order.line === "mart" || order.line === "food") && order.snapshot.vendorSlug ? (
+          <Button label={label("buyAgain", "Buy again")} variant="secondary" busy={busy} onPress={() => void buyAgain()} />
+        ) : null}
 
         <ListGroup>
           {["paid", "refund_pending", "refunded"].includes(order.payment_state) ? (

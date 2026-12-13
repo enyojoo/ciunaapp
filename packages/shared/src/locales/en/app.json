@@ -1780,7 +1780,9 @@
     "cancelTitle": "Cancel this order?",
     "keepOrder": "Keep order",
     "cancelPaidBody": "You get {{total}} back to the way you paid. It can take a few days to show.",
-    "cancelUnpaidBody": "You have not paid, so you will not be charged."
+    "cancelUnpaidBody": "You have not paid, so you will not be charged.",
+    "buyAgain": "Buy again",
+    "buyAgainFailed": "Some items are not available right now."
   },
   "social": {
     "loadFailed": "Couldn't load, try again",
@@ -1867,7 +1869,10 @@
     "quick": {
       "where": "Where is my order?",
       "changeTime": "Change delivery time",
-      "allergy": "Allergy question"
+      "allergy": "Allergy question",
+      "fresh": "Is it fresh?",
+      "collectLater": "Can I collect later?",
+      "addItem": "Please add an item"
     },
     "openUntil": "Chat with the seller stays open until {{date}}.",
     "unreadDot": "New message from the seller"
@@ -1895,7 +1900,7 @@
     "noticeNoName": "Shown with your first name only.",
     "editUntil": "You can edit this review until {{date}}.",
     "lockedNote": "Reviews can be edited for 48 hours. This one is now locked.",
-    "submit": "Submit review",
+    "submit": "Post review",
     "save": "Save changes",
     "cancel": "Cancel",
     "close": "Close",

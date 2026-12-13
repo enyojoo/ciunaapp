@@ -79,7 +79,7 @@ export function LocationPill() {
           <View key={sec.key}>
             {sec.title ? <Text style={styles.section}>{sec.title}</Text> : null}
             {sec.cities.map((c) => (
-              <Row key={sec.key + c} label={ruCityLabel(c, lang)} selected={sameCity(city, c)} onPress={() => choose(c)} />
+              <Row key={sec.key + c} label={ruCityLabel(c, lang)} sub={otherName(c, lang)} selected={sameCity(city, c)} onPress={() => choose(c)} />
             ))}
           </View>
         ))}
@@ -96,10 +96,20 @@ export function LocationPill() {
   )
 }
 
-function Row({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+/** The city name in the other language (Russian when the app is English, and the reverse), shown as the second line. */
+function otherName(c: string, lang: string): string | undefined {
+  const here = ruCityLabel(c, lang)
+  const other = ruCityLabel(c, lang.toLowerCase().startsWith("ru") ? "en" : "ru")
+  return other && other !== here ? other : undefined
+}
+
+function Row({ label, sub, selected, onPress }: { label: string; sub?: string; selected: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} style={styles.row}>
-      <Text style={[styles.rowLabel, selected && styles.rowLabelOn]}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.rowLabel, selected && styles.rowLabelOn]}>{label}</Text>
+        {sub ? <Text style={{ fontSize: 13, color: colors.muted }}>{sub}</Text> : null}
+      </View>
       {selected ? <Check size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
     </Pressable>
   )
