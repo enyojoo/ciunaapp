@@ -2052,7 +2052,8 @@
       "confirm": "Cancel transfer",
       "keep": "Keep it",
       "failed": "We could not cancel it. Try again.",
-      "paid": "Your payment already arrived, so the transfer can no longer be cancelled."
+      "paid": "Your payment already arrived, so the transfer can no longer be cancelled.",
+      "bodySbp": "The SBP payment request stays open at the bank and counts as unpaid. Several unpaid requests in a row pause SBP for you. Keep it and pay instead if you can."
     },
     "timedOut": {
       "headline": "The payment time ran out",

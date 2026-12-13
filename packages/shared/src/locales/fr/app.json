@@ -2052,7 +2052,8 @@
       "confirm": "Annuler le transfert",
       "keep": "Le garder",
       "failed": "Impossible d'annuler. Réessayez.",
-      "paid": "Votre paiement est déjà arrivé, le transfert ne peut plus être annulé."
+      "paid": "Votre paiement est déjà arrivé, le transfert ne peut plus être annulé.",
+      "bodySbp": "La demande de paiement SBP reste ouverte à la banque et compte comme impayée. Plusieurs demandes impayées d'affilée suspendent le SBP pour vous. Gardez-la et payez plutôt si possible."
     },
     "timedOut": {
       "headline": "Le délai de paiement est écoulé",

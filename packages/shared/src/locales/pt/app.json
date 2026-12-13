@@ -2052,7 +2052,8 @@
       "confirm": "Cancelar transferência",
       "keep": "Manter",
       "failed": "Não foi possível cancelar. Tente de novo.",
-      "paid": "Seu pagamento já chegou, então a transferência não pode mais ser cancelada."
+      "paid": "Seu pagamento já chegou, então a transferência não pode mais ser cancelada.",
+      "bodySbp": "O pedido de pagamento SBP continua aberto no banco e conta como não pago. Vários sem pagar em sequência pausam o SBP para você. Mantenha e pague, se puder."
     },
     "timedOut": {
       "headline": "O tempo de pagamento acabou",

@@ -227,7 +227,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
       <ConfirmDialog
         open={confirmCancel}
         title={t("transferDetail.cancel.title")}
-        description={t("transferDetail.cancel.body")}
+        description={tx.payment_provider === "bitbanker" ? t("transferDetail.cancel.bodySbp") : t("transferDetail.cancel.body")}
         confirmLabel={t("transferDetail.cancel.confirm")}
         cancelLabel={t("transferDetail.cancel.keep")}
         destructive
