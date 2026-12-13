@@ -2174,7 +2174,8 @@
     "groupMoney": "资金",
     "groupApp": "应用",
     "invite": "邀请好友",
-    "groupSafety": "安全"
+    "groupSafety": "安全",
+    "inviteEach": "每人 {{amount}}"
   },
   "common": {
     "back": "返回",

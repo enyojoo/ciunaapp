@@ -15,12 +15,13 @@ var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-l
 var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
 
 mount(Row3(
- h(C.Phone, { caption: 'Account (not "More"). Identity header, verify nudge, grouped lists, region and language.' }, h(C.Header, { large: true, title: 'Account' }),
+ h(C.Phone, { caption: 'Account (not "More"). Identity header with status (tap it for verification), verify nudge with Start, Money, App, Help, then Log out. Limits shows the monthly limit; Invite shows the reward when it is a fixed amount.' }, h(C.Header, { large: true, title: 'Account' }),
   Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-row', { padding: 0 }, h(C.Avatar, { name: 'Ada Obi', size: 56 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 20 }, 'Ada Obi'), D('cn-row-meta', null, 'ada@example.com')), h(C.StatusBadge, { tone: 'warning' }, 'Not verified')),
    D('cn-stat is-alert', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'shield', size: 24, style: { color: 'var(--primary-text)' } }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, 'Verify to raise your limit'), D('cn-row-meta', null, 'Takes about 3 minutes')), h(C.Button, { size: 'sm' }, 'Start')),
    h(C.Group, { title: 'Money' }, h(C.ListRow, { icon: 'user', title: 'Recipients' }), h(C.ListRow, { icon: 'shield', title: 'Limits', value: '₽100,000' })),
-   h(C.Group, { title: 'App' }, h(C.ListRow, { flag: 'RU', title: 'Region and language', meta: 'Russia · Русский' }), h(C.ListRow, { icon: 'bell', title: 'Notifications' }), h(C.ListRow, { icon: 'heart', title: 'Favourites' })),
-   h(C.Group, { title: 'Help' }, h(C.ListRow, { icon: 'support', title: 'Support' }), h(C.ListRow, { icon: 'gift', title: 'Invite friends', value: '₽300 each' })))), h(C.TabBar, { active: 3 })),
+   h(C.Group, { title: 'App' }, h(C.ListRow, { flag: 'RU', title: 'Region and language', meta: 'Russia · Русский' }), h(C.ListRow, { icon: 'bell', title: 'Notifications' }), h(C.ListRow, { icon: 'lock', title: 'Security', value: 'On' }), h(C.ListRow, { icon: 'heart', title: 'Favourites' })),
+   h(C.Group, { title: 'Help' }, h(C.ListRow, { icon: 'support', title: 'Support' }), h(C.ListRow, { icon: 'gift', title: 'Invite friends', value: '₽300 each' }), h(C.ListRow, { icon: 'receipt', title: 'Legal' })),
+   h(C.Group, null, h(C.ListRow, { icon: 'x', title: 'Log out', chevron: false })), D('cn-row-meta', { textAlign: 'center' }, 'Version 1.0.0'))), h(C.TabBar, { active: 3 })),
  h(C.Phone, { caption: 'Verification. One guided path with progress, never two entry points at once.' }, h(C.Header, { back: true, title: 'Verify identity' }),
   D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: '33%', height: 3, background: 'var(--ink)', borderRadius: 2 })),
   Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-eyebrow', null, 'Step 1 of 3 · Document'), h('h1', { style: { fontSize: 24, lineHeight: '30px', fontWeight: 700 } }, 'Choose your document'),

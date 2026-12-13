@@ -57,9 +57,9 @@ export function RegionLanguageRow() {
   return (
     <>
       <ListRow
-        leading={<IconWell><DesignIcon name="globe" size={18} color={colors.text} /></IconWell>}
+        leading={<FlagIcon code={region.flag} size={32} />}
         title={t("account.regionLanguage", { defaultValue: "Region and language" })}
-        value={`${region.name} · ${LANGS[current]?.native ?? "English"}`}
+        subtitle={`${region.name} · ${LANGS[current]?.native ?? "English"}`}
         onPress={() => setOpen(true)}
       />
       <Sheet open={open} title={t("account.regionLanguage", { defaultValue: "Region and language" })} onClose={() => { setOpen(false); setQ("") }} size="tall">

@@ -2188,7 +2188,8 @@
     "groupMoney": "Деньги",
     "groupApp": "Приложение",
     "invite": "Пригласить друзей",
-    "groupSafety": "Безопасность"
+    "groupSafety": "Безопасность",
+    "inviteEach": "{{amount}} за друга"
   },
   "common": {
     "back": "Назад",

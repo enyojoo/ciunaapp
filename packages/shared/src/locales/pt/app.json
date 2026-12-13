@@ -2174,7 +2174,8 @@
     "groupMoney": "Dinheiro",
     "groupApp": "App",
     "invite": "Convidar amigos",
-    "groupSafety": "Segurança"
+    "groupSafety": "Segurança",
+    "inviteEach": "{{amount}} cada"
   },
   "common": {
     "back": "Voltar",
