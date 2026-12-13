@@ -9,6 +9,7 @@ import { PaymentMethodRow } from "@/components/ui/payment-method-row"
 import { DesignIcon } from "@/components/ui/icon"
 import type { Quote } from "@/lib/fx"
 import type { RecipientRow } from "@/lib/types"
+import { shortName } from "@/lib/short-name"
 import { colors, radius, space } from "@/lib/theme"
 
 /**
@@ -41,7 +42,7 @@ export function SendReviewDesign({
         {recipient ? (
           <View style={styles.getsRow}>
             <AppText variant="meta" style={[styles.gets, onHeroMuted]} numberOfLines={2}>
-              {t("send.recipientGets", { name: recipient.full_name, defaultValue: "{{name}} gets" })}
+              {t("send.recipientGets", { name: shortName(recipient.full_name), defaultValue: "{{name}} gets" })}
             </AppText>
             <Amount value={quote.receiveAmount} currency={receiveCurrency} size="body" precise style={styles.getsAmount} />
           </View>

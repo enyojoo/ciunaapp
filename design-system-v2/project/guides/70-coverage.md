@@ -13,6 +13,7 @@ Every customer-app route now has a card.
 | City and community selection, empty state | `components/location-picker`, `community-picker` | `MobileLocation`, `LocationPill` |
 | Checkout fulfilment: delivery, pickup, delivery request | `components/marketplace-checkout`, `fulfilment-picker`, `delivery-request-form`, `pickup-section` | `MobileFulfilment` |
 | After paying: pickup code, delivery request, arranged carrier | `orders/[id]`, `pickup-code-card`, `delivery-request-card` | `MobileOrderDelivery` |
+| Mart order after paying: packing with items, ready for pickup, delivered with Buy again, chat on the order | `orders/[id]` (Mart line), `orders/[id]/chat` | `MobileMartOrder` |
 | Storefronts (Food rows, Mart grid), product | `hub/[slug]/v|p` | `MobileMarket` |
 | Pay step: methods, bank transfer, receipt upload and review | `components/marketplace-pay-step` | `MobilePay` |
 | Online payment form, SBP QR panel | `components/sbp-payment-panel`, `checkout-pay-rails` | `MobilePayOnline` |

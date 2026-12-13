@@ -16,6 +16,7 @@ import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatCountdown } from "@/lib/countdown"
+import { shortName } from "@/lib/short-name"
 import { formatMoney } from "@/lib/money"
 import { statusLabel, statusTone, transactionTitle, activityKind, activityKindLabelKey, formatDateTimeLine, isReferralPayout, type FilterChip, type TransactionGroup } from "@/lib/transactions"
 import type { CombinedTransaction } from "@/lib/types"
@@ -52,7 +53,7 @@ function LineIcon({ kind }: { kind: Kind }) {
 
 /** Who and what the row is about, the way the design words it: "Pay Ada Obi" / "Pay Samarkand Kitchen". */
 function payName(tx: CombinedTransaction, t: (k: string, o?: Record<string, unknown>) => string): string {
-  return tx.recipient?.full_name?.trim() || transactionTitle(tx, t as never)
+  return shortName(tx.recipient?.full_name) || transactionTitle(tx, t as never)
 }
 
 function Expires({ iso }: { iso?: string | null }) {

@@ -15,6 +15,7 @@ import { StatusChip } from "@/components/status-chip"
 import { formatTimeZone, formatWhenZone } from "@/lib/format-date"
 import { maskAccount } from "@/lib/mask-account"
 import { formatMoney } from "@/lib/money"
+import { shortName } from "@/lib/short-name"
 import { statusTone } from "@/lib/transactions"
 import { feePercent, formatRate, transferSteps, type TransferStep } from "@/lib/transfer-view"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
@@ -40,7 +41,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
   // Paid after the rate guarantee: the recipient gets what the USDT that arrived buys. Say so, with both amounts.
   const repricing = tx.settlement_metadata?.repricing
   const steps = transferSteps(tone, tx.created_at, tx.completed_at, tx.events)
-  const name = tx.recipient?.full_name || ""
+  const name = shortName(tx.recipient?.full_name)
   const bank = tx.recipient?.bank_name || ""
   const sendCur = tx.send_currency || ""
   const recvCur = tx.receive_currency || ""

@@ -1,0 +1,53 @@
+<!-- @dsCard group="Mobile" height=1010 width=2000 subtitle="Mart order after paying: packing with the item list, ready for pickup with the code, delivered with Buy again, and the chat with the seller" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileMartOrder — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+var Row4 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Hd = function (t) { return h(C.Header, { back: true, title: t }); };
+var Hero = function (eyebrow, big, sub) { return h(C.HeroCard, { eyebrow: eyebrow }, h('div', { style: { fontSize: 26, lineHeight: '32px', fontWeight: 700 } }, big), D(null, { color: 'var(--on-hero-2)', fontSize: 14, marginTop: 6 }, sub)); };
+var Store = function () { return h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Zelenyi Dvor', square: true }), title: 'Zelenyi Dvor', meta: 'Mart · Pyatnitskaya St 25', trail: h(C.Icon, { name: 'chat', size: 20 }) })); };
+var Item = function (name, meta, qty, price) { return h(C.ListRow, { lead: h(C.Avatar, { name: name, square: true, size: 44 }), title: name, meta: meta, chevron: false, trail: D('cn-row-end', null, h(C.Amount, { value: price, currency: 'RUB', size: 'md', locale: 'en' }), D('cn-row-meta', null, '× ' + qty)) }); };
+var Items = function (n) { return h(C.Group, { title: 'Your items · ' + n },
+  Item('Sunflower oil 1 l', 'Zelenyi Dvor', 1, 189), Item('Buckwheat 800 g', 'Zelenyi Dvor', 2, 320), Item('Tomatoes, 1 kg', 'Sold by weight', 1, 240), Item('Rye bread', 'Baked today', 1, 95), Item('Kefir 1 l', 'Zelenyi Dvor', 2, 210)); };
+var Summary = function () { return h(C.Group, { title: 'Summary' }, h(C.ListRow, { title: 'Items', value: '₽1,054', chevron: false }), h(C.ListRow, { title: 'Delivery', value: 'Arranged with the seller', chevron: false }), h(C.ListRow, { title: 'Total paid', value: '₽1,054', chevron: false })); };
+var Ref = function () { return D('cn-row-meta', { textAlign: 'center' }, 'Order CT-61207 · Copy · Receipt · Help'); };
+var Plus = function (t, m, st) { return { title: t, meta: m, state: st }; };
+
+var P1 = h(C.Phone, { caption: '1 · Packing. The first thing a shopper wants after paying: is the store on it, and what is in my order. The seller is shown by name with a chat icon; the item list sits right under the hero (sold-by-weight items say so); how you get it is a single row; progress is collapsed to the current step; the reference is last.' }, Hd('Order'),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Packing', 'Zelenyi Dvor is packing your order', 'Usually ready within 2 hours. We will tell you when it is.'),
+   Store(), Items(5),
+   h(C.Group, { title: 'How you get it' }, h(C.ListRow, { icon: 'pin', title: 'Pickup · Today 17:00–19:00', meta: 'Pyatnitskaya St 25 (MSK)', chevron: false })),
+   h(C.Group, { title: 'Progress' }, D('cn-row', { alignItems: 'flex-start', padding: 16 }, h(C.OrderTimeline, { steps: [Plus('Placed', '15:42', 'done'), Plus('Accepted', '15:44', 'done'), Plus('Packing', null, 'now'), Plus('Ready for pickup'), Plus('Collected')] }))),
+   Summary(), Ref())),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary', icon: 'chat' }, 'Chat with the seller')));
+
+var P2 = h(C.Phone, { caption: '2 · Ready for pickup. The code and the window lead. Mart orders wait for the shopper (the hero says until when); the items collapse to one row so the code stays above the fold. Not collected in time is amber, never red.' }, Hd('Order'),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Ready for pickup', 'Collect until Saturday 19:00', 'Show the code at the counter.'),
+   D('cn-panel', { gap: 10 }, h('h3', null, 'Pickup code'), D('cn-code', { fontSize: 36, textAlign: 'center', padding: '8px 0' }, '4 8 2 7'), D('cn-row', { padding: 0, minHeight: 0 }, h(C.Icon, { name: 'pin', size: 16 }), D('cn-row-meta', { color: 'var(--ink)' }, 'Zelenyi Dvor · Pyatnitskaya St 25')), h(C.Button, { size: 'sm', variant: 'secondary', icon: 'pin' }, 'Open in maps')),
+   Store(), h(C.Group, null, h(C.ListRow, { icon: 'bag', title: '5 items', meta: 'Sunflower oil, Buckwheat, Tomatoes and 2 more' })),
+   h(C.Group, { title: 'Progress' }, D('cn-row', { alignItems: 'flex-start', padding: 16 }, h(C.OrderTimeline, { steps: [Plus('Placed', '15:42', 'done'), Plus('Packed', '16:31', 'done'), Plus('Ready for pickup', '16:33', 'now'), Plus('Collected')] }))), Ref())),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary', icon: 'chat' }, 'Chat with the seller')));
+
+var P3 = h(C.Phone, { caption: '3 · Delivered. Quiet success: a check, the day, then the next actions: Buy again (refills the cart from this order with current prices), rate the seller, receipt. Report a problem is always one tap away and attaches the order.' }, Hd('Order'),
+  Sc({ gap: 16 }, Pad({ gap: 16 }, Hero('Delivered', 'Delivered Saturday, 14:20', 'Thank you for shopping with Zelenyi Dvor.'),
+   h(C.Group, null, h(C.ListRow, { icon: 'swap', title: 'Buy again', meta: 'Adds these 5 items to your cart' }), h(C.ListRow, { icon: 'star', title: 'Rate Zelenyi Dvor' })),
+   Store(), Items(5), Summary(),
+   h(C.Group, null, h(C.ListRow, { icon: 'receipt', title: 'Download receipt' }), h(C.ListRow, { icon: 'support', title: 'Report a problem', meta: 'Something missing or not as described' })), Ref())));
+
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var P4 = h(C.Phone, { caption: '4 · Chat with the seller, on the order. The order is pinned at the top so neither side has to ask which one; quick replies cover what Mart shoppers ask (is it fresh, can you add something, can I collect later). Messages notify both sides; the thread is kept with the order.' }, Hd('Zelenyi Dvor'),
+  D(null, { margin: '0 16px 8px' }, h(C.Group, null, h(C.ListRow, { icon: 'bag', title: 'Order CT-61207 · 5 items', meta: 'Packing · pickup today 17:00', trail: h(C.StatusBadge, { tone: 'warning', plain: true }, 'Packing') }))),
+  Sc({ gap: 10, padding: '0 16px', flex: 1 }, Them('Hello! Your order is being packed. The tomatoes are weighed, so the total may differ by a few roubles.', '15:50'), Me('Fine. Can you put the bread in a separate bag?', '15:52'), Them('Of course.', '15:53')),
+  D('cn-hscroll', { padding: '4px 16px' }, h(C.Chip, null, 'Is it fresh?'), h(C.Chip, null, 'Can I collect later?'), h(C.Chip, null, 'Please add an item')),
+  h(C.StickyBar, null, h(C.Field, { placeholder: 'Message Zelenyi Dvor' })));
+
+mount(Row4(P1, P2, P3, P4));
+</script>
+</body></html>

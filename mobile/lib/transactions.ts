@@ -1,3 +1,4 @@
+import { shortName } from "@/lib/short-name"
 import { resolveTransactionListLine, transactionListLineIconKind, type TransactionListLineIconKind } from "@ciuna/shared"
 import type { CombinedTransaction } from "./types"
 
@@ -157,8 +158,8 @@ export function transactionTitle(tx: CombinedTransaction, t: TFunc): string {
   if (snap && typeof snap.productTitle === "string" && snap.productTitle.trim()) return snap.productTitle
   if (tx.recipient?.full_name?.trim()) {
     return t("orders.rowSentTo", {
-      name: tx.recipient.full_name,
-      defaultValue: `Sent to ${tx.recipient.full_name}`,
+      name: shortName(tx.recipient.full_name),
+      defaultValue: `Sent to ${shortName(tx.recipient.full_name)}`,
     })
   }
   if (tx.delivery_address_line?.trim()) return tx.delivery_address_line
