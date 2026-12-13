@@ -1058,7 +1058,8 @@
       "swift_bic": "例如：NWBKGB2L"
     },
     "confirmDeleteTitleNamed": "删除 {{name}}？",
-    "failedDelete": "无法删除，请重试。"
+    "failedDelete": "无法删除，请重试。",
+    "addShort": "添加"
   },
   "referrals": {
     "pageTitle": "合作伙伴与推荐",
@@ -1997,7 +1998,14 @@
     "currencyNote": "额度适用于以 {{currency}} 发送的转账。",
     "err_LIMIT_EXCEEDED": "此笔转账超过本月剩余额度（{{remaining}}）。额度将于 {{date}} 重置。请在“更多”中查看额度。",
     "err_ABOVE_MAX_TRANSFER": "单笔最高可汇出 {{max}}。",
-    "err_BELOW_MIN_TRANSFER": "单笔最低需汇出 {{min}}。"
+    "err_BELOW_MIN_TRANSFER": "单笔最低需汇出 {{min}}。",
+    "sentThisMonth": "本月已发送",
+    "leftOf": "{{limit}} 中还剩 {{left}}。{{date}} 重置。",
+    "raiseTo": "提高到 {{amount}}",
+    "raise": "提高额度",
+    "verifyYourIdentity": "验证你的身份",
+    "verifyYourAddress": "验证你的地址",
+    "verifyShort": "验证"
   },
   "deleteAccount": {
     "title": "删除账户",

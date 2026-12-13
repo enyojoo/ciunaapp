@@ -871,7 +871,8 @@
       "swift_bic": "ej. NWBKGB2L"
     },
     "confirmDeleteTitleNamed": "¿Eliminar a {{name}}?",
-    "failedDelete": "No se pudo eliminar. Inténtalo de nuevo."
+    "failedDelete": "No se pudo eliminar. Inténtalo de nuevo.",
+    "addShort": "Añadir"
   },
   "referrals": {
     "pageTitle": "Referidos",
@@ -1997,7 +1998,14 @@
     "currencyNote": "Los límites se aplican a las transferencias enviadas en {{currency}}.",
     "err_LIMIT_EXCEEDED": "Esta transferencia supera lo que te queda este mes ({{remaining}}). Tu límite se restablece el {{date}}. Mira Límites en Más.",
     "err_ABOVE_MAX_TRANSFER": "Lo máximo que puedes enviar de una vez es {{max}}.",
-    "err_BELOW_MIN_TRANSFER": "Lo mínimo que puedes enviar de una vez es {{min}}."
+    "err_BELOW_MIN_TRANSFER": "Lo mínimo que puedes enviar de una vez es {{min}}.",
+    "sentThisMonth": "Enviado este mes",
+    "leftOf": "Quedan {{left}} de {{limit}}. Se reinicia el {{date}}.",
+    "raiseTo": "Subir a {{amount}}",
+    "raise": "Subir tu límite",
+    "verifyYourIdentity": "Verifica tu identidad",
+    "verifyYourAddress": "Verifica tu dirección",
+    "verifyShort": "Verificar"
   },
   "deleteAccount": {
     "title": "Eliminar cuenta",

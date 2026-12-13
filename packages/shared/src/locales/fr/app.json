@@ -871,7 +871,8 @@
       "swift_bic": "ex. : NWBKGB2L"
     },
     "confirmDeleteTitleNamed": "Supprimer {{name}} ?",
-    "failedDelete": "Suppression impossible. Réessayez."
+    "failedDelete": "Suppression impossible. Réessayez.",
+    "addShort": "Ajouter"
   },
   "referrals": {
     "pageTitle": "Parrainage",
@@ -1997,7 +1998,14 @@
     "currencyNote": "Les plafonds s’appliquent aux transferts envoyés en {{currency}}.",
     "err_LIMIT_EXCEEDED": "Ce transfert dépasse ce qu’il vous reste ce mois-ci ({{remaining}}). Votre plafond se réinitialise le {{date}}. Voir Plafonds dans Plus.",
     "err_ABOVE_MAX_TRANSFER": "Le maximum par transfert est de {{max}}.",
-    "err_BELOW_MIN_TRANSFER": "Le minimum par transfert est de {{min}}."
+    "err_BELOW_MIN_TRANSFER": "Le minimum par transfert est de {{min}}.",
+    "sentThisMonth": "Envoyé ce mois-ci",
+    "leftOf": "{{left}} restants sur {{limit}}. Remise à zéro le {{date}}.",
+    "raiseTo": "Passer à {{amount}}",
+    "raise": "Relever votre limite",
+    "verifyYourIdentity": "Vérifiez votre identité",
+    "verifyYourAddress": "Vérifiez votre adresse",
+    "verifyShort": "Vérifier"
   },
   "deleteAccount": {
     "title": "Supprimer le compte",

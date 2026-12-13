@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Check } from "lucide-react-native"
+import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { LoadError } from "@/components/load-error"
-import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
 import { formatCardPrice } from "@/lib/money"
@@ -41,6 +42,7 @@ export default function LimitsScreen() {
   const tone = reached ? colors.danger : close ? colors.warningText : colors.primary
   const date = c ? new Date(c.resetsAt).toLocaleDateString(i18n.language, { dateStyle: "medium" }) : ""
   const next = data.level < 3 ? (data.level === 1 ? "identity" : "address") : null
+  const nextRow = data.levels.find((l) => l.level === data.level + 1)
 
   return (
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
@@ -51,24 +53,18 @@ export default function LimitsScreen() {
       ) : null}
 
       <View style={styles.plate}>
-        <Text style={styles.label}>{t("limits.thisMonth", { defaultValue: "This month" })}</Text>
+        <Text style={styles.label}>{t("limits.sentThisMonth", { defaultValue: "Sent this month" })}</Text>
         {c ? (
           <>
-            <Text style={[styles.big, reached && { color: colors.danger }]}>{t("limits.left", { amount: money(c.remaining, c.currency), defaultValue: "{{amount}} left" })}</Text>
+            <Text style={[styles.big, reached && { color: colors.danger }]}>{money(c.used, c.currency)}</Text>
             <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: pct }}>
               <View style={[styles.fill, { width: `${pct}%`, backgroundColor: tone }]} />
             </View>
-            <Text style={styles.meta}>{t("limits.usedOf", { used: money(c.used, c.currency), limit: money(c.monthly_amount, c.currency), defaultValue: "{{used}} of {{limit}} used" })}</Text>
-            <Text style={styles.meta}>{t("limits.resets", { date, defaultValue: "Resets {{date}}" })}</Text>
+            <Text style={styles.meta}>
+              {t("limits.leftOf", { left: money(Math.max(0, c.remaining), c.currency), limit: money(c.monthly_amount, c.currency), date, defaultValue: "{{left}} left of {{limit}}. Resets {{date}}." })}
+            </Text>
             {reached ? <Text style={[styles.note, { color: colors.danger }]}>{t("limits.reached", { defaultValue: "You have reached this month's limit." })}</Text> : null}
             {close ? <Text style={[styles.note, { color: colors.warningText }]}>{t("limits.close", { defaultValue: "You are close to this month's limit." })}</Text> : null}
-            {c.min_per_transfer != null || c.max_per_transfer != null ? (
-              <View style={styles.perTransfer}>
-                <Text style={styles.label}>{t("limits.perTransfer", { defaultValue: "Per transfer" })}</Text>
-                {c.min_per_transfer != null ? <Text style={styles.meta}>{`${t("limits.minimum", { defaultValue: "Minimum" })}: ${money(c.min_per_transfer, c.currency)}`}</Text> : null}
-                {c.max_per_transfer != null ? <Text style={styles.meta}>{`${t("limits.maximum", { defaultValue: "Maximum" })}: ${money(c.max_per_transfer, c.currency)}`}</Text> : null}
-              </View>
-            ) : null}
             <Text style={styles.hint}>{t("limits.currencyNote", { currency: c.currency, defaultValue: "Limits apply to transfers sent in {{currency}}." })}</Text>
           </>
         ) : (
@@ -76,38 +72,35 @@ export default function LimitsScreen() {
         )}
       </View>
 
-      {data.levels.length > 0 ? (
-        <View style={styles.plate}>
-          <Text style={styles.label}>{t("limits.levels", { defaultValue: "Levels" })}</Text>
-          {[1, 2, 3].map((n) => {
-            const row = data.levels.find((l) => l.level === n)
-            const mine = n === data.level
-            return (
-              <View key={n} style={[styles.level, mine && styles.levelMine]}>
-                <View style={styles.levelBody}>
-                  <Text style={styles.levelName}>{t(`limits.level${n}`, { defaultValue: `Level ${n}` })}</Text>
-                  {row ? <Text style={styles.meta}>{t("limits.monthly", { amount: money(row.monthly_amount, row.currency), defaultValue: "{{amount}} a month" })}</Text> : null}
-                </View>
-                {n < data.level ? <Check size={18} color={colors.success} strokeWidth={2.4} /> : mine ? <Text style={styles.you}>{t("limits.yourLevel", { defaultValue: "Your level" })}</Text> : null}
-              </View>
-            )
-          })}
+      {next && !data.inReview ? (
+        <View style={styles.alert}>
+          <Icon name="shield" size={24} color={colors.primaryText} />
+          <View style={styles.alertBody}>
+            <Text style={styles.alertTitle}>
+              {nextRow ? t("limits.raiseTo", { amount: money(nextRow.monthly_amount, nextRow.currency), defaultValue: "Raise to {{amount}}" }) : t("limits.raise", { defaultValue: "Raise your limit" })}
+            </Text>
+            <Text style={styles.meta}>{next === "identity" ? t("limits.verifyYourIdentity", { defaultValue: "Verify your identity" }) : t("limits.verifyYourAddress", { defaultValue: "Verify your address" })}</Text>
+          </View>
+          <Button size="sm" fullWidth={false} label={t("limits.verifyShort", { defaultValue: "Verify" })} onPress={() => router.push((next === "identity" ? "/verification/identity" : "/verification/address") as never)} />
         </View>
+      ) : !next ? (
+        <Text style={styles.hint}>{t("limits.highest", { defaultValue: "You are at the highest level. Contact support to change your limit." })}</Text>
       ) : null}
 
-      {next ? (
-        <PrimaryButton
-          label={next === "identity" ? t("limits.verifyIdentity", { defaultValue: "Verify identity" }) : t("limits.verifyAddress", { defaultValue: "Verify address" })}
-          onPress={() => router.push((next === "identity" ? "/verification/identity" : "/verification/address") as never)}
-        />
-      ) : (
-        <Text style={styles.hint}>{t("limits.highest", { defaultValue: "You are at the highest level. Contact support to change your limit." })}</Text>
-      )}
+      {c && (c.min_per_transfer != null || c.max_per_transfer != null) ? (
+        <ListGroup title={t("limits.perTransfer", { defaultValue: "Per transfer" })}>
+          {c.min_per_transfer != null ? <ListRow title={t("limits.minimum", { defaultValue: "Minimum" })} value={money(c.min_per_transfer, c.currency)} chevron={false} /> : null}
+          {c.max_per_transfer != null ? <ListRow title={t("limits.maximum", { defaultValue: "Maximum" })} value={money(c.max_per_transfer, c.currency)} chevron={false} /> : null}
+        </ListGroup>
+      ) : null}
     </ScreenScroll>
   )
 }
 
 const styles = StyleSheet.create({
+  alert: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, padding: 16, borderRadius: radius.card, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.primaryBorder },
+  alertBody: { flex: 1, minWidth: 0, gap: 2 },
+  alertTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
   skeleton: { margin: 16, height: 240, borderRadius: radius.card, backgroundColor: colors.paper },
   banner: { marginBottom: 12, padding: 12, borderRadius: radius.row, backgroundColor: colors.warningSurface },
   bannerText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.warningText },

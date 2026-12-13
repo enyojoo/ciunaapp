@@ -1058,7 +1058,8 @@
       "swift_bic": "e.g., NWBKGB2L"
     },
     "confirmDeleteTitleNamed": "Delete {{name}}?",
-    "failedDelete": "Could not delete. Try again."
+    "failedDelete": "Could not delete. Try again.",
+    "addShort": "Add"
   },
   "referrals": {
     "pageTitle": "Affiliates & Referrals",
@@ -1997,7 +1998,14 @@
     "currencyNote": "Limits apply to transfers sent in {{currency}}.",
     "err_LIMIT_EXCEEDED": "This transfer is more than you have left this month ({{remaining}}). Your limit resets {{date}}. See Limits in More.",
     "err_ABOVE_MAX_TRANSFER": "The most you can send at once is {{max}}.",
-    "err_BELOW_MIN_TRANSFER": "The least you can send at once is {{min}}."
+    "err_BELOW_MIN_TRANSFER": "The least you can send at once is {{min}}.",
+    "sentThisMonth": "Sent this month",
+    "leftOf": "{{left}} left of {{limit}}. Resets {{date}}.",
+    "raiseTo": "Raise to {{amount}}",
+    "raise": "Raise your limit",
+    "verifyYourIdentity": "Verify your identity",
+    "verifyYourAddress": "Verify your address",
+    "verifyShort": "Verify"
   },
   "deleteAccount": {
     "title": "Delete account",

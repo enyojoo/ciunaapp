@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react"
-import { StyleSheet, View } from "react-native"
+import { Platform, StyleSheet, View } from "react-native"
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable"
 import { AppText } from "@/components/ui/app-text"
 import { Icon, type IconName } from "@/components/ui/icon"
@@ -21,10 +21,24 @@ export type SwipeAction = {
 export function SwipeRow({ children, actions, rounded = 0 }: { children: ReactNode; actions: SwipeAction[]; /** Corner radius of the row, so the revealed actions match its right edge. */ rounded?: number }) {
   const ref = useRef<SwipeableMethods>(null)
   if (actions.length === 0) return <>{children}</>
+  // No swipe on web (the revealed actions would sit open beside the row): the actions become small buttons at the end of the row.
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.webRow}>
+        <View style={styles.webBody}>{children}</View>
+        {actions.map((a) => (
+          <PressableScale key={a.label} accessibilityRole="button" accessibilityLabel={a.label} onPress={a.onPress} style={styles.webAction}>
+            <Icon name={a.icon} size={18} color={a.tone === "neutral" ? colors.neutralText : colors.danger} />
+          </PressableScale>
+        ))}
+      </View>
+    )
+  }
   return (
     <ReanimatedSwipeable
       ref={ref}
       friction={2}
+      containerStyle={styles.clip}
       rightThreshold={40}
       overshootRight={false}
       onSwipeableWillOpen={() => haptic.selection()}
@@ -57,6 +71,10 @@ export function SwipeRow({ children, actions, rounded = 0 }: { children: ReactNo
 }
 
 const styles = StyleSheet.create({
+  clip: { overflow: "hidden" },
+  webRow: { flexDirection: "row", alignItems: "center" },
+  webBody: { flex: 1, minWidth: 0 },
+  webAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: space.sm },
   actions: { flexDirection: "row", overflow: "hidden" },
   action: { width: 80, alignItems: "center", justifyContent: "center", gap: space.xs },
 })

@@ -2,12 +2,17 @@ import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
-import { useRouter } from "expo-router"
+import { Stack, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { Plus, Search, Trash2 } from "lucide-react-native"
+import { Search } from "lucide-react-native"
 import { Avatar } from "@/components/avatar"
 import { CurrencyFlag } from "@/components/currency-flag"
+import { FlagIcon } from "@/components/flag-icon"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { SwipeRow } from "@/components/ui/swipe-row"
+import { flagCountryForCurrency } from "@/lib/currency-flag-country"
+import type { RecipientRow } from "@/lib/types"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { maskAccount } from "@/lib/mask-account"
@@ -20,7 +25,7 @@ import { useRecipients } from "@/lib/use-recipients"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 export default function RecipientsScreen() {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
   const { showError } = useToast()
@@ -54,12 +59,35 @@ export default function RecipientsScreen() {
     mutate((prev) => (prev || []).filter((r) => r.id !== id))
   }
 
+  const lang = i18n.language || "en"
+  // Recipients are grouped by the country of their currency, A to Z.
+  const groups = useMemo(() => {
+    const byCountry = new Map<string, RecipientRow[]>()
+    for (const r of filtered) {
+      const key = flagCountryForCurrency(r.currency || "") || "_"
+      byCountry.set(key, [...(byCountry.get(key) || []), r])
+    }
+    const name = (code: string) => {
+      try {
+        return code === "_" ? "" : new Intl.DisplayNames([lang], { type: "region" }).of(code) || code
+      } catch {
+        return code
+      }
+    }
+    return [...byCountry.entries()].map(([code, list]) => ({ code, name: name(code), list })).sort((x, y) => x.name.localeCompare(y.name, lang))
+  }, [filtered, lang])
+
   return (
     <ScreenScroll edges={["left", "right"]}>
-      <Pressable style={styles.addBtn} onPress={() => router.push("/recipients/form")}>
-        <Plus size={18} color={colors.onPrimary} strokeWidth={2.4} />
-        <Text style={styles.addBtnText}>{t("recipients.addRecipient")}</Text>
-      </Pressable>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable onPress={() => router.push("/recipients/form")} accessibilityRole="button" style={styles.addPill}>
+              <Text style={styles.addPillText}>{t("recipients.addShort", { defaultValue: "Add" })}</Text>
+            </Pressable>
+          ),
+        }}
+      />
 
       <View style={[styles.searchBox, searchFocus.boxStyle]}>
         <Search size={16} color={colors.muted} />
@@ -88,43 +116,31 @@ export default function RecipientsScreen() {
           body={query ? undefined : t("recipients.emptyAddHint")}
         />
       ) : (
-        filtered.map((r) => (
-          <View key={r.id} style={styles.card}>
-            <Pressable
-              onPress={() => router.push(`/recipients/form?id=${r.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={r.full_name}
-              style={styles.cardTap}
-            >
-            <View style={styles.avatarWrap}>
-              <Avatar name={r.full_name} size={48} />
-              {r.currency ? (
-                <View style={styles.flagBadge}>
-                  <CurrencyFlag code={r.currency} size={16} />
+        groups.map((g) => (
+          <View key={g.code}>
+            {g.name ? (
+              <View style={styles.groupHead}>
+                <FlagIcon code={g.code} size={16} />
+                <Text style={styles.groupTitle}>{g.name}</Text>
+              </View>
+            ) : null}
+            <ListGroup>
+              {g.list.map((r) => (
+                <View key={r.id} style={styles.rowBg}>
+                <SwipeRow actions={[{ label: t("a11y.delete", { defaultValue: "Delete" }), icon: "trash", tone: "danger", onPress: () => remove(r.id) }]}>
+                  <ListRow
+                    title={r.full_name}
+                    subtitle={[r.bank_name, maskAccount(r.account_number || r.iban)].filter(Boolean).join(" · ")}
+                    leading={<Avatar name={r.full_name} size={44} />}
+                    trailing={r.currency ? <CurrencyFlag code={r.currency} size={22} /> : undefined}
+                    chevron={false}
+                    onPress={() => router.push(`/recipients/form?id=${r.id}`)}
+                    accessibilityLabel={r.full_name}
+                  />
+                </SwipeRow>
                 </View>
-              ) : null}
-            </View>
-            <View style={styles.cardBody}>
-              <Text style={styles.name} numberOfLines={1}>
-                {r.full_name}
-              </Text>
-              <Text style={styles.meta} numberOfLines={1}>
-                {[r.bank_name, maskAccount(r.account_number || r.iban)].filter(Boolean).join(" · ")}
-              </Text>
-            </View>
-            </Pressable>
-            <View style={styles.cardActions}>
-              <Pressable
-                onPress={() => remove(r.id)}
-                style={styles.iconBtn}
-                hitSlop={8}
-                disabled={deletingId === r.id}
-                accessibilityRole="button"
-                accessibilityLabel={t("a11y.delete", { defaultValue: "Delete" })}
-              >
-                <Trash2 size={16} color={colors.danger} strokeWidth={2} />
-              </Pressable>
-            </View>
+              ))}
+            </ListGroup>
           </View>
         ))
       )}
@@ -147,6 +163,11 @@ export default function RecipientsScreen() {
 }
 
 const styles = StyleSheet.create({
+  rowBg: { backgroundColor: colors.surface },
+  addPill: { height: 34, paddingHorizontal: 16, borderRadius: 17, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginRight: 12 },
+  addPillText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary },
+  groupHead: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, marginBottom: 6 },
+  groupTitle: { fontSize: typeSize.caption, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: colors.muted },
   center: { paddingVertical: 60, alignItems: "center" },
   cardTap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
   skeletonCard: { height: 82, backgroundColor: colors.neutralSurface, borderColor: colors.neutralSurface },
