@@ -625,7 +625,8 @@
       "err_EMPTY": "Écrivez d’abord un message.",
       "err_GENERIC": "Une erreur est survenue. Veuillez réessayer.",
       "markResolved": "Marquer comme résolu",
-      "about": "Concernant"
+      "about": "Concernant",
+      "threadTitle": "Demande"
     },
     "messageUs": "Écrivez-nous",
     "messageUsHint": "Nous répondons ici et par notification.",

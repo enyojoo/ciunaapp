@@ -121,13 +121,14 @@ export default function RootLayout() {
                       <Stack.Screen name="food" />
                       <Stack.Screen name="mart" />
                       <Stack.Screen name="experts" />
-                      <Stack.Screen name="security" options={{ headerShown: true, title: "" }} />
-                      <Stack.Screen name="notifications" options={{ headerShown: true, title: "" }} />
-                      <Stack.Screen name="delete-account" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="security" options={{ headerShown: true, title: t("security.title") }} />
+                      <Stack.Screen name="notifications" options={{ headerShown: true, title: t("notifications.title") }} />
+                      <Stack.Screen name="delete-account" options={{ headerShown: true, title: t("deleteAccount.title") }} />
                       <Stack.Screen name="support" options={{ headerShown: true, title: t("support.title") }} />
                       <Stack.Screen name="support/requests" options={{ headerShown: true, title: t("support.req.myRequests") }} />
                       <Stack.Screen name="support/new" options={{ headerShown: true, title: t("support.req.newRequest") }} />
-                      <Stack.Screen name="support/[id]" options={{ headerShown: true, title: "" }} />
+                      <Stack.Screen name="support/[id]" options={{ headerShown: true, title: t("support.req.threadTitle") }} />
+                      <Stack.Screen name="legal" options={{ headerShown: true, title: t("more.legal", { ns: "common", defaultValue: "Legal" }) }} />
                       <Stack.Screen name="recipients/index" options={{ headerShown: true, title: t("recipients.title") }} />
                       <Stack.Screen name="recipients/form" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="profile" options={{ headerShown: true, title: t("profile.title") }} />

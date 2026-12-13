@@ -63,7 +63,6 @@ export default function NotificationsScreen() {
 
   return (
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
-      <Text style={ui.title}>{t("notifications.title")}</Text>
       <Text style={[ui.subtitle, styles.lead]}>{t("notifications.lead")}</Text>
       <GroupCard>
         {KEYS.map((k, i) => (

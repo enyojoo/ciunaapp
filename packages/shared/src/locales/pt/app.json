@@ -815,7 +815,8 @@
       "err_EMPTY": "Escreva uma mensagem primeiro.",
       "err_GENERIC": "Algo deu errado. Tente novamente.",
       "markResolved": "Marcar como resolvido",
-      "about": "Sobre"
+      "about": "Sobre",
+      "threadTitle": "Solicitação"
     },
     "messageUs": "Fale conosco",
     "messageUsHint": "Respondemos aqui e por notificação.",

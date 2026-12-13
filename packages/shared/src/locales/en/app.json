@@ -815,7 +815,8 @@
       "err_EMPTY": "Write a message first.",
       "err_GENERIC": "Something went wrong. Please try again.",
       "markResolved": "Mark resolved",
-      "about": "About"
+      "about": "About",
+      "threadTitle": "Request"
     },
     "messageUs": "Message us",
     "messageUsHint": "We reply here and by push.",

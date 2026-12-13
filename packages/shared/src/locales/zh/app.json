@@ -815,7 +815,8 @@
       "err_EMPTY": "请先输入消息。",
       "err_GENERIC": "出了点问题，请重试。",
       "markResolved": "标记为已解决",
-      "about": "关于"
+      "about": "关于",
+      "threadTitle": "请求"
     },
     "messageUs": "联系我们",
     "messageUsHint": "我们会在此处和通过推送回复。",
