@@ -2122,5 +2122,17 @@
     "expiresIn": "{{time}} 后过期",
     "search": "搜索",
     "showMore": "再显示 {{count}} 条"
+  },
+  "detail": {
+    "progress": "进度",
+    "showAll": "显示全部步骤",
+    "hideAll": "收起步骤",
+    "copy": "复制",
+    "details": "详情",
+    "to": "收款人",
+    "summary": "摘要",
+    "helpTransfer": "获取此笔汇款的帮助",
+    "transfer": "汇款",
+    "order": "订单"
   }
 }

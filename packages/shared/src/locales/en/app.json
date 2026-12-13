@@ -2122,5 +2122,17 @@
     "expiresIn": "Expires in {{time}}",
     "search": "Search",
     "showMore": "Show {{count}} more"
+  },
+  "detail": {
+    "progress": "Progress",
+    "showAll": "Show all steps",
+    "hideAll": "Hide steps",
+    "copy": "Copy",
+    "details": "Details",
+    "to": "To",
+    "summary": "Summary",
+    "helpTransfer": "Get help with this transfer",
+    "transfer": "Transfer",
+    "order": "Order"
   }
 }

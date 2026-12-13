@@ -2136,5 +2136,17 @@
     "expiresIn": "Истекает через {{time}}",
     "search": "Поиск",
     "showMore": "Показать ещё {{count}}"
+  },
+  "detail": {
+    "progress": "Ход",
+    "showAll": "Показать все шаги",
+    "hideAll": "Скрыть шаги",
+    "copy": "Копировать",
+    "details": "Детали",
+    "to": "Кому",
+    "summary": "Итого",
+    "helpTransfer": "Помощь по этому переводу",
+    "transfer": "Перевод",
+    "order": "Заказ"
   }
 }

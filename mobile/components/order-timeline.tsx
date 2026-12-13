@@ -1,8 +1,6 @@
-import { StyleSheet, Text, View } from "react-native"
-import { Check } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { pickupStage, type DeliveryArrangement } from "@ciuna/shared"
-import { colors, type as typeSize } from "@/lib/theme"
+import { CollapsedProgress, type ProgressStep } from "@/components/detail-kit"
 
 type Props = {
   order: {
@@ -127,47 +125,7 @@ export function OrderTimeline({ order }: Props) {
     refunded: fmt(at("refund")),
   }
 
-  return (
-    <View accessibilityRole="list" style={styles.list}>
-      {steps.map((s, i) => (
-        <View key={s.key} style={styles.row} accessibilityRole="text">
-          <View style={styles.rail}>
-            <View style={[styles.dot, dotStyle(s.state)]}>
-              {s.state === "done" ? <Check size={11} color={colors.onPrimary} strokeWidth={3} /> : null}
-            </View>
-            {i < steps.length - 1 ? <View style={[styles.line, s.state === "done" && styles.lineDone]} /> : null}
-          </View>
-          <View style={styles.body}>
-            <Text style={[styles.label, s.state === "upcoming" && styles.labelMuted, s.state === "stopped" && styles.labelStop]}>
-              {s.label}
-            </Text>
-            {s.state !== "upcoming" && times[s.key] ? <Text style={styles.time}>{times[s.key]}</Text> : null}
-            {s.note ? <Text style={[styles.time, s.noteWarn && styles.noteWarn]}>{s.note}</Text> : null}
-          </View>
-        </View>
-      ))}
-    </View>
-  )
+  const progress: ProgressStep[] = steps.map((s) => ({ key: s.key, label: s.label, state: s.state, note: s.note, noteWarn: s.noteWarn, time: s.state !== "upcoming" && times[s.key] ? times[s.key] : undefined }))
+  return <CollapsedProgress steps={progress} />
 }
 
-function dotStyle(state: Step["state"]) {
-  if (state === "done") return { backgroundColor: colors.success, borderColor: colors.success }
-  if (state === "current") return { backgroundColor: colors.surface, borderColor: colors.primary }
-  if (state === "stopped") return { backgroundColor: colors.surface, borderColor: colors.danger }
-  return { backgroundColor: colors.surface, borderColor: colors.border }
-}
-
-const styles = StyleSheet.create({
-  list: { gap: 0 },
-  row: { flexDirection: "row", gap: 12, minHeight: 44 },
-  rail: { width: 18, alignItems: "center" },
-  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  line: { flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 2 },
-  lineDone: { backgroundColor: colors.success },
-  body: { flex: 1, paddingBottom: 14, gap: 2 },
-  label: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  labelMuted: { color: colors.muted, fontWeight: "500" },
-  labelStop: { color: colors.danger },
-  time: { fontSize: typeSize.meta, color: colors.muted },
-  noteWarn: { color: colors.warningText },
-})

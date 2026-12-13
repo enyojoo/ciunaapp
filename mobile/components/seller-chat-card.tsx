@@ -1,44 +1,37 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Image } from "expo-image"
 import { useRouter } from "expo-router"
-import { ChevronRight, MessageCircle } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
+import { Avatar } from "@/components/avatar"
 import { PrimaryButton } from "@/components/primary-button"
+import { DesignIcon } from "@/components/ui/icon"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { useChatUnread } from "@/lib/order-chat"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
-/** "Message seller" row on the order screen. A dot shows when the seller has written and it has not been read. */
-export function SellerChatCard({ orderId, sellerName, photoUrl }: { orderId: string; sellerName?: string | null; photoUrl?: string | null }) {
+/** The vendor row (MobileActivity order detail): photo, name, a line under it, a chat icon. A dot shows new messages. */
+export function SellerChatCard({ orderId, sellerName, photoUrl, meta }: { orderId: string; sellerName?: string | null; photoUrl?: string | null; meta?: string | null }) {
   const { t } = useTranslation("app")
   const router = useRouter()
   const { unread, unavailable } = useChatUnread(orderId)
   if (unavailable) return null
   const label = t("chat.messageSeller", { defaultValue: "Message seller" })
   return (
-    <Pressable
-      onPress={() => router.push(`/orders/${orderId}/chat` as never)}
-      accessibilityRole="button"
-      accessibilityLabel={unread > 0 ? `${label}. ${t("chat.unreadAria", { defaultValue: "New messages" })}` : label}
-      style={styles.card}
-    >
-      <View style={styles.icon}>
-        {photoUrl ? (
-          <Image source={{ uri: photoUrl }} style={styles.photo} contentFit="cover" />
-        ) : (
-          <MessageCircle size={20} color={colors.primaryText} strokeWidth={2.2} />
-        )}
-        {unread > 0 ? <View style={styles.dot} /> : null}
-      </View>
-      <View style={styles.body}>
-        <Text style={styles.title}>{label}</Text>
-        <Text style={styles.hint} numberOfLines={1}>
-          {unread > 0
-            ? t("chat.unreadAria", { defaultValue: "New messages" })
-            : sellerName || t("chat.messageSellerHint", { defaultValue: "Ask about your order" })}
-        </Text>
-      </View>
-      <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
-    </Pressable>
+    <ListGroup>
+      <ListRow
+        title={sellerName || label}
+        subtitle={unread > 0 ? t("chat.unreadAria", { defaultValue: "New messages" }) : meta || t("chat.messageSellerHint", { defaultValue: "Ask about your order" })}
+        leading={<Avatar name={sellerName || "?"} size={40} uri={photoUrl} />}
+        trailing={
+          <View>
+            <DesignIcon name="chat" size={20} color={colors.text} />
+            {unread > 0 ? <View style={styles.dot} /> : null}
+          </View>
+        }
+        chevron={false}
+        onPress={() => router.push(`/orders/${orderId}/chat` as never)}
+        accessibilityLabel={unread > 0 ? `${label}. ${t("chat.unreadAria", { defaultValue: "New messages" })}` : label}
+      />
+    </ListGroup>
   )
 }
 

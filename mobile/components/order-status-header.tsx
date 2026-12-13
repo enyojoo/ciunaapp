@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native"
 import { CheckCircle2, Clock, CreditCard, MapPin, Package, Truck, XCircle } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { deliveryRequestStage, pickupStage, type DeliveryArrangement } from "@ciuna/shared"
+import { DetailHero } from "@/components/detail-kit"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 type OrderLike = {
@@ -31,7 +32,7 @@ const TONE: Record<string, { bg: string; fg: string; Icon: typeof Package }> = {
 }
 
 /** One icon, one status badge and a plain sentence: where this order is right now. */
-export function OrderStatusHeader({ order, reason }: { order: OrderLike; /** Why it was cancelled, when known. */ reason?: string }) {
+export function OrderStatusHeader({ order, reason, onChat }: { order: OrderLike; /** Why it was cancelled, when known. */ reason?: string; /** The hero's one action: open the chat with the seller. */ onChat?: () => void }) {
   const { t } = useTranslation("app")
   // An unpaid order whose payment window closed stays `awaiting_payment` on fulfilment; show it as expired so the
   // header and the payment line below never disagree.
@@ -46,23 +47,13 @@ export function OrderStatusHeader({ order, reason }: { order: OrderLike; /** Why
     : request === "arranged" ? "dr_arranged"
     : null
   const state = paymentExpired ? "expired" : special || (order.fulfillment_state in TONE ? order.fulfillment_state : "awaiting_payment")
-  const tone = TONE[state]!
-  const Icon = tone.Icon
   return (
-    <View style={styles.card}>
-      <View style={[styles.icon, { backgroundColor: tone.bg }]}>
-        <Icon size={22} color={tone.fg} strokeWidth={2.2} />
-      </View>
-      <View style={styles.body}>
-        <View style={[styles.badge, { backgroundColor: tone.bg }]}>
-          <Text style={[styles.badgeText, { color: tone.fg }]}>
-            {t(`marketplace.${state}`, { defaultValue: state })}
-          </Text>
-        </View>
-        <Text style={styles.line}>{t(`marketplace.statusLine.${state}`, { defaultValue: "" })}</Text>
-        {reason ? <Text style={styles.reason}>{reason}</Text> : null}
-      </View>
-    </View>
+    <DetailHero
+      eyebrow={t(`marketplace.${state}`, { defaultValue: state })}
+      title={t(`marketplace.statusLine.${state}`, { defaultValue: "" })}
+      sub={reason}
+      action={onChat ? { label: t("chat.messageSeller", { defaultValue: "Message seller" }), onPress: onChat } : undefined}
+    />
   )
 }
 

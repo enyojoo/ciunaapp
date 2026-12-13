@@ -29,6 +29,7 @@ import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
+import { IconWell, ListRow } from "@/components/ui/list-row"
 import { TransactionTimeline } from "@/components/transaction-timeline"
 import { useToast } from "@/components/toast-provider"
 import { apiUrl, fetchWithAuth } from "@/lib/api"
@@ -259,18 +260,18 @@ function LegacyOrderScreen() {
           }
           receiptSlot={
             tx.receipt_url ? (
-              <Pressable onPress={() => void viewReceipt()} disabled={receiptBusy} style={styles.receiptCard}>
-                <View style={styles.receiptIcon}>{receiptBusy ? <ActivityIndicator size="small" color={colors.success} /> : <FileCheck size={18} color={colors.success} />}</View>
-                <View style={styles.receiptBody}>
-                  <Text style={styles.receiptTitle}>{t("txDetail.receiptUploaded")}</Text>
-                  <Text style={styles.receiptSub}>{tx.receipt_filename || t("txDetail.receiptFile")}</Text>
-                </View>
-              </Pressable>
+              <ListRow
+                title={t("txDetail.receiptUploaded")}
+                subtitle={tx.receipt_filename || t("txDetail.receiptFile")}
+                leading={<IconWell tone="success">{receiptBusy ? <ActivityIndicator size="small" color={colors.success} /> : <FileCheck size={18} color={colors.success} />}</IconWell>}
+                onPress={receiptBusy ? undefined : () => void viewReceipt()}
+              />
             ) : tone === "completed" || tone === "refunded" ? (
-              <Pressable onPress={() => router.push(`/receipt/transfer/${encodeURIComponent(tx.transaction_id)}` as never)} accessibilityRole="button" style={styles.receiptCard}>
-                <View style={styles.receiptIcon}><FileCheck size={18} color={colors.success} /></View>
-                <View style={styles.receiptBody}><Text style={styles.receiptTitle}>{t("transferDetail.view")}</Text></View>
-              </Pressable>
+              <ListRow
+                title={t("transferDetail.view")}
+                leading={<IconWell tone="success"><FileCheck size={18} color={colors.success} /></IconWell>}
+                onPress={() => router.push(`/receipt/transfer/${encodeURIComponent(tx.transaction_id)}` as never)}
+              />
             ) : null
           }
         />

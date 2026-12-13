@@ -2122,5 +2122,17 @@
     "expiresIn": "Caduca en {{time}}",
     "search": "Buscar",
     "showMore": "Mostrar {{count}} más"
+  },
+  "detail": {
+    "progress": "Progreso",
+    "showAll": "Ver todos los pasos",
+    "hideAll": "Ocultar pasos",
+    "copy": "Copiar",
+    "details": "Detalles",
+    "to": "Para",
+    "summary": "Resumen",
+    "helpTransfer": "Ayuda con este envío",
+    "transfer": "Envío",
+    "order": "Pedido"
   }
 }

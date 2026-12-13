@@ -7,6 +7,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
 import { Image } from "expo-image"
+import { ReferenceLine } from "@/components/detail-kit"
+import { DesignIcon } from "@/components/ui/icon"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { useTranslation } from "react-i18next"
 import {
   useMarketplaceCheckout,
@@ -127,97 +130,38 @@ function SummaryCard({
 }) {
   const { t, i18n } = useTranslation("app")
   const slotText = slot ? formatSlot(slot, i18n.language) : ""
+  const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0)
+  const row = (key: string, title: string, value: string, subtitle?: string) => <ListRow key={key} title={title} subtitle={subtitle} value={value} chevron={false} />
   return (
-    <View style={styles.summary}>
-      <Text style={styles.summaryTitle}>{title}</Text>
-      {!!publicId && <Text style={styles.summaryId}>{publicId}</Text>}
-      {slotText ? <Text style={styles.summarySlot}>{slotText}</Text> : null}
-      <View style={styles.summaryLines}>
-        {lines.map((l) => (
-          <View key={l.id} style={styles.summaryLine}>
-            {l.productId && images?.[l.productId] ? <Image source={{ uri: images[l.productId] }} style={styles.summaryPhoto} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
-            <Text style={styles.summaryLineText} numberOfLines={2}>
-              {l.quantity} × {l.title}
-            </Text>
-            <Text style={styles.summaryLineAmount}>
-              {formatMoney(l.unitPrice * l.quantity, totals.productCurrency)}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <View style={styles.feeBlock}>
-        {totals.marketplaceFee > 0 || totals.deliveryFee > 0 || !!totals.corridorFee ? (
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("subtotal", "Subtotal")}</Text>
-            <Text style={styles.feeValue}>
-              {formatMoney(lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0), totals.productCurrency)}
-            </Text>
-          </View>
-        ) : null}
-        {totals.marketplaceFee > 0 ? (
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("serviceFee", "Service fee")}</Text>
-            <Text style={styles.feeValue}>
-              {formatMoney(totals.marketplaceFee, totals.productCurrency)}
-            </Text>
-          </View>
-        ) : null}
-        {fulfillmentMode === "pickup" ? (
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("pickup", "Pickup")}</Text>
-            <Text style={styles.feeValue}>{label("free", "Free")}</Text>
-          </View>
-        ) : null}
-        {fulfillmentMode === "delivery_request" ? (
-          // No fee line and no price: the carrier is paid directly, Ciuna charges the goods only.
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("delivery", "Delivery")}</Text>
-            <Text style={styles.feeValue}>{t("marketplace.fulfil.arrangedWithSeller", { defaultValue: "Arranged with the seller" })}</Text>
-          </View>
-        ) : null}
-        {fulfillmentMode === "delivery" && totals.deliveryFee > 0 ? (
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("deliveryFee", "Delivery fee")}</Text>
-            <Text style={styles.feeValue}>
-              {formatMoney(totals.deliveryFee, totals.productCurrency)}
-            </Text>
-          </View>
-        ) : null}
-        {!!totals.corridorFee ? (
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{label("conversionFee", "Conversion fee")}</Text>
-            <Text style={styles.feeValue}>
-              {formatMoney(totals.corridorFee, totals.payCurrency)}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.totalRow}>
-        <Text style={styles.totalLabel}>{label("total", "Total to pay")}</Text>
-        <Text style={styles.totalValue}>{formatMoney(totals.total, totals.payCurrency)}</Text>
-      </View>
-      {paymentState ? (
-        <View style={styles.statusBlock}>
-          <Text style={styles.statusText}>
-            {label("payment", "Payment")}: {label(paymentState, paymentState)}
-          </Text>
-          {methodName ? (
-            <Text style={styles.statusText}>
-              {label("paidWith", "Payment method")}: {methodName}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-      {refund ? (
-        <View style={styles.statusBlock}>
-          <Text style={styles.statusText}>
-            {refund.state === "completed" && refund.completedAt
-              ? label("refundDone", "Refunded") + `: ${formatMoney(refund.amount, refund.currency)} · ${new Date(refund.completedAt).toLocaleDateString(i18n.language)}`
-              : label("refundOnItsWay", "Refund on its way") + `: ${formatMoney(refund.amount, refund.currency)} · ${label("refundRequested", "requested")} ${new Date(refund.createdAt).toLocaleDateString(i18n.language)}`}
-          </Text>
-        </View>
-      ) : null}
-    </View>
+    <ListGroup title={t("detail.summary", { defaultValue: "Summary" })}>
+      {slotText ? row("slot", title, slotText) : null}
+      {lines.map((l) => (
+        <ListRow
+          key={l.id}
+          title={l.quantity > 1 ? `${l.title} ×${l.quantity}` : l.title}
+          value={formatMoney(l.unitPrice * l.quantity, totals.productCurrency)}
+          leading={l.productId && images?.[l.productId] ? <Image source={{ uri: images[l.productId] }} style={styles.summaryPhoto} contentFit="cover" accessibilityIgnoresInvertColors /> : undefined}
+          chevron={false}
+        />
+      ))}
+      {totals.marketplaceFee > 0 || totals.deliveryFee > 0 || !!totals.corridorFee ? row("sub", label("subtotal", "Subtotal"), formatMoney(subtotal, totals.productCurrency)) : null}
+      {totals.marketplaceFee > 0 ? row("fee", label("serviceFee", "Service fee"), formatMoney(totals.marketplaceFee, totals.productCurrency)) : null}
+      {fulfillmentMode === "pickup" ? row("pickup", label("pickup", "Pickup"), label("free", "Free")) : null}
+      {/* No fee line and no price for a delivery request: the carrier is paid directly, Ciuna charges the goods only. */}
+      {fulfillmentMode === "delivery_request" ? row("dr", label("delivery", "Delivery"), t("marketplace.fulfil.arrangedWithSeller", { defaultValue: "Arranged with the seller" })) : null}
+      {fulfillmentMode === "delivery" && totals.deliveryFee > 0 ? row("df", label("deliveryFee", "Delivery fee"), formatMoney(totals.deliveryFee, totals.productCurrency)) : null}
+      {!!totals.corridorFee ? row("cf", label("conversionFee", "Conversion fee"), formatMoney(totals.corridorFee, totals.payCurrency)) : null}
+      {row("total", label("total", "Total to pay"), formatMoney(totals.total, totals.payCurrency))}
+      {paymentState ? row("pay", label("payment", "Payment"), label(paymentState, paymentState)) : null}
+      {refund
+        ? row(
+            "refund",
+            refund.state === "completed" && refund.completedAt ? label("refundDone", "Refunded") : label("refundOnItsWay", "Refund on its way"),
+            formatMoney(refund.amount, refund.currency),
+            refund.state === "completed" && refund.completedAt ? new Date(refund.completedAt).toLocaleDateString(i18n.language) : `${label("refundRequested", "requested")} ${new Date(refund.createdAt).toLocaleDateString(i18n.language)}`,
+          )
+        : null}
+    </ListGroup>
   )
 }
 
@@ -1183,6 +1127,7 @@ export function MarketplaceOrderView({
         ) : null}
         <OrderStatusHeader
           order={order}
+          onChat={live && !chatInline ? () => router.push(`/orders/${order.id}/chat` as never) : undefined}
           reason={
             order.fulfillment_state === "cancelled"
               ? order.exception_reason || [...order.events].reverse().find((e) => /cancel/i.test(e.kind))?.message || undefined
@@ -1193,20 +1138,7 @@ export function MarketplaceOrderView({
           orderId={order.id}
           sellerName={(order as { seller?: { name?: string } }).seller?.name}
           photoUrl={(order as { seller?: { photoUrl?: string | null } }).seller?.photoUrl}
-        />
-
-        <SummaryCard
-          title={order.snapshot.title}
-          publicId={order.public_id}
-          lines={order.snapshot.lines}
-          totals={order.snapshot.totals}
-          fulfillmentMode={order.fulfillment_mode}
-          paymentState={order.payment_state}
-          label={label}
-          slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
-          images={order.lineImages}
-          methodName={order.paymentMethodName}
-          refund={order.refund}
+          meta={order.snapshot.pickupLocation}
         />
         <BookingSessionCard order={order as unknown as Parameters<typeof BookingSessionCard>[0]["order"]} />
         {order.fulfillment_mode === "pickup" && (order.pickup_point_id || order.pickup_code || order.snapshot.pickupPointName) ? (
@@ -1216,29 +1148,6 @@ export function MarketplaceOrderView({
         ) : (
           <OrderPlaceCard order={order} />
         )}
-        <View style={styles.timelineCard}>
-          <Text style={styles.sectionTitle}>{t("marketplace.orderProgress", { defaultValue: "Order progress" })}</Text>
-          <OrderTimeline order={order} />
-        </View>
-        <OrderReviewCard orderId={order.id} fulfilled={order.fulfillment_state === "fulfilled"} line={order.line} />
-        {chatClosesAt ? (
-          <Text style={styles.meta}>
-            {t("chat.openUntil", { date: chatClosesAt.toLocaleDateString(i18n.language, { dateStyle: "medium" }), defaultValue: "Chat with the seller stays open until {{date}}." })}
-          </Text>
-        ) : null}
-        {!!error && (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>
-              {t(`marketplace.errors.${error}`, {
-                defaultValue: label("retryError", "We could not complete that step. Please try again."),
-              })}
-            </Text>
-          </View>
-        )}
-        {!!order.exception_reason && (
-          <Text style={styles.warn}>{label("review", "Office is reviewing this order.")}</Text>
-        )}
-
         {pay && methods.length > 0 && (
           <MarketplacePayStep
             methods={methods}
@@ -1305,6 +1214,38 @@ export function MarketplaceOrderView({
           />
         )}
 
+        <OrderTimeline order={order} />
+        <SummaryCard
+          title={order.snapshot.title}
+          lines={order.snapshot.lines}
+          totals={order.snapshot.totals}
+          fulfillmentMode={order.fulfillment_mode}
+          paymentState={order.payment_state}
+          label={label}
+          slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
+          images={order.lineImages}
+          methodName={order.paymentMethodName}
+          refund={order.refund}
+        />
+        <OrderReviewCard orderId={order.id} fulfilled={order.fulfillment_state === "fulfilled"} line={order.line} />
+        {chatClosesAt ? (
+          <Text style={styles.meta}>
+            {t("chat.openUntil", { date: chatClosesAt.toLocaleDateString(i18n.language, { dateStyle: "medium" }), defaultValue: "Chat with the seller stays open until {{date}}." })}
+          </Text>
+        ) : null}
+        {!!error && (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>
+              {t(`marketplace.errors.${error}`, {
+                defaultValue: label("retryError", "We could not complete that step. Please try again."),
+              })}
+            </Text>
+          </View>
+        )}
+        {!!order.exception_reason && (
+          <Text style={styles.warn}>{label("review", "Office is reviewing this order.")}</Text>
+        )}
+
         {!!order.digital_content && (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>{label("digitalDelivery", "Your digital purchase")}</Text>
@@ -1314,28 +1255,22 @@ export function MarketplaceOrderView({
           </View>
         )}
 
-        {order.canCancel && (
-          <PrimaryButton
-            label={label("cancel", "Cancel order")}
-            variant="secondary"
-            busy={busy}
-            onPress={() => void action("cancel")}
+        <ListGroup>
+          {["paid", "refund_pending", "refunded"].includes(order.payment_state) ? (
+            <ListRow
+              title={t("receipt.view", { defaultValue: "View receipt" })}
+              leading={<IconWell><DesignIcon name="receipt" size={18} color={colors.text} /></IconWell>}
+              onPress={() => router.push(`/receipt/${order.line === "experts" ? "booking" : "order"}/${encodeURIComponent(order.public_id)}` as never)}
+            />
+          ) : null}
+          <ListRow
+            title={label("support", "Contact support")}
+            leading={<IconWell><DesignIcon name="support" size={18} color={colors.text} /></IconWell>}
+            onPress={() => router.push({ pathname: "/support/new", params: { topic: "order", subject: order.public_id, orderId: order.id } } as never)}
           />
-        )}
-        {["paid", "refund_pending", "refunded"].includes(order.payment_state) ? (
-          <PrimaryButton
-            label={t("receipt.view", { defaultValue: "View receipt" })}
-            variant="secondary"
-            onPress={() => router.push(`/receipt/${order.line === "experts" ? "booking" : "order"}/${encodeURIComponent(order.public_id)}` as never)}
-          />
-        ) : null}
-        <PrimaryButton
-          label={label("support", "Contact support")}
-          variant="ghost"
-          onPress={() =>
-            router.push({ pathname: "/support/new", params: { topic: "order", subject: order.public_id, orderId: order.id } } as never)
-          }
-        />
+          {order.canCancel ? <ListRow title={label("cancel", "Cancel order")} destructive leading={<IconWell tone="danger"><DesignIcon name="x" size={18} color={colors.dangerText} /></IconWell>} onPress={() => void action("cancel")} /> : null}
+        </ListGroup>
+        <ReferenceLine kind={t("detail.order", { defaultValue: "Order" })} value={order.public_id} />
       </View>
     </ScreenScroll>
     {live && !chatInline ? <StickyMessageSeller orderId={order.id} /> : null}
