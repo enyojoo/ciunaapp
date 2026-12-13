@@ -197,9 +197,9 @@ export function ProductCard({
         </View>
         <Highlighted style={styles.title} numberOfLines={2} ellipsizeMode="tail" text={product.title} />
         {showVendor && vendor?.name ? (
-          <Text style={styles.vendorMeta} numberOfLines={1}>
-            {vendor.name}
-          </Text>
+          <View style={styles.vendorSlot}>
+            <VendorChip vendor={vendor} />
+          </View>
         ) : null}
         {lowStock ? <Text style={styles.lowStock}>{t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })}</Text> : null}
       </Pressable>
@@ -322,11 +322,11 @@ const styles = StyleSheet.create({
   },
   vendorHit: { marginTop: 6, alignSelf: "flex-start", maxWidth: "100%" },
   vendorRow: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
-  vendorPhoto: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.paper },
+  vendorPhoto: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.paper },
   vendorFallback: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
