@@ -226,7 +226,7 @@ function HubCartScreen() {
                     </Pressable>
                   </View>
                 </View>
-                <AppText variant="bodyStrong" numeric>{formatMoney(unitPrice * item.quantity, product.fixed_currency)}</AppText>
+                <AppText variant="bodyStrong" numeric numberOfLines={1} style={{ flexShrink: 0 }}>{formatMoney(unitPrice * item.quantity, product.fixed_currency)}</AppText>
               </View>
             </SwipeRow>
           )
@@ -235,7 +235,7 @@ function HubCartScreen() {
         {/* Subtotal only: pickup or a delivery request is chosen at checkout, so no total here ever changes. */}
         <View style={styles.subtotal}>
           <AppText variant="body" tone="muted">{t("hub.cart.subtotal", { defaultValue: "Subtotal" })}</AppText>
-          <AppText variant="headline" numeric>{formatMoney(subtotal, currency)}</AppText>
+          <AppText variant="headline" numeric numberOfLines={1} style={{ flexShrink: 0 }}>{formatMoney(subtotal, currency)}</AppText>
         </View>
         <AppText variant="meta" tone="muted" style={styles.center}>
           {t("hub.cart.chosenAtCheckout", { defaultValue: "Pickup or a delivery request is chosen at checkout." })}

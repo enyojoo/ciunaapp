@@ -10,7 +10,8 @@ const db = () => createServerClient()
 
 /** False until support-attachments.sql has run, so the app can hide Add photos instead of failing. */
 export async function attachmentsEnabled(): Promise<boolean> {
-  const { error } = await db().from("support_attachments").select("id", { head: true, count: "exact" }).limit(1)
+  // A plain read, not a HEAD request: a missing table must show up as an error.
+  const { error } = await db().from("support_attachments").select("id").limit(1)
   return !error
 }
 
