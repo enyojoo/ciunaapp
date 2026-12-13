@@ -66,6 +66,7 @@ function RowIcon({ tx }: { tx: CombinedTransaction }) {
     { type: tx.type, transaction_source: tx.transaction_source, reference: tx.reference },
     tx.hub_product_category,
     tx.hub_snapshot,
+    tx.marketplace_order?.line,
   )
   const kind = transactionListLineIconKind(line)
   if (kind === "referral") return <ArrowDownLeft size={18} color={colors.success} />

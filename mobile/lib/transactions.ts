@@ -20,6 +20,7 @@ export function activityKind(tx: CombinedTransaction): TransactionListLineIconKi
       { type: tx.type, transaction_source: tx.transaction_source, reference: tx.reference },
       tx.hub_product_category,
       tx.hub_snapshot,
+      tx.marketplace_order?.line,
     ),
   )
 }

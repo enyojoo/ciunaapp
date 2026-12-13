@@ -128,7 +128,7 @@ export type HubVendor = {
 }
 
 export type CombinedTransaction = {
-  marketplace_order?: { id: string; line: string; payment_state: string; fulfillment_state: string; fulfillment_mode?: string } | null
+  marketplace_order?: { id: string; line: string; payment_state: string; fulfillment_state: string; fulfillment_mode?: string; booking_start?: string | null; booking_zone?: string | null } | null
   id?: string
   transaction_id: string
   user_id?: string

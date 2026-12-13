@@ -5,7 +5,7 @@ import { createServerClient } from "@/lib/supabase"
 import { adminService } from "./database"
 
 export interface CombinedTransaction {
-  marketplace_order?: { id: string; line: string; payment_state: string; fulfillment_state: string; fulfillment_mode?: string } | null
+  marketplace_order?: { id: string; line: string; payment_state: string; fulfillment_state: string; fulfillment_mode?: string; booking_start?: string | null; booking_zone?: string | null } | null
   id: string
   transaction_id: string
   type: "send" | "hub"
@@ -162,13 +162,18 @@ export const combinedTransactionService = {
     if (ids.length) {
       const { data: orders, error: orderError } = await supabase
         .from("marketplace_orders")
-        .select("id,transaction_id,line,payment_state,fulfillment_state,fulfillment_mode")
+        .select("id,transaction_id,line,payment_state,fulfillment_state,fulfillment_mode,snapshot")
         .in("transaction_id", ids)
         .eq("user_id", userId)
       if (orderError) throw new Error("Failed to load marketplace progress")
       const byTransaction = new Map((orders || []).map((o) => [o.transaction_id, o]))
       for (const tx of sendTxns) {
-        tx.marketplace_order = byTransaction.get(tx.id) || null
+        const o = byTransaction.get(tx.id) as ({ snapshot?: { slotStart?: string; timezone?: string } | null } & Record<string, unknown>) | undefined
+        if (o) {
+          const { snapshot, ...rest } = o
+          // An expert booking carries the time of the session, so Activity can show "when" instead of when it was ordered.
+          tx.marketplace_order = { ...(rest as unknown as NonNullable<CombinedTransaction["marketplace_order"]>), ...(snapshot?.slotStart ? { booking_start: snapshot.slotStart, booking_zone: snapshot.timezone || null } : {}) }
+        } else tx.marketplace_order = null
         if (tx.marketplace_order) tx.hub_product_category = tx.marketplace_order.line
       }
     }

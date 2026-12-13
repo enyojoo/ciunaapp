@@ -137,6 +137,13 @@ export function ActivityPhone({
   const subtitle = (tx: CombinedTransaction): string => {
     const kind = t(activityKindLabelKey(activityKind(tx)))
     if (activityKind(tx) === "send" && tx.receive_currency && tx.receive_amount != null) return `${kind} · ${formatMoney(tx.receive_amount, tx.receive_currency)}`
+    const o = tx.marketplace_order
+    // A booking says when the session is, in the buyer's own zone, not when it was ordered.
+    if (activityKind(tx) === "experts" && o?.booking_start) {
+      const d = new Date(o.booking_start)
+      const when = `${d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}, ${d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}`
+      return `${kind} · ${when}`
+    }
     return `${kind} · ${formatDateTimeLine(tx.created_at, locale)}`
   }
 

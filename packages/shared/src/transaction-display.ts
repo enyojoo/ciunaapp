@@ -40,14 +40,19 @@ export function resolveTransactionListLine(
   },
   hubProductCategory?: string | null,
   hubSnapshot?: Record<string, unknown> | null,
+  /** The marketplace order's own line ("food" | "mart" | "experts"). It is the truth for orders; the category guess below is only for older rows without one. */
+  marketplaceLine?: string | null,
 ): TransactionListLine {
   if (row.type === "referral_payout" || isReferralPayoutMirrorReference(row.reference)) {
     return { kind: "referral_payout" }
   }
   const isHub = row.transaction_source === "hub" || row.type === "hub"
   if (isHub) {
+    if (marketplaceLine === "experts") return { kind: "experts" }
+    if (marketplaceLine === "food" || marketplaceLine === "mart") return { kind: "hub", line: marketplaceLine }
     if (hubSnapshotIsExpertCheckout(hubSnapshot)) return { kind: "experts" }
     const cat = hubProductCategory != null ? String(hubProductCategory) : ""
+    if (cat.toLowerCase() === "experts") return { kind: "experts" }
     if (categoryMatchesSlugForLine(cat, "food")) return { kind: "hub", line: "food" }
     return { kind: "hub", line: "mart" }
   }
