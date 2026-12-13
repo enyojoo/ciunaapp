@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react"
+import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, type TextInput, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
@@ -18,20 +18,22 @@ import {
 import { CurrencyFlag } from "@/components/currency-flag"
 import { InlineSkeleton } from "@/components/inline-skeleton"
 import { SendQuoteNotice } from "@/components/send/send-quote-notice"
+import { SendRateLine } from "@/components/send/send-rate-line"
 import { SheetPicker } from "@/components/sheet-picker"
 import type { SendQuotePreviewNotice } from "@/lib/bitbanker-quote-notice"
 import { formatMoney, getCurrencyNarrowSymbol, roundMoney } from "@/lib/money"
 import { findRate, quoteSend, type RateRow } from "@/lib/fx"
 import type { BitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import type { CurrencyRow } from "@/lib/types"
-import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { DesignIcon } from "@/components/ui/icon"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Avatar } from "@/components/avatar"
+import { RecipientAvatar } from "@/components/recipient-avatar"
+import { AppText } from "@/components/ui/app-text"
 import { onestFor } from "@/lib/fonts"
 import { maskAccount } from "@/lib/mask-account"
 import type { RecipientRow } from "@/lib/types"
-import { colors, elevation, radius, type as typeSize } from "@/lib/theme"
+import { colors, elevation, radius, space, type as typeSize } from "@/lib/theme"
 
 /** RUB SBP minimum; keep in sync with {@link MIN_RUB_SEND_AMOUNT} until send currency is known. */
 export const SEND_DEFAULT_AMOUNT = "1000"
@@ -96,10 +98,9 @@ const DesignSendAmountInput = forwardRef<
     onChangeText: (v: string) => void
     onBlur: () => void
     accessibilityLabel: string
-    autoFocus?: boolean
   }
 >(function DesignSendAmountInput(
-  { value, placeholder, onChangeText, onBlur, accessibilityLabel, autoFocus },
+  { value, placeholder, onChangeText, onBlur, accessibilityLabel },
   ref,
 ) {
   return (
@@ -108,8 +109,6 @@ const DesignSendAmountInput = forwardRef<
       value={value}
       onChangeText={onChangeText}
       onBlur={onBlur}
-      autoFocus={autoFocus}
-      selectTextOnFocus
       keyboardType="decimal-pad"
       placeholder={placeholder}
       placeholderTextColor={colors.subtle}
@@ -209,6 +208,12 @@ export function SendAmountStep({
   const focusDesignSendAmount = () => {
     sendAmountInputRef.current?.focus()
   }
+
+  useEffect(() => {
+    if (!design) return
+    const id = requestAnimationFrame(() => sendAmountInputRef.current?.blur())
+    return () => cancelAnimationFrame(id)
+  }, [design])
   const sendable = useMemo(
     () => currenciesForSendPicker(currencies, receiveCurrency),
     [currencies, receiveCurrency],
@@ -305,7 +310,7 @@ export function SendAmountStep({
       <View style={styles.dRoot}>
         <View style={styles.dFrame}>
           <Pressable onPress={focusDesignSendAmount} style={styles.dLane} accessibilityRole="none">
-            <Text style={styles.dLabel}>{t("send.youSendLabel", { defaultValue: "You send" })}</Text>
+            <AppText variant="meta" tone="muted">{t("send.youSendLabel", { defaultValue: "You send" })}</AppText>
             <DesignAmountRow
               symbol={sendSymbol}
               pill={
@@ -314,7 +319,6 @@ export function SendAmountStep({
             >
               <DesignSendAmountInput
                 ref={sendAmountInputRef}
-                autoFocus
                 value={sendAmount}
                 placeholder={amountPlaceholder}
                 onChangeText={changeAmount}
@@ -337,7 +341,7 @@ export function SendAmountStep({
             <View style={styles.dLine} />
           </View>
           <View style={styles.dLane}>
-            <Text style={styles.dLabel}>{t("send.theyGet", { defaultValue: "They get" })}</Text>
+            <AppText variant="meta" tone="muted">{t("send.theyGet", { defaultValue: "They get" })}</AppText>
             <DesignAmountRow
               symbol={recvSymbol}
               pill={
@@ -349,12 +353,7 @@ export function SendAmountStep({
           </View>
         </View>
 
-        {rateLine ? (
-          <View style={styles.dRate}>
-            <View style={styles.dRateDot} />
-            <Text style={styles.dRateText}>{rateLine}</Text>
-          </View>
-        ) : null}
+        {rateLine ? <SendRateLine>{rateLine}</SendRateLine> : null}
 
         {limitText ? (
           <View style={styles.limitError} accessibilityRole="alert">
@@ -375,27 +374,35 @@ export function SendAmountStep({
           </Text>
         ) : null}
 
-        <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
-          <ListRow
-            title={t("send.transferFee", { defaultValue: "Transfer fee" })}
-            value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
-            trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
-            chevron={false}
-          />
-          <ListRow
-            title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
-            value={showProcessingFeeSkeleton ? undefined : formatMoney(totalToPay, sendCurrency)}
-            trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
-            chevron={false}
-          />
-        </ListGroup>
+        {hideQuote ? null : (
+          <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
+            <ListRow
+              title={t("send.transferFee", { defaultValue: "Transfer fee" })}
+              value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
+              trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
+              chevron={false}
+            />
+            <ListRow
+              title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
+              value={showProcessingFeeSkeleton ? undefined : formatMoney(totalToPay, sendCurrency)}
+              trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
+              chevron={false}
+            />
+          </ListGroup>
+        )}
         {showRateUnavailableNotice ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} /> : null}
         {quoteNoticeToShow ? <SendQuoteNotice notice={quoteNoticeToShow} /> : null}
 
         <ListGroup title={t("send.recipientLabel", { defaultValue: "Recipient" })}>
           {recipient ? (
             <ListRow
-              leading={<Avatar name={recipient.full_name} size={40} />}
+              leading={
+                <RecipientAvatar
+                  name={recipient.full_name}
+                  currencyCode={recipient.currency || receiveCurrency}
+                  size={40}
+                />
+              }
               title={recipient.full_name}
               subtitle={[recipient.bank_name, maskAccount(recipient.account_number)].filter(Boolean).join(" · ")}
               value={t("send.change", { defaultValue: "Change" })}
@@ -404,7 +411,11 @@ export function SendAmountStep({
             />
           ) : (
             <ListRow
-              leading={<DesignIcon name="user" size={22} color={colors.text} />}
+              leading={
+                <IconWell size={36}>
+                  <DesignIcon name="user" size={22} color={colors.text} />
+                </IconWell>
+              }
               title={t("send.aside.choose", { defaultValue: "Choose recipient" })}
               subtitle={t("send.whoGetsMoney", { defaultValue: "Who gets the money" })}
               onPress={onOpenRecipient}
@@ -589,9 +600,9 @@ export function SendAmountStep({
 }
 
 const styles = StyleSheet.create({
-  dRoot: { gap: 16 },
-  dFrame: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 16, gap: 8, ...elevation.raised },
-  dLane: { gap: 4 },
+  dRoot: { gap: space.lg },
+  dFrame: { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: space.sm, ...elevation.raised },
+  dLane: { gap: space.xs },
   dRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   dAmountWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: 6 },
   dAmountScrollSlot: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center", overflow: "hidden" },
@@ -600,7 +611,7 @@ const styles = StyleSheet.create({
     minWidth: 48,
     fontSize: 36,
     lineHeight: 44,
-    fontWeight: "700",
+    fontWeight: "normal",
     color: colors.text,
     letterSpacing: -0.5,
     paddingVertical: 0,
@@ -609,26 +620,22 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   dPillSlot: { flexShrink: 0 },
-  dSymbol: { flexShrink: 0, fontSize: 22, lineHeight: 28, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
+  dSymbol: { flexShrink: 0, fontSize: 22, lineHeight: 28, fontWeight: "normal", color: colors.text, fontFamily: onestFor("700") },
   dAmountDigits: {
     flexShrink: 0,
     fontSize: 36,
     lineHeight: 44,
-    fontWeight: "700",
+    fontWeight: "normal",
     color: colors.text,
     letterSpacing: -0.5,
     fontFamily: onestFor("700"),
     fontVariant: ["tabular-nums"],
   },
-  dLabel: { fontSize: 13, lineHeight: 18, fontWeight: "500", color: colors.muted, fontFamily: onestFor("500") },
   dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.fill },
-  dPillCode: { fontSize: 15, fontWeight: "700", color: colors.text, fontFamily: onestFor("700") },
+  dPillCode: { fontSize: 15, fontWeight: "normal", color: colors.text, fontFamily: onestFor("700") },
   dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },
   dLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" },
-  dRate: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 99, backgroundColor: colors.surface },
-  dRateDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
-  dRateText: { fontSize: 14, fontWeight: "600", color: colors.text, fontFamily: onestFor("600") },
   limitHint: { marginTop: 8, fontSize: typeSize.meta, color: colors.muted },
   limitError: { marginTop: 10, padding: 12, gap: 4, borderRadius: radius.row, borderWidth: 1, borderColor: colors.dangerBorder, backgroundColor: colors.dangerSurface },
   limitErrorText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.dangerText },
@@ -689,18 +696,22 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: typeSize.largeTitle,
-    fontWeight: "700",
+    fontWeight: "normal",
+    fontFamily: onestFor("700"),
     color: colors.text,
     paddingVertical: 0,
     letterSpacing: -0.5,
+    fontVariant: ["tabular-nums"],
   },
   receiveAmount: {
     flex: 1,
     minWidth: 0,
     fontSize: typeSize.largeTitle,
-    fontWeight: "700",
+    fontWeight: "normal",
+    fontFamily: onestFor("700"),
     color: colors.text,
     letterSpacing: -0.5,
+    fontVariant: ["tabular-nums"],
   },
   laneDivider: {
     height: StyleSheet.hairlineWidth,
