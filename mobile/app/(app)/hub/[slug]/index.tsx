@@ -128,6 +128,15 @@ export default function HubLineCatalog() {
           </ScrollView>
         </View>
       ) : null}
+      {marketplace ? (
+        <View style={[styles.storesHead, { marginTop: 8 }]}>
+          <Text style={styles.storesTitle}>{t("hub.marketplaceProductsHeading", { defaultValue: "Products" })}</Text>
+          <Pressable onPress={() => router.push(hubMarketplaceProductsPath(line) as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button">
+            <Text style={styles.seeAll}>{t("hub.allProducts", { defaultValue: "All Products" })}</Text>
+            <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
+          </Pressable>
+        </View>
+      ) : null}
       {true ? (
         <CatalogProducts
           products={marketplace ? catalogProducts : previewProducts}
@@ -186,7 +195,7 @@ const styles = StyleSheet.create({
   noDeliveryBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.warningText },
   flex: { flex: 1 },
   storesBlock: {
-    marginTop: 8, marginBottom: 32 },
+    marginTop: 8, marginBottom: 16 },
   storesRail: { gap: 12, paddingHorizontal: 20, paddingBottom: 4 },
   storesBleed: { marginHorizontal: -20 },
   storesHead: { marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

@@ -61,7 +61,7 @@ export function CatalogProducts({
   /** Design: heading, then a row of category chips ("All" plus each category); the selected chip is filled. */
   const chips = [{ id: ALL_VALUE, label: allLabel }, ...options.map((c) => ({ id: c, label: c }))]
   const toolbar = (
-    <View style={styles.toolbar}>
+    <View style={[styles.toolbar, hideHeading && hideChips && { marginBottom: 0, gap: 0 }]}>
       {hideHeading ? null : (
         <Text style={styles.heading} numberOfLines={1}>
           {heading}
