@@ -1808,7 +1808,17 @@
     "stores": "Lojas",
     "placeholderLine": "Buscar produtos e lojas",
     "seeAll": "Ver tudo ({{count}})",
-    "removeRecent": "Remover {{term}}"
+    "removeRecent": "Remover {{term}}",
+    "popularTerms": [
+      "Arroz jollof",
+      "Trigo-sarraceno",
+      "Tradutor",
+      "Samsa",
+      "Carne halal"
+    ],
+    "popular": "Popular perto de você",
+    "clearSearch": "Limpar busca",
+    "browseFood": "Explorar Food"
   },
   "favourites": {
     "title": "Favoritos",

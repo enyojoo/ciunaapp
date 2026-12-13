@@ -5,12 +5,12 @@ import { useFocusEffect, useRouter } from "expo-router"
 import { Heart } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
-import { expertProfilePath } from "@/components/expert-catalog"
-import { ExpertRow, RowSkeleton, StoreRow } from "@/components/list-rows"
+import { ExpertDirectoryCard } from "@/components/expert-catalog"
+import { RowSkeleton } from "@/components/list-rows"
 import { LoadError } from "@/components/load-error"
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card"
 import { ScreenScroll } from "@/components/screen"
-import { StoreGridSkeleton } from "@/components/store-item"
+import { StoreGridCard, StoreGridSkeleton } from "@/components/store-item"
 import { hubMarketplaceVendorPath, hubProductDetailPath } from "@/lib/hub"
 import { useFavourites } from "@/lib/favourites"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -113,9 +113,9 @@ export default function FavouritesScreen() {
     }
     if (tab === "stores") {
       return (
-        <View>
+        <View style={styles.grid}>
           {stores.map((v) => (
-            <StoreRow
+            <StoreGridCard
               key={v.id}
               vendor={v}
               onPress={() => router.push(hubMarketplaceVendorPath(String(v.service_line_slug || "food"), v.slug) as never)}
@@ -144,9 +144,9 @@ export default function FavouritesScreen() {
       )
     }
     return (
-      <View>
+      <View style={styles.grid}>
         {experts.map((e) => (
-          <ExpertRow key={e.id} expert={e} onPress={() => router.push(expertProfilePath(e) as never)} />
+          <ExpertDirectoryCard key={e.id} expert={e} />
         ))}
       </View>
     )

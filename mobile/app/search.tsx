@@ -9,6 +9,12 @@ import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { ExpertDirectoryCard, expertProfilePath } from "@/components/expert-catalog"
 import { LoadError } from "@/components/load-error"
+import { Avatar } from "@/components/avatar"
+import { Button } from "@/components/ui/button"
+import { Chip } from "@/components/ui/chip"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
+import { Media } from "@/components/ui/media"
+import { formatCardPrice, hubProductEffectivePrice } from "@/lib/money"
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card"
 import { Screen } from "@/components/screen"
 import { StoreGridCard, StoreGridSkeleton } from "@/components/store-item"
@@ -44,6 +50,7 @@ export default function SearchScreen() {
   const [recents, setRecents] = useState<string[]>([])
   const [retryTick, setRetryTick] = useState(0)
 
+  const popular = (t("search.popularTerms", { returnObjects: true, defaultValue: [] }) as unknown as string[]) || []
   const term = text.trim()
   const tooShort = term.length > 0 && term.length < MIN
 
@@ -115,11 +122,11 @@ export default function SearchScreen() {
     </View>
   )
 
-  const chips: { id: Group; label: string }[] = [
-    { id: "all", label: t("search.all", { defaultValue: "All" }) },
-    ...(products.length ? [{ id: "products" as Group, label: t("search.products", { defaultValue: "Products" }) }] : []),
-    ...(vendors.length ? [{ id: "stores" as Group, label: t("search.stores", { defaultValue: "Stores" }) }] : []),
-    ...(experts.length ? [{ id: "experts" as Group, label: t("search.experts", { defaultValue: "Experts" }) }] : []),
+  const chips: { id: Group; label: string; count?: number }[] = [
+    { id: "all", label: t("search.all", { defaultValue: "All" }), count: total } as { id: Group; label: string; count?: number },
+    ...(products.length ? [{ id: "products" as Group, label: t("search.products", { defaultValue: "Products" }), count: products.length }] : []),
+    ...(vendors.length ? [{ id: "stores" as Group, label: t("search.stores", { defaultValue: "Stores" }), count: vendors.length }] : []),
+    ...(experts.length ? [{ id: "experts" as Group, label: t("search.experts", { defaultValue: "Experts" }), count: experts.length }] : []),
   ]
 
   const placeholder =
@@ -175,39 +182,41 @@ export default function SearchScreen() {
               <Text style={styles.hint}>{t("search.minHint", { defaultValue: "Type at least 2 characters." })}</Text>
             ) : null}
             {recents.length > 0 ? (
-              <View style={styles.section}>
-                <View style={styles.sectionHead}>
-                  <Text style={styles.sectionTitle}>{t("search.recent", { defaultValue: "Recent" })}</Text>
-                  <Pressable
-                    onPress={() => {
-                      void clearRecentSearches()
-                      setRecents([])
-                    }}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                  >
-                    <Text style={styles.link}>{t("search.clearRecent", { defaultValue: "Clear" })}</Text>
-                  </Pressable>
-                </View>
+              <ListGroup title={t("search.recent", { defaultValue: "Recent" })}>
                 {recents.map((r) => (
-                  <Pressable key={r} onPress={() => setText(r)} accessibilityRole="button" style={styles.recentRow}>
-                    <Clock size={16} color={colors.muted} strokeWidth={2} />
-                    <Text style={styles.recentText} numberOfLines={1}>
-                      {r}
-                    </Text>
-                    <Pressable
-                      onPress={() => void removeRecentSearch(r).then(setRecents)}
-                      hitSlop={10}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("search.removeRecent", { term: r, defaultValue: "Remove {{term}}" })}
-                    >
-                      <X size={16} color={colors.muted} strokeWidth={2} />
-                    </Pressable>
-                  </Pressable>
+                  <ListRow
+                    key={r}
+                    leading={
+                      <IconWell>
+                        <Clock size={16} color={colors.neutralText} strokeWidth={2} />
+                      </IconWell>
+                    }
+                    title={r}
+                    chevron={false}
+                    onPress={() => setText(r)}
+                    trailing={
+                      <Pressable
+                        onPress={() => void removeRecentSearch(r).then(setRecents)}
+                        hitSlop={10}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("search.removeRecent", { term: r, defaultValue: "Remove {{term}}" })}
+                      >
+                        <X size={16} color={colors.muted} strokeWidth={2} />
+                      </Pressable>
+                    }
+                  />
                 ))}
+              </ListGroup>
+            ) : null}
+            {!tooShort && popular.length > 0 ? (
+              <View style={styles.section}>
+                <Text style={styles.eyebrow}>{t("search.popular", { defaultValue: "Popular near you" }).toUpperCase()}</Text>
+                <View style={styles.suggest}>
+                  {popular.map((w) => (
+                    <Chip key={w} label={w} onPress={() => setText(w)} />
+                  ))}
+                </View>
               </View>
-            ) : !tooShort ? (
-              <Text style={styles.hintMuted}>{t("search.empty", { defaultValue: "Search for products, stores and experts." })}</Text>
             ) : null}
           </>
         ) : phase === "loading" ? (
@@ -232,85 +241,83 @@ export default function SearchScreen() {
         ) : phase === "ready" && total === 0 ? (
           <View style={styles.none}>
             <Text style={styles.noneTitle}>{t("search.noResultsTitle", { q: term, defaultValue: "No results for “{{q}}”" })}</Text>
-            <Text style={styles.noneBody}>{t("search.noResultsBody", { defaultValue: "Check the spelling or try a shorter word." })}</Text>
-            <View style={styles.suggest}>
-              {scope !== "all" ? (
-                <Pressable onPress={() => setScope("all")} accessibilityRole="button" style={styles.chip}>
-                  <Text style={styles.chipText}>{t("search.searchAll", { defaultValue: "Search everywhere" })}</Text>
-                </Pressable>
-              ) : null}
-              {recents
-                .filter((r) => r.toLowerCase() !== term.toLowerCase())
-                .slice(0, 4)
-                .map((r) => (
-                  <Pressable key={r} onPress={() => setText(r)} accessibilityRole="button" style={styles.chip}>
-                    <Text style={styles.chipText}>{r}</Text>
-                  </Pressable>
-                ))}
+            <Text style={styles.noneBody}>{t("search.noResultsBody", { defaultValue: "Check the spelling or try a shorter word. You can also browse Food." })}</Text>
+            <View style={styles.noneActions}>
+              <Button size="sm" variant="secondary" fullWidth={false} label={t("search.clearSearch", { defaultValue: "Clear search" })} onPress={() => setText("")} />
+              {scope !== "all" ? <Button size="sm" variant="secondary" fullWidth={false} label={t("search.searchAll", { defaultValue: "Search everywhere" })} onPress={() => setScope("all")} /> : null}
+              <Button size="sm" variant="secondary" fullWidth={false} label={t("search.browseFood", { defaultValue: "Browse Food" })} onPress={() => router.replace("/(app)/hub/food" as never)} />
             </View>
           </View>
         ) : phase === "ready" ? (
-          <View>
-            {chips.length > 2 ? (
-              <View style={styles.chips}>
-                <FilterChips options={chips} value={group} onChange={setGroup} />
-              </View>
-            ) : null}
-            {showProducts ? (
-              <View style={styles.group}>
-                {head(t("search.products", { defaultValue: "Products" }), products.length, "products")}
-                {grid(
-                  shown(products).map((p) => {
-                    const lineSlug = p.service_line_slug as "food" | "mart"
-                    return (
-                      <ProductCard
-                        key={p.id}
-                        product={p}
-                        cta={p.pricing_type === "user_input" ? t("hub.order", { defaultValue: "Order" }) : t("hub.buy", { defaultValue: "Buy" })}
-                        cartLineSlug={lineSlug}
-                        onPress={() => {
-                          remember()
-                          router.push(hubProductDetailPath(lineSlug, p.id) as never)
-                        }}
-                        onVendorPress={() => {
-                          if (p.vendor?.slug) {
-                            remember()
-                            router.push(hubMarketplaceVendorPath(lineSlug, p.vendor.slug) as never)
-                          }
-                        }}
-                      />
-                    )
-                  }),
-                )}
-              </View>
-            ) : null}
+          <View style={styles.resultsWrap}>
+            {chips.length > 2 ? <FilterChips options={chips} value={group} onChange={setGroup} /> : null}
             {showStores ? (
-              <View style={styles.group}>
-                {head(t("search.stores", { defaultValue: "Stores" }), vendors.length, "stores")}
-                {grid(
-                  shown(vendors).map((v) => (
-                    <StoreGridCard
-                      key={v.id}
-                      vendor={v}
+              <ListGroup title={t("search.stores", { defaultValue: "Stores" })}>
+                {shown(vendors).map((v) => (
+                  <ListRow
+                    key={v.id}
+                    leading={<Media uri={v.photo_url} fallback={v.service_line_slug === "mart" ? "mart" : "food"} width={44} height={44} rounded={12} />}
+                    title={v.name}
+                    subtitle={[Number(v.rating_count) > 0 && Number(v.rating_avg) > 0 ? `★ ${Number(v.rating_avg).toFixed(1)}` : null, v.location].filter(Boolean).join(" · ") || undefined}
+                    onPress={() => {
+                      remember()
+                      router.push(hubMarketplaceVendorPath(String(v.service_line_slug), v.slug) as never)
+                    }}
+                  />
+                ))}
+              </ListGroup>
+            ) : null}
+            {group === "all" && vendors.length > LIMIT ? <SeeAll label={t("search.seeAll", { count: vendors.length, defaultValue: "See all ({{count}})" })} onPress={() => setGroup("stores")} /> : null}
+            {showProducts ? (
+              <ListGroup title={t("search.products", { defaultValue: "Products" })}>
+                {shown(products).map((p) => {
+                  const lineSlug = p.service_line_slug as "food" | "mart"
+                  const cur = p.fixed_currency || p.default_input_currency || ""
+                  const amount = hubProductEffectivePrice(p)
+                  return (
+                    <ListRow
+                      key={p.id}
+                      leading={<Media uri={p.image_url} fallback={lineSlug} width={44} height={44} rounded={12} />}
+                      title={p.title}
+                      subtitle={p.vendor?.name || undefined}
+                      value={p.pricing_type !== "user_input" && amount != null ? formatCardPrice(amount, cur) : undefined}
+                      chevron={false}
                       onPress={() => {
                         remember()
-                        router.push(hubMarketplaceVendorPath(String(v.service_line_slug), v.slug) as never)
+                        router.push(hubProductDetailPath(lineSlug, p.id) as never)
                       }}
                     />
-                  )),
-                )}
-              </View>
+                  )
+                })}
+              </ListGroup>
             ) : null}
+            {group === "all" && products.length > LIMIT ? <SeeAll label={t("search.seeAll", { count: products.length, defaultValue: "See all ({{count}})" })} onPress={() => setGroup("products")} /> : null}
             {showExperts ? (
-              <View style={styles.group}>
-                {head(t("search.experts", { defaultValue: "Experts" }), experts.length, "experts")}
-                {grid(
-                  shown(experts).map((ex) => (
-                    <ExpertDirectoryCard key={ex.id} expert={ex} onBeforeNavigate={remember} />
-                  )),
-                )}
-              </View>
+              <ListGroup title={t("search.experts", { defaultValue: "Experts" })}>
+                {shown(experts).map((ex) => {
+                  const fp = ex.from_price
+                  const price =
+                    fp && "quote" in fp
+                      ? t("experts.directory.customQuote", { defaultValue: "Custom quote" })
+                      : fp
+                        ? t(fp.per === "hour" ? "experts.directory.fromPerHour" : "experts.directory.from", { price: formatCardPrice(fp.amount, fp.currency), defaultValue: fp.per === "hour" ? "From {{price}}/hr" : "From {{price}}" })
+                        : null
+                  return (
+                    <ListRow
+                      key={ex.id}
+                      leading={<Avatar name={ex.display_name} size={44} uri={ex.image_url} />}
+                      title={ex.display_name}
+                      subtitle={[Number(ex.rating_count) > 0 && Number(ex.rating_avg) > 0 ? `★ ${Number(ex.rating_avg).toFixed(1)}` : null, price].filter(Boolean).join(" · ") || undefined}
+                      onPress={() => {
+                        remember()
+                        router.push(expertProfilePath(ex) as never)
+                      }}
+                    />
+                  )
+                })}
+              </ListGroup>
             ) : null}
+            {group === "all" && experts.length > LIMIT ? <SeeAll label={t("search.seeAll", { count: experts.length, defaultValue: "See all ({{count}})" })} onPress={() => setGroup("experts")} /> : null}
           </View>
         ) : null}
       </ScrollView>
@@ -319,7 +326,18 @@ export default function SearchScreen() {
   )
 }
 
+function SeeAll({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={{ alignSelf: "flex-start", minHeight: 36, justifyContent: "center" }}>
+      <Text style={{ fontSize: typeSize.meta, fontWeight: "700", color: colors.primaryText }}>{label}</Text>
+    </Pressable>
+  )
+}
+
 const styles = StyleSheet.create({
+  resultsWrap: { gap: 12 },
+  eyebrow: { marginBottom: 8, fontSize: typeSize.caption, fontWeight: "700", letterSpacing: 0.5, color: colors.muted },
+  noneActions: { marginTop: 12, flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   flex: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   back: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },

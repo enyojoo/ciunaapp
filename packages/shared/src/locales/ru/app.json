@@ -1820,7 +1820,17 @@
     "stores": "Магазины",
     "placeholderLine": "Поиск товаров и магазинов",
     "seeAll": "Все ({{count}})",
-    "removeRecent": "Убрать {{term}}"
+    "removeRecent": "Убрать {{term}}",
+    "popularTerms": [
+      "Джолоф",
+      "Гречка",
+      "Переводчик",
+      "Самса",
+      "Халяль мясо"
+    ],
+    "popular": "Популярное рядом",
+    "clearSearch": "Очистить поиск",
+    "browseFood": "Открыть Еду"
   },
   "favourites": {
     "title": "Избранное",

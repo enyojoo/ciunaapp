@@ -1808,7 +1808,17 @@
     "stores": "Boutiques",
     "placeholderLine": "Rechercher produits et boutiques",
     "seeAll": "Tout voir ({{count}})",
-    "removeRecent": "Retirer {{term}}"
+    "removeRecent": "Retirer {{term}}",
+    "popularTerms": [
+      "Riz jollof",
+      "Sarrasin",
+      "Traducteur",
+      "Samsa",
+      "Viande halal"
+    ],
+    "popular": "Populaire près de vous",
+    "clearSearch": "Effacer la recherche",
+    "browseFood": "Parcourir Food"
   },
   "favourites": {
     "title": "Favoris",

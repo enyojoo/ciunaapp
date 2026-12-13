@@ -1808,7 +1808,17 @@
     "stores": "店铺",
     "placeholderLine": "搜索商品和店铺",
     "seeAll": "查看全部（{{count}}）",
-    "removeRecent": "移除 {{term}}"
+    "removeRecent": "移除 {{term}}",
+    "popularTerms": [
+      "乔洛夫饭",
+      "荞麦",
+      "翻译",
+      "萨姆萨",
+      "清真肉"
+    ],
+    "popular": "附近热门",
+    "clearSearch": "清除搜索",
+    "browseFood": "浏览餐饮"
   },
   "favourites": {
     "title": "收藏",

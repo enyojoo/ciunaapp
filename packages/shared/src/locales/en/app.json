@@ -1794,7 +1794,7 @@
     "empty": "Search for products, stores and experts.",
     "experts": "Experts",
     "minHint": "Type at least 2 characters.",
-    "noResultsBody": "Check the spelling or try a shorter word.",
+    "noResultsBody": "Check the spelling or try a shorter word. You can also browse Food.",
     "noResultsTitle": "No results for “{{q}}”",
     "openAria": "Search",
     "placeholder": "Search products, stores, experts",
@@ -1808,7 +1808,17 @@
     "stores": "Stores",
     "placeholderLine": "Search products and stores",
     "seeAll": "See all ({{count}})",
-    "removeRecent": "Remove {{term}}"
+    "removeRecent": "Remove {{term}}",
+    "popularTerms": [
+      "Jollof rice",
+      "Buckwheat",
+      "Translator",
+      "Samsa",
+      "Halal meat"
+    ],
+    "popular": "Popular near you",
+    "clearSearch": "Clear search",
+    "browseFood": "Browse Food"
   },
   "favourites": {
     "title": "Favourites",
