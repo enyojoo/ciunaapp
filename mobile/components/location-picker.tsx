@@ -83,7 +83,14 @@ export function LocationPill() {
             ))}
           </View>
         ))}
-        {noResults ? <Text style={styles.empty}>{t("hub.noMatch", { defaultValue: "No matches" })}</Text> : null}
+        {noResults ? (
+          <View>
+            <Text style={styles.empty}>{t("hub.noCityTitle", { defaultValue: "No city found" })}</Text>
+            <Pressable onPress={() => setQuery("")} accessibilityRole="button" hitSlop={8}>
+              <Text style={[styles.empty, { color: colors.primary, fontWeight: "600" }]}>{t("hub.clearSearch", { defaultValue: "Clear search" })}</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </Sheet>
     </>
   )

@@ -34,3 +34,13 @@ export async function clearRecentSearches(): Promise<void> {
     /* ignore */
   }
 }
+
+export async function removeRecentSearch(term: string): Promise<string[]> {
+  const next = (await readRecentSearches()).filter((s) => s.toLowerCase() !== term.toLowerCase())
+  try {
+    await AsyncStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    /* ignore */
+  }
+  return next
+}

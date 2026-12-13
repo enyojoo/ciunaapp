@@ -15,7 +15,7 @@ import { StoreGridCard, StoreGridSkeleton } from "@/components/store-item"
 import { useAuth } from "@/lib/auth-context"
 import { attachVendorsToProducts } from "@/lib/hub-catalog"
 import { hubMarketplaceVendorPath, hubProductDetailPath } from "@/lib/hub"
-import { addRecentSearch, clearRecentSearches, readRecentSearches } from "@/lib/recent-searches"
+import { addRecentSearch, clearRecentSearches, readRecentSearches, removeRecentSearch } from "@/lib/recent-searches"
 import { ApiError, authJson, isAbort } from "@/lib/social-api"
 import type { ExpertProfile, HubProduct, HubVendor } from "@/lib/types"
 import { colors, radius, space, type as typeSize } from "@/lib/theme"
@@ -177,7 +177,7 @@ export default function SearchScreen() {
             {recents.length > 0 ? (
               <View style={styles.section}>
                 <View style={styles.sectionHead}>
-                  <Text style={styles.sectionTitle}>{t("search.recent", { defaultValue: "Recent searches" })}</Text>
+                  <Text style={styles.sectionTitle}>{t("search.recent", { defaultValue: "Recent" })}</Text>
                   <Pressable
                     onPress={() => {
                       void clearRecentSearches()
@@ -195,6 +195,14 @@ export default function SearchScreen() {
                     <Text style={styles.recentText} numberOfLines={1}>
                       {r}
                     </Text>
+                    <Pressable
+                      onPress={() => void removeRecentSearch(r).then(setRecents)}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("search.removeRecent", { term: r, defaultValue: "Remove {{term}}" })}
+                    >
+                      <X size={16} color={colors.muted} strokeWidth={2} />
+                    </Pressable>
                   </Pressable>
                 ))}
               </View>

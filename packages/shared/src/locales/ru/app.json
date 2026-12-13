@@ -346,7 +346,9 @@
     "vendorProductCount_many": "{{count}} товаров",
     "vendorProductCount_other": "{{count}} товара",
     "noStoresForFilter": "В этом городе или сообществе магазинов нет. Выберите другой вариант.",
-    "storesFor": "Магазины: {{city}}"
+    "storesFor": "Магазины: {{city}}",
+    "noCityTitle": "Город не найден",
+    "clearSearch": "Очистить поиск"
   },
   "assistant": {
     "title": "Ассистент",
@@ -1792,7 +1794,8 @@
     "searchAll": "Искать везде",
     "stores": "Магазины",
     "placeholderLine": "Поиск товаров и магазинов",
-    "seeAll": "Все ({{count}})"
+    "seeAll": "Все ({{count}})",
+    "removeRecent": "Убрать {{term}}"
   },
   "favourites": {
     "title": "Избранное",

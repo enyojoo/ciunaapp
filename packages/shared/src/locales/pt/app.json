@@ -340,7 +340,9 @@
     "vendorProductCount_one": "{{count}} produto",
     "vendorProductCount_other": "{{count}} produtos",
     "noStoresForFilter": "Nenhuma loja para esta cidade ou comunidade. Tente outra.",
-    "storesFor": "Lojas para {{city}}"
+    "storesFor": "Lojas para {{city}}",
+    "noCityTitle": "Cidade não encontrada",
+    "clearSearch": "Limpar busca"
   },
   "assistant": {
     "title": "Assistente",
@@ -1780,7 +1782,8 @@
     "searchAll": "Pesquisar em tudo",
     "stores": "Lojas",
     "placeholderLine": "Buscar produtos e lojas",
-    "seeAll": "Ver tudo ({{count}})"
+    "seeAll": "Ver tudo ({{count}})",
+    "removeRecent": "Remover {{term}}"
   },
   "favourites": {
     "title": "Favoritos",
