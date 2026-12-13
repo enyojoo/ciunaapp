@@ -39,6 +39,7 @@ Paste each file into the Supabase SQL Editor, in this order. Every file is addit
 | optional | `expert-time-zones.sql` | New experts default to Moscow time instead of UTC; sets the demo experts to it. Existing real experts are not changed. Safe to re-run. | `select column_default from information_schema.columns where table_name='expert_profiles' and column_name='time_zone';` shows Europe/Moscow |
 | optional | `notifications-feed.sql` | The Inbox Notifications list: keeps a copy of each push sent to a customer. Until it runs the list is empty. Safe to re-run. | `select count(*) from notifications;` runs without an error |
 | optional | `support-attachments.sql` | Photos on support requests (up to 3 per message, JPEG, PNG or WebP, 8 MB each): a private storage bucket and the `support_attachments` table. Until it runs, the app hides Add photos. Safe to re-run. Needs `support-requests.sql`. | `select count(*) from support_attachments;` runs without an error |
+| 26 | `remove-legacy-hub-orders.sql` | Deletes the old Ciuna Hub purchases (transaction_source 'hub' with no marketplace order). Food, Mart and Experts orders are not touched. Run the first query to see the list, then the delete. | The last query returns 0 |
 
 New SQL files from future work are appended to this table in the order to run them (see the rule in `docs/build-plan/00-kickoff.md`).
 
