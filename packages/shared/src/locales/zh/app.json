@@ -2101,7 +2101,12 @@
     "groupSecurity": "安全与限额",
     "groupPreferences": "偏好设置",
     "groupHelp": "帮助",
-    "logOut": "退出登录"
+    "logOut": "退出登录",
+    "regionLanguage": "地区和语言",
+    "region": "地区",
+    "language": "语言",
+    "searchLanguage": "搜索语言",
+    "noLanguage": "没有匹配的语言。"
   },
   "common": {
     "back": "返回",

@@ -2115,7 +2115,12 @@
     "groupSecurity": "Безопасность и лимиты",
     "groupPreferences": "Настройки",
     "groupHelp": "Помощь",
-    "logOut": "Выйти"
+    "logOut": "Выйти",
+    "regionLanguage": "Регион и язык",
+    "region": "Регион",
+    "language": "Язык",
+    "searchLanguage": "Поиск языка",
+    "noLanguage": "Такой язык не найден."
   },
   "common": {
     "back": "Назад",

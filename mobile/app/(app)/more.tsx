@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { ScreenScroll } from "@/components/screen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Avatar } from "@/components/avatar"
-import { LanguagePicker } from "@/components/language-picker"
+import { RegionLanguageRow } from "@/components/region-language-sheet"
 import { AppText, Badge, Icon, IconWell, ListGroup, ListRow, PressableScale, type BadgeTone, type IconName } from "@/components/ui"
 import { useAuth } from "@/lib/auth-context"
 import { hasPin } from "@/lib/pin"
@@ -139,7 +139,7 @@ export default function AccountScreen() {
       </ListGroup>
 
       <ListGroup title={tApp("account.groupPreferences", { defaultValue: "Preferences" })}>
-        <LanguagePicker asListRow />
+        <RegionLanguageRow />
         <ListRow leading={<RowIcon name="bell" />} title={tApp("more.notifications", { defaultValue: "Notifications" })} onPress={() => router.push("/notifications" as never)} />
       </ListGroup>
 

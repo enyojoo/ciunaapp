@@ -2101,7 +2101,12 @@
     "groupSecurity": "Security and limits",
     "groupPreferences": "Preferences",
     "groupHelp": "Help",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "regionLanguage": "Region and language",
+    "region": "Region",
+    "language": "Language",
+    "searchLanguage": "Search languages",
+    "noLanguage": "No language matches that."
   },
   "common": {
     "back": "Back",

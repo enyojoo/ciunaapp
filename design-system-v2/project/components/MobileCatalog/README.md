@@ -4,3 +4,5 @@ Food and Mart homes as **two-column cards**, scoped by the **city** the shopper 
 Pickup point and time, or a delivery address, are chosen later, per store, at checkout (`MobileFulfilment`). Own delivery with fees and estimates is planned for later, so store cards carry no fee or delivery time yet.
 
 **Upgrade:** removes the address row and the Delivery or Pickup switch at browse level; those belong to the store and checkout.
+
+**As built.** Stores on the Food and Mart homes are two-column cards (six, then All Stores); each says how it gets orders to you. Product cards put the price first and use a small round + quick add that becomes a stepper.

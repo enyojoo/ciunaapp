@@ -186,15 +186,12 @@ export function ProductCard({
         disabled={soldOut}
         accessibilityRole="button"
         accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
-        style={[styles.cta, soldOut && styles.ctaDisabled]}
+        style={soldOut ? [styles.cta, styles.ctaDisabled] : styles.quickAdd}
       >
         {soldOut ? (
           <Text style={styles.ctaText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text>
         ) : (
-          <View style={styles.ctaWithIcon}>
-            <ShoppingCart size={13} color={colors.onPrimary} strokeWidth={2.4} />
-            <Text style={styles.ctaText}>{t("hub.cart.addToCart", { defaultValue: "Add to cart" })}</Text>
-          </View>
+          <Plus size={18} color={colors.onPrimary} strokeWidth={2.6} />
         )}
       </Pressable>
     )
@@ -357,9 +354,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   ctaDisabled: { opacity: 0.5 },
+  quickAdd: { alignSelf: "flex-end", width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   ctaText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.onPrimary },
   ctaWithIcon: { flexDirection: "row", alignItems: "center", gap: 5 },
   stepper: {
+    alignSelf: "flex-end",
     minHeight: 44,
     flexDirection: "row",
     alignItems: "center",

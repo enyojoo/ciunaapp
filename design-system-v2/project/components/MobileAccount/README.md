@@ -9,3 +9,5 @@ The **Region and language** row opens one sheet, shown as the last phone: the **
 - **Search:** shown above the list. It matches the native name, the English name and common spellings, and filters as you type; with seven languages or fewer the field may be hidden, but the sheet keeps the same shape so it never changes layout when a region adds languages.
 - **No flags on languages.** A flag stands for a country, not a language: English, Spanish, French, Portuguese and Chinese are spoken in many countries and no single flag is right. Flags stay on the region rows, where they name a country. The native name is the identifier.
 - It is the only place to change region and language after onboarding; Home does not carry it.
+
+**As built.** One **Region and language** row (value "Russia · English") opens the sheet: a Region group with flag rows, then Language with a search field and each language in its own name with the English name beneath and a check on the current one.

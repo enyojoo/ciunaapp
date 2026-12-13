@@ -13,7 +13,7 @@ import { HubCartBar } from "@/components/hub-cart-bar"
 import { HubCartHeaderButton } from "@/components/hub-cart-header-button"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { SearchEntryField } from "@/components/search-entry"
-import { StoreChip, StoreChipSkeleton } from "@/components/store-item"
+import { StoreGridCard, StoreGridSkeleton } from "@/components/store-item"
 import { prefetchYooKassaWidgetScript } from "@/components/yookassa-checkout-widget"
 import { attachVendorsToProducts, sortHubCatalogProducts } from "@/lib/hub-catalog"
 import {
@@ -32,7 +32,7 @@ import { HubCategoryGrid, useHubCategoryCounts } from "@/components/hub-categori
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { colors, textStyles, type as typeSize } from "@/lib/theme"
 
-const STORES_PREVIEW = 8
+const STORES_PREVIEW = 6
 const PRODUCTS_PREVIEW = 8
 
 export default function HubLineCatalog() {
@@ -107,11 +107,11 @@ export default function HubLineCatalog() {
             ) : null}
           </View>
           {storesLoading ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRow}>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <StoreChipSkeleton key={i} />
+            <View style={styles.storesGrid}>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <StoreGridSkeleton key={i} />
               ))}
-            </ScrollView>
+            </View>
           ) : vendors.length === 0 && error ? (
             <LoadError onRetry={() => void revalidate()} />
           ) : vendors.length === 0 ? (
@@ -121,15 +121,12 @@ export default function HubLineCatalog() {
                 : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })}
             </Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRow}>
+            // Two-column cards (MobileCatalog): each says how the store gets orders to you.
+            <View style={styles.storesGrid}>
               {previewVendors.map((v) => (
-                <StoreChip
-                  key={v.id}
-                  vendor={v}
-                  onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)}
-                />
+                <StoreGridCard key={v.id} vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />
               ))}
-            </ScrollView>
+            </View>
           )}
         </View>
       ) : null}
@@ -217,6 +214,7 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
   },
   seeAll: { ...textStyles.listTitle, color: colors.primary },
+  storesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   storesRow: { gap: 12, paddingRight: 8, paddingVertical: 2 },
   storesEmpty: { paddingVertical: 8, fontSize: typeSize.meta, color: colors.muted },
 })

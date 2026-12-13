@@ -2101,7 +2101,12 @@
     "groupSecurity": "Seguridad y límites",
     "groupPreferences": "Preferencias",
     "groupHelp": "Ayuda",
-    "logOut": "Cerrar sesión"
+    "logOut": "Cerrar sesión",
+    "regionLanguage": "Región e idioma",
+    "region": "Región",
+    "language": "Idioma",
+    "searchLanguage": "Buscar idioma",
+    "noLanguage": "Ningún idioma coincide."
   },
   "common": {
     "back": "Atrás",
