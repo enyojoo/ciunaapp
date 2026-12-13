@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Icon, PressableScale } from "@/components/ui"
 import { HIDDEN_WHEN_EMPTY, hubCategories, productMainCategory, type HubCategory, type HubLine } from "@/lib/hub-category"
 import type { HubProduct } from "@/lib/types"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
 
 export function hubCategoryPath(line: HubLine, id: string): string {
   return `/hub/${line}/c/${id}`
@@ -94,7 +94,8 @@ export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<st
 
 const rowStyles = StyleSheet.create({
   row: { gap: 14, paddingVertical: 4 },
-  item: { width: 72, alignItems: "flex-start", gap: 6 },
-  circle: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  item: { width: 76, alignItems: "flex-start", gap: 6 },
+  // A white ring around the tinted circle, so it reads against the cream page.
+  circle: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: colors.surface, ...shadow({ opacity: 0.1, radius: 6, offsetY: 2, elevation: 2 }) },
   name: { fontSize: typeSize.caption, lineHeight: 15, fontWeight: "600", color: colors.text, textAlign: "left" },
 })
