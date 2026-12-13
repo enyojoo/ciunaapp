@@ -9,6 +9,7 @@ import { useRouter } from "expo-router"
 import { Image } from "expo-image"
 import { ReferenceLine } from "@/components/detail-kit"
 import { Button } from "@/components/ui/button"
+import { Sheet } from "@/components/ui/sheet"
 import { haptic } from "@/lib/haptics"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { DesignIcon } from "@/components/ui/icon"
@@ -241,6 +242,8 @@ export function MarketplaceCheckout({
   /** Success screen: only for an order paid in this visit (not one opened from Activity), until "Track order". */
   const wasPaying = useRef(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  /** The store-build payment sheet was closed or failed: say so and offer Try again. */
+  const [nativeFailed, setNativeFailed] = useState(false)
   useEffect(() => {
     if (paying) wasPaying.current = true
     else if (doneOrder && wasPaying.current && c.order?.payment_state === "paid") {
@@ -493,9 +496,10 @@ export function MarketplaceCheckout({
           description: order.snapshot.title,
         })
       }
+      setNativeFailed(false)
       await c.refresh()
     } catch {
-      /* surfaced via order state */
+      setNativeFailed(true)
     }
   }
 
@@ -889,6 +893,14 @@ export function MarketplaceCheckout({
             </View>
           )}
 
+          {inReview && nativeFailed && Platform.OS !== "web" ? (
+            <View style={styles.zoneBanner} accessibilityRole="alert">
+              <Text style={styles.zoneTitle}>{t("hub.pay.didNotGoThrough", { defaultValue: "Payment did not go through" })}</Text>
+              <Text style={styles.zoneBody}>{t("hub.pay.notCharged", { defaultValue: "You were not charged." })}</Text>
+              <PrimaryButton label={t("hub.pay.tryAgain", { defaultValue: "Try again" })} variant="secondary" onPress={() => { if (c.order && attempt) void nativePay(c.order, attempt) }} />
+            </View>
+          ) : null}
+
           {inReview && (payMethods.length > 0 || !!q) && (
 <MarketplacePayStep
               methods={payMethods}
@@ -992,6 +1004,7 @@ export function MarketplaceOrderView({
   const [order, setOrder] = useState(initial),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
+    [cancelOpen, setCancelOpen] = useState(false),
     { t, i18n } = useTranslation("app")
   const router = useRouter()
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
@@ -1190,12 +1203,29 @@ export function MarketplaceOrderView({
             />
           ) : null}
           <ListRow
-            title={label("support", "Contact support")}
+            title={label("reportProblem", "Report a problem")}
             leading={<IconWell><DesignIcon name="support" size={18} color={colors.text} /></IconWell>}
             onPress={() => router.push({ pathname: "/support/new", params: { topic: "order", subject: order.public_id, orderId: order.id } } as never)}
           />
-          {order.canCancel ? <ListRow title={label("cancel", "Cancel order")} destructive leading={<IconWell tone="danger"><DesignIcon name="x" size={18} color={colors.dangerText} /></IconWell>} onPress={() => void action("cancel")} /> : null}
+          {order.canCancel ? (
+            <ListRow title={label("cancel", "Cancel order")} destructive leading={<IconWell tone="danger"><DesignIcon name="x" size={18} color={colors.dangerText} /></IconWell>} onPress={() => setCancelOpen(true)} />
+          ) : !["cancelled", "fulfilled", "refunded"].includes(order.fulfillment_state) && order.payment_state === "paid" ? (
+            <ListRow title={label("cancel", "Cancel order")} subtitle={label("cancelNotAllowed", "The seller has already started. Report a problem if something is wrong.")} leading={<IconWell><DesignIcon name="x" size={18} color={colors.muted} /></IconWell>} chevron={false} />
+          ) : null}
         </ListGroup>
+        <Sheet open={cancelOpen} title={label("cancelTitle", "Cancel this order?")} onClose={() => setCancelOpen(false)}
+          footer={
+            <View style={{ gap: 8 }}>
+              <Button size="lg" label={label("keepOrder", "Keep order")} onPress={() => setCancelOpen(false)} />
+              <Button size="lg" variant="secondary" label={label("cancel", "Cancel order")} onPress={() => { setCancelOpen(false); void action("cancel") }} />
+            </View>
+          }>
+          <Text style={styles.infoValue}>
+            {order.payment_state === "paid"
+              ? t("marketplace.cancelPaidBody", { total: formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency), defaultValue: "You get {{total}} back to the way you paid. It can take a few days to show." })
+              : label("cancelUnpaidBody", "You have not paid, so you will not be charged.")}
+          </Text>
+        </Sheet>
         <ReferenceLine kind={t("detail.order", { defaultValue: "Order" })} value={order.public_id} />
       </View>
     </ScreenScroll>

@@ -279,7 +279,10 @@
       "goCheckout": "去结算",
       "subtotal": "小计",
       "unavailableNamed": "{{name}} 已不可用",
-      "anItem": "商品"
+      "anItem": "商品",
+      "goCheckoutTotal": "去结算 · {{total}}",
+      "chosenAtCheckout": "自提或配送申请在结算时选择。",
+      "keepCart": "购物车会保留。"
     },
     "stock": {
       "onlyLeft": "仅剩 {{n}} 件",
@@ -1740,7 +1743,13 @@
       "onlineHint": "付款后会收到会议链接",
       "inPersonHint": "付款后专家会告知见面地点",
       "meetsIn": "见面城市：{{city}}"
-    }
+    },
+    "reportProblem": "报告问题",
+    "cancelNotAllowed": "卖家已开始处理。如有问题请报告。",
+    "cancelTitle": "取消此订单？",
+    "keepOrder": "保留订单",
+    "cancelPaidBody": "{{total}} 将退回原支付方式，可能需要几天到账。",
+    "cancelUnpaidBody": "你尚未付款，不会被扣款。"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

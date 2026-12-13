@@ -279,7 +279,10 @@
       "goCheckout": "Passer à la commande",
       "subtotal": "Sous-total",
       "unavailableNamed": "{{name}} n’est plus disponible",
-      "anItem": "Un article"
+      "anItem": "Un article",
+      "goCheckoutTotal": "Passer au paiement · {{total}}",
+      "chosenAtCheckout": "Le retrait ou la demande de livraison se choisit au paiement.",
+      "keepCart": "Vous pouvez garder votre panier."
     },
     "stock": {
       "onlyLeft": "Plus que {{n}}",
@@ -1740,7 +1743,13 @@
       "onlineHint": "Le lien de la réunion arrive après le paiement",
       "inPersonHint": "L’expert indique le lieu après le paiement",
       "meetsIn": "Rencontre à {{city}}"
-    }
+    },
+    "reportProblem": "Signaler un problème",
+    "cancelNotAllowed": "Le vendeur a déjà commencé. Signalez un problème si quelque chose ne va pas.",
+    "cancelTitle": "Annuler cette commande ?",
+    "keepOrder": "Garder la commande",
+    "cancelPaidBody": "{{total}} vous sont rendus par le moyen de paiement utilisé. Cela peut prendre quelques jours.",
+    "cancelUnpaidBody": "Vous n’avez pas payé, vous ne serez donc pas débité."
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

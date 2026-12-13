@@ -12,3 +12,5 @@ The cart is a **bottom sheet over the store**, opened from the floating "View ca
 **Upgrade:** the current app has this as a full screen (`hub/[slug]/cart`). If a cart grows beyond about eight lines or the person arrives from a deep link, the same content opens as a full screen.
 
 **As built.** The cart route opens as a sheet (system form sheet with detents on iOS and Android, a centred dialog on web): store name under the title, rows with a 56px thumbnail, a small pill stepper that shows × at 1 (it removes), swipe to Remove, a Subtotal line only, a sold-out note naming the item with a Remove button, the closed-store note, and a pinned **Go to checkout** with Add more beneath. An empty cart shows the glyph, one sentence and one action.
+
+**Also built.** The button names the total ("Go to checkout · ₽1,340") unless checkout is blocked; a line under Subtotal says pickup or a delivery request is chosen at checkout; the closed-store note is a notice that ends "You can keep your cart."

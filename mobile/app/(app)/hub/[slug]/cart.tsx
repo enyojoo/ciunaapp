@@ -174,7 +174,8 @@ function HubCartScreen() {
   const blocked = availableItems.length === 0 || unavailableItems.length > 0 || storeClosed
   const note = storeClosed
     ? (storePaused ? t("hub.cart.storePausedNote", { defaultValue: "This store is taking a break, so checkout is unavailable for now." }) : t("hub.cart.storeClosedNote", { defaultValue: "This store is closed, so checkout is unavailable until it opens." })) +
-      (opensAt ? " " + t("marketplace.storeOpensAt", { day: shortDay(opensAt.day, i18n.language), time: opensAt.time, defaultValue: "It opens {{day}} {{time}}." }) : "")
+      (opensAt ? " " + t("marketplace.storeOpensAt", { day: shortDay(opensAt.day, i18n.language), time: opensAt.time, defaultValue: "It opens {{day}} {{time}}." }) : "") +
+      " " + t("hub.cart.keepCart", { defaultValue: "You can keep your cart." })
     : null
 
   return (
@@ -236,21 +237,24 @@ function HubCartScreen() {
           <AppText variant="body" tone="muted">{t("hub.cart.subtotal", { defaultValue: "Subtotal" })}</AppText>
           <AppText variant="headline" numeric>{formatMoney(subtotal, currency)}</AppText>
         </View>
+        <AppText variant="meta" tone="muted" style={styles.center}>
+          {t("hub.cart.chosenAtCheckout", { defaultValue: "Pickup or a delivery request is chosen at checkout." })}
+        </AppText>
         {belowMin ? (
           <AppText variant="meta" tone="muted" style={styles.center}>
             {t("hub.cart.minOrderMore", { more: formatMoney(shortBy, currency), min: formatMoney(minAmount as number, currency), defaultValue: "Add {{more}} more for delivery. Minimum order is {{min}}." })}
           </AppText>
         ) : null}
         {note ? (
-          <AppText variant="meta" style={[styles.center, styles.warn]}>
-            {note}
-          </AppText>
+          <View style={styles.notice}>
+            <AppText variant="meta" style={styles.noticeText}>{note}</AppText>
+          </View>
         ) : null}
       </ScrollView>
       <View style={styles.footer}>
         <Button
           size="lg"
-          label={t("hub.cart.goCheckout", { defaultValue: "Go to checkout" })}
+          label={blocked ? t("hub.cart.goCheckout", { defaultValue: "Go to checkout" }) : t("hub.cart.goCheckoutTotal", { total: formatMoney(subtotal, currency), defaultValue: "Go to checkout · {{total}}" })}
           onPress={goCheckout}
           disabled={blocked}
         />

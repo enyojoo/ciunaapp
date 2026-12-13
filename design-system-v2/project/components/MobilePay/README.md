@@ -8,3 +8,5 @@ How the provider works decides the screen:
 - **Deadline:** the order is held for the payment window and the screen says until when, in the shopper's time zone.
 
 If online payment is off for the store, the screen says it is unavailable and offers nothing else. For Send, SBP is its own sheet (`MobileSend`).
+
+**Not built yet.** The "pay by <time>" deadline: the order has no payment expiry the app can read. On store builds, a closed or failed payment sheet shows "Payment did not go through / You were not charged / Try again" above the pay section.
