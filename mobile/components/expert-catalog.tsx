@@ -341,6 +341,7 @@ const styles = StyleSheet.create({
   stripName: { fontSize: typeSize.caption, fontWeight: "600", color: colors.text },
   gridHit: { width: "48.5%", marginBottom: 12 },
   dirCaption: { paddingHorizontal: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  avatarTick: { position: "absolute", right: -4, bottom: -2, borderRadius: 10, backgroundColor: colors.surface },
   personHit: { width: "100%" },
   person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   personBody: { flex: 1, gap: 2 },
@@ -398,12 +399,16 @@ export function ExpertPersonCard({ expert }: { expert: ExpertProfile }) {
   return (
     <View style={styles.personHit}>
       <PressableScale onPress={() => router.push(expertProfilePath(expert) as never)} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={[expert.display_name, what, meta].filter(Boolean).join(". ")} style={styles.person}>
-        <Avatar name={expert.display_name} uri={expert.image_url} size={56} />
+        <View>
+          <Avatar name={expert.display_name} uri={expert.image_url} size={56} />
+          {expert.is_verified ? (
+            <View style={styles.avatarTick}>
+              <VerifiedBadge size={18} kind="expert" tier={expert.verification_tier} />
+            </View>
+          ) : null}
+        </View>
         <View style={styles.personBody}>
-          <View style={styles.dirNameRow}>
-            <Text style={styles.featName} numberOfLines={1}>{expert.display_name}</Text>
-            {expert.is_verified ? <VerifiedBadge size={14} kind="expert" tier={expert.verification_tier} /> : null}
-          </View>
+          <Text style={styles.featName} numberOfLines={1}>{expert.display_name}</Text>
           {what ? <Text style={styles.featWhat} numberOfLines={1}>{what}</Text> : null}
           {meta ? <Text style={styles.featMeta} numberOfLines={1}>{meta}</Text> : null}
         </View>

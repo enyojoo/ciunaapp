@@ -104,8 +104,8 @@ function StoreFace({
     return (
       <View style={styles.dCard}>
         <View style={styles.dMedia}>
-          {vendor.cover_url || vendor.photo_url ? (
-            <Image source={{ uri: (vendor.cover_url || vendor.photo_url) as string }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {vendor.cover_url ? (
+            <Image source={{ uri: vendor.cover_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
           ) : (
             <LinearGradient colors={[art.from, art.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           )}

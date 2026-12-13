@@ -180,7 +180,8 @@ const styles = StyleSheet.create({
   noDeliveryTitle: { fontSize: typeSize.label, fontWeight: "700", color: colors.warningText },
   noDeliveryBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.warningText },
   flex: { flex: 1 },
-  storesBlock: { marginBottom: 32 },
+  storesBlock: {
+    marginTop: 8, marginBottom: 32 },
   storesHead: { marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   storesTitle: { ...textStyles.headline, color: colors.text },
   seeAllHit: {
