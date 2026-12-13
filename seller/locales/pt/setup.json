@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "Escolha um tipo de verificação.",
   "errors.DOCUMENT_LOCKED": "Documentos aprovados não podem ser removidos.",
   "errors.PATH_INVALID": "Este envio não é válido. Tente novamente.",
-  "errors.EXPIRY_INVALID": "Use uma data de validade futura."
+  "errors.EXPIRY_INVALID": "Use uma data de validade futura.",
+  "errors.EXPIRY_REQUIRED": "Informe a data de validade deste documento.",
+  "setup.doc.expiry": "Data de validade",
+  "setup.doc.expiresOn": "Válido até {date}",
+  "setup.doc.lapsed": "Este documento expirou. Envie um novo.",
+  "setup.doc.missing": "Ainda não enviado",
+  "setup.doc.needDate": "Informe a validade e depois envie"
 }

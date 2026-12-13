@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "Choose a verification type.",
   "errors.DOCUMENT_LOCKED": "Approved documents can't be removed.",
   "errors.PATH_INVALID": "That upload isn't valid. Try again.",
-  "errors.EXPIRY_INVALID": "Use a future expiry date."
+  "errors.EXPIRY_INVALID": "Use a future expiry date.",
+  "errors.EXPIRY_REQUIRED": "Enter the expiry date for this document.",
+  "setup.doc.expiry": "Expiry date",
+  "setup.doc.expiresOn": "Valid until {date}",
+  "setup.doc.lapsed": "This document has expired. Upload a new one.",
+  "setup.doc.missing": "Not uploaded yet",
+  "setup.doc.needDate": "Enter the expiry date, then upload"
 }

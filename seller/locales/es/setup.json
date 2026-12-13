@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "Elija un tipo de verificación.",
   "errors.DOCUMENT_LOCKED": "Los documentos aprobados no se pueden quitar.",
   "errors.PATH_INVALID": "La subida no es válida. Inténtelo de nuevo.",
-  "errors.EXPIRY_INVALID": "Use una fecha de caducidad futura."
+  "errors.EXPIRY_INVALID": "Use una fecha de caducidad futura.",
+  "errors.EXPIRY_REQUIRED": "Indica la fecha de caducidad de este documento.",
+  "setup.doc.expiry": "Fecha de caducidad",
+  "setup.doc.expiresOn": "Válido hasta el {date}",
+  "setup.doc.lapsed": "Este documento ha caducado. Sube uno nuevo.",
+  "setup.doc.missing": "Aún no subido",
+  "setup.doc.needDate": "Indica la fecha de caducidad y luego sube"
 }

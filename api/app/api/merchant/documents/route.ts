@@ -3,6 +3,7 @@ import { merchantRoute, readJson } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { pathBelongsTo, signedDocumentUrl, DOCUMENTS_BUCKET } from "@/lib/merchant/storage"
+import { resolveKybProfile } from "@/lib/merchant/service"
 import { audit } from "@/lib/merchant/audit"
 
 const db = () => createServerClient()
@@ -23,6 +24,10 @@ export const POST = merchantRoute("documents", async (req, { user, merchant }) =
   assert(pathBelongsTo(merchant.id, path), "PATH_INVALID", 400)
   const expires = body.expiresAt ? String(body.expiresAt) : null
   if (expires) assert(/^\d{4}-\d{2}-\d{2}$/.test(expires) && new Date(expires) > new Date(), "EXPIRY_INVALID")
+  const tier = Number((merchant.draft_answers as any)?.tier) || 0
+  const profile = tier ? await resolveKybProfile(merchant.country, merchant.type, tier) : null
+  const spec = (profile?.requirements?.documents || []).find((d: any) => d.kind === kind)
+  assert(!spec?.expires || expires, "EXPIRY_REQUIRED")
   const { data, error } = await db()
     .from("merchant_documents")
     .insert({ merchant_id: merchant.id, kind, file_path: path, file_name: String(body.fileName || "").slice(0, 120) || null, expires_at: expires })

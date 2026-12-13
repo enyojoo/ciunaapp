@@ -193,14 +193,17 @@ export async function applicationChecklist(merchant: MerchantRow, answers: Recor
   const tier = Number(answers?.tier) || 0
   const profile = tier ? await resolveKybProfile(merchant.country, merchant.type, tier) : null
   items.push({ key: "tier", done: Boolean(profile) })
-  const docs = (await db().from("merchant_documents").select("kind,status").eq("merchant_id", merchant.id)).data || []
+  const docs = (await db().from("merchant_documents").select("kind,status,expires_at").eq("merchant_id", merchant.id)).data || []
+  const today = new Date().toISOString().slice(0, 10)
+  const expired = (x: any) => Boolean(x.expires_at) && String(x.expires_at) <= today
   if (profile) {
     const fields: any[] = profile.requirements?.fields || []
     const missing = fields.filter((f) => f.required && !String(answers?.fields?.[f.key] ?? "").trim()).map((f) => f.key)
     items.push({ key: "kyb_fields", done: missing.length === 0, detail: missing.join(",") })
     const need: any[] = (profile.requirements?.documents || []).filter((d: any) => d.required)
-    const lacking = need.filter((d) => !docs.some((x: any) => x.kind === d.kind && x.status !== "rejected")).map((d) => d.kind)
-    items.push({ key: "kyb_documents", done: lacking.length === 0, detail: lacking.join(",") })
+    const lacking = need.filter((d) => !docs.some((x: any) => x.kind === d.kind && x.status !== "rejected" && !expired(x))).map((d) => d.kind)
+    const lapsed = need.filter((d) => lacking.includes(d.kind) && docs.some((x: any) => x.kind === d.kind && x.status !== "rejected" && expired(x))).map((d) => d.kind)
+    items.push({ key: "kyb_documents", done: lacking.length === 0, detail: lacking.join(","), ...(lapsed.length ? { expired: lapsed.join(",") } : {}) } as any)
   } else {
     items.push({ key: "kyb_fields", done: false }, { key: "kyb_documents", done: false })
   }

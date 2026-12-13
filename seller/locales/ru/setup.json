@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "Выберите тип проверки.",
   "errors.DOCUMENT_LOCKED": "Одобренные документы нельзя удалить.",
   "errors.PATH_INVALID": "Файл загружен некорректно. Повторите попытку.",
-  "errors.EXPIRY_INVALID": "Укажите срок действия в будущем."
+  "errors.EXPIRY_INVALID": "Укажите срок действия в будущем.",
+  "errors.EXPIRY_REQUIRED": "Укажите срок действия документа.",
+  "setup.doc.expiry": "Срок действия",
+  "setup.doc.expiresOn": "Действителен до {date}",
+  "setup.doc.lapsed": "Срок действия документа истёк. Загрузите новый.",
+  "setup.doc.missing": "Ещё не загружен",
+  "setup.doc.needDate": "Укажите срок действия, затем загрузите"
 }

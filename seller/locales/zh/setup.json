@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "请选择验证类型。",
   "errors.DOCUMENT_LOCKED": "已通过的文件无法移除。",
   "errors.PATH_INVALID": "该上传无效，请重试。",
-  "errors.EXPIRY_INVALID": "请填写未来的到期日期。"
+  "errors.EXPIRY_INVALID": "请填写未来的到期日期。",
+  "errors.EXPIRY_REQUIRED": "请填写该文件的有效期。",
+  "setup.doc.expiry": "有效期",
+  "setup.doc.expiresOn": "有效期至 {date}",
+  "setup.doc.lapsed": "该文件已过期，请上传新文件。",
+  "setup.doc.missing": "尚未上传",
+  "setup.doc.needDate": "请先填写有效期，再上传"
 }

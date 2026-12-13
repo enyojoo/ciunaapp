@@ -30,6 +30,7 @@ function SetupPageContent() {
   const [fields, setFields] = React.useState<Record<string, string>>({})
   const [busy, setBusy] = React.useState<string | null>(null)
   const [uploading, setUploading] = React.useState<string | null>(null)
+  const [expiry, setExpiry] = React.useState<Record<string, string>>({})
   const [error, setError] = React.useState<string | null>(null)
   const seeded = React.useRef(false)
 
@@ -55,12 +56,13 @@ function SetupPageContent() {
     await app.reload(); toast.show(t("state.saved"))
   })
 
-  async function upload(kind: string, file: File | undefined) {
+  async function upload(kind: string, file: File | undefined, needsExpiry: boolean) {
     if (!file) return
+    if (needsExpiry && !expiry[kind]) { setError(t("setup.doc.needDate")); return }
     setUploading(kind); setError(null)
     try {
       const res = await uploadFile(file, "document", "kyb")
-      await api("/api/merchant/documents", { method: "POST", json: { kind, path: res.path, fileName: file.name } })
+      await api("/api/merchant/documents", { method: "POST", json: { kind, path: res.path, fileName: file.name, ...(expiry[kind] ? { expiresAt: expiry[kind] } : {}) } })
       await Promise.all([docs.reload(), app.reload()])
     } catch (e) { setError(errText(e instanceof ApiError ? e.code : undefined)) } finally { setUploading(null) }
   }
@@ -121,6 +123,10 @@ function SetupPageContent() {
                   <ul className="space-y-2">
                     {selected.requirements.documents.map((d) => {
                       const mine = (docs.data?.documents || []).filter((x) => x.kind === d.kind)
+                      const today = new Date().toISOString().slice(0, 10)
+                      const lapsed = (x: Doc) => Boolean(x.expires_at) && x.expires_at! <= today
+                      const current = mine.some((x) => x.status !== "rejected" && !lapsed(x))
+                      const stale = !current && mine.some((x) => x.status !== "rejected" && lapsed(x))
                       return (
                         <li key={d.kind} className="rounded-xl border border-hairline p-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,15 +134,20 @@ function SetupPageContent() {
                             {editable ? (
                               <label className={cn("inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-input-edge bg-white px-3 text-sm font-semibold hover:bg-neutral-surface focus-within:ring-[3px] focus-within:ring-ring/50", uploading === d.kind && "opacity-60")}>
                                 <Upload className="size-4" aria-hidden />{uploading === d.kind ? t("state.loading") : t("action.upload")}
-                                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => { void upload(d.kind, e.target.files?.[0]); e.target.value = "" }} />
+                                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => { void upload(d.kind, e.target.files?.[0], d.expires); e.target.value = "" }} />
                               </label>
                             ) : null}
                           </div>
+                          {d.expires && editable ? (
+                            <div className="mt-2 max-w-[220px]"><Field label={t("setup.doc.expiry")}><Input type="date" min={new Date(Date.now() + 864e5).toISOString().slice(0, 10)} value={expiry[d.kind] || ""} onChange={(e) => setExpiry((p) => ({ ...p, [d.kind]: e.target.value }))} /></Field></div>
+                          ) : null}
+                          {mine.length === 0 && d.required ? <p className="mt-2 text-sm text-muted">{t("setup.doc.missing")}</p> : null}
+                          {stale ? <p className="mt-2 text-sm text-destructive-text">{t("setup.doc.lapsed")}</p> : null}
                           {mine.map((m) => (
                             <div key={m.id} className="mt-2 flex items-center justify-between gap-2 text-sm">
-                              <span className="min-w-0 truncate text-muted">{m.file_name || m.kind}</span>
+                              <span className="min-w-0 truncate text-muted">{m.file_name || m.kind}{m.expires_at ? ` · ${t("setup.doc.expiresOn", { date: m.expires_at })}` : ""}</span>
                               <span className="flex shrink-0 items-center gap-2">
-                                <StatusBadge status={m.status === "pending" ? "in_review" : m.status} label={t(`doc.${m.status}`)} />
+                                <StatusBadge status={lapsed(m) ? "rejected" : m.status === "pending" ? "in_review" : m.status} label={t(lapsed(m) ? "doc.expired" : `doc.${m.status}`)} />
                                 {m.status !== "approved" && editable ? <button type="button" onClick={() => removeDoc(m.id)} aria-label={t("action.remove")} className="flex size-9 items-center justify-center rounded-full text-destructive-text hover:bg-destructive-surface"><Trash2 className="size-4" /></button> : null}
                               </span>
                               {m.status === "rejected" && m.reason ? <p className="basis-full text-destructive-text">{m.reason}</p> : null}

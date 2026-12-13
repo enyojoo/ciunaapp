@@ -36,6 +36,7 @@ function LoginForm() {
         {error ? <Banner tone="destructive" title={error} /> : null}
         <Field label={t("auth.email")}><Input type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
         <Field label={t("auth.password")}><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></Field>
+        <div className="-mt-2 text-right"><Link href="/forgot" className="text-sm font-semibold text-primary-text">{t("auth.forgot.link")}</Link></div>
         <Button type="submit" size="lg" className="w-full" busy={busy} disabled={!email || !password}>{t("auth.login.cta")}</Button>
       </form>
     </AuthShell>

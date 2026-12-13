@@ -59,5 +59,11 @@
   "errors.TIER_INVALID": "Choisissez un type de vérification.",
   "errors.DOCUMENT_LOCKED": "Les documents approuvés ne peuvent pas être supprimés.",
   "errors.PATH_INVALID": "Ce téléversement n'est pas valide. Réessayez.",
-  "errors.EXPIRY_INVALID": "Indiquez une date d'expiration future."
+  "errors.EXPIRY_INVALID": "Indiquez une date d'expiration future.",
+  "errors.EXPIRY_REQUIRED": "Indiquez la date d'expiration de ce document.",
+  "setup.doc.expiry": "Date d'expiration",
+  "setup.doc.expiresOn": "Valable jusqu'au {date}",
+  "setup.doc.lapsed": "Ce document a expiré. Téléversez-en un nouveau.",
+  "setup.doc.missing": "Pas encore téléversé",
+  "setup.doc.needDate": "Indiquez la date d'expiration, puis téléversez"
 }
