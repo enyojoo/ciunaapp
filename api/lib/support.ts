@@ -84,3 +84,10 @@ export async function unreadForUser(userId: string): Promise<number> {
   if (error) mapSupportError(error)
   return (data || []).reduce((n, r: any) => n + Number(r.customer_unread || 0), 0)
 }
+
+/** The customer marks their own request resolved (a system line is added to the thread). */
+export async function resolveByCustomer(userId: string, requestId: string) {
+  await threadForUser(userId, requestId)
+  const { error } = await db().rpc("support_resolve", { p_request: requestId, p_agent: userId })
+  if (error) mapSupportError(error)
+}

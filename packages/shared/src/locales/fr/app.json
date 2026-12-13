@@ -606,8 +606,12 @@
       "err_RATE_LIMITED": "Vous envoyez des messages trop vite. Réessayez dans un instant.",
       "err_SUBJECT": "Ajoutez un court objet (3 caractères minimum).",
       "err_EMPTY": "Écrivez d’abord un message.",
-      "err_GENERIC": "Une erreur est survenue. Veuillez réessayer."
-    }
+      "err_GENERIC": "Une erreur est survenue. Veuillez réessayer.",
+      "markResolved": "Marquer comme résolu"
+    },
+    "messageUs": "Écrivez-nous",
+    "messageUsHint": "Nous répondons ici et par notification.",
+    "topicsTitle": "De l’aide pour"
   },
   "send": {
     "retry": "Réessayer",

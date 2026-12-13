@@ -793,8 +793,12 @@
       "err_RATE_LIMITED": "You are sending messages too fast. Try again in a moment.",
       "err_SUBJECT": "Add a short subject (at least 3 characters).",
       "err_EMPTY": "Write a message first.",
-      "err_GENERIC": "Something went wrong. Please try again."
-    }
+      "err_GENERIC": "Something went wrong. Please try again.",
+      "markResolved": "Mark resolved"
+    },
+    "messageUs": "Message us",
+    "messageUsHint": "We reply here and by push.",
+    "topicsTitle": "Help with"
   },
   "send": {
     "retry": "Retry",

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { ChevronRight, Clock, Mail, MessageCircle, MessageSquare, Minus, Plus } from "lucide-react-native"
+import { ChevronRight, Clock, Mail, MessageSquare, Minus, Plus } from "lucide-react-native"
 import { useRouter } from "expo-router"
 import { useAuth } from "@/lib/auth-context"
 import { authJson } from "@/lib/social-api"
@@ -36,6 +36,17 @@ export default function SupportScreen() {
 
   return (
     <ScreenScroll edges={["left", "right"]}>
+      <Pressable style={styles.hero} onPress={() => router.push("/support/new" as never)} accessibilityRole="button">
+        <View style={styles.heroIcon}>
+          <MessageSquare size={20} color={colors.primaryText} strokeWidth={2} />
+        </View>
+        <View style={styles.contactBody}>
+          <Text style={styles.heroTitle}>{t("support.messageUs", { defaultValue: "Message us" })}</Text>
+          <Text style={styles.contactSub}>{t("support.messageUsHint", { defaultValue: "We reply here and by push." })}</Text>
+        </View>
+        <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
+      </Pressable>
+
       <GroupCard>
         <Pressable style={styles.contactRow} onPress={() => router.push("/support/requests" as never)} accessibilityRole="button">
           <View style={styles.contactIcon}>
@@ -50,28 +61,15 @@ export default function SupportScreen() {
         </Pressable>
       </GroupCard>
 
-      <GroupCard title={t("support.getInTouch")}>
-        <Pressable
-          style={[styles.contactRow, styles.border]}
-          onPress={() => void Linking.openURL(`mailto:${BRAND.email}?subject=Support Request`)}
-        >
-          <View style={styles.contactIcon}>
-            <Mail size={18} color={colors.primary} strokeWidth={2} />
-          </View>
-          <View style={styles.contactBody}>
-            <Text style={styles.contactTitle}>{t("support.emailSupport")}</Text>
-            <Text style={styles.contactSub}>{BRAND.email}</Text>
-          </View>
-        </Pressable>
-        <Pressable style={styles.contactRow} onPress={() => void Linking.openURL(BRAND.supportTelegram)}>
-          <View style={styles.contactIcon}>
-            <MessageCircle size={18} color={colors.primary} strokeWidth={2} />
-          </View>
-          <View style={styles.contactBody}>
-            <Text style={styles.contactTitle}>{t("support.telegramChat")}</Text>
-            <Text style={styles.contactSub}>{t("support.telegramSubtitle")}</Text>
-          </View>
-        </Pressable>
+      <GroupCard title={t("support.topicsTitle", { defaultValue: "Help with" })}>
+        {(["transfer", "order", "booking", "account"] as const).map((topic, i, all) => (
+          <Pressable key={topic} style={[styles.contactRow, i < all.length - 1 && styles.border]} onPress={() => router.push({ pathname: "/support/new", params: { topic } } as never)} accessibilityRole="button">
+            <View style={styles.contactBody}>
+              <Text style={styles.contactTitle}>{t(`support.req.topic_${topic}`, { defaultValue: topic })}</Text>
+            </View>
+            <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
+          </Pressable>
+        ))}
       </GroupCard>
 
       <GroupCard title={t("support.faqTitle")}>
@@ -93,6 +91,18 @@ export default function SupportScreen() {
         })}
       </GroupCard>
 
+      <GroupCard title={t("support.getInTouch")}>
+        <Pressable style={styles.contactRow} onPress={() => void Linking.openURL(`mailto:${BRAND.email}?subject=Support Request`)}>
+          <View style={styles.contactIcon}>
+            <Mail size={18} color={colors.primary} strokeWidth={2} />
+          </View>
+          <View style={styles.contactBody}>
+            <Text style={styles.contactTitle}>{t("support.emailSupport")}</Text>
+            <Text style={styles.contactSub}>{BRAND.email}</Text>
+          </View>
+        </Pressable>
+      </GroupCard>
+
       <GroupCard>
         <View style={styles.hoursRow}>
           <Clock size={16} color={colors.text} strokeWidth={2} />
@@ -105,6 +115,9 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
+  hero: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, marginBottom: 12, borderRadius: radius.card, backgroundColor: colors.primaryTint },
+  heroIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
+  heroTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
   border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   contactRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 12 },
   contactIcon: {

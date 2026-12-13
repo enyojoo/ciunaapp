@@ -793,8 +793,12 @@
       "err_RATE_LIMITED": "Você está enviando mensagens rápido demais. Tente em instantes.",
       "err_SUBJECT": "Adicione um assunto curto (mínimo 3 caracteres).",
       "err_EMPTY": "Escreva uma mensagem primeiro.",
-      "err_GENERIC": "Algo deu errado. Tente novamente."
-    }
+      "err_GENERIC": "Algo deu errado. Tente novamente.",
+      "markResolved": "Marcar como resolvido"
+    },
+    "messageUs": "Fale conosco",
+    "messageUsHint": "Respondemos aqui e por notificação.",
+    "topicsTitle": "Ajuda com"
   },
   "send": {
     "retry": "Tentar novamente",

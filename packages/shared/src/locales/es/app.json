@@ -606,8 +606,12 @@
       "err_RATE_LIMITED": "Envías mensajes demasiado rápido. Inténtalo en un momento.",
       "err_SUBJECT": "Añade un asunto breve (mínimo 3 caracteres).",
       "err_EMPTY": "Escribe primero un mensaje.",
-      "err_GENERIC": "Algo salió mal. Inténtalo de nuevo."
-    }
+      "err_GENERIC": "Algo salió mal. Inténtalo de nuevo.",
+      "markResolved": "Marcar como resuelto"
+    },
+    "messageUs": "Escríbenos",
+    "messageUsHint": "Respondemos aquí y por notificación.",
+    "topicsTitle": "Ayuda con"
   },
   "send": {
     "retry": "Reintentar",

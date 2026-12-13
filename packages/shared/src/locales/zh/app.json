@@ -793,8 +793,12 @@
       "err_RATE_LIMITED": "发送过快，请稍后再试。",
       "err_SUBJECT": "请填写简短标题（至少 3 个字符）。",
       "err_EMPTY": "请先输入消息。",
-      "err_GENERIC": "出了点问题，请重试。"
-    }
+      "err_GENERIC": "出了点问题，请重试。",
+      "markResolved": "标记为已解决"
+    },
+    "messageUs": "联系我们",
+    "messageUsHint": "我们会在此处和通过推送回复。",
+    "topicsTitle": "需要帮助"
   },
   "send": {
     "retry": "重试",

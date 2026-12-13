@@ -48,6 +48,18 @@ export default function SupportThreadScreen() {
     }
   }, [requestId])
 
+  async function markResolved() {
+    setBusy(true)
+    try {
+      await authJson(`/api/support/requests/${encodeURIComponent(requestId)}/resolve`, { method: "POST", body: {} })
+      await load()
+    } catch (e) {
+      setError(supportErrorText(t, e instanceof ApiError ? e.code : undefined))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   useFocusEffect(
     useCallback(() => {
       void load()
@@ -98,6 +110,11 @@ export default function SupportThreadScreen() {
         <View style={styles.headMeta}>
           <SupportStatusBadge status={thread.request.status} />
           <Text style={styles.ref}>{thread.request.public_id}</Text>
+          {thread.request.status !== "resolved" ? (
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => void markResolved()} hitSlop={8}>
+              <Text style={styles.resolve}>{t("support.req.markResolved", { defaultValue: "Mark resolved" })}</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
       <ScrollView ref={scroller} style={styles.flex} contentContainerStyle={styles.list}>
@@ -150,6 +167,7 @@ export default function SupportThreadScreen() {
 }
 
 const styles = StyleSheet.create({
+  resolve: { marginLeft: "auto", fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
   flex: { flex: 1, backgroundColor: colors.paper },
   head: { paddingHorizontal: 16, paddingBottom: 10, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   subject: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
