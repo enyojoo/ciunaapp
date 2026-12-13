@@ -10,3 +10,5 @@ Cart as a sheet (`MobileCart`), then **Details**: Pickup or Delivery request (Pi
 - **In-person service** (one way): opens on Review and pay. The review shows "In-person appointment" with the place from the service's meeting instructions, or "the expert shares the place after payment".
 - **Both online and in person:** Details shows "How you get it" with the two rows so the buyer picks one; then Review and pay.
 - Name and phone come from the profile. If the profile has no name, or no phone (experts require one), Details asks for them first.
+
+**Order of the Details step, and what it asks.** The order summary comes first (items, fees, total), then how you get it (Pickup point and time, or Delivery request address), then the order note. **Name and phone are not asked** for Food and Mart: they come from the profile. A field appears only when the profile lacks it: the name if it is empty, the phone only when the store requires one or a Delivery request needs it.

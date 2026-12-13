@@ -289,6 +289,9 @@ export function MarketplaceCheckout({
    * profile, so checkout opens on Review and pay. Details appear only when the order needs a pickup, a delivery
    * request, extra answers for the seller, or a profile that lacks the name (or the phone the store requires).
    */
+  // The name and phone come from the profile. Ask only for what it lacks (a phone only when the order needs one).
+  const askName = !(profile?.first_name || profile?.last_name)
+  const askPhone = !profile?.phone && (!!q?.requirePhone || chosenMode === "delivery_request")
   const needsFulfilment = modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")
   const needsAnswers = !!q && q.lines.some((l) => l.fields.length > 0)
   const skipDetails = !!q && modes.length <= 1 && !needsFulfilment && !needsAnswers && !!c.contactName.trim() && (!q.requirePhone || !!c.contactPhone.trim())
@@ -594,7 +597,7 @@ export function MarketplaceCheckout({
               ) : null}
             </View>
           ) : null}
-          {inReview || restored ? summaryEl : null}
+          {inReview || restored || (q || seed) ? summaryEl : null}
 
           {restored && c.order ? (
             <View style={styles.resumeCard} accessibilityRole="alert">
@@ -814,6 +817,7 @@ export function MarketplaceCheckout({
                     )
                   : null}
 
+                {askName ? (
                 <Field
                   label={label("contactName", "Your name")}
                   accessibilityLabel={label("contactName", "Your name")}
@@ -822,6 +826,8 @@ export function MarketplaceCheckout({
                   autoComplete="name"
                   error={!c.contactName.trim() ? label("contactNameRequired", "Enter the name for this order.") : undefined}
                 />
+                ) : null}
+                {askPhone ? (
                 <Field
                   label={`${label("contactPhone", "Phone")}${q?.requirePhone || q?.fulfillmentMode === "delivery_request" ? " *" : ""}`}
                   accessibilityLabel={label("contactPhone", "Phone")}
@@ -835,6 +841,7 @@ export function MarketplaceCheckout({
                       : undefined
                   }
                 />
+                ) : null}
 
                 {chosenMode !== "delivery_request" ? (
                   <>
@@ -861,7 +868,6 @@ export function MarketplaceCheckout({
             </View>
           )}
 
-          {!inReview && !restored && (q || seed) ? summaryEl : null}
 
           {!paying && inReview && q && skipDetails && source.kind === "expert" && (
             <View style={styles.section}>
