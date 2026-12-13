@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   bookText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onSelected },
   request: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   requestText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.text },
-  expertRow: { marginTop: 2, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
+  expertRow: { marginTop: "auto", paddingTop: 6, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
   expertName: { flexShrink: 1, minWidth: 0, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 4 },
   pricePrefix: { fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },

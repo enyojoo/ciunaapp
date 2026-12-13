@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   fabQty: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
   soldTag: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   soldTagText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
-  info: { gap: 2, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  info: { flex: 1, gap: 2, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
   priceLine: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   priceNow: { fontSize: typeSize.body, lineHeight: 22, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   priceWas: { fontSize: typeSize.meta, color: colors.muted, textDecorationLine: "line-through" },
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 10, paddingTop: 0, paddingBottom: 10 },
   bodyTop: { paddingHorizontal: 10, paddingTop: 8 },
   title: { fontSize: typeSize.meta, fontWeight: "600", lineHeight: 17, minHeight: 17, color: colors.text },
-  vendorSlot: { minHeight: 22, justifyContent: "center" },
+  vendorSlot: { minHeight: 22, justifyContent: "center", marginTop: "auto", paddingTop: 6 },
   lowStock: { fontSize: typeSize.caption, color: colors.warningText, fontWeight: "600" },
   fulfillmentCue: {
     marginTop: 2,
