@@ -87,14 +87,14 @@ export function HomeSlider({ slides }: { slides: HomeSlide[] }) {
             onMomentumScrollEnd={onMomentumEnd}
             getItemLayout={(_, i) => ({ length: page, offset: page * i, index: i })}
             renderItem={({ item }) => {
-              const title = t(`home.slide.${item.id}.title`)
-              const body = t(`home.slide.${item.id}.body`)
+              const title = item.title ?? t(`home.slide.${item.id}.title`)
+              const body = item.body ?? t(`home.slide.${item.id}.body`)
               return (
-                <View style={[styles.slide, { width: page }]} accessible accessibilityLabel={`${title}. ${body}`}>
+                <Pressable disabled={!item.href} onPress={() => item.href && router.push(item.href as never)} style={[styles.slide, { width: page }]} accessible accessibilityRole={item.href ? "link" : undefined} accessibilityLabel={`${title}. ${body}`}>
                   <Mark />
                   <Text style={styles.title}>{title}</Text>
                   <Text style={styles.body}>{body}</Text>
-                </View>
+                </Pressable>
               )
             }}
           />

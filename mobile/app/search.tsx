@@ -15,6 +15,7 @@ import { Chip } from "@/components/ui/chip"
 import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { Media } from "@/components/ui/media"
 import { formatCardPrice, hubProductEffectivePrice } from "@/lib/money"
+import { usePopularSearches } from "@/lib/use-popular-searches"
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card"
 import { Screen } from "@/components/screen"
 import { StoreGridCard, StoreGridSkeleton } from "@/components/store-item"
@@ -50,7 +51,9 @@ export default function SearchScreen() {
   const [recents, setRecents] = useState<string[]>([])
   const [retryTick, setRetryTick] = useState(0)
 
-  const popular = (t("search.popularTerms", { returnObjects: true, defaultValue: [] }) as unknown as string[]) || []
+  const live = usePopularSearches()
+  const fixed = (t("search.popularTerms", { returnObjects: true, defaultValue: [] }) as unknown as string[]) || []
+  const popular = live.length >= 3 ? live : fixed
   const term = text.trim()
   const tooShort = term.length > 0 && term.length < MIN
 

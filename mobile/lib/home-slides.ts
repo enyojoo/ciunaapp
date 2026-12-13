@@ -6,7 +6,10 @@
 export type HomeSlideId = "send" | "community" | "language"
 
 export interface HomeSlide {
-  id: HomeSlideId
+  id: string
+  /** Text from Office, already in the app language. Built-in slides leave these out and use `home.slide.<id>.*`. */
+  title?: string
+  body?: string
   /** Only paid or linked slides (later, from Office) open something; the whole slide is the tap target. */
   href?: string
   ad?: boolean

@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -6,7 +7,7 @@ import { AppHeader } from "@/components/app-header"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { HomeSlider } from "@/components/home-slider"
-import { HOME_SLIDES } from "@/lib/home-slides"
+import { HOME_SLIDES, type HomeSlide } from "@/lib/home-slides"
 import { Screen } from "@/components/screen"
 import { Tile, TileSkeleton } from "@/components/tile"
 import { useExternalLink } from "@/lib/external-link"
@@ -17,6 +18,7 @@ import { lineHref } from "@/lib/hub"
 import { useCatalogGridColumns } from "@/lib/responsive-layout"
 import { useTabContentPadding } from "@/lib/use-tab-content-padding"
 import { colors, radius, space } from "@/lib/theme"
+import { useHomeSlides } from "@/lib/use-home-slides"
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation("app")
@@ -24,6 +26,13 @@ export default function HomeScreen() {
   const router = useRouter()
   const { openLink } = useExternalLink()
   const { data, loading, error, refreshing, refresh, revalidate } = useHubServiceLines()
+  const remote = useHomeSlides()
+  const slides = useMemo<HomeSlide[]>(() => {
+    if (remote.length === 0) return HOME_SLIDES
+    const lang = i18n.language.slice(0, 2)
+    const pick = (m: Record<string, string>) => m[lang] || m.en || Object.values(m)[0] || ""
+    return remote.map((r) => ({ id: r.id, title: pick(r.title), body: pick(r.body), href: r.href, ad: r.ad }))
+  }, [remote, i18n.language])
   const lines = data || []
   // Phones show two tiles per row and fill the screen. Wide web screens show them all in one row,
   // with a height cap so the tiles stay a sensible size instead of stretching across a big window.
@@ -59,7 +68,7 @@ export default function HomeScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
         }
       >
-        {loading ? <View style={styles.heroSkeleton} /> : <HomeSlider slides={HOME_SLIDES} />}
+        {loading ? <View style={styles.heroSkeleton} /> : <HomeSlider slides={slides} />}
         {loading ? (
           <View style={styles.grid}>
             {[0, 1, 2].map((r) => (
