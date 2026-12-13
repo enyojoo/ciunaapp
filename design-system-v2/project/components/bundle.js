@@ -183,7 +183,7 @@
   /* ---------- Cards ---------- */
   function StatTile(p) { return h('div', { className: cx('cn-stat', p.alert && 'is-alert') }, h('div', { className: 'cn-stat-l' }, p.label), h('div', { className: 'cn-stat-v' }, p.value), p.delta && h('div', { className: cx('cn-stat-d', p.down && 'is-down') }, p.delta)); }
   function ProductCard(p) {
-    return h('article', { className: 'cn-pcard' }, h('div', { className: 'cn-pcard-m' }, h(Media, { line: p.line || 'mart', icon: p.icon, ratio: '4/3', className: 'is-fill' }), h('button', { type: 'button', className: cx('cn-fab', p.qty && 'is-on'), 'aria-label': 'Add' }, p.qty ? h('b', { className: 'cn-qty' }, '+' + p.qty) : h(Icon, { name: 'plus', size: 20, stroke: 2.2 }))),
+    return h('article', { className: 'cn-pcard' }, h('div', { className: 'cn-pcard-m' }, h(Media, { line: p.line || 'mart', icon: p.icon, ratio: '4/3', className: 'is-fill' }), h('button', { type: 'button', className: cx('cn-fab', p.qty && 'is-on'), 'aria-label': 'Add' }, p.qty ? [h(Icon, { key: 'm', name: 'minus', size: 16, stroke: 2.6 }), h('b', { key: 'q', className: 'cn-qty' }, p.qty), h(Icon, { key: 'p', name: 'plus', size: 16, stroke: 2.6 })] : h(Icon, { name: 'plus', size: 16, stroke: 2.4 }))),
       h('div', { className: 'cn-pcard-p' }, h(Amount, { value: p.price, currency: p.currency || 'RUB', size: 'md' }), p.was && h('s', null, fmt(p.was, p.currency || 'RUB'))), h('div', { className: 'cn-pcard-t' }, p.title), h('div', { className: 'cn-pcard-v' }, h(Avatar, { name: p.vendor || '?', size: 20 }), h('span', null, p.vendor), p.verified !== false && h(Icon, { name: 'verified', size: 14, className: 'cn-ver' })));
   }
   function ExpertTile(p) {
