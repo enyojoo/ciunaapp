@@ -487,6 +487,18 @@ export function MarketplaceCheckout({
   }
 
 
+  const summaryEl = totals ? (
+    <SummaryCard
+      title={title}
+      publicId={c.order?.public_id}
+      lines={lines}
+      totals={totals}
+      fulfillmentMode={fulfillmentMode}
+      paymentState={paying && c.order ? c.order.payment_state : undefined}
+      label={label}
+      slot={q?.slotStart ? { start: q.slotStart, end: q.slotEnd, timezone: q.timezone } : undefined}
+    />
+  ) : null
   const detailsBar = !inReview && !restored && !!(q || seed) && !!totals && !doneOrder
   const continueHint = needsSlot && !c.pickupSlotStart ? t("marketplace.slots.pickHint", { defaultValue: "Pick a pickup time to continue" }) : null
 
@@ -550,16 +562,7 @@ export function MarketplaceCheckout({
               ) : null}
             </View>
           ) : null}
-          <SummaryCard
-            title={title}
-            publicId={c.order?.public_id}
-            lines={lines}
-            totals={totals}
-            fulfillmentMode={fulfillmentMode}
-            paymentState={paying && c.order ? c.order.payment_state : undefined}
-            label={label}
-            slot={q?.slotStart ? { start: q.slotStart, end: q.slotEnd, timezone: q.timezone } : undefined}
-          />
+          {inReview || restored ? summaryEl : null}
 
           {restored && c.order ? (
             <View style={styles.resumeCard} accessibilityRole="alert">
@@ -576,28 +579,6 @@ export function MarketplaceCheckout({
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{destHeading}</Text>
               <View style={styles.sectionCard}>
-                <Field
-                  label={label("contactName", "Your name")}
-                  accessibilityLabel={label("contactName", "Your name")}
-                  value={c.contactName}
-                  onChangeText={c.setContactName}
-                  autoComplete="name"
-                  error={!c.contactName.trim() ? label("contactNameRequired", "Enter the name for this order.") : undefined}
-                />
-                <Field
-                  label={`${label("contactPhone", "Phone")}${q?.requirePhone || q?.fulfillmentMode === "delivery_request" ? " *" : ""}`}
-                  accessibilityLabel={label("contactPhone", "Phone")}
-                  value={c.contactPhone}
-                  onChangeText={c.setContactPhone}
-                  keyboardType="phone-pad"
-                  autoComplete="tel"
-                  error={
-                    (q?.requirePhone && q?.fulfillmentMode !== "delivery_request" && !c.contactPhone.trim()) || (showErrors && q?.fulfillmentMode === "delivery_request" && !c.contactPhone.trim())
-                      ? label("contactPhoneRequired", "A phone number is needed for this order.")
-                      : undefined
-                  }
-                />
-
                 {q && (modes.length > 1 || modes.some((m) => m === "pickup" || m === "delivery" || m === "delivery_request")) && (
                   <FulfilmentPicker
                     modes={modes}
@@ -794,6 +775,28 @@ export function MarketplaceCheckout({
                     )
                   : null}
 
+                <Field
+                  label={label("contactName", "Your name")}
+                  accessibilityLabel={label("contactName", "Your name")}
+                  value={c.contactName}
+                  onChangeText={c.setContactName}
+                  autoComplete="name"
+                  error={!c.contactName.trim() ? label("contactNameRequired", "Enter the name for this order.") : undefined}
+                />
+                <Field
+                  label={`${label("contactPhone", "Phone")}${q?.requirePhone || q?.fulfillmentMode === "delivery_request" ? " *" : ""}`}
+                  accessibilityLabel={label("contactPhone", "Phone")}
+                  value={c.contactPhone}
+                  onChangeText={c.setContactPhone}
+                  keyboardType="phone-pad"
+                  autoComplete="tel"
+                  error={
+                    (q?.requirePhone && q?.fulfillmentMode !== "delivery_request" && !c.contactPhone.trim()) || (showErrors && q?.fulfillmentMode === "delivery_request" && !c.contactPhone.trim())
+                      ? label("contactPhoneRequired", "A phone number is needed for this order.")
+                      : undefined
+                  }
+                />
+
                 {chosenMode !== "delivery_request" ? (
                   <>
                     <Field
@@ -819,6 +822,8 @@ export function MarketplaceCheckout({
               </View>
             </View>
           )}
+
+          {!inReview && !restored && (q || seed) ? summaryEl : null}
 
           {!paying && inReview && (q || seed) && (
             <View style={styles.section}>
