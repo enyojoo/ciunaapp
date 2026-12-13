@@ -124,7 +124,7 @@ function ExpertSlotPicker({
     return [...map.values()]
   }, [slots])
 
-  const open = (s: ExpertSlot) => !s.status || s.status === "open"
+  const open = (s: ExpertSlot) => !s.status || s.status === "open" || s.status === "available"
   const hasOpen = (d: Day) => d.slots.some(open)
 
   const [dayPick, setDayPick] = useState<string | null>(null)
