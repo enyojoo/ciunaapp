@@ -9,6 +9,7 @@ import { BookingTime } from "@/components/expert/booking-time"
 import { DueChip, SlotTimer } from "./due-chip"
 import { HandoverSheet } from "./handover-sheet"
 import { FulfilmentChip } from "./fulfilment-chip"
+import { EarningsLine } from "./earnings-line"
 import { OrderStatusBadge } from "./order-status-badge"
 import { dateLocale, fulfilmentKind, isNotCollected, itemsSummary, orderTotal, primaryCardAction, slotRange, type CardAction, type SellerOrder } from "./format"
 import { useOrderAction } from "./use-order-action"
@@ -18,7 +19,7 @@ const ACTION_LABEL: Record<CardAction, string> = {
 }
 
 /** `compact` is the desktop board card: 12px padding and a small button. */
-export function OrderCard({ order, onChanged, compact }: { order: SellerOrder; onChanged: () => void; compact?: boolean }) {
+export function OrderCard({ order, onChanged, compact, onOpen }: { order: SellerOrder; onChanged: () => void; compact?: boolean; /** Desktop board: open the order in the side panel instead of navigating. */ onOpen?: (id: string) => void }) {
   const { t, locale } = useT()
   const { run, busy } = useOrderAction()
   const [handover, setHandover] = React.useState(false)
@@ -55,7 +56,7 @@ export function OrderCard({ order, onChanged, compact }: { order: SellerOrder; o
     <Card className={cn("relative flex flex-col gap-3", compact ? "p-3" : "p-4", !live && "bg-neutral-surface/60")}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0 flex-1 basis-40">
-          <Link href={`/orders/${encodeURIComponent(order.id)}`} className="whitespace-nowrap rounded-md text-base font-semibold text-ink outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <Link href={`/orders/${encodeURIComponent(order.id)}`} onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined} className="whitespace-nowrap rounded-md text-base font-semibold text-ink outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring/50">
             {t("orders.number", { id: order.publicId })}
           </Link>
           <p className="truncate text-sm text-muted">{customer ? `${customer} · ` : ""}{ago}</p>
@@ -95,6 +96,7 @@ export function OrderCard({ order, onChanged, compact }: { order: SellerOrder; o
           <span className="text-sm font-semibold text-primary-text">{t("orders.view")}</span>
         ) : null}
       </div>
+      <EarningsLine order={order} className="-mt-1" />
       {pickup ? <HandoverSheet order={order} open={handover} onOpenChange={setHandover} onDone={onChanged} /> : null}
       {request ? <ConfirmDialog open={confirmDeliver} onOpenChange={setConfirmDeliver} title={t("arrange.delivered.title", { id: order.publicId })} description={t("arrange.delivered.body", { name: order.customer.name ?? t("handover.buyerFallback") })} confirmLabel={t("arrange.delivered")} cancelLabel={t("arrange.delivered.keep")} busy={busy === `${order.id}:fulfill`} onConfirm={deliver} /> : null}
     </Card>

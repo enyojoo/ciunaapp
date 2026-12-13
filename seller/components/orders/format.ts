@@ -16,6 +16,8 @@ export interface SellerOrder {
   title?: string
   items: SellerOrderItem[]
   totals: { currency: string; subtotal: number; deliveryFee: number } | null
+  /** Gross, Ciuna fee and what the seller earns. `estimated` until the order is accepted. Null when the fee could not be resolved. */
+  earnings?: { currency: string | null; gross: number; fee: number; net: number; percent: number | null; estimated: boolean } | null
   customer: { name: string | null; phone: string | null; email: string | null }
   delivery: { address: string | null; pickupLocation: string | null; pickupHours: string | null }
   note: string | null

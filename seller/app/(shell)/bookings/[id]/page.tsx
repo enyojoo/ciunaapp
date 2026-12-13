@@ -16,6 +16,7 @@ interface Detail {
     title: string | null
     items: Array<{ id: string; title: string; quantity: number }>
     totals: { currency: string; subtotal: number } | null
+    earnings?: { currency: string | null; gross: number; fee: number; net: number; percent: number | null; estimated: boolean } | null
     customer: { name: string | null; phone: string | null; email: string | null }
     note: string | null
   }
@@ -41,6 +42,7 @@ function BookingDetail() {
   const { data, error, loading, reload } = useQuery<Detail>(`expert/booking/${id}`, () => api(`/api/merchant/orders/${id}`), { refreshMs: 30_000 })
   const order = data?.order
   const [now, setNow] = React.useState(() => new Date())
+  const wantsDecline = React.useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("decline") === "1")
   React.useEffect(() => { const i = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(i) }, [])
 
   const [sheet, setSheet] = React.useState<null | "reject" | "fulfill">(null)
@@ -48,6 +50,11 @@ function BookingDetail() {
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState<null | "accept" | "reject" | "fulfill">(null)
   const [message, setMessage] = React.useState<string | null>(null)
+
+  // The list's Decline button lands here with ?decline=1 and the sheet already open.
+  React.useEffect(() => {
+    if (wantsDecline.current && order?.actions.includes("reject")) { wantsDecline.current = false; setText(""); setTried(false); setSheet("reject") }
+  }, [order])
 
   const meeting = React.useMemo(() => parseMeeting(data?.events.find((e) => e.kind === "meeting_link")?.message), [data])
   const [url, setUrl] = React.useState("")
@@ -137,6 +144,7 @@ function BookingDetail() {
           <CardBody className="space-y-3">
             <BookingTime slot={order.slot} />
             {order.totals ? <p className="text-sm text-muted">{t("expert.detail.price")}: <Amount value={order.totals.subtotal} currency={order.totals.currency} className="font-semibold text-ink" /></p> : null}
+            {order.earnings && order.status !== "cancelled" ? <p className="text-sm text-muted">{t("orders.earn")}: <Amount value={order.earnings.net} currency={order.earnings.currency ?? order.totals?.currency ?? "RUB"} className="font-semibold text-ink" />{order.earnings.percent != null ? ` · ${t("orders.feeRate", { percent: String(Math.round(order.earnings.percent * 100) / 100) })}` : ""}</p> : null}
           </CardBody>
         </Card>
 

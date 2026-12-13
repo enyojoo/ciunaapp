@@ -297,6 +297,7 @@ export function toBooking(seller: any) {
     customerName: seller.customer?.name ?? null,
     serviceTitle: seller.title ?? seller.items?.[0]?.title ?? null,
     totals: seller.totals,
+    earnings: seller.earnings ?? null,
     actions: seller.actions,
     exception: seller.exception,
     createdAt: seller.createdAt,

@@ -1,6 +1,6 @@
 import { merchantRoute, readJson } from "@/lib/merchant/http"
 import { assert, MerchantError } from "@/lib/merchant/errors"
-import { toSellerOrder, sellerActions, loadOwnedOrder, attachLogistics } from "@/lib/merchant/orders"
+import { toSellerOrder, sellerActions, loadOwnedOrder, attachLogistics, attachEarnings } from "@/lib/merchant/orders"
 import { transition, callOrderFunction, MarketplaceError } from "@/lib/marketplace/service"
 import { cleanArrangement } from "@/lib/merchant/delivery-arrangement"
 import { createServerClient } from "@/lib/supabase"
@@ -59,6 +59,7 @@ export const POST = merchantRoute(
     const { data: fresh } = await createServerClient().from("marketplace_orders").select("*").eq("id", order.id).single()
     const sellerOrder = toSellerOrder(fresh)
     await attachLogistics([sellerOrder])
+    await attachEarnings([fresh], [sellerOrder])
     return { order: sellerOrder }
   },
   { allowStatuses: ["live", "paused"] },

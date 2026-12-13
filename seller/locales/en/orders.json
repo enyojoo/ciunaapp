@@ -87,5 +87,15 @@
   "errors.ORDER_NOT_FOUND": "We couldn't find this order.",
   "errors.INVALID_ACTION": "That action isn't available.",
   "errors.UNAVAILABLE": "We couldn't reach Ciuna. Check your connection and try again.",
-  "orders.messageCustomer": "Message the customer"
+  "orders.messageCustomer": "Message the customer",
+  "orders.fee": "Ciuna fee",
+  "orders.feeRate": "Ciuna fee ({percent}%)",
+  "orders.earn": "You earn",
+  "orders.earnAfterFee": "You earn {amount} after fee",
+  "orders.earnEstimate": "Estimated. The fee is fixed when you accept.",
+  "orders.reject.why.stock": "Out of stock",
+  "orders.reject.why.busy": "Too busy",
+  "orders.reject.why.closing": "Closing early",
+  "orders.reject.why.range": "Address out of range",
+  "orders.reject.cantNow": "This order can't be rejected now. Contact support."
 }

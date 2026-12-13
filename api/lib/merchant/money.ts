@@ -25,7 +25,7 @@ export async function setting<T>(key: string, fallback: T): Promise<T> {
 }
 
 /** Commission for an order, from the rules in force now. Delivery fees are never commissioned. */
-export async function commissionForOrder(order: any) {
+export async function commissionForOrder(order: any, preloaded?: { rules: FeeRule[]; plan: FeePlan | null }) {
   const snap = order.snapshot || {}
   const currency = snap.totals?.productCurrency || snap.totals?.payCurrency
   const subtotal = Number(snap.totals?.subtotal || 0)
@@ -35,7 +35,7 @@ export async function commissionForOrder(order: any) {
     const p = await db().from("hub_products").select("category").eq("id", productId).maybeSingle()
     category = p.data?.category ?? null
   }
-  const [rules, plan] = await Promise.all([loadFeeRules("commission"), loadPlan(order.merchant_id)])
+  const { rules, plan } = preloaded ?? { rules: await loadFeeRules("commission"), plan: await loadPlan(order.merchant_id) }
   const result = resolveFee(rules, plan, { kind: "commission", merchantId: order.merchant_id, serviceLine: order.line, category, currency }, subtotal)
   return { ...result, currency, subtotal, category }
 }

@@ -87,5 +87,15 @@
   "errors.ORDER_NOT_FOUND": "No encontramos este pedido.",
   "errors.INVALID_ACTION": "Esa acción no está disponible.",
   "errors.UNAVAILABLE": "No pudimos conectar con Ciuna. Revisa tu conexión e inténtalo de nuevo.",
-  "orders.messageCustomer": "Escribir al cliente"
+  "orders.messageCustomer": "Escribir al cliente",
+  "orders.fee": "Comisión de Ciuna",
+  "orders.feeRate": "Comisión de Ciuna ({percent} %)",
+  "orders.earn": "Ganas",
+  "orders.earnAfterFee": "Ganas {amount} tras la comisión",
+  "orders.earnEstimate": "Estimado. La comisión se fija cuando aceptas.",
+  "orders.reject.why.stock": "Sin existencias",
+  "orders.reject.why.busy": "Demasiado ocupado",
+  "orders.reject.why.closing": "Cerramos antes",
+  "orders.reject.why.range": "Dirección fuera de zona",
+  "orders.reject.cantNow": "Este pedido ya no se puede rechazar. Contacta con soporte."
 }

@@ -1,7 +1,7 @@
 import { merchantRoute } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
-import { toSellerOrder } from "@/lib/merchant/orders"
+import { toSellerOrder, attachEarnings } from "@/lib/merchant/orders"
 import { bookingInScope, toBooking, type BookingScope } from "@/lib/merchant/expert"
 
 export const GET = merchantRoute("orders", async (req, { merchant }) => {
@@ -21,5 +21,8 @@ export const GET = merchantRoute("orders", async (req, { merchant }) => {
   const all = (data || []).map(toSellerOrder).filter((o: any) => bookingInScope(o, scope, now))
   const startOf = (o: any) => (o.slot?.start ? new Date(o.slot.start).getTime() : 0)
   all.sort((a: any, b: any) => (scope === "upcoming" ? startOf(a) - startOf(b) : startOf(b) - startOf(a)))
-  return { bookings: all.slice(offset, offset + limit).map(toBooking), total: all.length }
+  const page = all.slice(offset, offset + limit)
+  const rawById = new Map<string, any>((data || []).map((r: any) => [r.id, r]))
+  await attachEarnings(page.map((p: any) => rawById.get(p.id)), page)
+  return { bookings: page.map(toBooking), total: all.length }
 })

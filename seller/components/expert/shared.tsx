@@ -35,6 +35,7 @@ export interface Slot { id: string; expert_service_id: string; slot_start: strin
 
 export interface Booking {
   id: string
+  earnings?: { currency: string | null; gross: number; fee: number; net: number; percent: number | null; estimated: boolean } | null
   publicId: string
   status: "new" | "accepted" | "preparing" | "completed" | "cancelled"
   paymentState: string

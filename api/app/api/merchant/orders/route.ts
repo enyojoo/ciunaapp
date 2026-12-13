@@ -1,7 +1,7 @@
 import { merchantRoute } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { check } from "@/lib/merchant/errors"
-import { toSellerOrder, attachLogistics } from "@/lib/merchant/orders"
+import { toSellerOrder, attachLogistics, attachEarnings } from "@/lib/merchant/orders"
 import { rejectReasonOf } from "@/lib/merchant/home"
 
 const STATE_FILTER: Record<string, string[]> = {
@@ -34,6 +34,7 @@ export const GET = merchantRoute("orders", async (req, { merchant }) => {
   const [cNew, cActive] = await Promise.all([countFor(STATE_FILTER.new), countFor(STATE_FILTER.active)])
   const orders: any[] = (data || []).map(toSellerOrder)
   await attachLogistics(orders)
+  await attachEarnings(data || [], orders)
 
   // A cancelled card names why. The reason lives in the audit row written when the seller rejected; omitted if unavailable.
   const cancelled = orders.filter((o) => o.status === "cancelled")

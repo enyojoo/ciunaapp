@@ -87,5 +87,15 @@
   "errors.ORDER_NOT_FOUND": "Мы не нашли этот заказ.",
   "errors.INVALID_ACTION": "Это действие недоступно.",
   "errors.UNAVAILABLE": "Не удалось связаться с Ciuna. Проверьте соединение и попробуйте снова.",
-  "orders.messageCustomer": "Написать покупателю"
+  "orders.messageCustomer": "Написать покупателю",
+  "orders.fee": "Комиссия Ciuna",
+  "orders.feeRate": "Комиссия Ciuna ({percent}%)",
+  "orders.earn": "Вы получите",
+  "orders.earnAfterFee": "Вы получите {amount} после комиссии",
+  "orders.earnEstimate": "Расчёт. Комиссия фиксируется, когда вы принимаете заказ.",
+  "orders.reject.why.stock": "Нет в наличии",
+  "orders.reject.why.busy": "Слишком много заказов",
+  "orders.reject.why.closing": "Закрываемся раньше",
+  "orders.reject.why.range": "Адрес вне зоны доставки",
+  "orders.reject.cantNow": "Этот заказ сейчас нельзя отклонить. Напишите в поддержку."
 }

@@ -87,5 +87,15 @@
   "errors.ORDER_NOT_FOUND": "Não encontramos este pedido.",
   "errors.INVALID_ACTION": "Essa ação não está disponível.",
   "errors.UNAVAILABLE": "Não foi possível conectar à Ciuna. Verifique sua conexão e tente novamente.",
-  "orders.messageCustomer": "Enviar mensagem ao cliente"
+  "orders.messageCustomer": "Enviar mensagem ao cliente",
+  "orders.fee": "Taxa da Ciuna",
+  "orders.feeRate": "Taxa da Ciuna ({percent}%)",
+  "orders.earn": "Você recebe",
+  "orders.earnAfterFee": "Você recebe {amount} após a taxa",
+  "orders.earnEstimate": "Estimativa. A taxa é fixada quando você aceita.",
+  "orders.reject.why.stock": "Sem estoque",
+  "orders.reject.why.busy": "Muito ocupado",
+  "orders.reject.why.closing": "Fechando mais cedo",
+  "orders.reject.why.range": "Endereço fora da área",
+  "orders.reject.cantNow": "Este pedido não pode mais ser recusado. Contacte o suporte."
 }

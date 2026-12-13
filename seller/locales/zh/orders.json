@@ -87,5 +87,15 @@
   "errors.ORDER_NOT_FOUND": "找不到此订单。",
   "errors.INVALID_ACTION": "此操作不可用。",
   "errors.UNAVAILABLE": "无法连接 Ciuna，请检查网络后重试。",
-  "orders.messageCustomer": "联系客户"
+  "orders.messageCustomer": "联系客户",
+  "orders.fee": "Ciuna 服务费",
+  "orders.feeRate": "Ciuna 服务费（{percent}%）",
+  "orders.earn": "您的收入",
+  "orders.earnAfterFee": "扣除服务费后您可得 {amount}",
+  "orders.earnEstimate": "预估金额。接单时服务费将被锁定。",
+  "orders.reject.why.stock": "缺货",
+  "orders.reject.why.busy": "太忙",
+  "orders.reject.why.closing": "提前打烊",
+  "orders.reject.why.range": "地址超出范围",
+  "orders.reject.cantNow": "此订单现在无法拒绝。请联系客服。"
 }

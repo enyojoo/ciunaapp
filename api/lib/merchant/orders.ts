@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "./errors"
+import { commissionForOrder, loadFeeRules, loadPlan } from "./money"
 
 /** Seller-facing view of marketplace orders. Never exposes payment attempts, provider data or internal notes. */
 export type SellerOrderStatus = "new" | "accepted" | "preparing" | "completed" | "cancelled"
@@ -124,3 +125,42 @@ export async function loadOwnedOrder(merchantId: string, id: string) {
   return data
 }
 
+
+export interface SellerEarnings { currency: string | null; gross: number; fee: number; net: number; percent: number | null; /** true until the order is accepted: the fee is frozen at acceptance. */ estimated: boolean }
+
+/**
+ * Adds gross, Ciuna fee and what the seller earns. Accepted orders use the frozen order_fees row; new orders get an estimate
+ * from the rules in force now. Delivery fees are never commissioned. A failure leaves `earnings` null so a list never breaks.
+ */
+export async function attachEarnings(rows: any[], mapped: any[]): Promise<void> {
+  for (const m of mapped) m.earnings = null
+  if (!rows.length) return
+  try {
+    const db = createServerClient()
+    const frozen = await db.from("order_fees").select("order_id,currency,subtotal,commission,snapshot").in("order_id", rows.map((r) => r.id))
+    const byOrder = new Map<string, any>(((frozen.error ? [] : frozen.data) as any[]).map((f) => [f.order_id, f]))
+    const missing = rows.filter((r) => !byOrder.has(r.id) && r.merchant_id && sellerStatus(r) !== "cancelled")
+    let rules: any[] = []
+    const plans = new Map<string, any>()
+    if (missing.length) {
+      rules = await loadFeeRules("commission")
+      for (const mid of new Set(missing.map((r) => r.merchant_id as string))) plans.set(mid, await loadPlan(mid))
+    }
+    const estimates = new Map<string, any>()
+    await Promise.all(missing.map(async (r) => {
+      try { estimates.set(r.id, await commissionForOrder(r, { rules, plan: plans.get(r.merchant_id) ?? null })) } catch { /* leave empty */ }
+    }))
+    rows.forEach((r, i) => {
+      const f = byOrder.get(r.id)
+      if (f) {
+        const gross = Number(f.subtotal), fee = Number(f.commission)
+        mapped[i].earnings = { currency: f.currency ?? null, gross, fee, net: Math.round((gross - fee) * 100) / 100, percent: f.snapshot?.percent != null ? Number(f.snapshot.percent) : null, estimated: false } satisfies SellerEarnings
+      } else if (estimates.has(r.id)) {
+        const c = estimates.get(r.id)
+        mapped[i].earnings = { currency: c.currency ?? null, gross: c.subtotal, fee: c.fee, net: Math.round((c.subtotal - c.fee) * 100) / 100, percent: c.percent ?? null, estimated: true } satisfies SellerEarnings
+      }
+    })
+  } catch (e) {
+    console.error("ORDER_EARNINGS_FAILED", e instanceof Error ? e.message : e)
+  }
+}

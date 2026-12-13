@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Button, Field, Sheet, Textarea, cn } from "@ciuna/ui-web"
+import { Banner, Button, Field, Sheet, Textarea, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { formatMoneyDisplay } from "@ciuna/shared"
 import { useOrderAction } from "./use-order-action"
@@ -16,6 +16,7 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
   const [note, setNote] = React.useState("")
   const [content, setContent] = React.useState("")
   const [touched, setTouched] = React.useState(false)
+  const [rejectError, setRejectError] = React.useState<string | null>(null)
   const digital = order.fulfillmentMode === "digital"
   const has = (a: string) => (order.actions as string[]).includes(a)
   const pickup = !!order.pickup
@@ -32,7 +33,7 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
   const anything = has("accept") || has("reject") || showStart || showReady || showHandover || showComplete || showFulfill
   if (!anything) return null
 
-  const close = () => { setSheet(null); setTouched(false) }
+  const close = () => { setSheet(null); setTouched(false); setRejectError(null) }
   const reasonOk = reason.trim().length >= 3
   const fulfillOk = note.trim().length > 0 && (!digital || content.trim().length > 0)
 
@@ -43,8 +44,10 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
   async function reject() {
     setTouched(true)
     if (!reasonOk) return
-    const r = await run(order.id, "reject", { reason: reason.trim() })
+    setRejectError(null)
+    const r = await run(order.id, "reject", { reason: reason.trim() }, { quietErrors: true })
     if (r.ok) { close(); setReason(""); onDone(r.order) }
+    else setRejectError(r.code === "REJECT_NOT_ALLOWED" ? t("orders.reject.cantNow") : r.message)
   }
   async function fulfill() {
     setTouched(true)
@@ -78,10 +81,17 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
         footer={
           <>
             <Button variant="secondary" size="lg" onClick={close} disabled={busy !== null}>{t("action.cancel")}</Button>
-            <Button variant="destructive" size="lg" onClick={reject} busy={busy === `${order.id}:reject`}>{t("orders.reject.confirm")}</Button>
+            <Button variant="destructive" size="lg" onClick={reject} disabled={!reasonOk} busy={busy === `${order.id}:reject`}>{t("orders.reject.confirm")}</Button>
           </>
         }
       >
+        {rejectError ? <div className="mb-3"><Banner tone="warning" title={rejectError} /></div> : null}
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("orders.reject.reason")}>
+          {(["stock", "busy", "closing", "range"] as const).map((k) => {
+            const label = t(`orders.reject.why.${k}`)
+            return <button key={k} type="button" aria-pressed={reason === label} onClick={() => setReason(label)} className={cn("min-h-10 rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", reason === label ? "border-primary bg-primary-tint text-primary-text" : "border-hairline bg-white text-ink hover:bg-neutral-surface")}>{label}</button>
+          })}
+        </div>
         <Field label={t("orders.reject.reason")} required error={touched && !reasonOk ? t("errors.REASON_REQUIRED") : null}>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder={t("orders.reject.placeholder")} />
         </Field>

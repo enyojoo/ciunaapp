@@ -1,5 +1,6 @@
 "use client"
 import * as React from "react"
+import { formatMoneyDisplay } from "@ciuna/shared"
 import Link from "next/link"
 import { CalendarCheck } from "lucide-react"
 import { Amount, Banner, Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge, Tabs, useToast } from "@ciuna/ui-web"
@@ -85,10 +86,11 @@ function Bookings() {
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {b.totals ? <Amount value={b.totals.subtotal} currency={b.totals.currency} className="font-semibold" /> : null}
+                    {b.earnings && b.status !== "cancelled" ? <span className="text-sm text-muted">{t("orders.earnAfterFee", { amount: formatMoneyDisplay(b.earnings.net, b.earnings.currency ?? b.totals?.currency ?? "RUB") })}</span> : null}
                     {b.overdue ? <Chip tone="warning">{t("expert.bookings.overdue")}</Chip> : b.status === "new" && b.dueAt ? <span className="text-sm text-muted">{t("expert.bookings.respond_by", { time: formatInZone(b.dueAt, b.slot?.timezone || browserTimeZone()) })}</span> : null}
                     {b.exception ? <Chip tone="warning">{t("expert.bookings.exception")}</Chip> : null}
                   </div>
-                  {canAccept ? <Button onClick={() => accept(b)} busy={busyId === b.id}>{t("expert.bookings.accept")}</Button>
+                  {canAccept ? <div className="flex gap-2"><Button variant="secondary" asChild><Link href={`/bookings/${b.id}?decline=1`}>{t("expert.detail.reject")}</Link></Button><Button onClick={() => accept(b)} busy={busyId === b.id}>{t("expert.bookings.accept")}</Button></div>
                     : canComplete ? <Button asChild><Link href={`/bookings/${b.id}`}>{t("expert.bookings.complete")}</Link></Button>
                     : <Button asChild variant="secondary"><Link href={`/bookings/${b.id}`}>{t("expert.bookings.view")}</Link></Button>}
                 </div>

@@ -1,7 +1,7 @@
 import { merchantRoute } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
-import { toSellerOrder, loadOwnedOrder, attachLogistics } from "@/lib/merchant/orders"
+import { toSellerOrder, loadOwnedOrder, attachLogistics, attachEarnings } from "@/lib/merchant/orders"
 import { rejectReasonOf } from "@/lib/merchant/home"
 
 export const GET = merchantRoute("orders", async (_req, { merchant }, params) => {
@@ -10,6 +10,7 @@ export const GET = merchantRoute("orders", async (_req, { merchant }, params) =>
   check(error)
   const sellerOrder: any = toSellerOrder(order)
   await attachLogistics([sellerOrder])
+  await attachEarnings([order], [sellerOrder])
   if (sellerOrder.status === "cancelled") {
     try {
       const a = await createServerClient().from("audit_log").select("details").eq("action", "order.reject").eq("merchant_id", merchant.id).eq("entity_id", order.id).order("created_at", { ascending: false }).limit(1)
