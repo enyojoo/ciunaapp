@@ -275,7 +275,11 @@
       "decrease": "减少数量",
       "remove": "移除商品",
       "viewCart": "查看购物车",
-      "moreFromVendor": "{{vendor}} 的更多商品"
+      "moreFromVendor": "{{vendor}} 的更多商品",
+      "goCheckout": "去结算",
+      "subtotal": "小计",
+      "unavailableNamed": "{{name}} 已不可用",
+      "anItem": "商品"
     },
     "stock": {
       "onlyLeft": "仅剩 {{n}} 件",
@@ -324,7 +328,10 @@
       "success": "已收到付款。",
       "widgetError": "无法开始付款。",
       "confirming": "正在确认付款",
-      "confirmingBody": "通常只需几秒钟，请勿重复支付。"
+      "confirmingBody": "通常只需几秒钟，请勿重复支付。",
+      "didNotGoThrough": "付款未成功",
+      "notCharged": "您未被扣款。",
+      "tryAgain": "重试"
     },
     "soldOut": "已售罄",
     "vendorProductCount_other": "{{count}} 件商品",
@@ -1626,7 +1633,8 @@
       "whenTomorrow": "明天 {{time}}",
       "whenDay": "{{day}} {{time}}",
       "loadError": "无法加载自提时间。",
-      "todayWord": "今天"
+      "todayWord": "今天",
+      "pickHint": "请选择取货时间后继续"
     },
     "request": {
       "when": "时间",
@@ -1698,7 +1706,12 @@
     "backToStore": "返回商店",
     "payOnlineHint": "银行卡、SBP 或 SberPay，即时确认。",
     "payNativeNote": "将打开安全窗口，可选银行卡、SBP 和 SberPay。卡信息直接发送给支付服务商。",
-    "onlineUnavailable": "在线支付暂不可用，请稍后再试。"
+    "onlineUnavailable": "在线支付暂不可用，请稍后再试。",
+    "orderPlaced": "订单已提交",
+    "orderPlacedBody": "{{seller}} 已收到您的订单，稍后会确认。",
+    "orderPlacedBodyNoSeller": "卖家已收到您的订单，稍后会确认。",
+    "chat": "聊天",
+    "trackOrder": "查看订单"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

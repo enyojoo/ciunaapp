@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { Button } from "@/components/ui/button"
 import { fetchWithAuth } from "@/lib/api"
 import { OnlinePaySkeleton } from "@/components/online-pay-skeleton"
 import { colors, type as typeSize } from "@/lib/theme"
@@ -61,11 +62,14 @@ export function YooKassaCheckoutWidget({
   confirmationToken: initialToken,
   onCompleted,
   onFailed,
+  onRetry,
 }: {
   transactionId: string
   confirmationToken?: string | null
   onCompleted?: (transactionId: string) => void
   onFailed?: (message: string) => void
+  /** Asks the parent for a fresh payment attempt (a new token); shown as Try again after a failure. */
+  onRetry?: () => void
 }) {
   const { t } = useTranslation("app")
   const reactId = useId().replace(/:/g, "")
@@ -132,6 +136,8 @@ export function YooKassaCheckoutWidget({
     if (!transactionId || typeof document === "undefined") return
     let cancelled = false
     completedRef.current = false
+    setError(null)
+    setConfirming(false)
 
     ;(async () => {
       try {
@@ -231,7 +237,10 @@ export function YooKassaCheckoutWidget({
   if (error) {
     return (
       <View style={styles.boxError}>
+        <Text style={styles.errorTitle}>{t("hub.pay.didNotGoThrough", { defaultValue: "Payment did not go through" })}</Text>
         <Text style={styles.errorText}>{error}</Text>
+        <Text style={styles.errorText}>{t("hub.pay.notCharged", { defaultValue: "You were not charged." })}</Text>
+        {onRetry ? <Button label={t("hub.pay.tryAgain", { defaultValue: "Try again" })} onPress={onRetry} /> : null}
       </View>
     )
   }
@@ -298,12 +307,14 @@ const styles = StyleSheet.create({
   confirmTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, textAlign: "center" },
   confirmBody: { fontSize: typeSize.meta, color: colors.muted, textAlign: "center" },
   boxError: {
+    gap: 8,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#FECACA",
     backgroundColor: "#FEF2F2",
   },
+  errorTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, textAlign: "center" },
   errorText: { fontSize: typeSize.meta, color: "#B91C1C", textAlign: "center" },
   boxOk: {
     padding: 16,

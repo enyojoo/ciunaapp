@@ -7,6 +7,7 @@ export function YooKassaCheckoutWidget(_props: {
   confirmationToken?: string | null
   onCompleted?: (transactionId: string) => void
   onFailed?: (message: string) => void
+  onRetry?: () => void
 }) {
   return null
 }

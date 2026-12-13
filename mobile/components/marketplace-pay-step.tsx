@@ -1,19 +1,10 @@
-import { useRef } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import * as DocumentPicker from "expo-document-picker"
-import { Check, CreditCard, Landmark, Upload, X } from "lucide-react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import type { MarketplaceMethod } from "@ciuna/shared"
 import { YooKassaCheckoutWidget } from "@/components/yookassa-checkout-widget"
 import { OnlinePaySkeleton } from "@/components/online-pay-skeleton"
-import { PrimaryButton } from "@/components/primary-button"
 import { Button } from "@/components/ui/button"
-import { DesignIcon } from "@/components/ui/icon"
-import { PaymentMethodRow } from "@/components/ui/payment-method-row"
 import { colors, radius, space, type as typeSize, ui } from "@/lib/theme"
-import type { MarketplacePayTab } from "./marketplace-pay-types"
-
-export type { MarketplacePayTab }
 
 type ReceiptAsset = {
   uri: string
@@ -24,24 +15,14 @@ type ReceiptAsset = {
 
 type Props = {
   methods: MarketplaceMethod[]
-  payTab: MarketplacePayTab
-  onPayTab: (tab: MarketplacePayTab) => void
-  methodId: string
-  onMethodId: (id: string) => void
-  amount: number
-  currency: string
   amountLabel: string
-  reference?: string | null
   onlinePayment?: { transactionId: string; confirmationToken: string | null } | null
-  proofSubmitted?: boolean
-  receiptFile: ReceiptAsset | null
-  onReceiptFile: (file: ReceiptAsset | null) => void
   busy: boolean
   canAct: boolean
-  onPay: () => void
-  onIvePaid: () => void
   onWidgetCompleted: () => void
   onWidgetFailed: () => void
+  /** Create a fresh payment attempt after a failure (Try again). */
+  onRetry?: () => void
   hideOnlineCta?: boolean
   onNativePay?: () => void
   showNativePay?: boolean
@@ -49,63 +30,16 @@ type Props = {
   onlineCreating?: boolean
 }
 
-function InstructionRows({
-  instructions,
-  reference,
-}: {
-  instructions: Record<string, unknown>
-  reference?: string | null
-}) {
-  const { t } = useTranslation("app")
-  const entries = Object.entries(instructions).filter(
-    ([k, v]) => !["type", "name"].includes(k) && v != null && String(v).trim() !== "",
-  )
-  return (
-    <View style={styles.instructionCard}>
-      {entries.map(([k, v]) => (
-        <View key={k} style={styles.instructionRow}>
-          <Text style={styles.instructionLabel}>
-            {t(`marketplace.instructionsLabels.${k}`, {
-              defaultValue: k.replaceAll("_", " "),
-            })}
-          </Text>
-          <Text selectable style={styles.instructionValue}>
-            {String(v)}
-          </Text>
-        </View>
-      ))}
-      {!!reference && (
-        <View style={[styles.instructionRow, styles.instructionRef]}>
-          <Text style={styles.instructionLabel}>
-            {t("marketplace.reference", { defaultValue: "Payment reference" })}
-          </Text>
-          <Text selectable style={styles.instructionMono}>
-            {reference}
-          </Text>
-        </View>
-      )}
-    </View>
-  )
-}
-
+/** Marketplace orders (Food, Mart, Experts) are paid online only: the provider's form on web, its secure sheet in the store builds. */
 export function MarketplacePayStep({
   methods,
-  payTab,
-  onPayTab,
-  methodId,
-  onMethodId,
   amountLabel,
-  reference,
   onlinePayment,
-  proofSubmitted,
-  receiptFile,
-  onReceiptFile,
   busy,
   canAct,
-  onPay,
-  onIvePaid,
   onWidgetCompleted,
   onWidgetFailed,
+  onRetry,
   hideOnlineCta,
   onNativePay,
   showNativePay,
@@ -114,33 +48,6 @@ export function MarketplacePayStep({
   const { t } = useTranslation("app")
   const m = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
   const hasOnline = methods.some((x) => x.rail === "yookassa")
-  const manuals = methods.filter((x) => x.rail === "manual")
-  // Marketplace orders (Food, Mart, Experts) are paid online only. Manual bank transfer is not offered here.
-  const selectedManual = manuals.find((x) => x.id === methodId) || manuals[0]
-  const picking = useRef(false)
-  const showOnline = hasOnline
-
-  async function pickReceipt() {
-    if (picking.current || busy) return
-    picking.current = true
-    try {
-      const selected = await DocumentPicker.getDocumentAsync({
-        type: ["image/jpeg", "image/png", "application/pdf"],
-        copyToCacheDirectory: true,
-      })
-      if (selected.canceled) return
-      const file = selected.assets[0]
-      if ((file.size || 0) > 10 * 1024 * 1024) return
-      onReceiptFile({
-        uri: file.uri,
-        name: file.name,
-        mimeType: file.mimeType,
-        size: file.size,
-      })
-    } finally {
-      picking.current = false
-    }
-  }
 
   return (
     <View style={styles.wrap}>
@@ -148,9 +55,7 @@ export function MarketplacePayStep({
         <View style={styles.panel}>
           <Text style={styles.secureNote}>{m("onlineUnavailable", "Online payment is not available right now. Please try again in a little while.")}</Text>
         </View>
-      ) : null}
-
-      {showOnline ? (
+      ) : (
         <View style={[styles.panel, styles.onlinePanel]}>
           {onlinePayment?.confirmationToken ? (
             <YooKassaCheckoutWidget
@@ -158,6 +63,7 @@ export function MarketplacePayStep({
               confirmationToken={onlinePayment.confirmationToken}
               onCompleted={onWidgetCompleted}
               onFailed={onWidgetFailed}
+              onRetry={onRetry}
             />
           ) : showNativePay && onNativePay ? (
             <View style={styles.nativeOnline}>
@@ -170,8 +76,7 @@ export function MarketplacePayStep({
             />
           )}
         </View>
-      ) : null}
-
+      )}
     </View>
   )
 }

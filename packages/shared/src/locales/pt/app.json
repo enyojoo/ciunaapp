@@ -275,7 +275,11 @@
       "decrease": "Diminuir quantidade",
       "remove": "Remover item",
       "viewCart": "Ver carrinho",
-      "moreFromVendor": "Mais de {{vendor}}"
+      "moreFromVendor": "Mais de {{vendor}}",
+      "goCheckout": "Ir para o pagamento",
+      "subtotal": "Subtotal",
+      "unavailableNamed": "{{name}} não está mais disponível",
+      "anItem": "Um item"
     },
     "stock": {
       "onlyLeft": "Restam só {{n}}",
@@ -324,7 +328,10 @@
       "success": "Pagamento recebido.",
       "widgetError": "Não foi possível iniciar o pagamento.",
       "confirming": "Confirmando seu pagamento",
-      "confirmingBody": "Costuma levar alguns segundos. Não pague de novo."
+      "confirmingBody": "Costuma levar alguns segundos. Não pague de novo.",
+      "didNotGoThrough": "O pagamento não foi concluído",
+      "notCharged": "Você não foi cobrado.",
+      "tryAgain": "Tentar novamente"
     },
     "soldOut": "Esgotado",
     "vendorProductCount_one": "{{count}} produto",
@@ -1626,7 +1633,8 @@
       "whenTomorrow": "amanhã {{time}}",
       "whenDay": "{{day}} {{time}}",
       "loadError": "Não foi possível carregar os horários de retirada.",
-      "todayWord": "Hoje"
+      "todayWord": "Hoje",
+      "pickHint": "Escolha um horário de retirada para continuar"
     },
     "request": {
       "when": "Quando",
@@ -1698,7 +1706,12 @@
     "backToStore": "Voltar à loja",
     "payOnlineHint": "Cartão, SBP ou SberPay. Confirmado na hora.",
     "payNativeNote": "Uma folha segura abre com seu cartão, SBP e SberPay. Os dados do cartão vão direto ao provedor de pagamento.",
-    "onlineUnavailable": "O pagamento online não está disponível agora. Tente novamente em instantes."
+    "onlineUnavailable": "O pagamento online não está disponível agora. Tente novamente em instantes.",
+    "orderPlaced": "Pedido feito",
+    "orderPlacedBody": "{{seller}} recebeu seu pedido e vai confirmá-lo em breve.",
+    "orderPlacedBodyNoSeller": "O vendedor recebeu seu pedido e vai confirmá-lo em breve.",
+    "chat": "Conversar",
+    "trackOrder": "Acompanhar pedido"
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",

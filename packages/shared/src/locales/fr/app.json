@@ -275,7 +275,11 @@
       "decrease": "Diminuer la quantité",
       "remove": "Retirer l'article",
       "viewCart": "Voir le panier",
-      "moreFromVendor": "Plus de {{vendor}}"
+      "moreFromVendor": "Plus de {{vendor}}",
+      "goCheckout": "Passer à la commande",
+      "subtotal": "Sous-total",
+      "unavailableNamed": "{{name}} n’est plus disponible",
+      "anItem": "Un article"
     },
     "stock": {
       "onlyLeft": "Plus que {{n}}",
@@ -324,7 +328,10 @@
       "success": "Paiement reçu.",
       "widgetError": "Impossible de lancer le paiement.",
       "confirming": "Confirmation de votre paiement",
-      "confirmingBody": "Cela prend quelques secondes. Ne payez pas une seconde fois."
+      "confirmingBody": "Cela prend quelques secondes. Ne payez pas une seconde fois.",
+      "didNotGoThrough": "Le paiement n’a pas abouti",
+      "notCharged": "Vous n’avez pas été débité.",
+      "tryAgain": "Réessayer"
     },
     "soldOut": "Épuisé",
     "vendorProductCount_one": "{{count}} produit",
@@ -1626,7 +1633,8 @@
       "whenTomorrow": "demain {{time}}",
       "whenDay": "{{day}} {{time}}",
       "loadError": "Impossible de charger les créneaux de retrait.",
-      "todayWord": "Aujourd’hui"
+      "todayWord": "Aujourd’hui",
+      "pickHint": "Choisissez une heure de retrait pour continuer"
     },
     "request": {
       "when": "Quand",
@@ -1698,7 +1706,12 @@
     "backToStore": "Retour à la boutique",
     "payOnlineHint": "Carte, SBP ou SberPay. Confirmé aussitôt.",
     "payNativeNote": "Une fenêtre sécurisée s'ouvre avec votre carte, SBP et SberPay. Les données de carte vont directement au prestataire de paiement.",
-    "onlineUnavailable": "Le paiement en ligne n'est pas disponible pour le moment. Réessayez dans un instant."
+    "onlineUnavailable": "Le paiement en ligne n'est pas disponible pour le moment. Réessayez dans un instant.",
+    "orderPlaced": "Commande passée",
+    "orderPlacedBody": "{{seller}} a reçu votre commande et va la confirmer bientôt.",
+    "orderPlacedBodyNoSeller": "Le vendeur a reçu votre commande et va la confirmer bientôt.",
+    "chat": "Discuter",
+    "trackOrder": "Suivre la commande"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

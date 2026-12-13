@@ -275,7 +275,11 @@
       "decrease": "Decrease quantity",
       "remove": "Remove item",
       "viewCart": "View cart",
-      "moreFromVendor": "More from {{vendor}}"
+      "moreFromVendor": "More from {{vendor}}",
+      "goCheckout": "Go to checkout",
+      "subtotal": "Subtotal",
+      "unavailableNamed": "{{name}} is no longer available",
+      "anItem": "An item"
     },
     "stock": {
       "onlyLeft": "Only {{n}} left",
@@ -324,7 +328,10 @@
       "success": "Payment received.",
       "widgetError": "Payment could not be started.",
       "confirming": "Confirming your payment",
-      "confirmingBody": "This usually takes a few seconds. Please do not pay again."
+      "confirmingBody": "This usually takes a few seconds. Please do not pay again.",
+      "didNotGoThrough": "Payment did not go through",
+      "notCharged": "You were not charged.",
+      "tryAgain": "Try again"
     },
     "soldOut": "Sold out",
     "vendorProductCount_one": "{{count}} product",
@@ -1626,7 +1633,8 @@
       "whenTomorrow": "tomorrow {{time}}",
       "whenDay": "{{day}} {{time}}",
       "loadError": "We couldn’t load the pickup times.",
-      "todayWord": "Today"
+      "todayWord": "Today",
+      "pickHint": "Pick a pickup time to continue"
     },
     "request": {
       "when": "When",
@@ -1698,7 +1706,12 @@
     "backToStore": "Back to the store",
     "payOnlineHint": "Card, SBP or SberPay. Confirmed at once.",
     "payNativeNote": "A secure sheet opens with your card, SBP and SberPay. Card details go straight to the payment provider.",
-    "onlineUnavailable": "Online payment is not available right now. Please try again in a little while."
+    "onlineUnavailable": "Online payment is not available right now. Please try again in a little while.",
+    "orderPlaced": "Order placed",
+    "orderPlacedBody": "{{seller}} has your order and will confirm it shortly.",
+    "orderPlacedBodyNoSeller": "The seller has your order and will confirm it shortly.",
+    "chat": "Chat",
+    "trackOrder": "Track order"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

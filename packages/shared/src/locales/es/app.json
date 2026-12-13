@@ -275,7 +275,11 @@
       "decrease": "Reducir cantidad",
       "remove": "Quitar artículo",
       "viewCart": "Ver carrito",
-      "moreFromVendor": "Más de {{vendor}}"
+      "moreFromVendor": "Más de {{vendor}}",
+      "goCheckout": "Ir al pago",
+      "subtotal": "Subtotal",
+      "unavailableNamed": "{{name}} ya no está disponible",
+      "anItem": "Un artículo"
     },
     "stock": {
       "onlyLeft": "Solo quedan {{n}}",
@@ -324,7 +328,10 @@
       "success": "Pago recibido.",
       "widgetError": "No se pudo iniciar el pago.",
       "confirming": "Confirmando tu pago",
-      "confirmingBody": "Suele tardar unos segundos. No pagues de nuevo."
+      "confirmingBody": "Suele tardar unos segundos. No pagues de nuevo.",
+      "didNotGoThrough": "El pago no se completó",
+      "notCharged": "No se te ha cobrado.",
+      "tryAgain": "Reintentar"
     },
     "soldOut": "Agotado",
     "vendorProductCount_one": "{{count}} producto",
@@ -1626,7 +1633,8 @@
       "whenTomorrow": "mañana {{time}}",
       "whenDay": "{{day}} {{time}}",
       "loadError": "No pudimos cargar las horas de recogida.",
-      "todayWord": "Hoy"
+      "todayWord": "Hoy",
+      "pickHint": "Elige una hora de recogida para continuar"
     },
     "request": {
       "when": "Cuándo",
@@ -1698,7 +1706,12 @@
     "backToStore": "Volver a la tienda",
     "payOnlineHint": "Tarjeta, SBP o SberPay. Se confirma al instante.",
     "payNativeNote": "Se abre una hoja segura con tu tarjeta, SBP y SberPay. Los datos de la tarjeta van directo al proveedor de pago.",
-    "onlineUnavailable": "El pago en línea no está disponible ahora. Inténtalo de nuevo en un momento."
+    "onlineUnavailable": "El pago en línea no está disponible ahora. Inténtalo de nuevo en un momento.",
+    "orderPlaced": "Pedido realizado",
+    "orderPlacedBody": "{{seller}} tiene tu pedido y lo confirmará pronto.",
+    "orderPlacedBodyNoSeller": "El vendedor tiene tu pedido y lo confirmará pronto.",
+    "chat": "Chat",
+    "trackOrder": "Seguir pedido"
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",

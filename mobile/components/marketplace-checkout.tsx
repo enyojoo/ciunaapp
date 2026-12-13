@@ -2,12 +2,15 @@ import { hubLineHomePath } from "@/lib/hub"
 import { useEffect, useRef, useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { shortDay } from "@/lib/store-hours"
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, Animated, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
 import { Image } from "expo-image"
 import { ReferenceLine } from "@/components/detail-kit"
+import { Button } from "@/components/ui/button"
+import { haptic } from "@/lib/haptics"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { DesignIcon } from "@/components/ui/icon"
 import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { useTranslation } from "react-i18next"
@@ -24,7 +27,7 @@ import { useAuth } from "@/lib/auth-context"
 import { Field } from "@/components/field"
 import { PrimaryButton } from "@/components/primary-button"
 import { ScreenScroll } from "@/components/screen"
-import { MarketplacePayStep, type MarketplacePayTab } from "@/components/marketplace-pay-step"
+import { MarketplacePayStep } from "@/components/marketplace-pay-step"
 import { useToast } from "@/components/toast-provider"
 import { OrderReviewCard } from "@/components/review-sheet"
 import { OrderTimeline } from "@/components/order-timeline"
@@ -73,13 +76,6 @@ function Choice({
 
 function isOpenPay(order: MarketplaceOrder) {
   return order.nextAction === "pay" || order.nextAction === "checking"
-}
-
-type ReceiptAsset = {
-  uri: string
-  name: string
-  mimeType?: string | null
-  size?: number | null
 }
 
 function formatSlot(slot: { start: string; end?: string; timezone?: string }, locale: string): string {
@@ -199,8 +195,6 @@ export function MarketplaceCheckout({
     router = useRouter(),
     { showInfo } = useToast(),
     [amount, setAmount] = useState(""),
-    [payTab, setPayTab] = useState<MarketplacePayTab>("yookassa"),
-    [receiptFile, setReceiptFile] = useState<ReceiptAsset | null>(null),
     [leaving, setLeaving] = useState(false),
     [step, setStep] = useState<"details" | "review">("details"),
     [showErrors, setShowErrors] = useState(false),
@@ -244,6 +238,17 @@ export function MarketplaceCheckout({
   /** Review is its own step: after Continue, or when the person chose to resume an unpaid order. Never on its own. */
   const inReview = step === "review" || leaving || (paying && resumeAccepted)
   const doneOrder = !leaving && !!(c.order && !isOpenPay(c.order))
+  /** Success screen: only for an order paid in this visit (not one opened from Activity), until "Track order". */
+  const wasPaying = useRef(false)
+  const [showSuccess, setShowSuccess] = useState(false)
+  useEffect(() => {
+    if (paying) wasPaying.current = true
+    else if (doneOrder && wasPaying.current && c.order?.payment_state === "paid") {
+      wasPaying.current = false
+      setShowSuccess(true)
+      haptic.success()
+    }
+  }, [paying, doneOrder, c.order?.payment_state])
   const q = c.quote
   const snap = c.order?.snapshot
   const methods = snap?.methods || q?.methods || []
@@ -297,12 +302,7 @@ export function MarketplaceCheckout({
         ? t("marketplace.slots.continue", { when: pickupWhen(c.pickupSlotStart, pointZone, locale, t), defaultValue: "Continue · Pickup {{when}}" })
         : t("marketplace.slots.chooseTime", { defaultValue: "Choose a time" })
       : label("continueToReview", "Continue to review")
-  const activePayTab: MarketplacePayTab =
-    methods.some((m) => m.rail === "yookassa")
-      ? payTab === "manual"
-        ? "manual"
-        : "yookassa"
-      : "manual"
+  const activePayTab = "yookassa" as const
   const onlinePayment =
     attempt?.rail === "yookassa" && attempt.confirmation_token
       ? { transactionId: c.order!.public_id, confirmationToken: attempt.confirmation_token }
@@ -343,9 +343,6 @@ export function MarketplaceCheckout({
   useEffect(() => {
     if (!methods.length) return
     const hasOnline = methods.some((m) => m.rail === "yookassa")
-    const hasManual = methods.some((m) => m.rail === "manual")
-    if (attempt?.rail === "yookassa" || (!attempt && hasOnline)) setPayTab("yookassa")
-    else if (hasManual) setPayTab("manual")
   }, [methodKey, attempt?.rail, attempt?.id])
 
   useEffect(() => {
@@ -387,6 +384,15 @@ export function MarketplaceCheckout({
       </View>
     )
 
+  if (doneOrder && showSuccess && c.order)
+    return (
+      <OrderPlacedScreen
+        order={c.order}
+        onTrack={() => setShowSuccess(false)}
+        onChat={() => router.push(`/orders/${c.order!.id}/chat` as never)}
+      />
+    )
+
   if (doneOrder)
     return (
       <>
@@ -420,27 +426,6 @@ export function MarketplaceCheckout({
     return undefined
   }
 
-  async function selectTab(tab: MarketplacePayTab) {
-    setPayTab(tab)
-    if (tab === "yookassa") {
-      const online = methods.find((m) => m.rail === "yookassa")
-      if (online) c.setMethodId(online.id)
-      if (c.order && c.order.nextAction === "pay" && attempt?.rail !== "yookassa") {
-        await c.action("payment-attempts", { rail: "yookassa", gatewayMode })
-      }
-      return
-    }
-    const manuals = methods.filter((m) => m.rail === "manual")
-    const pick = manuals.find((m) => m.id === c.methodId) || manuals[0]
-    if (pick) c.setMethodId(pick.id)
-    if (c.order && c.order.nextAction === "pay" && attempt?.rail !== "manual") {
-      await c.action("payment-attempts", {
-        rail: "manual",
-        paymentMethodId: pick?.id,
-        gatewayMode,
-      })
-    }
-  }
 
   /** Cancels the open order (and, for a cart, returns to the cart so the person can start again). */
   async function cancelOrder() {
@@ -501,37 +486,13 @@ export function MarketplaceCheckout({
     }
   }
 
-  async function handleIvePaid() {
-    if (!receiptFile) return
-    let order = c.order
-    if (!order) {
-      const manuals = methods.filter((m) => m.rail === "manual")
-      const pick = manuals.find((m) => m.id === c.methodId) || manuals[0]
-      order = (await c.submit(pick ? { methodId: pick.id } : undefined)) || null
-    } else if (order.nextAction === "pay" && attempt?.rail !== "manual") {
-      const pick = methods.find((m) => m.id === c.methodId && m.rail === "manual")
-      await c.action("payment-attempts", {
-        rail: "manual",
-        paymentMethodId: pick?.id || c.methodId,
-        gatewayMode,
-      })
-      order = c.order || order
-    }
-    if (!order) return
-    const blob = await (await fetch(receiptFile.uri)).blob()
-    await c.uploadProof(
-      {
-        blob,
-        name: receiptFile.name,
-        type: receiptFile.mimeType || "application/octet-stream",
-      },
-      { order },
-    )
-    setReceiptFile(null)
-  }
+
+  const detailsBar = !inReview && !restored && !!(q || seed) && !!totals && !doneOrder
+  const continueHint = needsSlot && !c.pickupSlotStart ? t("marketplace.slots.pickHint", { defaultValue: "Pick a pickup time to continue" }) : null
 
   return (
-    <ScreenScroll keyboard edges={["left", "right", "bottom"]} contentStyle={styles.scroll}>
+    <View style={styles.checkoutRoot}>
+    <ScreenScroll keyboard edges={detailsBar ? ["left", "right"] : ["left", "right", "bottom"]} contentStyle={detailsBar ? { ...styles.scroll, paddingBottom: 112 } : styles.scroll}>
       {!!c.error && (
         <View style={styles.errorBox}>
           <Text style={styles.errorText}>
@@ -856,19 +817,6 @@ export function MarketplaceCheckout({
                   </Text>
                 )}
               </View>
-              <PrimaryButton
-                label={continueLabel}
-                disabled={!detailsReady || c.busy}
-                onPress={() => {
-                  if (holdContinue || c.refreshing || !detailsReady) return
-                  if (requestIncomplete) {
-                    setShowErrors(true)
-                    return
-                  }
-                  setShowErrors(false)
-                  setStep("review")
-                }}
-              />
             </View>
           )}
 
@@ -905,35 +853,15 @@ export function MarketplaceCheckout({
           )}
 
           {inReview && payMethods.length > 0 && (
-            <MarketplacePayStep
+<MarketplacePayStep
               methods={payMethods}
-              payTab={activePayTab}
-              onPayTab={(tab) => void selectTab(tab)}
-              methodId={c.methodId}
-              onMethodId={(id) => {
-                c.setMethodId(id)
-                if (c.order && c.order.nextAction === "pay") {
-                  void c.action("payment-attempts", {
-                    rail: "manual",
-                    paymentMethodId: id,
-                    gatewayMode,
-                  })
-                }
-              }}
-              amount={totals.total}
-              currency={totals.payCurrency}
               amountLabel={moneyLabel}
-              reference={c.order?.public_id}
               onlinePayment={Platform.OS === "web" ? onlinePayment : null}
-              proofSubmitted={attempt?.state === "proof_submitted"}
-              receiptFile={receiptFile}
-              onReceiptFile={setReceiptFile}
               busy={c.busy}
               canAct={canAct}
-              onPay={() => void handlePay()}
-              onIvePaid={() => void handleIvePaid()}
               onWidgetCompleted={() => void c.refresh()}
               onWidgetFailed={() => void c.refresh()}
+              onRetry={() => void c.action("payment-attempts", { rail: "yookassa", gatewayMode })}
               hideOnlineCta
               onlineCreating={onlineCreating}
               showNativePay={Platform.OS !== "web" && !!c.order && attempt?.rail === "yookassa"}
@@ -955,6 +883,62 @@ export function MarketplaceCheckout({
         </View>
       )}
     </ScreenScroll>
+    {detailsBar ? (
+      <StickyActionBar hint={continueHint}>
+        <Button
+          label={continueLabel}
+          disabled={!detailsReady || c.busy}
+          onPress={() => {
+            if (holdContinue || c.refreshing || !detailsReady) return
+            if (requestIncomplete) {
+              setShowErrors(true)
+              return
+            }
+            setShowErrors(false)
+            setStep("review")
+          }}
+        />
+      </StickyActionBar>
+    ) : null}
+    </View>
+  )
+}
+
+/** MobileCheckout success: animated check, "Order placed", who has it, the timeline, then Chat and Track order. */
+function OrderPlacedScreen({ order, onTrack, onChat }: { order: MarketplaceOrder; onTrack: () => void; onChat: () => void }) {
+  const { t } = useTranslation("app")
+  const scale = useRef(new Animated.Value(0.5)).current
+  useEffect(() => {
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, friction: 5 }).start()
+  }, [scale])
+  const seller = (order as { seller?: { name?: string } }).seller?.name
+  return (
+    <View style={styles.checkoutRoot}>
+      <ScreenScroll edges={["left", "right"]} contentStyle={{ ...styles.scroll, alignItems: "center", paddingBottom: 112 }}>
+        <Animated.View style={[styles.placedCheck, { transform: [{ scale }] }]}>
+          <DesignIcon name="check" size={48} color={colors.successText} />
+        </Animated.View>
+        <Text style={styles.placedTitle}>{t("marketplace.orderPlaced", { defaultValue: "Order placed" })}</Text>
+        <Text style={styles.placedBody}>
+          {seller
+            ? t("marketplace.orderPlacedBody", { seller, defaultValue: "{{seller}} has your order and will confirm it shortly." })
+            : t("marketplace.orderPlacedBodyNoSeller", { defaultValue: "The seller has your order and will confirm it shortly." })}
+        </Text>
+        <View style={styles.placedTimeline}>
+          <OrderTimeline order={order} />
+        </View>
+      </ScreenScroll>
+      <StickyActionBar>
+        <View style={styles.placedActions}>
+          <View style={{ flex: 1 }}>
+            <Button variant="secondary" size="lg" label={t("marketplace.chat", { defaultValue: "Chat" })} onPress={onChat} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button size="lg" label={t("marketplace.trackOrder", { defaultValue: "Track order" })} onPress={onTrack} />
+          </View>
+        </View>
+      </StickyActionBar>
+    </View>
   )
 }
 
@@ -971,9 +955,6 @@ export function MarketplaceOrderView({
   const [order, setOrder] = useState(initial),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [payTab, setPayTab] = useState<MarketplacePayTab>("yookassa"),
-    [methodId, setMethodId] = useState(""),
-    [receiptFile, setReceiptFile] = useState<ReceiptAsset | null>(null),
     { t, i18n } = useTranslation("app")
   const router = useRouter()
   const label = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
@@ -1003,17 +984,6 @@ export function MarketplaceOrderView({
       subscription.remove()
     }
   }, [initial.id])
-  useEffect(() => {
-    const hasOnline = methods.some((m) => m.rail === "yookassa")
-    const hasManual = methods.some((m) => m.rail === "manual")
-    if (attempt?.rail === "yookassa" || (!attempt && hasOnline)) setPayTab("yookassa")
-    else if (hasManual) setPayTab("manual")
-    setMethodId(
-      attempt?.rail === "yookassa"
-        ? methods.find((m) => m.rail === "yookassa")?.id || ""
-        : methods.find((m) => m.rail === "manual")?.id || methods[0]?.id || "",
-    )
-  }, [methodKey, attempt?.rail, attempt?.id])
 
   async function action(path: string, body: unknown = {}) {
     setBusy(true)
@@ -1035,33 +1005,6 @@ export function MarketplaceOrderView({
     }
   }
 
-  async function uploadProof(file: ReceiptAsset) {
-    const a = order.attempts[0]
-    if (!a) return
-    setBusy(true)
-    setError("")
-    try {
-      if ((file.size || 0) > 10 * 1024 * 1024) throw Error("INVALID_PROOF")
-      const init = await action("payment-proof", {
-        attemptId: a.id,
-        extension: file.name.split(".").pop()?.toLowerCase(),
-      })
-      if (!init) return
-      const blob = await (await fetch(file.uri)).blob()
-      const r = await fetch(init.signedUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.mimeType || "application/octet-stream" },
-        body: blob,
-      })
-      if (!r.ok) throw Error("UPLOAD_FAILED")
-      await action("payment-proof", { attemptId: a.id, path: init.path })
-      setReceiptFile(null)
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   async function nativePay() {
     const a = order.attempts[0]
@@ -1103,12 +1046,7 @@ export function MarketplaceOrderView({
     pay && attempt?.rail === "yookassa" && attempt.confirmation_token
       ? { transactionId: order.public_id, confirmationToken: attempt.confirmation_token }
       : null
-  const activePayTab: MarketplacePayTab =
-    methods.some((m) => m.rail === "yookassa")
-      ? payTab === "manual"
-        ? "manual"
-        : "yookassa"
-      : "manual"
+  const activePayTab = "yookassa" as const
 
   return (
     <View style={{ flex: 1 }}>
@@ -1151,64 +1089,15 @@ export function MarketplaceOrderView({
         {pay && methods.length > 0 && (
           <MarketplacePayStep
             methods={methods}
-            payTab={activePayTab}
-            onPayTab={(tab) => {
-              setPayTab(tab)
-              if (tab === "yookassa") {
-                const online = methods.find((m) => m.rail === "yookassa")
-                if (online) setMethodId(online.id)
-                if (attempt?.rail !== "yookassa") {
-                  void action("payment-attempts", { rail: "yookassa", gatewayMode })
-                }
-              } else {
-                const pick = methods.find((m) => m.rail === "manual")
-                if (pick) setMethodId(pick.id)
-                if (attempt?.rail !== "manual") {
-                  void action("payment-attempts", {
-                    rail: "manual",
-                    paymentMethodId: pick?.id,
-                    gatewayMode,
-                  })
-                }
-              }
-            }}
-            methodId={methodId}
-            onMethodId={(id) => {
-              setMethodId(id)
-              void action("payment-attempts", {
-                rail: "manual",
-                paymentMethodId: id,
-                gatewayMode,
-              })
-            }}
-            amount={order.snapshot.totals.total}
-            currency={order.snapshot.totals.payCurrency}
             amountLabel={formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency)}
-            reference={order.public_id}
             onlinePayment={Platform.OS === "web" ? onlinePayment : null}
-            proofSubmitted={attempt?.state === "proof_submitted"}
-            receiptFile={receiptFile}
-            onReceiptFile={setReceiptFile}
             busy={busy}
             canAct
-            onPay={() => {
-              if (attempt?.rail !== "yookassa") {
-                void action("payment-attempts", { rail: "yookassa", gatewayMode })
-              } else if (Platform.OS !== "web") {
-                void nativePay()
-              }
-            }}
-            onIvePaid={() => {
-              if (receiptFile) void uploadProof(receiptFile)
-            }}
             onWidgetCompleted={() => void load()}
             onWidgetFailed={() => void load()}
+            onRetry={() => void action("payment-attempts", { rail: "yookassa", gatewayMode })}
             hideOnlineCta
-            onlineCreating={
-              payTab === "yookassa" &&
-              !(Platform.OS === "web" && onlinePayment?.confirmationToken) &&
-              busy
-            }
+            onlineCreating={!(Platform.OS === "web" && onlinePayment?.confirmationToken) && busy}
             showNativePay={Platform.OS !== "web" && attempt?.rail === "yookassa"}
             onNativePay={() => void nativePay()}
           />
@@ -1279,6 +1168,12 @@ export function MarketplaceOrderView({
 }
 
 const styles = StyleSheet.create({
+  placedCheck: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.successSurface, alignItems: "center", justifyContent: "center", marginTop: 48 },
+  placedTitle: { marginTop: 16, fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.text, textAlign: "center" },
+  placedBody: { marginTop: 6, fontSize: typeSize.body, lineHeight: 22, color: colors.muted, textAlign: "center" },
+  placedTimeline: { alignSelf: "stretch", marginTop: 24 },
+  placedActions: { flexDirection: "row", gap: 10 },
+  checkoutRoot: { flex: 1, minHeight: 0 },
   scroll: { paddingTop: 0, paddingHorizontal: 16, ...NARROW_COLUMN },
   stack: { gap: 20, paddingBottom: 16 },
   footerPad: { padding: 20 },
@@ -1345,7 +1240,7 @@ const styles = StyleSheet.create({
   statusText: { fontSize: typeSize.meta, color: colors.muted },
   section: { gap: 10 },
   sectionTitle: {
-    fontSize: typeSize.label,
+    fontSize: typeSize.headline,
     fontWeight: "700",
     color: colors.text,
     letterSpacing: -0.2,
