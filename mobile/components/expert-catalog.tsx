@@ -55,7 +55,7 @@ export function expertServiceToCatalog(s: ExpertService, expert: ExpertProfile):
  * Featured expert: photo (or a soft monogram), name, what they do, and rating plus starting price, so the card
  * answers "who is this and can they help me" before the tap.
  */
-export function ExpertFeaturedChip({ expert }: { expert: ExpertProfile }) {
+export function ExpertFeaturedChip({ expert, grid }: { expert: ExpertProfile; grid?: boolean }) {
   const router = useRouter()
   const { t } = useTranslation("app")
   const tone = monogramColors(expert.display_name)
@@ -69,7 +69,7 @@ export function ExpertFeaturedChip({ expert }: { expert: ExpertProfile }) {
         ? t(fp.per === "hour" ? "experts.directory.fromPerHour" : "experts.directory.from", { price: formatCardPrice(fp.amount, fp.currency), defaultValue: fp.per === "hour" ? "From {{price}}/hr" : "From {{price}}" })
         : null
   return (
-    <View style={styles.featHit}>
+    <View style={grid ? styles.featGrid : styles.featHit}>
       <PressableScale
         onPress={() => router.push(expertProfilePath(expert) as never)}
         scaleTo={0.97}
@@ -233,6 +233,7 @@ export function ExpertServiceCard({
           </View>
         </View>
         <View style={styles.svcBody}>
+          <ServicePriceRow service={service} />
           <Text style={styles.svcTitle} numberOfLines={2}>
             {service.title}
           </Text>
@@ -245,24 +246,6 @@ export function ExpertServiceCard({
               {expert.is_verified ? <VerifiedBadge size={13} kind="expert" /> : null}
             </View>
           ) : null}
-          <View style={styles.svcFoot}>
-            <View style={styles.svcPrice}>
-              <ServicePriceRow service={service} />
-            </View>
-            <PressableScale
-              onPress={() => (quote ? openDetail() : router.push(expertBookPath(service.id) as never))}
-              haptics
-              scaleTo={0.92}
-              accessibilityRole="button"
-              accessibilityLabel={quote ? t("experts.card.request", { defaultValue: "Request a quote" }) : t("experts.profile.bookSession", { defaultValue: "Book a session" })}
-              hitSlop={4}
-              style={quote ? styles.request : styles.book}
-            >
-              <Text style={quote ? styles.requestText : styles.bookText}>
-                {quote ? t("experts.card.request", { defaultValue: "Request" }) : t("experts.card.book", { defaultValue: "Book" })}
-              </Text>
-            </PressableScale>
-          </View>
         </View>
       </PressableScale>
     </View>
@@ -310,6 +293,7 @@ export function ServicePriceRow({ service: s }: { service: ExpertCatalogService 
 
 const styles = StyleSheet.create({
   featHit: { width: 168 },
+  featGrid: { width: "48.5%" },
   featSkeleton: { height: 236, borderRadius: radius.card, backgroundColor: colors.fill },
   featCard: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   featPhoto: { width: "100%", aspectRatio: 1.15, alignItems: "center", justifyContent: "center" },
@@ -362,8 +346,8 @@ const styles = StyleSheet.create({
   svcTags: { flexDirection: "row", flexWrap: "wrap", gap: 4, padding: 8 },
   svcTag: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(255,255,255,0.94)", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
   svcTagText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
-  svcBody: { flex: 1, padding: 10, gap: 6 },
-  svcTitle: { fontSize: typeSize.label, fontWeight: "700", lineHeight: 19, letterSpacing: -0.2, color: colors.text, minHeight: 38 },
+  svcBody: { flex: 1, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 3 },
+  svcTitle: { fontSize: typeSize.body, fontWeight: "500", lineHeight: 20, color: colors.text },
   svcFoot: { marginTop: "auto", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   svcPrice: { flexShrink: 1, minWidth: 0 },
   book: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.selected },
@@ -374,83 +358,6 @@ const styles = StyleSheet.create({
   expertName: { flexShrink: 1, minWidth: 0, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 4 },
   pricePrefix: { fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },
-  price: { fontSize: typeSize.label, fontWeight: "700", color: colors.text },
+  price: { fontSize: typeSize.body, lineHeight: 22, fontWeight: "700", color: colors.text },
   priceSuffix: { fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },
 })
-
-function fromPriceText(t: (k: string, o?: Record<string, unknown>) => string, s: ExpertCatalogService): string {
-  if (s.pricing_type === "quote") return t("experts.directory.customQuote", { defaultValue: "Custom quote" })
-  const amount = s.pricing_type === "hourly" ? s.hourly_rate : s.fixed_amount
-  const cur = s.pricing_type === "hourly" ? s.hourly_currency : s.fixed_currency
-  if (amount == null) return ""
-  return t("experts.directory.from", { price: formatCardPrice(amount, cur), defaultValue: "From {{price}}" }) + (s.pricing_type === "hourly" ? t("experts.card.perHour", { defaultValue: "/hr" }) : "")
-}
-
-/** MobileExperts directory: a person card (avatar, name and tick, role, rating and sessions, next free slot). No Book button on the card. */
-export function ExpertPersonCard({ expert }: { expert: ExpertProfile }) {
-  const router = useRouter()
-  const { t, i18n } = useTranslation("app")
-  const what = (expert.headline || expert.category || "").trim()
-  const rated = Number(expert.rating_count) > 0 && Number(expert.rating_avg) > 0
-  const meta = rated ? `${Number(expert.rating_avg).toFixed(1)} · ${t("experts.directory.sessions", { count: Number(expert.rating_count), defaultValue: "{{count}} sessions" })}` : ""
-  const next = expert.next_available_at
-    ? new Date(expert.next_available_at).toLocaleString(i18n.language, { weekday: "short", hour: "numeric", minute: "2-digit" })
-    : ""
-  return (
-    <View style={styles.personHit}>
-      <PressableScale onPress={() => router.push(expertProfilePath(expert) as never)} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={[expert.display_name, what, meta].filter(Boolean).join(". ")} style={styles.person}>
-        <View>
-          <Avatar name={expert.display_name} uri={expert.image_url} size={56} />
-          {expert.is_verified ? (
-            <View style={styles.avatarTick}>
-              <VerifiedBadge size={18} kind="expert" tier={expert.verification_tier} />
-            </View>
-          ) : null}
-        </View>
-        <View style={styles.personBody}>
-          <Text style={styles.featName} numberOfLines={1}>{expert.display_name}</Text>
-          {what ? <Text style={styles.featWhat} numberOfLines={1}>{what}</Text> : null}
-          {meta ? <Text style={styles.featMeta} numberOfLines={1}>{meta}</Text> : null}
-        </View>
-        {next ? (
-          <View style={styles.nextPill}>
-            <Text style={styles.nextText} numberOfLines={1}>{next}</Text>
-          </View>
-        ) : null}
-      </PressableScale>
-    </View>
-  )
-}
-
-/** MobileExperts directory: a service as a list row (who, what, where, how long, from price). */
-export function ExpertServiceRow({ service, last }: { service: ExpertCatalogService; last?: boolean }) {
-  const { t } = useTranslation("app")
-  const router = useRouter()
-  const minutes = Number(service.default_duration_minutes) || 0
-  const where =
-    service.fulfillment_type === "in_person"
-      ? t("experts.profile.fulfillmentInPerson", { defaultValue: "In person" })
-      : service.fulfillment_type === "both"
-        ? t("experts.profile.fulfillmentBoth", { defaultValue: "Online or in person" })
-        : t("experts.profile.fulfillmentOnline", { defaultValue: "Online" })
-  const meta = [where, minutes > 0 ? t("experts.card.minutes", { count: minutes, defaultValue: "{{count}} min" }) : "", fromPriceText(t, service)].filter(Boolean).join(" · ")
-  return (
-    <PressableScale
-      onPress={() => {
-        seedExpertCatalogService(service)
-        router.push(expertServicePath(service.id) as never)
-      }}
-      scaleTo={0.99}
-      accessibilityRole="button"
-      accessibilityLabel={`${service.title}. ${service.expert.display_name}`}
-      style={[styles.svcRow, !last && styles.svcRowRule]}
-    >
-      <Avatar name={service.expert.display_name} uri={service.expert.image_url} size={44} />
-      <View style={styles.personBody}>
-        <Text style={styles.featName} numberOfLines={2}>{service.title}</Text>
-        <Text style={styles.featMeta} numberOfLines={2}>{meta}</Text>
-      </View>
-      <Icon name="chevronRight" size={16} color={colors.subtle} />
-    </PressableScale>
-  )
-}

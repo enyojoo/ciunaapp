@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { hubServiceLineShellLabels } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { EmptyState } from "@/components/empty-state"
-import { ExpertPersonCard, ExpertServiceRow } from "@/components/expert-catalog"
+import { ExpertFeaturedChip, ExpertServiceCard } from "@/components/expert-catalog"
 import { useCategoryCounts } from "@/components/expert-categories"
 import { MAIN_CATEGORIES, expertMainCategory, serviceMainCategory, type MainCategoryId } from "@/lib/expert-category"
 import { ChipRow } from "@/components/ui/chip"
@@ -93,9 +93,9 @@ export default function ExpertsDirectory() {
                   <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </Pressable>
               </View>
-              <View style={styles.people}>
+              <View style={styles.grid}>
                 {shownFeatured.slice(0, 4).map((ex) => (
-                  <ExpertPersonCard key={ex.id} expert={ex} />
+                  <ExpertFeaturedChip key={ex.id} expert={ex} grid />
                 ))}
               </View>
             </View>
@@ -109,9 +109,9 @@ export default function ExpertsDirectory() {
                   <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </Pressable>
               </View>
-              <View style={styles.svcGroup}>
-                {shownServices.map((s, i) => (
-                  <ExpertServiceRow key={s.id} service={s} last={i === shownServices.length - 1} />
+              <View style={styles.grid}>
+                {shownServices.map((s) => (
+                  <ExpertServiceCard key={s.id} service={s} />
                 ))}
               </View>
             </View>
