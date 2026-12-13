@@ -410,7 +410,11 @@
       "notifyOn": "Avisaremos assim que houver horários.",
       "notifyMe": "Avise-me",
       "notifyCancel": "Parar de avisar",
-      "notifyFailed": "Não foi possível salvar. Tente de novo."
+      "notifyFailed": "Não foi possível salvar. Tente de novo.",
+      "bookFrom": "Reservar · a partir de {{price}}",
+      "statRating": "Avaliação",
+      "statReviews": "Avaliações",
+      "statYears": "Anos"
     },
     "booking": {
       "title": "Reservar um especialista",
@@ -480,7 +484,9 @@
       "expertZone": "Especialista em {{place}} ({{zone}})",
       "dayFull": "Lotado",
       "noneLeft": "Não há mais horários neste dia.",
-      "jumpNext": "Próximo disponível: {{day}}"
+      "jumpNext": "Próximo disponível: {{day}}",
+      "pickTimeHint": "Escolha um horário para continuar",
+      "continueAt": "Continuar · {{when}}"
     },
     "directory": {
       "search": "Buscar especialistas",

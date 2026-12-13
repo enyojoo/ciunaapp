@@ -1263,7 +1263,11 @@
       "notifyOn": "Nous vous préviendrons dès que des créneaux s'ouvriront.",
       "notifyMe": "Me prévenir",
       "notifyCancel": "Ne plus me prévenir",
-      "notifyFailed": "Enregistrement impossible. Réessayez."
+      "notifyFailed": "Enregistrement impossible. Réessayez.",
+      "bookFrom": "Réserver · dès {{price}}",
+      "statRating": "Note",
+      "statReviews": "Avis",
+      "statYears": "Années"
     },
     "booking": {
       "title": "Réserver un expert",
@@ -1333,7 +1337,9 @@
       "expertZone": "Expert à {{place}} ({{zone}})",
       "dayFull": "Complet",
       "noneLeft": "Plus de créneaux ce jour-là.",
-      "jumpNext": "Prochaine disponibilité : {{day}}"
+      "jumpNext": "Prochaine disponibilité : {{day}}",
+      "pickTimeHint": "Choisissez une heure pour continuer",
+      "continueAt": "Continuer · {{when}}"
     },
     "directory": {
       "search": "Rechercher des experts",

@@ -410,7 +410,11 @@
       "notifyOn": "一有空闲时间我们就会通知你。",
       "notifyMe": "通知我",
       "notifyCancel": "不再通知我",
-      "notifyFailed": "无法保存，请重试。"
+      "notifyFailed": "无法保存，请重试。",
+      "bookFrom": "预约 · 起价 {{price}}",
+      "statRating": "评分",
+      "statReviews": "评价",
+      "statYears": "年"
     },
     "booking": {
       "title": "预约专家",
@@ -480,7 +484,9 @@
       "expertZone": "专家所在地 {{place}}（{{zone}}）",
       "dayFull": "已满",
       "noneLeft": "当天已无可预约时间。",
-      "jumpNext": "最近可约：{{day}}"
+      "jumpNext": "最近可约：{{day}}",
+      "pickTimeHint": "请选择时间后继续",
+      "continueAt": "继续 · {{when}}"
     },
     "directory": {
       "search": "搜索专家",

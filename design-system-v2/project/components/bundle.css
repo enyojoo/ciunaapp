@@ -251,3 +251,11 @@ h1, h2, h3, p { margin: 0; }
 
 .cn-pcard-m .cn-fab { min-width: 32px; height: 32px; right: 8px; bottom: 8px; } .cn-pcard-m .cn-fab.is-on { padding: 0 10px; } .cn-pcard-m .cn-fab .cn-qty { font-size: 13px; }
 .cn-table .is-num { white-space: nowrap; }
+
+.cn-xtile-m { aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; }
+.cn-pcard-m .cn-fab.is-heart { width: 32px; height: 32px; min-width: 32px; top: 8px; right: 8px; bottom: auto; }
+.cn-pcard > .cn-xtile-b { padding: 10px 12px 12px !important; display: flex; flex-direction: column; gap: 2px; }
+.cn-xtile-r { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px; }
+.cn-xtile-p { font-size: 13px; font-weight: 600; margin-top: 2px; }
+.cn-tags { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.cn-tags span { background: var(--plate); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 3px; }

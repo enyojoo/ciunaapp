@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import {
@@ -70,7 +70,7 @@ function DayStrip({ days, activeKey, onPick, locale, fullLabel }: { days: DayChi
 }
 
 export type SlotPickerProps =
-  | { variant?: "expert"; slots: ExpertSlot[]; loading?: boolean; onConfirm: (slotId: string) => void; expertZone?: string | null }
+  | { variant?: "expert"; slots: ExpertSlot[]; loading?: boolean; onConfirm: (slotId: string) => void; expertZone?: string | null; /** Report the chosen slot to the screen, which shows its own sticky Continue bar. */ onChosen?: (slot: ExpertSlot | null) => void; hideConfirm?: boolean }
   | {
       variant: "pickup"
       slots: PickupSlot[]
@@ -97,13 +97,18 @@ function ExpertSlotPicker({
   loading,
   onConfirm,
   expertZone,
+  onChosen,
+  hideConfirm,
 }: {
   slots: ExpertSlot[]
   loading?: boolean
   onConfirm: (slotId: string) => void
   /** IANA zone of the expert. When it differs from the device zone it is named beside the customer's. */
   expertZone?: string | null
-}) {  const { t, i18n } = useTranslation("app")
+  onChosen?: (slot: ExpertSlot | null) => void
+  hideConfirm?: boolean
+}) {
+  const { t, i18n } = useTranslation("app")
   const locale = i18n.resolvedLanguage || i18n.language || "en"
 
   const days = useMemo<Day[]>(() => {
@@ -130,6 +135,10 @@ function ExpertSlotPicker({
   const chosen = activeDay?.slots.find((s) => s.id === slotId) || null
   const nextOpenDay = activeDay && !hasOpen(activeDay) ? days.find((d) => d.date > activeDay.date && hasOpen(d)) : undefined
   const openSlots = activeDay ? activeDay.slots.filter(open) : []
+  useEffect(() => {
+    onChosen?.(chosen)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen?.id])
 
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
 
@@ -218,7 +227,7 @@ function ExpertSlotPicker({
           : ""}
       </Text>
 
-      <PrimaryButton
+      {hideConfirm ? null : <PrimaryButton
         label={
           chosen
             ? t("experts.slots.book", { time: time(chosen.slot_start), defaultValue: "Book {{time}}" })
@@ -226,7 +235,7 @@ function ExpertSlotPicker({
         }
         disabled={!chosen}
         onPress={() => chosen && onConfirm(chosen.id)}
-      />
+      />}
     </View>
   )
 }

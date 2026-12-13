@@ -410,7 +410,11 @@
       "notifyOn": "We will tell you as soon as times open.",
       "notifyMe": "Notify me",
       "notifyCancel": "Stop notifying me",
-      "notifyFailed": "Could not save that. Try again."
+      "notifyFailed": "Could not save that. Try again.",
+      "bookFrom": "Book · from {{price}}",
+      "statRating": "Rating",
+      "statReviews": "Reviews",
+      "statYears": "Years"
     },
     "booking": {
       "title": "Book an expert",
@@ -480,7 +484,9 @@
       "expertZone": "Expert in {{place}} ({{zone}})",
       "dayFull": "Full",
       "noneLeft": "No times left on this day.",
-      "jumpNext": "Next available: {{day}}"
+      "jumpNext": "Next available: {{day}}",
+      "pickTimeHint": "Pick a time to continue",
+      "continueAt": "Continue · {{when}}"
     },
     "directory": {
       "search": "Search experts",

@@ -1263,7 +1263,11 @@
       "notifyOn": "Te avisaremos en cuanto haya horarios.",
       "notifyMe": "Avisarme",
       "notifyCancel": "Dejar de avisarme",
-      "notifyFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "notifyFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "bookFrom": "Reservar · desde {{price}}",
+      "statRating": "Valoración",
+      "statReviews": "Reseñas",
+      "statYears": "Años"
     },
     "booking": {
       "title": "Reservar un experto",
@@ -1333,7 +1337,9 @@
       "expertZone": "Experto en {{place}} ({{zone}})",
       "dayFull": "Completo",
       "noneLeft": "No quedan horarios este día.",
-      "jumpNext": "Próximo disponible: {{day}}"
+      "jumpNext": "Próximo disponible: {{day}}",
+      "pickTimeHint": "Elige una hora para continuar",
+      "continueAt": "Continuar · {{when}}"
     },
     "directory": {
       "search": "Buscar expertos",

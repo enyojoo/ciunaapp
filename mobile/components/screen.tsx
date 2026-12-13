@@ -1,4 +1,4 @@
-import { type ReactNode } from "react"
+import { type ReactNode, type Ref } from "react"
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, type ViewStyle } from "react-native"
 import { SafeAreaView, type Edge } from "react-native-safe-area-context"
 import { useOptionalResponsiveLayout } from "@/lib/responsive-layout"
@@ -41,16 +41,20 @@ export function ScreenScroll({
   contentStyle,
   /** Pass `["left", "right"]` on a screen rendered under a native header (`headerShown: true`) — the header already owns the top safe area, so the default `"top"` edge would double it up. */
   edges,
+  scrollRef,
 }: {
   children: ReactNode
   keyboard?: boolean
   contentStyle?: ViewStyle
   edges?: Edge[]
+  /** Lets a screen scroll itself, for example a sticky Book bar that jumps to the services. */
+  scrollRef?: Ref<ScrollView>
 }) {
   const tabContentPadding = useTabContentPadding()
   return (
     <Screen keyboard={keyboard} edges={edges}>
       <ScrollView
+        ref={scrollRef}
         style={styles.flex}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: tabContentPadding }, contentStyle]}
