@@ -5,4 +5,10 @@ Pickup point and time, or a delivery address, are chosen later, per store, at ch
 
 **Upgrade:** removes the address row and the Delivery or Pickup switch at browse level; those belong to the store and checkout.
 
-**As built.** Stores on the Food and Mart homes are two-column cards (six, then All Stores); each says how it gets orders to you. Product cards put the price first and use a small round + quick add that becomes a stepper.
+
+**Updated to match the app.**
+- Food and Mart share one layout: a row of round category icons, community chips, **Stores** (a sideways row of the compact store card, with All Stores), then **Products** (two-column grid, with All Products).
+- Headers carry the title only. Food: city pill and cart. Mart: city pill and cart. The dark "N items · View cart · total" bar appears once the cart has items.
+- Product card: picture with a round + (shows +N once in the cart), price first, name, then the store's avatar, name and tick pinned to the bottom of the card on a white panel so cards in a row line up. No Order button on the card; tap opens the product.
+- Store card: 4:3 picture, the store logo overlapping its lower edge, name with verified tick, star and rating, and how it gets orders to you.
+- Chip and category rows start at the page's left edge and scroll to the right.

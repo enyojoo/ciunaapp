@@ -131,8 +131,8 @@ h1, h2, h3, p { margin: 0; }
 .cn-stat-l { font-size: 13px; line-height: 18px; color: var(--ink-2); font-weight: 500; }
 .cn-stat-v { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .cn-stat-d { font-size: 13px; font-weight: 600; color: var(--success-text); } .cn-stat-d.is-down { color: var(--destructive-text); }
-.cn-pcard { display: flex; flex-direction: column; gap: 2px; }
-.cn-pcard-m { position: relative; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 8px; }
+.cn-pcard { display: flex; flex-direction: column; gap: 2px; background: var(--plate); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); overflow: hidden; } .cn-pcard > :not(.cn-pcard-m) { padding: 0 12px; } .cn-pcard-p { padding-top: 10px !important; } .cn-pcard-v { margin-top: auto; padding-top: 6px !important; padding-bottom: 12px !important; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); } .cn-pcard-v span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-pcard-m { position: relative; overflow: hidden; }
 .cn-fab { position: absolute; right: 8px; bottom: 8px; min-width: 40px; height: 40px; border-radius: 99px; border: 0; background: var(--plate); box-shadow: var(--shadow-raised); display: flex; align-items: center; justify-content: center; }
 .cn-fab.is-on { background: var(--primary); color: #fff; padding: 0 12px; }
 .cn-pcard-p { display: flex; gap: 6px; align-items: baseline; } .cn-pcard-p s { font-size: 13px; color: var(--ink-2); }
