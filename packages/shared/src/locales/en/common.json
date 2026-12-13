@@ -62,7 +62,8 @@
     "confirmSubtitle": "Enter the same PIN again",
     "benefitLine": "Use it for quick access when you return. You’ll still use your password if you sign out fully.",
     "mismatch": "PINs don’t match. Try again.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "stepOf": "Step {{n}} of 2"
   },
   "pinDialog": {
     "createTitle": "Create PIN",

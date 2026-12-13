@@ -2033,7 +2033,9 @@
     "confirm": "Eliminar cuenta",
     "cancel": "Conservar cuenta",
     "failed": "No pudimos hacerlo. Inténtalo de nuevo.",
-    "offline": "Sin conexión. Inténtalo cuando estés en línea."
+    "offline": "Sin conexión. Inténtalo cuando estés en línea.",
+    "keep": "Conservar la cuenta",
+    "heading": "¿Eliminar tu cuenta de Ciuna?"
   },
   "more": {
     "deleteAccount": "Eliminar cuenta",

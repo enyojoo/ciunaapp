@@ -62,7 +62,8 @@
     "confirmSubtitle": "Saisissez le même PIN à nouveau",
     "benefitLine": "Accès rapide au retour. Votre mot de passe reste nécessaire si vous vous déconnectez complètement.",
     "mismatch": "Les PIN ne correspondent pas. Réessayez.",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "stepOf": "Étape {{n}} sur 2"
   },
   "pinDialog": {
     "createTitle": "Créer un PIN",

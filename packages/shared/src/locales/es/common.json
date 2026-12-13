@@ -62,7 +62,8 @@
     "confirmSubtitle": "Introduce el mismo PIN otra vez",
     "benefitLine": "Acceso rápido al volver. Seguirás usando la contraseña si cierras sesión por completo.",
     "mismatch": "Los PIN no coinciden. Inténtalo de nuevo.",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "stepOf": "Paso {{n}} de 2"
   },
   "pinDialog": {
     "createTitle": "Crear PIN",

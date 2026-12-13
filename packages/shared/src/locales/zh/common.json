@@ -62,7 +62,8 @@
     "confirmSubtitle": "请再次输入相同的 PIN 码",
     "benefitLine": "下次回到应用时可用它快速进入。如果您完全退出登录，仍需使用密码。",
     "mismatch": "两次输入的 PIN 码不一致，请重试。",
-    "saving": "正在保存…"
+    "saving": "正在保存…",
+    "stepOf": "第 {{n}} 步，共 2 步"
   },
   "pinDialog": {
     "createTitle": "创建 PIN 码",

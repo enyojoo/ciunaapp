@@ -2033,7 +2033,9 @@
     "confirm": "删除账户",
     "cancel": "保留账户",
     "failed": "操作失败，请重试。",
-    "offline": "没有网络。联网后再试。"
+    "offline": "没有网络。联网后再试。",
+    "keep": "保留账户",
+    "heading": "删除你的 Ciuna 账户？"
   },
   "more": {
     "deleteAccount": "删除账户",

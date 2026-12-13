@@ -62,7 +62,8 @@
     "confirmSubtitle": "Digite o mesmo PIN novamente",
     "benefitLine": "Use-o para acessar rapidamente quando voltar. Se sair da conta por completo, você ainda usará sua senha.",
     "mismatch": "Os PINs não coincidem. Tente novamente.",
-    "saving": "Salvando…"
+    "saving": "Salvando…",
+    "stepOf": "Passo {{n}} de 2"
   },
   "pinDialog": {
     "createTitle": "Criar PIN",

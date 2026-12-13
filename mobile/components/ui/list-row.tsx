@@ -36,6 +36,7 @@ export function ListRow({
   destructive,
   chevron,
   accessibilityLabel,
+  wrap,
 }: {
   title: string
   subtitle?: string
@@ -48,6 +49,8 @@ export function ListRow({
   /** Defaults to true when the row is tappable. */
   chevron?: boolean
   accessibilityLabel?: string
+  /** Show the whole title and subtitle (explanatory rows) instead of cutting them at two lines. */
+  wrap?: boolean
 }) {
   const showChevron = chevron ?? Boolean(onPress)
   // At large text sizes the value and trailing badge drop under the title so the title keeps the full width.
@@ -66,11 +69,11 @@ export function ListRow({
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" tone={destructive ? "danger" : "default"} numberOfLines={2} style={styles.title}>
+        <AppText variant="bodyStrong" tone={destructive ? "danger" : "default"} numberOfLines={wrap ? undefined : 2} style={styles.title}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="meta" tone="muted" numberOfLines={2} style={styles.sub}>
+          <AppText variant="meta" tone="muted" numberOfLines={wrap ? undefined : 2} style={styles.sub}>
             {subtitle}
           </AppText>
         ) : null}

@@ -31,7 +31,8 @@ export default function PinSetupScreen() {
           ? t("pinDialog.newPin")
           : t("pinSetup.createTitle")
         : t("pinSetup.confirmTitle")
-  const subtitle = phase === "confirm" ? t("pinSetup.confirmSubtitle") : t("pinSetup.createSubtitle")
+  const base = phase === "confirm" ? t("pinSetup.confirmSubtitle") : t("pinSetup.createSubtitle")
+  const subtitle = !change && phase !== "current" ? `${t("pinSetup.stepOf", { n: phase === "create" ? 1 : 2, defaultValue: "Step {{n}} of 2" })} · ${base}` : base
 
   const onFilled = async (value: string) => {
     if (!user) return

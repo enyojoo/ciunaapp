@@ -2,7 +2,11 @@ import { useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { PrimaryButton } from "@/components/primary-button"
+import { Button } from "@/components/ui/button"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
+import { ListGroup, ListRow, IconWell } from "@/components/ui/list-row"
+import { Icon, type IconName } from "@/components/ui/icon"
+import { useRouter } from "expo-router"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
 import { ApiError, authJson } from "@/lib/social-api"
@@ -14,6 +18,7 @@ interface State { blockers: { orders: number; transfers: number; refunds: number
 
 export default function DeleteAccountScreen() {
   const { t } = useTranslation("app")
+  const router = useRouter()
   const { user, signOut } = useAuth()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -47,17 +52,17 @@ export default function DeleteAccountScreen() {
   ].filter(Boolean) as string[]
 
   return (
-    <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
-      <Text style={ui.title}>{t("deleteAccount.title")}</Text>
+    <View style={{ flex: 1 }}>
+    <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 112 }}>
+      <Text style={ui.title}>{t("deleteAccount.heading", { defaultValue: "Delete your Ciuna account?" })}</Text>
       <Text style={[ui.subtitle, styles.lead]}>{t("deleteAccount.lead", { days })}</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t("deleteAccount.whatHappens")}</Text>
-        <Text style={styles.line}>{t("deleteAccount.now")}</Text>
-        <Text style={styles.line}>{t("deleteAccount.later", { days })}</Text>
-        <Text style={styles.line}>{t("deleteAccount.kept")}</Text>
-        <Text style={styles.line}>{t("deleteAccount.restore", { days })}</Text>
-      </View>
+      <ListGroup title={t("deleteAccount.whatHappens")}>
+        <ListRow leading={<RowIcon name="lock" />} title={t("deleteAccount.now")} chevron={false} wrap />
+        <ListRow leading={<RowIcon name="account" />} title={t("deleteAccount.later", { days })} chevron={false} wrap />
+        <ListRow leading={<RowIcon name="document" />} title={t("deleteAccount.kept")} chevron={false} wrap />
+        <ListRow leading={<RowIcon name="clock" />} title={t("deleteAccount.restore", { days })} chevron={false} wrap />
+      </ListGroup>
 
       {blocked ? (
         <View style={[styles.card, styles.warn]} accessibilityRole="alert">
@@ -69,8 +74,17 @@ export default function DeleteAccountScreen() {
       ) : null}
       {loadError && !data ? <Text style={styles.err}>{t("deleteAccount.failed")}</Text> : null}
       {error ? <Text style={styles.err} accessibilityRole="alert">{error}</Text> : null}
-
-      <PrimaryButton label={t("deleteAccount.cta")} variant="danger" disabled={blocked || !data} onPress={() => setConfirm(true)} />
+    </ScreenScroll>
+    <StickyActionBar>
+      <View style={styles.bar}>
+        <View style={styles.barHalf}>
+          <Button size="lg" variant="secondary" label={t("deleteAccount.keep", { defaultValue: "Keep account" })} onPress={() => router.back()} />
+        </View>
+        <View style={styles.barHalf}>
+          <Button size="lg" variant="destructive" label={t("deleteAccount.cta")} disabled={blocked || !data} onPress={() => setConfirm(true)} />
+        </View>
+      </View>
+    </StickyActionBar>
       <ConfirmDialog
         open={confirm}
         title={t("deleteAccount.confirmTitle")}
@@ -82,11 +96,21 @@ export default function DeleteAccountScreen() {
         onConfirm={() => void run()}
         onCancel={() => setConfirm(false)}
       />
-    </ScreenScroll>
+    </View>
+  )
+}
+
+function RowIcon({ name }: { name: IconName }) {
+  return (
+    <IconWell>
+      <Icon name={name} size={18} color={colors.neutralText} />
+    </IconWell>
   )
 }
 
 const styles = StyleSheet.create({
+  bar: { flexDirection: "row", gap: 12 },
+  barHalf: { flex: 1 },
   lead: { marginTop: 6, marginBottom: 16 },
   card: { marginBottom: 14, padding: 14, gap: 8, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   warn: { backgroundColor: colors.dangerSurface, borderColor: colors.dangerBorder },

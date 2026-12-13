@@ -2033,7 +2033,9 @@
     "confirm": "Delete account",
     "cancel": "Keep account",
     "failed": "We could not do that. Try again.",
-    "offline": "No connection. Try again when you are online."
+    "offline": "No connection. Try again when you are online.",
+    "keep": "Keep account",
+    "heading": "Delete your Ciuna account?"
   },
   "more": {
     "deleteAccount": "Delete account",

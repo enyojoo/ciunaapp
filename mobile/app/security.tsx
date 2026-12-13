@@ -3,7 +3,8 @@ import { StyleSheet, Switch, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { GroupCard } from "@/components/row"
+import { ListGroup, ListRow, IconWell } from "@/components/ui/list-row"
+import { Icon, type IconName } from "@/components/ui/icon"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
 import { biometricAvailable, biometricEnabled, clearPin, hasPin, setBiometricEnabled } from "@/lib/pin"
@@ -40,41 +41,39 @@ export default function SecurityScreen() {
 
   return (
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
-      <Text style={ui.title}>{t("security.title")}</Text>
       <Text style={[ui.subtitle, styles.lead]}>{t("security.lead")}</Text>
-      <GroupCard>
-        <View style={[styles.row, pinOn && bioAvail && styles.rowLine]}>
-          <View style={styles.text}>
-            <Text style={styles.label}>{t("security.pin")}</Text>
-            <Text style={styles.hint}>{t("security.pinHint")}</Text>
-          </View>
-          <Switch value={pinOn} onValueChange={togglePin} trackColor={{ true: colors.primary, false: colors.inputEdge }} thumbColor={colors.onPrimary} {...({ activeThumbColor: colors.onPrimary } as object)} accessibilityLabel={t("security.pin")} />
-        </View>
-        {pinOn ? (
-          <View style={[styles.row, bioAvail && styles.rowLine]}>
-            <Text style={[styles.label, styles.text]}>{t("security.changePin")}</Text>
-            <Text style={styles.link} onPress={() => router.push("/pin-setup?mode=change" as never)} accessibilityRole="button">{t("security.change")}</Text>
-          </View>
-        ) : null}
+      <ListGroup>
+        <ListRow
+          leading={<RowIcon name="lock" />}
+          title={t("security.pin")}
+          subtitle={t("security.pinHint")}
+          wrap
+          trailing={<Switch value={pinOn} onValueChange={togglePin} trackColor={{ true: colors.primary, false: colors.inputEdge }} thumbColor={colors.onPrimary} {...({ activeThumbColor: colors.onPrimary } as object)} accessibilityLabel={t("security.pin")} />}
+          chevron={false}
+        />
+        {pinOn ? <ListRow leading={<RowIcon name="lock" />} title={t("security.changePin")} onPress={() => router.push("/pin-setup?mode=change" as never)} /> : null}
         {pinOn && bioAvail ? (
-          <View style={styles.row}>
-            <View style={styles.text}>
-              <Text style={styles.label}>{t("security.biometric")}</Text>
-              <Text style={styles.hint}>{t("security.biometricHint")}</Text>
-            </View>
-            <Switch
-              value={bio}
-              onValueChange={(v) => {
-                setBio(v)
-                if (user) void setBiometricEnabled(user.id, v)
-              }}
-              trackColor={{ true: colors.primary, false: colors.inputEdge }}
-              thumbColor={colors.onPrimary} {...({ activeThumbColor: colors.onPrimary } as object)}
-              accessibilityLabel={t("security.biometric")}
-            />
-          </View>
+          <ListRow
+            leading={<RowIcon name="account" />}
+            title={t("security.biometric")}
+            subtitle={t("security.biometricHint")}
+            wrap
+            trailing={
+              <Switch
+                value={bio}
+                onValueChange={(v) => {
+                  setBio(v)
+                  if (user) void setBiometricEnabled(user.id, v)
+                }}
+                trackColor={{ true: colors.primary, false: colors.inputEdge }}
+                thumbColor={colors.onPrimary} {...({ activeThumbColor: colors.onPrimary } as object)}
+                accessibilityLabel={t("security.biometric")}
+              />
+            }
+            chevron={false}
+          />
         ) : null}
-      </GroupCard>
+      </ListGroup>
       <ConfirmDialog
         open={confirmOff}
         title={t("security.offTitle")}
@@ -89,6 +88,14 @@ export default function SecurityScreen() {
         }}
       />
     </ScreenScroll>
+  )
+}
+
+function RowIcon({ name }: { name: IconName }) {
+  return (
+    <IconWell>
+      <Icon name={name} size={18} color={colors.neutralText} />
+    </IconWell>
   )
 }
 
