@@ -1608,7 +1608,8 @@
     },
     "fulfil": {
       "costArranged": "费用与卖家协商",
-      "arrangedWithSeller": "与卖家协商"
+      "arrangedWithSeller": "与卖家协商",
+      "arrangesIn": "该商家可安排配送至：{{cities}}。"
     },
     "pickupPoint": {
       "title": "自提点",
@@ -1721,7 +1722,8 @@
     "noPayMethod": "此商品暂不支持在线支付。",
     "appt": {
       "onlineHint": "付款后会收到会议链接",
-      "inPersonHint": "付款后专家会告知见面地点"
+      "inPersonHint": "付款后专家会告知见面地点",
+      "meetsIn": "见面城市：{{city}}"
     }
   },
   "social": {

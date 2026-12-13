@@ -466,6 +466,8 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
         return m ? Math.ceil(Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 60) : 60
       }),
     ),
+    ...(Array.isArray(vendor?.delivery_request_cities) && vendor.delivery_request_cities.length ? { serviceCities: vendor.delivery_request_cities.map(String) } : {}),
+    ...(profile?.city ? { meetingCity: String(profile.city) } : {}),
     ...(minOrder ? { minOrder } : {}),
     ...(storeClosed ? { storeClosed } : {}),
     checkoutReady:

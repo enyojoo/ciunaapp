@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Store, Truck } from "lucide-react-native"
+import { MapPin, Store, Truck, Video } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import type { FulfillmentMode } from "@ciuna/shared"
 import { haptic } from "@/lib/haptics"
@@ -48,7 +48,7 @@ export function OptionRow({
   )
 }
 
-const ICON: Partial<Record<FulfillmentMode, typeof Store>> = { pickup: Store, delivery_request: Truck, delivery: Truck }
+const ICON: Partial<Record<FulfillmentMode, typeof Store>> = { pickup: Store, delivery_request: Truck, delivery: Truck, online_appointment: Video, in_person_appointment: MapPin }
 
 /** "How you get it": one row per way the store offers, each with its cost and timing on the row. */
 export function FulfilmentPicker({

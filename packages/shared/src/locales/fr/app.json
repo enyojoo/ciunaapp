@@ -1608,7 +1608,8 @@
     },
     "fulfil": {
       "costArranged": "Coût convenu avec le vendeur",
-      "arrangedWithSeller": "Convenu avec le vendeur"
+      "arrangedWithSeller": "Convenu avec le vendeur",
+      "arrangesIn": "Ce magasin organise la livraison à {{cities}}."
     },
     "pickupPoint": {
       "title": "Point de retrait",
@@ -1721,7 +1722,8 @@
     "noPayMethod": "Le paiement en ligne n’est pas encore disponible pour cet article.",
     "appt": {
       "onlineHint": "Le lien de la réunion arrive après le paiement",
-      "inPersonHint": "L’expert indique le lieu après le paiement"
+      "inPersonHint": "L’expert indique le lieu après le paiement",
+      "meetsIn": "Rencontre à {{city}}"
     }
   },
   "social": {

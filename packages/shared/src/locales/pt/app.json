@@ -1608,7 +1608,8 @@
     },
     "fulfil": {
       "costArranged": "Custo combinado com o vendedor",
-      "arrangedWithSeller": "Combinado com o vendedor"
+      "arrangedWithSeller": "Combinado com o vendedor",
+      "arrangesIn": "Esta loja organiza a entrega em {{cities}}."
     },
     "pickupPoint": {
       "title": "Ponto de retirada",
@@ -1721,7 +1722,8 @@
     "noPayMethod": "O pagamento online ainda não está disponível para este item.",
     "appt": {
       "onlineHint": "O link da reunião chega após o pagamento",
-      "inPersonHint": "O especialista informa o local após o pagamento"
+      "inPersonHint": "O especialista informa o local após o pagamento",
+      "meetsIn": "Atende em {{city}}"
     }
   },
   "social": {

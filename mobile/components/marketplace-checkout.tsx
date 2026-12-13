@@ -434,7 +434,7 @@ export function MarketplaceCheckout({
       return [label("free", "Free"), points.length > 1 ? undefined : points[0]?.hoursText || q.pickupHours].filter(Boolean).join(" · ")
     }
     if (mode === "online_appointment") return t("marketplace.appt.onlineHint", { defaultValue: "The meeting link arrives after payment" })
-    if (mode === "in_person_appointment") return q.instructions?.trim() || t("marketplace.appt.inPersonHint", { defaultValue: "The expert shares the place after payment" })
+    if (mode === "in_person_appointment") return [q.meetingCity ? t("marketplace.appt.meetsIn", { city: q.meetingCity, defaultValue: "Meets in {{city}}" }) : "", q.instructions?.trim()].filter(Boolean).join(" · ") || t("marketplace.appt.inPersonHint", { defaultValue: "The expert shares the place after payment" })
     if (mode === "delivery_request") return t("marketplace.fulfil.costArranged", { defaultValue: "Cost arranged with the seller" })
     return undefined
   }
@@ -665,6 +665,13 @@ export function MarketplaceCheckout({
                         {modes.includes("pickup") ? (
                           <PrimaryButton label={label("pickupInstead", "Pick up instead")} variant="secondary" onPress={() => { setHoldContinue(true); c.setFulfillmentMode("pickup") }} />
                         ) : null}
+                      </View>
+                    ) : null}
+                    {q.serviceCities?.length ? (
+                      <View style={styles.cityNote}>
+                        <Text style={styles.zoneBody}>
+                          {t("marketplace.fulfil.arrangesIn", { cities: q.serviceCities.join(", "), defaultValue: "This store arranges delivery in {{cities}}." })}
+                        </Text>
                       </View>
                     ) : null}
                     <DeliveryRequestForm
@@ -1301,6 +1308,7 @@ const styles = StyleSheet.create({
   resumeCard: { gap: 10, padding: 16, borderRadius: radius.card, borderWidth: 1, borderColor: colors.warningBorder, backgroundColor: colors.warningSurface },
   resumeTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.warningText },
   resumeBody: { fontSize: typeSize.meta, lineHeight: 20, color: colors.text },
+  cityNote: { padding: 14, borderRadius: radius.row, backgroundColor: colors.neutralSurface },
   zoneBanner: { gap: 8, padding: 14, borderRadius: radius.row, backgroundColor: colors.dangerSurface },
   zoneTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.danger },
   zoneBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.text },

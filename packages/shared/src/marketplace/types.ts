@@ -121,6 +121,10 @@ export interface MarketplaceQuote {
   timezone?: string
   checkoutReady: boolean
   fulfillmentMinutes?: number
+  /** Cities the store arranges delivery requests in (shown above the address). */
+  serviceCities?: string[]
+  /** The expert's city, for an in-person appointment. */
+  meetingCity?: string
   /** Store minimum for delivery orders, when set in the product currency. `met` is false while the subtotal is below it. */
   minOrder?: { amount: number; currency: string; met: boolean }
   /** Present while the store has hours and is closed: checkout is blocked until it opens. */

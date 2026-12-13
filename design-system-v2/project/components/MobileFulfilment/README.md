@@ -9,3 +9,5 @@ Checkout, "How you get it". **Two ways in this phase.** Pickup is free and shows
 **Own delivery by area** exists in the code but is **not planned for this phase**, so it is not designed here. When it comes it becomes a third row in the same list. A store that offers only one way shows only that row.
 
 Contact name and phone are asked once; a phone is required for delivery requests. Digital and appointment items skip these.
+
+**Where, as built.** A store's **service cities** (`hub_vendors.delivery_request_cities`) show as a note above the Delivery request address: "This store arranges delivery in Moscow, Saint Petersburg." An expert's **city** (`expert_profiles.city`) shows on an in-person appointment: "Meets in Moscow", with the service's meeting instructions. Nothing shows while they are empty. In-person buyers are never asked for an address: the expert hosts. When a service offers both ways, "How you get it" shows two rows with icons (video for online, pin for in person).
