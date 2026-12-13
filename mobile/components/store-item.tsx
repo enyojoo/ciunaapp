@@ -34,13 +34,16 @@ export function StoreChip({
 export function StoreGridCard({
   vendor,
   onPress,
+  rail,
 }: {
   vendor: HubVendor
   onPress: () => void
+  /** A fixed-width card for a sideways row (Mart home) instead of a grid cell. */
+  rail?: boolean
 }) {
   const { t } = useTranslation("app")
   return (
-    <View style={styles.gridHit}>
+    <View style={rail ? styles.railHit : styles.gridHit}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={vendor.name}>
         <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} showLocation />
       </Pressable>
@@ -225,6 +228,7 @@ const styles = StyleSheet.create({
   closedText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
   stripHit: { width: 220 },
   stripSkeleton: { height: 210, borderRadius: radius.card, backgroundColor: colors.paper },
+  railHit: { width: 176 },
   gridHit: { width: "48.5%", marginBottom: 12 },
   gridSkeleton: { aspectRatio: 0.85, borderRadius: radius.card, backgroundColor: colors.paper },
   card: {

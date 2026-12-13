@@ -122,6 +122,22 @@ export default function HubLineCatalog() {
           {storesGrid}
         </View>
       ) : null}
+      {marketplace && line === "mart" && (storesLoading || vendors.length > 0) ? (
+        <View style={styles.storesBlock}>
+          <View style={styles.storesHead}>
+            <Text style={styles.storesTitle}>{cityName ? t("hub.storesFor", { city: cityName, defaultValue: "Stores for {{city}}" }) : t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}</Text>
+            <Pressable onPress={() => router.push(hubMarketplaceStoresPath(line) as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button">
+              <Text style={styles.seeAll}>{t("hub.allStores", { defaultValue: "All Stores" })}</Text>
+              <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRail} style={styles.storesBleed}>
+            {storesLoading
+              ? Array.from({ length: 3 }).map((_, i) => <View key={i} style={{ width: 176 }}><StoreGridSkeleton /></View>)
+              : vendors.slice(0, STORES_PREVIEW).map((v) => <StoreGridCard key={v.id} rail vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />)}
+          </ScrollView>
+        </View>
+      ) : null}
       {!marketplace || line === "mart" ? (
         <CatalogProducts
           products={marketplace ? catalogProducts : previewProducts}
@@ -182,6 +198,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   storesBlock: {
     marginTop: 8, marginBottom: 32 },
+  storesRail: { gap: 12, paddingHorizontal: 20, paddingBottom: 4 },
+  storesBleed: { marginHorizontal: -20 },
   storesHead: { marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   storesTitle: { ...textStyles.headline, color: colors.text },
   seeAllHit: {
