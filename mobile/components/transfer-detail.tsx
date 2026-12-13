@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { Share, StyleSheet, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "@/components/avatar"
@@ -9,6 +9,7 @@ import { DesignIcon } from "@/components/ui/icon"
 import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/toast-provider"
+import { useShareText } from "@/lib/use-share-text"
 import { ApiError, authJson } from "@/lib/social-api"
 import { ScreenScroll } from "@/components/screen"
 import { formatTimeZone, formatWhenZone } from "@/lib/format-date"
@@ -30,6 +31,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
   const { t } = useTranslation("app")
   const router = useRouter()
   const { showError } = useToast()
+  const shareText = useShareText()
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const tone = statusTone(tx.status)
@@ -77,7 +79,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
   const report = () =>
     router.push({ pathname: "/support/new", params: { topic: "transfer", subject: t("transferDetail.reportSubject", { id: tx.transaction_id }) } } as never)
   const share = () =>
-    void Share.share({ message: t("txDetail.shareText", { id: tx.transaction_id, send: formatMoney(tx.send_amount, tx.send_currency), name, date: tx.created_at ? new Date(tx.created_at).toLocaleDateString(locale, { dateStyle: "medium" }) : "", defaultValue: "Ciuna transfer {{id}}: {{send}} sent to {{name}} on {{date}}." }) })
+    void shareText(t("txDetail.shareText", { id: tx.transaction_id, send: formatMoney(tx.send_amount, tx.send_currency), name, date: tx.created_at ? new Date(tx.created_at).toLocaleDateString(locale, { dateStyle: "medium" }) : "", defaultValue: "Ciuna transfer {{id}}: {{send}} sent to {{name}} on {{date}}." }))
 
   const cancelTransfer = async () => {
     setCancelling(true)

@@ -2136,7 +2136,8 @@
   },
   "share": {
     "aria": "Share",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "textCopied": "Copied. Paste it where you want to share it."
   },
   "a11y": {
     "edit": "Edit",

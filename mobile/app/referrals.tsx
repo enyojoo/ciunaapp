@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import * as Clipboard from "expo-clipboard"
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { useShareText } from "@/lib/use-share-text"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Trans, useTranslation } from "react-i18next"
 import QRCode from "react-native-qrcode-svg"
@@ -73,6 +74,7 @@ async function fetchReferralsMe(): Promise<MeResponse> {
 }
 
 export default function ReferralsScreen() {
+  const shareOut = useShareText()
   const { t } = useTranslation("app")
   const { user } = useAuth()
   const { showError, showSuccess } = useToast()
@@ -118,7 +120,7 @@ export default function ReferralsScreen() {
 
   const shareLink = async () => {
     if (!data?.shareUrl) return
-    await Share.share({ message: `${t("referrals.shareMessagePrefix")} ${data.shareUrl}` })
+    await shareOut(`${t("referrals.shareMessagePrefix")} ${data.shareUrl}`)
   }
 
   const programSummary = useMemo(() => {

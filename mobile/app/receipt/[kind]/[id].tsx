@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Platform, Share, StyleSheet, Text, View } from "react-native"
+import { Platform, StyleSheet, Text, View } from "react-native"
+import { useShareText } from "@/lib/use-share-text"
 import * as Print from "expo-print"
 import * as Sharing from "expo-sharing"
 import { receiptHtml } from "@/lib/receipt-html"
@@ -36,6 +37,7 @@ type Receipt = {
 
 /** A receipt for a completed transfer, a paid order, or a paid booking. Built on the server from the real record. */
 export default function ReceiptScreen() {
+  const shareOut = useShareText()
   const { kind, id } = useLocalSearchParams<{ kind: string; id: string }>()
   const { t, i18n } = useTranslation("app")
   const { showError } = useToast()
@@ -175,7 +177,7 @@ export default function ReceiptScreen() {
       </View>
       <PrimaryButton label={t("receipt.downloadPdf", { defaultValue: "Download PDF" })} busy={pdfBusy} onPress={() => void downloadPdf()} />
       <View style={styles.gap} />
-      <PrimaryButton label={t("receipt.share", { defaultValue: "Share receipt" })} variant="secondary" onPress={() => void Share.share({ message: shareText })} />
+      <PrimaryButton label={t("receipt.share", { defaultValue: "Share receipt" })} variant="secondary" onPress={() => void shareOut(shareText)} />
     </ScreenScroll>
   )
 }
