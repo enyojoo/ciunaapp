@@ -1646,18 +1646,18 @@
     "progressReview": "Review",
     "placed": "Order placed",
     "statusLine": {
-      "awaiting_payment": "Complete your payment to place the order.",
-      "awaiting_acceptance": "Waiting for the seller to accept your order.",
-      "accepted": "The seller accepted your order.",
-      "in_progress": "Your order is being prepared.",
-      "fulfilled": "Your order is complete.",
-      "cancelled": "This order was cancelled.",
-      "expired": "The time to pay ran out, so this order was not placed. Add the items again to order.",
-      "ready_pickup": "Your order is ready for pickup.",
-      "collected": "You collected your order.",
-      "not_collected": "The pickup time has passed.",
-      "dr_waiting": "Waiting for the seller to arrange delivery.",
-      "dr_arranged": "The seller arranged your delivery."
+      "awaiting_payment": "Your order is saved until the payment time ends.",
+      "awaiting_acceptance": "We will tell you as soon as the seller replies.",
+      "accepted": "The seller will start on it soon.",
+      "in_progress": "The seller is preparing it.",
+      "fulfilled": "All done. Thanks for ordering.",
+      "cancelled": "This order will not go ahead.",
+      "expired": "This order was not placed. Add the items again to order.",
+      "ready_pickup": "Go to the pickup point to collect it.",
+      "collected": "Thanks for picking it up.",
+      "not_collected": "Message the seller to arrange another time.",
+      "dr_waiting": "The seller will book a carrier and add the details here.",
+      "dr_arranged": "The carrier and time are in the delivery details below."
     },
     "zoneNotServedTitle": "We can’t deliver here yet",
     "pickupInstead": "Pick up instead",
@@ -1751,7 +1751,7 @@
     "ready_pickup": "Ready for pickup",
     "collected": "Collected",
     "not_collected": "Not collected",
-    "dr_waiting": "Awaiting",
+    "dr_waiting": "Awaiting delivery",
     "dr_arranged": "Delivery arranged",
     "delivered": "Delivered",
     "timeline": {
@@ -1816,7 +1816,8 @@
     "buyAgain": "Buy again",
     "buyAgainFailed": "Some items are not available right now.",
     "payBy": "Pay by {{time}}. After that the order is released.",
-    "itemsCount": "{{count}} items"
+    "itemsCount": "{{count}} items",
+    "not_paid": "Not paid"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",
@@ -2309,7 +2310,9 @@
     "summary": "Summary",
     "helpTransfer": "Get help with this transfer",
     "transfer": "Transfer",
-    "order": "Order"
+    "order": "Order",
+    "transactionId": "Transaction ID",
+    "copyId": "Copy transaction ID"
   },
   "picker": {
     "search": "Search"

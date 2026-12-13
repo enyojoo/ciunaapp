@@ -1166,7 +1166,10 @@ export function MarketplaceOrderView({
           onChat={live && !chatInline ? () => router.push(`/orders/${order.id}/chat` as never) : undefined}
           reason={
             order.fulfillment_state === "cancelled"
-              ? order.exception_reason || [...order.events].reverse().find((e) => /cancel/i.test(e.kind))?.message || undefined
+              ? // Only a reason that says something new: "Order cancelled." under "Cancelled" is the same thing again.
+                [order.exception_reason, [...order.events].reverse().find((e) => /cancel/i.test(e.kind))?.message].find(
+                  (r) => !!r && !/^\s*(this )?order( was| is)? (cancel+ed|cancelled)\.?\s*$/i.test(r),
+                ) || undefined
               : undefined
           }
         />
@@ -1207,7 +1210,7 @@ export function MarketplaceOrderView({
           lines={order.snapshot.lines}
           totals={order.snapshot.totals}
           fulfillmentMode={order.fulfillment_mode}
-          paymentState={order.payment_state}
+          paymentState={order.fulfillment_state === "cancelled" && ["awaiting_payment", "expired"].includes(order.payment_state) ? "not_paid" : order.payment_state}
           label={label}
           slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
           images={order.lineImages}

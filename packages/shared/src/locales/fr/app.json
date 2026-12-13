@@ -1646,18 +1646,18 @@
     "progressReview": "Vérification",
     "placed": "Commande passée",
     "statusLine": {
-      "awaiting_payment": "Terminez le paiement pour passer la commande.",
-      "awaiting_acceptance": "En attente de l’acceptation du vendeur.",
-      "accepted": "Le vendeur a accepté votre commande.",
-      "in_progress": "Votre commande est en préparation.",
-      "fulfilled": "Votre commande est terminée.",
-      "cancelled": "Cette commande a été annulée.",
-      "expired": "Le délai de paiement est passé, la commande n'a donc pas été passée. Ajoutez à nouveau les articles pour commander.",
-      "ready_pickup": "Votre commande est prête à être retirée.",
-      "collected": "Vous avez retiré votre commande.",
-      "not_collected": "L’heure de retrait est passée.",
-      "dr_waiting": "En attente que le vendeur organise la livraison.",
-      "dr_arranged": "Le vendeur a organisé votre livraison."
+      "awaiting_payment": "Votre commande est conservée jusqu'à la fin du délai de paiement.",
+      "awaiting_acceptance": "Nous vous préviendrons dès que le vendeur répond.",
+      "accepted": "Le vendeur va bientôt s'en occuper.",
+      "in_progress": "Le vendeur prépare votre commande.",
+      "fulfilled": "Tout est terminé. Merci pour votre commande.",
+      "cancelled": "Cette commande n'aura pas lieu.",
+      "expired": "La commande n'a pas été passée. Ajoutez de nouveau les articles pour commander.",
+      "ready_pickup": "Rendez-vous au point de retrait pour la récupérer.",
+      "collected": "Merci d'être venu la chercher.",
+      "not_collected": "Écrivez au vendeur pour convenir d'un autre moment.",
+      "dr_waiting": "Le vendeur va trouver un transporteur et ajouter les détails ici.",
+      "dr_arranged": "Le transporteur et l'heure figurent dans les détails de livraison ci-dessous."
     },
     "zoneNotServedTitle": "Nous ne livrons pas encore ici",
     "pickupInstead": "Retrait sur place",
@@ -1751,7 +1751,7 @@
     "ready_pickup": "Prêt à retirer",
     "collected": "Retiré",
     "not_collected": "Non retiré",
-    "dr_waiting": "En attente",
+    "dr_waiting": "Livraison en attente",
     "dr_arranged": "Livraison organisée",
     "delivered": "Livré",
     "timeline": {
@@ -1816,7 +1816,8 @@
     "buyAgain": "Racheter",
     "buyAgainFailed": "Certains articles ne sont pas disponibles pour le moment.",
     "payBy": "Payez avant {{time}}. Ensuite la commande est libérée.",
-    "itemsCount": "{{count}} articles"
+    "itemsCount": "{{count}} articles",
+    "not_paid": "Non payée"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",
@@ -2309,7 +2310,9 @@
     "summary": "Résumé",
     "helpTransfer": "Aide pour cet envoi",
     "transfer": "Envoi",
-    "order": "Commande"
+    "order": "Commande",
+    "transactionId": "ID de transaction",
+    "copyId": "Copier l'ID de transaction"
   },
   "picker": {
     "search": "Rechercher"

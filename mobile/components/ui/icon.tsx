@@ -3,7 +3,7 @@ import Svg, { Path } from "react-native-svg"
 import { DESIGN_ICON_PATHS, type DesignIconName } from "./design-icon-paths"
 import { SymbolView, type SFSymbol } from "expo-symbols"
 import {
-  ArrowLeft, BadgeCheck, Inbox, Bell, Briefcase, Candy, Cookie, CupSoda, Droplets, Flame, Footprints, Smartphone, Snowflake, Soup, Sunrise, Wheat, ChevronLeft, Check, ChevronRight, Clock, CircleHelp, FileText, Gauge, Gift, Globe, GraduationCap, Heart, History, House,
+  ArrowLeft, BadgeCheck, Inbox, Bell, Briefcase, Candy, Cookie, CupSoda, Droplets, Flame, Footprints, Smartphone, Snowflake, Soup, Sunrise, Wheat, ChevronLeft, Check, Copy, ChevronRight, Clock, CircleHelp, FileText, Gauge, Gift, Globe, GraduationCap, Heart, History, House,
   Landmark, Languages, Laptop, Lock, LogOut, Minus, Pencil, Plus, Scissors, Search, Send, Share2, Sparkles, ShieldCheck, ShoppingBasket, ShoppingCart, Trash2, User, UtensilsCrossed, X,
   type LucideIcon,
 } from "lucide-react-native"
@@ -30,6 +30,7 @@ const ICONS = {
   check: { sf: "checkmark", lucide: Check },
   close: { sf: "xmark", lucide: X },
   trash: { sf: "trash", sfFilled: "trash.fill", lucide: Trash2 },
+  copy: { sf: "doc.on.doc", lucide: Copy },
   edit: { sf: "pencil", sfFilled: "pencil", lucide: Pencil },
   bell: { sf: "bell", sfFilled: "bell.fill", lucide: Bell },
   lock: { sf: "lock", sfFilled: "lock.fill", lucide: Lock },

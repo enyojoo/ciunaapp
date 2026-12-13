@@ -6,7 +6,8 @@ import { designColors } from "@ciuna/shared/design"
 import { AppText } from "@/components/ui/app-text"
 import { Button } from "@/components/ui/button"
 import { HeroCard } from "@/components/ui/hero-card"
-import { DesignIcon } from "@/components/ui/icon"
+import { DesignIcon, Icon } from "@/components/ui/icon"
+import { haptic } from "@/lib/haptics"
 import { colors, radius, space } from "@/lib/theme"
 
 /**
@@ -88,25 +89,34 @@ function dotStyle(state: ProgressStep["state"]) {
   return { backgroundColor: colors.surface, borderColor: colors.cardEdge }
 }
 
-/** "Order CT-58644 · Copy": the reference is last and copies on tap. */
-export function ReferenceLine({ kind, value }: { kind: string; value: string }) {
+/** "Transaction ID  CT-58644  [copy]": the reference is last; the copy icon copies it and turns into a check. */
+export function ReferenceLine({ value }: { kind?: string; value: string }) {
   const { t } = useTranslation("app")
   const [copied, setCopied] = useState(false)
+  const label = t("detail.transactionId", { defaultValue: "Transaction ID" })
   return (
-    <Pressable
-      onPress={() => {
-        void Clipboard.setStringAsync(value)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={`${kind} ${value}`}
-      style={styles.ref}
-    >
-      <AppText variant="meta" tone="muted" numeric>
-        {kind} {value} · {copied ? t("transferDetail.copied", { defaultValue: "Copied" }) : t("detail.copy", { defaultValue: "Copy" })}
+    <View style={styles.ref}>
+      <AppText variant="meta" tone="muted">
+        {label}
       </AppText>
-    </Pressable>
+      <AppText variant="meta" numeric selectable>
+        {value}
+      </AppText>
+      <Pressable
+        onPress={() => {
+          void Clipboard.setStringAsync(value)
+          haptic.success()
+          setCopied(true)
+          setTimeout(() => setCopied(false), 2000)
+        }}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={copied ? t("transferDetail.copied", { defaultValue: "Copied" }) : t("detail.copyId", { defaultValue: "Copy transaction ID" })}
+        style={styles.refCopy}
+      >
+        <Icon name={copied ? "check" : "copy"} size={16} color={copied ? colors.success : colors.muted} />
+      </Pressable>
+    </View>
   )
 }
 
@@ -134,6 +144,7 @@ const styles = StyleSheet.create({
   warn: { color: colors.warningText },
   toggle: { paddingTop: 4, minHeight: 36, justifyContent: "center" },
   toggleText: { fontSize: 14, fontWeight: "600", color: colors.primaryText },
-  ref: { alignItems: "center", paddingVertical: 8, minHeight: 36, justifyContent: "center" },
+  ref: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 8, minHeight: 36 },
+  refCopy: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
   stack: { gap: 16 },
 })

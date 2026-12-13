@@ -1646,18 +1646,18 @@
     "progressReview": "Revisão",
     "placed": "Pedido feito",
     "statusLine": {
-      "awaiting_payment": "Conclua o pagamento para fazer o pedido.",
-      "awaiting_acceptance": "Aguardando o vendedor aceitar seu pedido.",
-      "accepted": "O vendedor aceitou seu pedido.",
-      "in_progress": "Seu pedido está sendo preparado.",
-      "fulfilled": "Seu pedido foi concluído.",
-      "cancelled": "Este pedido foi cancelado.",
-      "expired": "O prazo para pagar terminou, então o pedido não foi feito. Adicione os itens novamente para pedir.",
-      "ready_pickup": "Seu pedido está pronto para retirada.",
-      "collected": "Você retirou seu pedido.",
-      "not_collected": "O horário de retirada já passou.",
-      "dr_waiting": "Aguardando o vendedor organizar a entrega.",
-      "dr_arranged": "O vendedor organizou sua entrega."
+      "awaiting_payment": "Seu pedido fica guardado até o fim do prazo de pagamento.",
+      "awaiting_acceptance": "Avisaremos assim que o vendedor responder.",
+      "accepted": "O vendedor vai começar em breve.",
+      "in_progress": "O vendedor está preparando o pedido.",
+      "fulfilled": "Tudo pronto. Obrigado pelo pedido.",
+      "cancelled": "Este pedido não vai seguir.",
+      "expired": "O pedido não foi feito. Adicione os itens novamente para pedir.",
+      "ready_pickup": "Vá ao ponto de retirada para buscá-lo.",
+      "collected": "Obrigado por retirar.",
+      "not_collected": "Escreva ao vendedor para combinar outro horário.",
+      "dr_waiting": "O vendedor vai reservar uma transportadora e colocar os detalhes aqui.",
+      "dr_arranged": "A transportadora e o horário estão nos detalhes da entrega abaixo."
     },
     "zoneNotServedTitle": "Ainda não entregamos aqui",
     "pickupInstead": "Retirar na loja",
@@ -1751,7 +1751,7 @@
     "ready_pickup": "Pronto para retirada",
     "collected": "Retirado",
     "not_collected": "Não retirado",
-    "dr_waiting": "Aguardando",
+    "dr_waiting": "Entrega aguardando",
     "dr_arranged": "Entrega organizada",
     "delivered": "Entregue",
     "timeline": {
@@ -1816,7 +1816,8 @@
     "buyAgain": "Comprar novamente",
     "buyAgainFailed": "Alguns itens não estão disponíveis agora.",
     "payBy": "Pague até {{time}}. Depois disso o pedido é liberado.",
-    "itemsCount": "{{count}} itens"
+    "itemsCount": "{{count}} itens",
+    "not_paid": "Não paga"
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",
@@ -2309,7 +2310,9 @@
     "summary": "Resumo",
     "helpTransfer": "Ajuda com este envio",
     "transfer": "Envio",
-    "order": "Pedido"
+    "order": "Pedido",
+    "transactionId": "ID da transação",
+    "copyId": "Copiar ID da transação"
   },
   "picker": {
     "search": "Pesquisar"
