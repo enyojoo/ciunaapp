@@ -2092,7 +2092,7 @@
     "blockOrders": "Você tem um pedido em andamento.",
     "blockTransfers": "Você tem uma transferência em processamento.",
     "blockRefunds": "Um reembolso para você ainda está sendo pago.",
-    "cta": "Excluir minha conta",
+    "cta": "Excluir conta",
     "confirmTitle": "Excluir sua conta?",
     "confirmBody": "Sua conta fecha agora e seus dados pessoais são removidos após {{days}} dias.",
     "confirm": "Excluir conta",

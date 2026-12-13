@@ -2092,7 +2092,7 @@
     "blockOrders": "Tienes un pedido en curso.",
     "blockTransfers": "Tienes una transferencia en proceso.",
     "blockRefunds": "Aún se te está pagando un reembolso.",
-    "cta": "Eliminar mi cuenta",
+    "cta": "Eliminar cuenta",
     "confirmTitle": "¿Eliminar tu cuenta?",
     "confirmBody": "Tu cuenta se cierra ahora y tus datos personales se eliminan tras {{days}} días.",
     "confirm": "Eliminar cuenta",

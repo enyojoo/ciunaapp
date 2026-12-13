@@ -2092,7 +2092,7 @@
     "blockOrders": "你有一个订单仍在进行中。",
     "blockTransfers": "你有一笔转账仍在处理中。",
     "blockRefunds": "一笔退款仍在支付中。",
-    "cta": "删除我的账户",
+    "cta": "删除账户",
     "confirmTitle": "删除账户？",
     "confirmBody": "账户将立即关闭，个人数据将在 {{days}} 天后删除。",
     "confirm": "删除账户",

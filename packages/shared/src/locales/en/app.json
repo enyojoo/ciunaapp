@@ -2092,7 +2092,7 @@
     "blockOrders": "You have an order that is still in progress.",
     "blockTransfers": "You have a transfer that is still being processed.",
     "blockRefunds": "A refund to you is still being paid out.",
-    "cta": "Delete my account",
+    "cta": "Delete account",
     "confirmTitle": "Delete your account?",
     "confirmBody": "Your account closes now and your personal data is removed after {{days}} days.",
     "confirm": "Delete account",

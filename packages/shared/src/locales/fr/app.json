@@ -2092,7 +2092,7 @@
     "blockOrders": "Une commande est encore en cours.",
     "blockTransfers": "Un transfert est encore en traitement.",
     "blockRefunds": "Un remboursement est encore en cours de versement.",
-    "cta": "Supprimer mon compte",
+    "cta": "Supprimer le compte",
     "confirmTitle": "Supprimer votre compte ?",
     "confirmBody": "Votre compte se ferme maintenant et vos données sont supprimées après {{days}} jours.",
     "confirm": "Supprimer le compte",
