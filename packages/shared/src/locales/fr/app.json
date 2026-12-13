@@ -924,7 +924,12 @@
     "yourCode": "Votre code",
     "progress": "{{n}} sur {{next}} amis ce trimestre pour le niveau suivant",
     "topTier": "Vous êtes au niveau maximum ce trimestre.",
-    "rewardsUntil": "Récompenses jusqu'au {{date}}"
+    "rewardsUntil": "Récompenses jusqu'au {{date}}",
+    "copy": "Copier",
+    "share": "Partager",
+    "friendsJoined": "Amis inscrits",
+    "earned": "Gagné",
+    "history": "Historique"
   },
   "profile": {
     "title": "Votre profil",
@@ -954,8 +959,9 @@
     "deleteDescription": "Supprimer définitivement votre compte ? Cette action est irréversible. Toutes vos données et transactions seront effacées.",
     "cancel": "Annuler",
     "deleting": "Suppression…",
-    "emailHint": "Pour changer votre e-mail, contactez le support.",
-    "phoneInvalid": "Saisissez un numéro avec l'indicatif du pays, par exemple +33 6 12 34 56 78."
+    "emailHint": "Nous envoyons vos reçus ici. Pour le changer, contactez le support.",
+    "phoneInvalid": "Saisissez un numéro avec l'indicatif du pays, par exemple +33 6 12 34 56 78.",
+    "saveChanges": "Enregistrer"
   },
   "verification": {
     "hubTitle": "Vérification du compte",

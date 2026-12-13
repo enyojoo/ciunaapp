@@ -924,7 +924,12 @@
     "yourCode": "Tu código",
     "progress": "{{n}} de {{next}} amigos este trimestre para tu siguiente nivel",
     "topTier": "Estás en el nivel más alto este trimestre.",
-    "rewardsUntil": "Recompensas hasta el {{date}}"
+    "rewardsUntil": "Recompensas hasta el {{date}}",
+    "copy": "Copiar",
+    "share": "Compartir",
+    "friendsJoined": "Amigos que se unieron",
+    "earned": "Ganado",
+    "history": "Historial"
   },
   "profile": {
     "title": "Tu perfil",
@@ -954,8 +959,9 @@
     "deleteDescription": "¿Eliminar tu cuenta de forma permanente? No se puede deshacer. Se borrarán tus datos y transacciones.",
     "cancel": "Cancelar",
     "deleting": "Eliminando…",
-    "emailHint": "Para cambiar tu correo, contacta con soporte.",
-    "phoneInvalid": "Introduce un teléfono con el prefijo del país, por ejemplo +34 612 345 678."
+    "emailHint": "Aquí enviamos tus recibos. Para cambiarlo, contacta con soporte.",
+    "phoneInvalid": "Introduce un teléfono con el prefijo del país, por ejemplo +34 612 345 678.",
+    "saveChanges": "Guardar cambios"
   },
   "verification": {
     "hubTitle": "Verificación de cuenta",

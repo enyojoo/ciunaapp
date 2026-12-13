@@ -1111,7 +1111,12 @@
     "yourCode": "Seu código",
     "progress": "{{n}} de {{next}} amigos neste trimestre para o próximo nível",
     "topTier": "Você está no nível mais alto neste trimestre.",
-    "rewardsUntil": "Recompensas até {{date}}"
+    "rewardsUntil": "Recompensas até {{date}}",
+    "copy": "Copiar",
+    "share": "Compartilhar",
+    "friendsJoined": "Amigos que entraram",
+    "earned": "Ganho",
+    "history": "Histórico"
   },
   "profile": {
     "title": "Seu perfil",
@@ -1141,8 +1146,9 @@
     "deleteDescription": "Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita. Todos os seus dados, transações e informações da conta serão excluídos permanentemente.",
     "cancel": "Cancelar",
     "deleting": "Excluindo...",
-    "emailHint": "Para alterar seu e-mail, fale com o suporte.",
-    "phoneInvalid": "Informe um telefone com o código do país, por exemplo +55 11 91234-5678."
+    "emailHint": "Enviamos seus recibos aqui. Para alterar, fale com o suporte.",
+    "phoneInvalid": "Informe um telefone com o código do país, por exemplo +55 11 91234-5678.",
+    "saveChanges": "Salvar alterações"
   },
   "verification": {
     "hubTitle": "Verificação",

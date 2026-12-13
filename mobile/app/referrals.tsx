@@ -6,6 +6,12 @@ import { Trans, useTranslation } from "react-i18next"
 import QRCode from "react-native-qrcode-svg"
 import { Check, Copy, Share2, Users, Wallet } from "lucide-react-native"
 import { Field } from "@/components/field"
+import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
+import { HeroCard } from "@/components/ui/hero-card"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { Avatar } from "@/components/avatar"
+import { designColors } from "@ciuna/shared/design"
 import { PrimaryButton } from "@/components/primary-button"
 import { LoadError } from "@/components/load-error"
 import { ScreenScroll } from "@/components/screen"
@@ -196,25 +202,34 @@ export default function ReferralsScreen() {
 
   return (
     <ScreenScroll edges={["left", "right"]}>
-      <View style={styles.heroCard}>
-        <Text style={styles.heroTitle}>{t("referrals.referFriend")}</Text>
-        {programSummary ? <Text style={styles.heroSummary}>{programSummary}</Text> : null}
+      {data?.slug ? (
+        <HeroCard eyebrow={t("referrals.yourCode", { defaultValue: "Your code" })} style={styles.codeHero}>
+          <Text style={styles.codeBig} selectable numberOfLines={1}>
+            {data.slug}
+          </Text>
+          {programSummary ? <Text style={styles.codeSummary}>{programSummary}</Text> : null}
+          <View style={styles.codeActions}>
+            <Button size="sm" fullWidth={false} leading={<Copy size={16} color={colors.onPrimary} strokeWidth={2} />} label={codeCopied ? t("a11y.copied", { defaultValue: "Copied" }) : t("referrals.copy", { defaultValue: "Copy" })} onPress={() => void copyCode()} />
+            <Button size="sm" fullWidth={false} variant="secondary" leading={<Icon name="send" size={16} color={colors.text} />} label={t("referrals.share", { defaultValue: "Share" })} onPress={() => void shareLink()} disabled={paused} />
+          </View>
+        </HeroCard>
+      ) : null}
 
+      <View style={styles.statRow}>
+        <View style={styles.statTile}>
+          <Text style={styles.statLabel}>{t("referrals.friendsJoined", { defaultValue: "Friends joined" })}</Text>
+          <Text style={styles.statValue}>{String(data?.referrals?.length ?? 0)}</Text>
+        </View>
+        <View style={styles.statTile}>
+          <Text style={styles.statLabel}>{t("referrals.earned", { defaultValue: "Earned" })}</Text>
+          <Text style={styles.statValue}>{data?.balances.lifetimeDisplay ?? "—"}</Text>
+        </View>
+      </View>
+
+      <View style={styles.heroCard}>
         {data?.shareUrl ? (
           <View style={styles.qrWrap}>
             <QRCode value={data.shareUrl} size={140} color={colors.text} backgroundColor={colors.surface} />
-          </View>
-        ) : null}
-
-        {data?.slug ? (
-          <View style={[styles.linkRow, styles.codeRow]}>
-            <Text style={styles.codeLabel}>{t("referrals.yourCode", { defaultValue: "Your code" })}</Text>
-            <Text style={styles.codeValue} selectable numberOfLines={1}>
-              {data.slug}
-            </Text>
-            <Pressable onPress={() => void copyCode()} hitSlop={8} style={styles.copyBtn} accessibilityRole="button" accessibilityLabel={t("referrals.yourCode", { defaultValue: "Your code" })}>
-              {codeCopied ? <Check size={16} color={colors.success} strokeWidth={2.4} /> : <Copy size={16} color={colors.text} strokeWidth={2} />}
-            </Pressable>
           </View>
         ) : null}
 
@@ -290,33 +305,33 @@ export default function ReferralsScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionLabel}>{t("referrals.myReferrals")}</Text>
-      <View style={styles.listCard}>
-        {!data?.referrals?.length ? (
+      {!data?.referrals?.length ? (
+        <View style={styles.listCard}>
           <View style={styles.empty}>
             <Users size={32} color={colors.muted} strokeWidth={1.5} />
             <Text style={styles.emptyText}>{t("referrals.noReferrals")}</Text>
           </View>
-        ) : (
-          data.referrals.map((r, i) => (
-            <View key={r.id} style={[styles.refRow, i < data.referrals.length - 1 && styles.refRowBorder]}>
-              <View style={styles.refBody}>
-                <Text style={styles.refName}>{(r.name || "").trim() || t("referrals.unnamedReferee")}</Text>
-                <Text style={styles.refMeta}>{t("referrals.completedTxCount", { count: r.transactionCount || 0 })}</Text>
-                {r.percentWindowEndsAt && !Number.isNaN(new Date(r.percentWindowEndsAt).getTime()) ? (
-                  <Text style={styles.refMeta}>{t("referrals.rewardsUntil", { date: new Date(r.percentWindowEndsAt).toLocaleDateString(undefined, { dateStyle: "medium" }), defaultValue: "Rewards until {{date}}" })}</Text>
-                ) : null}
-              </View>
-              <Text style={styles.refEarnings}>{r.earningsDisplay}</Text>
-            </View>
-          ))
-        )}
-      </View>
+        </View>
+      ) : (
+        <ListGroup title={t("referrals.history", { defaultValue: "History" })}>
+          {data.referrals.map((r) => {
+            const name = (r.name || "").trim() || t("referrals.unnamedReferee")
+            const ends = r.percentWindowEndsAt && !Number.isNaN(new Date(r.percentWindowEndsAt).getTime()) ? new Date(r.percentWindowEndsAt).toLocaleDateString(undefined, { dateStyle: "medium" }) : null
+            return (
+              <ListRow
+                key={r.id}
+                leading={<Avatar name={name} size={44} />}
+                title={name}
+                subtitle={[t("referrals.completedTxCount", { count: r.transactionCount || 0 }), ends ? t("referrals.rewardsUntil", { date: ends, defaultValue: "Rewards until {{date}}" }) : null].filter(Boolean).join(" · ")}
+                value={r.earningsDisplay}
+                chevron={false}
+              />
+            )
+          })}
+        </ListGroup>
+      )}
 
       <View style={styles.actions}>
-        <View style={styles.actionHalf}>
-          <PrimaryButton label={t("referrals.shareLink")} onPress={() => void shareLink()} disabled={paused} />
-        </View>
         <View style={styles.actionHalf}>
           <PrimaryButton label={t("referrals.withdraw")} variant="secondary" onPress={openWithdraw} disabled={paused} />
         </View>
@@ -373,6 +388,14 @@ export default function ReferralsScreen() {
 }
 
 const styles = StyleSheet.create({
+  codeHero: { marginBottom: 12 },
+  codeBig: { fontSize: 24, fontWeight: "800", letterSpacing: 1, color: "#fff" },
+  codeSummary: { marginTop: 8, marginBottom: 14, fontSize: typeSize.meta, lineHeight: 19, color: designColors.onHeroMuted },
+  codeActions: { flexDirection: "row", gap: 8 },
+  statRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
+  statTile: { flex: 1, padding: 16, gap: 4, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  statLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
+  statValue: { fontSize: typeSize.title, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   center: { paddingVertical: 80, alignItems: "center" },
   heroCard: {
     marginBottom: 16,

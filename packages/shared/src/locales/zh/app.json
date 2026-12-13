@@ -1111,7 +1111,12 @@
     "yourCode": "您的邀请码",
     "progress": "本季度已邀请 {{n}}/{{next}} 位好友，即可升级",
     "topTier": "本季度您已达到最高等级。",
-    "rewardsUntil": "奖励有效期至 {{date}}"
+    "rewardsUntil": "奖励有效期至 {{date}}",
+    "copy": "复制",
+    "share": "分享",
+    "friendsJoined": "已加入的朋友",
+    "earned": "已赚取",
+    "history": "历史"
   },
   "profile": {
     "title": "个人资料",
@@ -1141,8 +1146,9 @@
     "deleteDescription": "您确定要删除账户吗？此操作无法撤销。您的所有数据、交易和账户信息将被永久删除。",
     "cancel": "取消",
     "deleting": "正在删除…",
-    "emailHint": "如需更改邮箱，请联系客服。",
-    "phoneInvalid": "请输入带国家区号的电话号码，例如 +86 138 0000 0000。"
+    "emailHint": "我们会把收据发到这里。如需更改，请联系客服。",
+    "phoneInvalid": "请输入带国家区号的电话号码，例如 +86 138 0000 0000。",
+    "saveChanges": "保存更改"
   },
   "verification": {
     "hubTitle": "身份验证",

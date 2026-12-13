@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/auth-context"
 import { removeProfileAvatar, uploadProfileAvatar } from "@/lib/profile-avatar-upload"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { colors, radius, type as typeSize, ui } from "@/lib/theme"
 
 export default function ProfileScreen() {
@@ -24,7 +25,6 @@ export default function ProfileScreen() {
   const { profile, refreshProfile } = useAuth()
   const { showError, showSuccess } = useToast()
 
-  const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -42,13 +42,7 @@ export default function ProfileScreen() {
 
   const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || t("profile.notSet")
 
-  const cancelEdit = () => {
-    setFirstName(profile?.first_name || "")
-    setLastName(profile?.last_name || "")
-    setPhone(profile?.phone || "")
-    setEditing(false)
-  }
-
+  const dirty = firstName.trim() !== (profile?.first_name || "") || lastName.trim() !== (profile?.last_name || "") || phone.trim() !== (profile?.phone || "")
   const phoneOk = !phone.trim() || /^\+?[0-9 ()\-]{7,20}$/.test(phone.trim())
   const save = async () => {
     if (!profile?.id || !phoneOk) return
@@ -67,8 +61,7 @@ export default function ProfileScreen() {
       return
     }
     await refreshProfile()
-    showSuccess(t("profile.save"))
-    setEditing(false)
+    showSuccess(t("profile.saveChanges", { defaultValue: "Save changes" }))
   }
 
   const uploadAvatar = async (asset: ImagePicker.ImagePickerAsset) => {
@@ -144,7 +137,8 @@ export default function ProfileScreen() {
   const confirmRemoveAvatar = () => setConfirm("photo")
 
   return (
-    <ScreenScroll edges={["left", "right"]}>
+    <View style={{ flex: 1 }}>
+    <ScreenScroll edges={["left", "right"]} keyboard contentStyle={{ paddingBottom: 112 }}>
       <View style={styles.identity}>
         <View style={styles.avatarWrap}>
           <Pressable
@@ -153,7 +147,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("profile.changePhoto", { defaultValue: "Change photo" })}
           >
-            <Avatar name={name} size={72} uri={profile?.avatar_url} />
+            <Avatar name={name} size={88} uri={profile?.avatar_url} />
             <View style={styles.avatarBadge}>
               {avatarUploading || avatarRemoving ? (
                 <ActivityIndicator size="small" color={colors.onPrimary} />
@@ -163,64 +157,30 @@ export default function ProfileScreen() {
             </View>
           </Pressable>
         </View>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.email}>{profile?.email}</Text>
+        <View style={{ alignSelf: "center" }}>
+          <Button size="sm" variant="ghost" fullWidth={false} label={t("profile.changePhoto", { defaultValue: "Change photo" })} onPress={() => setPhotoSheetOpen(true)} />
+        </View>
       </View>
 
-      <View style={styles.cardHead}>
-        <Text style={styles.cardTitle}>{t("profile.profileInfo")}</Text>
-        {!editing ? (
-          <Pressable onPress={() => setEditing(true)} style={styles.editBtn} hitSlop={8}>
-            <Pencil size={14} color={colors.primary} strokeWidth={2.2} />
-            <Text style={styles.editBtnText}>{t("profile.edit")}</Text>
-          </Pressable>
-        ) : null}
+      <View style={styles.form}>
+        <Field label={t("profile.firstName")} value={firstName} onChangeText={setFirstName} editable={!saving} />
+        <Field label={t("profile.lastName")} value={lastName} onChangeText={setLastName} editable={!saving} />
+        <Field label={t("profile.email")} value={profile?.email || ""} editable={false} hint={t("profile.emailHint", { defaultValue: "We email receipts here. To change it, contact support." })} />
+        <Field
+          label={t("profile.phone")}
+          value={phone}
+          onChangeText={setPhone}
+          editable={!saving}
+          keyboardType="phone-pad"
+          placeholder="+7 900 123-45-67"
+          error={phoneOk ? undefined : t("profile.phoneInvalid", { defaultValue: "Enter a phone number with the country code, for example +7 900 000 00 00." })}
+        />
       </View>
 
-      <GroupCard>
-        {editing ? (
-          <View style={styles.form}>
-            <Field label={t("profile.firstName")} value={firstName} onChangeText={setFirstName} editable={!saving} />
-            <Field label={t("profile.lastName")} value={lastName} onChangeText={setLastName} editable={!saving} />
-            <Field
-              label={t("profile.phone")}
-              value={phone}
-              onChangeText={setPhone}
-              editable={!saving}
-              keyboardType="phone-pad"
-              error={phoneOk ? undefined : t("profile.phoneInvalid", { defaultValue: "Enter a phone number with the country code, for example +7 900 000 00 00." })}
-            />
-          </View>
-        ) : (
-          <View style={styles.form}>
-            <InfoRow label={t("profile.firstName")} value={profile?.first_name || t("profile.notSet")} />
-            <InfoRow label={t("profile.lastName")} value={profile?.last_name || t("profile.notSet")} />
-            <InfoRow label={t("profile.email")} value={profile?.email || ""} />
-            <Text style={styles.hint}>{t("profile.emailHint", { defaultValue: "To change your email, contact support." })}</Text>
-            <InfoRow label={t("profile.phone")} value={profile?.phone || t("profile.notSet")} />
-          </View>
-        )}
-      </GroupCard>
-
-      {editing ? (
-        <View style={styles.actions}>
-          <View style={styles.actionHalf}>
-            <PrimaryButton label={t("profile.discard")} variant="secondary" onPress={cancelEdit} disabled={saving} />
-          </View>
-          <View style={styles.actionHalf}>
-            <PrimaryButton label={saving ? t("profile.saving") : t("profile.save")} onPress={() => void save()} busy={saving} />
-          </View>
-        </View>
-      ) : (
-        // Deleting the account is about this person's data, so it lives here, last and apart from everything else.
-        <View style={styles.dangerZone}>
-          <Button
-            label={t("profile.deleteAccount")}
-            variant="dangerGhost"
-            onPress={() => router.push("/delete-account" as never)}
-          />
-        </View>
-      )}
+      {/* Deleting the account is about this person's data, so it lives here, last and apart from everything else. */}
+      <View style={styles.dangerZone}>
+        <Button label={t("profile.deleteAccount")} variant="dangerGhost" onPress={() => router.push("/delete-account" as never)} />
+      </View>
 
       <SheetPicker<PhotoAction>
         open={photoSheetOpen}
@@ -249,6 +209,10 @@ export default function ProfileScreen() {
         }}
       />
     </ScreenScroll>
+    <StickyActionBar>
+      <Button size="lg" label={saving ? t("profile.saving") : t("profile.saveChanges", { defaultValue: "Save changes" })} onPress={() => void save()} busy={saving} disabled={!dirty || !phoneOk} />
+    </StickyActionBar>
+    </View>
   )
 }
 

@@ -1111,7 +1111,12 @@
     "yourCode": "Your code",
     "progress": "{{n}} of {{next}} friends this quarter for your next level",
     "topTier": "You are on the top level this quarter.",
-    "rewardsUntil": "Rewards until {{date}}"
+    "rewardsUntil": "Rewards until {{date}}",
+    "copy": "Copy",
+    "share": "Share",
+    "friendsJoined": "Friends joined",
+    "earned": "Earned",
+    "history": "History"
   },
   "profile": {
     "title": "Your profile",
@@ -1141,8 +1146,9 @@
     "deleteDescription": "Are you sure you want to delete your account? This action cannot be undone. All your data, transactions, and account information will be permanently deleted.",
     "cancel": "Cancel",
     "deleting": "Deleting...",
-    "emailHint": "To change your email, contact support.",
-    "phoneInvalid": "Enter a phone number with the country code, for example +7 900 000 00 00."
+    "emailHint": "We email receipts here. To change it, contact support.",
+    "phoneInvalid": "Enter a phone number with the country code, for example +7 900 000 00 00.",
+    "saveChanges": "Save changes"
   },
   "verification": {
     "hubTitle": "Verification",
