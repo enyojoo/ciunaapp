@@ -28,6 +28,8 @@ import { isHubTransaction, isReferralPayout, statusTone } from "@/lib/transactio
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { useTransaction } from "@/lib/use-transaction"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useOrderLookup } from "@/lib/use-order-lookup"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 import type { CombinedTransaction } from "@/lib/types"
 
@@ -429,25 +431,10 @@ const styles = StyleSheet.create({
 
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(),
-    [order, setOrder] = useState<MarketplaceOrder | null>(null),
-    [legacy, setLegacy] = useState(false),
-    [failed, setFailed] = useState(false),
-    [attempt, setAttempt] = useState(0),
-    { t } = useTranslation("app"),
+    { data: lookup, error, revalidate, mutate } = useOrderLookup(id),
     { isWeb, mode } = useResponsiveLayout()
-  useEffect(() => {
-    setFailed(false)
-    void fetchWithAuth(`/api/hub/orders/${id}`)
-      .then(async (r) => {
-        if (r.status === 404) {
-          setLegacy(true)
-          return
-        }
-        if (!r.ok) throw Error()
-        setOrder((await r.json()).order)
-      })
-      .catch(() => setFailed(true))
-  }, [id, attempt])
+  const order = lookup?.kind === "order" ? lookup.order : null
+  const setOrder = (o: MarketplaceOrder) => mutate({ kind: "order", order: o })
   const sidePanel = Boolean(order) && isWeb && mode === "desktop" && chatAvailableFor(order as MarketplaceOrder)
   return order ? (
     sidePanel ? (
@@ -462,15 +449,17 @@ export default function OrderScreen() {
     ) : (
       <MarketplaceOrderView order={order} onChange={setOrder} />
     )
-  ) : legacy ? (
+  ) : lookup?.kind === "other" ? (
     <LegacyOrderScreen />
   ) : (
     <ScreenScroll edges={["left", "right"]}>
-      {failed ? (
-        <LoadError onRetry={() => setAttempt((n) => n + 1)} />
+      {error ? (
+        <LoadError onRetry={() => void revalidate()} />
       ) : (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
+        <View style={{ gap: 12 }}>
+          <Skeleton height={150} rounded={24} />
+          <Skeleton height={72} rounded={20} />
+          <Skeleton height={220} rounded={20} />
         </View>
       )}
     </ScreenScroll>
