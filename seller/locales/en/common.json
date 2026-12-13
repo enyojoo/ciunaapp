@@ -152,5 +152,11 @@
   "more.verification.verified": "Verified",
   "more.team.count": "{count} people",
   "more.team.count.one": "1 person",
-  "errors.COUNTRY_LOCKED": "Your registered country can't be changed after you submit your application. Contact support if it is wrong."
+  "errors.COUNTRY_LOCKED": "Your registered country can't be changed after you submit your application. Contact support if it is wrong.",
+  "region.title": "Region and language",
+  "region.region": "Region",
+  "region.language": "Language",
+  "region.search": "Search languages",
+  "region.none": "No language matches that.",
+  "region.selected": "Selected"
 }

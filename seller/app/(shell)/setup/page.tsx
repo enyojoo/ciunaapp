@@ -1,8 +1,9 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { CheckCircle2, Circle, FileText, Trash2, Upload } from "@ciuna/ui-web"
-import { Banner, Button, Card, CardBody, CardHeader, Field, Input, PageHeader, Skeleton, StatusBadge, cn, useToast } from "@ciuna/ui-web"
+import { Trash2, Upload } from "@ciuna/ui-web"
+import { Banner, Button, Field, Input, PageHeader, Skeleton, StatusBadge, cn, useToast } from "@ciuna/ui-web"
+import { FieldRow, Group, PayTile, Row, StickyBar } from "@/components/flow/parts"
 import { RequirePermission } from "@/components/no-access"
 import { api, ApiError, uploadFile } from "@/lib/api"
 import { useQuery, invalidate } from "@/lib/query"
@@ -76,109 +77,132 @@ function SetupPageContent() {
   })
 
   const listingHref = merchant.type === "store" ? "/catalog/new" : "/services/new"
-  const Step = ({ n, title, ok, children }: { n: number; title: string; ok?: boolean; children: React.ReactNode }) => (
-    <Card>
-      <CardHeader title={`${n}. ${title}`} action={ok ? <CheckCircle2 className="size-5 text-success" aria-label={t("setup.done")} /> : <Circle className="size-5 text-subtle" aria-label={t("setup.todo")} />} />
-      <CardBody className="space-y-4">{children}</CardBody>
-    </Card>
-  )
+  const today = new Date().toISOString().slice(0, 10)
+  const lapsed = (x: Doc) => Boolean(x.expires_at) && x.expires_at! <= today
+  const allDocs = docs.data?.documents || []
+  const hasRejectedDoc = allDocs.some((x) => x.status === "rejected")
+  const hasPendingDoc = allDocs.some((x) => x.status === "pending" && !lapsed(x))
+  const submitted = ["in_review", "live", "paused"].includes(merchant.status)
+  type Tone = "done" | "review" | "todo" | "fix"
+  const docsTone: Tone = hasRejectedDoc || (!done("kyb_documents") && allDocs.some(lapsed)) ? "fix" : done("kyb_documents") ? (hasPendingDoc ? "review" : "done") : "todo"
+  const rows: Array<{ key: string; title: string; meta: string; tone: Tone; href: string }> = [
+    { key: "profile", title: t("setup.item.profile"), meta: t("setup.meta.profile"), tone: done("profile") ? "done" : "todo", href: "/profile" },
+    { key: "logo", title: t("setup.item.logo"), meta: t("setup.meta.logo"), tone: done("logo") ? "done" : "todo", href: "#logo" },
+    { key: "details", title: t("setup.item.details"), meta: t("setup.meta.details"), tone: done("tier") && done("kyb_fields") ? "done" : "todo", href: "#verification" },
+    { key: "docs", title: t("setup.docs.title"), meta: t("setup.meta.docs"), tone: docsTone, href: "#documents" },
+    { key: "listing", title: t(merchant.type === "store" ? "setup.listing.store" : "setup.listing.expert"), meta: t(merchant.type === "store" ? "setup.meta.listing.store" : "setup.meta.listing.expert"), tone: done("first_listing") ? "done" : "todo", href: listingHref },
+    { key: "submit", title: t("setup.submit.title"), meta: t("setup.meta.submit"), tone: submitted ? "done" : "todo", href: "#submit" },
+  ]
+  const doneCount = rows.filter((r) => r.tone === "done").length
+  const badge = (tone: Tone) => <StatusBadge status={{ done: "approved", review: "in_review", todo: "draft", fix: "rejected" }[tone]} label={t({ done: "setup.done", review: "status.in_review", todo: "setup.todo", fix: "setup.fix" }[tone])} />
+  const go = (href: string) => () => document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" })
 
   return (
-    <>
-      <PageHeader title={t("setup.title")} description={t("setup.subtitle")} action={<StatusBadge status={merchant.status} label={t(`status.${merchant.status}`)} />} />
-      {merchant.status === "rejected" && merchant.rejection_reason ? <div className="mb-4"><Banner tone="destructive" title={t("banner.rejected.title")}>{merchant.rejection_reason}</Banner></div> : null}
-      {merchant.status === "in_review" ? <div className="mb-4"><Banner tone="neutral" title={t("banner.review.title")}>{t("banner.review.body")}</Banner></div> : null}
-      {merchant.status === "live" || merchant.status === "paused" ? <div className="mb-4"><Banner tone="success" title={t("setup.approved")} /></div> : null}
-      {error ? <div className="mb-4"><Banner tone="destructive" title={error} /></div> : null}
+    <div className="mx-auto w-full max-w-2xl">
+      <PageHeader title={t(merchant.type === "store" ? "setup.checklist.store" : "setup.checklist.expert")} description={t("setup.subtitle")} action={<StatusBadge status={merchant.status} label={t(`status.${merchant.status}`)} />} />
       {app.loading && !app.data ? <Skeleton className="h-64" /> : (
-        <div className="space-y-4">
-          <Step n={1} title={t("setup.item.profile")} ok={done("profile")}>
-            <p className="text-sm text-muted">{t("setup.profile.body")}</p>
-            <Link href="/profile"><Button variant="secondary">{t("setup.profile.cta")}</Button></Link>
-          </Step>
-
-          <Step n={2} title={t("setup.item.logo")} ok={done("logo")}>
-            <ImageUpload className="max-w-[200px]" aspect="aspect-square" folder="logo" label={t("setup.logo.upload")} value={merchant.logo_url} onChange={async (url) => { await api("/api/merchant/profile", { method: "PATCH", json: { logo_url: url } }); await refresh() }} />
-          </Step>
-
-          <Step n={3} title={t("setup.verify.title")} ok={done("tier") && done("kyb_fields") && done("kyb_documents")}>
-            <p className="text-sm text-muted">{t("setup.verify.body")}</p>
-            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("setup.verify.tier")}>
-              {kyb.data?.tiers.map((x) => (
-                <button key={x.tier} type="button" role="radio" aria-checked={tier === x.tier} disabled={!editable} onClick={() => setTier(x.tier)} className={cn("rounded-2xl border p-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60", tier === x.tier ? "border-primary-border bg-primary-tint" : "border-hairline bg-white")}>
-                  <span className="block font-semibold">{x.label}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{t(x.tier === 1 ? "setup.tier1.body" : "setup.tier2.body")}</span>
-                </button>
-              ))}
+        <div className="flex flex-col gap-3.5 pb-4">
+          {merchant.status === "rejected" && merchant.rejection_reason ? (
+            <div className="flex flex-col gap-1 rounded-[20px] bg-destructive-surface p-4">
+              <p className="text-[15px] font-semibold text-destructive-text">{t("banner.rejected.title")}</p>
+              <p className="text-[13px] font-medium leading-[18px] text-destructive-text">{merchant.rejection_reason}</p>
+              <Button type="button" size="sm" variant="danger-quiet" className="mt-2 w-fit" onClick={go("#documents")}>{t("setup.uploadAgain")}</Button>
             </div>
-            {selected ? (
-              <>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {selected.requirements.fields.map((f) => (
-                    <Field key={f.key} label={f.label} required={f.required}><Input disabled={!editable} value={fields[f.key] || ""} onChange={(e) => setFields((p) => ({ ...p, [f.key]: e.target.value }))} /></Field>
-                  ))}
-                </div>
-                <div>
-                  <h3 className="mb-2 text-sm font-semibold">{t("setup.docs.title")}</h3>
-                  <ul className="space-y-2">
-                    {selected.requirements.documents.map((d) => {
-                      const mine = (docs.data?.documents || []).filter((x) => x.kind === d.kind)
-                      const today = new Date().toISOString().slice(0, 10)
-                      const lapsed = (x: Doc) => Boolean(x.expires_at) && x.expires_at! <= today
-                      const current = mine.some((x) => x.status !== "rejected" && !lapsed(x))
-                      const stale = !current && mine.some((x) => x.status !== "rejected" && lapsed(x))
-                      return (
-                        <li key={d.kind} className="rounded-xl border border-hairline p-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="flex items-center gap-2 text-[15px] font-medium"><FileText className="size-4 text-muted" aria-hidden />{d.label}{d.required ? null : <span className="text-xs text-muted">{t("setup.optional")}</span>}</span>
-                            {editable ? (
-                              <label className={cn("inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-input-edge bg-white px-3 text-sm font-semibold hover:bg-neutral-surface focus-within:ring-[3px] focus-within:ring-ring/50", uploading === d.kind && "opacity-60")}>
-                                <Upload className="size-4" aria-hidden />{uploading === d.kind ? t("state.loading") : t("action.upload")}
-                                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => { void upload(d.kind, e.target.files?.[0], d.expires); e.target.value = "" }} />
-                              </label>
-                            ) : null}
-                          </div>
-                          {d.expires && editable ? (
-                            <div className="mt-2 max-w-[220px]"><Field label={t("setup.doc.expiry")}><Input type="date" min={new Date(Date.now() + 864e5).toISOString().slice(0, 10)} value={expiry[d.kind] || ""} onChange={(e) => setExpiry((p) => ({ ...p, [d.kind]: e.target.value }))} /></Field></div>
-                          ) : null}
-                          {mine.length === 0 && d.required ? <p className="mt-2 text-sm text-muted">{t("setup.doc.missing")}</p> : null}
-                          {stale ? <p className="mt-2 text-sm text-destructive-text">{t("setup.doc.lapsed")}</p> : null}
-                          {mine.map((m) => (
-                            <div key={m.id} className="mt-2 flex items-center justify-between gap-2 text-sm">
-                              <span className="min-w-0 truncate text-muted">{m.file_name || m.kind}{m.expires_at ? ` · ${t("setup.doc.expiresOn", { date: m.expires_at })}` : ""}</span>
-                              <span className="flex shrink-0 items-center gap-2">
-                                <StatusBadge status={lapsed(m) ? "rejected" : m.status === "pending" ? "in_review" : m.status} label={t(lapsed(m) ? "doc.expired" : `doc.${m.status}`)} />
-                                {m.status !== "approved" && editable ? <button type="button" onClick={() => removeDoc(m.id)} aria-label={t("action.remove")} className="flex size-9 items-center justify-center rounded-full text-destructive-text hover:bg-destructive-surface"><Trash2 className="size-4" /></button> : null}
-                              </span>
-                              {m.status === "rejected" && m.reason ? <p className="basis-full text-destructive-text">{m.reason}</p> : null}
-                            </div>
-                          ))}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-                {editable ? <Button variant="secondary" onClick={saveAnswers} busy={busy === "answers"}>{t("action.save")}</Button> : null}
-              </>
-            ) : null}
-          </Step>
+          ) : null}
+          {merchant.status === "in_review" ? <Banner tone="neutral" title={t("banner.review.title")}>{t("banner.review.body")}</Banner> : null}
+          {merchant.status === "live" || merchant.status === "paused" ? <Banner tone="success" title={t("setup.approved")} /> : null}
+          {error ? <Banner tone="destructive" title={error} /> : null}
 
-          <Step n={4} title={t(merchant.type === "store" ? "setup.listing.store" : "setup.listing.expert")} ok={done("first_listing")}>
-            <p className="text-sm text-muted">{t("setup.listing.body")}</p>
-            <Link href={listingHref}><Button variant="secondary">{t(merchant.type === "store" ? "setup.listing.addProduct" : "setup.listing.addService")}</Button></Link>
-          </Step>
+          <div>
+            <p className="mb-1.5 text-[13px] font-medium text-ink-2">{t("setup.progress", { n: doneCount, total: rows.length })}</p>
+            <div className="h-1.5 rounded-[3px] bg-plate-quiet"><div className="h-1.5 rounded-[3px] bg-success" style={{ width: `${(doneCount / rows.length) * 100}%` }} /></div>
+          </div>
+
+          <Group>
+            {rows.map((r) => (r.href.startsWith("/") ? <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone)} href={r.href} /> : <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone)} onClick={go(r.href)} />))}
+          </Group>
+
+          <div id="logo" className="scroll-mt-4">
+            <Group title={t("setup.item.logo")}>
+              <div className="p-4"><ImageUpload className="max-w-[160px]" aspect="aspect-square" folder="logo" label={t("setup.logo.upload")} value={merchant.logo_url} onChange={async (url) => { await api("/api/merchant/profile", { method: "PATCH", json: { logo_url: url } }); await refresh() }} /></div>
+            </Group>
+          </div>
+
+          <div id="verification" className="flex scroll-mt-4 flex-col gap-3">
+            <div>
+              <h2 className="px-4 pb-2 text-xs font-semibold uppercase tracking-[.04em] text-ink-2">{t("setup.verify.title")}</h2>
+              <p className="px-4 text-[13px] leading-[18px] text-ink-2">{t("setup.verify.body")}</p>
+            </div>
+            <div className="flex flex-col gap-3" role="radiogroup" aria-label={t("setup.verify.tier")}>
+              {kyb.data?.tiers.map((x) => <PayTile key={x.tier} icon="shield" title={t("setup.tier.title", { n: x.tier, label: x.label })} meta={t(x.tier === 1 ? "setup.tier1.body" : "setup.tier2.body")} selected={tier === x.tier} disabled={!editable} onSelect={() => setTier(x.tier)} />)}
+            </div>
+            {selected && selected.requirements.fields.length ? (
+              <Group title={t("setup.details.title")}>
+                {selected.requirements.fields.map((f) => (
+                  <FieldRow key={f.key}><Field label={f.label} required={f.required}><Input disabled={!editable} value={fields[f.key] || ""} onChange={(e) => setFields((p) => ({ ...p, [f.key]: e.target.value }))} /></Field></FieldRow>
+                ))}
+              </Group>
+            ) : null}
+          </div>
+
+          {selected ? (
+            <div id="documents" className="scroll-mt-4">
+              <Group title={t("setup.docs.title")} footer={t("setup.docs.note")}>
+                {selected.requirements.documents.map((d) => {
+                  const mine = allDocs.filter((x) => x.kind === d.kind)
+                  const current = mine.some((x) => x.status !== "rejected" && !lapsed(x))
+                  const stale = !current && mine.some((x) => x.status !== "rejected" && lapsed(x))
+                  const meta = [t(d.required ? "setup.required" : "setup.optional"), d.expires ? t("setup.doc.hasExpiry") : null].filter(Boolean).join(" · ")
+                  return (
+                    <div key={d.kind}>
+                      <Row
+                        icon="receipt"
+                        title={d.label}
+                        meta={meta}
+                        trail={editable ? (
+                          <label className={cn("inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-input-edge bg-white px-3.5 text-sm font-semibold text-ink hover:bg-plate-quiet focus-within:ring-[3px] focus-within:ring-ring/50", uploading === d.kind && "opacity-60")}>
+                            <Upload className="size-4" aria-hidden />{uploading === d.kind ? t("state.loading") : t("action.upload")}
+                            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => { void upload(d.kind, e.target.files?.[0], d.expires); e.target.value = "" }} />
+                          </label>
+                        ) : undefined}
+                      />
+                      <div className="space-y-2 px-4 pb-3 empty:hidden">
+                        {d.expires && editable ? (
+                          <div className="max-w-[220px]"><Field label={t("setup.doc.expiry")}><Input type="date" min={new Date(Date.now() + 864e5).toISOString().slice(0, 10)} value={expiry[d.kind] || ""} onChange={(e) => setExpiry((p) => ({ ...p, [d.kind]: e.target.value }))} /></Field></div>
+                        ) : null}
+                        {mine.length === 0 && d.required ? <p className="text-[13px] font-medium text-ink-2">{t("setup.doc.missing")}</p> : null}
+                        {stale ? <p className="text-[13px] font-medium text-destructive-text">{t("setup.doc.lapsed")}</p> : null}
+                        {mine.map((m) => (
+                          <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium">
+                            <span className="min-w-0 truncate text-ink-2">{m.file_name || m.kind}{m.expires_at ? ` · ${t("setup.doc.expiresOn", { date: m.expires_at })}` : ""}</span>
+                            <span className="flex shrink-0 items-center gap-2">
+                              <StatusBadge status={lapsed(m) ? "rejected" : m.status === "pending" ? "in_review" : m.status} label={t(lapsed(m) ? "doc.expired" : `doc.${m.status}`)} />
+                              {m.status !== "approved" && editable ? <button type="button" onClick={() => removeDoc(m.id)} aria-label={t("action.remove")} className="flex size-9 items-center justify-center rounded-full text-destructive-text hover:bg-destructive-surface"><Trash2 className="size-4" /></button> : null}
+                            </span>
+                            {m.status === "rejected" && m.reason ? <p className="basis-full text-destructive-text">{m.reason}</p> : null}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+              </Group>
+            </div>
+          ) : null}
+
+          <Group title={t(merchant.type === "store" ? "setup.listing.store" : "setup.listing.expert")} footer={t("setup.listing.body")}>
+            <Row icon="plus" title={t(merchant.type === "store" ? "setup.listing.addProduct" : "setup.listing.addService")} href={listingHref} chevron />
+          </Group>
 
           {editable ? (
-            <Card>
-              <CardBody className="space-y-3">
-                <h2 className="text-base font-semibold">{t("setup.submit.title")}</h2>
-                <p className="text-sm text-muted">{t(app.data?.ready ? "setup.submit.ready" : "setup.submit.notReady")}</p>
-                <Button size="lg" className="w-full sm:w-auto" onClick={submit} busy={busy === "submit"} disabled={!tier}>{t("setup.submit.cta")}</Button>
-              </CardBody>
-            </Card>
+            <StickyBar shell note={t(app.data?.ready ? "setup.submit.ready" : "setup.submit.notReady")}>
+              <Button type="button" size="lg" variant="secondary" onClick={saveAnswers} busy={busy === "answers"}>{t("action.save")}</Button>
+              <Button type="button" size="lg" onClick={submit} busy={busy === "submit"} disabled={!tier || !app.data?.ready}>{t("setup.submit.cta")}</Button>
+            </StickyBar>
           ) : null}
+          <div id="submit" />
         </div>
       )}
-    </>
+    </div>
   )
 }

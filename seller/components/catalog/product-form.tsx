@@ -3,7 +3,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Archive, Bike, Store, Download } from "@ciuna/ui-web"
-import { Banner, Button, Card, StatusBadge, CardBody, CardHeader, ConfirmDialog, Field, Input, LanguageTabs, Select, Switch, Textarea, cn, useToast } from "@ciuna/ui-web"
+import { Banner, Button, ConfirmDialog, Field, Input, Select, Switch, Textarea, cn, useToast } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
@@ -12,6 +12,7 @@ import { ImageUpload } from "@/components/image-upload"
 import { CURRENCIES } from "./csv"
 import { HUB_PRODUCT_MAIN_CATEGORIES } from "@ciuna/shared"
 import { categoriesFor, num, PRODUCTS_KEY, type FulfillmentData, type Product } from "./shared"
+import { currencySymbol, LangSegmented, PrefixField } from "./ui"
 
 type Tr = { title: string; short: string; long: string }
 interface FormState {
@@ -29,14 +30,12 @@ interface FormState {
   unlimited: boolean
   stock: string
   soldOut: boolean
-  /** Visibility card: on means the listing is live in the store. */
-  visible: boolean
   mode: "delivery" | "pickup" | "digital"
   tr: Record<string, Tr>
 }
 type Errs = Partial<Record<"title" | "list" | "sale" | "stock", string>>
 
-const ctl = "h-12 md:h-11"
+const ctl = "h-12"
 const priceText = (v: number | string | null | undefined) => (v === null || v === undefined || v === "" ? "" : String(Number(v)))
 
 function initial(p: Product | null, currency: string, category: string, canPublish: boolean): FormState {
@@ -56,7 +55,6 @@ function initial(p: Product | null, currency: string, category: string, canPubli
     unlimited: p ? p.stock_quantity === null : true,
     stock: p?.stock_quantity != null ? String(p.stock_quantity) : "",
     soldOut: p?.sold_out ?? false,
-    visible: p ? p.status === "live" : canPublish,
     mode: p?.fulfillment_mode ?? "delivery",
     tr,
   }
@@ -213,168 +211,153 @@ export function ProductForm({ product }: { product: Product | null }) {
     { v: "digital", label: t("catalog.mode.digital"), icon: <Download className="size-4" /> },
   ]
   const status = current?.status ?? "draft"
+  const live = status === "live"
+  // The design's inset group: one white plate of rows, hairlines between them.
+  const plate = "overflow-hidden rounded-[20px] bg-white"
+  const row = "flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 [&+&]:border-t [&+&]:border-hairline"
+  const groupTitle = "px-4 pb-2 text-xs font-semibold uppercase tracking-[.04em] text-ink-2"
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(canPublish && form.visible ? "live" : "draft") }} className="space-y-4" noValidate>
+    <form onSubmit={(e) => { e.preventDefault(); void save(live && canPublish ? "live" : "draft") }} className="space-y-4" noValidate>
       {serverError ? <Banner tone="destructive" title={serverError} /> : null}
       {current?.review_status === "rejected" ? <Banner tone="destructive" title={t("catalog.review.rejected", { note: current.review_note ?? "" })} /> : current?.review_status === "pending" ? <Banner tone="warning" title={t("catalog.review.pending")} /> : null}
-      <p className="text-sm text-muted">{t("catalog.form.moderationHint")}</p>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-      <div className="space-y-4">
-      <Card>
-        <CardHeader title={t("catalog.section.basics")} />
-        <CardBody className="space-y-4">
+        <div className="space-y-3.5">
+          {/* Photos first: the main photo, then more, in one row of squares. */}
+          <section aria-label={t("catalog.section.photos")}>
+            <div className="grid grid-cols-4 gap-2">
+              <ImageUpload compact value={form.image} onChange={(u) => set("image", u)} folder="products" label={t("catalog.photos.addMain")} aspect="aspect-square" />
+              {form.gallery.map((u, i) => (
+                <ImageUpload compact key={u + i} value={u} onChange={(nu) => set("gallery", nu ? form.gallery.map((x, j) => (j === i ? nu : x)) : form.gallery.filter((_, j) => j !== i))} folder="products" label={t("catalog.photos.add")} aspect="aspect-square" />
+              ))}
+              {Array.from({ length: Math.min(8 - form.gallery.length, Math.max(1, 3 - form.gallery.length)) }).map((_, i) => (
+                <ImageUpload compact key={`new-${form.gallery.length}-${i}`} value={null} onChange={addGallery} folder="products" label={t("catalog.photos.add")} aspect="aspect-square" />
+              ))}
+            </div>
+            <p className="mt-1.5 text-[13px] leading-[18px] text-ink-2">{t("catalog.photos.hint")}</p>
+          </section>
+
           {languages.length > 1 ? (
             <div>
-              <LanguageTabs languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
-              <p className="mt-1.5 text-sm text-muted">{isDefault ? t("catalog.lang.defaultHint") : t("catalog.lang.otherHint")}</p>
+              <LangSegmented languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
+              <p className="mt-1.5 text-[13px] leading-[18px] text-ink-2">{isDefault ? t("catalog.lang.defaultHint") : t("catalog.lang.otherHint")}</p>
             </div>
           ) : null}
+
           <Field label={t("catalog.field.title")} required={isDefault} error={isDefault ? errs.title : null}>
             <Input className={ctl} value={view.title} maxLength={120} onChange={(e) => edit("title", e.target.value)} />
           </Field>
-          <Field label={t("catalog.field.short")} hint={t("catalog.field.shortHint")}>
-            <Input className={ctl} value={view.short} maxLength={300} onChange={(e) => edit("short", e.target.value)} />
-          </Field>
-          {isDefault && categories.length ? (
-            <Field label={t("catalog.field.category")}>
-              <Select className={ctl} value={form.category} onChange={(e) => set("category", e.target.value)}>
-                {categories.map((c) => <option key={c} value={c}>{t(`catalog.cat.${c}`)}</option>)}
-              </Select>
-            </Field>
-          ) : null}
-          {isDefault && appCategories.length ? (
-            <Field label={t("catalog.field.appCategory")} hint={t("catalog.field.appCategoryHint")}>
-              <Select className={ctl} value={form.appCategory} onChange={(e) => set("appCategory", e.target.value)}>
-                <option value="">{t("catalog.appCat.choose")}</option>
-                {appCategories.map((c) => <option key={c.id} value={c.id}>{t(`catalog.appCat.${merchant!.service_line}.${c.id}`)}</option>)}
-              </Select>
-            </Field>
-          ) : null}
-          <Field label={t("catalog.field.long")}>
-            <Textarea rows={6} value={view.long} maxLength={4000} onChange={(e) => edit("long", e.target.value)} />
-          </Field>
-        </CardBody>
-      </Card>
+          <PrefixField label={t("catalog.field.listPrice")} prefix={currencySymbol(form.currency)} required error={errs.list} value={form.list} onChange={(v) => set("list", v)} />
 
-      <Card>
-        <CardHeader title={t("catalog.section.photos")} description={t("catalog.photos.hint")} />
-        <CardBody className="space-y-4">
-          <div className="max-w-xs">
-            <p className="mb-1.5 text-sm font-semibold text-ink">{t("catalog.photos.main")}</p>
-            <ImageUpload value={form.image} onChange={(u) => set("image", u)} folder="products" label={t("catalog.photos.addMain")} aspect="aspect-square" />
-          </div>
-          <div>
-            <p className="mb-1.5 text-sm font-semibold text-ink">{t("catalog.photos.gallery", { n: form.gallery.length })}</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {form.gallery.map((u, i) => (
-                <ImageUpload key={u + i} value={u} onChange={(nu) => set("gallery", nu ? form.gallery.map((x, j) => (j === i ? nu : x)) : form.gallery.filter((_, j) => j !== i))} folder="products" label={t("catalog.photos.addMain")} aspect="aspect-square" />
-              ))}
-              {form.gallery.length < 8 ? (
-                <ImageUpload key={`new-${form.gallery.length}`} value={null} onChange={addGallery} folder="products" label={t("catalog.photos.add")} aspect="aspect-square" />
+          <section>
+            <div className={plate}>
+              {isDefault && categories.length ? (
+                <label className={row}>
+                  <span className="text-base font-semibold text-ink">{t("catalog.field.category")}</span>
+                  <Select className="h-10 w-auto max-w-[60%] border-0 pl-2 pr-7 text-right text-[15px] font-semibold text-ink-2 focus-visible:ring-0" value={form.category} onChange={(e) => set("category", e.target.value)}>
+                    {categories.map((c) => <option key={c} value={c}>{t(`catalog.cat.${c}`)}</option>)}
+                  </Select>
+                </label>
+              ) : null}
+              <div className={row}>
+                <span className="text-base font-semibold text-ink">{t("catalog.stock.inStock")}</span>
+                <Switch checked={!form.soldOut} onCheckedChange={(v) => set("soldOut", !v)} label={t("catalog.stock.inStock")} />
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-3.5">
+            <h2 className={groupTitle}>{t("catalog.section.basics")}</h2>
+            <Field label={t("catalog.field.short")} hint={t("catalog.field.shortHint")}>
+              <Input className={ctl} value={view.short} maxLength={300} onChange={(e) => edit("short", e.target.value)} />
+            </Field>
+            {isDefault && appCategories.length ? (
+              <Field label={t("catalog.field.appCategory")} hint={t("catalog.field.appCategoryHint")}>
+                <Select className={ctl} value={form.appCategory} onChange={(e) => set("appCategory", e.target.value)}>
+                  <option value="">{t("catalog.appCat.choose")}</option>
+                  {appCategories.map((c) => <option key={c.id} value={c.id}>{t(`catalog.appCat.${merchant!.service_line}.${c.id}`)}</option>)}
+                </Select>
+              </Field>
+            ) : null}
+            <Field label={t("catalog.field.long")}>
+              <Textarea rows={6} value={view.long} maxLength={4000} onChange={(e) => edit("long", e.target.value)} />
+            </Field>
+          </section>
+        </div>
+
+        <div className="space-y-4 lg:sticky lg:top-6">
+          <section>
+            <h2 className={groupTitle}>{t("catalog.section.priceMore")}</h2>
+            <div className={cn(plate, "grid gap-4 p-4")}>
+              <Field label={t("catalog.field.salePrice")} hint={t("catalog.field.salePriceHint")} error={errs.sale}>
+                <Input className={ctl} inputMode="decimal" value={form.sale} onChange={(e) => set("sale", e.target.value)} />
+              </Field>
+              <Field label={t("catalog.field.currency")}>
+                <Select className={ctl} value={form.currency} onChange={(e) => set("currency", e.target.value)}>
+                  {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
+                </Select>
+              </Field>
+            </div>
+          </section>
+
+          <section>
+            <h2 className={groupTitle}>{t("catalog.section.stock")}</h2>
+            <div className={plate}>
+              <div className={row}>
+                <span className="text-base font-semibold text-ink">{t("catalog.field.unlimited")}</span>
+                <Switch checked={form.unlimited} onCheckedChange={(v) => set("unlimited", v)} label={t("catalog.field.unlimited")} />
+              </div>
+              {!form.unlimited ? (
+                <div className="border-t border-hairline p-4">
+                  <Field label={t("catalog.field.stock")} error={errs.stock}>
+                    <Input className={ctl} inputMode="numeric" value={form.stock} onChange={(e) => set("stock", e.target.value)} />
+                  </Field>
+                </div>
               ) : null}
             </div>
-          </div>
-        </CardBody>
-      </Card>
+          </section>
 
-      <Card>
-        <CardHeader title={t("catalog.section.price")} />
-        <CardBody className="grid gap-4 sm:grid-cols-3">
-          <Field label={t("catalog.field.listPrice")} required error={errs.list}>
-            <Input className={ctl} inputMode="decimal" value={form.list} onChange={(e) => set("list", e.target.value)} />
-          </Field>
-          <Field label={t("catalog.field.salePrice")} hint={t("catalog.field.salePriceHint")} error={errs.sale}>
-            <Input className={ctl} inputMode="decimal" value={form.sale} onChange={(e) => set("sale", e.target.value)} />
-          </Field>
-          <Field label={t("catalog.field.currency")}>
-            <Select className={ctl} value={form.currency} onChange={(e) => set("currency", e.target.value)}>
-              {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
-            </Select>
-          </Field>
-        </CardBody>
-      </Card>
-
-      </div>
-      <div className="space-y-4 lg:sticky lg:top-20">
-      <Card>
-        <CardHeader title={t("catalog.section.stock")} />
-        <CardBody className="space-y-4">
-          <div className="flex min-h-12 items-center justify-between gap-3">
-            <span className="text-[15px] font-medium text-ink">{t("catalog.field.unlimited")}</span>
-            <Switch checked={form.unlimited} onCheckedChange={(v) => set("unlimited", v)} label={t("catalog.field.unlimited")} />
-          </div>
-          {!form.unlimited ? (
-            <Field label={t("catalog.field.stock")} error={errs.stock} className="max-w-xs">
-              <Input className={ctl} inputMode="numeric" value={form.stock} onChange={(e) => set("stock", e.target.value)} />
-            </Field>
-          ) : null}
-          <div className="flex min-h-12 items-center justify-between gap-3">
-            <div>
-              <p className="text-[15px] font-medium text-ink">{t("catalog.field.soldOut")}</p>
-              <p className="text-sm text-muted">{t("catalog.field.soldOutHint")}</p>
+          <section>
+            <h2 className={groupTitle}>{t("catalog.section.fulfilment")}</h2>
+            <div className={cn(plate, "space-y-3 p-4")}>
+              <div role="radiogroup" aria-label={t("catalog.section.fulfilment")} className="grid grid-cols-3 gap-0.5 rounded-[14px] bg-plate-quiet p-[3px]">
+                {modes.map((m) => (
+                  <button key={m.v} type="button" role="radio" aria-checked={form.mode === m.v} onClick={() => set("mode", m.v)} className={cn("flex min-h-[38px] items-center justify-center gap-1.5 rounded-[11px] px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring", form.mode === m.v ? "bg-white text-ink shadow-[0_1px_3px_rgba(20,22,28,.12)]" : "text-ink-2 hover:text-ink")}>
+                    {m.icon}
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {fulMissing ? (
+                <Banner tone="warning" title={form.mode === "pickup" ? t("catalog.fulfilment.pickupMissing") : t("catalog.fulfilment.zonesMissing")} action={<Link href="/catalog/fulfillment" className="text-sm font-semibold underline">{t("catalog.fulfilment.setup")}</Link>} />
+              ) : (
+                <p className="text-[13px] leading-[18px] text-ink-2">{t(`catalog.mode.${form.mode}Hint`)}</p>
+              )}
             </div>
-            <Switch checked={form.soldOut} onCheckedChange={(v) => set("soldOut", v)} label={t("catalog.field.soldOut")} />
-          </div>
-        </CardBody>
-      </Card>
+          </section>
 
-      <Card>
-        <CardHeader title={t("catalog.section.fulfilment")} />
-        <CardBody className="space-y-3">
-          <div role="radiogroup" aria-label={t("catalog.section.fulfilment")} className="grid grid-cols-3 gap-1 rounded-2xl bg-neutral-surface p-1">
-            {modes.map((m) => (
-              <button key={m.v} type="button" role="radio" aria-checked={form.mode === m.v} onClick={() => set("mode", m.v)} className={cn("flex h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", form.mode === m.v ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")}>
-                {m.icon}
-                {m.label}
-              </button>
-            ))}
-          </div>
-          {fulMissing ? (
-            <Banner tone="warning" title={form.mode === "pickup" ? t("catalog.fulfilment.pickupMissing") : t("catalog.fulfilment.zonesMissing")} action={<Link href="/catalog/fulfillment" className="text-sm font-semibold underline">{t("catalog.fulfilment.setup")}</Link>} />
-          ) : (
-            <p className="text-sm text-muted">{t(`catalog.mode.${form.mode}Hint`)}</p>
-          )}
-        </CardBody>
-      </Card>
+          <p className="px-1 text-[13px] leading-[18px] text-ink-2">{t("catalog.form.moderationHint")}</p>
 
-      <Card>
-        <CardHeader title={t("catalog.section.visibility")} action={<StatusBadge status={status} label={t(`catalog.status.${status}`)} />} />
-        <CardBody className="space-y-2">
-          <div className="flex min-h-12 items-center justify-between gap-3">
-            <div>
-              <p className="text-[15px] font-medium text-ink">{t("catalog.field.visible")}</p>
-              <p className="text-sm text-muted">{t(!canPublish ? "catalog.form.publishLater" : form.visible ? "catalog.field.visibleOn" : "catalog.field.visibleOff")}</p>
-            </div>
-            <Switch checked={form.visible && canPublish} onCheckedChange={(v) => set("visible", v)} disabled={!canPublish} label={t("catalog.field.visible")} />
-          </div>
-        </CardBody>
-      </Card>
-
-      {current && status !== "archived" ? (
-        <div>
-          <Button type="button" variant="ghost" className="h-12 text-destructive-text" onClick={() => setArchiveOpen(true)}>
-            <Archive />
-            {t("catalog.action.archive")}
-          </Button>
-        </div>
-      ) : null}
-      </div>
-      </div>
-
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-2xl md:border">
-        {!canPublish ? <p className="mb-2 text-sm text-muted">{t("catalog.form.publishLater")}</p> : null}
-        {dirty ? <p className="mb-2 text-sm font-medium text-warning-text">{t("catalog.form.unsaved")}</p> : null}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" size="lg" variant="secondary" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
-            {status === "live" ? t("catalog.action.moveToDraft") : t("catalog.action.saveDraft")}
-          </Button>
-          {canPublish ? (
-            <Button type="button" size="lg" busy={busy === (form.visible ? "live" : "draft")} disabled={busy !== null} onClick={() => void save(form.visible ? "live" : "draft")}>
-              {form.visible ? (status === "live" ? t("catalog.action.saveChanges") : t("catalog.action.publish")) : t("catalog.action.saveChanges")}
+          {current && status !== "archived" ? (
+            <Button type="button" variant="danger-quiet" onClick={() => setArchiveOpen(true)}>
+              <Archive />
+              {t("catalog.action.archive")}
             </Button>
           ) : null}
+        </div>
+      </div>
+
+      {/* Sticky bar: a note, then Save draft and Publish side by side. */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 bg-white px-4 py-3 shadow-[0_-1px_0_var(--hairline)] md:bottom-4 md:mx-0 md:rounded-[20px] md:border md:border-hairline md:shadow-none">
+        {!canPublish ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.publishLater")}</p> : dirty ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.unsaved")}</p> : null}
+        <div className="flex gap-3 md:justify-end">
+          <Button type="button" size="lg" variant="secondary" className="flex-1 md:flex-none" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
+            {live ? t("catalog.action.moveToDraft") : t("catalog.action.saveDraft")}
+          </Button>
+          <Button type="button" size="lg" className="flex-1 md:flex-none" busy={busy === "live"} disabled={busy !== null || !canPublish} onClick={() => void save("live")}>
+            {live ? t("catalog.action.saveChanges") : t("catalog.action.publish")}
+          </Button>
         </div>
       </div>
 

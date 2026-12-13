@@ -2,19 +2,20 @@
 import * as React from "react"
 import Link from "next/link"
 import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "@ciuna/ui-web"
-import { Amount, Card, Chip, PageHeader, LANGUAGE_LABELS, cn, type ChipTone } from "@ciuna/ui-web"
+import { Amount, PageHeader, StatusBadge, LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
-import { useT, LOCALE_LIST } from "@/lib/i18n"
+import { useT } from "@/lib/i18n"
+import { RegionLanguageRow } from "@/components/region-language"
 import type { Balance, PayoutMethod } from "@/components/earnings/logic"
 import type { ReviewsResponse } from "@/components/reviews/logic"
 
-interface Row { href: string; icon: React.ElementType; label: string; hint?: React.ReactNode; badge?: { text: string; tone: ChipTone }; show: boolean; /** Already in the sidebar from 768px, so it leaves More there. */ inSidebar?: boolean }
+interface Row { href: string; icon: React.ElementType; label: string; hint?: React.ReactNode; badge?: { text: string; status: string }; show: boolean; /** Already in the sidebar from 768px, so it leaves More there. */ inSidebar?: boolean }
 
 export default function MorePage() {
   const { merchant, can, signOut, me } = useSeller()
-  const { t, locale, setLocale } = useT()
+  const { t } = useT()
   const operating = !!merchant && ["live", "paused"].includes(merchant.status)
   // Hints reuse the same cached queries as the pages they lead to. A hint with no data is simply not drawn.
   const reviews = useQuery<ReviewsResponse>(operating && can("orders") ? "more:reviews" : null, () => api("/api/merchant/reviews?status=all&limit=1"))
@@ -26,7 +27,7 @@ export default function MorePage() {
   const top = earnings.data?.balances.slice().sort((a, b) => b.available - a.available)[0]
   const avg = reviews.data?.summary.avg
   const dflt = methods.data?.methods.find((m) => m.is_default) ?? methods.data?.methods[0]
-  const verification = ({ draft: { text: t("more.verification.action"), tone: "warning" }, in_review: { text: t("more.verification.review"), tone: "warning" }, rejected: { text: t("more.verification.rejected"), tone: "destructive" } } as Record<string, { text: string; tone: ChipTone }>)[merchant.status] ?? { text: t("more.verification.verified"), tone: "success" as ChipTone }
+  const verification = ({ draft: { text: t("more.verification.action"), status: "pending" }, in_review: { text: t("more.verification.review"), status: "pending" }, rejected: { text: t("more.verification.rejected"), status: "rejected" } } as Record<string, { text: string; status: string }>)[merchant.status] ?? { text: t("more.verification.verified"), status: "verified" }
 
   const business: Row[] = [
     { href: "/profile", icon: UserRound, label: t(merchant.type === "store" ? "more.storeProfile" : "more.expertProfile"), show: can("profile") },
@@ -44,23 +45,26 @@ export default function MorePage() {
     { href: "/settings/team", icon: Users, label: t("more.team"), show: can("team"), inSidebar: true, hint: team.data ? t(team.data.members.length === 1 ? "more.team.count.one" : "more.team.count", { count: team.data.members.length }) : undefined },
   ]
 
+  // The design Group: quiet uppercase title, one white plate (radius 20), rows 56px with a 40px icon tile and a hairline that starts after it.
+  const rowCls = "relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-plate-quiet focus-visible:bg-plate-quiet [&+*]:before:absolute [&+*]:before:left-[68px] [&+*]:before:right-0 [&+*]:before:top-0 [&+*]:before:h-px [&+*]:before:bg-hairline"
+  const tile = (Icon: React.ElementType) => <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-plate-quiet"><Icon className="size-5" aria-hidden /></span>
   const group = (title: string, rows: Row[]) => {
     const shown = rows.filter((r) => r.show)
     if (!shown.length) return null
     return (
-      <section aria-label={title} className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted">{title}</h2>
-        <Card className="divide-y divide-hairline overflow-hidden">
+      <section aria-label={title}>
+        <h2 className="px-4 pb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2">{title}</h2>
+        <div className="overflow-hidden rounded-[20px] bg-white">
           {shown.map((r) => (
-            <Link key={r.href} href={r.href} className={cn("flex min-h-[50px] items-center gap-3 px-4 py-3 hover:bg-neutral-surface", r.inSidebar && "md:hidden")}>
-              <r.icon className="size-5 shrink-0 text-muted" aria-hidden />
-              <span className="min-w-0 flex-1 font-semibold">{r.label}</span>
-              {r.hint ? <span className="max-w-[40%] truncate text-sm text-muted">{r.hint}</span> : null}
-              {r.badge ? <Chip tone={r.badge.tone}>{r.badge.text}</Chip> : null}
-              <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+            <Link key={r.href} href={r.href} className={cn(rowCls, r.inSidebar && "md:hidden")}>
+              {tile(r.icon)}
+              <span className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{r.label}</span>
+              {r.hint ? <span className="max-w-[40%] truncate text-[15px] font-semibold tabular-nums">{r.hint}</span> : null}
+              {r.badge ? <StatusBadge status={r.badge.status} label={r.badge.text} /> : null}
+              <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
             </Link>
           ))}
-        </Card>
+        </div>
       </section>
     )
   }
@@ -68,22 +72,16 @@ export default function MorePage() {
   return (
     <div className="mx-auto w-full md:max-w-[520px]">
       <PageHeader title={t("nav.more")} description={me?.user.email} />
-      <div className="space-y-5">
+      <div className="space-y-6">
         {group(t("more.group.business"), business)}
         {group(t("more.group.settings"), settings)}
-        <Card className="divide-y divide-hairline overflow-hidden">
-          <label className="flex min-h-[50px] items-center gap-3 px-4 py-3">
-            <Globe className="size-5 text-muted" aria-hidden />
-            <span className="flex-1 font-semibold">{t("language.label")}</span>
-            <select value={locale} onChange={(e) => setLocale(e.target.value as any)} className="h-10 rounded-xl border border-input-edge bg-white px-3 text-sm">
-              {LOCALE_LIST.map((l) => <option key={l} value={l}>{LANGUAGE_LABELS[l]}</option>)}
-            </select>
-          </label>
-          <button type="button" onClick={signOut} className="flex min-h-[50px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-neutral-surface">
-            <LogOut className="size-5 text-muted" aria-hidden />
-            <span className="font-semibold">{t("action.signOut")}</span>
+        <div className="overflow-hidden rounded-[20px] bg-white">
+          <RegionLanguageRow className={rowCls} />
+          <button type="button" onClick={signOut} className={rowCls}>
+            {tile(LogOut)}
+            <span className="text-base font-semibold leading-[22px]">{t("action.signOut")}</span>
           </button>
-        </Card>
+        </div>
       </div>
     </div>
   )

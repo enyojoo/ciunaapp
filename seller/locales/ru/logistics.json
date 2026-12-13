@@ -175,5 +175,19 @@
   "errors.CARRIER_NAME_REQUIRED": "Введите название перевозчика.",
   "errors.DELIVERY_FEE_INVALID": "Введите стоимость числом, например 300.",
   "errors.DELIVERY_FEE_CURRENCY_INVALID": "Выберите валюту для стоимости.",
-  "errors.TRACKING_URL_INVALID": "Введите ссылку, которая начинается с https://."
+  "errors.TRACKING_URL_INVALID": "Введите ссылку, которая начинается с https://.",
+  "pickup.row.meta": "{name} · слоты по {slot} мин · {cap} на слот",
+  "pickup.live": "Активна",
+  "fulfil.hours.title": "Часы работы · {tz}",
+  "fulfil.accepting": "Сейчас принимаю заказы",
+  "fulfil.hours.none": "Часы работы не заданы",
+  "arrange.asked": "Что просил покупатель",
+  "arrange.eta.placeholder": "Сегодня 16:00–17:00",
+  "arrange.note.buyer": "Заметка для покупателя",
+  "arrange.note.placeholder": "Курьер позвонит",
+  "arrange.guide": "Как отправить",
+  "arrange.arranged": "Доставка оформлена",
+  "arrange.hero.cost": "Покупатель платит перевозчику {amount}",
+  "handover.ask": "Попросите у {name} код",
+  "handover.confirmCode": "Подтвердить выдачу"
 }

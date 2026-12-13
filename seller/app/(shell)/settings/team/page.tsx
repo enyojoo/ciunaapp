@@ -1,41 +1,40 @@
 "use client"
 import * as React from "react"
-import { Copy, Trash2 } from "@ciuna/ui-web"
-import { Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, EmptyState, Field, Input, PageHeader, Select, Skeleton, useToast } from "@ciuna/ui-web"
+import Link from "next/link"
+import { Plus, UserRound } from "@ciuna/ui-web"
+import { Button, ConfirmDialog, PageHeader, Sheet, Skeleton, StatusBadge, useToast } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api, ApiError } from "@/lib/api"
 import { useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
+import { Avatar, BackLink, Group, ListRow, PayRow } from "@/components/money/ui"
+import { ASSIGNABLE_ROLES, rolePermKey } from "@/components/team/roles"
 
-interface Team { members: Array<{ user_id: string; role: string; users: { email: string; first_name: string | null; last_name: string | null } | null }>; invites: Array<{ id: string; email: string; role: string; expires_at: string }> }
+interface Member { user_id: string; role: string; users: { email: string; first_name: string | null; last_name: string | null } | null }
+interface Team { members: Member[]; invites: Array<{ id: string; email: string; role: string; expires_at: string }> }
 
+/** Team: the owner, managers and staff, then pending invites. A person opens a sheet where each role says in plain words what it can do. */
 export default function TeamPage() {
   const { merchant, can, me } = useSeller()
   const { t } = useT()
   const errText = useErrorText()
   const toast = useToast()
   const team = useQuery<Team>(can("team") ? "team" : null, () => api("/api/merchant/team"))
-  const [email, setEmail] = React.useState("")
-  const [role, setRole] = React.useState("staff")
-  const [busy, setBusy] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  const [editing, setEditing] = React.useState<Member | null>(null)
+  const [pick, setPick] = React.useState("staff")
+  const [saving, setSaving] = React.useState(false)
   const [removing, setRemoving] = React.useState<string | null>(null)
   if (!merchant) return null
   if (!can("team")) return <SellerNoAccess />
 
-  async function invite(e: React.FormEvent) {
-    e.preventDefault()
-    setBusy(true); setError(null)
-    try {
-      const { invite } = await api<{ invite: { token: string } }>("/api/merchant/team/invites", { method: "POST", json: { email, role } })
-      const link = `${window.location.origin}/onboarding?invite=${invite.token}`
-      try { await navigator.clipboard.writeText(link); toast.show(t("team.invite.copied")) } catch { toast.show(link) }
-      setEmail(""); await team.reload()
-    } catch (err) { setError(errText(err instanceof ApiError ? err.code : undefined)) } finally { setBusy(false) }
-  }
-  async function changeRole(userId: string, r: string) {
-    try { await api(`/api/merchant/team/members/${userId}`, { method: "PATCH", json: { role: r } }); await team.reload() } catch (err) { toast.show(errText(err instanceof ApiError ? err.code : undefined), "error") }
+  const nameOf = (m: Member) => [m.users?.first_name, m.users?.last_name].filter(Boolean).join(" ") || m.users?.email || ""
+
+  function open(m: Member) { setEditing(m); setPick(m.role) }
+  async function saveRole() {
+    if (!editing) return
+    setSaving(true)
+    try { await api(`/api/merchant/team/members/${editing.user_id}`, { method: "PATCH", json: { role: pick } }); await team.reload(); setEditing(null) } catch (err) { toast.show(errText(err instanceof ApiError ? err.code : undefined), "error") } finally { setSaving(false) }
   }
   async function remove() {
     if (!removing) return
@@ -45,50 +44,47 @@ export default function TeamPage() {
 
   return (
     <>
-      <PageHeader title={t("team.title")} description={t("team.subtitle")} />
-      <div className="space-y-4">
-        <Card>
-          <CardHeader title={t("team.invite")} description={t("team.role.hint")} />
-          <CardBody>
-            <form onSubmit={invite} className="grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end" noValidate>
-              <Field label={t("auth.email")}><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-              <Field label={t("team.role")}><Select value={role} onChange={(e) => setRole(e.target.value)}>{["manager", "staff", "finance"].map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</Select></Field>
-              <Button type="submit" busy={busy} disabled={!email}>{t("team.invite.cta")}</Button>
-            </form>
-            {error ? <div className="mt-3"><Banner tone="destructive" title={error} /></div> : null}
-          </CardBody>
-        </Card>
-
-        <Card className="divide-y divide-hairline">
-          {team.loading && !team.data ? <div className="p-4"><Skeleton className="h-16" /></div> : null}
-          {team.data?.members.map((m) => {
+      <PageHeader
+        back={<BackLink href="/more" label={t("action.back")} />}
+        title={t("team.title")}
+        action={<Button asChild size="sm"><Link href="/settings/team/invite"><Plus aria-hidden />{t("team.inviteShort")}</Link></Button>}
+      />
+      {team.loading && !team.data ? <Skeleton className="h-40 rounded-[20px]" /> : null}
+      {team.data ? (
+        <Group>
+          {team.data.members.map((m) => {
             const isMe = m.user_id === me?.user.id
-            const name = [m.users?.first_name, m.users?.last_name].filter(Boolean).join(" ") || m.users?.email
+            const editable = m.role !== "owner" && !isMe
             return (
-              <div key={m.user_id} className="flex flex-wrap items-center gap-3 p-4">
-                <div className="min-w-0 flex-1"><p className="truncate font-semibold">{name}{isMe ? ` · ${t("team.you")}` : ""}</p><p className="truncate text-sm text-muted">{m.users?.email}</p></div>
-                {m.role === "owner" || isMe ? <span className="text-sm font-semibold text-muted">{t(`role.${m.role}`)}</span> : (
-                  <>
-                    <Select aria-label={t("team.role")} className="w-36" value={m.role} onChange={(e) => changeRole(m.user_id, e.target.value)}>{["manager", "staff", "finance"].map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</Select>
-                    <button type="button" aria-label={t("team.remove")} onClick={() => setRemoving(m.user_id)} className="flex size-10 items-center justify-center rounded-full text-destructive-text hover:bg-destructive-surface"><Trash2 className="size-4" /></button>
-                  </>
-                )}
-              </div>
+              <ListRow
+                key={m.user_id}
+                lead={<Avatar name={nameOf(m)} size={44} />}
+                title={`${nameOf(m)}${isMe ? ` · ${t("team.you")}` : ""}`}
+                meta={t(`role.${m.role}`)}
+                chevron={editable}
+                onClick={editable ? () => open(m) : undefined}
+              />
             )
           })}
-        </Card>
+          {team.data.invites.map((i) => (
+            <ListRow key={i.id} lead={<Avatar name={i.email} size={44} />} title={i.email} meta={t("team.invitedRole", { role: t(`role.${i.role}`) })} badge={<StatusBadge status="pending" label={t("team.pendingBadge")} />} />
+          ))}
+        </Group>
+      ) : null}
 
-        {team.data?.invites.length ? (
-          <Card>
-            <CardHeader title={t("team.pending")} />
-            <ul className="divide-y divide-hairline">
-              {team.data.invites.map((i) => (
-                <li key={i.id} className="flex items-center justify-between gap-3 p-4"><span className="truncate">{i.email}</span><span className="text-sm text-muted">{t(`role.${i.role}`)}</span></li>
-              ))}
-            </ul>
-          </Card>
-        ) : null}
-      </div>
+      <Sheet
+        open={Boolean(editing)}
+        onOpenChange={(o) => { if (!o) setEditing(null) }}
+        title={t("team.roleFor", { name: editing ? nameOf(editing) : "" })}
+        footer={<Button size="lg" className="w-full" busy={saving} disabled={!editing || pick === editing.role} onClick={saveRole}>{t("team.role.save")}</Button>}
+      >
+        <div className="space-y-2.5">
+          <div role="radiogroup" aria-label={t("team.role")} className="space-y-2.5">
+            {ASSIGNABLE_ROLES.map((r) => <PayRow key={r} icon={<UserRound />} title={t(`role.${r}`)} meta={t(rolePermKey(r))} selected={pick === r} onClick={() => setPick(r)} />)}
+          </div>
+          <Button variant="danger-quiet" className="w-full" onClick={() => { const id = editing?.user_id ?? null; setEditing(null); setRemoving(id) }}>{t("team.remove")}</Button>
+        </div>
+      </Sheet>
       <ConfirmDialog open={Boolean(removing)} onOpenChange={(o) => !o && setRemoving(null)} title={t("team.remove.q")} confirmLabel={t("team.remove")} cancelLabel={t("action.cancel")} destructive onConfirm={remove} />
     </>
   )

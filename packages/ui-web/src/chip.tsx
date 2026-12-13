@@ -16,7 +16,7 @@ export function Chip({ children, tone = "neutral", selected, onClick, onRemove, 
   const base = cn("inline-flex items-center gap-1.5 rounded-full text-xs font-semibold [&_svg]:size-3.5", className)
   if (onClick) {
     return (
-      <button type="button" aria-pressed={!!selected} onClick={onClick} className={cn(base, "h-9 border px-3.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", selected ? "border-primary bg-primary text-primary-foreground" : "border-input-edge bg-white text-ink hover:bg-neutral-surface")}>
+      <button type="button" aria-pressed={!!selected} onClick={onClick} className={cn(base, "min-h-9 border px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", selected ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")}>
         {icon}
         {children}
       </button>

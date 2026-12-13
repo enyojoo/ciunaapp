@@ -22,11 +22,12 @@ export default function ForgotPage() {
   }
 
   return (
-    <AuthShell title={t("auth.forgot.title")} subtitle={t("auth.forgot.subtitle")} footer={<Link href="/login" className="font-semibold text-primary-text">{t("auth.forgot.back")}</Link>}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <AuthShell title={t("auth.forgot.title")} subtitle={t("auth.forgot.subtitle")} back="/login">
+      <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
         {sent ? <Banner tone="success" title={t("auth.forgot.sent")} /> : null}
-        <Field label={t("auth.email")}><Input type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setSent(false) }} required /></Field>
+        <Field label={t("auth.email")}><Input type="email" autoComplete="email" inputMode="email" placeholder={t("auth.email.ph")} value={email} onChange={(e) => { setEmail(e.target.value); setSent(false) }} required /></Field>
         <Button type="submit" size="lg" className="w-full" busy={busy} disabled={!email}>{t("auth.forgot.cta")}</Button>
+        <Button asChild variant="ghost" className="w-full"><Link href="/login">{t("auth.forgot.back")}</Link></Button>
       </form>
     </AuthShell>
   )

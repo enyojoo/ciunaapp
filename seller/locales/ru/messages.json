@@ -31,5 +31,18 @@
   "errors.RATE_LIMITED": "Вы отправляете сообщения слишком часто. Подождите немного и повторите.",
   "errors.MESSAGE_EMPTY": "Напишите сообщение перед отправкой.",
   "errors.MESSAGE_TOO_LONG": "Сообщение слишком длинное. Уложитесь в 2000 символов.",
-  "errors.CHAT_UNAVAILABLE": "Чат по этому заказу недоступен."
+  "errors.CHAT_UNAVAILABLE": "Чат по этому заказу недоступен.",
+  "messages.filter.all": "Все",
+  "messages.filter.unread": "Непрочитанные",
+  "messages.filter.none": "Непрочитанных сообщений нет",
+  "messages.nudge": "Ответьте в течение 5 минут, чтобы сохранить значок быстрого ответа.",
+  "messages.context.order": "Заказ {id}",
+  "messages.context.booking": "Запись {id}",
+  "messages.viewBooking": "Открыть запись",
+  "messages.ago.min": "{count} мин",
+  "messages.ago.h": "{count} ч",
+  "messages.ago.d": "{count} дн",
+  "messages.quick.ready": "Будет готово через 20 минут",
+  "messages.quick.stock": "Нет в наличии",
+  "messages.quick.late": "Задерживаюсь"
 }

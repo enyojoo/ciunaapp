@@ -1,7 +1,8 @@
 "use client"
 import * as React from "react"
 import { AlertCircle, Trash2 } from "@ciuna/ui-web"
-import { Banner, Button, ConfirmDialog, Field, Input, Select, Sheet, SidePanel, Switch, Textarea, useToast } from "@ciuna/ui-web"
+import { Banner, Button, Chip, ConfirmDialog, Field, Input, Select, Sheet, SidePanel, Switch, Textarea, useToast } from "@ciuna/ui-web"
+import { BoxedInput } from "@/components/flow/parts"
 import { ApiError } from "@/lib/api"
 import { invalidate } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
@@ -80,7 +81,6 @@ export function PickupPointEditor({ open, point, tz, onClose }: { open: boolean;
   const title = t(point ? "pickup.editor.edit" : "pickup.editor.new")
   const footer = (
     <>
-      <Button type="button" variant="secondary" size="lg" onClick={requestClose} disabled={busy}>{t("action.cancel")}</Button>
       <Button type="button" size="lg" busy={busy} disabled={attempted && count > 0} onClick={save}>{attempted && count > 0 ? t(count === 1 ? "pickup.fix.one" : "pickup.fix.other", { n: count }) : t("pickup.save")}</Button>
     </>
   )
@@ -88,37 +88,33 @@ export function PickupPointEditor({ open, point, tz, onClose }: { open: boolean;
   const body = (
     <div className="space-y-4">
       {banner ? <Banner tone="destructive" title={banner} /> : null}
-      <Field label={t("pickup.field.name")} required error={err("name")}><Input className="h-12 md:h-11" value={draft.name} maxLength={80} onChange={(e) => set({ name: e.target.value }, "name")} /></Field>
-      <Field label={t("pickup.field.address")} required error={err("address")}><Input className="h-12 md:h-11" value={draft.address} maxLength={300} onChange={(e) => set({ address: e.target.value }, "address")} /></Field>
+      <Field label={t("pickup.field.name")} required error={err("name")}><Input value={draft.name} maxLength={80} onChange={(e) => set({ name: e.target.value }, "name")} /></Field>
+      <Field label={t("pickup.field.address")} required error={err("address")}><BoxedInput icon="pin" value={draft.address} maxLength={300} onChange={(e) => set({ address: e.target.value }, "address")} /></Field>
       <Field label={t("pickup.field.note")} hint={t("pickup.field.noteHint")}><Textarea rows={3} value={draft.note} maxLength={500} onChange={(e) => set({ note: e.target.value })} /></Field>
 
       <section aria-labelledby="pp-hours" className="space-y-2">
-        <h3 id="pp-hours" className="text-sm font-semibold text-ink">{t("pickup.hours.title")}</h3>
-        <p className="text-sm text-muted">{t("pickup.hours.hint", { tz })}</p>
+        <h3 id="pp-hours" className="text-xs font-semibold uppercase tracking-[.04em] text-ink-2">{t("pickup.hours.title")}</h3>
+        <p className="text-[13px] leading-[18px] text-ink-2">{t("pickup.hours.hint", { tz })}</p>
         <HoursEditor value={draft.sched} onChange={(sched) => set({ sched }, "hours")} />
         {err("hours") ? <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive-text"><AlertCircle className="size-4 shrink-0" aria-hidden />{err("hours")}</p> : null}
       </section>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold text-ink">{t("pickup.field.slot")}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {([15, 30, 60] as const).map((m) => (
-            <label key={m} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border text-[15px] font-semibold has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${draft.slotMinutes === m ? "border-primary-border bg-primary-tint text-primary-text" : "border-input-edge bg-white text-ink"}`}>
-              <input type="radio" name="slot-minutes" className="sr-only" checked={draft.slotMinutes === m} onChange={() => set({ slotMinutes: m }, "slot")} />
-              {t("pickup.slot.option", { m })}
-            </label>
-          ))}
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-[.04em] text-ink-2">{t("pickup.field.slot")}</legend>
+        <div className="flex flex-wrap gap-2" role="radiogroup">
+          {([15, 30, 60] as const).map((m) => <Chip key={m} selected={draft.slotMinutes === m} onClick={() => set({ slotMinutes: m }, "slot")}>{t("pickup.slot.option", { m })}</Chip>)}
         </div>
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("pickup.field.prep")} hint={t("pickup.field.prepHint")} error={err("prep")}><Input className="h-12 md:h-11" inputMode="numeric" value={draft.prep} onChange={(e) => set({ prep: e.target.value }, "prep")} /></Field>
-        <Field label={t("pickup.field.days")} hint={t("pickup.field.daysHint")} error={err("days")}>
-          <Select className="h-12 md:h-11" value={draft.days} onChange={(e) => set({ days: e.target.value }, "days")}>
-            {Array.from({ length: 14 }, (_, i) => <option key={i} value={String(i + 1)}>{t("pickup.days.option", { n: i + 1 })}</option>)}
-          </Select>
-        </Field>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Field label={t("pickup.field.prep")} error={err("prep")}><Input inputMode="numeric" value={draft.prep} onChange={(e) => set({ prep: e.target.value }, "prep")} /></Field>
+        <Field label={t("pickup.field.capacity")} error={err("capacity")}><Input inputMode="numeric" value={draft.capacity} onChange={(e) => set({ capacity: e.target.value }, "capacity")} /></Field>
       </div>
-      <Field label={t("pickup.field.capacity")} hint={t("pickup.field.capacityHint")} error={err("capacity")}><Input className="h-12 md:h-11" inputMode="numeric" value={draft.capacity} onChange={(e) => set({ capacity: e.target.value }, "capacity")} /></Field>
+      <p className="-mt-2 text-[13px] leading-[18px] text-ink-2">{t("pickup.field.prepHint")} {t("pickup.field.capacityHint")}</p>
+      <Field label={t("pickup.field.days")} hint={t("pickup.field.daysHint")} error={err("days")}>
+        <Select value={draft.days} onChange={(e) => set({ days: e.target.value }, "days")}>
+          {Array.from({ length: 14 }, (_, i) => <option key={i} value={String(i + 1)}>{t("pickup.days.option", { n: i + 1 })}</option>)}
+        </Select>
+      </Field>
 
       <div role="status" className="rounded-2xl bg-neutral-surface p-4">
         <p className="text-sm font-semibold text-ink">{t("pickup.preview.label")}</p>

@@ -152,5 +152,11 @@
   "more.verification.verified": "已验证",
   "more.team.count": "{count} 人",
   "more.team.count.one": "1 人",
-  "errors.COUNTRY_LOCKED": "提交申请后无法更改注册国家。如有错误，请联系客服。"
+  "errors.COUNTRY_LOCKED": "提交申请后无法更改注册国家。如有错误，请联系客服。",
+  "region.title": "地区和语言",
+  "region.region": "地区",
+  "region.language": "语言",
+  "region.search": "搜索语言",
+  "region.none": "没有匹配的语言。",
+  "region.selected": "已选择"
 }

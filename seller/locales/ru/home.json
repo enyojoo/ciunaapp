@@ -11,5 +11,18 @@
   "more.expertProfile": "Профиль эксперта",
   "more.verification": "Проверка и документы",
   "more.fulfillment": "Самовывоз и доставка",
-  "more.team": "Команда"
+  "more.team": "Команда",
+  "home.needsNow": "Требует внимания сейчас",
+  "home.needs.new.one": "1 новый заказ",
+  "home.needs.new.other": "Новых заказов: {count}",
+  "home.needs.lowStock.one": "1 позиция заканчивается",
+  "home.needs.lowStock.other": "Заканчиваются позиции: {count}",
+  "home.action.review": "Проверить",
+  "home.action.open": "Открыть",
+  "home.action.restock": "Пополнить",
+  "home.stat.orders": "Сегодня · заказы",
+  "home.stat.bookings": "Сегодня · записи",
+  "home.stat.net": "Сегодня · чистыми",
+  "home.delta.up": "+{count} к вчера",
+  "home.delta.down": "−{count} к вчера"
 }

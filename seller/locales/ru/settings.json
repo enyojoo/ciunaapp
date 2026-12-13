@@ -56,5 +56,16 @@
   "notif.kind.message_new": "Новые сообщения от покупателей",
   "notif.kind.listing_review": "Результаты проверки товаров",
   "onb.country.locked": "Нельзя изменить после отправки заявки.",
-  "nav.main": "Основная навигация"
+  "nav.main": "Основная навигация",
+  "team.inviteShort": "Пригласить",
+  "team.perm.manager": "Заказы, каталог, часы, сообщения и доходы. Без выплат и команды.",
+  "team.perm.staff": "Заказы, каталог, часы и сообщения. Без доходов, выплат и команды.",
+  "team.perm.finance": "Заказы, доходы и выплаты. Без каталога и команды.",
+  "team.invite.expires": "Они получат ссылку, которая действует 7 дней.",
+  "team.invitedRole": "{role} · приглашён",
+  "team.pendingBadge": "Ожидает",
+  "team.roleFor": "Роль для {name}",
+  "team.role.save": "Сохранить роль",
+  "notif.group.orders": "Заказы",
+  "notif.group.other": "Другое"
 }

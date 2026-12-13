@@ -1,14 +1,15 @@
 "use client"
 import * as React from "react"
-import { AlertCircle, CheckCircle2, ExternalLink, Phone } from "@ciuna/ui-web"
+import { AlertCircle, Clock, Icon, MapPin, MessageSquare, Truck, UserRound } from "@ciuna/ui-web"
 import { formatMoneyDisplay } from "@ciuna/shared"
-import { Button, Card, CardBody, CardHeader, Chip, ConfirmDialog, Field, Input, Select, Textarea, cn } from "@ciuna/ui-web"
+import { Button, Chip, ConfirmDialog, Field, Input, Select } from "@ciuna/ui-web"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { useGuideText } from "@/lib/carrier-guides"
 import { CURRENCIES } from "@/components/catalog/csv"
 import { num } from "@/components/catalog/shared"
-import { CarrierGuide, type GuideCarrier } from "./carrier-guide"
+import { CarrierGuideSheet, type GuideCarrier } from "./carrier-guide"
+import { Group, Row } from "./detail-parts"
 import { type DeliveryArrangement, type SellerOrder } from "./format"
 import { useOrderAction } from "./use-order-action"
 
@@ -18,16 +19,14 @@ export function RequestCard({ order }: { order: SellerOrder }) {
   const dr = order.deliveryRequest
   if (!dr) return null
   const window = t(`orders.request.window.${["any", "morning", "afternoon", "evening"].includes(dr.window) ? dr.window : "any"}`)
+  const phone = order.customer.phone
   return (
-    <Card>
-      <CardHeader title={t("orders.request.title")} />
-      <CardBody className="space-y-1.5 text-[15px]">
-        <p>{order.delivery.address ?? t("orders.noAddress")}</p>
-        {order.customer.phone ? <a href={`tel:${order.customer.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-12 items-center gap-2 rounded-lg text-primary-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"><Phone className="size-4" aria-hidden />{order.customer.phone}</a> : null}
-        <p className="text-muted">{t("orders.request.windowLine", { window })}</p>
-        {dr.note ? <p className="whitespace-pre-wrap text-muted">{t("orders.request.noteLine", { note: dr.note })}</p> : null}
-      </CardBody>
-    </Card>
+    <Group title={t("arrange.asked")}>
+      <Row icon={<MapPin aria-hidden />} title={order.delivery.address ?? t("orders.noAddress")} />
+      <Row icon={<Clock aria-hidden />} title={window} />
+      {phone || order.customer.name ? <Row icon={<UserRound aria-hidden />} title={`${order.customer.name ?? t("orders.customer.unknown")}${phone ? ` · ${phone}` : ""}`} meta={phone ? t("orders.tapToCall") : undefined} href={phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined} /> : null}
+      {dr.note ? <Row icon={<MessageSquare aria-hidden />} title={<span className="font-medium">{dr.note}</span>} /> : null}
+    </Group>
   )
 }
 
@@ -61,6 +60,7 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
   const [form, setForm] = React.useState<Form>(() => formOf(arrangement, currency, ownLabels))
   const [errors, setErrors] = React.useState<Partial<Record<"carrier" | "other" | "fee" | "link", string>>>({})
   const [confirm, setConfirm] = React.useState(false)
+  const [guideOpen, setGuideOpen] = React.useState(false)
   const canArrange = (order.actions as string[]).includes("arrange_delivery")
   const canDeliver = (order.actions as string[]).includes("fulfill")
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }))
@@ -102,60 +102,62 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
 
   if (showForm) {
     return (
-      <Card id="arrange-delivery">
-        <CardHeader title={editing ? t("arrange.editing") : t("arrange.title")} description={editing ? t("arrange.editing.hint") : t("arrange.help")} />
-        <CardBody className="space-y-4">
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-ink">{t("arrange.carrier")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {chips.map((c) => <Chip key={c.key} selected={form.carrier === c.key} onClick={() => set({ carrier: c.key })}>{c.label}</Chip>)}
-            </div>
-            {errors.carrier ? <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm text-destructive-text"><AlertCircle className="size-4" aria-hidden />{err("carrier")}</p> : null}
-          </fieldset>
-          {form.carrier === "other" ? <Field label={t("arrange.carrier.name")} required error={err("other")}><Input className="h-12 md:h-11" maxLength={80} value={form.other} onChange={(e) => set({ other: e.target.value })} /></Field> : null}
-          <div className="grid grid-cols-[1fr_7rem] gap-3">
-            <Field label={`${t("arrange.cost")} (${t("arrange.optional")})`} hint={t("arrange.cost.hint")} error={err("fee")}><Input className="h-12 md:h-11" inputMode="decimal" value={form.fee} onChange={(e) => set({ fee: e.target.value })} /></Field>
-            <Field label={t("catalog.field.currency")}>
-              <Select className="h-12 md:h-11" value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-                {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
-              </Select>
-            </Field>
+      <section id="arrange-delivery" className="space-y-3.5">
+        <div>
+          <h2 className="text-lg font-[650] leading-6 text-ink">{editing ? t("arrange.editing") : t("arrange.title")}</h2>
+          <p className="mt-0.5 text-[13px] font-medium leading-[18px] text-ink-2">{editing ? t("arrange.editing.hint") : t("arrange.help")}</p>
+        </div>
+        <fieldset>
+          <legend className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2">{t("arrange.carrier")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {chips.map((c) => <Chip key={c.key} selected={form.carrier === c.key} onClick={() => set({ carrier: c.key })}>{c.label}</Chip>)}
           </div>
-          <Field label={t("arrange.eta")} hint={t("arrange.eta.hint")}><Input className="h-12 md:h-11" maxLength={120} value={form.eta} onChange={(e) => set({ eta: e.target.value })} /></Field>
-          <Field label={`${t("arrange.link")} (${t("arrange.optional")})`} hint={t("arrange.link.hint")} error={err("link")}><Input className="h-12 md:h-11" inputMode="url" placeholder="https://" value={form.link} onChange={(e) => set({ link: e.target.value })} /></Field>
-          <Field label={`${t("arrange.note")} (${t("arrange.optional")})`}><Textarea rows={3} maxLength={500} value={form.note} onChange={(e) => set({ note: e.target.value })} /></Field>
-          {form.carrier && form.carrier !== "other" ? <CarrierGuide carrier={form.carrier} /> : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            {editing ? <Button type="button" variant="secondary" size="lg" disabled={busy !== null} onClick={() => { setEditing(false); setErrors({}); setForm(formOf(arrangement, currency, ownLabels)) }}>{t("action.cancel")}</Button> : null}
-            <Button type="button" size="lg" busy={busy === `${order.id}:arrange_delivery`} onClick={send}>{editing ? t("arrange.update") : t("arrange.send")}</Button>
-          </div>
-        </CardBody>
-      </Card>
+          {errors.carrier ? <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm text-destructive-text"><AlertCircle className="size-4" aria-hidden />{err("carrier")}</p> : null}
+        </fieldset>
+        {form.carrier === "other" ? <Field label={t("arrange.carrier.name")} required error={err("other")}><Input maxLength={80} value={form.other} onChange={(e) => set({ other: e.target.value })} /></Field> : null}
+        <div className="grid grid-cols-[1fr_7rem] gap-3">
+          <Field label={`${t("arrange.cost")} (${t("arrange.optional")})`} hint={t("arrange.cost.hint")} error={err("fee")}><Input inputMode="decimal" value={form.fee} onChange={(e) => set({ fee: e.target.value })} /></Field>
+          <Field label={t("catalog.field.currency")}>
+            <Select value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
+              {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
+            </Select>
+          </Field>
+        </div>
+        <Field label={t("arrange.eta")}><Input maxLength={120} placeholder={t("arrange.eta.placeholder")} value={form.eta} onChange={(e) => set({ eta: e.target.value })} /></Field>
+        <Field label={t("arrange.link")} error={err("link")}><Input inputMode="url" placeholder="https://" value={form.link} onChange={(e) => set({ link: e.target.value })} /></Field>
+        <Field label={t("arrange.note.buyer")}><Input maxLength={500} placeholder={t("arrange.note.placeholder")} value={form.note} onChange={(e) => set({ note: e.target.value })} /></Field>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button type="button" variant="secondary" size="lg" onClick={() => setGuideOpen(true)}>{t("arrange.guide")}</Button>
+          {editing ? <Button type="button" variant="secondary" size="lg" disabled={busy !== null} onClick={() => { setEditing(false); setErrors({}); setForm(formOf(arrangement, currency, ownLabels)) }}>{t("action.cancel")}</Button> : null}
+          <Button type="button" size="lg" className="min-w-0 flex-1" busy={busy === `${order.id}:arrange_delivery`} onClick={send}>{editing ? t("arrange.update") : t("arrange.send")}</Button>
+        </div>
+        <CarrierGuideSheet open={guideOpen} onOpenChange={setGuideOpen} />
+      </section>
     )
   }
 
   if (!arrangement) return null
-  const sentAt = arrangement.arrangedAt ? new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(new Date(arrangement.arrangedAt)) : null
+  const heroLine = [
+    arrangement.feeAmount != null && arrangement.feeCurrency ? t("arrange.hero.cost", { amount: formatMoneyDisplay(arrangement.feeAmount, arrangement.feeCurrency) }) : null,
+    arrangement.etaText ? t("arrange.seen.eta", { eta: arrangement.etaText }) : null,
+  ].filter(Boolean).join(" · ")
+  const host = (() => { try { return arrangement.trackingUrl ? new URL(arrangement.trackingUrl).host + "/···" : null } catch { return arrangement.trackingUrl } })()
   return (
-    <Card id="arrange-delivery">
-      <CardHeader title={t("arrange.title")} action={<Chip tone="success" icon={<CheckCircle2 aria-hidden />}>{t("arrange.sent")}</Chip>} description={sentAt ? t("arrange.sentAt", { time: sentAt }) : undefined} />
-      <CardBody className="space-y-4">
-        <div className="rounded-2xl bg-neutral-surface p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("arrange.buyerSees")}</p>
-          <p className="mt-2 text-[15px] font-semibold text-ink">{t("arrange.seen.title", { carrier: arrangement.carrier })}</p>
-          {arrangement.etaText ? <p className="text-[15px] text-ink">{t("arrange.seen.eta", { eta: arrangement.etaText })}</p> : null}
-          {arrangement.feeAmount != null && arrangement.feeCurrency ? <p className="text-[15px] text-ink">{t("arrange.seen.cost", { amount: formatMoneyDisplay(arrangement.feeAmount, arrangement.feeCurrency) })}</p> : null}
-          {arrangement.note ? <p className="mt-1 whitespace-pre-wrap text-[15px] text-muted">{arrangement.note}</p> : null}
-          {arrangement.trackingUrl ? <a href={arrangement.trackingUrl} target="_blank" rel="noopener noreferrer" className={cn("mt-2 inline-flex min-h-12 items-center gap-1.5 text-[15px] font-semibold text-primary-text underline-offset-4 hover:underline")}><ExternalLink className="size-4" aria-hidden />{t("arrange.seen.track")}</a> : null}
-        </div>
-        {canArrange || canDeliver ? (
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            {canArrange ? <Button type="button" variant="secondary" size="lg" onClick={() => { setForm(formOf(arrangement, currency, ownLabels)); setErrors({}); setEditing(true) }}>{t("arrange.edit")}</Button> : null}
-            {canDeliver ? <Button type="button" size="lg" onClick={() => setConfirm(true)}>{t("arrange.delivered")}</Button> : null}
-          </div>
-        ) : null}
-      </CardBody>
+    <section id="arrange-delivery" className="space-y-3.5">
+      <div className="rounded-[28px] bg-[#171A22] p-5 text-white">
+        <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-[#C5CAD6]">{t("arrange.arranged")}</p>
+        <p className="text-2xl font-bold leading-[30px]">{arrangement.carrier}</p>
+        {heroLine ? <p className="mt-1.5 text-sm text-[#C5CAD6]">{heroLine}</p> : null}
+        {arrangement.note ? <p className="mt-1.5 whitespace-pre-wrap text-sm text-[#C5CAD6]">{arrangement.note}</p> : null}
+      </div>
+      {arrangement.trackingUrl || canArrange ? (
+        <Group>
+          {arrangement.trackingUrl ? <Row icon={<Truck aria-hidden />} title={t("arrange.link")} meta={host} href={arrangement.trackingUrl} external /> : null}
+          {canArrange ? <Row icon={<Icon name="edit" size={20} />} title={t("arrange.edit")} onClick={() => { setForm(formOf(arrangement, currency, ownLabels)); setErrors({}); setEditing(true) }} /> : null}
+        </Group>
+      ) : null}
+      {canDeliver ? <Button type="button" size="lg" className="w-full" onClick={() => setConfirm(true)}>{t("arrange.delivered")}</Button> : null}
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title={t("arrange.delivered.title", { id: order.publicId })} description={t("arrange.delivered.body", { name: order.customer.name ?? t("handover.buyerFallback") })} confirmLabel={t("arrange.delivered")} cancelLabel={t("arrange.delivered.keep")} busy={busy === `${order.id}:fulfill`} onConfirm={deliver} />
-    </Card>
+    </section>
   )
 }

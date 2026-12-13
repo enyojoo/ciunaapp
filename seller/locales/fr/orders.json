@@ -102,5 +102,18 @@
   "orders.filter": "Filtrer les commandes",
   "orders.filter.today": "Aujourd'hui",
   "orders.filter.delivery": "Livraison",
-  "orders.filter.pickup": "Retrait"
+  "orders.filter.pickup": "Retrait",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "Accepter sous {time}",
+  "orders.readyBy": "Prêt pour {time}",
+  "orders.waiting": "En attente depuis {time}",
+  "orders.deliveryBy": "Livraison pour {time}",
+  "orders.pickupBy": "Retrait pour {time}",
+  "orders.earnAfterFeeLabel": "Vous gagnez après commission",
+  "orders.tapToCall": "Appuyez pour appeler",
+  "orders.hero.new": "Nouvelle commande",
+  "orders.hero.released": "Elle est ensuite proposée à un autre vendeur.",
+  "orders.openFull": "Ouvrir la commande",
+  "orders.reject.chip.busy": "Trop occupé en ce moment"
 }

@@ -1,24 +1,22 @@
 "use client"
 import * as React from "react"
-import { Receipt, Hourglass, CheckCircle2, Undo2 } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Card, EmptyState, Skeleton, StatusBadge, Tabs, cn } from "@ciuna/ui-web"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Receipt } from "@ciuna/ui-web"
+import { Amount, Banner, Button, EmptyState, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
-import { EARNING_STATUS_TONE_WORD, useDate } from "./format"
-import { statementStatusParam, type StatementTab } from "./logic"
+import { Group, ListRow } from "@/components/money/ui"
+import { EARNING_STATUS_TONE_WORD, PAYOUT_STATUS_KEY, useDay } from "./format"
+import { grossOf, methodName, orderNo, payoutCounts, payoutDate, type EarningItem, type Payout } from "./data"
 
-export interface EarningItem {
-  id: string; order_id: string; currency: string; subtotal: number; delivery_fee: number; commission: number; net: number
-  status: "pending" | "available" | "reversed"; fulfilled_at: string; release_at: string | null; released_at: string | null
-  marketplace_orders: { public_id: string; line: string } | null
-  /** Optional until the API exposes it (order_fees snapshot): the commission rule that produced the fee, e.g. "Food 8%". */
-  fee_rule?: { line?: string | null; source?: string; percent?: number | null; fixed?: number | null; currency?: string | null } | string | null
-  /** Optional: why a reversed row was reversed. */
-  reversed_reason?: string | null
-}
+export type { EarningItem } from "./data"
+
 const LINE_KEY: Record<string, string> = { food: "earnings.rule.food", mart: "earnings.rule.mart", experts: "earnings.rule.experts" }
+type Tr = (k: string, v?: Record<string, string | number>) => string
+
 /** "Food 8%", "Expert services 12%", or "Fixed fee"; null when the API sent no rule. */
-function ruleName(i: EarningItem, t: (k: string, v?: Record<string, string | number>) => string): string | null {
+export function ruleName(i: EarningItem, t: Tr): string | null {
   const r = i.fee_rule
   if (!r) return null
   if (typeof r === "string") return r
@@ -28,13 +26,19 @@ function ruleName(i: EarningItem, t: (k: string, v?: Record<string, string | num
   return null
 }
 const PAGE = 30
+const WEEK = 7 * 24 * 3600 * 1000
 
-/** Statement: one line per fulfilled order, gross, Ciuna fee, net. Table from 1024px, stacked cards below. */
-export function Statement() {
+type Entry = { key: string; at: string; item?: EarningItem; payout?: Payout }
+
+/**
+ * The statement lines: one per fulfilled order and per payout, newest first.
+ * Phones show groups of rows ("This week", then "Earlier"); from 768px it is a table: Date, Order or payout, Gross, Fee, Net.
+ */
+export function Activity({ payouts, canSeePayouts }: { payouts: Payout[]; canSeePayouts: boolean }) {
   const { t } = useT()
   const errText = useErrorText()
-  const date = useDate()
-  const [tab, setTab] = React.useState<StatementTab>("all")
+  const router = useRouter()
+  const day = useDay()
   const [items, setItems] = React.useState<EarningItem[]>([])
   const [total, setTotal] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
@@ -46,7 +50,7 @@ export function Statement() {
     const id = ++seq.current
     offset ? setMore(true) : setLoading(true)
     try {
-      const res = await api<{ items: EarningItem[]; total: number }>(`/api/merchant/earnings/items?limit=${PAGE}&offset=${offset}${statementStatusParam(tab)}`)
+      const res = await api<{ items: EarningItem[]; total: number }>(`/api/merchant/earnings/items?limit=${PAGE}&offset=${offset}`)
       if (id !== seq.current) return
       setItems((prev) => (offset ? [...prev, ...res.items] : res.items))
       setTotal(res.total)
@@ -56,100 +60,102 @@ export function Statement() {
     } finally {
       if (id === seq.current) { setLoading(false); setMore(false) }
     }
-  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  React.useEffect(() => { setItems([]); void load(0) }, [load])
+  React.useEffect(() => { void load(0) }, [load])
 
-  const tabs: Array<{ value: StatementTab; label: string }> = [
-    { value: "all", label: t("earnings.tab.all") },
-    { value: "pending", label: t("earnings.tab.pending") },
-    { value: "available", label: t("earnings.tab.available") },
-    { value: "reversed", label: t("earnings.tab.reversed") },
-  ]
-  const badge = (i: EarningItem) => <StatusBadge status={EARNING_STATUS_TONE_WORD[i.status] ?? "neutral"} label={t(`earnings.item.${i.status}`)} />
-  const when = (i: EarningItem) => (i.status === "pending" && i.release_at ? t("earnings.item.availableOn", { date: date(i.release_at) }) : i.status === "available" && date(i.released_at ?? i.release_at) ? t("earnings.item.availableSince", { date: date(i.released_at ?? i.release_at) }) : "")
+  const entries = React.useMemo<Entry[]>(() => {
+    // Payouts are not paged: show only those newer than the oldest loaded order until every order is loaded.
+    const cutoff = items.length < total && items.length ? new Date(items[items.length - 1].fulfilled_at).getTime() : 0
+    const list: Entry[] = items.map((i) => ({ key: `i${i.id}`, at: i.fulfilled_at, item: i }))
+    if (canSeePayouts) for (const p of payouts) if (payoutCounts(p) && new Date(payoutDate(p)).getTime() >= cutoff) list.push({ key: `p${p.id}`, at: payoutDate(p), payout: p })
+    return list.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+  }, [items, total, payouts, canSeePayouts])
+
+  const weekAgo = Date.now() - WEEK
+  const thisWeek = entries.filter((e) => new Date(e.at).getTime() >= weekAgo)
+  const earlier = entries.filter((e) => new Date(e.at).getTime() < weekAgo)
+
+  const badge = (i: EarningItem) => i.status === "available" ? null : <StatusBadge status={EARNING_STATUS_TONE_WORD[i.status] ?? "neutral"} label={t(`earnings.item.${i.status}`)} />
+  const payoutTitle = (p: Payout) => t("earnings.payoutTo", { method: methodName(p.method_snapshot, t(`earnings.kind.${p.method_snapshot?.kind ?? "bank"}`)) })
+  const payoutMeta = (p: Payout) => `${day(payoutDate(p))}${p.status === "paid" ? "" : ` · ${t(PAYOUT_STATUS_KEY[p.status] ?? "earnings.payout.status.requested")}`}`
+
+  const row = (e: Entry) => {
+    if (e.item) {
+      const i = e.item
+      const rev = i.status === "reversed"
+      return (
+        <ListRow
+          key={e.key}
+          href={`/earnings/${encodeURIComponent(i.id)}`}
+          title={<span className={cn(rev && "text-ink-2 line-through")}>#{orderNo(i)}</span>}
+          meta={<>{t("earnings.gross")} <Amount value={grossOf(i)} currency={i.currency} className="text-[13px]" /> · {t("earnings.fee")} <Amount value={-i.commission} currency={i.currency} className="text-[13px]" /></>}
+          value={rev ? <span className="text-ink-2">—</span> : <Amount value={i.net} currency={i.currency} />}
+          badge={badge(i)}
+        />
+      )
+    }
+    const p = e.payout!
+    return <ListRow key={e.key} href="/earnings/payouts" title={payoutTitle(p)} meta={payoutMeta(p)} value={<Amount value={-p.amount} currency={p.currency} />} />
+  }
+
+  if (error && !items.length) return <Banner tone="destructive" title={error} action={<Button variant="secondary" size="sm" onClick={() => void load(0)}>{t("action.retry")}</Button>} />
+  if (loading && !items.length) return <div className="space-y-3"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+  if (!entries.length) return <div className="rounded-[20px] bg-white"><EmptyState icon={<Receipt />} title={t("earnings.empty.all.title")} description={t("earnings.empty.all.body")} /></div>
+
+  const loadMore = items.length < total ? (
+    <div className="flex justify-center"><Button variant="secondary" busy={more} onClick={() => load(items.length)}>{t("earnings.loadMore")}</Button></div>
+  ) : null
 
   return (
     <div className="space-y-4">
-      <Tabs value={tab} onChange={setTab} items={tabs} />
-      {error ? <Banner tone="destructive" title={error} action={<Button variant="secondary" onClick={() => load(0)}>{t("action.retry")}</Button>} /> : null}
-      {loading && !items.length ? <div className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-20" /></div> : null}
-      {!loading && !items.length && !error ? (
-        <Card><EmptyState icon={<Receipt />} title={t(`earnings.empty.${tab}.title`)} description={t(`earnings.empty.${tab}.body`)} /></Card>
-      ) : null}
+      {error ? <Banner tone="destructive" title={error} action={<Button variant="secondary" size="sm" onClick={() => void load(items.length)}>{t("action.retry")}</Button>} /> : null}
 
-      {items.length ? (
-        <>
-          <div className="space-y-3 lg:hidden">
-            {items.map((i) => {
-              const rev = i.status === "reversed"
-              const rule = ruleName(i, t)
-              const note = when(i)
+      <div className="space-y-4 md:hidden">
+        {thisWeek.length ? <Group title={t("earnings.thisWeek")}>{thisWeek.map(row)}</Group> : null}
+        {earlier.length ? <Group title={t("earnings.earlier")}>{earlier.map(row)}</Group> : null}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-[20px] border border-hairline bg-white md:block">
+        <table className="w-full border-collapse text-[13px] font-medium leading-[18px]">
+          <thead>
+            <tr className="border-b border-hairline bg-paper text-left text-xs font-semibold uppercase tracking-[0.04em] text-ink-2">
+              <th className="px-3.5 py-2.5 font-semibold">{t("earnings.col.date")}</th>
+              <th className="px-3.5 py-2.5 font-semibold">{t("earnings.col.orderOrPayout")}</th>
+              <th className="px-3.5 py-2.5 text-right font-semibold">{t("earnings.gross")}</th>
+              <th className="px-3.5 py-2.5 text-right font-semibold">{t("earnings.fee")}</th>
+              <th className="px-3.5 py-2.5 text-right font-semibold">{t("earnings.col.net")}</th>
+            </tr>
+          </thead>
+          <tbody className="[&>tr:not(:last-child)]:border-b [&>tr]:border-hairline">
+            {entries.map((e) => {
+              const i = e.item
+              const p = e.payout
+              const rev = i?.status === "reversed"
               return (
-                <Card key={i.id} className={cn("p-4", rev && "bg-neutral-surface/60")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0"><p className="font-semibold">#{i.marketplace_orders?.public_id ?? i.order_id.slice(0, 8)}</p><p className="text-sm text-muted">{date(i.fulfilled_at)}</p></div>
-                    {badge(i)}
-                  </div>
-                  <dl className={cn("mt-3 space-y-1.5 text-sm", rev && "text-muted")}>
-                    <Row label={t("earnings.col.items")}><Amount value={i.subtotal} currency={i.currency} breakdown className={cn(rev && "line-through")} /></Row>
-                    {i.delivery_fee ? <Row label={t("earnings.col.delivery")}><Amount value={i.delivery_fee} currency={i.currency} breakdown className={cn(rev && "line-through")} /></Row> : null}
-                    <div>
-                      <Row label={t("earnings.col.fee")}><Amount value={-i.commission} currency={i.currency} breakdown signed className={cn(rev ? "line-through" : "text-destructive-text")} /></Row>
-                      {rule ? <p className="text-xs text-muted">{rule}</p> : null}
-                    </div>
-                    <div className="flex items-baseline justify-between border-t border-hairline pt-2"><dt className="font-semibold text-ink">{t(rev ? "earnings.item.keep" : "earnings.col.net")}</dt><dd><Amount value={rev ? 0 : i.net} currency={i.currency} size="large" breakdown /></dd></div>
-                  </dl>
-                  {rev && i.reversed_reason ? <p className="mt-2 text-sm text-muted">{i.reversed_reason}</p> : null}
-                  {note ? (
-                    <p className="mt-3 flex items-center gap-2 rounded-xl bg-neutral-surface px-3 py-2 text-sm text-neutral-text">
-                      {i.status === "pending" ? <Hourglass className="size-4 shrink-0" aria-hidden /> : <CheckCircle2 className="size-4 shrink-0" aria-hidden />}
-                      {note}
-                    </p>
-                  ) : rev ? <p className="mt-3 flex items-center gap-2 rounded-xl bg-neutral-surface px-3 py-2 text-sm text-neutral-text"><Undo2 className="size-4 shrink-0" aria-hidden />{t("earnings.item.reversedNote")}</p> : null}
-                </Card>
+                <tr key={e.key} onClick={i ? () => router.push(`/earnings/${encodeURIComponent(i.id)}`) : p ? () => router.push("/earnings/payouts") : undefined} className="cursor-pointer transition-colors hover:bg-plate-quiet/60">
+                  <td className="whitespace-nowrap px-3.5 py-[11px]">{day(e.at)}</td>
+                  <td className="px-3.5 py-[11px]">
+                    {i ? (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <Link href={`/earnings/${encodeURIComponent(i.id)}`} className={cn("font-semibold text-ink outline-none hover:underline focus-visible:underline", rev && "line-through")} onClick={(ev) => ev.stopPropagation()}>#{orderNo(i)}</Link>
+                        {badge(i)}
+                      </span>
+                    ) : p ? <span className="font-semibold text-ink">{payoutTitle(p)}</span> : null}
+                  </td>
+                  <td className="whitespace-nowrap px-3.5 py-[11px] text-right tabular-nums">{i ? <Amount value={grossOf(i)} currency={i.currency} className="text-[13px]" /> : null}</td>
+                  <td className="whitespace-nowrap px-3.5 py-[11px] text-right tabular-nums">{i ? <Amount value={-i.commission} currency={i.currency} className="text-[13px]" /> : null}</td>
+                  <td className="whitespace-nowrap px-3.5 py-[11px] text-right font-semibold tabular-nums">
+                    {i ? (rev ? <span className="text-ink-2">—</span> : <Amount value={i.net} currency={i.currency} className="text-[13px]" />) : p ? <Amount value={-p.amount} currency={p.currency} className="text-[13px]" /> : null}
+                  </td>
+                </tr>
               )
             })}
-          </div>
+          </tbody>
+        </table>
+      </div>
 
-          <Card className="hidden overflow-x-auto lg:block">
-            <table className="w-full text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-hairline text-sm text-muted">
-                  <th className="px-4 py-3 font-semibold">{t("earnings.col.order")}</th>
-                  <th className="px-4 py-3 font-semibold">{t("earnings.col.date")}</th>
-                  <th className="px-4 py-3 text-right font-semibold">{t("earnings.col.items")}</th>
-                  <th className="px-4 py-3 text-right font-semibold">{t("earnings.col.delivery")}</th>
-                  <th className="px-4 py-3 text-right font-semibold">{t("earnings.col.fee")}</th>
-                  <th className="px-4 py-3 text-right font-semibold">{t("earnings.col.net")}</th>
-                  <th className="px-4 py-3 font-semibold">{t("earnings.col.status")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hairline">
-                {items.map((i) => (
-                  <tr key={i.id} className={cn(i.status === "reversed" && "text-muted [&_td:not(:last-child)]:line-through")}>
-                    <td className="px-4 py-3 font-semibold">#{i.marketplace_orders?.public_id ?? i.order_id.slice(0, 8)}</td>
-                    <td className="px-4 py-3 text-muted">{date(i.fulfilled_at)}</td>
-                    <td className="px-4 py-3 text-right"><Amount value={i.subtotal} currency={i.currency} /></td>
-                    <td className="px-4 py-3 text-right"><Amount value={i.delivery_fee} currency={i.currency} /></td>
-                    <td className="px-4 py-3 text-right"><Amount value={-i.commission} currency={i.currency} />{ruleName(i, t) ? <p className="text-xs text-muted no-underline">{ruleName(i, t)}</p> : null}</td>
-                    <td className="px-4 py-3 text-right font-semibold"><Amount value={i.net} currency={i.currency} breakdown /></td>
-                    <td className="px-4 py-3"><div className="flex flex-col items-start gap-1">{badge(i)}{when(i) ? <span className="text-xs text-muted">{when(i)}</span> : null}</div></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-
-          {items.length < total ? (
-            <div className="flex justify-center"><Button variant="secondary" busy={more} onClick={() => load(items.length)}>{t("earnings.loadMore")}</Button></div>
-          ) : null}
-        </>
-      ) : null}
+      {loadMore}
     </div>
   )
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex items-baseline justify-between gap-3"><dt className="text-muted">{label}</dt><dd>{children}</dd></div>
 }

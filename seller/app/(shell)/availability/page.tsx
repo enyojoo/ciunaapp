@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Clock } from "@ciuna/ui-web"
+import { ArrowLeft, Clock } from "@ciuna/ui-web"
 import { Banner, Button, Card, EmptyState, Field, PageHeader, Select, Skeleton } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api } from "@/lib/api"
@@ -36,7 +36,7 @@ function Availability() {
 
   return (
     <div>
-      <PageHeader title={t("expert.avail.title")} description={t("expert.avail.subtitle")} />
+      <PageHeader back={<Link href="/more" className="inline-flex h-12 items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink md:hidden"><ArrowLeft className="size-4" aria-hidden />{t("action.back")}</Link>} title={t("expert.avail.title")} />
       {loading ? <div className="space-y-3"><Skeleton className="h-12" /><Skeleton className="h-64" /></div>
         : error && !data ? <Banner tone="destructive" title={errText(error)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} />
         : !service ? <Card><EmptyState icon={<Clock />} title={t("expert.avail.noservice.title")} description={t("expert.avail.noservice.body")} action={<Button asChild><Link href="/services/new">{t("expert.services.add")}</Link></Button>} /></Card>
@@ -51,9 +51,9 @@ function Availability() {
               : sched.loading ? <Skeleton className="h-64" />
               : (
                 <>
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">
                     <AvailabilityEditor key={service.id} service={service} data={current} onSaved={(d) => { setSaved(d); setToken((n) => n + 1); void reload() }} />
-                    <div className="space-y-4">
+                    <div className="space-y-6 lg:sticky lg:top-6">
                       <TimeOffPanel services={services} zone={zone} defaultServiceId={service.id} onDone={() => setToken((n) => n + 1)} />
                       <UpcomingSlots serviceId={service.id} zone={zone} refreshToken={token} />
                     </div>

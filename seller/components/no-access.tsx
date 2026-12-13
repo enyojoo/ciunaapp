@@ -1,17 +1,18 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { NoAccess, PageHeader } from "@ciuna/ui-web"
+import { EmptyState, Lock, PageHeader, buttonVariants } from "@ciuna/ui-web"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 
-/** Seller wrapper over the shared NoAccess: page heading, localised copy, link back to Home. */
+/** No-access page (design SellerStates): page heading, lock empty state with localised copy, link back to Home. */
 export function SellerNoAccess({ pageTitle, titleKey = "noAccess.title", bodyKey = "noAccess.body" }: { pageTitle?: string; titleKey?: string; bodyKey?: string }) {
   const { t } = useT()
   return (
     <>
       {pageTitle ? <PageHeader title={pageTitle} /> : null}
-      <NoAccess title={t(titleKey)} reason={t(bodyKey)} backHref="/" backLabel={t("noAccess.back")} linkAs={Link} />
+      {/* SellerStates: the empty-state pattern with a lock, who can open it, and one quiet way back. */}
+      <div role="status"><EmptyState icon={<Lock aria-hidden />} title={t(titleKey)} description={t(bodyKey)} action={<Link href="/" className={buttonVariants({ variant: "secondary", size: "sm" })}>{t("noAccess.back")}</Link>} /></div>
     </>
   )
 }

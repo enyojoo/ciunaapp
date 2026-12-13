@@ -11,5 +11,18 @@
   "more.expertProfile": "专家资料",
   "more.verification": "验证与文件",
   "more.fulfillment": "自提与配送",
-  "more.team": "团队"
+  "more.team": "团队",
+  "home.needsNow": "现在需要你处理",
+  "home.needs.new.one": "1 个新订单",
+  "home.needs.new.other": "{count} 个新订单",
+  "home.needs.lowStock.one": "1 件商品库存不足",
+  "home.needs.lowStock.other": "{count} 件商品库存不足",
+  "home.action.review": "查看",
+  "home.action.open": "打开",
+  "home.action.restock": "补货",
+  "home.stat.orders": "今日 · 订单",
+  "home.stat.bookings": "今日 · 预约",
+  "home.stat.net": "今日 · 净收入",
+  "home.delta.up": "比昨天多 {count}",
+  "home.delta.down": "比昨天少 {count}"
 }

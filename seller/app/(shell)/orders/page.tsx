@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import { Inbox, Search } from "@ciuna/ui-web"
-import { Button, EmptyState, PageHeader, SidePanel, Skeleton, Tabs, Banner, useToast } from "@ciuna/ui-web"
+import { Button, EmptyState, PageHeader, SidePanel, Skeleton, Banner, cn, useToast } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
@@ -29,15 +29,17 @@ function OrdersList() {
   const { t } = useT()
   const errText = useErrorText()
   const toast = useToast()
+  // Phone under 768 (one pane), tablet 768 to 1023 (list and detail side by side), desktop 1024 and up (three board columns), panel inline from 1280.
+  const tablet = useMedia("(min-width: 768px)")
   const wide = useMedia("(min-width: 1024px)")
   const xwide = useMedia("(min-width: 1280px)")
   const [q, setQ] = React.useState("")
   const [mode, setMode] = React.useState<"all" | "delivery" | "pickup">("all")
   const [today, setToday] = React.useState(false)
   const [tab, setTab] = React.useState<OrderTab>("new")
-  // Desktop: the selected order opens in a side panel, so the board keeps its place.
   const [selected, setSelected] = React.useState<string | null>(null)
-  // Desktop shows New, Accepted, Preparing and Ready side by side ("board"); Completed and Cancelled stay as tabs.
+  const searchRef = React.useRef<HTMLInputElement>(null)
+  // Desktop shows New, Preparing and Ready side by side ("board"); Completed and Cancelled stay as tabs.
   const board = wide && (tab === "new" || tab === "active")
   const { data, error, loading, reload } = useQuery<ListResponse>(`orders:list:${board ? "new" : tab}`, () => api<ListResponse>(`/api/merchant/orders?status=${board ? "new" : tab}&limit=50`), { refreshMs: 30_000 })
   const active = useQuery<ListResponse>(board ? "orders:list:active" : null, () => api<ListResponse>("/api/merchant/orders?status=active&limit=50"), { refreshMs: 30_000 })
@@ -58,6 +60,13 @@ function OrdersList() {
     return () => { document.title = base }
   }, [newCount, t])
 
+  // Desktop shortcut from the design: Cmd or Ctrl K jumps to search.
+  React.useEffect(() => {
+    const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && searchRef.current && searchRef.current.offsetParent) { e.preventDefault(); searchRef.current.focus() } }
+    window.addEventListener("keydown", on)
+    return () => window.removeEventListener("keydown", on)
+  }, [])
+
   const keep = React.useCallback((list?: SellerOrder[]) => {
     if (!list) return list
     const needle = q.trim().toLowerCase()
@@ -70,9 +79,29 @@ function OrdersList() {
       return true
     })
   }, [q, mode, today])
-  const chip = (on: boolean) => `inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 ${on ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet"}`
 
-  const tabs = [
+  const cols = React.useMemo(() => {
+    const act = keep(active.data?.orders)
+    return [
+      { key: "new", label: t("orders.status.new"), orders: keep(data?.orders) ?? [] as SellerOrder[] | undefined },
+      // Accepted orders wait here with "Start preparing", then keep their place while they are prepared.
+      { key: "preparing", label: t("orders.status.preparing"), orders: act?.filter((o) => (o.status === "accepted" || o.status === "preparing") && !o.pickup?.readyAt && !isNotCollected(o)) },
+      // Ready holds pickup orders waiting at the counter, and the ones nobody collected.
+      { key: "ready", label: t("orders.board.ready"), orders: act?.filter((o) => !!o.pickup?.readyAt || isNotCollected(o)) },
+    ]
+  }, [keep, data, active.data, t])
+
+  const shown = board ? cols.flatMap((c) => c.orders ?? []) : keep(data?.orders) ?? []
+  // The design always shows an order in the panel: open the first one until the seller picks another.
+  const panelOn = (xwide && board) || (tablet && !wide)
+  React.useEffect(() => {
+    if (!panelOn) return
+    if (!selected || !shown.some((o) => o.id === selected)) setSelected(shown[0]?.id ?? null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOn, shown.map((o) => o.id).join(",")])
+
+  const filterChip = (on: boolean) => cn("inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", on ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")
+  const tabs: Array<{ value: OrderTab; label: string; count?: number }> = [
     ...(wide
       ? [{ value: "new" as const, label: t("orders.tab.board"), count: data?.counts.new }]
       : [
@@ -82,88 +111,92 @@ function OrdersList() {
     { value: "done" as const, label: t("orders.tab.done") },
     { value: "cancelled" as const, label: t("orders.tab.cancelled") },
   ]
+  const onChanged = () => { void reload(); void active.reload() }
+  const retry = <Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>
+
+  const panel = selected ? (
+    <aside aria-label={t("orders.title")} className={cn("flex flex-col overflow-y-auto rounded-[20px] border border-hairline bg-white p-5", xwide ? "sticky top-6 h-[calc(100dvh-10rem)] min-h-[480px] w-[340px] flex-none" : "sticky top-6 h-[calc(100dvh-10rem)] min-h-[480px] min-w-0 flex-1")}>
+      <OrderDetail id={selected} embedded onChanged={onChanged} />
+    </aside>
+  ) : null
+
+  const list = loading && !data ? (
+    <div className="grid gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}</div>
+  ) : error && !data ? (
+    <Banner tone="destructive" title={errText(error.code)} action={retry} />
+  ) : data && data.orders.length === 0 ? (
+    <EmptyState icon={<Inbox />} title={t(`orders.empty.${tab}.title`)} description={t(`orders.empty.${tab}.body`)} />
+  ) : (
+    <>
+      {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={retry} /></div> : null}
+      <ul className={cn("flex flex-col gap-3", !tablet && "gap-3", tablet && !wide && "w-full max-w-[300px] gap-2.5", wide && "grid grid-cols-2 items-start")}>
+        {(keep(data?.orders) ?? []).map((o) => (
+          <li key={o.id} className="contents"><OrderCard variant={tablet && !wide && (tab === "new" || tab === "active") ? "board" : "row"} selected={panelOn && o.id === selected} order={o} onChanged={onChanged} onOpen={panelOn ? setSelected : undefined} /></li>
+        ))}
+      </ul>
+    </>
+  )
 
   return (
     <>
-      {wide ? (
-        <div className="mb-5 flex items-center gap-3">
+      {tablet ? (
+        <div className="mb-5 flex items-center gap-3 pr-14">
           <h1 className="flex-none text-2xl font-bold tracking-tight text-ink">{t("orders.title")}</h1>
           <label className="ml-4 flex h-10 max-w-[420px] flex-1 items-center gap-2 rounded-xl border border-hairline bg-white px-3 text-sm text-ink-2 focus-within:ring-[3px] focus-within:ring-ring/50">
             <Search className="size-4 shrink-0" aria-hidden />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("orders.search")} aria-label={t("orders.search")} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-subtle" />
+            <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("orders.search")} aria-label={t("orders.search")} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-subtle" />
+            <kbd className="ml-auto hidden rounded-md border border-hairline px-1.5 text-[11px] font-normal text-ink-2 lg:block">{"\u2318K"}</kbd>
           </label>
           <div className="ml-auto flex items-center gap-2" role="group" aria-label={t("orders.filter")}>
-            <button type="button" aria-pressed={today} onClick={() => setToday((v) => !v)} className={chip(today)}>{t("orders.filter.today")}</button>
-            <button type="button" aria-pressed={mode === "delivery"} onClick={() => setMode((m) => (m === "delivery" ? "all" : "delivery"))} className={chip(mode === "delivery")}>{t("orders.filter.delivery")}</button>
-            <button type="button" aria-pressed={mode === "pickup"} onClick={() => setMode((m) => (m === "pickup" ? "all" : "pickup"))} className={chip(mode === "pickup")}>{t("orders.filter.pickup")}</button>
+            <button type="button" aria-pressed={today} onClick={() => setToday((v) => !v)} className={filterChip(today)}>{t("orders.filter.today")}</button>
+            <button type="button" aria-pressed={mode === "delivery"} onClick={() => setMode((m) => (m === "delivery" ? "all" : "delivery"))} className={cn(filterChip(mode === "delivery"), "max-lg:hidden")}>{t("orders.filter.delivery")}</button>
+            <button type="button" aria-pressed={mode === "pickup"} onClick={() => setMode((m) => (m === "pickup" ? "all" : "pickup"))} className={cn(filterChip(mode === "pickup"), "max-lg:hidden")}>{t("orders.filter.pickup")}</button>
           </div>
         </div>
-      ) : <PageHeader title={t("orders.title")} description={t("orders.subtitle")} />}
-      <Tabs value={board ? "new" : tab} onChange={setTab} items={tabs} className="mb-4" />
+      ) : <PageHeader title={t("orders.title")} />}
+      <div role="tablist" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+        {tabs.map((it) => {
+          const on = it.value === (board ? "new" : tab)
+          return (
+            <button key={it.value} role="tab" aria-selected={on} type="button" onClick={() => setTab(it.value)} className={filterChip(on)}>
+              {it.label}
+              {typeof it.count === "number" && it.count > 0 ? <span className="text-xs opacity-70">{it.count}</span> : null}
+            </button>
+          )
+        })}
+      </div>
       <div role="tabpanel" aria-busy={loading}>
         {board && data && !error ? (
           <div className="flex items-start gap-3.5">
-            <div className="min-w-0 flex-1">
-              <Board newOrders={keep(data.orders) ?? []} active={keep(active.data?.orders)} loadingActive={active.loading && !active.data} onOpen={setSelected} selectedId={selected} onChanged={() => { void reload(); void active.reload() }} />
-            </div>
-            {xwide && selected ? (
-              <aside aria-label={t("orders.title")} className="sticky top-20 max-h-[calc(100dvh-6rem)] w-[340px] flex-none overflow-y-auto rounded-[20px] border border-hairline bg-white p-5">
-                <OrderDetail id={selected} embedded />
-              </aside>
-            ) : null}
-          </div>
-        ) : loading && !data ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44" />)}
-          </div>
-        ) : error && !data ? (
-          <Banner tone="destructive" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} />
-        ) : data && data.orders.length === 0 ? (
-          <EmptyState icon={<Inbox />} title={t(`orders.empty.${tab}.title`)} description={t(`orders.empty.${tab}.body`)} />
-        ) : (
-          <>
-            {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
-            <ul className="grid gap-3 md:grid-cols-2">
-              {data?.orders.map((o) => (
-                <li key={o.id} className="contents"><OrderCard order={o} onChanged={() => void reload()} /></li>
+            <div className="grid min-w-0 flex-1 grid-cols-3 items-start gap-2.5">
+              {cols.map((c) => (
+                <section key={c.key} aria-label={c.label} className="flex min-w-0 flex-col gap-2.5 rounded-[20px] bg-plate-quiet p-2.5">
+                  <h2 className="flex items-center justify-between px-1.5 py-1 text-sm font-[650] text-ink">
+                    {c.label}
+                    <span className="text-[13px] font-medium tabular-nums text-ink-2">{c.orders?.length ?? "–"}</span>
+                  </h2>
+                  {c.orders === undefined && active.loading ? <Skeleton className="h-32" /> : c.orders && c.orders.length > 0 ? (
+                    <ul className="flex flex-col gap-2.5">
+                      {c.orders.map((o) => <li key={o.id} className="contents"><OrderCard variant="board" selected={o.id === selected} order={o} onChanged={onChanged} onOpen={setSelected} /></li>)}
+                    </ul>
+                  ) : <p className="px-1 py-6 text-center text-sm text-muted">{t("orders.board.empty")}</p>}
+                </section>
               ))}
-            </ul>
-          </>
-        )}
+            </div>
+            {xwide ? panel : null}
+          </div>
+        ) : tablet && !wide ? (
+          <div className="flex items-start gap-3.5">
+            <div className="w-[300px] flex-none">{list}</div>
+            {panel}
+          </div>
+        ) : list}
       </div>
       {wide && !xwide ? (
-        <SidePanel open={!!selected} onOpenChange={(o) => { if (!o) { setSelected(null); void reload(); void active.reload() } }} title={t("orders.title")} className="sm:max-w-[420px]">
-          {selected ? <OrderDetail id={selected} embedded /> : null}
+        <SidePanel open={!!selected} onOpenChange={(o) => { if (!o) { setSelected(null); onChanged() } }} title={t("orders.title")} className="sm:max-w-[420px]">
+          {selected ? <OrderDetail id={selected} embedded onChanged={onChanged} /> : null}
         </SidePanel>
       ) : null}
     </>
-  )
-}
-
-function Board({ newOrders, active, loadingActive, onChanged, onOpen, selectedId }: { newOrders: SellerOrder[]; active?: SellerOrder[]; loadingActive: boolean; onChanged: () => void; onOpen: (id: string) => void; selectedId?: string | null }) {
-  const { t } = useT()
-  const cols: Array<{ key: string; label: string; orders: SellerOrder[] | undefined }> = [
-    { key: "new", label: t("orders.status.new"), orders: newOrders },
-    { key: "accepted", label: t("orders.status.accepted"), orders: active?.filter((o) => o.status === "accepted" && !o.pickup?.readyAt && !isNotCollected(o)) },
-    { key: "preparing", label: t("orders.status.preparing"), orders: active?.filter((o) => o.status === "preparing" && !o.pickup?.readyAt && !isNotCollected(o)) },
-    // Ready holds pickup orders waiting at the counter, and the ones nobody collected.
-    { key: "ready", label: t("orders.board.ready"), orders: active?.filter((o) => !!o.pickup?.readyAt || isNotCollected(o)) },
-  ]
-  return (
-    <div className="grid grid-cols-4 items-start gap-2.5">
-      {cols.map((c) => (
-        <section key={c.key} aria-label={c.label} className="min-w-0 rounded-[20px] bg-plate-quiet p-2.5">
-          <h2 className="mb-2.5 flex items-center justify-between px-1.5 pt-1 text-sm font-semibold text-ink">
-            {c.label}
-            <span className="text-sm font-normal tabular-nums text-ink-2">{c.orders?.length ?? "–"}</span>
-          </h2>
-          {c.orders === undefined && loadingActive ? <Skeleton className="h-32" /> : c.orders && c.orders.length > 0 ? (
-            <ul className="flex flex-col gap-2.5">
-              {c.orders.map((o) => <li key={o.id} className="contents"><OrderCard compact selected={o.id === selectedId} order={o} onChanged={onChanged} onOpen={onOpen} /></li>)}
-            </ul>
-          ) : <p className="px-1 py-6 text-center text-sm text-muted">{t("orders.board.empty")}</p>}
-        </section>
-      ))}
-    </div>
   )
 }

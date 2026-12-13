@@ -6,11 +6,11 @@ import { useUiStrings } from "./strings"
 /** Segmented tabs with optional counts; scrolls horizontally on narrow screens. */
 export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: Array<{ value: T; label: string; count?: number }>; className?: string }) {
   return (
-    <div role="tablist" className={cn("flex gap-1 overflow-x-auto rounded-2xl bg-neutral-surface p-1 [scrollbar-width:none]", className)}>
+    <div role="tablist" className={cn("flex gap-0.5 overflow-x-auto rounded-[14px] bg-plate-quiet p-[3px] [scrollbar-width:none]", className)}>
       {items.map((it) => {
         const active = it.value === value
         return (
-          <button key={it.value} role="tab" aria-selected={active} type="button" onClick={() => onChange(it.value)} className={cn("flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", active ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")}>
+          <button key={it.value} role="tab" aria-selected={active} type="button" onClick={() => onChange(it.value)} className={cn("flex min-h-[38px] flex-1 shrink-0 items-center justify-center gap-2 rounded-[11px] px-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", active ? "bg-white text-ink shadow-[0_1px_3px_rgba(20,22,28,.12)]" : "text-ink-2 hover:text-ink")}>
             {it.label}
             {typeof it.count === "number" && it.count > 0 ? <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-bold text-primary-foreground">{it.count}</span> : null}
           </button>

@@ -50,7 +50,7 @@ export function ReplySheet({ review, onClose, onDone }: { review: SellerReview |
     >
       {review ? (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-neutral-surface p-3.5 text-[15px] text-ink">
+          <div className="rounded-[14px] bg-plate-quiet p-3.5 text-[15px] text-ink">
             {review.body || <span className="text-muted">{t("reviews.noText")}</span>}
           </div>
           <Field label={t("reviews.reply.label")} hint={review.reply ? t("reviews.reply.editWindow") : undefined}>

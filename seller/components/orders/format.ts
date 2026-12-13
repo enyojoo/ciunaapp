@@ -57,6 +57,13 @@ export function itemsSummary(items: SellerOrderItem[], t: (k: string, v?: Record
   return more > 0 ? `${first}, ${t("orders.moreItems", { count: more })}` : first
 }
 
+/** "Plov ×2, Samsa ×1" (design card meta); more than two lines end with "+N more". */
+export function itemsLine(items: SellerOrderItem[], t: (k: string, v?: Record<string, number>) => string): string {
+  const head = items.slice(0, 2).map((i) => `${i.title} ×${i.quantity}`).join(", ")
+  const more = items.length - 2
+  return more > 0 ? `${head}, ${t("orders.moreItems", { count: more })}` : head
+}
+
 export function orderTotal(o: Pick<SellerOrder, "totals">): number {
   return o.totals ? Number(o.totals.subtotal || 0) + Number(o.totals.deliveryFee || 0) : 0
 }

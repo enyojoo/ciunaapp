@@ -102,5 +102,18 @@
   "orders.filter": "Filtrar pedidos",
   "orders.filter.today": "Hoy",
   "orders.filter.delivery": "Entrega",
-  "orders.filter.pickup": "Recogida"
+  "orders.filter.pickup": "Recogida",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "Aceptar en {time}",
+  "orders.readyBy": "Listo para las {time}",
+  "orders.waiting": "Esperando {time}",
+  "orders.deliveryBy": "Entrega para las {time}",
+  "orders.pickupBy": "Recogida para las {time}",
+  "orders.earnAfterFeeLabel": "Ganas tras la comisión",
+  "orders.tapToCall": "Toca para llamar",
+  "orders.hero.new": "Pedido nuevo",
+  "orders.hero.released": "Después pasa a otro vendedor.",
+  "orders.openFull": "Abrir el pedido completo",
+  "orders.reject.chip.busy": "Demasiado ocupado ahora"
 }

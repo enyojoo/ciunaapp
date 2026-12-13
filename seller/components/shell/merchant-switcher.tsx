@@ -22,12 +22,17 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
   const [open, setOpen] = React.useState(false)
   if (!me || !merchant) return null
   const many = me.merchants.length > 1
-  const body = (
+  const body = compact ? (
+    <>
+      <span className="min-w-0 truncate text-[17px] font-[650] leading-6">{merchant.display_name}</span>
+      {many ? <ChevronsUpDown className="size-4 shrink-0 text-ink-2" aria-hidden /> : null}
+    </>
+  ) : (
     <>
       <Tile m={merchant} />
       <span className={cn("min-w-0 flex-1 text-left", rail && "hidden lg:block")}>
-        <span className="block truncate text-sm font-semibold">{merchant.display_name}</span>
-        <span className="block truncate text-xs text-muted">{t(`type.${merchant.type}`)} · {t(`role.${merchant.role}`)}</span>
+        <span className="block truncate text-base font-semibold leading-[22px]">{merchant.display_name}</span>
+        <span className="block truncate text-[13px] font-medium text-ink-2">{many ? t("merchant.switch") : `${t(`type.${merchant.type}`)} · ${t(`role.${merchant.role}`)}`}</span>
       </span>
       {many ? <ChevronsUpDown className={cn("size-4 shrink-0 text-muted", rail && "hidden lg:block")} aria-hidden /> : null}
     </>
@@ -35,9 +40,9 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
   return (
     <>
       {many ? (
-        <button type="button" aria-haspopup="dialog" aria-label={t("merchant.switch")} onClick={() => setOpen(true)} className={cn("flex w-full items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0" : "p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}>{body}</button>
+        <button type="button" aria-haspopup="dialog" aria-label={t("merchant.switch")} onClick={() => setOpen(true)} className={cn("flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0 gap-1.5" : "w-full p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}>{body}</button>
       ) : (
-        <div className={cn("flex items-center gap-3 rounded-xl", compact ? "min-w-0" : "p-2", rail && "justify-center lg:justify-start")}>{body}</div>
+        <div className={cn("flex items-center gap-3 rounded-xl", compact ? "min-w-0 flex-1" : "p-2", rail && "justify-center lg:justify-start")}>{body}</div>
       )}
       <Sheet open={open} onOpenChange={setOpen} title={t("merchant.switch")}>
         <ul className="-mx-2 space-y-1">

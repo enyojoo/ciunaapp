@@ -56,5 +56,16 @@
   "notif.kind.message_new": "New customer messages",
   "notif.kind.listing_review": "Product review results",
   "onb.country.locked": "Fixed once you submit your application.",
-  "nav.main": "Main"
+  "nav.main": "Main",
+  "team.inviteShort": "Invite",
+  "team.perm.manager": "Orders, catalog, hours, messages and earnings. Not payouts or team.",
+  "team.perm.staff": "Orders, catalog, hours and messages. Not earnings, payouts or team.",
+  "team.perm.finance": "Orders, earnings and payouts. Not catalog or team.",
+  "team.invite.expires": "They get a link that expires in 7 days.",
+  "team.invitedRole": "{role} · invited",
+  "team.pendingBadge": "Pending",
+  "team.roleFor": "Role for {name}",
+  "team.role.save": "Save role",
+  "notif.group.orders": "Orders",
+  "notif.group.other": "Other"
 }

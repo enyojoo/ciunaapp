@@ -152,5 +152,11 @@
   "more.verification.verified": "Vérifié",
   "more.team.count": "{count} personnes",
   "more.team.count.one": "1 personne",
-  "errors.COUNTRY_LOCKED": "Le pays d'enregistrement ne peut plus être modifié après l'envoi de votre demande. Contactez le support s'il est incorrect."
+  "errors.COUNTRY_LOCKED": "Le pays d'enregistrement ne peut plus être modifié après l'envoi de votre demande. Contactez le support s'il est incorrect.",
+  "region.title": "Région et langue",
+  "region.region": "Région",
+  "region.language": "Langue",
+  "region.search": "Rechercher une langue",
+  "region.none": "Aucune langue ne correspond.",
+  "region.selected": "Sélectionné"
 }

@@ -10,7 +10,6 @@ import { useT } from "@/lib/i18n"
 import { api } from "@/lib/api"
 import { navFor, MORE_ITEM } from "./nav"
 import { MerchantSwitcher } from "./merchant-switcher"
-import { TopBar } from "./top-bar"
 import { useNewCount } from "./use-new-count"
 import { RouteGuard } from "./route-guard"
 
@@ -55,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* 72px icon rail from 768px, 248px sidebar from 1024px */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-white md:flex">
         <div className="flex justify-center px-3 pb-4 pt-6 lg:block lg:px-5"><span className="block w-7 overflow-hidden lg:w-auto"><BrandLogo size="lg" /></span></div>
-        <nav aria-label={t("nav.main")} className="flex-1 space-y-1 overflow-y-auto px-3">
+        <nav aria-label={t("nav.main")} className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {[...items, { ...MORE_ITEM, ready: true }].map((i) => {
             const active = isActive(pathname, i.href)
             const Icon = i.icon
@@ -73,34 +72,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <TopBar />
-        {/* top bar on phones */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-hairline bg-white/90 px-4 pt-safe backdrop-blur md:hidden">
+        {/* phone header: canvas, store name at the start, bell at the end (the design Header, no rule under it) */}
+        <header className="sticky top-0 z-30 flex min-h-12 items-center justify-between gap-3 bg-background px-4 pt-safe md:hidden">
           <MerchantSwitcher compact />
           {live ? (
-            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="relative flex size-10 items-center justify-center rounded-full hover:bg-neutral-surface">
+            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               <Bell className="size-5" aria-hidden />
-              {newCount ? <span className="absolute right-0 top-0 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground">{newCount > 99 ? "99+" : newCount}</span> : null}
+              {newCount ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground">{newCount > 99 ? "99+" : newCount}</span> : null}
             </Link>
           ) : null}
         </header>
 
-        <main className="mx-auto w-full max-w-[1100px] px-4 pb-nav pt-5 sm:px-6 md:pb-12 md:pt-6">
+        <main className="relative mx-auto w-full max-w-[1120px] px-4 pb-nav pt-5 sm:px-6 md:px-7 md:pb-12 md:pt-6">
+          {/* The design has no top bar from 768px: the bell sits at the end of each page's title row. */}
+          {live ? (
+            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="absolute right-7 top-6 z-10 hidden size-10 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:flex">
+              <Bell className="size-5" aria-hidden />
+              {newCount ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground">{newCount > 99 ? "99+" : newCount}</span> : null}
+            </Link>
+          ) : null}
           <StatusBanner status={merchant.status} reason={merchant.rejection_reason} onResume={resume} />
           <RouteGuard>{children}</RouteGuard>
         </main>
 
-        {/* bottom nav on phones */}
-        <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-hairline bg-white pb-[env(safe-area-inset-bottom)] md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}>
+        {/* bottom tab bar on phones: white plate, hairline above, tinted pill behind the active icon (stroke 2 when active) */}
+        <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 flex bg-white px-2 pt-1.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--hairline)] md:hidden">
           {[...bottom, { ...MORE_ITEM, ready: true }].map((i) => {
             const active = isActive(pathname, i.href)
             const Icon = i.icon
             const n = badgeOf(i as { badge?: "new" })
             return (
-              <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-primary-text" : "text-muted")}>
-                <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full transition-colors", active && "bg-primary-tint")}>
-                  <Icon className="size-6" aria-hidden />
-                  {n ? <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-primary-foreground">{n > 99 ? "99+" : n}</span> : null}
+              <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} className={cn("flex min-h-12 flex-1 flex-col items-center gap-[3px] pt-1 text-[11px] font-semibold outline-none", active ? "text-ink" : "text-ink-2")}>
+                <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-2xl transition-colors", active && "bg-primary-tint text-primary-text")}>
+                  <Icon className="size-6" data-active={active} aria-hidden />
+                  {n ? <span className="absolute -top-0.5 right-2.5 h-[18px] min-w-[18px] rounded-[9px] border-2 border-white bg-primary px-1 text-center text-[11px] font-normal not-italic leading-[14px] text-primary-foreground">{n > 99 ? "99+" : n}</span> : null}
                 </span>
                 {t(i.labelKey)}
               </Link>

@@ -56,5 +56,16 @@
   "notif.kind.message_new": "客户的新消息",
   "notif.kind.listing_review": "商品审核结果",
   "onb.country.locked": "提交申请后不可更改。",
-  "nav.main": "主导航"
+  "nav.main": "主导航",
+  "team.inviteShort": "邀请",
+  "team.perm.manager": "订单、商品目录、营业时间、消息和收入。不含提现和团队。",
+  "team.perm.staff": "订单、商品目录、营业时间和消息。不含收入、提现和团队。",
+  "team.perm.finance": "订单、收入和提现。不含商品目录和团队。",
+  "team.invite.expires": "对方会收到一个 7 天后失效的链接。",
+  "team.invitedRole": "{role} · 已邀请",
+  "team.pendingBadge": "待处理",
+  "team.roleFor": "{name} 的角色",
+  "team.role.save": "保存角色",
+  "notif.group.orders": "订单",
+  "notif.group.other": "其他"
 }

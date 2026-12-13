@@ -1,22 +1,20 @@
 "use client"
 import * as React from "react"
-import { Banner, Button, Field, Sheet, Textarea, cn } from "@ciuna/ui-web"
+import { Button, Field, Sheet, Textarea, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
-import { formatMoneyDisplay } from "@ciuna/shared"
 import { useOrderAction } from "./use-order-action"
 import { HandoverSheet } from "./handover-sheet"
-import { isNotCollected, orderTotal, type SellerOrder } from "./format"
+import { RejectSheet } from "./reject-sheet"
+import { isNotCollected, type SellerOrder } from "./format"
 
 /** Detail action bar. Shows only the actions the API lists. Sticky above the bottom nav on phones. */
-export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o: SellerOrder) => void }) {
+export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerOrder; onDone: (o: SellerOrder) => void; /** `panel`: the footer of the 340px order panel (block buttons, 48px). `bar`: the sticky detail bar on phones, in flow from 768px. */ layout?: "bar" | "panel" }) {
   const { t } = useT()
   const { run, busy } = useOrderAction()
   const [sheet, setSheet] = React.useState<"reject" | "fulfill" | "handover" | "complete" | null>(null)
-  const [reason, setReason] = React.useState("")
   const [note, setNote] = React.useState("")
   const [content, setContent] = React.useState("")
   const [touched, setTouched] = React.useState(false)
-  const [rejectError, setRejectError] = React.useState<string | null>(null)
   const digital = order.fulfillmentMode === "digital"
   const has = (a: string) => (order.actions as string[]).includes(a)
   const pickup = !!order.pickup
@@ -33,21 +31,12 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
   const anything = has("accept") || has("reject") || showStart || showReady || showHandover || showComplete || showFulfill
   if (!anything) return null
 
-  const close = () => { setSheet(null); setTouched(false); setRejectError(null) }
-  const reasonOk = reason.trim().length >= 3
+  const close = () => { setSheet(null); setTouched(false) }
   const fulfillOk = note.trim().length > 0 && (!digital || content.trim().length > 0)
 
   async function instant(a: "accept" | "start" | "ready") {
     const r = await run(order.id, a)
     if (r.ok) onDone(r.order)
-  }
-  async function reject() {
-    setTouched(true)
-    if (!reasonOk) return
-    setRejectError(null)
-    const r = await run(order.id, "reject", { reason: reason.trim() }, { quietErrors: true })
-    if (r.ok) { close(); setReason(""); onDone(r.order) }
-    else setRejectError(r.code === "REJECT_NOT_ALLOWED" ? t("orders.reject.cantNow") : r.message)
   }
   async function fulfill() {
     setTouched(true)
@@ -56,46 +45,27 @@ export function OrderActions({ order, onDone }: { order: SellerOrder; onDone: (o
     if (r.ok) { close(); setNote(""); setContent(""); onDone(r.order) }
   }
 
-  const sticky = "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-white px-4 py-3 md:static md:z-auto md:border-0 md:bg-transparent md:p-0"
+  const panel = layout === "panel"
+  const sticky = panel ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-5 bg-white px-5 pb-5 pt-3" : "cn-sticky fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--color-hairline)] md:static md:z-auto md:bg-transparent md:p-0 md:shadow-none"
+  const size = panel ? undefined : "lg"
+  const grow = panel ? "flex-1" : "flex-1 md:flex-none"
   return (
     <>
       <div className={cn(sticky)}>
-        <div className="mx-auto flex max-w-[1100px] gap-2 md:flex-wrap md:justify-end [&>button]:flex-1 md:[&>button]:flex-none">
-          {has("accept") ? <Button size="lg" className="min-h-12" busy={busy === `${order.id}:accept`} onClick={() => instant("accept")}>{t("orders.action.accept")}</Button> : null}
-          {showStart ? <Button size="lg" className="min-h-12" variant={primary === "start" ? "default" : "secondary"} busy={busy === `${order.id}:start`} onClick={() => instant("start")}>{t("orders.action.start")}</Button> : null}
-          {showReady ? <Button size="lg" className="min-h-12" variant={primary === "ready" ? "default" : "secondary"} busy={busy === `${order.id}:ready`} onClick={() => instant("ready")}>{t("orders.action.ready")}</Button> : null}
-          {showHandover ? <Button size="lg" className="min-h-12" onClick={() => setSheet("handover")}>{t("orders.action.handover")}</Button> : null}
-          {showComplete ? <Button size="lg" className="min-h-12" onClick={() => setSheet("complete")}>{t("orders.action.completeOrder")}</Button> : null}
-          {showFulfill ? <Button size="lg" className="min-h-12" variant={primary === "fulfill" ? "default" : "secondary"} onClick={() => setSheet("fulfill")}>{t("orders.action.fulfill")}</Button> : null}
-          {has("reject") ? <Button size="lg" className="order-first min-h-12 md:order-none" variant="secondary" onClick={() => setSheet("reject")}>{t("orders.action.reject")}</Button> : null}
+        <div className={cn("mx-auto flex max-w-[1100px] gap-2", !panel && "md:flex-wrap md:justify-end")}>
+          {has("reject") ? <Button size={size} variant="danger-quiet" className={cn(grow, "order-first")} onClick={() => setSheet("reject")}>{t("orders.action.reject")}</Button> : null}
+          {has("accept") ? <Button size={size} className={grow} busy={busy === `${order.id}:accept`} onClick={() => instant("accept")}>{t("orders.action.accept")}</Button> : null}
+          {showStart ? <Button size={size} className={grow} variant={primary === "start" ? "default" : "secondary"} busy={busy === `${order.id}:start`} onClick={() => instant("start")}>{t("orders.action.start")}</Button> : null}
+          {showReady ? <Button size={size} className={grow} variant={primary === "ready" ? "default" : "secondary"} busy={busy === `${order.id}:ready`} onClick={() => instant("ready")}>{t("orders.action.ready")}</Button> : null}
+          {showHandover ? <Button size={size} className={grow} onClick={() => setSheet("handover")}>{t("orders.action.handover")}</Button> : null}
+          {showComplete ? <Button size={size} className={grow} onClick={() => setSheet("complete")}>{t("orders.action.completeOrder")}</Button> : null}
+          {showFulfill ? <Button size={size} className={grow} variant={primary === "fulfill" ? "default" : "secondary"} onClick={() => setSheet("fulfill")}>{t("orders.action.fulfill")}</Button> : null}
         </div>
       </div>
 
       {pickup ? <HandoverSheet order={order} open={sheet === "handover" || sheet === "complete"} startWithoutCode={sheet === "complete"} onOpenChange={(o) => !o && setSheet(null)} onDone={onDone} /> : null}
 
-      <Sheet
-        open={sheet === "reject"}
-        onOpenChange={(o) => !o && close()}
-        title={t("orders.reject.title")}
-        description={order.totals ? t("orders.reject.bodyRefund", { amount: formatMoneyDisplay(orderTotal(order), order.totals.currency) }) : t("orders.reject.body")}
-        footer={
-          <>
-            <Button variant="secondary" size="lg" onClick={close} disabled={busy !== null}>{t("action.cancel")}</Button>
-            <Button variant="destructive" size="lg" onClick={reject} disabled={!reasonOk} busy={busy === `${order.id}:reject`}>{t("orders.reject.confirm")}</Button>
-          </>
-        }
-      >
-        {rejectError ? <div className="mb-3"><Banner tone="warning" title={rejectError} /></div> : null}
-        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("orders.reject.reason")}>
-          {(["stock", "busy", "closing", "range"] as const).map((k) => {
-            const label = t(`orders.reject.why.${k}`)
-            return <button key={k} type="button" aria-pressed={reason === label} onClick={() => setReason(label)} className={cn("min-h-10 rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", reason === label ? "border-primary bg-primary-tint text-primary-text" : "border-hairline bg-white text-ink hover:bg-neutral-surface")}>{label}</button>
-          })}
-        </div>
-        <Field label={t("orders.reject.reason")} required error={touched && !reasonOk ? t("errors.REASON_REQUIRED") : null}>
-          <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder={t("orders.reject.placeholder")} />
-        </Field>
-      </Sheet>
+      {has("reject") ? <RejectSheet order={order} open={sheet === "reject"} onOpenChange={(o) => !o && close()} onDone={onDone} /> : null}
 
       <Sheet
         open={sheet === "fulfill"}

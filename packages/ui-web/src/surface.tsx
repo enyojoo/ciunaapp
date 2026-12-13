@@ -8,7 +8,7 @@ export function CardHeader({ title, action, description, className }: { title: s
   return (
     <div className={cn("flex items-start justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5", className)}>
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <h2 className="text-base font-[650] text-ink">{title}</h2>
         {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}
       </div>
       {action}
@@ -20,15 +20,15 @@ export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-xl bg-neutral-surface", className)} />
+  return <div aria-hidden className={cn("animate-pulse rounded-lg bg-plate-quiet", className)} />
 }
 
 export function EmptyState({ icon, title, description, action }: { icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      {icon ? <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary-tint text-primary-text [&_svg]:size-6">{icon}</div> : null}
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
-      {description ? <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p> : null}
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      {icon ? <div className="mb-2 flex size-[72px] items-center justify-center rounded-[24px] bg-plate-quiet text-ink-2 [&_svg]:size-8">{icon}</div> : null}
+      <h3 className="mt-2 text-lg font-[650] leading-6 text-ink">{title}</h3>
+      {description ? <p className="mt-2 max-w-[280px] text-[15px] leading-[22px] text-ink-2">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   )
@@ -36,7 +36,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: React.
 
 export function PageHeader({ title, description, action, back }: { title: string; description?: string; action?: React.ReactNode; back?: React.ReactNode }) {
   return (
-    <header className="mb-5 sm:mb-6">
+    <header className="mb-5 sm:mb-6 md:pr-14">
       {back ? <div className="mb-2">{back}</div> : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">

@@ -102,5 +102,18 @@
   "orders.filter": "筛选订单",
   "orders.filter.today": "今天",
   "orders.filter.delivery": "配送",
-  "orders.filter.pickup": "自取"
+  "orders.filter.pickup": "自取",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "{time} 内接单",
+  "orders.readyBy": "{time} 前备好",
+  "orders.waiting": "已等待 {time}",
+  "orders.deliveryBy": "{time} 前送达",
+  "orders.pickupBy": "{time} 前自取",
+  "orders.earnAfterFeeLabel": "扣除费用后您的收入",
+  "orders.tapToCall": "点按拨打",
+  "orders.hero.new": "新订单",
+  "orders.hero.released": "超时后订单将转给其他卖家。",
+  "orders.openFull": "打开完整订单",
+  "orders.reject.chip.busy": "现在太忙"
 }

@@ -30,5 +30,6 @@
   "errors.REPLY_REQUIRED": "Escreva uma resposta.",
   "errors.REPLY_TOO_LONG": "A resposta deve ter no máximo 600 caracteres.",
   "errors.REPLY_LOCKED": "Esta resposta não pode mais ser editada.",
-  "errors.REVIEW_NOT_FOUND": "Não encontramos essa avaliação."
+  "errors.REVIEW_NOT_FOUND": "Não encontramos essa avaliação.",
+  "reviews.needReply": "{count} aguardam resposta"
 }

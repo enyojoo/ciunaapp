@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n"
 export default function MessagesIndexPage() {
   const { t } = useT()
   return (
-    <div className="rounded-2xl border border-hairline bg-white">
+    <div className="rounded-[20px] bg-white">
       <EmptyState icon={<MessageSquare />} title={t("messages.pick.title")} description={t("messages.pick.body")} />
     </div>
   )

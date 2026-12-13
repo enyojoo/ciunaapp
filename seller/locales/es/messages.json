@@ -31,5 +31,18 @@
   "errors.RATE_LIMITED": "Estás enviando mensajes demasiado rápido. Espera un poco e inténtalo de nuevo.",
   "errors.MESSAGE_EMPTY": "Escribe un mensaje antes de enviar.",
   "errors.MESSAGE_TOO_LONG": "El mensaje es demasiado largo. Máximo 2000 caracteres.",
-  "errors.CHAT_UNAVAILABLE": "El chat no está disponible para este pedido."
+  "errors.CHAT_UNAVAILABLE": "El chat no está disponible para este pedido.",
+  "messages.filter.all": "Todos",
+  "messages.filter.unread": "No leídos",
+  "messages.filter.none": "No hay mensajes sin leer",
+  "messages.nudge": "Responde en menos de 5 minutos para mantener tu insignia de respuesta.",
+  "messages.context.order": "Pedido {id}",
+  "messages.context.booking": "Reserva {id}",
+  "messages.viewBooking": "Ver reserva",
+  "messages.ago.min": "{count} min",
+  "messages.ago.h": "{count} h",
+  "messages.ago.d": "{count} d",
+  "messages.quick.ready": "Listo en 20 min",
+  "messages.quick.stock": "Agotado",
+  "messages.quick.late": "Voy con retraso"
 }

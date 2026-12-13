@@ -102,5 +102,18 @@
   "orders.filter": "Фильтр заказов",
   "orders.filter.today": "Сегодня",
   "orders.filter.delivery": "Доставка",
-  "orders.filter.pickup": "Самовывоз"
+  "orders.filter.pickup": "Самовывоз",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "Принять за {time}",
+  "orders.readyBy": "Готово к {time}",
+  "orders.waiting": "Ждёт {time}",
+  "orders.deliveryBy": "Доставка к {time}",
+  "orders.pickupBy": "Самовывоз к {time}",
+  "orders.earnAfterFeeLabel": "Вы получите после комиссии",
+  "orders.tapToCall": "Нажмите, чтобы позвонить",
+  "orders.hero.new": "Новый заказ",
+  "orders.hero.released": "После этого заказ уйдёт другому продавцу.",
+  "orders.openFull": "Открыть заказ целиком",
+  "orders.reject.chip.busy": "Сейчас слишком занят"
 }

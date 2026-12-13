@@ -175,5 +175,19 @@
   "errors.CARRIER_NAME_REQUIRED": "请输入承运方名称。",
   "errors.DELIVERY_FEE_INVALID": "请以数字输入费用，例如 300。",
   "errors.DELIVERY_FEE_CURRENCY_INVALID": "请为费用选择币种。",
-  "errors.TRACKING_URL_INVALID": "请输入以 https:// 开头的链接。"
+  "errors.TRACKING_URL_INVALID": "请输入以 https:// 开头的链接。",
+  "pickup.row.meta": "{name} · 每 {slot} 分钟一个时段 · 每时段 {cap} 单",
+  "pickup.live": "已上线",
+  "fulfil.hours.title": "营业时间 · {tz}",
+  "fulfil.accepting": "当前接单中",
+  "fulfil.hours.none": "未设置营业时间",
+  "arrange.asked": "买家的要求",
+  "arrange.eta.placeholder": "今天 16:00–17:00",
+  "arrange.note.buyer": "给买家的备注",
+  "arrange.note.placeholder": "快递员会来电",
+  "arrange.guide": "承运商指南",
+  "arrange.arranged": "配送已安排",
+  "arrange.hero.cost": "买家向承运商支付 {amount}",
+  "handover.ask": "请向 {name} 索取取货码",
+  "handover.confirmCode": "确认交付"
 }

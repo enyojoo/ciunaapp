@@ -175,5 +175,19 @@
   "errors.CARRIER_NAME_REQUIRED": "Enter the carrier's name.",
   "errors.DELIVERY_FEE_INVALID": "Enter the cost as a number, such as 300.",
   "errors.DELIVERY_FEE_CURRENCY_INVALID": "Choose a currency for the cost.",
-  "errors.TRACKING_URL_INVALID": "Enter a link that starts with https://."
+  "errors.TRACKING_URL_INVALID": "Enter a link that starts with https://.",
+  "pickup.row.meta": "{name} · {slot} min slots · {cap} per slot",
+  "pickup.live": "Live",
+  "fulfil.hours.title": "Store hours · {tz}",
+  "fulfil.accepting": "Accepting orders now",
+  "fulfil.hours.none": "No opening hours set",
+  "arrange.asked": "What the buyer asked for",
+  "arrange.eta.placeholder": "Today 16:00–17:00",
+  "arrange.note.buyer": "Note for the buyer",
+  "arrange.note.placeholder": "The courier will call",
+  "arrange.guide": "Carrier guide",
+  "arrange.arranged": "Delivery arranged",
+  "arrange.hero.cost": "Buyer pays the carrier {amount}",
+  "handover.ask": "Ask {name} for their code",
+  "handover.confirmCode": "Confirm handover"
 }

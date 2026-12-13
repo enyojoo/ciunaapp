@@ -175,5 +175,19 @@
   "errors.CARRIER_NAME_REQUIRED": "Introduce el nombre del transportista.",
   "errors.DELIVERY_FEE_INVALID": "Introduce el coste como un número, por ejemplo 300.",
   "errors.DELIVERY_FEE_CURRENCY_INVALID": "Elige una moneda para el coste.",
-  "errors.TRACKING_URL_INVALID": "Introduce un enlace que empiece por https://."
+  "errors.TRACKING_URL_INVALID": "Introduce un enlace que empiece por https://.",
+  "pickup.row.meta": "{name} · franjas de {slot} min · {cap} por franja",
+  "pickup.live": "Activo",
+  "fulfil.hours.title": "Horario · {tz}",
+  "fulfil.accepting": "Aceptando pedidos ahora",
+  "fulfil.hours.none": "Sin horario definido",
+  "arrange.asked": "Lo que pidió el comprador",
+  "arrange.eta.placeholder": "Hoy 16:00–17:00",
+  "arrange.note.buyer": "Nota para el comprador",
+  "arrange.note.placeholder": "El mensajero llamará",
+  "arrange.guide": "Guía de transportista",
+  "arrange.arranged": "Entrega organizada",
+  "arrange.hero.cost": "El comprador paga al transportista {amount}",
+  "handover.ask": "Pide a {name} su código",
+  "handover.confirmCode": "Confirmar entrega"
 }

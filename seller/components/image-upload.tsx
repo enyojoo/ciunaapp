@@ -6,7 +6,7 @@ import { uploadFile, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
 
 /** One image, uploaded straight to storage. Shows the current image, replace and remove. 4:3 by default. */
-export function ImageUpload({ value, onChange, folder, label, aspect = "aspect-[4/3]", className }: { value: string | null; onChange: (url: string | null) => void; folder: string; label: string; aspect?: string; className?: string }) {
+export function ImageUpload({ value, onChange, folder, label, aspect = "aspect-[4/3]", className, compact }: { value: string | null; onChange: (url: string | null) => void; folder: string; label: string; aspect?: string; className?: string; compact?: boolean }) {
   const { t } = useT()
   const errText = useErrorText()
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -30,14 +30,14 @@ export function ImageUpload({ value, onChange, folder, label, aspect = "aspect-[
 
   return (
     <div className={className}>
-      <div className={cn("relative overflow-hidden rounded-2xl border border-dashed border-input-edge bg-white", aspect)}>
+      <div className={cn("relative overflow-hidden border border-dashed border-input-edge", compact ? "rounded-[14px] border-[1.5px] bg-plate-quiet" : "rounded-2xl bg-white", aspect)}>
         {value ? <img src={value} alt="" className="size-full object-cover" /> : null}
         <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} aria-label={label} className={cn("absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm font-semibold text-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", value ? "bg-ink/0 opacity-0 hover:bg-ink/40 hover:text-white hover:opacity-100 focus-visible:opacity-100" : "hover:bg-neutral-surface")}>
           {busy ? <Loader2 className="size-6 animate-spin" /> : <ImagePlus className="size-6" />}
-          {busy ? t("state.loading") : value ? t("image.replace") : label}
+          {compact ? null : busy ? t("state.loading") : value ? t("image.replace") : label}
         </button>
         {value && !busy ? (
-          <button type="button" onClick={() => onChange(null)} aria-label={t("action.remove")} className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-full bg-white/95 text-destructive-text shadow">
+          <button type="button" onClick={() => onChange(null)} aria-label={t("action.remove")} className={cn("absolute flex items-center justify-center rounded-full bg-white/95 text-destructive-text shadow", compact ? "right-1 top-1 size-7" : "right-2 top-2 size-9")}>
             <Trash2 className="size-4" />
           </button>
         ) : null}

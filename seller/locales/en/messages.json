@@ -31,5 +31,18 @@
   "errors.RATE_LIMITED": "You're sending messages too fast. Wait a little and try again.",
   "errors.MESSAGE_EMPTY": "Write a message before sending.",
   "errors.MESSAGE_TOO_LONG": "That message is too long. Keep it under 2000 characters.",
-  "errors.CHAT_UNAVAILABLE": "Chat isn't available for this order."
+  "errors.CHAT_UNAVAILABLE": "Chat isn't available for this order.",
+  "messages.filter.all": "All",
+  "messages.filter.unread": "Unread",
+  "messages.filter.none": "No unread messages",
+  "messages.nudge": "Reply within 5 minutes to keep your response badge.",
+  "messages.context.order": "Order {id}",
+  "messages.context.booking": "Booking {id}",
+  "messages.viewBooking": "View booking",
+  "messages.ago.min": "{count} min",
+  "messages.ago.h": "{count} h",
+  "messages.ago.d": "{count} d",
+  "messages.quick.ready": "Ready in 20 min",
+  "messages.quick.stock": "Out of stock",
+  "messages.quick.late": "Running late"
 }

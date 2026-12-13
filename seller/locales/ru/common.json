@@ -152,5 +152,11 @@
   "more.verification.verified": "Подтверждено",
   "more.team.count": "Человек: {count}",
   "more.team.count.one": "1 человек",
-  "errors.COUNTRY_LOCKED": "Страну регистрации нельзя изменить после отправки заявки. Если она указана неверно, напишите в поддержку."
+  "errors.COUNTRY_LOCKED": "Страну регистрации нельзя изменить после отправки заявки. Если она указана неверно, напишите в поддержку.",
+  "region.title": "Регион и язык",
+  "region.region": "Регион",
+  "region.language": "Язык",
+  "region.search": "Поиск языка",
+  "region.none": "Такой язык не найден.",
+  "region.selected": "Выбрано"
 }

@@ -31,5 +31,18 @@
   "errors.RATE_LIMITED": "发送过于频繁，请稍等片刻再试。",
   "errors.MESSAGE_EMPTY": "发送前请先输入消息。",
   "errors.MESSAGE_TOO_LONG": "消息太长了，请控制在 2000 字以内。",
-  "errors.CHAT_UNAVAILABLE": "此订单无法使用聊天。"
+  "errors.CHAT_UNAVAILABLE": "此订单无法使用聊天。",
+  "messages.filter.all": "全部",
+  "messages.filter.unread": "未读",
+  "messages.filter.none": "没有未读消息",
+  "messages.nudge": "请在 5 分钟内回复，以保留您的快速回复徽章。",
+  "messages.context.order": "订单 {id}",
+  "messages.context.booking": "预约 {id}",
+  "messages.viewBooking": "查看预约",
+  "messages.ago.min": "{count} 分钟",
+  "messages.ago.h": "{count} 小时",
+  "messages.ago.d": "{count} 天",
+  "messages.quick.ready": "20 分钟后准备好",
+  "messages.quick.stock": "缺货",
+  "messages.quick.late": "会稍晚一些"
 }

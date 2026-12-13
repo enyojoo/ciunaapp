@@ -30,5 +30,6 @@
   "errors.REPLY_REQUIRED": "请输入回复内容。",
   "errors.REPLY_TOO_LONG": "回复不能超过 600 个字符。",
   "errors.REPLY_LOCKED": "此回复已无法修改。",
-  "errors.REVIEW_NOT_FOUND": "找不到该评价。"
+  "errors.REVIEW_NOT_FOUND": "找不到该评价。",
+  "reviews.needReply": "{count} 条待回复"
 }

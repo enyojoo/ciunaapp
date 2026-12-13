@@ -1,8 +1,11 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, Check, ChevronDown, Circle, HelpCircle, Plus, Trash2 } from "@ciuna/ui-web"
+import { Check, ChevronDown, Circle, HelpCircle, Plus, Trash2 } from "@ciuna/ui-web"
 import { Banner, Button, Card, CardBody, CardHeader, Chip, Field, Input, PageHeader, Select, Skeleton, Switch, Textarea, useToast } from "@ciuna/ui-web"
+import { BackButton, Group, Row, StickyBar } from "@/components/flow/parts"
+import { HoursEditor } from "@/components/fulfillment/hours-editor"
+import { hoursSummary } from "@/components/fulfillment/shared"
 import { RU_CITIES } from "@ciuna/shared"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
@@ -46,6 +49,7 @@ export default function FulfillmentPage() {
   const [points, setPoints] = React.useState<PickupPoint[] | null>(null)
   const [guide, setGuide] = React.useState(false)
   const [ownOpen, setOwnOpen] = React.useState(false)
+  const [hoursOpen, setHoursOpen] = React.useState(false)
   const [minAmount, setMinAmount] = React.useState("")
   const [minCurrency, setMinCurrency] = React.useState("")
   const zoneNames = React.useMemo(() => { const l = zoneList(); return l.includes(timeZone) ? l : [timeZone, ...l] }, [timeZone])
@@ -60,7 +64,9 @@ export default function FulfillmentPage() {
     if (!q.data || loaded) return
     setDeliveryRequests(q.data.deliveryRequests === true)
     setNotes(q.data.notes ?? "")
-    setSched({ ...emptySched(), ...Object.fromEntries(Object.entries(q.data.hours ?? {}).map(([d, r]) => [d, (r ?? []).map((x) => ({ open: x.open, close: x.close }))])) })
+    const seededSched = { ...emptySched(), ...Object.fromEntries(Object.entries(q.data.hours ?? {}).map(([d, r]) => [d, (r ?? []).map((x) => ({ open: x.open, close: x.close }))])) } as Sched
+    setSched(seededSched)
+    setHoursOpen(!DAY_KEYS.some((d) => seededSched[d].length))
     setTimeZone(q.data.timeZone || "UTC")
     setPaused(q.data.paused === true)
     setMinAmount(q.data.minOrder ? String(q.data.minOrder.amount) : "")
@@ -122,9 +128,9 @@ export default function FulfillmentPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-2xl">
       <PageHeader
-        back={<Link href="/catalog" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t("catalog.back")}</Link>}
+        back={<BackButton href="/catalog" label={t("catalog.back")} />}
         title={t("catalog.fulfilment.title")}
         description={t("catalog.fulfilment.intro")}
       />
@@ -133,70 +139,40 @@ export default function FulfillmentPage() {
       ) : !loaded ? (
         <div className="space-y-4"><Skeleton className="h-52" /><Skeleton className="h-64" /></div>
       ) : (
-        <form onSubmit={save} className="space-y-4" noValidate>
+        <form onSubmit={save} className="flex flex-col gap-3.5" noValidate>
           <CarrierGuideSheet open={guide} onOpenChange={setGuide} />
           {error ? <Banner tone="destructive" title={error} /> : null}
           {points && !hasPickup ? <Banner tone="warning" title={t("pickup.missing")} /> : null}
           {deliveryRequests && !merchant?.contact_phone ? <Banner tone="warning" title={t("dr.phoneMissing.title")} action={<Link href="/profile" className="text-sm font-semibold underline underline-offset-4">{t("dr.phoneMissing.action")}</Link>}>{t("dr.phoneMissing.body")}</Banner> : null}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-          <div className="space-y-4">
-          <Card>
-            <CardHeader title={t("catalog.fulfilment.pause")} description={t("catalog.fulfilment.pauseHint")} />
-            <CardBody>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-                <Switch checked={paused} onCheckedChange={(v) => { setPaused(v); touch() }} label={t("catalog.fulfilment.pause")} />
-                {paused ? t("catalog.fulfilment.pausedOn") : t("catalog.fulfilment.pausedOff")}
-              </label>
-            </CardBody>
-          </Card>
-
-          <PickupPointsSection storeTimeZone={timeZone} onPoints={setPoints} />
-
-          <Card>
-            <CardHeader title={t("dr.title")} description={t("dr.help")} />
-            <CardBody className="space-y-4">
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-                <Switch checked={deliveryRequests} disabled={!deliveryRequests && !merchant?.contact_phone} onCheckedChange={(v) => { setDeliveryRequests(v); touch() }} label={t("dr.title")} />
-                {t(deliveryRequests ? "dr.on" : "dr.off")}
-              </label>
-              {!deliveryRequests && !merchant?.contact_phone ? <p className="text-sm text-muted">{t("dr.phoneNeeded")}</p> : null}
-              <p className="text-sm text-muted">{t("dr.payer")}</p>
-              <Button type="button" variant="secondary" className="min-h-12 md:min-h-11" onClick={() => setGuide(true)}><HelpCircle />{guideT("guide.sheet.title")}</Button>
-              <Field label={t("catalog.fulfilment.notes")}>
-                <Textarea rows={3} value={notes} maxLength={1000} onChange={(e) => { setNotes(e.target.value); touch() }} />
-              </Field>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader title={t("catalog.fulfilment.schedule")} description={t("catalog.fulfilment.scheduleHint")} />
-            <CardBody className="space-y-4">
+          <Group title={t("fulfil.hours.title", { tz: timeZone })}>
+            <Row icon="bolt" title={t("fulfil.accepting")} meta={paused ? t("catalog.fulfilment.pausedOn") : undefined} trail={<Switch checked={!paused} onCheckedChange={(v) => { setPaused(!v); touch() }} label={t("fulfil.accepting")} />} />
+            <Row icon="clock" title={t("catalog.fulfilment.schedule")} meta={hoursSummary(sched, locale) ?? t("fulfil.hours.none")} chevron onClick={() => setHoursOpen((v) => !v)} />
+          </Group>
+          {hoursOpen ? (
+            <div className="space-y-3">
               <Field label={t("catalog.fulfilment.timeZone")}>
-                <Select className={ctl} value={timeZone} onChange={(e) => { setTimeZone(e.target.value); touch() }}>
+                <Select value={timeZone} onChange={(e) => { setTimeZone(e.target.value); touch() }}>
                   {zoneNames.map((z) => <option key={z} value={z}>{z}</option>)}
                 </Select>
               </Field>
-              {DAY_KEYS.map((d, i) => (
-                <div key={d} className="space-y-2 rounded-2xl border border-hairline p-3">
-                  <div className="flex min-h-12 items-center justify-between gap-3">
-                    <span className="text-[15px] font-semibold capitalize text-ink">{dayName(i)}</span>
-                    <span className="flex items-center gap-3 text-sm font-medium text-ink">
-                      <Switch checked={sched[d].length > 0} onCheckedChange={(v) => { setSched((all) => ({ ...all, [d]: v ? [{ open: "09:00", close: "18:00" }] : [] })); touch() }} label={t("catalog.fulfilment.openDay")} />
-                      {t("catalog.fulfilment.openDay")}
-                    </span>
-                  </div>
-                  {sched[d].map((r, j) => (
-                    <div key={j} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
-                      <Field label={t("catalog.fulfilment.openFrom")}><Input className={ctl} type="time" value={r.open} onChange={(e) => { setSched((all) => ({ ...all, [d]: all[d].map((x, k) => (k === j ? { ...x, open: e.target.value } : x)) })); touch() }} /></Field>
-                      <Field label={t("catalog.fulfilment.openTo")}><Input className={ctl} type="time" value={r.close} onChange={(e) => { setSched((all) => ({ ...all, [d]: all[d].map((x, k) => (k === j ? { ...x, close: e.target.value } : x)) })); touch() }} /></Field>
-                      <Button type="button" variant="ghost" className="h-12 text-destructive-text md:h-11" aria-label={t("action.remove")} onClick={() => { setSched((all) => ({ ...all, [d]: all[d].filter((_, k) => k !== j) })); touch() }}><Trash2 /></Button>
-                    </div>
-                  ))}
-                  {sched[d].length > 0 && sched[d].length < 3 ? (
-                    <Button type="button" variant="secondary" className="h-12 md:h-11" onClick={() => { setSched((all) => ({ ...all, [d]: [...all[d], { open: "18:00", close: "21:00" }] })); touch() }}><Plus />{t("catalog.fulfilment.addRange")}</Button>
-                  ) : null}
-                </div>
-              ))}
+              <HoursEditor value={sched} onChange={(next) => { setSched(next); touch() }} />
+              <p className="px-4 text-[13px] leading-[18px] text-ink-2">{t("catalog.fulfilment.scheduleHint")}</p>
+            </div>
+          ) : null}
+
+          <PickupPointsSection storeTimeZone={timeZone} onPoints={setPoints} />
+
+          <Group title={t("dr.title")} footer={t("dr.payer")}>
+            <Row icon="truck" title={t(deliveryRequests ? "dr.on" : "dr.off")} trail={<Switch checked={deliveryRequests} disabled={!deliveryRequests && !merchant?.contact_phone} onCheckedChange={(v) => { setDeliveryRequests(v); touch() }} label={t("dr.title")} />} />
+          </Group>
+          {!deliveryRequests && !merchant?.contact_phone ? <p className="px-4 text-[13px] leading-[18px] text-ink-2">{t("dr.phoneNeeded")}</p> : null}
+          <Card>
+            <CardBody className="space-y-4">
+              <p className="text-sm text-muted">{t("dr.help")}</p>
+              <Button type="button" variant="secondary" onClick={() => setGuide(true)}><HelpCircle />{guideT("guide.sheet.title")}</Button>
+              <Field label={t("catalog.fulfilment.notes")}>
+                <Textarea rows={3} value={notes} maxLength={1000} onChange={(e) => { setNotes(e.target.value); touch() }} />
+              </Field>
             </CardBody>
           </Card>
 
@@ -260,8 +236,7 @@ export default function FulfillmentPage() {
             </div>
           </Card>
 
-          </div>
-          <Card className="lg:sticky lg:top-20">
+          <Card>
             <CardHeader title={t("catalog.fulfilment.unlocks")} />
             <CardBody>
               <ul className="space-y-3">
@@ -279,12 +254,10 @@ export default function FulfillmentPage() {
               </ul>
             </CardBody>
           </Card>
-          </div>
 
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center justify-end gap-3 border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-2xl md:border">
-            {dirty ? <span className="mr-auto text-sm font-medium text-warning-text">{t("catalog.form.unsaved")}</span> : null}
+          <StickyBar shell note={dirty ? t("catalog.form.unsaved") : undefined}>
             <Button type="submit" size="lg" busy={busy} disabled={!dirty}>{t("action.save")}</Button>
-          </div>
+          </StickyBar>
         </form>
       )}
     </div>

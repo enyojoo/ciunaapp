@@ -30,5 +30,6 @@
   "errors.REPLY_REQUIRED": "Write a reply.",
   "errors.REPLY_TOO_LONG": "Keep the reply to 600 characters.",
   "errors.REPLY_LOCKED": "This reply can no longer be edited.",
-  "errors.REVIEW_NOT_FOUND": "We couldn't find that review."
+  "errors.REVIEW_NOT_FOUND": "We couldn't find that review.",
+  "reviews.needReply": "{count} need a reply"
 }

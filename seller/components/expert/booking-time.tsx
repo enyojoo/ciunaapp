@@ -5,7 +5,7 @@ import { browserTimeZone, formatDateInZone, formatTimeRange, zoneAbbr } from "./
 import { intlLocale } from "./shared"
 
 /** Session time in the booking's own zone, plus the seller's device zone when it differs. Always names the zone. */
-export function BookingTime({ slot, compact }: { slot: { start: string; end: string; timezone: string | null } | null; compact?: boolean }) {
+export function BookingTime({ slot, compact, timeOnly }: { slot: { start: string; end: string; timezone: string | null } | null; compact?: boolean; timeOnly?: boolean }) {
   const { t, locale } = useT()
   const loc = intlLocale(locale)
   const [mine, setMine] = React.useState("UTC")
@@ -14,6 +14,14 @@ export function BookingTime({ slot, compact }: { slot: { start: string; end: str
   const zone = slot.timezone || mine
   const same = zoneAbbr(slot.start, zone, loc) === zoneAbbr(slot.start, mine, loc) && formatTimeRange(slot.start, slot.end, zone, loc) === formatTimeRange(slot.start, slot.end, mine, loc) && formatDateInZone(slot.start, zone, loc) === formatDateInZone(slot.start, mine, loc)
   const line = (z: string) => `${formatDateInZone(slot.start, z, loc, { weekday: "short", day: "numeric", month: "short" })}, ${formatTimeRange(slot.start, slot.end, z, loc)}`
+  if (timeOnly) {
+    return (
+      <span className="block text-[13px] font-medium leading-[18px] tabular-nums text-ink-2">
+        {formatTimeRange(slot.start, slot.end, zone, loc)}
+        {!same ? ` · ${t("expert.bookings.yours")}: ${formatTimeRange(slot.start, slot.end, mine, loc)}` : ""}
+      </span>
+    )
+  }
   if (compact) {
     return (
       <div className="text-sm">

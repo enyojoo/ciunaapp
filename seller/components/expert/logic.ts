@@ -152,6 +152,12 @@ export function formatDateInZone(iso: string | Date, zone: string, locale = "en"
   }
 }
 
+/** "Tue 9" (or "Tue 9 Dec" with `month`), weekday first in every language as the design shows it. */
+export function formatDayShort(iso: string | Date, zone: string, locale = "en", month = false): string {
+  const part = (o: Intl.DateTimeFormatOptions) => formatDateInZone(iso, zone, locale, o)
+  return [part({ weekday: "short" }), part({ day: "numeric" }), month ? part({ month: "short" }) : ""].filter(Boolean).join(" ")
+}
+
 /** YYYY-MM-DD of an instant in a zone. */
 export function dateKeyInZone(iso: string | Date, zone: string): string {
   try {

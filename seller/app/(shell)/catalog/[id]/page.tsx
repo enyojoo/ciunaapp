@@ -29,7 +29,7 @@ export default function EditProductPage() {
   }, [id, attempt])
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto w-full max-w-5xl">
       <PageHeader
         back={<Link href="/catalog" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t("catalog.back")}</Link>}
         title={product?.title ?? t("catalog.edit.title")}

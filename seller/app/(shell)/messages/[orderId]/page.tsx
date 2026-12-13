@@ -3,14 +3,15 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { format } from "date-fns"
-import { ArrowLeft, SearchX } from "@ciuna/ui-web"
-import { Banner, Button, EmptyState, PageHeader, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
+import { ArrowLeft, Briefcase, SearchX } from "@ciuna/ui-web"
+import { Banner, Button, EmptyState, LANGUAGE_LABELS, PageHeader, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import { Composer } from "@/components/messages/composer"
 import { unreadCustomerId, type ChatMessage, type ThreadResponse } from "@/components/messages/format"
-import { dateLocale, STATUS_LABEL_KEY } from "@/components/orders/format"
+import { dateLocale, fulfilmentKind, itemsLine, STATUS_LABEL_KEY, type SellerOrder } from "@/components/orders/format"
+import { useSeller } from "@/lib/session"
 
 export default function ThreadPage() {
   // The permission lock screen is rendered by the messages layout.
@@ -26,6 +27,9 @@ function Thread() {
   const [busy, setBusy] = React.useState(false)
   const [sendError, setSendError] = React.useState<string | null>(null)
   const dl = dateLocale(locale)
+  const { merchant } = useSeller()
+  // Same key as the order page, so the summary under the name is shared with it.
+  const detail = useQuery<{ order: SellerOrder }>(`orders:detail:${orderId}`, () => api<{ order: SellerOrder }>(`/api/merchant/orders/${encodeURIComponent(orderId)}`), { refreshMs: 30_000 })
   const endRef = React.useRef<HTMLDivElement>(null)
 
   // Mark the customer's messages read when they are on screen (open, new arrivals, and when the tab regains focus via the poll).
@@ -60,7 +64,7 @@ function Thread() {
   }
 
   const back = (
-    <Link href="/messages" className="inline-flex min-h-12 items-center lg:hidden gap-1.5 rounded-lg text-sm font-semibold text-primary-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <Link href="/messages" className="inline-flex min-h-12 items-center lg:hidden gap-1.5 rounded-lg text-sm font-semibold text-ink-2 outline-none hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/50">
       <ArrowLeft className="size-4" aria-hidden />
       {t("messages.back")}
     </Link>
@@ -77,42 +81,47 @@ function Thread() {
   }
 
   const { order, messages, closed, available } = data
+  const expert = merchant?.type === "expert"
+  const full = detail.data?.order
+  const kind = full ? fulfilmentKind(full.fulfillmentMode) : null
+  const summary = full
+    ? [expert ? full.title : itemsLine(full.items, t), kind === "pickup" ? t("orders.mode.pickup") : kind === "delivery" || kind === "deliveryRequest" ? t("orders.mode.delivery") : null].filter(Boolean).join(" · ")
+    : ""
   let lastDay = ""
   return (
-    <div className="pb-[18rem] md:pb-0" key={orderId}>
-      <PageHeader
-        back={back}
-        title={order.customerName ?? t("messages.customer")}
-        description={t("orders.number", { id: order.publicId })}
-        action={
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
-            <Link href={`/orders/${encodeURIComponent(order.id)}`} className="inline-flex min-h-12 items-center rounded-lg text-sm font-semibold text-primary-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("messages.viewOrder")}</Link>
-          </div>
-        }
-      />
+    <div className="pb-[17rem] md:pb-0" key={orderId}>
+      <PageHeader back={back} title={order.customerName ?? t("messages.customer")} />
+      {/* The order or booking this chat is about stays pinned under the name. */}
+      <Link href={`/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`} className="mb-3 flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <Briefcase className="size-[18px] flex-none" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
+          <span className="block truncate text-[13px] font-medium leading-[18px] text-ink-2">{summary || t(expert ? "messages.viewBooking" : "messages.viewOrder")}</span>
+        </span>
+        <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
+      </Link>
       {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
       {closed ? <div className="mb-3"><Banner tone="neutral" title={t(available ? "messages.closed.title" : "messages.unavailable.title")}>{t(available ? "messages.closed.body" : "messages.unavailable.body")}</Banner></div> : null}
 
-      <ol className="mb-4 space-y-2" aria-label={t("messages.history")} aria-live="polite">
-        {messages.length === 0 ? <li className="py-10 text-center text-sm text-muted">{t("messages.thread.empty")}</li> : null}
+      <ol className="mb-4 flex flex-col gap-2" aria-label={t("messages.history")} aria-live="polite">
+        {messages.length === 0 ? <li className="py-10 text-center text-sm text-ink-2">{t("messages.thread.empty")}</li> : null}
         {messages.map((m) => {
           const mine = m.senderKind === "merchant"
           const day = format(new Date(m.createdAt), "PP", { locale: dl })
           const showDay = day !== lastDay
           lastDay = day
+          const lang = !mine && m.language ? LANGUAGE_LABELS[m.language] ?? m.language : null
           return (
             <React.Fragment key={m.id}>
-              {showDay ? <li className="py-2 text-center text-xs font-semibold text-muted" aria-hidden>{day}</li> : null}
-              <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
-                <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2.5 sm:max-w-[70%]", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-neutral-surface text-ink")}>
-                  <p className="sr-only">{t(mine ? "messages.you" : "messages.customer")}</p>
-                  <p className="whitespace-pre-wrap break-words text-[15px]">{m.body}</p>
-                  <p className={cn("mt-1 text-right text-xs", mine ? "text-ink/70" : "text-muted")}>
-                    <time dateTime={m.createdAt}>{format(new Date(m.createdAt), "p", { locale: dl })}</time>
-                    {mine && m.readAt ? ` · ${t("messages.seen")}` : ""}
-                  </p>
-                </div>
+              {showDay ? <li className="py-2 text-center text-xs font-semibold text-ink-2" aria-hidden>{day}</li> : null}
+              <li className={cn("max-w-[78%] rounded-[18px] px-3.5 py-2.5 text-[15px] leading-[21px]", mine ? "self-end rounded-br-md bg-ink text-white" : "self-start rounded-bl-md bg-white text-ink")}>
+                <p className="sr-only">{t(mine ? "messages.you" : "messages.customer")}</p>
+                <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                <small className="mt-0.5 block text-[11px] opacity-65">
+                  <time dateTime={m.createdAt}>{format(new Date(m.createdAt), "p", { locale: dl })}</time>
+                  {lang ? ` · ${lang}` : ""}
+                  {mine && m.readAt ? ` · ${t("messages.seen")}` : ""}
+                </small>
               </li>
             </React.Fragment>
           )

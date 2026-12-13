@@ -102,5 +102,18 @@
   "orders.filter": "Filter orders",
   "orders.filter.today": "Today",
   "orders.filter.delivery": "Delivery",
-  "orders.filter.pickup": "Pickup"
+  "orders.filter.pickup": "Pickup",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "Accept in {time}",
+  "orders.readyBy": "Ready by {time}",
+  "orders.waiting": "Waiting {time}",
+  "orders.deliveryBy": "Delivery by {time}",
+  "orders.pickupBy": "Pickup by {time}",
+  "orders.earnAfterFeeLabel": "You earn after fee",
+  "orders.tapToCall": "Tap to call",
+  "orders.hero.new": "New order",
+  "orders.hero.released": "It is released to another seller after that.",
+  "orders.openFull": "Open full order",
+  "orders.reject.chip.busy": "Too busy right now"
 }

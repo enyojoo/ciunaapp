@@ -2,25 +2,24 @@
 import * as React from "react"
 import Link from "next/link"
 import { format, formatDistanceToNow } from "date-fns"
-import { ArrowLeft, Mail, MapPin, MessageSquare, Phone, SearchX } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
+import { ArrowLeft, Clock, Mail, MapPin, MessageSquare, Phone, SearchX, UserRound } from "@ciuna/ui-web"
+import { Banner, Button, EmptyState, PageHeader, Skeleton, cn } from "@ciuna/ui-web"
+import { formatMoneyDisplay } from "@ciuna/shared"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import { OrderActions } from "@/components/orders/order-actions"
-import { EarningsRows } from "@/components/orders/earnings-line"
-import { DueChip } from "@/components/orders/due-chip"
-import { FulfilmentChip } from "@/components/orders/fulfilment-chip"
+import { Group, Row } from "@/components/orders/detail-parts"
 import { OrderStatusBadge } from "@/components/orders/order-status-badge"
 import { ArrangeDelivery, RequestCard } from "@/components/orders/arrange-delivery"
 import { PickupCard } from "@/components/orders/pickup-card"
-import { SlotTimer } from "@/components/orders/due-chip"
-import { dateLocale, isNotCollected, orderTotal, type SellerOrder, type SellerOrderEvent } from "@/components/orders/format"
+import { PlainStatus } from "@/components/orders/due-chip"
+import { dateLocale, fulfilmentKind, isNotCollected, orderTotal, type SellerOrder, type SellerOrderEvent } from "@/components/orders/format"
 
 interface DetailResponse { order: SellerOrder; events: SellerOrderEvent[] }
 
-/** The whole order view. `embedded` is the desktop side panel: no back link, one column, actions inline. */
-export function OrderDetail({ id, embedded }: { id: string; embedded?: boolean }) {
+/** The whole order view. `embedded` is the 340px order panel (SellerDesktop): title and status, one meta line, a grouped list with what you earn, actions pinned at the bottom. */
+export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?: boolean; /** The panel is open beside a list: tell it to refetch after an action. */ onChanged?: () => void }) {
   const { t, locale } = useT()
   const errText = useErrorText()
   const { data, error, loading, reload, setData } = useQuery<DetailResponse>(`orders:detail:${id}`, () => api<DetailResponse>(`/api/merchant/orders/${encodeURIComponent(id)}`), { refreshMs: 30_000 })
@@ -70,139 +69,131 @@ export function OrderDetail({ id, embedded }: { id: string; embedded?: boolean }
       return format(new Date(iso), "PPp", { locale: dl })
     }
   }
+  const money = (v: number) => formatMoneyDisplay(v, cur ?? "RUB", { breakdown: true })
   const live = order.status === "new" || order.status === "accepted" || order.status === "preparing"
   const mode = order.fulfillmentMode
+  const kind = fulfilmentKind(mode)
   const pickup = mode === "pickup"
   const request = mode === "delivery_request"
   const notCollected = isNotCollected(order)
   const hasActions = order.actions.length > 0 && !(request && order.actions.every((a) => ["arrange_delivery", "fulfill"].includes(a)))
   const eventText = (e: SellerOrderEvent) => e.message || (["ready", "handed_over", "delivery_arranged", "delivery_updated", "not_collected"].includes(e.kind) ? t(`orders.event.${e.kind}`) : e.kind.replace(/_/g, " "))
+  const done = (o: SellerOrder) => { setData({ order: o, events }); void reload(); onChanged?.() }
+  const e = order.earnings
+  const earnCur = e?.currency ?? cur ?? "RUB"
+  const byTime = live && order.dueAt && (kind === "delivery" || kind === "pickup") ? t(kind === "pickup" ? "orders.pickupBy" : "orders.deliveryBy", { time: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(order.dueAt)) }) : t(`orders.mode.${kind}`)
+  const meta = [order.customer.name, byTime].filter(Boolean).join(" · ")
+  const phoneHref = order.customer.phone ? `tel:${order.customer.phone.replace(/[^\d+]/g, "")}` : undefined
 
+  const banners = (
+    <>
+      {notCollected ? <Banner tone="warning" title={t("orders.notCollected")}>{t("orders.notCollected.body")}</Banner> : null}
+      {error ? <Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /> : null}
+      {order.exception ? <Banner tone="warning" title={t("orders.exception.title")}>{t("errors.CONTACT_SUPPORT")}</Banner> : null}
+    </>
+  )
+
+  // Items, then what you earn. The panel keeps it to the design rows; the full view adds delivery, total and the fee.
+  const lines = (
+    <Group>
+      {order.items.map((it) => <Row key={it.id} title={`${it.title} ×${it.quantity}`} value={money(it.unitPrice * it.quantity)} />)}
+      {!embedded && order.totals?.deliveryFee ? <Row title={t("orders.deliveryFee")} value={money(order.totals.deliveryFee)} /> : null}
+      {!embedded && order.totals ? <Row title={t("orders.total")} value={money(orderTotal(order))} /> : null}
+      {!embedded && e ? <Row title={e.percent != null ? t("orders.feeRate", { percent: String(Math.round(e.percent * 100) / 100) }) : t("orders.fee")} value={`−${formatMoneyDisplay(e.fee, earnCur, { breakdown: true })}`} /> : null}
+      {e && order.status !== "cancelled" ? <Row title={t("orders.earnAfterFeeLabel")} meta={!embedded && e.estimated ? t("orders.earnEstimate") : undefined} value={formatMoneyDisplay(e.net, earnCur, { breakdown: true })} /> : null}
+    </Group>
+  )
+
+  const noteGroup = order.note ? <Group title={t("orders.note")}><Row icon={<MessageSquare aria-hidden />} title={<span className="whitespace-pre-wrap font-medium">{order.note}</span>} /></Group> : null
+  const slotGroup = order.slot ? (
+    <Group title={t("orders.slot")}>
+      <Row icon={<Clock aria-hidden />} title={`${fmtSlot(order.slot.start)}${order.slot.end ? ` – ${new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: tz || undefined }).format(new Date(order.slot.end))}` : ""}`} meta={tz ? t("orders.slot.timezone", { tz }) : undefined} />
+    </Group>
+  ) : null
+  const digitalGroup = order.digitalContent ? <Group title={t("orders.digital")}><Row title={<pre className="whitespace-pre-wrap break-words font-sans text-[15px] font-medium">{order.digitalContent}</pre>} meta={t("orders.digital.hint")} /></Group> : null
+  const customerGroup = (
+    <Group title={t("orders.customer")}>
+      <Row icon={<UserRound aria-hidden />} title={`${order.customer.name ?? t("orders.customer.unknown")}${order.customer.phone ? ` · ${order.customer.phone}` : ""}`} meta={phoneHref ? t("orders.tapToCall") : undefined} href={phoneHref} />
+      {order.customer.email ? <Row icon={<Mail aria-hidden />} title={<span className="break-all">{order.customer.email}</span>} href={`mailto:${order.customer.email}`} /> : null}
+      <Row icon={<MessageSquare aria-hidden />} title={t("orders.messageCustomer")} href={`/messages/${order.id}`} />
+    </Group>
+  )
+  const whereGroup = mode === "delivery" || mode === "in_person_appointment" ? (
+    <Group title={t(mode === "delivery" ? "orders.deliveryTo" : "orders.location")}>
+      <Row icon={<MapPin aria-hidden />} title={(mode === "in_person_appointment" ? order.delivery.pickupLocation ?? order.delivery.address : order.delivery.address) ?? t("orders.noAddress")} />
+    </Group>
+  ) : null
+  const timeline = (
+    <Group title={t("orders.timeline")}>
+      {events.length === 0 ? <Row title={<span className="font-medium text-ink-2">{t("orders.timeline.empty")}</span>} /> : (
+        <ol className="space-y-3 px-4 py-3.5">
+          {events.map((ev) => (
+            <li key={ev.id} className="flex gap-3">
+              <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-ink" />
+              <div className="min-w-0">
+                <p className="text-[15px] text-ink">{eventText(ev)}</p>
+                <p className="text-[13px] text-ink-2"><time dateTime={ev.created_at}>{format(new Date(ev.created_at), "PPp", { locale: dl })}</time></p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Group>
+  )
+
+  if (embedded) {
+    return (
+      <div className="flex min-h-full flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-lg font-[650] leading-6 text-ink">{t("orders.number", { id: order.publicId })}</h3>
+          <OrderStatusBadge order={order} />
+        </div>
+        <p className="-mt-2 text-[13px] font-medium leading-[18px] text-ink-2">{meta}</p>
+        {banners}
+        {request ? <><RequestCard order={order} /><ArrangeDelivery order={order} onDone={done} /></> : null}
+        {lines}
+        {noteGroup}
+        {slotGroup}
+        {digitalGroup}
+        {pickup ? <PickupCard order={order} /> : whereGroup}
+        {customerGroup}
+        {timeline}
+        <OrderActions order={order} onDone={done} layout="panel" />
+        <Link href={`/orders/${encodeURIComponent(order.id)}`} className="self-center rounded-lg py-1 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("orders.openFull")}</Link>
+      </div>
+    )
+  }
+
+  const heroNew = order.status === "new" && !!order.dueAt
   return (
-    <div className={hasActions && !embedded ? "pb-24 md:pb-0" : undefined}>
+    <div className={hasActions ? "pb-24 md:pb-0" : undefined}>
       <PageHeader
         back={back ?? undefined}
         title={t("orders.number", { id: order.publicId })}
-        description={formatDistanceToNow(new Date(order.createdAt), { addSuffix: true, locale: dl })}
+        description={`${meta} · ${formatDistanceToNow(new Date(order.createdAt), { addSuffix: true, locale: dl })}`}
         action={<OrderStatusBadge order={order} />}
       />
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <FulfilmentChip mode={mode} />
-        {live && order.pickup?.slot && order.status !== "new" && !notCollected ? <SlotTimer size="md" start={order.pickup.slot.start} end={order.pickup.slot.end} /> : live && !notCollected ? <DueChip size="md" dueAt={order.dueAt} /> : null}
-      </div>
-      {notCollected ? <div className="mb-4"><Banner tone="warning" title={t("orders.notCollected")}>{t("orders.notCollected.body")}</Banner></div> : null}
-      {error ? <div className="mb-4"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
-      {order.exception ? <div className="mb-4"><Banner tone="warning" title={t("orders.exception.title")}>{t("errors.CONTACT_SUPPORT")}</Banner></div> : null}
-
-      <div className={embedded ? "grid gap-4" : "grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start"}>
+      <div className="mb-4 space-y-3 empty:hidden">{banners}</div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-4">
-          {request ? <><RequestCard order={order} /><ArrangeDelivery order={order} onDone={(o) => { setData({ order: o, events }); void reload() }} /></> : null}
-          <Card>
-            <CardHeader title={t("orders.items")} />
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[15px]">
-                <caption className="sr-only">{t("orders.items")}</caption>
-                <thead>
-                  <tr className="border-b border-hairline text-sm text-muted">
-                    <th scope="col" className="px-4 py-2.5 font-semibold sm:px-5">{t("orders.col.item")}</th>
-                    <th scope="col" className="px-2 py-2.5 text-right font-semibold">{t("orders.col.qty")}</th>
-                    <th scope="col" className={cn("px-2 py-2.5 text-right font-semibold", embedded && "hidden")}>{t("orders.col.unit")}</th>
-                    <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5">{t("orders.col.total")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.items.map((it) => (
-                    <tr key={it.id} className="border-b border-hairline last:border-0">
-                      <th scope="row" className="px-4 py-3 font-medium text-ink sm:px-5">{it.title}</th>
-                      <td className="px-2 py-3 text-right tabular-nums">{it.quantity}</td>
-                      <td className={cn("px-2 py-3 text-right", embedded && "hidden")}><Amount value={it.unitPrice} currency={cur} breakdown /></td>
-                      <td className="px-4 py-3 text-right sm:px-5"><Amount value={it.unitPrice * it.quantity} currency={cur} breakdown /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {heroNew ? (
+            <div className="rounded-[28px] bg-[#171A22] p-5 text-white">
+              <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-[#C5CAD6]">{t("orders.hero.new")}</p>
+              <PlainStatus order={order} className="block text-[26px] font-bold leading-8 text-white" />
+              <p className="mt-1.5 text-sm text-[#C5CAD6]">{t("orders.hero.released")}</p>
             </div>
-            {order.totals ? (
-              <CardBody className="space-y-1.5 border-t border-hairline">
-                <div className="flex justify-between text-sm text-muted"><span>{t("orders.subtotal")}</span><Amount value={order.totals.subtotal} currency={cur} breakdown /></div>
-                {order.totals.deliveryFee ? <div className="flex justify-between text-sm text-muted"><span>{t("orders.deliveryFee")}</span><Amount value={order.totals.deliveryFee} currency={cur} breakdown /></div> : null}
-                <div className="flex items-baseline justify-between pt-1 font-semibold"><span>{t("orders.total")}</span><Amount value={orderTotal(order)} currency={cur} size="large" breakdown /></div>
-                <EarningsRows order={order} />
-              </CardBody>
-            ) : null}
-          </Card>
-
-          {order.note ? (
-            <Card>
-              <CardHeader title={t("orders.note")} />
-              <CardBody><p className="whitespace-pre-wrap text-[15px]">{order.note}</p></CardBody>
-            </Card>
           ) : null}
-
-          {order.slot ? (
-            <Card>
-              <CardHeader title={t("orders.slot")} />
-              <CardBody className="space-y-1 text-[15px]">
-                <p className="font-medium">{fmtSlot(order.slot.start)}{order.slot.end ? ` – ${new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: tz || undefined }).format(new Date(order.slot.end))}` : ""}</p>
-                {tz ? <p className="text-sm text-muted">{t("orders.slot.timezone", { tz })}</p> : null}
-              </CardBody>
-            </Card>
-          ) : null}
-
-          {order.digitalContent ? (
-            <Card>
-              <CardHeader title={t("orders.digital")} description={t("orders.digital.hint")} />
-              <CardBody><pre className="whitespace-pre-wrap break-words font-sans text-[15px]">{order.digitalContent}</pre></CardBody>
-            </Card>
-          ) : null}
+          {request ? <><RequestCard order={order} /><ArrangeDelivery order={order} onDone={done} /></> : null}
+          {lines}
+          {noteGroup}
+          {slotGroup}
+          {digitalGroup}
         </div>
-
         <div className="space-y-4">
-          <Card>
-            <CardHeader title={t("orders.customer")} />
-            <CardBody className="space-y-2 text-[15px]">
-              <p className="font-semibold">{order.customer.name ?? t("orders.customer.unknown")}</p>
-              {order.customer.phone ? (
-                <a href={`tel:${order.customer.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-12 items-center gap-2 rounded-lg text-primary-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"><Phone className="size-4" aria-hidden />{order.customer.phone}</a>
-              ) : null}
-              {order.customer.email ? (
-                <a href={`mailto:${order.customer.email}`} className="flex min-h-12 items-center gap-2 break-all rounded-lg text-primary-text underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"><Mail className="size-4 shrink-0" aria-hidden />{order.customer.email}</a>
-              ) : null}
-              <Link href={`/messages/${order.id}`} className="flex min-h-12 items-center gap-2 rounded-lg font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"><MessageSquare className="size-4" aria-hidden />{t("orders.messageCustomer")}</Link>
-            </CardBody>
-          </Card>
-
-          {pickup ? <PickupCard order={order} /> : null}
-          {mode === "delivery" || mode === "in_person_appointment" ? (
-            <Card>
-              <CardHeader title={t(pickup ? "orders.pickup" : mode === "delivery" ? "orders.deliveryTo" : "orders.location")} />
-              <CardBody className="space-y-1.5 text-[15px]">
-                <p className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden /><span>{(pickup || mode === "in_person_appointment" ? order.delivery.pickupLocation ?? order.delivery.address : order.delivery.address) ?? t("orders.noAddress")}</span></p>
-                {pickup && order.delivery.pickupHours ? <p className="text-sm text-muted">{t("orders.pickup.hours", { hours: order.delivery.pickupHours })}</p> : null}
-              </CardBody>
-            </Card>
-          ) : null}
-
-          <Card>
-            <CardHeader title={t("orders.timeline")} />
-            <CardBody>
-              {events.length === 0 ? <p className="text-sm text-muted">{t("orders.timeline.empty")}</p> : (
-                <ol className="space-y-3">
-                  {events.map((e) => (
-                    <li key={e.id} className="flex gap-3">
-                      <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
-                      <div className="min-w-0">
-                        <p className="text-[15px]">{eventText(e)}</p>
-                        <p className="text-sm text-muted"><time dateTime={e.created_at}>{format(new Date(e.created_at), "PPp", { locale: dl })}</time></p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </CardBody>
-          </Card>
-
-          <OrderActions order={order} onDone={(o) => { setData({ order: o, events }); void reload() }} />
+          {customerGroup}
+          {pickup ? <PickupCard order={order} /> : whereGroup}
+          {timeline}
+          <OrderActions order={order} onDone={done} />
         </div>
       </div>
     </div>

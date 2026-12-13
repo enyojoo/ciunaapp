@@ -56,5 +56,16 @@
   "notif.kind.message_new": "Novas mensagens de clientes",
   "notif.kind.listing_review": "Resultados da revisão de produtos",
   "onb.country.locked": "Fixo depois de enviar o pedido.",
-  "nav.main": "Navegação principal"
+  "nav.main": "Navegação principal",
+  "team.inviteShort": "Convidar",
+  "team.perm.manager": "Pedidos, catálogo, horários, mensagens e ganhos. Sem saques nem equipe.",
+  "team.perm.staff": "Pedidos, catálogo, horários e mensagens. Sem ganhos, saques nem equipe.",
+  "team.perm.finance": "Pedidos, ganhos e saques. Sem catálogo nem equipe.",
+  "team.invite.expires": "Eles recebem um link que expira em 7 dias.",
+  "team.invitedRole": "{role} · convidado",
+  "team.pendingBadge": "Pendente",
+  "team.roleFor": "Função de {name}",
+  "team.role.save": "Salvar função",
+  "notif.group.orders": "Pedidos",
+  "notif.group.other": "Outros"
 }

@@ -108,17 +108,17 @@ export function HandoverSheet({ order, open, onOpenChange, onDone, startWithoutC
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t("handover.title")}
-      description={t("handover.body", { name: buyer })}
+      title={t("orders.action.handover")}
+      description={t("handover.ask", { name: buyer })}
       footer={
         <>
           <Button variant="ghost" size="lg" onClick={() => setNoCode(true)} disabled={busyNow}>{t("handover.without")}</Button>
-          <Button size="lg" busy={busyNow} disabled={code.length < 4} onClick={submitCode}>{t("handover.confirm")}</Button>
+          <Button size="lg" busy={busyNow} disabled={code.length < 4} onClick={submitCode}>{t("handover.confirmCode")}</Button>
         </>
       }
     >
       <div className="space-y-3">
-        <div className="flex justify-center gap-3" role="group" aria-label={t("handover.title")}>
+        <div className="flex justify-center gap-2.5" role="group" aria-label={t("orders.action.handover")}>
           {digits.map((d, i) => (
             <input
               key={i}
@@ -133,7 +133,7 @@ export function HandoverSheet({ order, open, onOpenChange, onDone, startWithoutC
               onFocus={(e) => e.target.select()}
               onChange={(e) => setDigit(i, e.target.value)}
               onKeyDown={(e) => { if (e.key === "Backspace" && !digits[i] && i > 0) refs.current[i - 1]?.focus(); if (e.key === "Enter" && code.length === 4) void submitCode() }}
-              className={cn("h-[68px] w-16 rounded-xl border bg-white text-center text-3xl font-bold tabular-nums text-ink outline-none focus-visible:ring-[3px]", wrong ? "border-destructive-text bg-destructive-surface text-destructive-text focus-visible:ring-destructive-text/30" : "border-input-edge focus-visible:border-primary focus-visible:ring-primary/30")}
+              className={cn("h-16 w-14 rounded-[14px] border bg-white text-center text-[28px] font-bold tabular-nums text-ink outline-none focus-visible:ring-[3px]", wrong ? "border-destructive-text bg-destructive-surface text-destructive-text focus-visible:ring-destructive-text/30" : "border-input-edge focus-visible:border-primary focus-visible:ring-primary/30")}
             />
           ))}
         </div>

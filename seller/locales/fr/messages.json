@@ -31,5 +31,18 @@
   "errors.RATE_LIMITED": "Vous envoyez trop de messages. Patientez un peu, puis réessayez.",
   "errors.MESSAGE_EMPTY": "Écrivez un message avant d'envoyer.",
   "errors.MESSAGE_TOO_LONG": "Ce message est trop long. Limitez-vous à 2000 caractères.",
-  "errors.CHAT_UNAVAILABLE": "La discussion n'est pas disponible pour cette commande."
+  "errors.CHAT_UNAVAILABLE": "La discussion n'est pas disponible pour cette commande.",
+  "messages.filter.all": "Tous",
+  "messages.filter.unread": "Non lus",
+  "messages.filter.none": "Aucun message non lu",
+  "messages.nudge": "Répondez en moins de 5 minutes pour garder votre badge de réactivité.",
+  "messages.context.order": "Commande {id}",
+  "messages.context.booking": "Réservation {id}",
+  "messages.viewBooking": "Voir la réservation",
+  "messages.ago.min": "{count} min",
+  "messages.ago.h": "{count} h",
+  "messages.ago.d": "{count} j",
+  "messages.quick.ready": "Prêt dans 20 min",
+  "messages.quick.stock": "Rupture de stock",
+  "messages.quick.late": "Un peu de retard"
 }

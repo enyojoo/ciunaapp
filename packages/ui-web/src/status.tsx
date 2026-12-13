@@ -24,7 +24,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
   const tone = STATUS_TONES[status.toLowerCase()] ?? "neutral"
   const Icon = ICON[tone]
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", TONE_CLASS[tone], className)}>
+    <span className={cn("inline-flex h-6 items-center gap-1 rounded-full pl-2 pr-2.5 text-xs font-semibold leading-4 whitespace-nowrap", TONE_CLASS[tone], className)}>
       <Icon className="size-3.5" aria-hidden />
       {label ?? status.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}
     </span>

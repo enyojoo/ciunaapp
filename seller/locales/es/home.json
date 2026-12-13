@@ -11,5 +11,18 @@
   "more.expertProfile": "Perfil de experto",
   "more.verification": "Verificación y documentos",
   "more.fulfillment": "Recogida y entrega",
-  "more.team": "Equipo"
+  "more.team": "Equipo",
+  "home.needsNow": "Requiere tu atención ahora",
+  "home.needs.new.one": "1 pedido nuevo",
+  "home.needs.new.other": "{count} pedidos nuevos",
+  "home.needs.lowStock.one": "1 artículo con poco stock",
+  "home.needs.lowStock.other": "{count} artículos con poco stock",
+  "home.action.review": "Revisar",
+  "home.action.open": "Abrir",
+  "home.action.restock": "Reponer",
+  "home.stat.orders": "Hoy · pedidos",
+  "home.stat.bookings": "Hoy · reservas",
+  "home.stat.net": "Hoy · neto",
+  "home.delta.up": "+{count} vs ayer",
+  "home.delta.down": "−{count} vs ayer"
 }

@@ -2,14 +2,15 @@
 import * as React from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { ArrowLeft, Mail, Phone, Video } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, Field, Input, PageHeader, Skeleton, StatusBadge, Textarea, useToast } from "@ciuna/ui-web"
+import { formatMoneyDisplay } from "@ciuna/shared"
+import { ArrowLeft, Mail, MessageSquare, Phone, Video } from "@ciuna/ui-web"
+import { Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, Field, Input, PageHeader, Skeleton, Textarea, useToast } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useT } from "@/lib/i18n"
-import { BookingTime } from "@/components/expert/booking-time"
-import { ExpertOnly, bookingStatusLabel, useExpertError, type Booking } from "@/components/expert/shared"
-import { formatInZone, isHttps, sessionEnded, browserTimeZone } from "@/components/expert/logic"
+import { Avatar, Group, HeroCard, Row } from "@/components/expert/ds"
+import { ExpertOnly, bookingStatusLabel, intlLocale, useExpertError, type Booking } from "@/components/expert/shared"
+import { formatDateInZone, formatDayShort, formatDuration, formatInZone, isHttps, sessionEnded, browserTimeZone, zoneAbbr, zonesDiffer } from "@/components/expert/logic"
 
 interface Detail {
   order: Omit<Booking, "serviceTitle" | "customerName" | "totals"> & {
@@ -35,7 +36,7 @@ function parseMeeting(message: string | null | undefined) {
 }
 
 function BookingDetail() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const toast = useToast()
   const errText = useExpertError()
   const { id } = useParams<{ id: string }>()
@@ -131,32 +132,50 @@ function BookingDetail() {
   const urlBad = meetTried && url.trim() && !isHttps(url)
   const meetEmpty = meetTried && !url.trim() && !instr.trim()
 
+  const loc = intlLocale(locale)
+  const mine = browserTimeZone()
+  const minutes = order.slot ? Math.round((Date.parse(order.slot.end) - Date.parse(order.slot.start)) / 60_000) : null
+  const otherZone = order.slot && zonesDiffer(order.slot.start, zone, mine)
+  const heroMeta = order.slot
+    ? [minutes ? formatDuration(minutes, { h: t("expert.unit.h"), min: t("expert.unit.min") }) : null, zoneAbbr(order.slot.start, zone, loc), otherZone ? `${t("expert.bookings.yours")} ${formatDateInZone(order.slot.start, mine, loc, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} ${zoneAbbr(order.slot.start, mine, loc)}` : null].filter(Boolean).join(" · ")
+    : null
+  const respond = order.status === "new" && order.dueAt ? t(order.overdue ? "expert.bookings.overdue" : "expert.bookings.respond_by", { time: formatInZone(order.dueAt, zone, loc) }) : null
+  const earnNet = order.earnings && order.status !== "cancelled" ? formatMoneyDisplay(order.earnings.net, order.earnings.currency ?? order.totals?.currency ?? "RUB") : null
+  const hasBar = canAccept || canReject || canFulfill
+  const contact = "relative flex min-h-14 items-center gap-3 px-4 py-2.5 text-base font-semibold text-ink outline-none hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50"
+
   return (
-    <div className="pb-8">
-      <PageHeader back={back} title={order.title ?? t("expert.bookings.session")} description={`#${order.publicId}`} action={<StatusBadge status={order.status} label={bookingStatusLabel(t, order)} />} />
-      <div className="mx-auto max-w-2xl space-y-4">
+    <div className={hasBar ? "pb-40 md:pb-8" : "pb-8"}>
+      <PageHeader back={back} title={t(order.status === "new" ? "expert.detail.request" : "expert.detail.title")} />
+      <div className="mx-auto max-w-2xl space-y-3.5">
         {message ? <Banner tone="destructive" title={message} /> : null}
         {order.exception ? <Banner tone="warning" title={t("expert.detail.exception")}>{order.exception}</Banner> : null}
-        {order.status === "new" && order.dueAt ? <Banner tone={order.overdue ? "warning" : "neutral"} title={t(order.overdue ? "expert.bookings.overdue" : "expert.bookings.respond_by", { time: formatInZone(order.dueAt, zone) })} /> : null}
 
-        <Card>
-          <CardHeader title={t("expert.detail.session")} />
-          <CardBody className="space-y-3">
-            <BookingTime slot={order.slot} />
-            {order.totals ? <p className="text-sm text-muted">{t("expert.detail.price")}: <Amount value={order.totals.subtotal} currency={order.totals.currency} className="font-semibold text-ink" /></p> : null}
-            {order.earnings && order.status !== "cancelled" ? <p className="text-sm text-muted">{t("orders.earn")}: <Amount value={order.earnings.net} currency={order.earnings.currency ?? order.totals?.currency ?? "RUB"} className="font-semibold text-ink" />{order.earnings.percent != null ? ` · ${t("orders.feeRate", { percent: String(Math.round(order.earnings.percent * 100) / 100) })}` : ""}</p> : null}
-          </CardBody>
-        </Card>
+        <HeroCard eyebrow={order.status === "new" ? t("expert.detail.requested") : bookingStatusLabel(t, order)}>
+          <p className="text-2xl font-bold leading-[30px]">{order.slot ? `${formatDayShort(order.slot.start, zone, loc, true)}, ${formatDateInZone(order.slot.start, zone, loc, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : t("expert.bookings.no_slot")}</p>
+          {heroMeta ? <p className="mt-1.5 text-sm text-[#C5CAD6]">{heroMeta}</p> : null}
+          {respond ? <p className="text-sm text-[#C5CAD6]">{respond}</p> : null}
+        </HeroCard>
 
-        <Card>
-          <CardHeader title={t("expert.detail.customer")} />
-          <CardBody className="space-y-2">
-            <p className="font-semibold">{order.customer.name ?? t("expert.bookings.customer")}</p>
-            {order.customer.email ? <a href={`mailto:${order.customer.email}`} className="flex min-h-12 items-center gap-2 text-[15px] text-primary-text underline-offset-4 hover:underline"><Mail className="size-4" />{order.customer.email}</a> : null}
-            {order.customer.phone ? <a href={`tel:${order.customer.phone}`} className="flex min-h-12 items-center gap-2 text-[15px] text-primary-text underline-offset-4 hover:underline"><Phone className="size-4" />{order.customer.phone}</a> : null}
-            {order.note ? <div className="mt-2 rounded-xl bg-neutral-surface p-3"><p className="text-sm font-semibold">{t("expert.detail.note")}</p><p className="mt-1 whitespace-pre-wrap text-[15px]">{order.note}</p></div> : null}
-          </CardBody>
-        </Card>
+        <Group>
+          <Row
+            lead={<Avatar name={order.customer.name} size={40} />}
+            title={order.customer.name ?? t("expert.bookings.customer")}
+            meta={`#${order.publicId}`}
+            value={undefined}
+            badge={<Link href={`/messages/${encodeURIComponent(order.id)}`} aria-label={t("messages.title")} className="relative z-10 inline-flex size-10 items-center justify-center rounded-full text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><MessageSquare className="size-5" aria-hidden /></Link>}
+          />
+          {order.customer.email ? <a href={`mailto:${order.customer.email}`} className={contact}><Mail className="size-5 text-ink-2" aria-hidden />{order.customer.email}</a> : null}
+          {order.customer.phone ? <a href={`tel:${order.customer.phone}`} className={contact}><Phone className="size-5 text-ink-2" aria-hidden />{order.customer.phone}</a> : null}
+          <Row title={order.title ?? t("expert.bookings.session")} value={order.totals ? formatMoneyDisplay(order.totals.subtotal, order.totals.currency) : undefined} />
+          {earnNet ? <Row title={t("expert.detail.earnAfterFee")} meta={order.earnings?.percent != null ? t("orders.feeRate", { percent: String(Math.round(order.earnings.percent * 100) / 100) }) : undefined} value={earnNet} /> : null}
+        </Group>
+
+        {order.note ? (
+          <Group title={t("expert.detail.clientNote")}>
+            <div className="p-4 text-[15px] text-ink"><p className="whitespace-pre-wrap">{order.note}</p></div>
+          </Group>
+        ) : null}
 
         {showMeeting ? (
           <Card>
@@ -177,19 +196,15 @@ function BookingDetail() {
           </Card>
         ) : null}
 
-        {canAccept || canReject || canFulfill ? (
-          <Card>
-            <CardBody className="space-y-3">
-              {canAccept ? <Button size="lg" className="w-full" onClick={() => act("accept")} busy={busy === "accept"}>{t("expert.bookings.accept")}</Button> : null}
-              {canFulfill ? (
-                <>
-                  <Button size="lg" className="w-full" disabled={!ended} onClick={() => { setText(""); setTried(false); setSheet("fulfill") }}>{t("expert.detail.fulfill")}</Button>
-                  {!ended && order.slot ? <p className="text-sm text-muted">{t("expert.detail.fulfill.wait", { time: formatInZone(order.slot.end, zone) })}</p> : null}
-                </>
-              ) : null}
-              {canReject ? <Button size="lg" variant="secondary" className="w-full" onClick={() => { setText(""); setTried(false); setSheet("reject") }}>{t("expert.detail.reject")}</Button> : null}
-            </CardBody>
-          </Card>
+        {hasBar ? (
+          <div className="fixed inset-x-0 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--hairline)] md:static md:z-auto md:bg-transparent md:p-0 md:shadow-none">
+            {canFulfill && !ended && order.slot ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("expert.detail.fulfill.wait", { time: formatInZone(order.slot.end, zone, loc) })}</p> : null}
+            <div className="mx-auto flex max-w-2xl items-center gap-3 [&>*]:flex-1">
+              {canReject ? <Button size="lg" variant="danger-quiet" onClick={() => { setText(""); setTried(false); setSheet("reject") }}>{t("expert.detail.reject")}</Button> : null}
+              {canFulfill ? <Button size="lg" disabled={!ended} onClick={() => { setText(""); setTried(false); setSheet("fulfill") }}>{t("expert.detail.fulfill")}</Button> : null}
+              {canAccept ? <Button size="lg" onClick={() => act("accept")} busy={busy === "accept"}>{t("expert.bookings.accept")}</Button> : null}
+            </div>
+          </div>
         ) : null}
       </div>
 

@@ -15,7 +15,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   return (
     <RequirePermission permission="messages" titleKey="messages.noAccess.title" bodyKey="messages.noAccess.body">
       <div className={cn(selected && "max-lg:hidden")}>
-        <PageHeader title={t("messages.title")} description={t("messages.subtitle")} />
+        <PageHeader title={t("messages.title")} />
       </div>
       <div className="lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <aside aria-label={t("messages.title")} className={cn("lg:sticky lg:top-20 lg:max-h-[calc(100dvh-9rem)] lg:overflow-y-auto lg:pr-1", selected && "max-lg:hidden")}>

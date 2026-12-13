@@ -1,7 +1,12 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Wallet, Plus } from "@ciuna/ui-web"
 import { Amount, Banner, Button, Field, Input, Select, Sheet, useToast } from "@ciuna/ui-web"
+import { currencySymbol, formatMoneyDisplay } from "@ciuna/shared"
+import { PayRow } from "@/components/money/ui"
+import { methodName } from "./data"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
@@ -11,6 +16,7 @@ interface Preview { fee: number; net: number; min: number }
 
 export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; balances: Balance[]; minPayout: Record<string, number>; onDone: () => void }) {
   const { t } = useT()
+  const router = useRouter()
   const errText = useErrorText()
   const toast = useToast()
   const methods = useQuery<{ methods: PayoutMethod[] }>(open ? "payout-methods" : null, () => api("/api/merchant/payout-methods"))
@@ -81,13 +87,11 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t("earnings.withdraw")}
-      description={t("earnings.withdraw.timing")}
+      title={t("earnings.payOut")}
       footer={
-        <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>{t("action.cancel")}</Button>
-          <Button onClick={submit} busy={busy} disabled={!canSubmit}>{t("earnings.withdraw.cta")}</Button>
-        </>
+        <Button size="lg" className="w-full" onClick={submit} busy={busy} disabled={!canSubmit}>
+          {check.amount !== null && !check.error ? t("earnings.withdraw.request", { amount: formatMoneyDisplay(check.amount, currency) }) : t("earnings.withdraw.cta")}
+        </Button>
       }
     >
       <div className="space-y-4">
@@ -99,12 +103,26 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
           </Field>
         ) : null}
 
-        <Field label={t("earnings.withdraw.method")}>
-          <Select value={methodId} onChange={(e) => setMethodId(e.target.value)} disabled={verified.length === 0}>
-            {verified.length === 0 ? <option value="">{t("earnings.withdraw.noMethod")}</option> : null}
-            {verified.map((m) => <option key={m.id} value={m.id}>{m.label}{m.last4 ? ` ••${m.last4}` : ""}</option>)}
-          </Select>
+        <Field label={t("earnings.withdraw.amount")} error={amountError}>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <span aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-ink">{currencySymbol(currency)}</span>
+              <Input className="pl-9" inputMode="decimal" autoComplete="off" placeholder="0.00" value={raw} onChange={(e) => { setRaw(e.target.value); setTouched(true) }} onBlur={() => setTouched(true)} />
+            </div>
+            <Button type="button" variant="quiet" onClick={() => { setRaw(amountToInput(available)); setTouched(true) }} disabled={available <= 0}>{t("earnings.withdraw.all")}</Button>
+          </div>
         </Field>
+        <p className="-mt-2 text-[13px] font-medium text-ink-2">
+          {t("earnings.withdraw.available")} <Amount value={available} currency={currency} className="text-[13px]" />
+          {min ? <> · {t("earnings.withdraw.min")} <Amount value={min} currency={currency} className="text-[13px]" /></> : null}
+        </p>
+
+        <div role="radiogroup" aria-label={t("earnings.withdraw.method")} className="space-y-2.5">
+          {verified.map((m) => (
+            <PayRow key={m.id} icon={<Wallet />} title={methodName(m, m.label)} meta={m.is_default ? t("earnings.methods.defaultBadge") : t(`earnings.kind.${m.kind}`)} selected={methodId === m.id} onClick={() => setMethodId(m.id)} />
+          ))}
+          <PayRow icon={<Plus />} title={t("earnings.methods.addPayout")} onClick={() => { onOpenChange(false); router.push("/earnings/methods") }} />
+        </div>
         {noMethods ? (
           <Banner tone="warning" title={unverified.length ? t("earnings.withdraw.unverified.title") : t("earnings.withdraw.none.title", { currency })} action={<Link href="/earnings/methods" className="text-sm font-semibold underline">{t("earnings.methods.manage")}</Link>}>
             {unverified.length ? t("earnings.withdraw.unverified.body", { names: unverified.map((m) => m.label).join(", ") }) : t("earnings.withdraw.none.body")}
@@ -112,17 +130,6 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
         ) : unverified.length ? (
           <p className="text-sm text-muted">{t("earnings.withdraw.unverified.note", { names: unverified.map((m) => m.label).join(", ") })}</p>
         ) : null}
-
-        <Field label={t("earnings.withdraw.amount")} error={amountError}>
-          <div className="flex gap-2">
-            <Input inputMode="decimal" autoComplete="off" placeholder="0.00" value={raw} onChange={(e) => { setRaw(e.target.value); setTouched(true) }} onBlur={() => setTouched(true)} />
-            <Button type="button" variant="secondary" className="h-11 px-4" onClick={() => { setRaw(amountToInput(available)); setTouched(true) }} disabled={available <= 0}>{t("earnings.withdraw.all")}</Button>
-          </div>
-        </Field>
-        <p className="-mt-2 text-sm text-muted">
-          {t("earnings.withdraw.available")} <Amount value={available} currency={currency} />
-          {min ? <> · {t("earnings.withdraw.min")} <Amount value={min} currency={currency} /></> : null}
-        </p>
 
         {previewError ? <Banner tone="destructive" title={previewError} /> : null}
         {preview && check.amount !== null ? (
@@ -132,6 +139,7 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
             <div className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2"><dt className="font-semibold">{t("earnings.withdraw.receive")}</dt><dd><Amount value={preview.net} currency={currency} size="large" /></dd></div>
           </dl>
         ) : null}
+        <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t("earnings.withdraw.timing")}</p>
         {error ? <Banner tone="destructive" title={error} /> : null}
       </div>
     </Sheet>

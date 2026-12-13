@@ -102,5 +102,18 @@
   "orders.filter": "Filtrar pedidos",
   "orders.filter.today": "Hoje",
   "orders.filter.delivery": "Entrega",
-  "orders.filter.pickup": "Retirada"
+  "orders.filter.pickup": "Retirada",
+  "orders.numberShort": "#{id}",
+  "orders.numberCustomer": "#{id} · {name}",
+  "orders.acceptIn": "Aceitar em {time}",
+  "orders.readyBy": "Pronto até {time}",
+  "orders.waiting": "Aguardando {time}",
+  "orders.deliveryBy": "Entrega até {time}",
+  "orders.pickupBy": "Retirada até {time}",
+  "orders.earnAfterFeeLabel": "Você recebe após a taxa",
+  "orders.tapToCall": "Toque para ligar",
+  "orders.hero.new": "Novo pedido",
+  "orders.hero.released": "Depois disso, ele vai para outro vendedor.",
+  "orders.openFull": "Abrir pedido completo",
+  "orders.reject.chip.busy": "Ocupado demais agora"
 }

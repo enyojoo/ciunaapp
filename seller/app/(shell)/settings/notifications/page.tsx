@@ -1,11 +1,14 @@
 "use client"
 import * as React from "react"
-import { Mail } from "@ciuna/ui-web"
-import { Card, CardBody, CardHeader, PageHeader, Skeleton, Switch, useToast } from "@ciuna/ui-web"
+import { Bell, Bolt, CalendarCheck, MessageSquare, Mail, Package, Store, Truck, Wallet } from "@ciuna/ui-web"
+import { PageHeader, Skeleton, Switch, useToast } from "@ciuna/ui-web"
+import { BackLink, Group, ListRow } from "@/components/money/ui"
 import { api, ApiError } from "@/lib/api"
 import { useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
+
+const ICON: Record<string, React.ReactNode> = { order_new: <Bolt />, delivery_unarranged: <Truck />, booking_new: <CalendarCheck />, message_new: <MessageSquare />, payout_update: <Wallet />, merchant_status: <Store />, listing_review: <Package /> }
 
 interface State { prefs: { email: boolean; muted_kinds: string[] }; kinds: string[] }
 
@@ -27,32 +30,24 @@ export default function NotificationsPage() {
   const muted = (k: string) => s?.prefs.muted_kinds.includes(k)
   const toggleKind = (k: string, on: boolean) => save({ muted_kinds: on ? s!.prefs.muted_kinds.filter((x) => x !== k) : [...s!.prefs.muted_kinds, k] })
 
+  const store = merchant.type === "store"
+  const kinds = (s?.kinds ?? []).filter((k) => (store ? k !== "booking_new" : k !== "order_new" && k !== "delivery_unarranged"))
+  const orderKinds: string[] = kinds.filter((k) => k === "order_new" || k === "delivery_unarranged")
+  const otherKinds = kinds.filter((k) => !orderKinds.includes(k))
+  const row = (k: string) => (
+    <ListRow key={k} icon={ICON[k] ?? <Bell />} title={t(`notif.kind.${k}`)} trail={<Switch checked={!muted(k)} onCheckedChange={(v) => toggleKind(k, v)} label={t(`notif.kind.${k}`)} />} />
+  )
+
   return (
     <>
-      <PageHeader title={t("notif.title")} description={t("notif.subtitle")} />
-      {q.loading && !s ? <Skeleton className="h-48" /> : s ? (
-        <div className="space-y-4">
-          <Card>
-            <CardHeader title={t("notif.channels")} />
-            <div className="divide-y divide-hairline">
-              <div className="flex items-center gap-3 p-4">
-                <Mail className="size-5 text-muted" aria-hidden />
-                <div className="min-w-0 flex-1"><p className="font-semibold">{t("notif.email")}</p><p className="text-sm text-muted">{t("notif.email.body")}</p></div>
-                <Switch checked={s.prefs.email} onCheckedChange={(v) => save({ email: v })} label={t("notif.email")} />
-              </div>
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title={t("notif.kinds")} description={t("notif.kinds.body")} />
-            <div className="divide-y divide-hairline">
-              {s.kinds.filter((k) => (merchant.type === "store" ? k !== "booking_new" : k !== "order_new" && k !== "delivery_unarranged")).map((k) => (
-                <div key={k} className="flex items-center gap-3 p-4">
-                  <span className="flex-1 font-semibold">{t(`notif.kind.${k}`)}</span>
-                  <Switch checked={!muted(k)} onCheckedChange={(v) => toggleKind(k, v)} label={t(`notif.kind.${k}`)} />
-                </div>
-              ))}
-            </div>
-          </Card>
+      <PageHeader back={<BackLink href="/more" label={t("action.back")} />} title={t("notif.title")} />
+      {q.loading && !s ? <Skeleton className="h-48 rounded-[20px]" /> : s ? (
+        <div className="space-y-3.5">
+          <Group title={t("notif.channels")}>
+            <ListRow icon={<Mail />} title={t("notif.email")} meta={t("notif.email.body")} trail={<Switch checked={s.prefs.email} onCheckedChange={(v) => save({ email: v })} label={t("notif.email")} />} />
+          </Group>
+          {orderKinds.length ? <Group title={t("notif.group.orders")}>{orderKinds.map(row)}</Group> : null}
+          <Group title={orderKinds.length ? t("notif.group.other") : t("notif.kinds")} footer={t("notif.kinds.body")}>{otherKinds.map(row)}</Group>
         </div>
       ) : null}
     </>

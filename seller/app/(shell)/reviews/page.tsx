@@ -9,6 +9,7 @@ import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { PAGE, type ReviewTab, type ReviewsResponse, type SellerReview } from "@/components/reviews/logic"
 import { ReplySheet } from "@/components/reviews/reply-sheet"
+import { Group } from "@/components/money/ui"
 import { ReviewCard } from "@/components/reviews/review-card"
 import { SummaryCard } from "@/components/reviews/summary-card"
 
@@ -39,35 +40,35 @@ function ReviewsList() {
 
   return (
     <>
-      <PageHeader title={t("reviews.title")} description={t("reviews.subtitle")} />
-      <div className="lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-6">
-      <div className="lg:sticky lg:top-20">{data ? <SummaryCard summary={data.summary} /> : null}</div>
-      <div className="min-w-0">
-      <Tabs value={tab} onChange={(v) => { setTab(v); setLimit(PAGE) }} items={tabs} className="mb-4" />
-      <div role="tabpanel" aria-busy={loading}>
-        {loading && !data ? (
-          <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-32" />)}</div>
-        ) : error && !data ? (
-          <Banner tone="destructive" title={errText(error.code)} action={retry} />
-        ) : data && data.reviews.length === 0 ? (
-          tab === "needs_reply" && data.summary.count > 0
-            ? <EmptyState icon={<Star />} title={t("reviews.empty.caughtUp.title")} description={t("reviews.empty.caughtUp.body")} />
-            : <EmptyState icon={<Star />} title={t("reviews.empty.title")} description={t("reviews.empty.body")} />
-        ) : (
-          <>
-            {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={retry} /></div> : null}
-            <ul className="space-y-3">
-              {data?.reviews.map((r) => <li key={r.id}><ReviewCard review={r} canReply onReply={setReplying} /></li>)}
-            </ul>
-            {data && data.total > data.reviews.length ? (
-              <div className="mt-4 flex justify-center">
-                <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)}>{t("reviews.more")}</Button>
-              </div>
-            ) : null}
-          </>
-        )}
-      </div>
-      </div>
+      <PageHeader title={t("reviews.title")} />
+      <div className="space-y-3">
+        {data ? <SummaryCard summary={data.summary} needsReply={data.needs_reply} /> : null}
+        <Tabs value={tab} onChange={(v) => { setTab(v); setLimit(PAGE) }} items={tabs} />
+        <div role="tabpanel" aria-busy={loading}>
+          {loading && !data ? (
+            <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-[20px]" />)}</div>
+          ) : error && !data ? (
+            <Banner tone="destructive" title={errText(error.code)} action={retry} />
+          ) : data && data.reviews.length === 0 ? (
+            <div className="rounded-[20px] bg-white">
+              {tab === "needs_reply" && data.summary.count > 0
+                ? <EmptyState icon={<Star />} title={t("reviews.empty.caughtUp.title")} description={t("reviews.empty.caughtUp.body")} />
+                : <EmptyState icon={<Star />} title={t("reviews.empty.title")} description={t("reviews.empty.body")} />}
+            </div>
+          ) : (
+            <>
+              {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={retry} /></div> : null}
+              <Group>
+                {data?.reviews.map((r) => <ReviewCard key={r.id} review={r} canReply onReply={setReplying} />)}
+              </Group>
+              {data && data.total > data.reviews.length ? (
+                <div className="mt-4 flex justify-center">
+                  <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)}>{t("reviews.more")}</Button>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
       <ReplySheet review={replying} onClose={() => setReplying(null)} onDone={() => void reload()} />
     </>

@@ -3,6 +3,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button, Field, Input, Banner } from "@ciuna/ui-web"
+import { BoxedInput, StickyBar } from "@/components/flow/parts"
 import { AuthShell } from "@/components/auth-shell"
 import { supabase } from "@/lib/supabase"
 import { useT } from "@/lib/i18n"
@@ -28,16 +29,16 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title={t("auth.login.title")}
-      subtitle={t("auth.login.subtitle")}
-      footer={<>{t("auth.noAccount")} <Link href="/register" className="font-semibold text-primary-text">{t("auth.register.cta")}</Link></>}
+      title={t("auth.signin.title")}
+      subtitle={t("auth.signin.subtitle")}
+      bar={<StickyBar stack note={t("auth.new")}><Button asChild size="lg" variant="secondary"><Link href="/register">{t("auth.partner.cta")}</Link></Button></StickyBar>}
     >
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
         {error ? <Banner tone="destructive" title={error} /> : null}
-        <Field label={t("auth.email")}><Input type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
-        <Field label={t("auth.password")}><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></Field>
-        <div className="-mt-2 text-right"><Link href="/forgot" className="text-sm font-semibold text-primary-text">{t("auth.forgot.link")}</Link></div>
+        <Field label={t("auth.email")}><Input type="email" autoComplete="email" inputMode="email" placeholder={t("auth.email.ph")} value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
+        <Field label={t("auth.password")}><BoxedInput icon="lock" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></Field>
         <Button type="submit" size="lg" className="w-full" busy={busy} disabled={!email || !password}>{t("auth.login.cta")}</Button>
+        <Button asChild variant="ghost" className="w-full"><Link href="/forgot">{t("auth.forgot.link")}</Link></Button>
       </form>
     </AuthShell>
   )
