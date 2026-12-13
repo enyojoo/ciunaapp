@@ -103,6 +103,9 @@ export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
     } else if (key === "country" || key === "operating_country") {
       assert(/^[A-Za-z]{2}$/.test(String(v)), "COUNTRY_INVALID")
       v = String(v).toUpperCase()
+      // The registered country decides which verification rules apply, so it is fixed once the application is sent.
+      if (key === "country" && v === merchant.country) continue
+      if (key === "country") assert(["draft", "rejected"].includes(merchant.status), "COUNTRY_LOCKED")
     } else if (key === "description") {
       assert(v && typeof v === "object" && !Array.isArray(v), "DESCRIPTION_INVALID")
       const clean: Record<string, string> = {}

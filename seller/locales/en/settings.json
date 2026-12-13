@@ -53,5 +53,8 @@
   "notif.kind.merchant_status": "Changes to your application",
   "more.alerts": "Alerts",
   "more.payoutMethods": "Payout methods",
-  "notif.kind.message_new": "New customer messages"
+  "notif.kind.message_new": "New customer messages",
+  "notif.kind.listing_review": "Product review results",
+  "onb.country.locked": "Fixed once you submit your application.",
+  "nav.main": "Main"
 }

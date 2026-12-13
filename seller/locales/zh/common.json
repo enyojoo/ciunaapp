@@ -151,5 +151,6 @@
   "more.verification.rejected": "已拒绝",
   "more.verification.verified": "已验证",
   "more.team.count": "{count} 人",
-  "more.team.count.one": "1 人"
+  "more.team.count.one": "1 人",
+  "errors.COUNTRY_LOCKED": "提交申请后无法更改注册国家。如有错误，请联系客服。"
 }

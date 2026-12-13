@@ -15,7 +15,7 @@ function Tile({ m, size = "size-9" }: { m: Pick<SellerMerchant, "logo_url" | "di
 }
 
 /** Business, "Type · Role", chevron when there is more than one. Opens a list with the current business checked and an Add a business row. */
-export function MerchantSwitcher({ compact }: { compact?: boolean }) {
+export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** From 768px to 1023px the sidebar is an icon rail: show only the tile. */ rail?: boolean }) {
   const { me, merchant, setMerchantId } = useSeller()
   const { t } = useT()
   const router = useRouter()
@@ -25,19 +25,19 @@ export function MerchantSwitcher({ compact }: { compact?: boolean }) {
   const body = (
     <>
       <Tile m={merchant} />
-      <span className="min-w-0 flex-1 text-left">
+      <span className={cn("min-w-0 flex-1 text-left", rail && "hidden lg:block")}>
         <span className="block truncate text-sm font-semibold">{merchant.display_name}</span>
         <span className="block truncate text-xs text-muted">{t(`type.${merchant.type}`)} · {t(`role.${merchant.role}`)}</span>
       </span>
-      {many ? <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden /> : null}
+      {many ? <ChevronsUpDown className={cn("size-4 shrink-0 text-muted", rail && "hidden lg:block")} aria-hidden /> : null}
     </>
   )
   return (
     <>
       {many ? (
-        <button type="button" aria-haspopup="dialog" aria-label={t("merchant.switch")} onClick={() => setOpen(true)} className={cn("flex w-full items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0" : "p-2 hover:bg-neutral-surface")}>{body}</button>
+        <button type="button" aria-haspopup="dialog" aria-label={t("merchant.switch")} onClick={() => setOpen(true)} className={cn("flex w-full items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0" : "p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}>{body}</button>
       ) : (
-        <div className={cn("flex items-center gap-3 rounded-xl", compact ? "min-w-0" : "p-2")}>{body}</div>
+        <div className={cn("flex items-center gap-3 rounded-xl", compact ? "min-w-0" : "p-2", rail && "justify-center lg:justify-start")}>{body}</div>
       )}
       <Sheet open={open} onOpenChange={setOpen} title={t("merchant.switch")}>
         <ul className="-mx-2 space-y-1">

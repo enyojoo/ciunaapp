@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "lucide-react"
+import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "lucide-react"
 import { Amount, Card, Chip, PageHeader, LANGUAGE_LABELS, cn, type ChipTone } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
@@ -30,6 +30,7 @@ export default function MorePage() {
 
   const business: Row[] = [
     { href: "/profile", icon: UserRound, label: t(merchant.type === "store" ? "more.storeProfile" : "more.expertProfile"), show: can("profile") },
+    { href: "/messages", icon: MessageSquare, label: t("nav.messages"), show: can("messages"), inSidebar: true },
     { href: "/reviews", icon: Star, label: t("reviews.nav"), show: can("orders"), inSidebar: true, hint: typeof avg === "number" ? `${avg.toFixed(1)} ★` : undefined },
     { href: "/setup", icon: ShieldCheck, label: t("more.verification"), show: can("documents"), badge: verification },
     ...(merchant.type === "store"
@@ -39,8 +40,8 @@ export default function MorePage() {
     { href: "/earnings/methods", icon: Landmark, label: t("more.payoutMethods"), show: can("payouts"), hint: dflt ? `${dflt.label}${dflt.last4 ? ` ••${dflt.last4}` : ""}` : undefined },
   ]
   const settings: Row[] = [
-    { href: "/settings/notifications", icon: Bell, label: t("more.alerts"), show: true },
-    { href: "/settings/team", icon: Users, label: t("more.team"), show: can("team"), hint: team.data ? t(team.data.members.length === 1 ? "more.team.count.one" : "more.team.count", { count: team.data.members.length }) : undefined },
+    { href: "/settings/notifications", icon: Bell, label: t("more.alerts"), show: true, inSidebar: true },
+    { href: "/settings/team", icon: Users, label: t("more.team"), show: can("team"), inSidebar: true, hint: team.data ? t(team.data.members.length === 1 ? "more.team.count.one" : "more.team.count", { count: team.data.members.length }) : undefined },
   ]
 
   const group = (title: string, rows: Row[]) => {

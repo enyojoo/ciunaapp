@@ -4,13 +4,15 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { BrandLogo } from "@ciuna/shared"
 import { cn, Banner, Button, Skeleton } from "@ciuna/ui-web"
-import { Menu } from "lucide-react"
+import { Bell } from "lucide-react"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { api } from "@/lib/api"
 import { navFor, MORE_ITEM } from "./nav"
 import { MerchantSwitcher } from "./merchant-switcher"
 import { TopBar } from "./top-bar"
+import { useNewCount } from "./use-new-count"
+import { RouteGuard } from "./route-guard"
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
@@ -19,6 +21,7 @@ function isActive(pathname: string, href: string) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { ready, session, me, merchant, can, refresh } = useSeller()
   const { t } = useT()
+  const { live, count: newCount } = useNewCount()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -39,6 +42,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const items = navFor(merchant.type).filter((i) => i.ready && (!i.permission || can(i.permission)))
   const bottom = items.filter((i) => i.primary).slice(0, 4)
+  const expert = merchant.type === "expert"
+  const badgeOf = (i: { badge?: "new" }) => (i.badge === "new" ? newCount : 0)
 
   async function resume() {
     await api("/api/merchant/status", { method: "POST", json: { status: "live" } })
@@ -46,23 +51,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
-      {/* sidebar, from md */}
+    <div className="min-h-dvh md:grid md:grid-cols-[72px_1fr] lg:grid-cols-[248px_1fr]">
+      {/* 72px icon rail from 768px, 248px sidebar from 1024px */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-white md:flex">
-        <div className="px-5 pb-4 pt-6"><BrandLogo size="lg" /></div>
-        <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto px-3">
+        <div className="flex justify-center px-3 pb-4 pt-6 lg:block lg:px-5"><span className="block w-7 overflow-hidden lg:w-auto"><BrandLogo size="lg" /></span></div>
+        <nav aria-label={t("nav.main")} className="flex-1 space-y-1 overflow-y-auto px-3">
           {[...items, { ...MORE_ITEM, ready: true }].map((i) => {
             const active = isActive(pathname, i.href)
             const Icon = i.icon
+            const n = badgeOf(i as { badge?: "new" })
             return (
-              <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} className={cn("flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors", active ? "bg-primary-tint text-primary-text" : "text-ink hover:bg-neutral-surface")}>
+              <Link key={i.href} href={i.href} title={t(i.labelKey)} aria-current={active ? "page" : undefined} className={cn("relative flex h-11 items-center justify-center gap-3 rounded-xl text-[15px] font-semibold transition-colors lg:justify-start lg:px-3", active ? "bg-primary-tint text-primary-text" : "text-ink hover:bg-neutral-surface")}>
                 <Icon className="size-5" aria-hidden />
-                {t(i.labelKey)}
+                <span className="sr-only lg:not-sr-only lg:flex-1">{t(i.labelKey)}</span>
+                {n ? <span className="absolute right-1.5 top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground lg:static lg:ml-auto">{n > 99 ? "99+" : n}</span> : null}
               </Link>
             )
           })}
         </nav>
-        <div className="border-t border-hairline p-3"><MerchantSwitcher /></div>
+        <div className="border-t border-hairline p-3"><MerchantSwitcher rail /></div>
       </aside>
 
       <div className="min-w-0">
@@ -70,22 +77,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* top bar on phones */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-hairline bg-white/90 px-4 pt-safe backdrop-blur md:hidden">
           <MerchantSwitcher compact />
-          <Link href="/more" aria-label={t("nav.more")} className="flex size-10 items-center justify-center rounded-full hover:bg-neutral-surface"><Menu className="size-5" /></Link>
+          {live ? (
+            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="relative flex size-10 items-center justify-center rounded-full hover:bg-neutral-surface">
+              <Bell className="size-5" aria-hidden />
+              {newCount ? <span className="absolute right-0 top-0 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground">{newCount > 99 ? "99+" : newCount}</span> : null}
+            </Link>
+          ) : null}
         </header>
 
         <main className="mx-auto w-full max-w-[1100px] px-4 pb-nav pt-5 sm:px-6 md:pb-12 md:pt-6">
           <StatusBanner status={merchant.status} reason={merchant.rejection_reason} onResume={resume} />
-          {children}
+          <RouteGuard>{children}</RouteGuard>
         </main>
 
         {/* bottom nav on phones */}
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid border-t border-hairline bg-white pb-[env(safe-area-inset-bottom)] md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}>
+        <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-hairline bg-white pb-[env(safe-area-inset-bottom)] md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}>
           {[...bottom, { ...MORE_ITEM, ready: true }].map((i) => {
             const active = isActive(pathname, i.href)
             const Icon = i.icon
+            const n = badgeOf(i as { badge?: "new" })
             return (
               <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-primary-text" : "text-muted")}>
-                <Icon className="size-6" aria-hidden />
+                <span className="relative">
+                  <Icon className="size-6" aria-hidden />
+                  {n ? <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-primary-foreground">{n > 99 ? "99+" : n}</span> : null}
+                </span>
                 {t(i.labelKey)}
               </Link>
             )

@@ -53,5 +53,8 @@
   "notif.kind.merchant_status": "申请进度变更",
   "more.alerts": "提醒",
   "more.payoutMethods": "收款方式",
-  "notif.kind.message_new": "客户的新消息"
+  "notif.kind.message_new": "客户的新消息",
+  "notif.kind.listing_review": "商品审核结果",
+  "onb.country.locked": "提交申请后不可更改。",
+  "nav.main": "主导航"
 }

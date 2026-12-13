@@ -151,5 +151,6 @@
   "more.verification.rejected": "Rechazado",
   "more.verification.verified": "Verificado",
   "more.team.count": "{count} personas",
-  "more.team.count.one": "1 persona"
+  "more.team.count.one": "1 persona",
+  "errors.COUNTRY_LOCKED": "El país de registro no se puede cambiar después de enviar la solicitud. Contacta con soporte si es incorrecto."
 }

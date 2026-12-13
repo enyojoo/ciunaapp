@@ -41,7 +41,7 @@ function ProfilePageContent() {
   async function save() {
     setBusy(true); setError(null)
     try {
-      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, country: f.country, ...(merchant?.type === "store" ? { communities: f.communities } : {}) } })
+      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, ...(["draft", "rejected"].includes(merchant?.status ?? "") ? { country: f.country } : {}), ...(merchant?.type === "store" ? { communities: f.communities } : {}) } })
       dirty.current = false
       await refresh(); toast.show(t("state.saved"))
     } catch (e) { setError(errText(e instanceof ApiError ? e.code : undefined)) } finally { setBusy(false) }
@@ -78,7 +78,7 @@ function ProfilePageContent() {
             <Field label={t("profile.phone")}><Input type="tel" disabled={!editable} value={f.contact_phone} onChange={(e) => set({ contact_phone: e.target.value })} /></Field>
             <Field label={t("profile.website")} hint="https://"><Input disabled={!editable} value={f.website} onChange={(e) => set({ website: e.target.value })} /></Field>
             <Field label={t("profile.currency")}><Select disabled={!editable} value={f.default_currency} onChange={(e) => set({ default_currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
-            <Field label={t("onb.country")}><Select disabled={!editable} value={f.country} onChange={(e) => set({ country: e.target.value })}>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select></Field>
+            <Field label={t("onb.country")} hint={["draft", "rejected"].includes(merchant.status) ? undefined : t("onb.country.locked")}><Select disabled={!editable || !["draft", "rejected"].includes(merchant.status)} value={f.country} onChange={(e) => set({ country: e.target.value })}>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select></Field>
             <Field label={t("onb.operating")}><Select disabled={!editable} value={f.operating_country} onChange={(e) => set({ operating_country: e.target.value })}>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select></Field>
           </CardBody>
         </Card>

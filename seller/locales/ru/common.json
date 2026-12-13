@@ -151,5 +151,6 @@
   "more.verification.rejected": "Отклонено",
   "more.verification.verified": "Подтверждено",
   "more.team.count": "Человек: {count}",
-  "more.team.count.one": "1 человек"
+  "more.team.count.one": "1 человек",
+  "errors.COUNTRY_LOCKED": "Страну регистрации нельзя изменить после отправки заявки. Если она указана неверно, напишите в поддержку."
 }

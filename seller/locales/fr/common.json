@@ -151,5 +151,6 @@
   "more.verification.rejected": "Refusé",
   "more.verification.verified": "Vérifié",
   "more.team.count": "{count} personnes",
-  "more.team.count.one": "1 personne"
+  "more.team.count.one": "1 personne",
+  "errors.COUNTRY_LOCKED": "Le pays d'enregistrement ne peut plus être modifié après l'envoi de votre demande. Contactez le support s'il est incorrect."
 }

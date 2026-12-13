@@ -53,5 +53,8 @@
   "notif.kind.merchant_status": "Изменения по заявке",
   "more.alerts": "Уведомления",
   "more.payoutMethods": "Способы выплат",
-  "notif.kind.message_new": "Новые сообщения от покупателей"
+  "notif.kind.message_new": "Новые сообщения от покупателей",
+  "notif.kind.listing_review": "Результаты проверки товаров",
+  "onb.country.locked": "Нельзя изменить после отправки заявки.",
+  "nav.main": "Основная навигация"
 }

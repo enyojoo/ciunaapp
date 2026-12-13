@@ -3,20 +3,17 @@ import * as React from "react"
 import Link from "next/link"
 import { Bell, Globe, LogOut } from "lucide-react"
 import { LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
-import { api } from "@/lib/api"
-import { useQuery } from "@/lib/query"
+import { useNewCount } from "./use-new-count"
 import { useSeller } from "@/lib/session"
 import { LOCALE_LIST, useT } from "@/lib/i18n"
 
 /** 64px bar from 768px: notifications (new orders or bookings, links to the list) and the account menu. Search is not part of this bar. */
 export function TopBar() {
-  const { me, merchant, can, signOut } = useSeller()
+  const { me, merchant, signOut } = useSeller()
   const { t, locale, setLocale } = useT()
   const [open, setOpen] = React.useState(false)
   const ref = React.useRef<HTMLDivElement>(null)
-  const live = !!merchant && ["live", "paused"].includes(merchant.status) && can("orders")
-  const counts = useQuery<{ counts: { new: number } }>(live ? "shell:new" : null, () => api("/api/merchant/orders?status=new&limit=1"), { refreshMs: 30_000 })
-  const newCount = counts.data?.counts.new ?? 0
+  const { live, count: newCount } = useNewCount()
   const expert = merchant?.type === "expert"
 
   React.useEffect(() => {

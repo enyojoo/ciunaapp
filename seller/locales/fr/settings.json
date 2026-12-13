@@ -53,5 +53,8 @@
   "notif.kind.merchant_status": "Changements de votre dossier",
   "more.alerts": "Alertes",
   "more.payoutMethods": "Moyens de versement",
-  "notif.kind.message_new": "Nouveaux messages des clients"
+  "notif.kind.message_new": "Nouveaux messages des clients",
+  "notif.kind.listing_review": "Résultats de la vérification des produits",
+  "onb.country.locked": "Fixé après l'envoi de votre demande.",
+  "nav.main": "Navigation principale"
 }
