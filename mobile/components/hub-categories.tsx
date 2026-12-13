@@ -94,7 +94,7 @@ export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<st
 
 const rowStyles = StyleSheet.create({
   row: { gap: 14, paddingVertical: 4 },
-  item: { width: 72, alignItems: "center", gap: 6 },
+  item: { width: 72, alignItems: "flex-start", gap: 6 },
   circle: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  name: { fontSize: typeSize.caption, lineHeight: 15, fontWeight: "600", color: colors.text, textAlign: "center" },
+  name: { fontSize: typeSize.caption, lineHeight: 15, fontWeight: "600", color: colors.text, textAlign: "left" },
 })
