@@ -103,7 +103,7 @@ function ExpertServiceDetailBody() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: kind === "quote" ? 24 : 112 }}>
+      <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 112 }}>
         <StatusBar style="dark" />
         <Text style={styles.title}>{service.title}</Text>
         <Pressable
@@ -181,7 +181,17 @@ function ExpertServiceDetailBody() {
           </View>
         ) : null}
       </ScreenScroll>
-      {kind === "quote" ? null : (
+      {kind === "quote" ? (
+        <StickyActionBar hint={t("experts.service.askHint", { defaultValue: "We pass your question to the expert and reply here." })}>
+          <Button
+            size="lg"
+            label={t("experts.service.askQuote", { defaultValue: "Ask for a quote" })}
+            onPress={() =>
+              router.push({ pathname: "/support/new", params: { topic: "booking", subject: `${t("experts.service.quoteSubject", { defaultValue: "Quote" })}: ${service.title} · ${expert.display_name}`.slice(0, 120) } } as never)
+            }
+          />
+        </StickyActionBar>
+      ) : (
         <StickyActionBar hint={chosen ? chosenPrice ? t("experts.service.priceFor", { price: chosenPrice, minutes: chosenMinutes, defaultValue: "{{price}} for {{minutes}} min" }) : null : noTimes ? null : t("experts.slots.pickTimeHint", { defaultValue: "Pick a time to continue" })}>
           <Button
             size="lg"

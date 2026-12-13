@@ -589,7 +589,10 @@
       "pickTime": "选择时间",
       "priceFor": "{{minutes}} 分钟 {{price}}",
       "noTimes": "暂无可预约时间",
-      "bookAt": "预约 · {{when}}"
+      "bookAt": "预约 · {{when}}",
+      "askQuote": "询价",
+      "askHint": "我们会把你的问题转给专家，并在此回复。",
+      "quoteSubject": "报价"
     }
   },
   "transactions": {
@@ -1798,7 +1801,8 @@
     "cancelUnpaidBody": "你尚未付款，不会被扣款。",
     "buyAgain": "再次购买",
     "buyAgainFailed": "部分商品暂时无货。",
-    "payBy": "请在 {{time}} 前付款，之后订单将被释放。"
+    "payBy": "请在 {{time}} 前付款，之后订单将被释放。",
+    "itemsCount": "{{count}} 件商品"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

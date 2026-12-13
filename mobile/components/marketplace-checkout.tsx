@@ -102,7 +102,10 @@ function SummaryCard({
   images,
   methodName,
   refund,
+  collapse,
 }: {
+  /** One row for all items ("3 items") instead of a row each: the order is ready, so the code leads, not the bag. */
+  collapse?: boolean
   /** Product photo per line, by product id. */
   images?: Record<string, string>
   /** The payment method the customer chose. */
@@ -132,7 +135,14 @@ function SummaryCard({
   return (
     <ListGroup title={t("detail.summary", { defaultValue: "Summary" })}>
       {slotText ? row("slot", title, slotText) : null}
-      {lines.map((l) => (
+      {collapse && lines.length > 1 ? (
+        <ListRow
+          title={t("marketplace.itemsCount", { count: lines.reduce((n, l) => n + l.quantity, 0), defaultValue: "{{count}} items" })}
+          value={formatMoney(subtotal, totals.productCurrency)}
+          chevron={false}
+        />
+      ) : null}
+      {(collapse && lines.length > 1 ? [] : lines).map((l) => (
         <ListRow
           key={l.id}
           title={l.quantity > 1 ? `${l.title} ×${l.quantity}` : l.title}
@@ -1191,6 +1201,7 @@ export function MarketplaceOrderView({
           images={order.lineImages}
           methodName={order.paymentMethodName}
           refund={order.refund}
+          collapse={pickupStage(order) === "ready"}
         />
         <OrderReviewCard orderId={order.id} fulfilled={order.fulfillment_state === "fulfilled"} line={order.line} />
         {chatClosesAt ? (

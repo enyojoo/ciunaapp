@@ -589,7 +589,10 @@
       "pickTime": "Pick a time",
       "priceFor": "{{price}} for {{minutes}} min",
       "noTimes": "No open times right now",
-      "bookAt": "Book · {{when}}"
+      "bookAt": "Book · {{when}}",
+      "askQuote": "Ask for a quote",
+      "askHint": "We pass your question to the expert and reply here.",
+      "quoteSubject": "Quote"
     }
   },
   "transactions": {
@@ -1798,7 +1801,8 @@
     "cancelUnpaidBody": "You have not paid, so you will not be charged.",
     "buyAgain": "Buy again",
     "buyAgainFailed": "Some items are not available right now.",
-    "payBy": "Pay by {{time}}. After that the order is released."
+    "payBy": "Pay by {{time}}. After that the order is released.",
+    "itemsCount": "{{count}} items"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

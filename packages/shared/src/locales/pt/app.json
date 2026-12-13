@@ -589,7 +589,10 @@
       "pickTime": "Escolha um horário",
       "priceFor": "{{price}} por {{minutes}} min",
       "noTimes": "Sem horários disponíveis agora",
-      "bookAt": "Reservar · {{when}}"
+      "bookAt": "Reservar · {{when}}",
+      "askQuote": "Pedir orçamento",
+      "askHint": "Enviamos sua pergunta ao especialista e respondemos aqui.",
+      "quoteSubject": "Orçamento"
     }
   },
   "transactions": {
@@ -1798,7 +1801,8 @@
     "cancelUnpaidBody": "Você não pagou, então não será cobrado.",
     "buyAgain": "Comprar novamente",
     "buyAgainFailed": "Alguns itens não estão disponíveis agora.",
-    "payBy": "Pague até {{time}}. Depois disso o pedido é liberado."
+    "payBy": "Pague até {{time}}. Depois disso o pedido é liberado.",
+    "itemsCount": "{{count}} itens"
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",
