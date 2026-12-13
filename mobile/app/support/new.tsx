@@ -4,7 +4,10 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { FilterChips } from "@/components/filter-chips"
-import { PrimaryButton } from "@/components/primary-button"
+import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { ScreenScroll } from "@/components/screen"
 import { supportErrorText } from "@/components/support-status"
 import { useAuth } from "@/lib/auth-context"
@@ -46,6 +49,8 @@ export default function NewSupportRequestScreen() {
     { ttlMs: 120_000 },
   )
 
+  const chosenOrder = orderId ? (orders || []).find((o) => o.id === orderId) ?? null : null
+
   const send = async () => {
     if ([...subject.trim()].length < 3) return setError(t("support.req.err_SUBJECT"))
     if (!body.trim()) return setError(t("support.req.err_EMPTY"))
@@ -65,7 +70,22 @@ export default function NewSupportRequestScreen() {
   }
 
   return (
-    <ScreenScroll keyboard edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
+    <View style={{ flex: 1 }}>
+    <ScreenScroll keyboard edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 120 }}>
+      {chosenOrder ? (
+        <ListGroup title={t("support.req.about", { defaultValue: "About" })}>
+          <ListRow
+            leading={
+              <IconWell>
+                <Icon name="mart" size={18} color={colors.neutralText} />
+              </IconWell>
+            }
+            title={chosenOrder.label}
+            chevron={false}
+            wrap
+          />
+        </ListGroup>
+      ) : null}
       <Text style={styles.label}>{t("support.req.topicLabel", { defaultValue: "Topic" })}</Text>
       <FilterChips
         options={TOPICS.map((id) => ({ id, label: t(`support.req.topic_${id}`, { defaultValue: id }) }))}
@@ -73,7 +93,7 @@ export default function NewSupportRequestScreen() {
         onChange={setTopic}
       />
 
-      {orders && orders.length > 0 ? (
+      {!chosenOrder && orders && orders.length > 0 ? (
         <>
           <Text style={styles.label}>{t("support.req.relatedOrder", { defaultValue: "Related order (optional)" })}</Text>
           <FilterChips
@@ -113,8 +133,11 @@ export default function NewSupportRequestScreen() {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
-      <PrimaryButton label={t("support.req.send", { defaultValue: "Send request" })} busy={busy} disabled={[...body].length > MAX} onPress={() => void send()} />
     </ScreenScroll>
+    <StickyActionBar hint={t("support.replyNote", { defaultValue: "We reply here and by push." })}>
+      <Button size="lg" label={t("support.req.send", { defaultValue: "Send request" })} busy={busy} disabled={[...body].length > MAX} onPress={() => void send()} />
+    </StickyActionBar>
+    </View>
   )
 }
 

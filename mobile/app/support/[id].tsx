@@ -3,6 +3,7 @@ import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleS
 import { useFocusEffect, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Send } from "lucide-react-native"
+import { Button } from "@/components/ui/button"
 import { AppTextInput } from "@/components/app-text-input"
 import { LoadError } from "@/components/load-error"
 import { SupportStatusBadge, supportErrorText, type SupportStatus } from "@/components/support-status"
@@ -104,18 +105,13 @@ export default function SupportThreadScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
       <View style={styles.head}>
-        <Text style={styles.subject} numberOfLines={2}>
-          {thread.request.subject}
-        </Text>
-        <View style={styles.headMeta}>
+        <View style={styles.headRow}>
+          <Text style={[styles.subject, styles.flex1]} numberOfLines={2}>
+            {thread.request.subject}
+          </Text>
           <SupportStatusBadge status={thread.request.status} />
-          <Text style={styles.ref}>{thread.request.public_id}</Text>
-          {thread.request.status !== "resolved" ? (
-            <Pressable accessibilityRole="button" disabled={busy} onPress={() => void markResolved()} hitSlop={8}>
-              <Text style={styles.resolve}>{t("support.req.markResolved", { defaultValue: "Mark resolved" })}</Text>
-            </Pressable>
-          ) : null}
         </View>
+        <Text style={styles.ref}>{thread.request.public_id}</Text>
       </View>
       <ScrollView ref={scroller} style={styles.flex} contentContainerStyle={styles.list}>
         {thread.messages.map((m) =>
@@ -138,6 +134,11 @@ export default function SupportThreadScreen() {
         <Text style={styles.error} accessibilityRole="alert">
           {error}
         </Text>
+      ) : null}
+      {thread.request.status !== "resolved" ? (
+        <View style={styles.resolveBar}>
+          <Button size="sm" variant="secondary" fullWidth={false} label={t("support.req.markResolved", { defaultValue: "Mark resolved" })} onPress={() => void markResolved()} busy={busy} />
+        </View>
       ) : null}
       <View style={styles.composer}>
         <AppTextInput
@@ -167,6 +168,9 @@ export default function SupportThreadScreen() {
 }
 
 const styles = StyleSheet.create({
+  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  flex1: { flex: 1 },
+  resolveBar: { paddingHorizontal: 12, paddingTop: 8, alignItems: "flex-start", backgroundColor: colors.surface },
   resolve: { marginLeft: "auto", fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
   flex: { flex: 1, backgroundColor: colors.paper },
   head: { paddingHorizontal: 16, paddingBottom: 10, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

@@ -796,11 +796,27 @@
       "err_SUBJECT": "Add a short subject (at least 3 characters).",
       "err_EMPTY": "Write a message first.",
       "err_GENERIC": "Something went wrong. Please try again.",
-      "markResolved": "Mark resolved"
+      "markResolved": "Mark resolved",
+      "about": "About"
     },
     "messageUs": "Message us",
     "messageUsHint": "We reply here and by push.",
-    "topicsTitle": "Help with"
+    "topicsTitle": "Help with",
+    "replyTime": "We reply here and by push",
+    "needHand": "Need a hand?",
+    "searchHelp": "Search help",
+    "results": "Results",
+    "noResults": "No help article matches",
+    "noResultsHint": "Message us and we will help.",
+    "topicsShort": "Topics",
+    "newReply": "New reply",
+    "topicRows": {
+      "transfer": "Sending money",
+      "order": "Orders and delivery",
+      "booking": "Experts and bookings",
+      "account": "Verification and limits"
+    },
+    "replyNote": "We reply here and by push."
   },
   "send": {
     "retry": "Retry",

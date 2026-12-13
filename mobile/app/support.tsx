@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react"
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { ChevronRight, Clock, Mail, MessageSquare, Minus, Plus } from "lucide-react-native"
+import { Minus, Plus, Search } from "lucide-react-native"
+import { AppTextInput } from "@/components/app-text-input"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { HeroCard } from "@/components/ui/hero-card"
+import { Icon, type IconName } from "@/components/ui/icon"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { useRouter } from "expo-router"
 import { useAuth } from "@/lib/auth-context"
 import { authJson } from "@/lib/social-api"
@@ -34,90 +40,106 @@ export default function SupportScreen() {
     [t],
   )
 
+  const [query, setQuery] = useState("")
+  const q = query.trim().toLowerCase()
+  const found = q ? faqItems.filter((f) => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)) : []
+  const topics = [
+    { topic: "transfer", icon: "send" as const, label: t("support.topicRows.transfer", { defaultValue: "Sending money" }) },
+    { topic: "order", icon: "mart" as const, label: t("support.topicRows.order", { defaultValue: "Orders and delivery" }) },
+    { topic: "booking", icon: "experts" as const, label: t("support.topicRows.booking", { defaultValue: "Experts and bookings" }) },
+    { topic: "account", icon: "verified" as const, label: t("support.topicRows.account", { defaultValue: "Verification and limits" }) },
+  ]
+  const well = (name: IconName) => (
+    <IconWell>
+      <Icon name={name} size={18} color={colors.neutralText} />
+    </IconWell>
+  )
+
   return (
     <ScreenScroll edges={["left", "right"]}>
-      <Pressable style={styles.hero} onPress={() => router.push("/support/new" as never)} accessibilityRole="button">
-        <View style={styles.heroIcon}>
-          <MessageSquare size={20} color={colors.primaryText} strokeWidth={2} />
+      <HeroCard eyebrow={t("support.replyTime", { defaultValue: "We reply here and by push" })} style={styles.hero}>
+        <Text style={styles.heroTitle}>{t("support.needHand", { defaultValue: "Need a hand?" })}</Text>
+        <View style={styles.heroBtn}>
+          <Button size="sm" fullWidth={false} label={t("support.messageUs", { defaultValue: "Message us" })} onPress={() => router.push("/support/new" as never)} />
         </View>
-        <View style={styles.contactBody}>
-          <Text style={styles.heroTitle}>{t("support.messageUs", { defaultValue: "Message us" })}</Text>
-          <Text style={styles.contactSub}>{t("support.messageUsHint", { defaultValue: "We reply here and by push." })}</Text>
-        </View>
-        <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
-      </Pressable>
+      </HeroCard>
 
-      <GroupCard>
-        <Pressable style={styles.contactRow} onPress={() => router.push("/support/requests" as never)} accessibilityRole="button">
-          <View style={styles.contactIcon}>
-            <MessageSquare size={18} color={colors.primary} strokeWidth={2} />
-            {unread ? <View style={styles.dot} /> : null}
+      <View style={styles.search}>
+        <Search size={16} color={colors.muted} />
+        <AppTextInput value={query} onChangeText={setQuery} placeholder={t("support.searchHelp", { defaultValue: "Search help" })} placeholderTextColor={colors.subtle} style={styles.searchInput} />
+      </View>
+
+      {q ? (
+        found.length > 0 ? (
+          <GroupCard title={t("support.results", { defaultValue: "Results" })}>
+            {found.map((item, i) => {
+              const open = expanded === i
+              return (
+                <View key={i} style={[styles.faqItem, i < found.length - 1 && styles.border]}>
+                  <Pressable style={styles.faqHead} onPress={() => setExpanded(open ? null : i)}>
+                    <Text style={styles.faqQ}>{item.q}</Text>
+                    {open ? <Minus size={16} color={colors.muted} strokeWidth={2} /> : <Plus size={16} color={colors.muted} strokeWidth={2} />}
+                  </Pressable>
+                  {open ? <Text style={styles.faqA}>{item.a}</Text> : null}
+                </View>
+              )
+            })}
+          </GroupCard>
+        ) : (
+          <View style={styles.noResult}>
+            <Text style={styles.contactTitle}>{t("support.noResults", { defaultValue: "No help article matches" })}</Text>
+            <Text style={styles.contactSub}>{t("support.noResultsHint", { defaultValue: "Message us and we will help." })}</Text>
           </View>
-          <View style={styles.contactBody}>
-            <Text style={styles.contactTitle}>{t("support.req.myRequests", { defaultValue: "My requests" })}</Text>
-            <Text style={styles.contactSub}>{t("support.req.myRequestsHint", { defaultValue: "Write to us and follow the answers here" })}</Text>
-          </View>
-          <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
-        </Pressable>
-      </GroupCard>
+        )
+      ) : (
+        <>
+          <ListGroup title={t("support.topicsShort", { defaultValue: "Topics" })}>
+            {topics.map((x) => (
+              <ListRow key={x.topic} leading={well(x.icon)} title={x.label} onPress={() => router.push({ pathname: "/support/new", params: { topic: x.topic } } as never)} />
+            ))}
+          </ListGroup>
+          <ListGroup>
+            <ListRow
+              leading={well("document")}
+              title={t("support.req.myRequests", { defaultValue: "My requests" })}
+              trailing={unread ? <Badge label={t("support.newReply", { defaultValue: "New reply" })} tone="warning" /> : undefined}
+              onPress={() => router.push("/support/requests" as never)}
+            />
+          </ListGroup>
 
-      <GroupCard title={t("support.topicsTitle", { defaultValue: "Help with" })}>
-        {(["transfer", "order", "booking", "account"] as const).map((topic, i, all) => (
-          <Pressable key={topic} style={[styles.contactRow, i < all.length - 1 && styles.border]} onPress={() => router.push({ pathname: "/support/new", params: { topic } } as never)} accessibilityRole="button">
-            <View style={styles.contactBody}>
-              <Text style={styles.contactTitle}>{t(`support.req.topic_${topic}`, { defaultValue: topic })}</Text>
-            </View>
-            <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
-          </Pressable>
-        ))}
-      </GroupCard>
+          <GroupCard title={t("support.faqTitle")}>
+            {faqItems.map((item, i) => {
+              const open = expanded === i
+              return (
+                <View key={i} style={[styles.faqItem, i < faqItems.length - 1 && styles.border]}>
+                  <Pressable style={styles.faqHead} onPress={() => setExpanded(open ? null : i)}>
+                    <Text style={styles.faqQ}>{item.q}</Text>
+                    {open ? <Minus size={16} color={colors.muted} strokeWidth={2} /> : <Plus size={16} color={colors.muted} strokeWidth={2} />}
+                  </Pressable>
+                  {open ? <Text style={styles.faqA}>{item.a}</Text> : null}
+                </View>
+              )
+            })}
+          </GroupCard>
 
-      <GroupCard title={t("support.faqTitle")}>
-        {faqItems.map((item, i) => {
-          const open = expanded === i
-          return (
-            <View key={i} style={[styles.faqItem, i < faqItems.length - 1 && styles.border]}>
-              <Pressable style={styles.faqHead} onPress={() => setExpanded(open ? null : i)}>
-                <Text style={styles.faqQ}>{item.q}</Text>
-                {open ? (
-                  <Minus size={16} color={colors.muted} strokeWidth={2} />
-                ) : (
-                  <Plus size={16} color={colors.muted} strokeWidth={2} />
-                )}
-              </Pressable>
-              {open ? <Text style={styles.faqA}>{item.a}</Text> : null}
-            </View>
-          )
-        })}
-      </GroupCard>
-
-      <GroupCard title={t("support.getInTouch")}>
-        <Pressable style={styles.contactRow} onPress={() => void Linking.openURL(`mailto:${BRAND.email}?subject=Support Request`)}>
-          <View style={styles.contactIcon}>
-            <Mail size={18} color={colors.primary} strokeWidth={2} />
-          </View>
-          <View style={styles.contactBody}>
-            <Text style={styles.contactTitle}>{t("support.emailSupport")}</Text>
-            <Text style={styles.contactSub}>{BRAND.email}</Text>
-          </View>
-        </Pressable>
-      </GroupCard>
-
-      <GroupCard>
-        <View style={styles.hoursRow}>
-          <Clock size={16} color={colors.text} strokeWidth={2} />
-          <Text style={styles.hoursTitle}>{t("support.hoursTitle")}</Text>
-        </View>
-        <Text style={styles.hoursBody}>{t("support.hoursBody")}</Text>
-      </GroupCard>
+          <ListGroup>
+            <ListRow leading={well("document")} title={t("support.emailSupport")} subtitle={BRAND.email} onPress={() => void Linking.openURL(`mailto:${BRAND.email}?subject=Support Request`)} />
+            <ListRow leading={well("clock")} title={t("support.hoursTitle")} subtitle={t("support.hoursBody")} wrap chevron={false} />
+          </ListGroup>
+        </>
+      )}
     </ScreenScroll>
   )
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, marginBottom: 12, borderRadius: radius.card, backgroundColor: colors.primaryTint },
+  hero: { marginBottom: 12 },
+  heroBtn: { marginTop: 12, alignSelf: "flex-start" },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 48, paddingHorizontal: 14, marginBottom: 12, borderRadius: radius.row, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  searchInput: { flex: 1, fontSize: typeSize.body, color: colors.text },
+  noResult: { padding: 20, alignItems: "center", gap: 4 },
   heroIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
-  heroTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
+  heroTitle: { fontSize: 22, lineHeight: 28, fontWeight: "700", color: "#fff" },
   border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   contactRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 12 },
   contactIcon: {

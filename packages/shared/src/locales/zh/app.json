@@ -796,11 +796,27 @@
       "err_SUBJECT": "请填写简短标题（至少 3 个字符）。",
       "err_EMPTY": "请先输入消息。",
       "err_GENERIC": "出了点问题，请重试。",
-      "markResolved": "标记为已解决"
+      "markResolved": "标记为已解决",
+      "about": "关于"
     },
     "messageUs": "联系我们",
     "messageUsHint": "我们会在此处和通过推送回复。",
-    "topicsTitle": "需要帮助"
+    "topicsTitle": "需要帮助",
+    "replyTime": "我们在此处并通过推送回复",
+    "needHand": "需要帮助吗？",
+    "searchHelp": "搜索帮助",
+    "results": "结果",
+    "noResults": "没有匹配的文章",
+    "noResultsHint": "给我们留言，我们会帮你。",
+    "topicsShort": "主题",
+    "newReply": "新回复",
+    "topicRows": {
+      "transfer": "汇款",
+      "order": "订单和配送",
+      "booking": "专家和预约",
+      "account": "验证和额度"
+    },
+    "replyNote": "我们在此处并通过推送回复。"
   },
   "send": {
     "retry": "重试",

@@ -609,11 +609,27 @@
       "err_SUBJECT": "Ajoutez un court objet (3 caractères minimum).",
       "err_EMPTY": "Écrivez d’abord un message.",
       "err_GENERIC": "Une erreur est survenue. Veuillez réessayer.",
-      "markResolved": "Marquer comme résolu"
+      "markResolved": "Marquer comme résolu",
+      "about": "Concernant"
     },
     "messageUs": "Écrivez-nous",
     "messageUsHint": "Nous répondons ici et par notification.",
-    "topicsTitle": "De l’aide pour"
+    "topicsTitle": "De l’aide pour",
+    "replyTime": "Nous répondons ici et par notification",
+    "needHand": "Besoin d'aide ?",
+    "searchHelp": "Rechercher dans l'aide",
+    "results": "Résultats",
+    "noResults": "Aucun article trouvé",
+    "noResultsHint": "Écrivez-nous, nous vous aiderons.",
+    "topicsShort": "Sujets",
+    "newReply": "Nouvelle réponse",
+    "topicRows": {
+      "transfer": "Envoi d'argent",
+      "order": "Commandes et livraison",
+      "booking": "Experts et réservations",
+      "account": "Vérification et plafonds"
+    },
+    "replyNote": "Nous répondons ici et par notification."
   },
   "send": {
     "retry": "Réessayer",

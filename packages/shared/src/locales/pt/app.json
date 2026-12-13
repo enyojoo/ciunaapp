@@ -796,11 +796,27 @@
       "err_SUBJECT": "Adicione um assunto curto (mínimo 3 caracteres).",
       "err_EMPTY": "Escreva uma mensagem primeiro.",
       "err_GENERIC": "Algo deu errado. Tente novamente.",
-      "markResolved": "Marcar como resolvido"
+      "markResolved": "Marcar como resolvido",
+      "about": "Sobre"
     },
     "messageUs": "Fale conosco",
     "messageUsHint": "Respondemos aqui e por notificação.",
-    "topicsTitle": "Ajuda com"
+    "topicsTitle": "Ajuda com",
+    "replyTime": "Respondemos aqui e por notificação",
+    "needHand": "Precisa de ajuda?",
+    "searchHelp": "Buscar na ajuda",
+    "results": "Resultados",
+    "noResults": "Nenhum artigo encontrado",
+    "noResultsHint": "Escreva para nós e vamos ajudar.",
+    "topicsShort": "Tópicos",
+    "newReply": "Nova resposta",
+    "topicRows": {
+      "transfer": "Envio de dinheiro",
+      "order": "Pedidos e entrega",
+      "booking": "Especialistas e agendamentos",
+      "account": "Verificação e limites"
+    },
+    "replyNote": "Respondemos aqui e por notificação."
   },
   "send": {
     "retry": "Tentar novamente",
