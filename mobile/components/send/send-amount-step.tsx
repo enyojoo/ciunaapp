@@ -377,7 +377,7 @@ export function SendAmountStep({
         {hideQuote ? null : (
           <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
             <ListRow
-              title={t("send.transferFee", { defaultValue: "Transfer fee" })}
+              title={t("send.transferFee", { defaultValue: "Send fee" })}
               value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
               trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
               chevron={false}

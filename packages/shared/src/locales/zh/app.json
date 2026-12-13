@@ -1012,7 +1012,7 @@
     "sameFeesNote": "费用与网站一致。",
     "payTermsNote": "付款即表示你接受转账条款。",
     "breakdown": "费用明细",
-    "transferFee": "转账费用",
+    "transferFee": "发送费用",
     "swap": "互换币种",
     "youPay": "你支付",
     "recipientGets": "{{name}} 收到",
