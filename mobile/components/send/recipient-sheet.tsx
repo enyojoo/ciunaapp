@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Avatar } from "@/components/avatar"
+import { RecipientAvatar } from "@/components/recipient-avatar"
 import { Field } from "@/components/field"
 import { AddRecipientSheet } from "@/components/send/add-recipient-sheet"
+import { AppText } from "@/components/ui/app-text"
 import { DesignIcon } from "@/components/ui/icon"
-import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { Sheet } from "@/components/ui/sheet"
 import { maskAccount } from "@/lib/mask-account"
 import type { CurrencyRow, RecipientRow } from "@/lib/types"
-import { colors, type as typeSize } from "@/lib/theme"
+import { colors, space } from "@/lib/theme"
 
 /** "Who gets it?" from the design: search, people for this currency first, and New recipient. Choosing closes the sheet. */
 export function RecipientSheet({
@@ -66,10 +67,26 @@ export function RecipientSheet({
             autoCapitalize="none"
           />
           <ListGroup>
+            <ListRow
+              leading={
+                <IconWell size={40} tone="neutral">
+                  <DesignIcon name="plus" size={22} color={colors.text} />
+                </IconWell>
+              }
+              title={t("send.addNewRecipient", { defaultValue: "New recipient" })}
+              onPress={() => setAddOpen(true)}
+              chevron={false}
+            />
             {list.map((r) => (
               <ListRow
                 key={r.id}
-                leading={<Avatar name={r.full_name} size={40} />}
+                leading={
+                  <RecipientAvatar
+                    name={r.full_name}
+                    currencyCode={r.currency || receiveCurrency}
+                    size={40}
+                  />
+                }
                 title={r.full_name}
                 subtitle={[r.bank_name, maskAccount(r.account_number)].filter(Boolean).join(" · ")}
                 trailing={r.id === recipientId ? <DesignIcon name="check" size={20} color={colors.primaryText} /> : undefined}
@@ -77,19 +94,13 @@ export function RecipientSheet({
                 chevron={false}
               />
             ))}
-            <ListRow
-              leading={<DesignIcon name="plus" size={22} color={colors.text} />}
-              title={t("send.addNewRecipient", { defaultValue: "New recipient" })}
-              onPress={() => setAddOpen(true)}
-              chevron={false}
-            />
           </ListGroup>
           {list.length === 0 ? (
-            <Text style={styles.empty}>
+            <AppText variant="meta" tone="muted" style={styles.empty}>
               {query
                 ? t("send.noRecipientsSearch", { term: query })
                 : t("send.noRecipientsCurrency", { currency: receiveCurrency })}
-            </Text>
+            </AppText>
           ) : null}
         </View>
       </Sheet>
@@ -109,6 +120,6 @@ export function RecipientSheet({
 }
 
 const styles = StyleSheet.create({
-  body: { gap: 16, paddingBottom: 8 },
-  empty: { fontSize: typeSize.meta, color: colors.muted, textAlign: "center" },
+  body: { gap: space.lg, paddingBottom: space.sm },
+  empty: { textAlign: "center" },
 })

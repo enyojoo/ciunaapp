@@ -193,20 +193,27 @@ export const elevation = {
   floating: shadows.cartBar,
 } as const
 
-type TextStyleSpec = { fontSize: number; lineHeight: number; fontWeight: "400" | "500" | "600" | "700"; letterSpacing?: number; fontFamily: string }
+type TextStyleSpec = {
+  fontSize: number
+  lineHeight: number
+  fontWeight: "normal"
+  letterSpacing?: number
+  fontFamily: string
+}
 
 /** Text styles. Money and quantities add `numeric` for tabular figures. */
 export const textStyles = {
-  largeTitle: { fontSize: type.largeTitle, lineHeight: 38, fontWeight: "700", letterSpacing: -0.6, fontFamily: onestFor("700") },
-  display: { fontSize: type.display, lineHeight: 52, fontWeight: "700", letterSpacing: -1.2, fontFamily: onestFor("700") },
-  title: { fontSize: type.title, lineHeight: 30, fontWeight: "700", letterSpacing: -0.4, fontFamily: onestFor("700") },
-  headline: { fontSize: type.headline, lineHeight: 26, fontWeight: "600", letterSpacing: -0.2, fontFamily: onestFor("600") },
-  listTitle: { fontSize: type.listTitle, lineHeight: 21, fontWeight: "600", fontFamily: onestFor("600") },
-  body: { fontSize: type.body, lineHeight: 22, fontWeight: "400", fontFamily: onestFor("400") },
-  bodyStrong: { fontSize: type.body, lineHeight: 22, fontWeight: "600", fontFamily: onestFor("600") },
-  label: { fontSize: type.label, lineHeight: 20, fontWeight: "600", fontFamily: onestFor("600") },
-  meta: { fontSize: type.meta, lineHeight: 18, fontWeight: "400", fontFamily: onestFor("400") },
-  caption: { fontSize: type.caption, lineHeight: 16, fontWeight: "600", letterSpacing: 0.2, fontFamily: onestFor("600") },
+  largeTitle: { fontSize: type.largeTitle, lineHeight: 38, fontWeight: "normal", letterSpacing: -0.6, fontFamily: onestFor("700") },
+  moneyHero: { fontSize: designType.moneyHero, lineHeight: 52, fontWeight: "normal", letterSpacing: -0.88, fontFamily: onestFor("700") },
+  display: { fontSize: type.display, lineHeight: 52, fontWeight: "normal", letterSpacing: -1.2, fontFamily: onestFor("700") },
+  title: { fontSize: type.title, lineHeight: 30, fontWeight: "normal", letterSpacing: -0.4, fontFamily: onestFor("700") },
+  headline: { fontSize: type.headline, lineHeight: 26, fontWeight: "normal", letterSpacing: -0.2, fontFamily: onestFor("600") },
+  listTitle: { fontSize: type.listTitle, lineHeight: 21, fontWeight: "normal", fontFamily: onestFor("600") },
+  body: { fontSize: type.body, lineHeight: 22, fontWeight: "normal", fontFamily: onestFor("400") },
+  bodyStrong: { fontSize: type.body, lineHeight: 22, fontWeight: "normal", fontFamily: onestFor("600") },
+  label: { fontSize: type.label, lineHeight: 20, fontWeight: "normal", fontFamily: onestFor("600") },
+  meta: { fontSize: type.meta, lineHeight: 18, fontWeight: "normal", fontFamily: onestFor("500") },
+  caption: { fontSize: type.caption, lineHeight: 16, fontWeight: "normal", letterSpacing: 0.2, fontFamily: onestFor("600") },
 } as const satisfies Record<string, TextStyleSpec>
 
 export type TextVariant = keyof typeof textStyles

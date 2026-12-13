@@ -26,12 +26,13 @@ import { ShieldAlert } from "lucide-react-native"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { SEND_DEFAULT_AMOUNT, SendAmountStep } from "@/components/send/send-amount-step"
 import { SendRecipientStep } from "@/components/send/send-recipient-step"
-import { SendReviewStep } from "@/components/send/send-review-step"
 import { SendStepProgress, type SendFlowStep } from "@/components/send/send-step-progress"
 import { PrimaryButton } from "@/components/primary-button"
 import { Screen } from "@/components/screen"
 import { RecipientSheet } from "@/components/send/recipient-sheet"
 import { SendReviewDesign } from "@/components/send/send-review-design"
+import { SbpPaySheet } from "@/components/send/sbp-pay-sheet"
+import { Sheet } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { NavBar } from "@/components/ui/nav-bar"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -53,7 +54,7 @@ import { useSendPaymentMethods } from "@/lib/use-send-payment-methods"
 import { isSendVerificationGateEnabled } from "@/lib/send-verification-gate"
 import { usePublicFlags } from "@/lib/use-public-flags"
 import type { CombinedTransaction } from "@/lib/types"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { colors, radius, space, type as typeSize } from "@/lib/theme"
 
 type BitbankerPayment = {
   amount: number
@@ -79,7 +80,8 @@ export default function SendScreen() {
   const { isWeb, mode } = useResponsiveLayout()
   const desktop = isWeb && mode === "desktop"
   const [panelOpen, setPanelOpen] = useState(false)
-  const { data: eligibility } = useBitbankerEligibility(user?.id)
+  const { data: eligibility, revalidateFromPartner } = useBitbankerEligibility(user?.id)
+  useFocusRevalidate(() => void revalidateFromPartner())
   const { data: flags } = usePublicFlags()
   const maintenance = Boolean(flags?.maintenanceMode)
   const params = useLocalSearchParams<{ from?: string; to?: string; amount?: string; recipient?: string }>()
@@ -94,6 +96,10 @@ export default function SendScreen() {
   const [busy, setBusy] = useState(false)
   const { methods: sendMethods, loading: sendMethodsLoading } = useSendPaymentMethods(sendCurrency)
   const [bitbankerPayment, setBitbankerPayment] = useState<BitbankerPayment | null>(null)
+  /** The open SBP request: its sheet is up until the bank reports the payment or the customer chooses to pay later. */
+  const [sbpPay, setSbpPay] = useState<{ id: string; amount: number } | null>(null)
+  /** Three unpaid requests in a row: the next unpaid one would get SBP blocked at the bank, so we ask first. */
+  const [lastChanceOpen, setLastChanceOpen] = useState(false)
   const { data: limitState } = useCachedQuery<{ current: CurrentLimit | null }>(user ? `ciuna_limits_${user.id}` : null, () => authJson<{ current: CurrentLimit | null }>("/api/limits"), { ttlMs: 60_000 })
   const prevSendCurrencyRef = useRef("")
 
@@ -221,7 +227,7 @@ export default function SendScreen() {
     router.push("/verification/check?returnTo=send" as never)
   }
 
-  const createBitbankerTransfer = async () => {
+  const createBitbankerTransfer = async (acknowledgeLastChance = false) => {
     if (!recipientId || !displayQuote) throw new Error("Missing recipient or quote")
     const quoteRes = await fetchWithAuth("/api/send/quotes", {
       method: "POST",
@@ -252,14 +258,16 @@ export default function SendScreen() {
       body: JSON.stringify({
         quoteId,
         idempotencyKey: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`,
+        ...(acknowledgeLastChance ? { acknowledgeLastChance: true } : {}),
       }),
     })
     const transferBody = await transferRes.json().catch(() => ({}))
     if (!transferRes.ok) {
       const limitText = limitMessage(transferBody as { errorCode?: string; details?: Record<string, number | string> }, t, i18n.language)
       if (limitText) throw new Error(limitText)
+      if ((transferBody as { errorCode?: string }).errorCode === "sbp_last_chance") throw new LastChanceError()
       const codeKey = i18nKeyForSendQuoteErrorCode((transferBody as { errorCode?: string }).errorCode)
-      if (codeKey) throw new Error(t(codeKey))
+      if (codeKey) throw new Error(t(codeKey, { defaultValue: (transferBody as { error?: string }).error }))
       throw new Error((transferBody as { error?: string }).error || "Failed to create SBP invoice")
     }
     const tx = (transferBody as { transaction?: CombinedTransaction }).transaction
@@ -280,8 +288,7 @@ export default function SendScreen() {
     setBusy(true)
     try {
       if (usesBitbanker) {
-        const id = await createBitbankerTransfer()
-        router.replace(`/orders/${id.toLowerCase()}` as never)
+        await startSbp(false)
         return
       }
       const res = await fetchWithAuth("/api/transactions", {
@@ -304,11 +311,66 @@ export default function SendScreen() {
       const id = (body as { transaction?: { transaction_id: string } }).transaction?.transaction_id
       if (id) router.replace(`/orders/${id.toLowerCase()}` as never)
     } catch (e) {
+      if (e instanceof LastChanceError) {
+        setLastChanceOpen(true)
+        return
+      }
       showError(e instanceof Error ? e.message : t("send.failedCreateTxn"))
     } finally {
       setBusy(false)
     }
   }
+
+  /** Creates the SBP request (or hands back the one already open for this send) and opens the pay sheet over Review. */
+  const startSbp = async (acknowledge: boolean) => {
+    const id = await createBitbankerTransfer(acknowledge)
+    setSbpPay({ id, amount: displayQuote?.totalAmount ?? 0 })
+  }
+
+  const confirmLastChance = async () => {
+    setLastChanceOpen(false)
+    setBusy(true)
+    try {
+      await startSbp(true)
+    } catch (e) {
+      showError(e instanceof Error ? e.message : t("send.failedCreateTxn"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const goToOrder = (id: string) => {
+    setSbpPay(null)
+    router.replace(`/orders/${id.toLowerCase()}` as never)
+  }
+
+  const payOverlays = (
+    <>
+      {sbpPay ? (
+        <SbpPaySheet
+          open
+          transactionId={sbpPay.id}
+          totalRub={sbpPay.amount}
+          initial={bitbankerPayment}
+          onPaid={() => goToOrder(sbpPay.id)}
+          onClose={() => goToOrder(sbpPay.id)}
+        />
+      ) : null}
+      <Sheet
+        open={lastChanceOpen}
+        onClose={() => setLastChanceOpen(false)}
+        title={t("send.lastChanceTitle", { defaultValue: "Pay this one now" })}
+        footer={
+          <View style={{ gap: 8 }}>
+            <Button size="lg" label={t("send.lastChancePay", { defaultValue: "I'll pay now" })} onPress={() => void confirmLastChance()} />
+            <Button size="lg" variant="ghost" label={t("send.lastChanceNo", { defaultValue: "Not now" })} onPress={() => setLastChanceOpen(false)} />
+          </View>
+        }
+      >
+        <Text style={{ fontSize: typeSize.body, lineHeight: 22, color: colors.muted }}>{t("send.quoteSbpLastChance")}</Text>
+      </Sheet>
+    </>
+  )
 
   const goRecipient = () => {
     if (bitbankerGateActive) {
@@ -421,6 +483,7 @@ export default function SendScreen() {
           onSelect={setRecipientId}
           onCreated={(rec) => mutateRecipients((prev) => [rec, ...(prev || [])])}
         />
+        {payOverlays}
       </Screen>
     )
   }
@@ -474,6 +537,7 @@ export default function SendScreen() {
         ) : (
         <>
           <SendAmountStep
+            design
             sendAmount={sendAmount}
             quoteSendAmount={quoteSendAmount}
             onChangeAmount={setSendAmount}
@@ -493,6 +557,8 @@ export default function SendScreen() {
             hideQuote={desktop}
             limitText={limitText}
             onSeeLimits={() => router.push("/limits" as never)}
+            recipient={selected}
+            onOpenRecipient={() => setPanelOpen(true)}
           />
           <View style={styles.footer}>
             <PrimaryButton label={bitbankerGateActive ? t("send.mobile.verifyCta", { defaultValue: "Verify identity" }) : t("send.continue")} onPress={goRecipient} disabled={!canAmount} />
@@ -547,19 +613,13 @@ export default function SendScreen() {
 
       {step === "pay" && displayQuote ? (
         <>
-          <SendReviewStep
-            sendAmount={sendAmount}
+          <SendReviewDesign
             sendCurrency={sendCurrency}
             receiveCurrency={receiveCurrency}
             quote={displayQuote}
-            processingFeeAmount={processingFeeAmount}
             recipient={selected}
-            currencies={currencies}
             usesBitbanker={usesBitbanker}
-            processingFeePending={bitbankerLiveFees && !feesConfirmed}
             qrData={bitbankerPayment?.qrData}
-            desktop={desktop}
-            onChangeRecipient={() => setStep("recipient")}
           />
           <View style={styles.footer}>
             <PrimaryButton
@@ -576,8 +636,15 @@ export default function SendScreen() {
         </>
       ) : null}
       </FrameIf>
+      {payOverlays}
     </HubLinePageShell>
   )
+}
+
+class LastChanceError extends Error {
+  constructor() {
+    super("sbp_last_chance")
+  }
 }
 
 function FrameIf({ desktop, aside, children }: { desktop: boolean; aside: React.ReactNode; children: React.ReactNode }) {
@@ -587,7 +654,7 @@ function FrameIf({ desktop, aside, children }: { desktop: boolean; aside: React.
 const styles = StyleSheet.create({
   mBody: { flex: 1, minHeight: 0 },
   mScrollView: { flex: 1, minHeight: 0 },
-  mScroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 120, gap: 16 },
+  mScroll: { paddingHorizontal: space.gutter, paddingTop: space.md, paddingBottom: 120, gap: space.lg },
   mSkeleton: { gap: 16 },
   sendLoading: { paddingVertical: 48, alignItems: "center" },
   recipientPick: { gap: 12 },

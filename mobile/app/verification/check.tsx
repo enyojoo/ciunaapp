@@ -41,7 +41,11 @@ export default function VerificationCheckScreen() {
   const navigation = useNavigation()
   const router = useRouter()
   const { user } = useAuth()
-  const { data, loading } = useBitbankerEligibility(user?.id)
+  const { data, loading, revalidateFromPartner } = useBitbankerEligibility(user?.id)
+
+  useEffect(() => {
+    void revalidateFromPartner()
+  }, [revalidateFromPartner])
 
   useEffect(() => {
     navigation.setOptions({ title: t("verification.kycBridge.screenTitle", { defaultValue: "Verify your identity" }) })

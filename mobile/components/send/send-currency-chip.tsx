@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { ChevronDown } from "lucide-react-native"
-import { SvgXml } from "react-native-svg"
+import { CurrencyFlag } from "@/components/currency-flag"
 import type { CurrencyRow } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
@@ -23,13 +23,7 @@ export function SendCurrencyChip({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || code}
     >
-      {row?.flag_svg ? (
-        <View style={styles.flagWrap}>
-          <SvgXml xml={row.flag_svg} width={22} height={16} />
-        </View>
-      ) : (
-        <View style={styles.flagPlaceholder} />
-      )}
+      <CurrencyFlag code={code} flagSvg={row?.flag_svg} size={22} />
       <Text style={styles.code}>{code}</Text>
       <ChevronDown size={16} color={colors.muted} strokeWidth={2.2} />
     </Pressable>
@@ -48,7 +42,5 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  flagWrap: { borderRadius: 3, overflow: "hidden" },
-  flagPlaceholder: { width: 22, height: 16, borderRadius: 3, backgroundColor: colors.border },
   code: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
 })

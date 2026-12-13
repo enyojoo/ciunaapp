@@ -5,9 +5,9 @@ import { useInputFocusRing } from "@/lib/focused-input-box"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { SvgXml } from "react-native-svg"
 import { Plus, Search, Trash2 } from "lucide-react-native"
 import { Avatar } from "@/components/avatar"
+import { CurrencyFlag } from "@/components/currency-flag"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { maskAccount } from "@/lib/mask-account"
@@ -16,7 +16,6 @@ import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
 import { supabase } from "@/lib/supabase"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
-import { useFx } from "@/lib/use-fx"
 import { useRecipients } from "@/lib/use-recipients"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
@@ -25,7 +24,6 @@ export default function RecipientsScreen() {
   const router = useRouter()
   const { user } = useAuth()
   const { showError } = useToast()
-  const { currencies } = useFx()
   const { data, loading, error, revalidate, mutate } = useRecipients(user?.id)
   const rows = data || []
   const [query, setQuery] = useState("")
@@ -41,8 +39,6 @@ export default function RecipientsScreen() {
       (r) => r.full_name.toLowerCase().includes(q) || (r.account_number || "").toLowerCase().includes(q),
     )
   }, [rows, query])
-
-  const flagFor = (code?: string) => currencies.find((c) => c.code === code)?.flag_svg
 
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
   const remove = (id: string) => setPendingDelete({ id, name: rows.find((r) => r.id === id)?.full_name || "" })
@@ -102,9 +98,9 @@ export default function RecipientsScreen() {
             >
             <View style={styles.avatarWrap}>
               <Avatar name={r.full_name} size={48} />
-              {r.currency && flagFor(r.currency) ? (
+              {r.currency ? (
                 <View style={styles.flagBadge}>
-                  <SvgXml xml={flagFor(r.currency)!} width={18} height={12} />
+                  <CurrencyFlag code={r.currency} size={16} />
                 </View>
               ) : null}
             </View>
@@ -194,9 +190,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: -2,
     right: -2,
-    borderRadius: 3,
-    overflow: "hidden",
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 2,
     borderColor: colors.surface,
   },
   cardBody: { flex: 1, minWidth: 0, gap: 2 },

@@ -1,0 +1,1 @@
+export { RecipientAvatar } from "@/components/avatar"

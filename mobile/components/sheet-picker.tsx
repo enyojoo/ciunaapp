@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { X } from "lucide-react-native"
+import { Check, X } from "lucide-react-native"
 import { WebAwareModal } from "@/components/web-aware-modal"
 import { useWebCenteredModal } from "@/lib/web-centered-modal"
 import { colors, type as typeSize } from "@/lib/theme"
@@ -50,12 +50,14 @@ export function SheetPicker<T>({
                   onSelect(item)
                   onClose()
                 }}
-                style={styles.item}
+                style={[styles.item, selected && styles.itemSelectedRow]}
+                accessibilityState={{ selected }}
               >
                 {leadingExtractor ? <View style={styles.leadingSlot}>{leadingExtractor(item)}</View> : null}
                 <Text style={[styles.itemText, selected && styles.itemSelected]} numberOfLines={1}>
                   {labelExtractor(item)}
                 </Text>
+                {selected ? <Check size={20} color={colors.primary} strokeWidth={2.5} /> : null}
               </Pressable>
             )
           })}
@@ -82,5 +84,6 @@ const styles = StyleSheet.create({
   /** Same as {@link CountryPicker} rows — natural flag width, no clipping. */
   leadingSlot: { flexShrink: 0 },
   itemText: { flex: 1, minWidth: 0, fontSize: typeSize.body, color: colors.text },
-  itemSelected: { fontWeight: "600", color: colors.primary },
+  itemSelectedRow: { backgroundColor: colors.primaryTint, marginHorizontal: -20, paddingHorizontal: 20, borderBottomColor: "transparent" },
+  itemSelected: { fontWeight: "600", color: colors.primaryText },
 })

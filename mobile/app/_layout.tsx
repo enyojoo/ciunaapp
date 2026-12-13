@@ -54,8 +54,7 @@ function StackBack() {
 
 export default function RootLayout() {
   const { t } = useTranslation("app")
-  // Onest loads in the background; until it is ready text uses the system face, so nothing blocks on it.
-  useFonts(fontFiles)
+  const [fontsLoaded, fontError] = useFonts(fontFiles)
 
   useEffect(() => {
     void hydrateLocale()
@@ -80,6 +79,10 @@ export default function RootLayout() {
     }
   }, [])
 
+  if (!fontsLoaded && !fontError) {
+    return <View style={styles.fontGate} />
+  }
+
   return (
     <GestureHandlerRootView style={styles.gestureRoot}>
     <SafeAreaProvider>
@@ -102,7 +105,7 @@ export default function RootLayout() {
                         headerTintColor: colors.text,
                         headerBackVisible: false,
                         headerLeft: () => <StackBack />,
-                        headerTitleStyle: { fontSize: 17, fontWeight: "600", color: colors.text, fontFamily: onestFor("600") },
+                        headerTitleStyle: { fontSize: 17, fontWeight: "normal", color: colors.text, fontFamily: onestFor("600") },
                         headerTitleAlign: "center",
                         animationDuration: 180,
                         // Screens that show a header get the native one (system back, swipe, iOS glass). Screens with a
@@ -185,4 +188,5 @@ const styles = StyleSheet.create({
     minHeight: 0,
     height: Platform.OS === "web" ? "100%" : undefined,
   },
+  fontGate: { flex: 1, backgroundColor: colors.paper },
 })

@@ -4,8 +4,8 @@ import * as Clipboard from "expo-clipboard"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Ban, Check, ChevronRight, Circle, CircleAlert, Copy, Flag, Undo2 } from "lucide-react-native"
-import { SvgXml } from "react-native-svg"
 import { Avatar } from "@/components/avatar"
+import { CurrencyFlag } from "@/components/currency-flag"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/toast-provider"
 import { ApiError, authJson } from "@/lib/social-api"
@@ -26,7 +26,7 @@ import { colors, radius, shadows, type as typeSize } from "@/lib/theme"
  * amounts, the recipient, the payment, Report a problem, and pinned Share receipt and Repeat transfer.
  * `paySlot` holds the pay-now controls shown while the transfer waits for payment.
  */
-export function TransferDetail({ tx, locale, flagSvg, paySlot, receiptSlot, onChanged }: { tx: CombinedTransaction; locale: string; flagSvg?: string | null; paySlot?: ReactNode; receiptSlot?: ReactNode; /** Called after the transfer changed (cancelled) so the screen reloads it. */ onChanged?: () => void }) {
+export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: { tx: CombinedTransaction; locale: string; paySlot?: ReactNode; receiptSlot?: ReactNode; /** Called after the transfer changed (cancelled) so the screen reloads it. */ onChanged?: () => void }) {
   const { t } = useTranslation("app")
   const router = useRouter()
   const { showError } = useToast()
@@ -174,9 +174,9 @@ export function TransferDetail({ tx, locale, flagSvg, paySlot, receiptSlot, onCh
             <View style={styles.recipient}>
               <View>
                 <Avatar name={name || "?"} size={48} />
-                {flagSvg ? (
+                {recvCur ? (
                   <View style={styles.flag}>
-                    <SvgXml xml={flagSvg} width={18} height={12} />
+                    <CurrencyFlag code={recvCur} size={16} />
                   </View>
                 ) : null}
               </View>
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   totalValue: { fontSize: typeSize.headline, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   recipient: { flexDirection: "row", alignItems: "center", gap: 12 },
   recipientName: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
-  flag: { position: "absolute", bottom: -2, right: -2, borderRadius: 3, overflow: "hidden", borderWidth: 1, borderColor: colors.paper },
+  flag: { position: "absolute", bottom: -2, right: -2, borderRadius: 10, borderWidth: 2, borderColor: colors.paper },
   refBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
   copied: { fontSize: typeSize.caption, color: colors.successText },
   reportRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, padding: 14, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

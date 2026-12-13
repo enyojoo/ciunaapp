@@ -30,8 +30,8 @@ export function Sheet({
   const dialog = useWebCenteredModal()
   return (
     <WebAwareModal visible={open} onRequestClose={onClose} sheetStyle={[styles.sheet, size === "tall" && styles.tall]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <SafeAreaView edges={dialog ? [] : ["bottom"]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.shrink}>
+        <SafeAreaView edges={dialog ? [] : ["bottom"]} style={styles.shrink}>
           {dialog ? null : <View style={styles.grabber} />}
           {title ? (
             <View style={styles.head}>
@@ -43,7 +43,7 @@ export function Sheet({
               </IconButton>
             </View>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={styles.shrink} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
@@ -54,6 +54,8 @@ export function Sheet({
 }
 
 const styles = StyleSheet.create({
+  // Lets a long body scroll inside the sheet's max height instead of pushing the footer off screen.
+  shrink: { flexShrink: 1, minHeight: 0 },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
   tall: { maxHeight: "92%", height: "92%" },
   grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: colors.border, marginTop: space.sm },

@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
-import { Check, ChevronRight, Plus, Search } from "lucide-react-native"
+import { Plus, Search } from "lucide-react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { SvgXml } from "react-native-svg"
 import { LinearGradient } from "expo-linear-gradient"
-import { Avatar } from "@/components/avatar"
+import { RecipientAvatar } from "@/components/recipient-avatar"
 import { AddRecipientSheet } from "@/components/send/add-recipient-sheet"
+import { AppText } from "@/components/ui/app-text"
+import { DesignIcon } from "@/components/ui/icon"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { maskAccount } from "@/lib/mask-account"
 import type { CurrencyRow, RecipientRow } from "@/lib/types"
-import { colors, illustration, radius, type as typeSize } from "@/lib/theme"
+import { colors, illustration, radius, space } from "@/lib/theme"
 
 export function SendRecipientStep({
   receiveCurrency,
@@ -33,8 +36,6 @@ export function SendRecipientStep({
   const [addOpen, setAddOpen] = useState(false)
   const searchFocus = useInputFocusRing()
 
-  const flagFor = (code?: string) => currencies.find((c) => c.code === code)?.flag_svg
-
   const filtered = useMemo(() => {
     const forCurrency = recipients.filter((r) => !r.currency || r.currency === receiveCurrency)
     const q = query.trim().toLowerCase()
@@ -49,7 +50,7 @@ export function SendRecipientStep({
 
   return (
     <View style={styles.root}>
-      <Text style={styles.headline}>{t("send.mobile.recipientHeadline", { defaultValue: "Who receives it?" })}</Text>
+      <AppText variant="title">{t("send.mobile.recipientHeadline", { defaultValue: "Who receives it?" })}</AppText>
 
       <View style={[styles.searchBox, searchFocus.boxStyle]}>
         <Search size={16} color={colors.muted} />
@@ -64,69 +65,63 @@ export function SendRecipientStep({
         />
       </View>
 
-      <Pressable style={styles.addRow} onPress={() => setAddOpen(true)}>
-        <LinearGradient colors={[...illustration.addGradient]} style={styles.addIcon}>
-          <Plus size={22} color={colors.onPrimary} strokeWidth={2.5} />
-        </LinearGradient>
-        <Text style={styles.addRowLabel}>{t("send.addNewRecipient")}</Text>
-        <ChevronRight size={20} color={colors.muted} />
-      </Pressable>
-
       {filtered.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>
+          <AppText variant="bodyStrong">
             {query
               ? t("send.noRecipientsSearch", { term: query })
               : t("send.noRecipientsCurrency", { currency: receiveCurrency })}
-          </Text>
-          <Text style={styles.emptyBody}>{t("send.addRecipientHint")}</Text>
+          </AppText>
+          <AppText variant="meta" tone="muted">
+            {t("send.addRecipientHint")}
+          </AppText>
         </View>
       ) : (
-        <View style={styles.list}>
-          {filtered.map((r) => {
-            const selected = r.id === recipientId
-            return (
-              <Pressable
-                key={r.id}
-                onPress={() => onSelectRecipient(r.id)}
-                style={[styles.card, selected && styles.cardSelected]}
-              >
-                <View style={styles.avatarWrap}>
-                  <Avatar name={r.full_name} size={44} />
-                  {r.currency && flagFor(r.currency) ? (
-                    <View style={styles.flagBadge}>
-                      <SvgXml xml={flagFor(r.currency)!} width={18} height={12} />
-                    </View>
-                  ) : null}
-                </View>
-                <View style={styles.cardBody}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {r.full_name}
-                  </Text>
-                  {r.account_number ? (
-                    <Text style={styles.meta} numberOfLines={1}>
-                      {r.account_number}
-                    </Text>
-                  ) : null}
-                  {r.bank_name ? (
-                    <Text style={styles.meta} numberOfLines={1}>
-                      {r.bank_name}
-                    </Text>
-                  ) : null}
-                </View>
-                {selected ? (
-                  <View style={styles.check}>
-                    <Check size={18} color={colors.onPrimary} strokeWidth={2.8} />
-                  </View>
-                ) : null}
-              </Pressable>
-            )
-          })}
-        </View>
+        <ListGroup>
+          <ListRow
+            leading={
+              <LinearGradient colors={[...illustration.addGradient]} style={styles.addIcon}>
+                <Plus size={22} color={colors.onPrimary} strokeWidth={2.5} />
+              </LinearGradient>
+            }
+            title={t("send.addNewRecipient")}
+            onPress={() => setAddOpen(true)}
+          />
+          {filtered.map((r) => (
+            <ListRow
+              key={r.id}
+              leading={
+                <RecipientAvatar
+                  name={r.full_name}
+                  currencyCode={r.currency || receiveCurrency}
+                  size={40}
+                />
+              }
+              title={r.full_name}
+              subtitle={[r.bank_name, maskAccount(r.account_number)].filter(Boolean).join(" · ")}
+              trailing={r.id === recipientId ? <DesignIcon name="check" size={20} color={colors.primaryText} /> : undefined}
+              onPress={() => onSelectRecipient(r.id)}
+              chevron={false}
+            />
+          ))}
+        </ListGroup>
       )}
 
-      <Pressable style={styles.manageLink} onPress={() => router.push("/recipients")}>
-        <Text style={styles.manageLinkText}>{t("send.mobile.manageRecipients", { defaultValue: "Manage all recipients" })}</Text>
+      {filtered.length === 0 ? (
+        <Pressable style={styles.addStandalone} onPress={() => setAddOpen(true)} accessibilityRole="button">
+          <LinearGradient colors={[...illustration.addGradient]} style={styles.addIcon}>
+            <Plus size={22} color={colors.onPrimary} strokeWidth={2.5} />
+          </LinearGradient>
+          <AppText variant="bodyStrong" style={styles.addStandaloneLabel}>
+            {t("send.addNewRecipient")}
+          </AppText>
+        </Pressable>
+      ) : null}
+
+      <Pressable style={styles.manageLink} onPress={() => router.push("/recipients")} accessibilityRole="link">
+        <AppText variant="label" tone="muted">
+          {t("send.mobile.manageRecipients", { defaultValue: "Manage all recipients" })}
+        </AppText>
       </Pressable>
 
       <AddRecipientSheet
@@ -144,76 +139,34 @@ export function SendRecipientStep({
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 14 },
-  headline: { fontSize: typeSize.title, fontWeight: "700", color: colors.text, letterSpacing: -0.3 },
+  root: { gap: space.lg },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    minHeight: 44,
-    borderRadius: radius.row,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: space.sm,
+    minHeight: space.tap,
+    borderRadius: radius.control,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.inputEdge,
     backgroundColor: colors.surface,
-    paddingHorizontal: 12,
+    paddingHorizontal: space.md,
   },
-  searchInput: { flex: 1, fontSize: typeSize.body, color: colors.text, paddingVertical: 10 },
-  addRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 56,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  searchInput: { flex: 1, paddingVertical: space.sm },
+  empty: { paddingVertical: space.sm, gap: space.xs },
   addIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  addRowLabel: { flex: 1, fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  list: { gap: 10 },
-  empty: { paddingVertical: 8, gap: 4 },
-  emptyTitle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  emptyBody: { fontSize: typeSize.meta, color: colors.muted },
-  manageLink: { alignSelf: "center", paddingVertical: 8 },
-  manageLinkText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
-  card: {
+  addStandalone: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: 14,
+    gap: space.md,
+    minHeight: space.tap,
+    paddingVertical: space.sm,
   },
-  cardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  avatarWrap: { position: "relative" },
-  flagBadge: {
-    position: "absolute",
-    bottom: -2,
-    right: -2,
-    borderRadius: 3,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: colors.surface,
-  },
-  cardBody: { flex: 1, minWidth: 0, gap: 2 },
-  name: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  meta: { fontSize: typeSize.caption, color: colors.muted },
-  check: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  addStandaloneLabel: { flex: 1 },
+  manageLink: { alignSelf: "center", paddingVertical: space.sm },
 })

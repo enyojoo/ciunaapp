@@ -1,3 +1,5 @@
+import type { TextStyle } from "react-native"
+
 /**
  * Onest, the Ciuna typeface (Latin and Cyrillic). Four static weights, because React Native picks a face by family
  * name, not by `fontWeight`. Keep the names in `fontFiles` and `onest` in step. System fonts stay as the fallback for
@@ -9,6 +11,8 @@ export const onest = {
   semibold: "Onest_600SemiBold",
   bold: "Onest_700Bold",
 } as const
+
+const ONEST_FAMILIES = new Set<string>(Object.values(onest))
 
 /** Pass to `useFonts` once, in the root layout. */
 export const fontFiles = {
@@ -27,12 +31,33 @@ export function onestFor(weight: string | number | undefined): string {
   return onest.regular
 }
 
+export function isOnestFamily(family: string | undefined): boolean {
+  return Boolean(family && ONEST_FAMILIES.has(family))
+}
+
+/** Design-system text: static Onest file + `fontWeight: normal` (required on Android). */
+export function onestTextStyle(weight: string | number | undefined): Pick<TextStyle, "fontFamily" | "fontWeight"> {
+  return { fontFamily: onestFor(weight), fontWeight: "normal" }
+}
+
+type FlatTextStyle = {
+  fontFamily?: string
+  fontWeight?: string | number
+}
+
+/** Resolve Onest face from a flattened style; null means leave the caller's font alone (Courier, etc.). */
+export function onestOverrideFromStyle(flat: FlatTextStyle | undefined): Pick<TextStyle, "fontFamily" | "fontWeight"> | null {
+  const family = flat?.fontFamily
+  if (family && !isOnestFamily(family)) return null
+  return { fontFamily: family ?? onestFor(flat?.fontWeight), fontWeight: "normal" }
+}
+
 type Patchable = { render?: (props: Record<string, unknown>, ref: unknown) => unknown; __onest?: boolean }
 
 /**
- * Makes Onest the default face for every `Text` and `TextInput`, picking the static weight from `fontWeight`. A style
- * that already names a `fontFamily` (AppText, mono figures) is left alone. Call once, before the first render.
- * Without this, any raw `Text` falls back to the system font and the app drifts from the design system.
+ * Makes Onest the default face for every `Text` and `TextInput`, mapping `fontWeight` to the static files and forcing
+ * `fontWeight: normal` whenever Onest is used (including styles that already set `fontFamily`). Call once before the
+ * first render.
  */
 export function installOnestEverywhere(): void {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -41,10 +66,10 @@ export function installOnestEverywhere(): void {
     if (!Comp || Comp.__onest || typeof Comp.render !== "function") continue
     const original = Comp.render
     Comp.render = function patched(props: Record<string, unknown>, ref: unknown) {
-      const flat = StyleSheet.flatten(props.style as never) as { fontFamily?: string; fontWeight?: string | number } | undefined
-      if (flat?.fontFamily) return original.call(this, props, ref)
-      // The resolved family and weight go last so they win over a bare `fontWeight` in the caller's style.
-      return original.call(this, { ...props, style: [props.style, { fontFamily: onestFor(flat?.fontWeight), fontWeight: "normal" }] }, ref)
+      const flat = StyleSheet.flatten(props.style as never) as FlatTextStyle | undefined
+      const override = onestOverrideFromStyle(flat)
+      if (!override) return original.call(this, props, ref)
+      return original.call(this, { ...props, style: [props.style, override] }, ref)
     }
     Comp.__onest = true
   }

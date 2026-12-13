@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { colors, type as typeSize } from "@/lib/theme"
+import { AppText } from "@/components/ui/app-text"
+import { colors, space } from "@/lib/theme"
 
 export type SendFlowStep = "amount" | "recipient" | "pay"
 
@@ -22,16 +23,17 @@ export function SendStepProgress({ step }: { step: SendFlowStep }) {
           <View key={s} style={[styles.bar, i <= idx ? styles.barActive : styles.barIdle]} />
         ))}
       </View>
-      <Text style={styles.caption}>{labels[step]}</Text>
+      <AppText variant="meta" tone="muted">
+        {labels[step]}
+      </AppText>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 20, gap: 8 },
-  bars: { flexDirection: "row", gap: 6 },
+  wrap: { marginBottom: space.page, gap: space.sm },
+  bars: { flexDirection: "row", gap: space.sm },
   bar: { flex: 1, height: 4, borderRadius: 999 },
   barActive: { backgroundColor: colors.primary },
   barIdle: { backgroundColor: colors.border },
-  caption: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
 })

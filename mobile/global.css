@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Expo web: match design-system default sans once `useFonts` registers the Onest files. */
+@layer base {
+  body,
+  input,
+  textarea,
+  button {
+    font-family: Onest_400Regular, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+}
+
 /*
  * Expo web: React Native TextInput renders as <input>/<textarea>.
  * Remove the browser’s default focus ring; app containers use a primary focus ring instead.

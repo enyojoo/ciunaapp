@@ -3,6 +3,7 @@ import { MarketplaceOrderView } from "@/components/marketplace-checkout"
 import { OrderChat } from "./[id]/chat"
 import { TransferDetail } from "@/components/transfer-detail"
 import { SbpPaymentPanel } from "@/components/sbp-payment-panel"
+import { SbpPaySheet } from "@/components/send/sbp-pay-sheet"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
 import { chatAvailableFor } from "@/lib/chat-panel"
 import { useEffect, useRef, useState } from "react"
@@ -22,7 +23,7 @@ import {
   UserRound,
   XCircle,
 } from "lucide-react-native"
-import { SvgXml } from "react-native-svg"
+import { CurrencyFlag } from "@/components/currency-flag"
 import { Avatar } from "@/components/avatar"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
@@ -35,7 +36,6 @@ import { openInAppBrowser } from "@/lib/in-app-browser"
 import { formatMoney } from "@/lib/money"
 import { formatDateTimeLine, isHubTransaction, isReferralPayout, statusTone } from "@/lib/transactions"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
-import { useFx } from "@/lib/use-fx"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { useTransaction } from "@/lib/use-transaction"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -79,9 +79,7 @@ function LegacyOrderScreen() {
   const navigation = useNavigation()
   const router = useRouter()
   const { showError } = useToast()
-  const { currencies } = useFx()
   const { isWeb, mode } = useResponsiveLayout()
-  const flagFor = (code?: string | null) => currencies.find((c) => c.code === code)?.flag_svg
   const { data: tx, loading, refreshing, error, revalidate } = useTransaction(id)
   const retriedRef = useRef(false)
   const [retryDone, setRetryDone] = useState(false)
@@ -244,7 +242,6 @@ function LegacyOrderScreen() {
         <TransferDetail
           tx={tx}
           locale={locale}
-          flagSvg={flagFor(tx.receive_currency)}
           onChanged={() => void revalidate()}
           paySlot={
             canPayNow || showBitbankerPay ? (
@@ -344,7 +341,7 @@ function LegacyOrderScreen() {
       ) : null}
 
       {showBitbankerPay ? (
-        <MobileBitbankerPayCard transactionId={tx.transaction_id} totalRub={Number(tx.total_amount || 0)} />
+        <MobileBitbankerPayCard transactionId={tx.transaction_id} totalRub={Number(tx.total_amount || 0)} onPaid={() => void revalidate()} />
       ) : null}
 
       <View style={styles.actions}>
@@ -594,9 +591,9 @@ function LegacyOrderScreen() {
                 <View style={styles.recipientCard}>
                   <View style={styles.recipientAvatarWrap}>
                     <Avatar name={tx.recipient.full_name || "?"} size={48} />
-                    {flagFor(tx.receive_currency) ? (
+                    {tx.receive_currency ? (
                       <View style={styles.recipientFlagBadge}>
-                        <SvgXml xml={flagFor(tx.receive_currency)!} width={18} height={12} />
+                        <CurrencyFlag code={tx.receive_currency} size={16} />
                       </View>
                     ) : null}
                   </View>
@@ -655,51 +652,28 @@ function SummaryRow({
   )
 }
 
-function MobileBitbankerPayCard({ transactionId, totalRub }: { transactionId: string; totalRub: number }) {
-  const [payment, setPayment] = useState<{
-    qrData: string | null
-    link: string | null
-    amount: number | null
-  } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      const res = await fetchWithAuth(
-        `/api/send/transfers/${encodeURIComponent(transactionId)}/payment-status`,
-      )
-      if (!res.ok || cancelled) return
-      const body = (await res.json()) as {
-        payment?: { qrData?: string | null; link?: string | null; amount?: number | null }
-      }
-      if (body.payment) {
-        setPayment({
-          qrData: body.payment.qrData ?? null,
-          link: body.payment.link ?? null,
-          amount: body.payment.amount ?? null,
-        })
-      }
-    }
-    void load()
-    const id = setInterval(() => void load(), 8000)
-    return () => {
-      cancelled = true
-      clearInterval(id)
-    }
-  }, [transactionId])
-
-  const amount = payment?.amount ?? totalRub
-
+/** Phone: a waiting SBP request is one card with a button that reopens the pay sheet (bank list + QR). */
+function MobileBitbankerPayCard({ transactionId, totalRub, onPaid }: { transactionId: string; totalRub: number; onPaid: () => void }) {
+  const { t } = useTranslation("app")
+  const [open, setOpen] = useState(false)
   return (
     <View style={styles.bitbankerCard}>
-      <Text style={styles.bitbankerTitle}>Pay with SBP</Text>
-      <Text style={styles.bitbankerAmount}>{formatMoney(amount, "RUB")}</Text>
-      {payment?.qrData ? <Image source={{ uri: payment.qrData }} style={styles.bitbankerQr} /> : null}
-      {payment?.link ? (
-        <Pressable onPress={() => void Linking.openURL(payment.link!)} style={styles.bitbankerLink}>
-          <Text style={styles.bitbankerLinkText}>Open payment link</Text>
-        </Pressable>
-      ) : null}
+      <Text style={styles.bitbankerTitle}>{t("transferDetail.sbp.title", { defaultValue: "Pay with SBP" })}</Text>
+      <Text style={styles.bitbankerAmount}>{formatMoney(totalRub, "RUB")}</Text>
+      <Text style={styles.bitbankerHint}>{t("send.sbp.unpaidNote", { defaultValue: "Pay this request: several unpaid requests in a row pause SBP for you." })}</Text>
+      <View style={styles.bitbankerBtn}>
+        <PrimaryButton label={t("send.sbp.openPay", { defaultValue: "Pay by SBP" })} onPress={() => setOpen(true)} />
+      </View>
+      <SbpPaySheet
+        open={open}
+        transactionId={transactionId}
+        totalRub={totalRub}
+        onPaid={() => {
+          setOpen(false)
+          onPaid()
+        }}
+        onClose={() => setOpen(false)}
+      />
     </View>
   )
 }
@@ -777,9 +751,8 @@ const styles = StyleSheet.create({
   },
   bitbankerTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
   bitbankerAmount: { marginTop: 8, fontSize: typeSize.title, fontWeight: "700", color: colors.text },
-  bitbankerQr: { marginTop: 12, width: 220, height: 220, borderRadius: 8 },
-  bitbankerLink: { marginTop: 12 },
-  bitbankerLinkText: { color: colors.primaryDeep, fontWeight: "600" },
+  bitbankerHint: { marginTop: 8, fontSize: typeSize.meta, lineHeight: 18, color: colors.muted, textAlign: "center" },
+  bitbankerBtn: { marginTop: 12, alignSelf: "stretch" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 16 },
   actionHalf: { flexGrow: 1, flexBasis: "45%" },
   summaryCard: {
@@ -862,9 +835,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: -2,
     right: -2,
-    borderRadius: 3,
-    overflow: "hidden",
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 2,
     borderColor: colors.paper,
   },
   recipientCardBody: { flex: 1, minWidth: 0 },

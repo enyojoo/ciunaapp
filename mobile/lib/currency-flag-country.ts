@@ -1,9 +1,11 @@
-/** ISO 3166-1 alpha-2 for {@link FlagIcon} / nucleo-flags when currency has a primary flag country. */
+/** ISO 3166-1 alpha-2 for {@link flagCountryForCurrency} → FlagCDN when currency has a primary flag country. */
 export const CURRENCY_FLAG_COUNTRY: Record<string, string> = {
+  EUR: "EU",
   USD: "US",
   GBP: "GB",
   RUB: "RU",
   NGN: "NG",
+  BWP: "BW",
   KES: "KE",
   GHS: "GH",
   ZAR: "ZA",

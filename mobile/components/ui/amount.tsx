@@ -3,7 +3,8 @@ import { AppText } from "@/components/ui/app-text"
 import { formatCardPrice, formatMoney } from "@/lib/money"
 import type { TextVariant } from "@/lib/theme"
 
-const VARIANT: Record<"display" | "headline" | "body" | "small", TextVariant> = {
+const VARIANT: Record<"hero" | "display" | "headline" | "body" | "small", TextVariant> = {
+  hero: "moneyHero",
   display: "display",
   headline: "headline",
   body: "bodyStrong",
@@ -25,7 +26,7 @@ export function Amount({
 }: {
   value: number | null | undefined
   currency?: string | null
-  size?: "display" | "headline" | "body" | "small"
+  size?: "hero" | "display" | "headline" | "body" | "small"
   /** Keep cents on whole amounts (receipts, fee breakdowns, totals that must add up). */
   precise?: boolean
   /** Render as an outgoing amount with a true minus sign. */
@@ -36,7 +37,7 @@ export function Amount({
   const text = (precise ? formatMoney(value, currency) : formatCardPrice(value, currency)).replace(/^-/, "")
   const isNeg = negative || (typeof value === "number" && value < 0)
   return (
-    <AppText variant={VARIANT[size]} tone={tone} numeric style={style} numberOfLines={1} adjustsFontSizeToFit={size === "display"} minimumFontScale={0.6}>
+    <AppText variant={VARIANT[size]} tone={tone} numeric style={style} numberOfLines={1} adjustsFontSizeToFit={size === "display" || size === "hero"} minimumFontScale={0.6}>
       {value != null && isNeg ? `−${text}` : text}
     </AppText>
   )
