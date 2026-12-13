@@ -19,7 +19,7 @@ const ACTION_LABEL: Record<CardAction, string> = {
 }
 
 /** `compact` is the desktop board card: 12px padding and a small button. */
-export function OrderCard({ order, onChanged, compact, onOpen }: { order: SellerOrder; onChanged: () => void; compact?: boolean; /** Desktop board: open the order in the side panel instead of navigating. */ onOpen?: (id: string) => void }) {
+export function OrderCard({ order, onChanged, compact, onOpen, selected }: { order: SellerOrder; onChanged: () => void; compact?: boolean; selected?: boolean; /** Desktop board: open the order in the side panel instead of navigating. */ onOpen?: (id: string) => void }) {
   const { t, locale } = useT()
   const { run, busy } = useOrderAction()
   const [handover, setHandover] = React.useState(false)
@@ -53,7 +53,7 @@ export function OrderCard({ order, onChanged, compact, onOpen }: { order: Seller
   const btn = cn("relative z-10", !compact && "min-h-12")
 
   return (
-    <Card className={cn("relative flex flex-col gap-3", compact ? "p-3" : "p-4", !live && "bg-neutral-surface/60")}>
+    <Card selected={selected} className={cn("relative flex flex-col gap-3", compact ? "border-transparent p-3.5 shadow-raised" : "p-4", !live && "bg-neutral-surface/60")}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0 flex-1 basis-40">
           <Link href={`/orders/${encodeURIComponent(order.id)}`} onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined} className="whitespace-nowrap rounded-md text-base font-semibold text-ink outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -84,7 +84,7 @@ export function OrderCard({ order, onChanged, compact, onOpen }: { order: Seller
       {notCollected ? <p className="flex items-start gap-2 rounded-xl bg-warning-surface px-3 py-2 text-sm text-warning-text"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{t("orders.notCollected.body")}</p> : null}
       {request && live && !arranged && order.status !== "new" ? <p className="flex items-start gap-2 rounded-xl bg-warning-surface px-3 py-2 text-sm text-warning-text"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{t("orders.arrangeHint")}</p> : null}
       {rejected ? <p className="text-sm text-muted"><span className="font-semibold text-ink">{t("orders.rejectedReason")}</span> {order.rejectReason}</p> : null}
-      <div className="flex items-center justify-between gap-3">
+      <div className={cn("flex items-center justify-between gap-x-3 gap-y-2", compact && "flex-wrap")}>
         <Amount value={orderTotal(order)} currency={order.totals?.currency} size="large" />
         {primary === "arrange" ? (
           <Link href={`/orders/${encodeURIComponent(order.id)}#arrange-delivery`} className={cn(buttonVariants({ size: compact ? "sm" : "lg" }), btn)}>{t(ACTION_LABEL.arrange)}</Link>

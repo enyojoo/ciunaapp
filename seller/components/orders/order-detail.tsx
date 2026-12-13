@@ -3,7 +3,7 @@ import * as React from "react"
 import Link from "next/link"
 import { format, formatDistanceToNow } from "date-fns"
 import { ArrowLeft, Mail, MapPin, MessageSquare, Phone, SearchX } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Skeleton, StatusBadge } from "@ciuna/ui-web"
+import { Amount, Banner, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
@@ -106,7 +106,7 @@ export function OrderDetail({ id, embedded }: { id: string; embedded?: boolean }
                   <tr className="border-b border-hairline text-sm text-muted">
                     <th scope="col" className="px-4 py-2.5 font-semibold sm:px-5">{t("orders.col.item")}</th>
                     <th scope="col" className="px-2 py-2.5 text-right font-semibold">{t("orders.col.qty")}</th>
-                    <th scope="col" className="px-2 py-2.5 text-right font-semibold">{t("orders.col.unit")}</th>
+                    <th scope="col" className={cn("px-2 py-2.5 text-right font-semibold", embedded && "hidden")}>{t("orders.col.unit")}</th>
                     <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5">{t("orders.col.total")}</th>
                   </tr>
                 </thead>
@@ -115,7 +115,7 @@ export function OrderDetail({ id, embedded }: { id: string; embedded?: boolean }
                     <tr key={it.id} className="border-b border-hairline last:border-0">
                       <th scope="row" className="px-4 py-3 font-medium text-ink sm:px-5">{it.title}</th>
                       <td className="px-2 py-3 text-right tabular-nums">{it.quantity}</td>
-                      <td className="px-2 py-3 text-right"><Amount value={it.unitPrice} currency={cur} breakdown /></td>
+                      <td className={cn("px-2 py-3 text-right", embedded && "hidden")}><Amount value={it.unitPrice} currency={cur} breakdown /></td>
                       <td className="px-4 py-3 text-right sm:px-5"><Amount value={it.unitPrice * it.quantity} currency={cur} breakdown /></td>
                     </tr>
                   ))}

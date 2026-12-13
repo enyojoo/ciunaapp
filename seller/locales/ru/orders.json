@@ -97,5 +97,10 @@
   "orders.reject.why.busy": "Слишком много заказов",
   "orders.reject.why.closing": "Закрываемся раньше",
   "orders.reject.why.range": "Адрес вне зоны доставки",
-  "orders.reject.cantNow": "Этот заказ сейчас нельзя отклонить. Напишите в поддержку."
+  "orders.reject.cantNow": "Этот заказ сейчас нельзя отклонить. Напишите в поддержку.",
+  "orders.search": "Поиск заказов",
+  "orders.filter": "Фильтр заказов",
+  "orders.filter.today": "Сегодня",
+  "orders.filter.delivery": "Доставка",
+  "orders.filter.pickup": "Самовывоз"
 }

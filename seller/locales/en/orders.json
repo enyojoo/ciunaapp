@@ -97,5 +97,10 @@
   "orders.reject.why.busy": "Too busy",
   "orders.reject.why.closing": "Closing early",
   "orders.reject.why.range": "Address out of range",
-  "orders.reject.cantNow": "This order can't be rejected now. Contact support."
+  "orders.reject.cantNow": "This order can't be rejected now. Contact support.",
+  "orders.search": "Search orders",
+  "orders.filter": "Filter orders",
+  "orders.filter.today": "Today",
+  "orders.filter.delivery": "Delivery",
+  "orders.filter.pickup": "Pickup"
 }

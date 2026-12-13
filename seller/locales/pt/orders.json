@@ -97,5 +97,10 @@
   "orders.reject.why.busy": "Muito ocupado",
   "orders.reject.why.closing": "Fechando mais cedo",
   "orders.reject.why.range": "Endereço fora da área",
-  "orders.reject.cantNow": "Este pedido não pode mais ser recusado. Contacte o suporte."
+  "orders.reject.cantNow": "Este pedido não pode mais ser recusado. Contacte o suporte.",
+  "orders.search": "Buscar pedidos",
+  "orders.filter": "Filtrar pedidos",
+  "orders.filter.today": "Hoje",
+  "orders.filter.delivery": "Entrega",
+  "orders.filter.pickup": "Retirada"
 }

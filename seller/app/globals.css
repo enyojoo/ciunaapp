@@ -91,6 +91,8 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-muted: var(--muted-foreground);
+  --color-plate-quiet: #EFECE5;
+  --color-ink-2: #4A5060;
   --color-subtle: #8A8F9C; /* ink-3: icons and placeholders only */
   --color-hairline: var(--border);
 }

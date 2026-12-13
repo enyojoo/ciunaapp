@@ -97,5 +97,10 @@
   "orders.reject.why.busy": "太忙",
   "orders.reject.why.closing": "提前打烊",
   "orders.reject.why.range": "地址超出范围",
-  "orders.reject.cantNow": "此订单现在无法拒绝。请联系客服。"
+  "orders.reject.cantNow": "此订单现在无法拒绝。请联系客服。",
+  "orders.search": "搜索订单",
+  "orders.filter": "筛选订单",
+  "orders.filter.today": "今天",
+  "orders.filter.delivery": "配送",
+  "orders.filter.pickup": "自取"
 }

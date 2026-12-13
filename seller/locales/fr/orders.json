@@ -97,5 +97,10 @@
   "orders.reject.why.busy": "Trop de commandes",
   "orders.reject.why.closing": "Fermeture anticipée",
   "orders.reject.why.range": "Adresse hors zone",
-  "orders.reject.cantNow": "Cette commande ne peut plus être refusée. Contactez le support."
+  "orders.reject.cantNow": "Cette commande ne peut plus être refusée. Contactez le support.",
+  "orders.search": "Rechercher des commandes",
+  "orders.filter": "Filtrer les commandes",
+  "orders.filter.today": "Aujourd'hui",
+  "orders.filter.delivery": "Livraison",
+  "orders.filter.pickup": "Retrait"
 }

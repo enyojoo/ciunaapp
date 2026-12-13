@@ -1,4 +1,4 @@
-import { Home, ClipboardList, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Menu, Star, Users, Settings, type LucideIcon } from "@ciuna/ui-web"
+import { Home, Receipt, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Menu, Star, UserRound, Bell, type LucideIcon } from "@ciuna/ui-web"
 
 export interface NavItem { href: string; labelKey: string; icon: LucideIcon; permission?: string; primary?: boolean; ready: boolean; /** Count badge key: orders or bookings waiting. */ badge?: "new" }
 
@@ -6,7 +6,7 @@ export interface NavItem { href: string; labelKey: string; icon: LucideIcon; per
 export function navFor(type: "store" | "expert"): NavItem[] {
   const common: NavItem[] = [{ href: "/", labelKey: "nav.home", icon: Home, primary: true, ready: true }]
   const store: NavItem[] = [
-    { href: "/orders", labelKey: "nav.orders", icon: ClipboardList, permission: "orders", primary: true, ready: true, badge: "new" },
+    { href: "/orders", labelKey: "nav.orders", icon: Receipt, permission: "orders", primary: true, ready: true, badge: "new" },
     { href: "/catalog", labelKey: "nav.catalog", icon: Package, permission: "catalog", primary: true, ready: true },
     { href: "/earnings", labelKey: "nav.earnings", icon: Wallet, permission: "earnings", primary: true, ready: true },
     { href: "/messages", labelKey: "nav.messages", icon: MessageSquare, permission: "messages", primary: false, ready: true },
@@ -22,8 +22,8 @@ export function navFor(type: "store" | "expert"): NavItem[] {
   ]
   // Team and Settings sit in the sidebar from 768px; on phones they stay in More.
   const account: NavItem[] = [
-    { href: "/settings/team", labelKey: "more.team", icon: Users, permission: "team", primary: false, ready: true },
-    { href: "/settings/notifications", labelKey: "more.alerts", icon: Settings, primary: false, ready: true },
+    { href: "/settings/team", labelKey: "more.team", icon: UserRound, permission: "team", primary: false, ready: true },
+    { href: "/settings/notifications", labelKey: "more.alerts", icon: Bell, primary: false, ready: true },
   ]
   return [...common, ...(type === "store" ? store : expert), ...account]
 }

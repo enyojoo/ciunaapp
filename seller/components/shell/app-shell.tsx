@@ -61,8 +61,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const Icon = i.icon
             const n = badgeOf(i as { badge?: "new" })
             return (
-              <Link key={i.href} href={i.href} title={t(i.labelKey)} aria-current={active ? "page" : undefined} className={cn("relative flex h-11 items-center justify-center gap-3 rounded-xl text-[15px] font-semibold transition-colors lg:justify-start lg:px-3", active ? "bg-primary-tint text-primary-text" : "text-ink hover:bg-neutral-surface")}>
-                <Icon className="size-5" aria-hidden />
+              <Link key={i.href} href={i.href} title={t(i.labelKey)} aria-current={active ? "page" : undefined} className={cn("relative flex h-10 items-center justify-center gap-2.5 rounded-xl text-sm font-semibold transition-colors lg:justify-start lg:px-3", active ? "bg-ink text-white" : "text-ink-2 hover:bg-plate-quiet")}>
+                <Icon className="size-[18px]" aria-hidden />
                 <span className="sr-only lg:not-sr-only lg:flex-1">{t(i.labelKey)}</span>
                 {n ? <span className="absolute right-1.5 top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground lg:static lg:ml-auto">{n > 99 ? "99+" : n}</span> : null}
               </Link>
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const n = badgeOf(i as { badge?: "new" })
             return (
               <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active ? "text-primary-text" : "text-muted")}>
-                <span className="relative">
+                <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full transition-colors", active && "bg-primary-tint")}>
                   <Icon className="size-6" aria-hidden />
                   {n ? <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-primary-foreground">{n > 99 ? "99+" : n}</span> : null}
                 </span>
