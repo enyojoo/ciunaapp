@@ -10,6 +10,7 @@ import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { ScreenScroll } from "@/components/screen"
 import { supportErrorText } from "@/components/support-status"
+import { PhotoStrip, useSupportPhotos } from "@/components/support-photos"
 import { useAuth } from "@/lib/auth-context"
 import { ApiError, authJson } from "@/lib/social-api"
 import { useCachedQuery } from "@/lib/use-cached-query"
@@ -32,6 +33,7 @@ export default function NewSupportRequestScreen() {
   const [body, setBody] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const photos = useSupportPhotos()
 
   // The customer's recent marketplace orders, for the "related order" choice.
   const { data: orders } = useCachedQuery<{ id: string; label: string }[]>(
@@ -59,7 +61,7 @@ export default function NewSupportRequestScreen() {
     try {
       const res = await authJson<{ id: string }>("/api/support/requests", {
         method: "POST",
-        body: { topic, subject: subject.trim(), body: body.trim(), orderId: orderId || undefined },
+        body: { topic, subject: subject.trim(), body: body.trim(), orderId: orderId || undefined, attachmentIds: photos.ids.length ? photos.ids : undefined },
       })
       router.replace(`/support/${res.id}` as never)
     } catch (e) {
@@ -127,6 +129,8 @@ export default function NewSupportRequestScreen() {
         style={[styles.input, styles.multiline]}
       />
       <Text style={[styles.counter, [...body].length > MAX && styles.counterOver]}>{`${[...body].length} / ${MAX}`}</Text>
+
+      <PhotoStrip state={photos} />
 
       {error ? (
         <View style={styles.errorBox} accessibilityRole="alert">

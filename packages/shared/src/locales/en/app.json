@@ -834,7 +834,13 @@
       "booking": "Experts and bookings",
       "account": "Verification and limits"
     },
-    "replyNote": "We reply here and by push."
+    "replyNote": "We reply here and by push.",
+    "photos": {
+      "add": "Add photos",
+      "remove": "Remove photo",
+      "tooLarge": "That photo is too large. Choose one under 8 MB.",
+      "failed": "The photo did not upload. Try again."
+    }
   },
   "send": {
     "retry": "Retry",

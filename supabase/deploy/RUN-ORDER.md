@@ -38,6 +38,7 @@ Paste each file into the Supabase SQL Editor, in this order. Every file is addit
 | optional | `demo-expert-slots-refresh.sql` | Fresh open times for the demo experts only (next 14 weekdays). Re-run when they have passed. Safe to re-run. | `select count(*) from expert_service_slots where source='schedule' and status='available' and slot_start>now();` is above 0 |
 | optional | `expert-time-zones.sql` | New experts default to Moscow time instead of UTC; sets the demo experts to it. Existing real experts are not changed. Safe to re-run. | `select column_default from information_schema.columns where table_name='expert_profiles' and column_name='time_zone';` shows Europe/Moscow |
 | optional | `notifications-feed.sql` | The Inbox Notifications list: keeps a copy of each push sent to a customer. Until it runs the list is empty. Safe to re-run. | `select count(*) from notifications;` runs without an error |
+| optional | `support-attachments.sql` | Photos on support requests (up to 3 per message, JPEG, PNG or WebP, 8 MB each): a private storage bucket and the `support_attachments` table. Until it runs, the app hides Add photos. Safe to re-run. Needs `support-requests.sql`. | `select count(*) from support_attachments;` runs without an error |
 
 New SQL files from future work are appended to this table in the order to run them (see the rule in `docs/build-plan/00-kickoff.md`).
 

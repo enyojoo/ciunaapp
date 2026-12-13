@@ -644,7 +644,13 @@
       "booking": "Expertos y reservas",
       "account": "Verificación y límites"
     },
-    "replyNote": "Respondemos aquí y por notificación."
+    "replyNote": "Respondemos aquí y por notificación.",
+    "photos": {
+      "add": "Añadir fotos",
+      "remove": "Quitar la foto",
+      "tooLarge": "Esa foto es demasiado grande. Elige una de menos de 8 MB.",
+      "failed": "La foto no se subió. Inténtalo de nuevo."
+    }
   },
   "send": {
     "retry": "Reintentar",

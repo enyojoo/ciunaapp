@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { assert, check, MerchantError } from "@/lib/merchant/errors"
 import { audit } from "@/lib/merchant/audit"
 import { mapSupportError, markRead } from "@/lib/support"
+import { attachmentsByMessage } from "@/lib/support-attachments"
 
 export const dynamic = "force-dynamic"
 
@@ -22,10 +23,11 @@ export const GET = adminRoute("support.read", async (_req, _admin, params) => {
   if (!request) throw new MerchantError("SUPPORT_NOT_FOUND", 404)
   const { data: messages, error: mErr } = await db.from("support_messages").select("id,sender_kind,sender_id,body,created_at").eq("request_id", id).order("id", { ascending: true }).limit(500)
   check(mErr)
+  const photos = await attachmentsByMessage(id)
   await markRead(id, "agent")
   const { users, ...rest } = request as any
   const u = Array.isArray(users) ? users[0] : users
-  return { request: { ...rest, customer: { name: [u?.first_name, u?.last_name].filter(Boolean).join(" ") || null, email: u?.email ?? null } }, messages: messages || [] }
+  return { request: { ...rest, customer: { name: [u?.first_name, u?.last_name].filter(Boolean).join(" ") || null, email: u?.email ?? null } }, messages: (messages || []).map((m: any) => ({ ...m, attachments: photos[Number(m.id)] || [] })) }
 })
 
 /** { assignTo: "me" | null } assigns or clears the assignee; { status: "resolved" } resolves with a system line. */

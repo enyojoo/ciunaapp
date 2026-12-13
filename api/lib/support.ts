@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase"
 import { MerchantError } from "@/lib/merchant/errors"
+import { attachmentsByMessage } from "@/lib/support-attachments"
 
 export const SUPPORT_TOPICS = ["order", "payment", "transfer", "account", "booking", "other"] as const
 export type SupportTopic = (typeof SUPPORT_TOPICS)[number]
@@ -65,7 +66,8 @@ export async function threadForUser(userId: string, id: string) {
   if (!request) throw new MerchantError("SUPPORT_NOT_FOUND", 404)
   const { data: messages, error: mErr } = await db().from("support_messages").select("id,sender_kind,body,created_at").eq("request_id", id).order("id", { ascending: true }).limit(500)
   if (mErr) mapSupportError(mErr)
-  return { request, messages: messages || [] }
+  const photos = await attachmentsByMessage(id)
+  return { request, messages: (messages || []).map((m: any) => ({ ...m, attachments: photos[Number(m.id)] || [] })) }
 }
 
 export async function sendReply(kind: "customer" | "agent", requestId: string, senderId: string, body: string) {

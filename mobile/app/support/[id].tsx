@@ -8,9 +8,11 @@ import { AppTextInput } from "@/components/app-text-input"
 import { LoadError } from "@/components/load-error"
 import { SupportStatusBadge, supportErrorText, type SupportStatus } from "@/components/support-status"
 import { ApiError, authJson } from "@/lib/social-api"
+import { Image } from "expo-image"
+import { PhotoStrip, useSupportPhotos } from "@/components/support-photos"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
-type Message = { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string }
+type Message = { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string; attachments?: { id: string; url: string }[] }
 type Thread = {
   request: { id: string; public_id: string; subject: string; status: SupportStatus; customer_unread: number }
   messages: Message[]
@@ -27,6 +29,7 @@ export default function SupportThreadScreen() {
   const [failed, setFailed] = useState(false)
   const [draft, setDraft] = useState("")
   const [busy, setBusy] = useState(false)
+  const photos = useSupportPhotos()
   const [error, setError] = useState<string | null>(null)
   const scroller = useRef<ScrollView>(null)
   const readFor = useRef(0)
@@ -77,12 +80,13 @@ export default function SupportThreadScreen() {
 
   const send = async () => {
     const text = draft.trim()
-    if (!text || busy) return
+    if (!text || busy || photos.uploading) return
     setBusy(true)
     setError(null)
     try {
-      await authJson(`/api/support/requests/${encodeURIComponent(requestId)}/messages`, { method: "POST", body: { body: text } })
+      await authJson(`/api/support/requests/${encodeURIComponent(requestId)}/messages`, { method: "POST", body: { body: text, attachmentIds: photos.ids.length ? photos.ids : undefined } })
       setDraft("")
+      photos.reset()
       await load()
     } catch (e) {
       setError(supportErrorText(t, e instanceof ApiError ? e.code : undefined)) // the draft stays
@@ -124,6 +128,13 @@ export default function SupportThreadScreen() {
               {m.sender_kind === "agent" ? <Text style={styles.agent}>{t("support.req.agent", { defaultValue: "Ciuna support" })}</Text> : null}
               <View style={[styles.bubble, m.sender_kind === "customer" ? styles.bubbleMine : styles.bubbleTheirs]}>
                 <Text style={[styles.bubbleText, m.sender_kind === "customer" && styles.bubbleTextMine]}>{m.body}</Text>
+                {m.attachments?.length ? (
+                  <View style={styles.photos}>
+                    {m.attachments.map((a) => (
+                      <Image key={a.id} source={{ uri: a.url }} style={styles.photo} contentFit="cover" />
+                    ))}
+                  </View>
+                ) : null}
               </View>
               <Text style={styles.time}>{time(m.created_at)}</Text>
             </View>
@@ -140,6 +151,9 @@ export default function SupportThreadScreen() {
           <Button size="sm" variant="secondary" fullWidth={false} label={t("support.req.markResolved", { defaultValue: "Mark resolved" })} onPress={() => void markResolved()} busy={busy} />
         </View>
       ) : null}
+      <View style={styles.photoRow}>
+        <PhotoStrip state={photos} />
+      </View>
       <View style={styles.composer}>
         <AppTextInput
           value={draft}
@@ -154,7 +168,7 @@ export default function SupportThreadScreen() {
         />
         <Pressable
           onPress={() => void send()}
-          disabled={!draft.trim() || over || busy}
+          disabled={!draft.trim() || over || busy || photos.uploading}
           accessibilityRole="button"
           accessibilityLabel={t("chat.send", { defaultValue: "Send" })}
           style={[styles.sendBtn, (!draft.trim() || over || busy) && styles.sendOff]}
@@ -168,6 +182,9 @@ export default function SupportThreadScreen() {
 }
 
 const styles = StyleSheet.create({
+  photoRow: { paddingHorizontal: 16, paddingTop: 8 },
+  photos: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+  photo: { width: 120, height: 120, borderRadius: radius.row, backgroundColor: colors.paper },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   flex1: { flex: 1 },
   resolveBar: { paddingHorizontal: 12, paddingTop: 8, alignItems: "flex-start", backgroundColor: colors.surface },

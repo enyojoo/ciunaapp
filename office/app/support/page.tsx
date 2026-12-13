@@ -28,7 +28,7 @@ interface Row {
   last_message_preview: string | null
   customer: { name: string | null; email: string | null }
 }
-interface Message { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string }
+interface Message { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string; attachments?: { id: string; url: string }[] }
 interface Thread { request: Row & { created_at: string; resolved_at: string | null }; messages: Message[] }
 
 const TABS = [
@@ -214,6 +214,16 @@ export default function SupportPage() {
                   ) : (
                     <div key={m.id} className={`flex flex-col ${m.sender_kind === "agent" ? "items-end" : "items-start"}`}>
                       <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{m.body}</div>
+                      {m.attachments?.length ? (
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {m.attachments.map((a) => (
+                            <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={a.url} alt="Photo from the customer" className="h-28 w-28 rounded-lg border object-cover" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : null}
                       <span className="mt-0.5 text-xs text-muted-foreground">{m.sender_kind === "agent" ? "Support" : "Customer"} · {formatDateTime(m.created_at)}</span>
                     </div>
                   ))}

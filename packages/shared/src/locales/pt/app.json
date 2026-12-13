@@ -834,7 +834,13 @@
       "booking": "Especialistas e agendamentos",
       "account": "Verificação e limites"
     },
-    "replyNote": "Respondemos aqui e por notificação."
+    "replyNote": "Respondemos aqui e por notificação.",
+    "photos": {
+      "add": "Adicionar fotos",
+      "remove": "Remover a foto",
+      "tooLarge": "Essa foto é muito grande. Escolha uma com menos de 8 MB.",
+      "failed": "A foto não foi enviada. Tente de novo."
+    }
   },
   "send": {
     "retry": "Tentar novamente",

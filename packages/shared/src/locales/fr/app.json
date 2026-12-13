@@ -644,7 +644,13 @@
       "booking": "Experts et réservations",
       "account": "Vérification et plafonds"
     },
-    "replyNote": "Nous répondons ici et par notification."
+    "replyNote": "Nous répondons ici et par notification.",
+    "photos": {
+      "add": "Ajouter des photos",
+      "remove": "Retirer la photo",
+      "tooLarge": "Cette photo est trop lourde. Choisissez-en une de moins de 8 Mo.",
+      "failed": "La photo n'a pas été envoyée. Réessayez."
+    }
   },
   "send": {
     "retry": "Réessayer",

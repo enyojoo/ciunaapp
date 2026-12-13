@@ -1,7 +1,7 @@
 import { fetchWithAuth } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
 
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
+export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer)
   const chunk = 0x8000
   let binary = ""
@@ -11,7 +11,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary)
 }
 
-async function readImageBytes(uri: string): Promise<ArrayBuffer> {
+export async function readImageBytes(uri: string): Promise<ArrayBuffer> {
   const res = await fetch(uri)
   if (!res.ok) throw new Error("Could not read the photo.")
   const bytes = await res.arrayBuffer()

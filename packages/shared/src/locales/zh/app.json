@@ -834,7 +834,13 @@
       "booking": "专家和预约",
       "account": "验证和额度"
     },
-    "replyNote": "我们在此处并通过推送回复。"
+    "replyNote": "我们在此处并通过推送回复。",
+    "photos": {
+      "add": "添加照片",
+      "remove": "移除照片",
+      "tooLarge": "照片太大，请选择小于 8 MB 的照片。",
+      "failed": "照片上传失败，请重试。"
+    }
   },
   "send": {
     "retry": "重试",
