@@ -82,7 +82,7 @@ export default function ExpertsDirectory() {
       ) : (
         <>
           <View style={styles.bleed}>
-            <ChipRow options={chips} value={cat} onChange={setCat} accessibilityLabel={t("experts.discover.needHeading", { defaultValue: "What do you need?" })} />
+            <ChipRow inset={20} options={chips} value={cat} onChange={setCat} accessibilityLabel={t("experts.discover.needHeading", { defaultValue: "What do you need?" })} />
           </View>
           {shownFeatured.length > 0 ? (
             <View style={styles.block}>
