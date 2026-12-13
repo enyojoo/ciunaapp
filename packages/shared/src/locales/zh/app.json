@@ -87,9 +87,9 @@
     "locationTitle": "选择你的地区",
     "locationAll": "所有地区",
     "locationLabel": "位置",
-    "locationHint": "我们会显示可配送到所选城市的商店，以及仅限自取的商店和数字商品。",
+    "locationHint": "我们会显示服务你所选城市的商店，以及数字商品。",
     "locationEmpty": "尚未设置配送区域。",
-    "locationDelivering": "可配送",
+    "locationDelivering": "可用商店",
     "locationPopular": "热门",
     "locationAllCities": "所有城市",
     "communityLabel": "社群",
@@ -1381,7 +1381,10 @@
       }
     },
     "yourLimit": "你的月度限额",
-    "limitLeft": "{{total}} 中还剩 {{left}}"
+    "limitLeft": "{{total}} 中还剩 {{left}}",
+    "tip_corners": "四个角都可见",
+    "tip_glare": "没有反光或阴影",
+    "tip_readable": "文字清晰可读"
   },
   "auth": {
     "welcomeBack": "欢迎回来",
@@ -2232,7 +2235,14 @@
     "turnOff": "关闭",
     "keep": "保持开启",
     "on": "已开启",
-    "off": "已关闭"
+    "off": "已关闭",
+    "devicesTitle": "设备",
+    "signOutOthers": "退出其他设备",
+    "signOutOthersHint": "这部手机保持登录，其他设备将被退出。",
+    "signOutOthersTitle": "退出其他设备？",
+    "signOutOthersBody": "你账户上其他所有手机和浏览器都将退出登录，当前设备保持登录。",
+    "signOutOthersConfirm": "退出它们",
+    "signedOutOthers": "其他设备已退出。"
   },
   "account": {
     "editProfile": "编辑资料",

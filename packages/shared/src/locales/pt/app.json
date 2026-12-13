@@ -87,9 +87,9 @@
     "locationTitle": "Escolha sua área",
     "locationAll": "Todas as áreas",
     "locationLabel": "Local",
-    "locationHint": "Mostramos lojas que entregam na cidade escolhida, além de lojas só com retirada e itens digitais.",
+    "locationHint": "Mostramos as lojas que atendem a cidade escolhida, mais itens digitais.",
     "locationEmpty": "Ainda não há áreas de entrega configuradas.",
-    "locationDelivering": "Entrega disponível",
+    "locationDelivering": "Lojas disponíveis",
     "locationPopular": "Populares",
     "locationAllCities": "Todas as cidades",
     "communityLabel": "Comunidade",
@@ -1381,7 +1381,10 @@
       }
     },
     "yourLimit": "Seu limite mensal",
-    "limitLeft": "Restam {{left}} de {{total}}"
+    "limitLeft": "Restam {{left}} de {{total}}",
+    "tip_corners": "Os quatro cantos aparecem",
+    "tip_glare": "Sem reflexos ou sombras",
+    "tip_readable": "O texto está legível"
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",
@@ -2232,7 +2235,14 @@
     "turnOff": "Desativar",
     "keep": "Manter",
     "on": "Ativado",
-    "off": "Desativado"
+    "off": "Desativado",
+    "devicesTitle": "Dispositivos",
+    "signOutOthers": "Sair dos outros dispositivos",
+    "signOutOthersHint": "Este celular continua conectado. Os outros são desconectados.",
+    "signOutOthersTitle": "Sair dos outros dispositivos?",
+    "signOutOthersBody": "Todos os outros celulares e navegadores conectados à sua conta serão desconectados. Este continua conectado.",
+    "signOutOthersConfirm": "Desconectá-los",
+    "signedOutOthers": "Os outros dispositivos foram desconectados."
   },
   "account": {
     "editProfile": "Editar perfil",

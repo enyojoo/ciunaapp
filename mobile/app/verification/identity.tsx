@@ -8,6 +8,8 @@ import type { KycPickedDocument } from "@/lib/kyc-document-file"
 import { CountryPicker } from "@/components/country-picker"
 import { FlagIcon } from "@/components/flag-icon"
 import { PrimaryButton } from "@/components/primary-button"
+import { Icon } from "@/components/ui/icon"
+import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { ScreenScroll } from "@/components/screen"
 import { SheetPicker } from "@/components/sheet-picker"
 import { useToast } from "@/components/toast-provider"
@@ -137,6 +139,20 @@ export default function IdentityVerificationScreen() {
         </Text>
         <ChevronDown size={18} color={colors.muted} />
       </Pressable>
+
+      {/* Guidance before the first photo, so it is usable the first time. */}
+      <View style={{ marginTop: 20 }}>
+        <ListGroup>
+          {(["corners", "glare", "readable"] as const).map((k) => (
+            <ListRow
+              key={k}
+              leading={<IconWell><Icon name="check" size={16} color={colors.success} /></IconWell>}
+              title={t(`verification.tip_${k}`)}
+              chevron={false}
+            />
+          ))}
+        </ListGroup>
+      </View>
 
       <KycDocumentUploadFrame
         emptyTitle={t("verification.uploadIdTitle")}

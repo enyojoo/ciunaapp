@@ -87,9 +87,9 @@
     "locationTitle": "Elige tu zona",
     "locationAll": "Todas las zonas",
     "locationLabel": "Ubicación",
-    "locationHint": "Mostramos tiendas que entregan en la ciudad elegida, además de tiendas solo con recogida y artículos digitales.",
+    "locationHint": "Mostramos las tiendas que atienden la ciudad que elijas, más artículos digitales.",
     "locationEmpty": "Aún no hay zonas de entrega configuradas.",
-    "locationDelivering": "Con entrega disponible",
+    "locationDelivering": "Tiendas disponibles",
     "locationPopular": "Populares",
     "locationAllCities": "Todas las ciudades",
     "communityLabel": "Comunidad",
@@ -1191,7 +1191,10 @@
       "secureTitle": "Verificación segura"
     },
     "yourLimit": "Tu límite mensual",
-    "limitLeft": "Quedan {{left}} de {{total}}"
+    "limitLeft": "Quedan {{left}} de {{total}}",
+    "tip_corners": "Se ven las cuatro esquinas",
+    "tip_glare": "Sin reflejos ni sombras",
+    "tip_readable": "El texto se lee bien"
   },
   "auth": {
     "welcomeBack": "Bienvenido de nuevo",
@@ -2232,7 +2235,14 @@
     "turnOff": "Desactivar",
     "keep": "Mantener",
     "on": "Activado",
-    "off": "Desactivado"
+    "off": "Desactivado",
+    "devicesTitle": "Dispositivos",
+    "signOutOthers": "Cerrar sesión en otros dispositivos",
+    "signOutOthersHint": "Este teléfono sigue con la sesión iniciada. En los demás se cierra la sesión.",
+    "signOutOthersTitle": "¿Cerrar sesión en otros dispositivos?",
+    "signOutOthersBody": "Se cerrará la sesión de todos los demás teléfonos y navegadores de tu cuenta. Este sigue conectado.",
+    "signOutOthersConfirm": "Cerrar sus sesiones",
+    "signedOutOthers": "Se cerró la sesión en los otros dispositivos."
   },
   "account": {
     "editProfile": "Editar perfil",

@@ -39,9 +39,9 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
         accessibilityRole="button"
         accessibilityLabel={t("hub.cart.viewCart", { defaultValue: "View cart" })}
       >
-        <Text style={styles.label}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
-        <Text style={styles.label}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
-        {currency ? <Text style={styles.amount}>{formatMoney(subtotal, currency)}</Text> : <View />}
+        <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
+        <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
+        {currency ? <Text style={styles.amount} numberOfLines={1}>{formatMoney(subtotal, currency)}</Text> : <View />}
       </Pressable>
     </View>
   )
@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     ...shadows.cartBar,
   },
   left: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  shrink: { flexShrink: 1 },
   label: { fontSize: typeSize.label, fontWeight: "600", color: colors.onPrimary },
-  amount: { fontSize: typeSize.label, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
+  amount: { flexShrink: 0, fontSize: typeSize.label, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
 })

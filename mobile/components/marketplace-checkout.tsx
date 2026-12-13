@@ -494,14 +494,15 @@ export function MarketplaceCheckout({
   }
 
   async function nativePay(order: MarketplaceOrder, a: MarketplaceOrder["attempts"][0]) {
+    let result: string | void = undefined
     try {
       if (!isYooKassaNativeAvailable()) throw Error("NATIVE_BUILD_REQUIRED")
       if (a.confirmation_mode === "embedded") {
         await Linking.openURL(`https://app.ciuna.com/hub/orders/${order.public_id}`)
       } else if (a.confirmation_url && a.native_payment_type) {
-        await resumeYooKassaPayment(a.confirmation_url, a.native_payment_type)
+        result = await resumeYooKassaPayment(a.confirmation_url, a.native_payment_type)
       } else if (a.state === "created") {
-        await startYooKassaPayment({
+        result = await startYooKassaPayment({
           transactionId: order.public_id,
           attemptId: a.id,
           amount: order.snapshot.totals.total,
@@ -510,7 +511,8 @@ export function MarketplaceCheckout({
           description: order.snapshot.title,
         })
       }
-      setNativeFailed(false)
+      // A closed or declined payment sheet is not an error to throw: say plainly nothing was charged.
+      setNativeFailed(result === "cancelled" || result === "failed")
       await c.refresh()
     } catch {
       setNativeFailed(true)
@@ -1020,6 +1022,7 @@ export function MarketplaceOrderView({
 }) {
   const [order, setOrder] = useState(initial),
     [error, setError] = useState(""),
+    [payFailed, setPayFailed] = useState(false),
     [busy, setBusy] = useState(false),
     [cancelOpen, setCancelOpen] = useState(false),
     { t, i18n } = useTranslation("app")
@@ -1097,14 +1100,16 @@ export function MarketplaceOrderView({
     const a = order.attempts[0]
     if (!a) return
     setBusy(true)
+    setPayFailed(false)
+    let result: string | void = undefined
     try {
       if (!isYooKassaNativeAvailable()) throw Error("NATIVE_BUILD_REQUIRED")
       if (a.confirmation_mode === "embedded") {
         await Linking.openURL(`https://app.ciuna.com/hub/orders/${order.public_id}`)
       } else if (a.confirmation_url && a.native_payment_type) {
-        await resumeYooKassaPayment(a.confirmation_url, a.native_payment_type)
+        result = await resumeYooKassaPayment(a.confirmation_url, a.native_payment_type)
       } else if (a.state === "created") {
-        await startYooKassaPayment({
+        result = await startYooKassaPayment({
           transactionId: order.public_id,
           attemptId: a.id,
           amount: order.snapshot.totals.total,
@@ -1113,6 +1118,7 @@ export function MarketplaceOrderView({
           description: order.snapshot.title,
         })
       }
+      setPayFailed(result === "cancelled" || result === "failed")
       await load()
     } catch (e) {
       setError((e as Error).message)
@@ -1214,6 +1220,13 @@ export function MarketplaceOrderView({
           <Text style={styles.meta}>
             {t("chat.openUntil", { date: chatClosesAt.toLocaleDateString(i18n.language, { dateStyle: "medium" }), defaultValue: "Chat with the seller stays open until {{date}}." })}
           </Text>
+        ) : null}
+        {payFailed ? (
+          <View style={styles.zoneBanner} accessibilityRole="alert">
+            <Text style={styles.zoneTitle}>{t("hub.pay.didNotGoThrough", { defaultValue: "Payment did not go through" })}</Text>
+            <Text style={styles.zoneBody}>{t("hub.pay.notCharged", { defaultValue: "You were not charged." })}</Text>
+            <PrimaryButton label={t("hub.pay.tryAgain", { defaultValue: "Try again" })} variant="secondary" onPress={() => void nativePay()} />
+          </View>
         ) : null}
         {!!error && (
           <View style={styles.errorBox}>

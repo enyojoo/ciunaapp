@@ -87,9 +87,9 @@
     "locationTitle": "Choisissez votre zone",
     "locationAll": "Toutes les zones",
     "locationLabel": "Lieu",
-    "locationHint": "Nous affichons les magasins qui livrent dans la ville choisie, plus les magasins en retrait uniquement et les articles numériques.",
+    "locationHint": "Nous affichons les boutiques qui desservent la ville choisie, plus les articles numériques.",
     "locationEmpty": "Aucune zone de livraison n'est encore configurée.",
-    "locationDelivering": "Livraison disponible",
+    "locationDelivering": "Boutiques disponibles",
     "locationPopular": "Populaires",
     "locationAllCities": "Toutes les villes",
     "communityLabel": "Communauté",
@@ -1191,7 +1191,10 @@
       "secureTitle": "Vérification sécurisée"
     },
     "yourLimit": "Votre limite mensuelle",
-    "limitLeft": "{{left}} restants sur {{total}}"
+    "limitLeft": "{{left}} restants sur {{total}}",
+    "tip_corners": "Les quatre coins sont visibles",
+    "tip_glare": "Sans reflet ni ombre",
+    "tip_readable": "Le texte est lisible"
   },
   "auth": {
     "welcomeBack": "Bon retour",
@@ -2232,7 +2235,14 @@
     "turnOff": "Désactiver",
     "keep": "Le garder",
     "on": "Activé",
-    "off": "Désactivé"
+    "off": "Désactivé",
+    "devicesTitle": "Appareils",
+    "signOutOthers": "Se déconnecter des autres appareils",
+    "signOutOthersHint": "Ce téléphone reste connecté. Les autres appareils sont déconnectés.",
+    "signOutOthersTitle": "Se déconnecter des autres appareils ?",
+    "signOutOthersBody": "Tous les autres téléphones et navigateurs connectés à votre compte seront déconnectés. Celui-ci reste connecté.",
+    "signOutOthersConfirm": "Les déconnecter",
+    "signedOutOthers": "Les autres appareils sont déconnectés."
   },
   "account": {
     "editProfile": "Modifier le profil",

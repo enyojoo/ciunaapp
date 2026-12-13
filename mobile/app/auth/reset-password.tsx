@@ -29,20 +29,24 @@ export default function ResetPasswordScreen() {
     showError(t("auth.invalidResetLink", { defaultValue: "Invalid or expired reset link. Please request a new password reset." }))
   }, [session, showError, t])
 
+  const [fieldError, setFieldError] = useState<{ field: "password" | "confirm"; text: string } | null>(null)
+
   const onSubmit = async () => {
     if (!session) return
     if (!password || !confirm) {
       showError(t("auth.fillAllFields", { defaultValue: "Please fill in all fields" }))
       return
     }
-    if (password !== confirm) {
-      showError(t("auth.passwordMismatch", { defaultValue: "Passwords do not match" }))
-      return
-    }
+    // Errors sit under the field they are about, and say how to fix it.
     if (password.length < 8) {
-      showError(t("auth.passwordMinLength", { defaultValue: "Password must be at least 8 characters long" }))
+      setFieldError({ field: "password", text: t("auth.passwordMinLength", { defaultValue: "Password must be at least 8 characters long" }) })
       return
     }
+    if (password !== confirm) {
+      setFieldError({ field: "confirm", text: t("auth.passwordMismatch", { defaultValue: "Passwords do not match" }) })
+      return
+    }
+    setFieldError(null)
     setBusy(true)
     try {
       const res = await apiFetch("/api/auth/reset-password", {
@@ -93,7 +97,8 @@ export default function ResetPasswordScreen() {
               autoComplete="password-new"
               textContentType="newPassword"
               value={password}
-              onChangeText={setPassword}
+              error={fieldError?.field === "password" ? fieldError.text : undefined}
+              onChangeText={(v) => { setPassword(v); setFieldError(null) }}
               returnKeyType="next"
               trailing={<PasswordEye show={show} onToggle={() => setShow((s) => !s)} />}
             />
@@ -106,7 +111,8 @@ export default function ResetPasswordScreen() {
               autoComplete="password-new"
               textContentType="newPassword"
               value={confirm}
-              onChangeText={setConfirm}
+              error={fieldError?.field === "confirm" ? fieldError.text : undefined}
+              onChangeText={(v) => { setConfirm(v); setFieldError(null) }}
               returnKeyType="done"
               onSubmitEditing={() => void onSubmit()}
               trailing={<PasswordEye show={showConfirm} onToggle={() => setShowConfirm((s) => !s)} />}

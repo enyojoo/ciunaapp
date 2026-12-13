@@ -7,6 +7,8 @@ import { ListGroup, ListRow, IconWell } from "@/components/ui/list-row"
 import { Icon, type IconName } from "@/components/ui/icon"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
+import { useToast } from "@/components/toast-provider"
+import { authJson } from "@/lib/social-api"
 import { biometricAvailable, biometricEnabled, clearPin, hasPin, setBiometricEnabled } from "@/lib/pin"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
@@ -21,6 +23,9 @@ export default function SecurityScreen() {
   const [bio, setBio] = useState(false)
   const [bioAvail, setBioAvail] = useState(false)
   const [confirmOff, setConfirmOff] = useState(false)
+  const [confirmOthers, setConfirmOthers] = useState(false)
+  const [othersBusy, setOthersBusy] = useState(false)
+  const { showError, showSuccess } = useToast()
 
   const load = async () => {
     if (!user) return
@@ -74,6 +79,34 @@ export default function SecurityScreen() {
           />
         ) : null}
       </ListGroup>
+      <ListGroup title={t("security.devicesTitle", { defaultValue: "Devices" })}>
+        <ListRow
+          leading={<RowIcon name="account" />}
+          title={t("security.signOutOthers", { defaultValue: "Sign out of other devices" })}
+          subtitle={t("security.signOutOthersHint", { defaultValue: "This phone stays signed in. Anyone using your account elsewhere is signed out." })}
+          wrap
+          onPress={() => setConfirmOthers(true)}
+        />
+      </ListGroup>
+      <ConfirmDialog
+        open={confirmOthers}
+        title={t("security.signOutOthersTitle", { defaultValue: "Sign out of other devices?" })}
+        description={t("security.signOutOthersBody", { defaultValue: "Every other phone or browser signed in to your account will be signed out. This one stays signed in." })}
+        confirmLabel={othersBusy ? "…" : t("security.signOutOthersConfirm", { defaultValue: "Sign them out" })}
+        cancelLabel={t("security.keep")}
+        destructive
+        onCancel={() => setConfirmOthers(false)}
+        onConfirm={() => {
+          setOthersBusy(true)
+          authJson("/api/auth/sign-out-others", { method: "POST", body: {} })
+            .then(() => showSuccess(t("security.signedOutOthers", { defaultValue: "Other devices are signed out." })))
+            .catch(() => showError(t("errors.generic", { defaultValue: "Something went wrong. Please try again." })))
+            .finally(() => {
+              setOthersBusy(false)
+              setConfirmOthers(false)
+            })
+        }}
+      />
       <ConfirmDialog
         open={confirmOff}
         title={t("security.offTitle")}

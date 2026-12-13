@@ -87,9 +87,9 @@
     "locationTitle": "Choose your area",
     "locationAll": "All areas",
     "locationLabel": "Location",
-    "locationHint": "We show stores that deliver to the city you pick, plus pickup-only stores and digital items.",
+    "locationHint": "We show stores that serve the city you pick, plus digital items.",
     "locationEmpty": "No delivery areas are set up yet.",
-    "locationDelivering": "Delivery available",
+    "locationDelivering": "Stores available",
     "locationPopular": "Popular",
     "locationAllCities": "All cities",
     "communityLabel": "Community",
@@ -1381,7 +1381,10 @@
       }
     },
     "yourLimit": "Your monthly limit",
-    "limitLeft": "{{left}} left of {{total}}"
+    "limitLeft": "{{left}} left of {{total}}",
+    "tip_corners": "All four corners visible",
+    "tip_glare": "No glare or shadows",
+    "tip_readable": "Text is readable"
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -2232,7 +2235,14 @@
     "turnOff": "Turn off",
     "keep": "Keep it on",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "devicesTitle": "Devices",
+    "signOutOthers": "Sign out of other devices",
+    "signOutOthersHint": "This phone stays signed in. Anyone using your account elsewhere is signed out.",
+    "signOutOthersTitle": "Sign out of other devices?",
+    "signOutOthersBody": "Every other phone or browser signed in to your account will be signed out. This one stays signed in.",
+    "signOutOthersConfirm": "Sign them out",
+    "signedOutOthers": "Other devices are signed out."
   },
   "account": {
     "editProfile": "Edit profile",

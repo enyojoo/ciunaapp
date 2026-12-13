@@ -62,7 +62,16 @@ export function OrderReviewCard({ orderId, fulfilled, line }: { orderId: string;
   }
   if (!state) return null
   const review = state.review
-  if (!review && !state.canReview) return null
+  if (!review && !state.canReview) {
+    // The window has ended: say so, instead of the card quietly vanishing.
+    return state.reason === "REVIEW_WINDOW_CLOSED" ? (
+      <View style={styles.card}>
+        <View style={styles.cardBody}>
+          <Text style={styles.cardHint}>{t("reviews.windowClosed", { defaultValue: "The review period for this order has ended." })}</Text>
+        </View>
+      </View>
+    ) : null
+  }
 
   return (
     <>
@@ -76,6 +85,7 @@ export function OrderReviewCard({ orderId, fulfilled, line }: { orderId: string;
                 {review.body}
               </Text>
             ) : null}
+            {!state.canEdit ? <Text style={styles.cardHint}>{t("reviews.lockedNote", { defaultValue: "Reviews can be edited for 48 hours. This one is now locked." })}</Text> : null}
           </View>
         ) : (
           <View style={styles.cardBody}>
