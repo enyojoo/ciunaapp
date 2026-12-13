@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Search } from "lucide-react-native"
 import { Avatar } from "@/components/avatar"
-import { CurrencyFlag } from "@/components/currency-flag"
 import { FlagIcon } from "@/components/flag-icon"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { SwipeRow } from "@/components/ui/swipe-row"
@@ -127,12 +126,11 @@ export default function RecipientsScreen() {
             <ListGroup>
               {g.list.map((r) => (
                 <View key={r.id} style={styles.rowBg}>
-                <SwipeRow actions={[{ label: t("a11y.delete", { defaultValue: "Delete" }), icon: "trash", tone: "danger", onPress: () => remove(r.id) }]}>
+                <SwipeRow actions={[{ label: t("a11y.edit", { defaultValue: "Edit" }), icon: "edit", tone: "neutral", onPress: () => router.push(`/recipients/form?id=${r.id}`) }, { label: t("a11y.delete", { defaultValue: "Delete" }), icon: "trash", tone: "danger", onPress: () => remove(r.id) }]}>
                   <ListRow
                     title={r.full_name}
                     subtitle={[r.bank_name, maskAccount(r.account_number || r.iban)].filter(Boolean).join(" · ")}
                     leading={<Avatar name={r.full_name} size={44} />}
-                    trailing={r.currency ? <CurrencyFlag code={r.currency} size={22} /> : undefined}
                     chevron={false}
                     onPress={() => router.push(`/recipients/form?id=${r.id}`)}
                     accessibilityLabel={r.full_name}
