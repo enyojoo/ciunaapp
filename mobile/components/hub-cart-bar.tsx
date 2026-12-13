@@ -39,13 +39,9 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
         accessibilityRole="button"
         accessibilityLabel={t("hub.cart.viewCart", { defaultValue: "View cart" })}
       >
-        <View style={styles.left}>
-          <ShoppingCart size={18} color={colors.onPrimary} strokeWidth={2.2} />
-          <Text style={styles.label}>
-            {t("hub.cart.viewCart", { defaultValue: "View cart" })} · {t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}
-          </Text>
-        </View>
-        {currency ? <Text style={styles.amount}>{formatMoney(subtotal, currency)}</Text> : null}
+        <Text style={styles.label}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
+        <Text style={styles.label}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
+        {currency ? <Text style={styles.amount}>{formatMoney(subtotal, currency)}</Text> : <View />}
       </Pressable>
     </View>
   )
@@ -59,9 +55,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    minHeight: 44,
     borderRadius: radius.card,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.text,
+    minHeight: 52,
     paddingHorizontal: 18,
     ...shadows.cartBar,
   },

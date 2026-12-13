@@ -2,6 +2,7 @@ import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
 import { Minus, Plus, ShoppingCart } from "lucide-react-native"
+import { formatCardPrice } from "@/lib/money"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
 import { useTranslation } from "react-i18next"
@@ -157,74 +158,51 @@ export function ProductCard({
     />
   )
 
-  const cartOrCta = cartMode ? (
-    cartQuantity > 0 ? (
-      <View style={styles.stepper}>
-        <Pressable
-          onPress={() => handleQuantityChange(cartQuantity - 1)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
-          style={styles.stepperBtn}
-        >
-          <Minus size={14} color={colors.primary} strokeWidth={2.4} />
-        </Pressable>
-        <Text style={styles.stepperValue}>{cartQuantity}</Text>
-        <Pressable
-          onPress={() => handleQuantityChange(cartQuantity + 1)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
-          style={styles.stepperBtn}
-        >
-          <Plus size={14} color={colors.primary} strokeWidth={2.4} />
-        </Pressable>
-      </View>
-    ) : (
+  // MobileCatalog product card: round fab on the picture (+N once in the cart), then price first, name, store as plain text.
+  const fab =
+    cartMode && !soldOut ? (
       <Pressable
-        onPress={() => handleAddToCart()}
-        disabled={soldOut}
+        onPress={() => (cartQuantity > 0 ? handleQuantityChange(cartQuantity + 1) : handleAddToCart())}
         accessibilityRole="button"
         accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
-        style={soldOut ? [styles.cta, styles.ctaDisabled] : styles.quickAdd}
+        style={[styles.fab, cartQuantity > 0 && styles.fabOn]}
       >
-        {soldOut ? (
-          <Text style={styles.ctaText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text>
-        ) : (
-          <Plus size={18} color={colors.onPrimary} strokeWidth={2.6} />
-        )}
+        {cartQuantity > 0 ? <Text style={styles.fabQty}>{`+${cartQuantity}`}</Text> : <Plus size={18} color={colors.text} strokeWidth={2.4} />}
       </Pressable>
-    )
-  ) : (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={cta}
-      style={styles.cta}
-    >
-      <Text style={styles.ctaText}>{cta}</Text>
-    </Pressable>
-  )
+    ) : null
+
+  const priceText = userInput
+    ? hasMin
+      ? `${t("hub.payFrom", { defaultValue: "Pay from" })} ${formatCardPrice(min as number, currency)}`
+      : t("hub.setAmount", { defaultValue: "Set amount" })
+    : formatCardPrice(price, currency)
 
   return (
     <View style={[styles.hit, { width: catalogCardWidth(columns) }, style]}>
-      {/* View shell — nested Pressables become nested <button>s on web and throw. */}
-      <View style={styles.card}>
+      <View style={styles.mediaBox}>
         <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
           {media}
-          <View style={styles.bodyTop}>{titleBlock}</View>
         </Pressable>
-        <View style={styles.body}>
-          <View style={styles.vendorSlot}>{vendorBlock}</View>
-          <View style={styles.priceBlock}>
-            <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
-              {priceRow}
-            </Pressable>
-            {cartOrCta}
+        {fab}
+        {soldOut ? (
+          <View style={styles.soldTag}>
+            <Text style={styles.soldTagText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text>
           </View>
-        </View>
-        <FavouriteHeart type="product" id={product.id} />
+        ) : null}
       </View>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title} style={styles.info}>
+        <View style={styles.priceLine}>
+          <Text style={styles.priceNow}>{priceText}</Text>
+          {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}
+        </View>
+        <Highlighted style={styles.title} numberOfLines={2} ellipsizeMode="tail" text={product.title} />
+        {showVendor && vendor?.name ? (
+          <Text style={styles.vendorMeta} numberOfLines={1}>
+            {vendor.name}
+          </Text>
+        ) : null}
+        {lowStock ? <Text style={styles.lowStock}>{t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })}</Text> : null}
+      </Pressable>
       {guard.dialog}
     </View>
   )
@@ -276,7 +254,7 @@ export function ProductCardSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  hit: { width: "48.5%" },
+  hit: { width: "48.5%", borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow({ opacity: 0.08, radius: 10, offsetY: 3, elevation: 2 }) },
   card: {
     overflow: "hidden",
     borderRadius: radius.card,
@@ -287,6 +265,17 @@ const styles = StyleSheet.create({
   },
   skeleton: { borderColor: colors.border, ...shadowNone },
   imageWrap: { width: "100%", aspectRatio: 4 / 3, backgroundColor: colors.fill },
+  mediaBox: { position: "relative" },
+  fab: { position: "absolute", right: 8, bottom: 8, minWidth: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 7, ...shadow({ opacity: 0.16, radius: 6, offsetY: 2, elevation: 3 }) },
+  fabOn: { backgroundColor: colors.primary, paddingHorizontal: 10 },
+  fabQty: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
+  soldTag: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
+  soldTagText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
+  info: { gap: 2, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  priceLine: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  priceNow: { fontSize: typeSize.body, lineHeight: 22, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
+  priceWas: { fontSize: typeSize.meta, color: colors.muted, textDecorationLine: "line-through" },
+  vendorMeta: { fontSize: typeSize.meta, lineHeight: 17, color: colors.muted },
   image: { width: "100%", height: "100%" },
   imageSold: { opacity: 0.45 },
   soldShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(17,24,39,0.08)" },
@@ -322,7 +311,7 @@ const styles = StyleSheet.create({
   bodyTop: { paddingHorizontal: 10, paddingTop: 8 },
   title: { fontSize: typeSize.meta, fontWeight: "600", lineHeight: 17, minHeight: 17, color: colors.text },
   vendorSlot: { minHeight: 22, justifyContent: "center" },
-  lowStock: { color: colors.warningText, fontWeight: "600" },
+  lowStock: { fontSize: typeSize.caption, color: colors.warningText, fontWeight: "600" },
   fulfillmentCue: {
     marginTop: 2,
     minHeight: 16,

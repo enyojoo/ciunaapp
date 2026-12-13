@@ -1,7 +1,7 @@
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Image } from "expo-image"
-import { MapPin } from "lucide-react-native"
+import { MapPin, Star } from "lucide-react-native"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { LinearGradient } from "expo-linear-gradient"
 import { tileArtFor } from "@/components/tile"
@@ -99,6 +99,56 @@ function StoreFace({
         : vendor.pickup_location || (vendor.pickup_point_count ?? 0) > 0
           ? t("hub.store.pickupOnly", { defaultValue: "Pickup only" })
           : null
+  if (!compact) {
+    // MobileCatalog compact store card: 4:3 picture, name and tick, star and rating, then how it gets orders to you.
+    return (
+      <View style={styles.dCard}>
+        <View style={styles.dMedia}>
+          {vendor.cover_url || vendor.photo_url ? (
+            <Image source={{ uri: (vendor.cover_url || vendor.photo_url) as string }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : (
+            <LinearGradient colors={[art.from, art.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          )}
+          {closed ? <View style={styles.closedShade} pointerEvents="none" /> : null}
+          {closed ? (
+            <View style={styles.closedChipWrap}>
+              <View style={styles.closedChip}>
+                <Text style={styles.closedText} numberOfLines={1}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+              </View>
+            </View>
+          ) : eta ? (
+            <View style={styles.etaChip}>
+              <Text style={styles.closedText}>{eta}</Text>
+            </View>
+          ) : null}
+        <View style={styles.dLogo}>
+          {vendor.photo_url ? (
+            <Image source={{ uri: vendor.photo_url }} style={styles.logo} contentFit="cover" />
+          ) : (
+            <Text style={styles.logoInitial}>{(vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
+          )}
+        </View>
+        </View>
+        <View style={styles.dBody}>
+          <View style={styles.nameRow}>
+            <Highlighted style={styles.dName} numberOfLines={1} ellipsizeMode="tail" text={vendor.name} />
+            {vendor.is_verified ? <VerifiedBadge size={14} label={vendor.verification_tier === 2 ? undefined : verifiedLabel} tier={vendor.verification_tier} /> : null}
+          </View>
+          {rated ? (
+            <View style={styles.ratingRow}>
+              <Star size={12} color={colors.warningText} fill={colors.warningText} strokeWidth={0} />
+              <Text style={styles.rating}>{avg.toFixed(1)}</Text>
+            </View>
+          ) : null}
+          {fulfil ? (
+            <Text style={styles.rating} numberOfLines={2}>
+              {fulfil}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    )
+  }
   return (
     <View style={[styles.card, compact ? styles.cardRail : styles.cardGrid]}>
       {/* Cover: the line's art, the design's stand-in until stores upload covers. */}
@@ -163,6 +213,12 @@ function StoreFace({
 }
 
 const styles = StyleSheet.create({
+  dCard: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", ...shadow({ opacity: 0.08, radius: 10, offsetY: 3, elevation: 2 }) },
+  dMedia: { width: "100%", overflow: "visible", aspectRatio: 4 / 3, backgroundColor: colors.fill },
+  dLogo: { position: "absolute", left: 12, bottom: -22, width: 44, height: 44, borderRadius: 14, borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.paper, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  dBody: { paddingHorizontal: 12, paddingTop: 28, paddingBottom: 12, gap: 2 },
+  dName: { flexShrink: 1, fontSize: typeSize.body, lineHeight: 20, fontWeight: "600", color: colors.text },
+  etaChip: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   closedShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim, opacity: 0.35 },
   closedChipWrap: { position: "absolute", right: 8, bottom: 8 },
   closedChip: { borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 3 },

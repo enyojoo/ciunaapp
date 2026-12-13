@@ -66,7 +66,6 @@ export default function ExpertsDirectory() {
   return (
     <HubLinePageShell
       title={labels.title}
-      subtitle={labels.subtitle ?? t("hub.expertsSubtitle", { defaultValue: "Trusted professionals for all your home and beauty needs." })}
       backAriaLabel={t("hub.backToHub", { defaultValue: "Back to Hub" })}
       searchLine="experts"
       locationPicker

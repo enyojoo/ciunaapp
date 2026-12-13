@@ -159,7 +159,6 @@ export default function HubLineCatalog() {
     <View style={styles.flex}>
       <HubLinePageShell
         title={labels.title}
-        subtitle={labels.subtitle}
         backAriaLabel={backAria}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
