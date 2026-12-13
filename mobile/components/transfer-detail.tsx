@@ -3,6 +3,7 @@ import { Share, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "@/components/avatar"
+import { CurrencyFlag } from "@/components/currency-flag"
 import { CollapsedProgress, DetailHero, DetailStack, ReferenceLine, type ProgressStep } from "@/components/detail-kit"
 import { DesignIcon } from "@/components/ui/icon"
 import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
@@ -101,7 +102,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
       : tx.payment_provider === "yookassa" || tx.payment_provider === "bitbanker"
         ? t("receipt.method_online", { defaultValue: "Online payment" })
         : ""
-  const to = [bank, tx.recipient?.account_number ? maskAccount(tx.recipient.account_number) : ""].filter(Boolean).join(" ")
+  const to = [bank, tx.recipient?.account_number ? maskAccount(tx.recipient.account_number) : ""].filter(Boolean).join(" · ")
   const progress: ProgressStep[] = steps.map((s) => ({ key: s.key, label: label(s), time: s.time ? formatTimeZone(s.time, locale) : undefined, state: s.state === "upcoming" ? "upcoming" : s.state === "done" ? "done" : s.state === "failed" ? "failed" : s.state === "stopped" ? "stopped" : "current" }))
   const eyebrow = timedOut && !repricing ? t("transferDetail.timedOut.headline") : t(`transferDetail.headline.${tone}`, { name: name || t("txDetail.recipient") })
 
@@ -119,21 +120,23 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
 
           {paySlot}
 
+          {tx.recipient ? (
+            <ListGroup title={t("transferDetail.recipient")}>
+              <ListRow
+                title={tx.recipient.full_name || name}
+                subtitle={to || undefined}
+                leading={recvCur ? <CurrencyFlag code={recvCur} size={44} /> : <Avatar name={name || "?"} size={44} />}
+                chevron={false}
+              />
+            </ListGroup>
+          ) : null}
+
           <ListGroup title={t("detail.details", { defaultValue: "Details" })}>
             <ListRow title={t("transferDetail.sent")} value={formatMoney(showQuoteTotals ? total : sent, sendCur)} chevron={false} />
             {showQuoteTotals && fee > 0 ? <ListRow title={pct ? t("transferDetail.feePct", { pct }) : t("transferDetail.fee")} value={formatMoney(fee, sendCur)} chevron={false} /> : null}
             {showQuoteTotals && Number.isFinite(rate) && rate > 0 && sendCur && recvCur ? <ListRow title={t("transferDetail.rate")} value={`1 ${sendCur} = ${formatRate(rate)} ${recvCur}`} chevron={false} /> : null}
             {!refundedLike ? <ListRow title={t("transferDetail.gets")} value={formatMoney(tx.receive_amount, recvCur)} chevron={false} /> : null}
             {refundedLike ? <ListRow title={t("transferDetail.refunded")} value={`−${formatMoney(total, sendCur)}`} chevron={false} /> : null}
-            {tx.recipient ? (
-              <ListRow
-                title={t("detail.to", { defaultValue: "To" })}
-                subtitle={to || undefined}
-                value={name}
-                leading={<Avatar name={name || "?"} size={36} />}
-                chevron={false}
-              />
-            ) : null}
             {paidWith ? <ListRow title={t("transferDetail.paidWith")} value={paidWith} chevron={false} /> : null}
           </ListGroup>
 
