@@ -8,7 +8,7 @@ import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
 import { StatusChip } from "@/components/status-chip"
 import { formatMoney } from "@/lib/money"
-import { isReferralPayout, type FilterChip } from "@/lib/transactions"
+import { effectiveStatus, isReferralPayout, type FilterChip } from "@/lib/transactions"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 import type { CombinedTransaction } from "@/lib/types"
 
@@ -113,7 +113,7 @@ export function OrdersDesktop(p: Props) {
                       <Text style={[styles.date, styles.cDate]}>{time(tx.created_at || "")}</Text>
                       <View style={[styles.cStatus, styles.statusCell]}>
                         {p.unread(tx) ? <View style={styles.dot} accessibilityLabel={t("chat.unreadDot", { defaultValue: "New message from the seller" })} /> : null}
-                        <StatusChip status={tx.status} />
+                        <StatusChip status={effectiveStatus(tx)} />
                       </View>
                       <Text style={[styles.amount, styles.cAmount, isReferralPayout(tx) && styles.amountIn]} numberOfLines={1}>
                         {isReferralPayout(tx) ? "+" : "−"}

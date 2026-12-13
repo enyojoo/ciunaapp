@@ -78,6 +78,19 @@ export function statusTone(status?: string | null): "pending" | "processing" | "
   return "pending"
 }
 
+/**
+ * The status to show for a row. A marketplace order keeps its own state beside the transaction's, and the transaction
+ * row can stay "pending" after the order was cancelled, expired or refunded, so the order's state wins.
+ */
+export function effectiveStatus(tx: Pick<CombinedTransaction, "status" | "marketplace_order">): string | null | undefined {
+  const o = tx.marketplace_order
+  if (!o) return tx.status
+  if (o.payment_state === "refunded" || o.payment_state === "refund_pending") return "refunded"
+  if (o.fulfillment_state === "cancelled" || o.payment_state === "expired" || o.payment_state === "failed") return "cancelled"
+  if (o.fulfillment_state === "fulfilled") return "completed"
+  return tx.status
+}
+
 type TFunc = (key: string, options?: Record<string, unknown>) => string
 
 export function statusLabel(t: TFunc, status?: string | null): string {
@@ -171,7 +184,7 @@ const ACTIVE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000
 /** Still moving: pending or processing, started in the last 14 days (older ones are stale, not "now"). */
 export function isActiveTransaction(tx: CombinedTransaction, now = Date.now()): boolean {
   if (isReferralPayout(tx)) return false
-  const tone = statusTone(tx.status)
+  const tone = statusTone(effectiveStatus(tx))
   if (tone !== "pending" && tone !== "processing") return false
   const created = tx.created_at ? new Date(tx.created_at).getTime() : NaN
   return Number.isFinite(created) && now - created <= ACTIVE_WINDOW_MS
@@ -183,7 +196,7 @@ export function isActiveTransaction(tx: CombinedTransaction, now = Date.now()): 
  */
 export function needsAction(tx: CombinedTransaction, now = Date.now()): boolean {
   if (isReferralPayout(tx)) return false
-  if (statusTone(tx.status) !== "pending") return false
+  if (statusTone(effectiveStatus(tx)) !== "pending") return false
   const exp = tx.payment_expires_at ? new Date(tx.payment_expires_at).getTime() : null
   if (exp != null) return exp > now
   // No deadline (marketplace orders): treat it as waiting only while it is recent.

@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatCountdown } from "@/lib/countdown"
 import { shortName } from "@/lib/short-name"
 import { formatMoney } from "@/lib/money"
-import { statusLabel, statusTone, transactionTitle, activityKind, activityKindLabelKey, formatDateTimeLine, isReferralPayout, type FilterChip, type TransactionGroup } from "@/lib/transactions"
+import { effectiveStatus, statusLabel, statusTone, transactionTitle, activityKind, activityKindLabelKey, formatDateTimeLine, isReferralPayout, type FilterChip, type TransactionGroup } from "@/lib/transactions"
 import type { CombinedTransaction } from "@/lib/types"
 import { useCountdown } from "@/lib/use-countdown"
 import { colors, radius, space, textStyles } from "@/lib/theme"
@@ -116,7 +116,7 @@ export function ActivityPhone({
   }
 
   const trail = (tx: CombinedTransaction): ReactNode => {
-    const tone = statusTone(tx.status)
+    const tone = statusTone(effectiveStatus(tx))
     const amount = isReferralPayout(tx) ? tx.send_amount : (tx.send_amount ?? tx.total_amount)
     return (
       <View style={styles.trail}>
@@ -127,7 +127,7 @@ export function ActivityPhone({
         <View style={styles.statusLine}>
           {unread(tx) ? <View style={styles.dot} /> : null}
           <AppText variant="meta" style={{ color: TONE_COLOR[tone] }} numberOfLines={1}>
-            {statusLabel(t, tx.status)}
+            {statusLabel(t, effectiveStatus(tx))}
           </AppText>
         </View>
       </View>
