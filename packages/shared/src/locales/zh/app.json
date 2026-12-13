@@ -1391,7 +1391,9 @@
     "codeTooSoon": "验证码刚刚发送过，请等一分钟再试。",
     "codeNotSent": "验证码发送失败，请稍后再试。",
     "otpAria": "验证码",
-    "accountSuspended": "此账户已被停用，请联系客服。"
+    "accountSuspended": "此账户已被停用，请联系客服。",
+    "verify": "验证",
+    "checkingCode": "正在验证验证码…"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",

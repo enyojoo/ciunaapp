@@ -1227,7 +1227,9 @@
     "codeTooSoon": "Un code vient d’être envoyé. Attendez une minute et réessayez.",
     "codeNotSent": "Impossible d’envoyer le code. Réessayez dans un instant.",
     "otpAria": "Code de vérification",
-    "accountSuspended": "Ce compte est suspendu. Contactez l’assistance."
+    "accountSuspended": "Ce compte est suspendu. Contactez l’assistance.",
+    "verify": "Vérifier",
+    "checkingCode": "Vérification du code…"
   },
   "experts": {
     "profile": {

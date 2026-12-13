@@ -1391,7 +1391,9 @@
     "codeTooSoon": "Acabamos de enviar um código. Aguarde um minuto e tente de novo.",
     "codeNotSent": "Não foi possível enviar o código. Tente de novo em instantes.",
     "otpAria": "Código de verificação",
-    "accountSuspended": "Esta conta está suspensa. Fale com o suporte."
+    "accountSuspended": "Esta conta está suspensa. Fale com o suporte.",
+    "verify": "Verificar",
+    "checkingCode": "Verificando o código…"
   },
   "referralLanding": {
     "redirecting": "Redirecionando…",

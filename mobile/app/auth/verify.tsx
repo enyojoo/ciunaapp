@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { AuthFrame, AuthSubtitle, AuthTitle, AuthTopBar } from "@/components/auth-chrome"
+import { PrimaryButton } from "@/components/primary-button"
 import { OtpCodeInput } from "@/components/otp-code-input"
 import { useToast } from "@/components/toast-provider"
 import { useAuth, type EmailCodeKind } from "@/lib/auth-context"
@@ -24,6 +25,8 @@ export default function VerifyEmailScreen() {
   const kind: EmailCodeKind = params.kind === "signup" ? "signup" : "login"
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
+  /** The code was accepted: stay here, showing progress, until the session arrives, instead of bouncing through Login. */
+  const [done, setDone] = useState(false)
   const [cooldown, setCooldown] = useState(RESEND_SECONDS)
   const checking = useRef(false)
 
@@ -35,11 +38,18 @@ export default function VerifyEmailScreen() {
 
   useEffect(() => {
     if (user) router.replace("/")
-    else if (!email) router.replace("/auth/login")
-  }, [email, router, user])
+    else if (!email && !done) router.replace("/auth/login")
+  }, [done, email, router, user])
+
+  // Safety net: the code was accepted but the session did not arrive. Let the root route decide.
+  useEffect(() => {
+    if (!done) return
+    const id = setTimeout(() => router.replace("/"), 10000)
+    return () => clearTimeout(id)
+  }, [done, router])
 
   const onVerify = async (digits: string) => {
-    if (digits.length !== 6 || checking.current || !email) return
+    if (digits.length !== 6 || checking.current || done || !email) return
     checking.current = true
     setBusy(true)
     const { error } = await verifyEmailCode(email, digits, kind)
@@ -50,11 +60,13 @@ export default function VerifyEmailScreen() {
       showError(t("auth.invalidOtp", { defaultValue: "That code is not right or has expired. Check it or ask for a new one." }))
       return
     }
-    router.replace("/")
+    // No navigation here: the session lands a moment later and the effect above moves to Home. Going to "/" now would
+    // hit the signed-out redirect and flash the Login screen first.
+    setDone(true)
   }
 
   const onResend = async () => {
-    if (cooldown > 0 || busy) return
+    if (cooldown > 0 || busy || done) return
     const { error } = await resendEmailCode(email, kind)
     if (error) {
       showError(t("auth.genericError", { defaultValue: "Something went wrong. Try again." }))
@@ -73,9 +85,18 @@ export default function VerifyEmailScreen() {
       <AuthTitle compact>{t("auth.enterCodeTitle", { defaultValue: "Enter the code" })}</AuthTitle>
       <AuthSubtitle>{t("auth.codeSentTo", { email, defaultValue: "We sent it to {{email}}." })}</AuthSubtitle>
       <View style={styles.form}>
-        <OtpCodeInput accessibilityLabel={t("auth.otpAria", { defaultValue: "Verification code" })} value={code} onChange={setCode} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy} />
-        <Pressable onPress={() => void onResend()} disabled={cooldown > 0 || busy} style={styles.resend} accessibilityRole="button">
-          <Text style={[styles.resendText, (cooldown > 0 || busy) && styles.resendMuted]}>
+        <OtpCodeInput accessibilityLabel={t("auth.otpAria", { defaultValue: "Verification code" })} value={code} onChange={setCode} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy || done} />
+        <View style={styles.cta}>
+          <PrimaryButton
+            size="lg"
+            label={busy || done ? t("auth.checkingCode", { defaultValue: "Checking code…" }) : t("auth.verify", { defaultValue: "Verify" })}
+            onPress={() => void onVerify(code)}
+            busy={busy || done}
+            disabled={code.length !== 6 && !(busy || done)}
+          />
+        </View>
+        <Pressable onPress={() => void onResend()} disabled={cooldown > 0 || busy || done} style={styles.resend} accessibilityRole="button">
+          <Text style={[styles.resendText, (cooldown > 0 || busy || done) && styles.resendMuted]}>
             {cooldown > 0 ? t("auth.resendIn", { time: mmss, defaultValue: "Resend code in {{time}}" }) : t("auth.resendCode", { defaultValue: "Resend code" })}
           </Text>
         </Pressable>
@@ -86,6 +107,7 @@ export default function VerifyEmailScreen() {
 
 const styles = StyleSheet.create({
   form: { width: "100%", maxWidth: 448, alignSelf: "center", marginTop: 8 },
+  cta: { marginTop: 20 },
   resend: { alignItems: "center", paddingVertical: 12, minHeight: 48 },
   resendText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
   resendMuted: { color: colors.muted },
