@@ -94,11 +94,6 @@ export function HomeSlider({ slides }: { slides: HomeSlide[] }) {
                   <Mark />
                   <Text style={styles.title}>{title}</Text>
                   <Text style={styles.body}>{body}</Text>
-                  {item.ad ? (
-                    <View style={styles.adLabel}>
-                      <Text style={styles.adText}>{t("home.slide.adLabel", { defaultValue: "Ad" })}</Text>
-                    </View>
-                  ) : null}
                 </View>
               )
             }}

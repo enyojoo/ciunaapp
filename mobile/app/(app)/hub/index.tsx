@@ -16,17 +16,13 @@ import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { lineHref } from "@/lib/hub"
 import { useCatalogGridColumns } from "@/lib/responsive-layout"
 import { useTabContentPadding } from "@/lib/use-tab-content-padding"
-import { colors, space } from "@/lib/theme"
-import { useAuth } from "@/lib/auth-context"
-import { useChatUnread } from "@/lib/order-chat"
+import { colors, radius, space } from "@/lib/theme"
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation("app")
   const tabContentPadding = useTabContentPadding()
   const router = useRouter()
   const { openLink } = useExternalLink()
-  const { user } = useAuth()
-  const chat = useChatUnread(null, Boolean(user))
   const { data, loading, error, refreshing, refresh, revalidate } = useHubServiceLines()
   const lines = data || []
   // Phones show two tiles per row and fill the screen. Wide web screens show them all in one row,
@@ -63,18 +59,7 @@ export default function HomeScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
         }
       >
-        <HomeSlider slides={HOME_SLIDES} />
-        {chat.count > 0 ? (
-          <Pressable
-            onPress={() => router.push("/activities" as never)}
-            style={styles.attention}
-            accessibilityRole="button"
-          >
-            <Text style={styles.attentionText}>
-              {t("home.needsYou", { count: chat.count, defaultValue: "{{count}} orders need you" })}
-            </Text>
-          </Pressable>
-        ) : null}
+        {loading ? <View style={styles.heroSkeleton} /> : <HomeSlider slides={HOME_SLIDES} />}
         {loading ? (
           <View style={styles.grid}>
             {[0, 1, 2].map((r) => (
@@ -132,6 +117,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  heroSkeleton: { height: 176, marginHorizontal: space.page, marginBottom: 16, borderRadius: radius.hero, backgroundColor: colors.skeletonTrack },
   scroll: { paddingTop: 16, paddingBottom: 40 },
   attention: { marginHorizontal: space.page, marginBottom: 8, minHeight: 44, justifyContent: "center" },
   attentionText: { fontWeight: "600", color: colors.primary },
