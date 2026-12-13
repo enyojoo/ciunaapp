@@ -13,6 +13,7 @@ import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { CURRENCIES } from "@/components/catalog/csv"
 import { num, type FulfillmentData } from "@/components/catalog/shared"
+import { CityChips } from "@/components/profile/city-chips"
 import { PickupPointsSection } from "@/components/fulfillment/pickup-points-section"
 import { CarrierGuideSheet } from "@/components/orders/carrier-guide"
 import { useGuideText } from "@/lib/carrier-guides"
@@ -35,11 +36,29 @@ export default function FulfillmentPage() {
   const guideT = useGuideText()
   const errText = useErrorText()
   const toast = useToast()
-  const { merchant } = useSeller()
+  const { merchant, refresh } = useSeller()
   const q = useQuery<FulfillmentData>("fulfillment", () => api<FulfillmentData>("/api/merchant/fulfillment"))
   const currency = merchant?.default_currency ?? "USD"
 
   const [loaded, setLoaded] = React.useState(false)
+  const [cities, setCities] = React.useState<string[]>(merchant?.service_cities ?? [])
+  const [citiesError, setCitiesError] = React.useState<string | null>(null)
+  const citiesSeeded = React.useRef(false)
+  React.useEffect(() => {
+    if (merchant && !citiesSeeded.current) { citiesSeeded.current = true; setCities(merchant.service_cities ?? []) }
+  }, [merchant])
+  async function saveCities(next: string[]) {
+    const prev = cities
+    setCities(next); setCitiesError(null)
+    try {
+      await api("/api/merchant/profile", { method: "PATCH", json: { service_cities: next } })
+      toast.show(t("serve.saved"))
+      await refresh()
+    } catch (err) {
+      setCities(prev)
+      setCitiesError(errText(err instanceof ApiError ? err.code : undefined))
+    }
+  }
   const [notes, setNotes] = React.useState("")
   const [zones, setZones] = React.useState<Zone[]>([])
   const [sched, setSched] = React.useState<Sched>(emptySched)
@@ -144,6 +163,14 @@ export default function FulfillmentPage() {
           {error ? <Banner tone="destructive" title={error} /> : null}
           {points && !hasPickup ? <Banner tone="warning" title={t("pickup.missing")} /> : null}
           {deliveryRequests && !merchant?.contact_phone ? <Banner tone="warning" title={t("dr.phoneMissing.title")} action={<Link href="/profile" className="text-sm font-semibold underline underline-offset-4">{t("dr.phoneMissing.action")}</Link>}>{t("dr.phoneMissing.body")}</Banner> : null}
+          <section>
+            <h2 className="px-4 pb-2 text-xs font-semibold uppercase tracking-[.04em] text-ink-2">{t("serve.title")}</h2>
+            <div className="flex flex-col gap-3 rounded-[20px] bg-white p-4">
+              <CityChips value={cities} onChange={(n) => void saveCities(n)} label={t("serve.title")} />
+              {citiesError ? <p role="alert" className="text-[13px] font-medium leading-[18px] text-destructive-text">{citiesError}</p> : null}
+            </div>
+            <p className="px-4 pt-2 text-[13px] leading-[18px] text-ink-2">{t("serve.footer", { cities: cities.length ? cities.join(", ") : t("serve.footer.none") })}</p>
+          </section>
           <Group title={t("fulfil.hours.title", { tz: timeZone })}>
             <Row icon="bolt" title={t("fulfil.accepting")} meta={paused ? t("catalog.fulfilment.pausedOn") : undefined} trail={<Switch checked={!paused} onCheckedChange={(v) => { setPaused(!v); touch() }} label={t("fulfil.accepting")} />} />
             <Row icon="clock" title={t("catalog.fulfilment.schedule")} meta={hoursSummary(sched, locale) ?? t("fulfil.hours.none")} chevron onClick={() => setHoursOpen((v) => !v)} />

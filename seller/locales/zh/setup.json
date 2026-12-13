@@ -112,5 +112,10 @@
   "setup.details.title": "企业信息",
   "setup.docs.note": "照片或 PDF,每个最大 10 MB。加密存储。",
   "setup.required": "必填",
-  "setup.doc.hasExpiry": "有有效期"
+  "setup.doc.hasExpiry": "有有效期",
+  "setup.item.serve": "服务范围",
+  "setup.meta.serve.store": "顾客可找到你的服务城市",
+  "setup.meta.serve.expert": "与客户线下见面的城市",
+  "setup.item.payout": "收款账户",
+  "setup.meta.payout": "审核时可不填，提现时需要。"
 }

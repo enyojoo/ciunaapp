@@ -23,6 +23,10 @@ export interface SellerMerchant {
   contact_phone: string | null
   /** Communities a store serves (ids from @ciuna/shared). Stores only. */
   communities?: string[]
+  /** Cities where the store arranges delivery, or where an expert meets in person. Undefined until the SQL is run. */
+  service_cities?: string[]
+  /** One line under an expert's name (max 80). Experts only. */
+  headline?: string | null
   website: string | null
   service_line: "food" | "mart" | null
   role: "owner" | "manager" | "staff" | "finance"

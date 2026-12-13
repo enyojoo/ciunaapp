@@ -261,5 +261,6 @@
   "expert.services.col.duration": "Длительность",
   "expert.services.col.slots": "Доступность",
   "expert.services.col.published": "Опубликовано",
-  "expert.services.col.status": "Статус"
+  "expert.services.col.status": "Статус",
+  "expert.form.duration.other": "Другое"
 }

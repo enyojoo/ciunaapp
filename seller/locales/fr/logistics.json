@@ -189,5 +189,14 @@
   "arrange.arranged": "Livraison organisée",
   "arrange.hero.cost": "Le client paie le transporteur {amount}",
   "handover.ask": "Demandez son code à {name}",
-  "handover.confirmCode": "Confirmer la remise"
+  "handover.confirmCode": "Confirmer la remise",
+  "serve.title": "Où vous servez",
+  "serve.placeholder": "Ajouter une ville",
+  "serve.add": "Ajouter",
+  "serve.remove": "Retirer {city}",
+  "serve.count": "{n} sur {max} villes",
+  "serve.invalid": "Le nom d'une ville compte de 2 à 60 caractères.",
+  "serve.saved": "Villes enregistrées",
+  "serve.footer": "Les clients qui choisissent ces villes voient votre boutique. Au paiement, ils lisent « Cette boutique organise la livraison à {cities} ».",
+  "serve.footer.none": "vos villes"
 }

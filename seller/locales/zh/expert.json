@@ -261,5 +261,6 @@
   "expert.services.col.duration": "时长",
   "expert.services.col.slots": "可预约时段",
   "expert.services.col.published": "已发布",
-  "expert.services.col.status": "状态"
+  "expert.services.col.status": "状态",
+  "expert.form.duration.other": "其他"
 }

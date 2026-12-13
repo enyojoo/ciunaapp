@@ -189,5 +189,14 @@
   "arrange.arranged": "Delivery arranged",
   "arrange.hero.cost": "Buyer pays the carrier {amount}",
   "handover.ask": "Ask {name} for their code",
-  "handover.confirmCode": "Confirm handover"
+  "handover.confirmCode": "Confirm handover",
+  "serve.title": "Where you serve",
+  "serve.placeholder": "Add a city",
+  "serve.add": "Add",
+  "serve.remove": "Remove {city}",
+  "serve.count": "{n} of {max} cities",
+  "serve.invalid": "A city name needs 2 to 60 characters.",
+  "serve.saved": "Cities saved",
+  "serve.footer": "Shoppers who choose these cities see your store. Checkout shows \"This store arranges delivery in {cities}\".",
+  "serve.footer.none": "your cities"
 }

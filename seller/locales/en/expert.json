@@ -261,5 +261,6 @@
   "expert.services.col.duration": "Duration",
   "expert.services.col.slots": "Availability",
   "expert.services.col.published": "Published",
-  "expert.services.col.status": "Status"
+  "expert.services.col.status": "Status",
+  "expert.form.duration.other": "Other"
 }

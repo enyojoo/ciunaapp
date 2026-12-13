@@ -14,7 +14,7 @@
   var roleName = new URLSearchParams(location.search).get("role") || localStorage.getItem("mock.role") || "owner"
   if (!ROLES[roleName]) roleName = "owner"
   localStorage.setItem("mock.role", roleName)
-  var merchant = { id: "m1", type: type, slug: "s-demo", display_name: type === "store" ? "Mama T's Kitchen" : "Dr. Amina Yusuf, immigration lawyer", status: new URLSearchParams(location.search).get("status") || "live", country: "NG", operating_country: "RU", languages: ["en", "ru"], default_language: "en", default_currency: "RUB", logo_url: null, cover_url: null, description: { en: "Nigerian home cooking delivered across Moscow." }, contact_email: "mama@example.com", contact_phone: "+79991234567", website: null, role: roleName, permissions: ROLES[roleName], rejection_reason: null, kyb_tier: 1, service_line: type === "store" ? "food" : null }
+  var merchant = { id: "m1", type: type, slug: "s-demo", display_name: type === "store" ? "Mama T's Kitchen" : "Dr. Amina Yusuf, immigration lawyer", status: new URLSearchParams(location.search).get("status") || "live", country: "NG", operating_country: "RU", languages: ["en", "ru"], default_language: "en", default_currency: "RUB", logo_url: null, cover_url: null, description: { en: "Nigerian home cooking delivered across Moscow." }, contact_email: "mama@example.com", contact_phone: "+79991234567", website: null, role: roleName, permissions: ROLES[roleName], rejection_reason: null, kyb_tier: 1, service_cities: type === "store" ? ["Moscow"] : [], headline: type === "store" ? undefined : "Immigration lawyer, 12 years", service_line: type === "store" ? "food" : null }
   function order(i, status, min, mode, dueMin) {
     var live = status === "new" || status === "accepted" || status === "preparing"
     var due = dueMin !== undefined ? dueMin : (status === "new" ? 8 : 30)
@@ -78,7 +78,7 @@
     "/api/merchant/me": function () { return { user: { id: "u1", email: "mama@example.com", name: "Mama T" }, merchants: [merchant], invites: [] } },
     "/api/merchant/orders": function (u) { var tab = new URLSearchParams((u.split("?")[1] || "")).get("status") || "new"; var l = byTab(tab); return { orders: l, total: l.length, counts: { new: byTab("new").length, active: byTab("active").length } } },
     "/api/merchant/products": function () { return { products: products, total: products.length } },
-    "/api/merchant/application": function () { return { status: merchant.status, answers: { tier: 1, fields: {} }, application: null, checklist: [{ key: "profile", done: true }, { key: "logo", done: false }, { key: "tier", done: true }, { key: "kyb_fields", done: false }, { key: "kyb_documents", done: false }, { key: "first_listing", done: true }], ready: false, rejectionReason: null } },
+    "/api/merchant/application": function () { return { status: merchant.status, answers: { tier: 1, fields: {} }, application: null, checklist: [{ key: "profile", done: true }, { key: "logo", done: false }, { key: "tier", done: true }, { key: "kyb_fields", done: false }, { key: "kyb_documents", done: false }, { key: "service_cities", done: (merchant.service_cities || []).length > 0, optional: type !== "store" }, { key: "payout", done: true, optional: true }, { key: "first_listing", done: true }], ready: false, rejectionReason: null } },
     "/api/merchant/kyb": function () { return { tiers: [{ tier: 1, label: "Individual (any country)", requirements: { fields: [{ key: "full_name", label: "Full name", required: true }], documents: [{ kind: "passport", label: "Passport or national ID", required: true, expires: true }] } }, { tier: 2, label: "Registered business (any country)", requirements: { fields: [{ key: "registration_number", label: "Registration number", required: true }], documents: [{ kind: "registration_certificate", label: "Registration certificate", required: true, expires: false }] } }] } },
     "/api/merchant/documents": function () { return { documents: [{ id: "d1", kind: "passport", file_name: "passport.pdf", status: "pending", reason: null, expires_at: null }] } },
     "/api/merchant/pickup-points": function () { return { points: points } },
@@ -129,6 +129,29 @@
     var m = u.match(/\/api\/merchant\/[a-z0-9\/-]+?(?=\?|$)/)
     var path = m && m[0]
     var method = ((init && init.method) || "GET").toUpperCase()
+    var sup = u.match(/\/api\/support\/[a-z0-9\/-]+?(?=\?|$)/)
+    if (sup) {
+      var sp = sup[0]
+      var spBody = {}
+      try { spBody = JSON.parse((init && init.body) || "{}") } catch (e) {}
+      var mins = function (n) { return new Date(now - n * 60000).toISOString() }
+      var req1 = { id: "11111111-1111-4111-8111-111111111111", public_id: "SUP-2041", topic: "account", subject: "Payout to my Sberbank card is delayed", status: "awaiting_customer", customer_unread: 1, last_message_at: mins(40), last_message_preview: "Could you send a screenshot of the payout screen?" }
+      var req2 = { id: "22222222-2222-4222-8222-222222222222", public_id: "SUP-2017", topic: "other", subject: "How do I add a second pickup point?", status: "resolved", customer_unread: 0, last_message_at: mins(60 * 30), last_message_preview: "Marked as resolved" }
+      if (sp === "/api/support/unread") return json({ count: 1 })
+      if (sp === "/api/support/attachments") return method === "GET" ? json({ enabled: true }) : json({ id: "att-" + Date.now() })
+      if (sp === "/api/support/requests" && method === "GET") return json({ requests: [req1, req2] })
+      if (sp === "/api/support/requests" && method === "POST") return json({ id: req1.id })
+      var spt = sp.match(/^\/api\/support\/requests\/([^/]+)(\/[a-z]+)?$/)
+      if (spt && !spt[2] && method === "GET") {
+        var rq = spt[1] === req2.id ? req2 : req1
+        var msgs = rq === req2
+          ? [{ id: 1, sender_kind: "customer", body: "How do I add a second pickup point?", created_at: mins(60 * 31), attachments: [] }, { id: 2, sender_kind: "agent", body: "Open More, then Fulfillment, and choose Add a pickup point. Each point has its own hours.", created_at: mins(60 * 30.5), attachments: [] }, { id: 3, sender_kind: "system", body: "resolved", created_at: mins(60 * 30), attachments: [] }]
+          : [{ id: 1, sender_kind: "customer", body: "Business: Mama T's Kitchen (ID m1)\n\nMy payout to the Sberbank card has been pending for three days.", created_at: mins(120), attachments: [] }, { id: 2, sender_kind: "agent", body: "Thanks for writing. Could you send a screenshot of the payout screen?", created_at: mins(40), attachments: [] }]
+        return json({ request: { id: rq.id, public_id: rq.public_id, subject: rq.subject, status: rq.status, customer_unread: rq.customer_unread }, messages: msgs })
+      }
+      if (spt && spt[2]) return json({ ok: true, id: Date.now() })
+    }
+    if (!path && /\/api\/auth\/sign-out-others/.test(u)) return json({ ok: true })
     if (path && /^\/api\/merchant\//.test(path)) {
       var th = path.match(/^\/api\/merchant\/messages\/([^/]+)$/)
       if (th && method === "GET") return Promise.resolve(new Response(JSON.stringify({ closed: false, available: true, order: { id: th[1], publicId: "CIU-100" + th[1].slice(1), customerName: "Amara", status: "new" }, messages: [{ id: 1, senderKind: "customer", body: "Hi! Can you make it less spicy please?", language: "en", createdAt: new Date(now - 86400000).toISOString(), readAt: null }, { id: 2, senderKind: "merchant", body: "Of course, no problem.", language: "en", createdAt: new Date(now - 3600000).toISOString(), readAt: new Date(now - 3000000).toISOString() }, { id: 3, senderKind: "customer", body: "Thank you!", language: "en", createdAt: new Date(now - 600000).toISOString(), readAt: null }] }), { status: 200, headers: { "Content-Type": "application/json" } }))
@@ -185,6 +208,22 @@
       if (path === "/api/merchant/fulfillment" && method === "PUT") {
         try { var fb = JSON.parse((init && init.body) || "{}"); if (typeof fb.deliveryRequests === "boolean") fulfilment.deliveryRequests = fb.deliveryRequests } catch (e) {}
         return json({ ok: true })
+      }
+      if (path === "/api/merchant/profile" && method === "PATCH") {
+        var pb = {}
+        try { pb = JSON.parse((init && init.body) || "{}") } catch (e) {}
+        if ("service_cities" in pb) {
+          var cs = Array.isArray(pb.service_cities) ? pb.service_cities.map(function (c) { return String(c).trim() }).filter(Boolean) : null
+          if (!cs || cs.length > 20 || cs.some(function (c) { return c.length < 2 || c.length > 60 })) return json({ errorCode: "CITIES_INVALID" }, 422)
+          merchant.service_cities = cs.filter(function (c, i) { return cs.findIndex(function (d) { return d.toLowerCase() === c.toLowerCase() }) === i })
+        }
+        if ("headline" in pb) {
+          if (type !== "expert") return json({ errorCode: "HEADLINE_EXPERTS_ONLY" }, 422)
+          if (String(pb.headline).length > 80) return json({ errorCode: "HEADLINE_INVALID" }, 422)
+          merchant.headline = String(pb.headline).trim() || null
+        }
+        Object.keys(pb).forEach(function (k) { if (k !== "service_cities" && k !== "headline" && k in merchant) merchant[k] = pb[k] })
+        return json({ merchant: merchant })
       }
       var patchProduct = path.match(/^\/api\/merchant\/products\/([^/]+)$/)
       if (method === "PATCH" && patchProduct) {

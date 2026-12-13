@@ -1,9 +1,9 @@
 "use client"
 import * as React from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft } from "@ciuna/ui-web"
-import { Banner, Button, Card, CardBody, CardHeader, ConfirmDialog, Field, Input, LanguageTabs, PageHeader, Select, StatusBadge, Textarea, useToast } from "@ciuna/ui-web"
+import { Banner, Button, Chip, ConfirmDialog, Field, Input, LanguageTabs, PageHeader, Select, StatusBadge, Tabs, Textarea, useToast } from "@ciuna/ui-web"
+import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
+import { BackButton, BoxedInput, FieldLabel, Group, StickyBar } from "@/components/flow/parts"
 import { api } from "@/lib/api"
 import { invalidate } from "@/lib/query"
 import { useSeller } from "@/lib/session"
@@ -79,7 +79,12 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((cur) => ({ ...cur, [k]: v }))
   const zones = React.useMemo(() => timeZoneList(f.timezone), [f.timezone])
   const currencies = React.useMemo(() => (CURRENCIES.includes(f.currency) ? CURRENCIES : [f.currency, ...CURRENCIES]), [f.currency])
+  const currencyOpts = useCurrencyOptions(currencies)
   const live = merchant?.status === "live"
+  const PRESETS = [15, 30, 45, 60, 90, 120]
+  const [otherDuration, setOtherDuration] = React.useState(Boolean(f.duration && !PRESETS.includes(f.duration)))
+  const symbol = React.useMemo(() => { try { return new Intl.NumberFormat("en", { style: "currency", currency: f.currency, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((p) => p.type === "currency")?.value ?? f.currency } catch { return f.currency } }, [f.currency])
+  const units = { h: t("expert.unit.h"), min: t("expert.unit.min") }
 
   const amountNum = Number(f.amount.replace(",", "."))
   const errs = {
@@ -171,125 +176,90 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
   }
 
   return (
-    <div className="pb-28">
+    <div className="mx-auto w-full max-w-2xl">
       <PageHeader
-        back={<Link href="/services" className="inline-flex h-12 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t("expert.services.title")}</Link>}
+        back={<BackButton href="/services" label={t("expert.services.title")} />}
         title={service || savedId ? t("expert.form.edit") : t("expert.form.new")}
         action={savedId ? <StatusBadge status={published ? "live" : "draft"} label={published ? t("status.live") : t("status.draft")} /> : undefined}
       />
 
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="flex flex-col gap-3.5 pb-4">
         {error ? <Banner tone="destructive" title={error} /> : null}
         {!live ? <Banner tone="warning" title={t("expert.form.notlive.title")}>{t("errors.MERCHANT_NOT_LIVE")}</Banner> : null}
         {service?.review_status === "rejected" ? <Banner tone="destructive" title={t("expert.form.rejected")} /> : service?.review_status === "pending" ? <Banner tone="neutral" title={t("expert.form.review")} /> : null}
 
-        <Card>
-          <CardHeader title={t("expert.form.basics")} description={t("expert.form.basics.hint")} />
-          <CardBody className="space-y-4">
-            <LanguageTabs languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
-            <Field key={`t-${lang}`} label={t("expert.form.title")} required={lang === defaultLang} error={lang === defaultLang ? show("title") : null}>
-              <Input value={tr(lang).title} onChange={(e) => setTr(lang, { title: e.target.value })} maxLength={200} placeholder={t("expert.form.title.ph")} />
-            </Field>
-            <Field key={`s-${lang}`} label={t("expert.form.short")} hint={lang === defaultLang ? undefined : t("expert.form.lang.hint")}>
-              <Textarea rows={3} value={tr(lang).short_description} onChange={(e) => setTr(lang, { short_description: e.target.value })} maxLength={1000} />
-            </Field>
-          </CardBody>
-        </Card>
+        <LanguageTabs languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
+        <Field key={`t-${lang}`} label={t("expert.form.title")} required={lang === defaultLang} error={lang === defaultLang ? show("title") : null}>
+          <Input value={tr(lang).title} onChange={(e) => setTr(lang, { title: e.target.value })} maxLength={200} placeholder={t("expert.form.title.ph")} />
+        </Field>
+        <Field key={`s-${lang}`} label={t("expert.form.short")} hint={lang === defaultLang ? undefined : t("expert.form.lang.hint")}>
+          <Textarea rows={3} value={tr(lang).short_description} onChange={(e) => setTr(lang, { short_description: e.target.value })} maxLength={1000} />
+        </Field>
 
-        <Card>
-          <CardHeader title={t("expert.form.pricing")} />
-          <CardBody className="space-y-4">
-            <Field label={t("expert.form.pricing.type")}>
-              <Select value={f.pricing} onChange={(e) => set("pricing", e.target.value as "hourly" | "fixed")}>
-                <option value="hourly">{t("expert.pricing.hourly")}</option>
-                <option value="fixed">{t("expert.pricing.fixed")}</option>
-              </Select>
-            </Field>
-            <div className="grid grid-cols-[1fr_7rem] gap-2">
-              <Field label={f.pricing === "hourly" ? t("expert.form.rate") : t("expert.form.price")} required error={show("amount")}>
-                <Input inputMode="decimal" value={f.amount} onChange={(e) => set("amount", e.target.value)} />
-              </Field>
-              <Field label={t("expert.form.currency")}>
-                <Select value={f.currency} onChange={(e) => set("currency", e.target.value)}>{currencies.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
-              </Field>
-            </div>
-            <p className="text-sm text-muted">{t("expert.form.quote.note")}</p>
-          </CardBody>
-        </Card>
+        <Tabs value={f.pricing} onChange={(v) => set("pricing", v as "hourly" | "fixed")} items={[{ value: "fixed", label: t("expert.pricing.fixed") }, { value: "hourly", label: t("expert.pricing.hourly") }]} />
+        <div className="grid grid-cols-[1fr_7rem] gap-2.5">
+          <Field label={f.pricing === "hourly" ? t("expert.form.rate") : t("expert.form.price")} required error={show("amount")}>
+            <BoxedInput prefix={symbol} inputMode="decimal" value={f.amount} onChange={(e) => set("amount", e.target.value)} />
+          </Field>
+          <Field label={t("expert.form.currency")}>
+            <FlagSelect title={t("expert.form.currency")} value={f.currency} onChange={(v) => set("currency", v)} options={currencyOpts} />
+          </Field>
+        </div>
+        <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t("expert.form.quote.note")}</p>
 
-        <Card>
-          <CardHeader title={t("expert.form.duration")} />
-          <CardBody className="space-y-4">
-            <Field label={t("expert.form.duration.default")} hint={f.duration ? formatDuration(f.duration, { h: t("expert.unit.h"), min: t("expert.unit.min") }) : undefined} error={show("duration")}>
-              <UnitInput value={f.duration} onChange={(v) => set("duration", v)} />
+        <div>
+          <FieldLabel>{t("expert.form.duration.default")}</FieldLabel>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("expert.form.duration.default")}>
+            {PRESETS.map((m) => <Chip key={m} selected={!otherDuration && f.duration === m} onClick={() => { setOtherDuration(false); set("duration", m) }}>{formatDuration(m, units)}</Chip>)}
+            <Chip selected={otherDuration} onClick={() => setOtherDuration(true)}>{t("expert.form.duration.other")}</Chip>
+          </div>
+          {otherDuration ? <div className="mt-3"><Field label={t("expert.form.duration.default")} hint={f.duration ? formatDuration(f.duration, units) : undefined} error={show("duration")}><UnitInput value={f.duration} onChange={(v) => set("duration", v)} /></Field></div> : show("duration") ? <p role="alert" className="mt-1.5 text-sm text-destructive-text">{show("duration")}</p> : null}
+        </div>
+        {f.pricing === "hourly" ? (
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <Field label={t("expert.form.duration.min")} hint={t("expert.form.optional")} error={show("range")}>
+              <UnitInput allowEmpty value={f.minSession} onChange={(v) => set("minSession", v)} />
             </Field>
-            {f.pricing === "hourly" ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("expert.form.duration.min")} hint={t("expert.form.optional")} error={show("range")}>
-                  <UnitInput allowEmpty value={f.minSession} onChange={(v) => set("minSession", v)} />
-                </Field>
-                <Field label={t("expert.form.duration.max")} hint={t("expert.form.optional")}>
-                  <UnitInput allowEmpty value={f.maxSession} onChange={(v) => set("maxSession", v)} />
-                </Field>
-              </div>
-            ) : null}
-          </CardBody>
-        </Card>
+            <Field label={t("expert.form.duration.max")} hint={t("expert.form.optional")}>
+              <UnitInput allowEmpty value={f.maxSession} onChange={(v) => set("maxSession", v)} />
+            </Field>
+          </div>
+        ) : null}
 
-        <Card>
-          <CardHeader title={t("expert.form.delivery")} />
-          <CardBody className="space-y-4">
-            <Field label={t("expert.form.delivery.mode")}>
-              <Select value={f.fulfillment} onChange={(e) => set("fulfillment", e.target.value as FormState["fulfillment"])}>
-                {(Object.keys(FULFILLMENT_KEYS) as Array<keyof typeof FULFILLMENT_KEYS>).map((k) => <option key={k} value={k}>{t(FULFILLMENT_KEYS[k])}</option>)}
-              </Select>
-            </Field>
-            <Field label={t("expert.form.instructions")} hint={t("expert.form.instructions.hint")} error={publishTried ? instructionsMissing : null}>
-              <Textarea rows={4} value={f.instructions} onChange={(e) => set("instructions", e.target.value)} maxLength={2000} />
-            </Field>
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader title={t("expert.form.rules")} />
-          <CardBody className="space-y-4">
-            <Field label={t("expert.form.lead")} hint={t("expert.form.lead.hint")} error={show("lead")}>
-              <UnitInput value={f.lead} onChange={(v) => set("lead", v)} />
-            </Field>
-            <Field label={t("expert.form.cutoff")} hint={t("expert.form.cutoff.hint")} error={show("cutoff")}>
-              <UnitInput value={f.cutoff} onChange={(v) => set("cutoff", v)} />
-            </Field>
-            <Field label={t("expert.form.timezone")} hint={t("expert.form.timezone.hint")}>
-              <Select value={f.timezone} onChange={(e) => set("timezone", e.target.value)}>{zones.map((z) => <option key={z} value={z}>{z}</option>)}</Select>
-            </Field>
-          </CardBody>
-        </Card>
+        <div>
+          <FieldLabel>{t("expert.form.delivery.mode")}</FieldLabel>
+          <Tabs value={f.fulfillment} onChange={(v) => set("fulfillment", v as FormState["fulfillment"])} items={(Object.keys(FULFILLMENT_KEYS) as Array<keyof typeof FULFILLMENT_KEYS>).map((k) => ({ value: k, label: t(FULFILLMENT_KEYS[k]) }))} />
+        </div>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field label={t("expert.form.lead")} hint={t("expert.form.lead.hint")} error={show("lead")}>
+            <UnitInput value={f.lead} onChange={(v) => set("lead", v)} />
+          </Field>
+          <Field label={t("expert.form.cutoff")} hint={t("expert.form.cutoff.hint")} error={show("cutoff")}>
+            <UnitInput value={f.cutoff} onChange={(v) => set("cutoff", v)} />
+          </Field>
+        </div>
+        <Field label={t("expert.form.timezone")} hint={t("expert.form.timezone.hint")}>
+          <Select value={f.timezone} onChange={(e) => set("timezone", e.target.value)}>{zones.map((z) => <option key={z} value={z}>{z}</option>)}</Select>
+        </Field>
+        <Field label={t("expert.form.instructions")} hint={t("expert.form.instructions.hint")} error={publishTried ? instructionsMissing : null}>
+          <Textarea rows={4} value={f.instructions} onChange={(e) => set("instructions", e.target.value)} maxLength={2000} />
+        </Field>
 
         {savedId && published ? (
-          <Card>
-            <CardBody className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-semibold">{t("expert.form.unpublish.title")}</p>
-                <p className="text-sm text-muted">{t("expert.form.unpublish.body")}</p>
-              </div>
-              <Button variant="secondary" onClick={() => setConfirm(true)}>{t("expert.form.unpublish.action")}</Button>
-            </CardBody>
-          </Card>
+          <Group footer={t("expert.form.unpublish.body")}>
+            <div className="flex items-center justify-between gap-3 p-4">
+              <p className="min-w-0 text-base font-semibold text-ink">{t("expert.form.unpublish.title")}</p>
+              <Button variant="secondary" className="shrink-0" onClick={() => setConfirm(true)}>{t("expert.form.unpublish.action")}</Button>
+            </div>
+          </Group>
         ) : null}
-      </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur md:bottom-0 md:left-[248px]">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <p className="hidden min-w-0 flex-1 truncate text-sm text-muted sm:block" aria-live="polite">{dirty ? t("expert.form.unsaved") : savedId ? t("state.saved") : ""}</p>
-          <Button variant="secondary" className="ml-auto flex-1 sm:flex-none" onClick={() => save(published)} busy={busy === "draft"} disabled={busy !== null || (!dirty && Boolean(savedId))}>
+        <StickyBar shell note={dirty ? t("expert.form.unsaved") : undefined}>
+          <Button variant="secondary" size="lg" onClick={() => save(published)} busy={busy === "draft"} disabled={busy !== null || (!dirty && Boolean(savedId))}>
             {published ? t("action.save") : t("expert.form.save_draft")}
           </Button>
-          {!published ? (
-            <Button className="flex-1 sm:flex-none" onClick={() => save(true)} busy={busy === "publish"} disabled={busy !== null || !live}>
-              {t("expert.form.publish")}
-            </Button>
-          ) : null}
-        </div>
+          {!published ? <Button size="lg" onClick={() => save(true)} busy={busy === "publish"} disabled={busy !== null || !live}>{t("expert.form.publish")}</Button> : null}
+        </StickyBar>
       </div>
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title={t("expert.form.unpublish.confirm")} description={t("expert.form.unpublish.confirm.body")} confirmLabel={t("expert.form.unpublish.action")} cancelLabel={t("action.cancel")} destructive busy={busy === "unpublish"} onConfirm={unpublish} />

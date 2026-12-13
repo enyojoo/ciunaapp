@@ -26,7 +26,7 @@ export function Flag({ code, size = 32, className }: { code: string; size?: numb
   const w = size <= 20 ? 40 : size <= 32 ? 80 : 160
   if (!/^[a-z]{2}$/.test(cc) || failed) return <span aria-hidden className={cn("inline-block shrink-0 rounded-full bg-plate-quiet", className)} style={{ width: size, height: size }} />
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`https://flagcdn.com/w${w}/${cc}.png`} alt="" width={size} height={size} onError={() => setFailed(true)} className={cn("shrink-0 rounded-full object-cover shadow-[inset_0_0_0_1px_rgba(20,22,28,.12)]", className)} />
+  return <img src={`https://flagcdn.com/w${w}/${cc}.png`} alt="" width={size} height={size} style={{ width: size, height: size }} onError={() => setFailed(true)} className={cn("shrink-0 rounded-full object-cover shadow-[inset_0_0_0_1px_rgba(20,22,28,.12)]", className)} />
 }
 
 /** The one place to change region and language: region first, then a searchable language list. Used from More and the sign-in screens. */

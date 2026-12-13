@@ -2,7 +2,8 @@
 import * as React from "react"
 import { AlertCircle, Clock, Icon, MapPin, MessageSquare, Truck, UserRound } from "@ciuna/ui-web"
 import { formatMoneyDisplay } from "@ciuna/shared"
-import { Button, Chip, ConfirmDialog, Field, Input, Select } from "@ciuna/ui-web"
+import { Button, Chip, ConfirmDialog, Field, Input } from "@ciuna/ui-web"
+import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { useGuideText } from "@/lib/carrier-guides"
@@ -58,6 +59,7 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
   const ownLabels = React.useMemo(() => [ownLabel], [ownLabel])
   const [editing, setEditing] = React.useState(false)
   const [form, setForm] = React.useState<Form>(() => formOf(arrangement, currency, ownLabels))
+  const currencyOpts = useCurrencyOptions(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES])
   const [errors, setErrors] = React.useState<Partial<Record<"carrier" | "other" | "fee" | "link", string>>>({})
   const [confirm, setConfirm] = React.useState(false)
   const [guideOpen, setGuideOpen] = React.useState(false)
@@ -118,9 +120,7 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
         <div className="grid grid-cols-[1fr_7rem] gap-3">
           <Field label={`${t("arrange.cost")} (${t("arrange.optional")})`} hint={t("arrange.cost.hint")} error={err("fee")}><Input inputMode="decimal" value={form.fee} onChange={(e) => set({ fee: e.target.value })} /></Field>
           <Field label={t("catalog.field.currency")}>
-            <Select value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-              {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
-            </Select>
+            <FlagSelect title={t("catalog.field.currency")} value={form.currency} onChange={(v) => set({ currency: v })} options={currencyOpts} />
           </Field>
         </div>
         <Field label={t("arrange.eta")}><Input maxLength={120} placeholder={t("arrange.eta.placeholder")} value={form.eta} onChange={(e) => set({ eta: e.target.value })} /></Field>

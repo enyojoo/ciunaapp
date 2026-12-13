@@ -15,6 +15,10 @@ export interface MerchantRow {
   languages: string[]
   /** Communities a store serves (ids in packages/shared/src/hub/communities.ts). Stores only. */
   communities?: string[]
+  /** Cities served (stores) or met in (experts). Absent until seller-where-you-serve.sql has run. */
+  service_cities?: string[]
+  /** One line under an expert's name. */
+  headline?: string | null
   default_language: string
   default_currency: string
   status: string

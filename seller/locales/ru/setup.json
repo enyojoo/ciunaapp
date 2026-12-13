@@ -112,5 +112,10 @@
   "setup.details.title": "Данные бизнеса",
   "setup.docs.note": "Фото или PDF, до 10 МБ каждый. Хранятся в зашифрованном виде.",
   "setup.required": "Обязательно",
-  "setup.doc.hasExpiry": "есть срок действия"
+  "setup.doc.hasExpiry": "есть срок действия",
+  "setup.item.serve": "Где вы работаете",
+  "setup.meta.serve.store": "Города, где вас находят покупатели",
+  "setup.meta.serve.expert": "Где вы встречаетесь с клиентами лично",
+  "setup.item.payout": "Счёт для выплат",
+  "setup.meta.payout": "Не нужен для проверки. Нужен для вывода денег."
 }

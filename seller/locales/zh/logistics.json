@@ -189,5 +189,14 @@
   "arrange.arranged": "配送已安排",
   "arrange.hero.cost": "买家向承运商支付 {amount}",
   "handover.ask": "请向 {name} 索取取货码",
-  "handover.confirmCode": "确认交付"
+  "handover.confirmCode": "确认交付",
+  "serve.title": "服务范围",
+  "serve.placeholder": "添加城市",
+  "serve.add": "添加",
+  "serve.remove": "移除 {city}",
+  "serve.count": "{n} / {max} 个城市",
+  "serve.invalid": "城市名称需为 2 到 60 个字符。",
+  "serve.saved": "城市已保存",
+  "serve.footer": "选择这些城市的顾客会看到你的店铺。结账时显示“此店铺安排 {cities} 的配送”。",
+  "serve.footer.none": "你的城市"
 }

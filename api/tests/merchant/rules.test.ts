@@ -94,3 +94,15 @@ test("communities: a store can set up to five known ids; anything else is reject
   assert.equal(code(() => pickEditable({ communities: "nigerian" }, store)), "COMMUNITIES_INVALID")
   assert.equal(code(() => pickEditable({ communities: ["nigerian"] }, { ...merchant, type: "expert" })), "COMMUNITIES_STORES_ONLY")
 })
+
+test("service cities are trimmed and de-duplicated; the headline is for experts only", () => {
+  const store: any = { ...merchant, type: "store" }
+  const expert: any = { ...merchant, type: "expert" }
+  assert.deepEqual(pickEditable({ service_cities: ["  Moscow ", "moscow", "Saint  Petersburg"] }, store).service_cities, ["Moscow", "Saint Petersburg"])
+  assert.deepEqual(pickEditable({ service_cities: [] }, store).service_cities, [])
+  const code = (fn: () => unknown) => { try { fn() } catch (e) { return (e as MerchantError).code } return null }
+  assert.equal(code(() => pickEditable({ service_cities: ["x"] }, store)), "CITIES_INVALID")
+  assert.equal(code(() => pickEditable({ service_cities: Array.from({ length: 21 }, (_, i) => `City ${i}`) }, store)), "CITIES_INVALID")
+  assert.equal(pickEditable({ headline: "  Immigration lawyer, 12 years " }, expert).headline, "Immigration lawyer, 12 years")
+  assert.equal(code(() => pickEditable({ headline: "Hi" }, store)), "HEADLINE_EXPERTS_ONLY")
+})

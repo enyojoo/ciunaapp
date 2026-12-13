@@ -82,6 +82,8 @@ export async function createMerchant(
   return merchant
 }
 
+const MAX_SERVICE_CITIES = 20
+
 export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
   const patch: Record<string, any> = {}
   for (const key of MERCHANT_EDITABLE_FIELDS) {
@@ -95,6 +97,15 @@ export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
     } else if (key === "communities") {
       assert(merchant.type === "store", "COMMUNITIES_STORES_ONLY")
       assert(Array.isArray(v) && v.length <= MAX_STORE_COMMUNITIES && v.every(isCommunityId) && new Set(v).size === v.length, "COMMUNITIES_INVALID")
+    } else if (key === "service_cities") {
+      assert(Array.isArray(v) && v.length <= MAX_SERVICE_CITIES, "CITIES_INVALID")
+      const cleaned = v.map((c: unknown) => String(c ?? "").trim().replace(/\s+/g, " ")).filter(Boolean)
+      assert(cleaned.every((c: string) => c.length >= 2 && c.length <= 60), "CITIES_INVALID")
+      const seen = new Set<string>()
+      v = cleaned.filter((c: string) => (seen.has(c.toLowerCase()) ? false : (seen.add(c.toLowerCase()), true)))
+    } else if (key === "headline") {
+      assert(merchant.type === "expert", "HEADLINE_EXPERTS_ONLY")
+      v = String(v ?? "").trim().slice(0, 80) || null
     } else if (key === "time_zone") {
       assert(isValidTimeZone(v), "TIME_ZONE_INVALID")
     } else if (key === "default_currency") {
@@ -165,6 +176,8 @@ export async function syncStorefrontFields(merchant: MerchantRow) {
       .eq("merchant_id", merchant.id)
     check(error)
     await mirrorOptional("hub_vendors", merchant.id, { cover_url: merchant.cover_url, time_zone: merchant.time_zone, communities: merchant.communities ?? [] })
+    // Checkout reads these as "This store arranges delivery in <cities>". Skipped until seller-where-you-serve.sql has run.
+    if (merchant.service_cities) await mirrorOptional("hub_vendors", merchant.id, { delivery_request_cities: merchant.service_cities })
   } else {
     const { error } = await db()
       .from("expert_profiles")
@@ -172,6 +185,8 @@ export async function syncStorefrontFields(merchant: MerchantRow) {
       .eq("merchant_id", merchant.id)
     check(error)
     await mirrorOptional("expert_profiles", merchant.id, { languages: merchant.languages, time_zone: merchant.time_zone })
+    if (merchant.service_cities) await mirrorOptional("expert_profiles", merchant.id, { city: merchant.service_cities[0] ?? null })
+    if (merchant.headline !== undefined) await mirrorOptional("expert_profiles", merchant.id, { headline: merchant.headline })
   }
 }
 
@@ -185,7 +200,7 @@ export async function resolveKybProfile(country: string, type: string, tier: num
 }
 
 export async function applicationChecklist(merchant: MerchantRow, answers: Record<string, any> | null) {
-  const items: Array<{ key: string; done: boolean; detail?: string }> = []
+  const items: Array<{ key: string; done: boolean; detail?: string; optional?: boolean }> = []
   const desc = merchant.description?.[merchant.default_language]
   items.push({ key: "profile", done: Boolean(merchant.display_name && desc && desc.trim().length >= 20 && (merchant.contact_email || merchant.contact_phone)) })
   items.push({ key: "logo", done: Boolean(merchant.logo_url) })
@@ -220,7 +235,14 @@ export async function applicationChecklist(merchant: MerchantRow, answers: Recor
     }
   }
   items.push({ key: "first_listing", done: listings > 0 })
-  return { items, complete: items.every((i) => i.done), profile }
+  // Where a store delivers: required for stores once the column exists. Experts may meet only online, so it is optional for them.
+  const cities = merchant.service_cities
+  if (merchant.type === "store") items.push({ key: "service_cities", done: cities === undefined || cities.length > 0 })
+  else items.push({ key: "service_cities", done: true, optional: true } as any)
+  // A payout account is needed to withdraw, not to be reviewed: shown, but it does not block submitting.
+  const payout = await db().from("merchant_payout_methods").select("id", { count: "exact", head: true }).eq("merchant_id", merchant.id)
+  items.push({ key: "payout", done: (payout.count ?? 0) > 0, optional: true } as any)
+  return { items, complete: items.every((i: any) => i.done || i.optional), profile }
 }
 
 export { MerchantError }

@@ -1,7 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark } from "@ciuna/ui-web"
+import { MessageSquare, UserRound, ShieldCheck, Users, Globe, LogOut, ChevronRight, Wallet, Package, Clock, Bell, Star, Landmark, HelpCircle, Lock, FileText } from "@ciuna/ui-web"
 import { Amount, PageHeader, StatusBadge, LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
 import { api } from "@/lib/api"
 import { useQuery } from "@/lib/query"
@@ -11,7 +11,7 @@ import { RegionLanguageRow } from "@/components/region-language"
 import type { Balance, PayoutMethod } from "@/components/earnings/logic"
 import type { ReviewsResponse } from "@/components/reviews/logic"
 
-interface Row { href: string; icon: React.ElementType; label: string; hint?: React.ReactNode; badge?: { text: string; status: string }; show: boolean; /** Already in the sidebar from 768px, so it leaves More there. */ inSidebar?: boolean }
+interface Row { href: string; icon: React.ElementType; label: string; hint?: React.ReactNode; badge?: { text: string; status: string }; /** Unread count: an orange pill. */ count?: number; show: boolean; /** Already in the sidebar from 768px, so it leaves More there. */ inSidebar?: boolean }
 
 export default function MorePage() {
   const { merchant, can, signOut, me } = useSeller()
@@ -22,6 +22,7 @@ export default function MorePage() {
   const earnings = useQuery<{ balances: Balance[] }>(operating && can("earnings") ? "earnings" : null, () => api("/api/merchant/earnings"))
   const methods = useQuery<{ methods: PayoutMethod[] }>(operating && can("payouts") ? "payout-methods" : null, () => api("/api/merchant/payout-methods"))
   const team = useQuery<{ members: unknown[] }>(can("team") ? "more:team" : null, () => api("/api/merchant/team"))
+  const unread = useQuery<{ count: number }>("support:unread", () => api("/api/support/unread", { merchantId: null }), { refreshMs: 60_000 })
   if (!merchant) return null
 
   const top = earnings.data?.balances.slice().sort((a, b) => b.available - a.available)[0]
@@ -45,6 +46,13 @@ export default function MorePage() {
     { href: "/settings/team", icon: Users, label: t("more.team"), show: can("team"), inSidebar: true, hint: team.data ? t(team.data.members.length === 1 ? "more.team.count.one" : "more.team.count", { count: team.data.members.length }) : undefined },
   ]
 
+  const unreadCount = unread.data?.count ?? 0
+  const account: Row[] = [
+    { href: "/support", icon: HelpCircle, label: t("more.support"), show: true, count: unreadCount },
+    { href: "/settings/security", icon: Lock, label: t("more.security"), show: true },
+    { href: "/legal", icon: FileText, label: t("more.legal"), show: true },
+  ]
+
   // The design Group: quiet uppercase title, one white plate (radius 20), rows 56px with a 40px icon tile and a hairline that starts after it.
   const rowCls = "relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-plate-quiet focus-visible:bg-plate-quiet [&+*]:before:absolute [&+*]:before:left-[68px] [&+*]:before:right-0 [&+*]:before:top-0 [&+*]:before:h-px [&+*]:before:bg-hairline"
   const tile = (Icon: React.ElementType) => <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-plate-quiet"><Icon className="size-5" aria-hidden /></span>
@@ -60,6 +68,7 @@ export default function MorePage() {
               {tile(r.icon)}
               <span className="min-w-0 flex-1 text-base font-semibold leading-[22px]">{r.label}</span>
               {r.hint ? <span className="max-w-[40%] truncate text-[15px] font-semibold tabular-nums">{r.hint}</span> : null}
+              {r.count ? <span aria-label={String(r.count)} className="min-w-6 rounded-full bg-primary px-2 py-0.5 text-center text-xs font-bold text-primary-foreground">{r.count}</span> : null}
               {r.badge ? <StatusBadge status={r.badge.status} label={r.badge.text} /> : null}
               <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
             </Link>
@@ -75,6 +84,7 @@ export default function MorePage() {
       <div className="space-y-6">
         {group(t("more.group.business"), business)}
         {group(t("more.group.settings"), settings)}
+        {group(t("more.group.account"), account)}
         <div className="overflow-hidden rounded-[20px] bg-white">
           <RegionLanguageRow className={rowCls} />
           <button type="button" onClick={signOut} className={rowCls}>

@@ -112,5 +112,10 @@
   "setup.details.title": "Business details",
   "setup.docs.note": "Photo or PDF, up to 10 MB each. Stored encrypted.",
   "setup.required": "Required",
-  "setup.doc.hasExpiry": "has an expiry date"
+  "setup.doc.hasExpiry": "has an expiry date",
+  "setup.item.serve": "Where you serve",
+  "setup.meta.serve.store": "Service cities shoppers can find you in",
+  "setup.meta.serve.expert": "Where you meet clients in person",
+  "setup.item.payout": "Payout account",
+  "setup.meta.payout": "Optional for review. Needed to withdraw."
 }

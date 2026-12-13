@@ -189,5 +189,14 @@
   "arrange.arranged": "Доставка оформлена",
   "arrange.hero.cost": "Покупатель платит перевозчику {amount}",
   "handover.ask": "Попросите у {name} код",
-  "handover.confirmCode": "Подтвердить выдачу"
+  "handover.confirmCode": "Подтвердить выдачу",
+  "serve.title": "Где вы работаете",
+  "serve.placeholder": "Добавить город",
+  "serve.add": "Добавить",
+  "serve.remove": "Удалить: {city}",
+  "serve.count": "{n} из {max} городов",
+  "serve.invalid": "Название города: от 2 до 60 символов.",
+  "serve.saved": "Города сохранены",
+  "serve.footer": "Покупатели, выбравшие эти города, видят ваш магазин. При оформлении заказа показывается «Этот магазин организует доставку: {cities}».",
+  "serve.footer.none": "ваши города"
 }

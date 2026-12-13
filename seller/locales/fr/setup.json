@@ -112,5 +112,10 @@
   "setup.details.title": "Détails de l'entreprise",
   "setup.docs.note": "Photo ou PDF, 10 Mo maximum chacun. Stocké chiffré.",
   "setup.required": "Obligatoire",
-  "setup.doc.hasExpiry": "a une date d'expiration"
+  "setup.doc.hasExpiry": "a une date d'expiration",
+  "setup.item.serve": "Où vous servez",
+  "setup.meta.serve.store": "Villes où les clients vous trouvent",
+  "setup.meta.serve.expert": "Où vous rencontrez des clients en personne",
+  "setup.item.payout": "Compte de versement",
+  "setup.meta.payout": "Facultatif pour la validation. Requis pour retirer."
 }

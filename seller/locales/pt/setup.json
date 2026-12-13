@@ -112,5 +112,10 @@
   "setup.details.title": "Dados da empresa",
   "setup.docs.note": "Foto ou PDF, até 10 MB cada. Armazenado com criptografia.",
   "setup.required": "Obrigatório",
-  "setup.doc.hasExpiry": "tem data de validade"
+  "setup.doc.hasExpiry": "tem data de validade",
+  "setup.item.serve": "Onde você atende",
+  "setup.meta.serve.store": "Cidades onde os clientes encontram você",
+  "setup.meta.serve.expert": "Onde você atende clientes pessoalmente",
+  "setup.item.payout": "Conta de repasse",
+  "setup.meta.payout": "Opcional para a análise. Necessária para sacar."
 }

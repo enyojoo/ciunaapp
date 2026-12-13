@@ -3,7 +3,8 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Wallet, Plus } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Field, Input, Select, Sheet, useToast } from "@ciuna/ui-web"
+import { Amount, Banner, Button, Field, Input, Sheet, useToast } from "@ciuna/ui-web"
+import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { currencySymbol, formatMoneyDisplay } from "@ciuna/shared"
 import { PayRow } from "@/components/money/ui"
 import { methodName } from "./data"
@@ -29,6 +30,7 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
   const [error, setError] = React.useState<string | null>(null)
   const [touched, setTouched] = React.useState(false)
 
+  const currencyOpts = useCurrencyOptions(balances.map((b) => b.currency))
   const balance = balances.find((b) => b.currency === currency)
   const available = balance?.available ?? 0
   const min = minPayout[currency] ?? 0
@@ -97,9 +99,7 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
       <div className="space-y-4">
         {balances.length > 1 ? (
           <Field label={t("earnings.withdraw.currency")}>
-            <Select value={currency} onChange={(e) => { setCurrency(e.target.value); setRaw(""); setTouched(false) }}>
-              {balances.map((b) => <option key={b.currency} value={b.currency}>{b.currency}</option>)}
-            </Select>
+            <FlagSelect title={t("earnings.withdraw.currency")} value={currency} onChange={(v) => { setCurrency(v); setRaw(""); setTouched(false) }} options={currencyOpts} />
           </Field>
         ) : null}
 

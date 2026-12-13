@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test"
 
 // One-time setup on a new machine or CI runner: `npx playwright install chromium`
 // Seller runs in mock mode (seller/public/dev-mock.js): no backend needed. `?as=store|expert` picks the merchant type.
-const SELLER_PORT = 3003
+const SELLER_PORT = Number(process.env.SELLER_PORT) || 3003
 // Offline or slow network: point PW_CHROMIUM_PATH at any Chromium binary instead of downloading the pinned one.
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined
 const widths = [375, 768, 1280] as const

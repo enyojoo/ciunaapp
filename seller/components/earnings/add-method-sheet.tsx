@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { Banner, Button, Field, Input, Select, Sheet, useToast } from "@ciuna/ui-web"
+import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
 import { KIND_FIELDS, validateMethodForm, type MethodKind } from "./logic"
@@ -27,6 +28,7 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
 
   const spec = KIND_FIELDS[kind]
   const currencies = spec.currencies ?? (CURRENCIES.includes(currency) ? CURRENCIES : [currency, ...CURRENCIES])
+  const currencyOpts = useCurrencyOptions(currencies)
   const set = (k: string, v: string) => { setDetails((d) => ({ ...d, [k]: v })); setFieldError(null) }
   const errFor = (f: string) => (fieldError?.field === f ? (fieldError.code === "FIELD_REQUIRED" ? t("state.required") : errText(fieldError.code)) : null)
 
@@ -76,9 +78,7 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
           </Select>
         </Field>
         <Field label={t("earnings.methods.currency")} error={errFor("currency")} hint={kind === "sbp" ? t("earnings.methods.sbp.rubOnly") : undefined}>
-          <Select value={currency} onChange={(e) => { setCurrency(e.target.value); setFieldError(null) }} disabled={Boolean(spec.currencies && spec.currencies.length === 1)}>
-            {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Select>
+          <FlagSelect title={t("earnings.methods.currency")} value={currency} onChange={(v) => { setCurrency(v); setFieldError(null) }} disabled={Boolean(spec.currencies && spec.currencies.length === 1)} options={currencyOpts} />
         </Field>
         <Field label={t("earnings.methods.label")} hint={t("earnings.methods.label.hint")}><Input maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} /></Field>
         {spec.required.map((f) => (

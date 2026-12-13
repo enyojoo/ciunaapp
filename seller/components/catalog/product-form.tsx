@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Archive, Bike, Store, Download } from "@ciuna/ui-web"
 import { Banner, Button, ConfirmDialog, Field, Input, Select, Switch, Textarea, cn, useToast } from "@ciuna/ui-web"
+import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
@@ -76,6 +77,7 @@ export function ProductForm({ product }: { product: Product | null }) {
   const currency = merchant?.default_currency ?? "USD"
 
   const [form, setForm] = React.useState<FormState>(() => initial(product, currency, categories[0] ?? "", merchant?.status === "live"))
+  const currencyOpts = useCurrencyOptions(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES])
   const [saved, setSaved] = React.useState(() => JSON.stringify(form))
   const [current, setCurrent] = React.useState<Product | null>(product)
   const [lang, setLang] = React.useState(defaultLang)
@@ -294,9 +296,7 @@ export function ProductForm({ product }: { product: Product | null }) {
                 <Input className={ctl} inputMode="decimal" value={form.sale} onChange={(e) => set("sale", e.target.value)} />
               </Field>
               <Field label={t("catalog.field.currency")}>
-                <Select className={ctl} value={form.currency} onChange={(e) => set("currency", e.target.value)}>
-                  {(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES]).map((c) => <option key={c} value={c}>{c}</option>)}
-                </Select>
+                <FlagSelect title={t("catalog.field.currency")} className={ctl} value={form.currency} onChange={(v) => set("currency", v)} options={currencyOpts} />
               </Field>
             </div>
           </section>

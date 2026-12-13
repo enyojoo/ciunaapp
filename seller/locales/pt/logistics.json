@@ -189,5 +189,14 @@
   "arrange.arranged": "Entrega organizada",
   "arrange.hero.cost": "O comprador paga à transportadora {amount}",
   "handover.ask": "Peça o código a {name}",
-  "handover.confirmCode": "Confirmar entrega"
+  "handover.confirmCode": "Confirmar entrega",
+  "serve.title": "Onde você atende",
+  "serve.placeholder": "Adicionar uma cidade",
+  "serve.add": "Adicionar",
+  "serve.remove": "Remover {city}",
+  "serve.count": "{n} de {max} cidades",
+  "serve.invalid": "O nome de uma cidade deve ter de 2 a 60 caracteres.",
+  "serve.saved": "Cidades salvas",
+  "serve.footer": "Clientes que escolherem estas cidades veem sua loja. No checkout aparece \"Esta loja organiza a entrega em {cities}\".",
+  "serve.footer.none": "suas cidades"
 }

@@ -21,6 +21,12 @@ with checks as (
   union all
   select 'office-queues.sql', 'function office_claim', exists (select 1 from pg_proc where proname = 'office_claim')
   union all
+  -- 26. seller-where-you-serve.sql
+  select 'seller-where-you-serve.sql', 'column ' || c, exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
+    from unnest(array['merchants.service_cities','merchants.headline','hub_vendors.delivery_request_cities','expert_profiles.city']) as c
+  union all
   -- 5. storefront-details.sql
   select 'storefront-details.sql', 'column ' || c, exists (
       select 1 from information_schema.columns

@@ -12,7 +12,7 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { ImageUpload } from "@/components/image-upload"
 
 interface KybTier { tier: 1 | 2; label: string; requirements: { fields: Array<{ key: string; label: string; required: boolean }>; documents: Array<{ kind: string; label: string; required: boolean; expires: boolean }> } }
-interface AppState { status: string; answers: { tier?: number; fields?: Record<string, string> }; checklist: Array<{ key: string; done: boolean; detail?: string }>; ready: boolean; rejectionReason: string | null }
+interface AppState { status: string; answers: { tier?: number; fields?: Record<string, string> }; checklist: Array<{ key: string; done: boolean; detail?: string; optional?: boolean }>; ready: boolean; rejectionReason: string | null }
 interface Doc { id: string; kind: string; file_name: string | null; status: string; reason: string | null; expires_at: string | null }
 
 export default function SetupPage() {
@@ -85,16 +85,19 @@ function SetupPageContent() {
   const submitted = ["in_review", "live", "paused"].includes(merchant.status)
   type Tone = "done" | "review" | "todo" | "fix"
   const docsTone: Tone = hasRejectedDoc || (!done("kyb_documents") && allDocs.some(lapsed)) ? "fix" : done("kyb_documents") ? (hasPendingDoc ? "review" : "done") : "todo"
-  const rows: Array<{ key: string; title: string; meta: string; tone: Tone; href: string }> = [
+  const rows: Array<{ key: string; title: string; meta: string; tone: Tone; href: string; optional?: boolean }> = [
     { key: "profile", title: t("setup.item.profile"), meta: t("setup.meta.profile"), tone: done("profile") ? "done" : "todo", href: "/profile" },
     { key: "logo", title: t("setup.item.logo"), meta: t("setup.meta.logo"), tone: done("logo") ? "done" : "todo", href: "#logo" },
     { key: "details", title: t("setup.item.details"), meta: t("setup.meta.details"), tone: done("tier") && done("kyb_fields") ? "done" : "todo", href: "#verification" },
     { key: "docs", title: t("setup.docs.title"), meta: t("setup.meta.docs"), tone: docsTone, href: "#documents" },
     { key: "listing", title: t(merchant.type === "store" ? "setup.listing.store" : "setup.listing.expert"), meta: t(merchant.type === "store" ? "setup.meta.listing.store" : "setup.meta.listing.expert"), tone: done("first_listing") ? "done" : "todo", href: listingHref },
+    { key: "serve", title: t("setup.item.serve"), meta: t(merchant.type === "store" ? "setup.meta.serve.store" : "setup.meta.serve.expert"), tone: done("service_cities") ? "done" : "todo", href: merchant.type === "store" ? "/catalog/fulfillment" : "/profile", optional: merchant.type !== "store" },
+    { key: "payout", title: t("setup.item.payout"), meta: t("setup.meta.payout"), tone: done("payout") ? "done" : "todo", href: "/earnings/methods", optional: true },
     { key: "submit", title: t("setup.submit.title"), meta: t("setup.meta.submit"), tone: submitted ? "done" : "todo", href: "#submit" },
   ]
-  const doneCount = rows.filter((r) => r.tone === "done").length
-  const badge = (tone: Tone) => <StatusBadge status={{ done: "approved", review: "in_review", todo: "draft", fix: "rejected" }[tone]} label={t({ done: "setup.done", review: "status.in_review", todo: "setup.todo", fix: "setup.fix" }[tone])} />
+  const required = rows.filter((r) => !r.optional)
+  const doneCount = required.filter((r) => r.tone === "done").length
+  const badge = (tone: Tone, optional?: boolean) => optional && tone === "todo" ? <StatusBadge status="draft" label={t("setup.optional")} /> : <StatusBadge status={{ done: "approved", review: "in_review", todo: "draft", fix: "rejected" }[tone]} label={t({ done: "setup.done", review: "status.in_review", todo: "setup.todo", fix: "setup.fix" }[tone])} />
   const go = (href: string) => () => document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" })
 
   return (
@@ -114,12 +117,12 @@ function SetupPageContent() {
           {error ? <Banner tone="destructive" title={error} /> : null}
 
           <div>
-            <p className="mb-1.5 text-[13px] font-medium text-ink-2">{t("setup.progress", { n: doneCount, total: rows.length })}</p>
-            <div className="h-1.5 rounded-[3px] bg-plate-quiet"><div className="h-1.5 rounded-[3px] bg-success" style={{ width: `${(doneCount / rows.length) * 100}%` }} /></div>
+            <p className="mb-1.5 text-[13px] font-medium text-ink-2">{t("setup.progress", { n: doneCount, total: required.length })}</p>
+            <div className="h-1.5 rounded-[3px] bg-plate-quiet"><div className="h-1.5 rounded-[3px] bg-success" style={{ width: `${(doneCount / required.length) * 100}%` }} /></div>
           </div>
 
           <Group>
-            {rows.map((r) => (r.href.startsWith("/") ? <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone)} href={r.href} /> : <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone)} onClick={go(r.href)} />))}
+            {rows.map((r) => (r.href.startsWith("/") ? <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone, r.optional)} href={r.href} /> : <Row key={r.key} title={r.title} meta={r.meta} badge={badge(r.tone, r.optional)} onClick={go(r.href)} />))}
           </Group>
 
           <div id="logo" className="scroll-mt-4">
