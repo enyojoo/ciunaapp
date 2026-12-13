@@ -74,6 +74,25 @@ async function main() {
     process.exit(1)
   }
 
+  const syncRemote = async (source: string) => {
+    const remote = await getPartnerClient(ref.client_id)
+    await applyPartnerClientSnapshot(admin, user.id, ref.client_id, remote)
+    console.log(`${source} partner-clients: OK`)
+    console.log("is_verified_for_sbp:", readVerifiedForSbp(remote))
+    console.log(JSON.stringify(remote, null, 2))
+  }
+
+  try {
+    await syncRemote("GET")
+    console.log("Client already registered on Bitbanker — use KYC bridge in app if verification is still pending.")
+    return
+  } catch (e) {
+    const detail = formatBitbankerApiError(e)
+    if (!/doesnotexist|notfound/i.test(detail)) {
+      console.warn("GET partner-clients before register:", detail)
+    }
+  }
+
   const idempotencyKey = `dev-register-${user.id}-${Date.now()}`
   try {
     const response = await registerPartnerClient(
@@ -84,16 +103,23 @@ async function main() {
     console.log("POST partner-clients: OK")
     console.log("is_verified_for_sbp (register response):", readVerifiedForSbp(response))
   } catch (e) {
-    console.error("POST partner-clients failed:", formatBitbankerApiError(e))
+    const detail = formatBitbankerApiError(e)
+    if (/updateforbidden/i.test(detail)) {
+      console.warn("POST blocked (client exists; passport fields are partner/KYC only). Fetching remote state…")
+      try {
+        await syncRemote("GET")
+        return
+      } catch (getErr) {
+        console.error("GET partner-clients after POST forbidden:", formatBitbankerApiError(getErr))
+        process.exit(1)
+      }
+    }
+    console.error("POST partner-clients failed:", detail)
     process.exit(1)
   }
 
   try {
-    const remote = await getPartnerClient(ref.client_id)
-    await applyPartnerClientSnapshot(admin, user.id, ref.client_id, remote)
-    console.log("GET partner-clients: OK")
-    console.log("is_verified_for_sbp (remote):", readVerifiedForSbp(remote))
-    console.log(JSON.stringify(remote, null, 2))
+    await syncRemote("GET")
   } catch (e) {
     console.warn("GET partner-clients after register:", formatBitbankerApiError(e))
   }

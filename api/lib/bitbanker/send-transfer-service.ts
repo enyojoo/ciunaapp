@@ -2,32 +2,49 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { generateTransactionId } from "@/lib/transaction-id"
 import { roundMoney } from "@/utils/currency"
 import { BitbankerApiError, isTransientBitbankerError } from "./client"
-import { getOrCreateClientRef } from "./db"
+import { applyPartnerClientSnapshot, getOrCreateClientRef } from "./db"
 import { createBitbankerSendInvoice, readSbpQrPayload } from "./invoices"
 import { getOpenQuote } from "./send-quote-service"
 import { SendQuoteError, SEND_QUOTE_ERROR_CODE } from "./send-quote-errors"
 import { bitbankerErrorCode } from "./error-map"
-import { getPartnerClient, readVerifiedForSbp } from "./partner-clients"
+import { getPartnerClient, partnerSbpInvoiceBlockedReason } from "./partner-clients"
 import { assertWithinSbpLimits } from "./sbp-limits"
 
-/** Bitbanker must see a registered partner client with `is_verified_for_sbp` (local DB flags are not enough). */
-async function assertPartnerClientReadyForSbpInvoice(clientId: string, _localVerified: boolean): Promise<void> {
-  try {
-    const remote = await getPartnerClient(clientId)
-    if (readVerifiedForSbp(remote)) return
+function throwForPartnerSbpBlock(reason: "verify" | "checks_pending"): never {
+  if (reason === "verify") {
     throw new SendQuoteError(
       SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
       "Complete identity verification before paying by SBP.",
     )
-  } catch (e) {
-    if (e instanceof SendQuoteError) throw e
-    if (e instanceof BitbankerApiError && bitbankerErrorCode(e) === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
+  }
+  throw new SendQuoteError(
+    SEND_QUOTE_ERROR_CODE.SBP_UNAVAILABLE,
+    "Payment by SBP is temporarily unavailable.",
+  )
+}
+
+function mapBitbankerInvoiceError(e: unknown): never {
+  if (e instanceof SendQuoteError) throw e
+  if (e instanceof BitbankerApiError) {
+    const mapped = bitbankerErrorCode(e)
+    if (mapped === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
       throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
     }
-    throw new SendQuoteError(
-      SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
-      "Complete identity verification before paying by SBP.",
-    )
+    throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_UNAVAILABLE, "Payment by SBP is temporarily unavailable.")
+  }
+  throw e
+}
+
+/** Live partner snapshot — local DB flags alone are not enough for SBP invoices. */
+async function loadPartnerClientForSbpInvoice(clientId: string): Promise<Record<string, unknown>> {
+  try {
+    const remote = await getPartnerClient(clientId)
+    const block = partnerSbpInvoiceBlockedReason(remote)
+    if (block) throwForPartnerSbpBlock(block)
+    return remote
+  } catch (e) {
+    if (e instanceof SendQuoteError) throw e
+    mapBitbankerInvoiceError(e)
   }
 }
 
@@ -85,7 +102,8 @@ export async function acceptSendQuoteAndCreateInvoice(
   const open = await findOpenSbpTransfer(admin, params.userId, quote)
   if (open) return open
 
-  await assertPartnerClientReadyForSbpInvoice(ref.client_id, ref.is_verified_for_sbp)
+  const partner = await loadPartnerClientForSbpInvoice(ref.client_id)
+  await applyPartnerClientSnapshot(admin, params.userId, ref.client_id, partner)
   await assertWithinSbpLimits(admin, params.userId, Number(quote.total_amount), { acknowledgeLastChance: params.acknowledgeLastChance })
 
   const { data: pendingAttempt, error: attemptErr } = await admin
@@ -113,23 +131,7 @@ export async function acceptSendQuoteAndCreateInvoice(
   } catch (e) {
     // A timeout or 5xx leaves the attempt pending: the next try repeats the call with the same Idempotency-Key, which cannot double-create.
     if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", pendingAttempt.id)
-    if (e instanceof BitbankerApiError) {
-      const mapped = bitbankerErrorCode(e)
-      if (mapped === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
-        throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
-      }
-      const bodyCode =
-        e.body && typeof e.body === "object" && !Array.isArray(e.body)
-          ? String((e.body as Record<string, unknown>).code || "")
-          : ""
-      if (bodyCode === "BadRequestParameters") {
-        throw new SendQuoteError(
-          SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
-          "Complete identity verification before paying by SBP.",
-        )
-      }
-    }
-    throw e
+    mapBitbankerInvoiceError(e)
   }
 
   const invoiceId = String(invoice.id ?? "").trim()
@@ -199,7 +201,8 @@ async function finishAttemptFromPendingInvoice(
   idempotencyKey: string,
 ) {
   const ref = await getOrCreateClientRef(admin, userId)
-  await assertPartnerClientReadyForSbpInvoice(ref.client_id, ref.is_verified_for_sbp)
+  const partner = await loadPartnerClientForSbpInvoice(ref.client_id)
+  await applyPartnerClientSnapshot(admin, userId, ref.client_id, partner)
 
   let invoice: Record<string, unknown>
   try {
@@ -213,23 +216,7 @@ async function finishAttemptFromPendingInvoice(
     )) as Record<string, unknown>
   } catch (e) {
     if (!isTransientBitbankerError(e)) await admin.from("bitbanker_payment_attempts").update({ status: "failed" }).eq("id", attempt.id)
-    if (e instanceof BitbankerApiError) {
-      const mapped = bitbankerErrorCode(e)
-      if (mapped === SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED) {
-        throw new SendQuoteError(SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED, "Complete identity verification before paying by SBP.")
-      }
-      const bodyCode =
-        e.body && typeof e.body === "object" && !Array.isArray(e.body)
-          ? String((e.body as Record<string, unknown>).code || "")
-          : ""
-      if (bodyCode === "BadRequestParameters") {
-        throw new SendQuoteError(
-          SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
-          "Complete identity verification before paying by SBP.",
-        )
-      }
-    }
-    throw e
+    mapBitbankerInvoiceError(e)
   }
 
   return finishInvoiceAttempt(admin, quote, userId, attempt, invoice)

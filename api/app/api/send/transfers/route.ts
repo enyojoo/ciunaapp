@@ -30,8 +30,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   try {
     await requireBitbankerEligible(admin, user.id)
   } catch (e: unknown) {
-    const err = e as Error & { status?: number }
-    return createErrorResponse(err.message || "Verification required", err.status ?? 403)
+    const err = e as Error & { status?: number; code?: string }
+    const message = err.message || "Verification required"
+    const code = err.code === "bitbanker_not_verified" ? "sbp_verify_required" : undefined
+    return createErrorResponse(message, err.status ?? 403, code)
   }
 
   const body = await request.json()

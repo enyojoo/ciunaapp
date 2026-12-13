@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { isBitbankerSendVerificationGateEnabled } from "@ciuna/shared"
 import { bitbankerEnvironment, isBitbankerConfigured } from "./config"
-import { getPartnerClient } from "./partner-clients"
+import { getPartnerClient, readVerifiedForSbp } from "./partner-clients"
 import { kycReasonsFrom, type KycReason } from "./kyc-reasons"
 import { applyPartnerClientSnapshot, getOrCreateClientRef, isUserVerifiedForSbp } from "./db"
 
@@ -29,11 +29,19 @@ export async function getEligibilityForUser(
 
   const ref = await getOrCreateClientRef(admin, userId)
 
-  if (options?.refresh) {
+  const pullPartnerSnapshot = async (): Promise<boolean> => {
     try {
       const remote = await getPartnerClient(ref.client_id)
       await applyPartnerClientSnapshot(admin, userId, ref.client_id, remote)
+      return readVerifiedForSbp(remote)
     } catch {
+      return false
+    }
+  }
+
+  if (options?.refresh) {
+    const ok = await pullPartnerSnapshot()
+    if (!ok && !ref.is_verified_for_sbp) {
       return {
         status: "unavailable",
         isVerifiedForSbp: ref.is_verified_for_sbp,
@@ -41,11 +49,12 @@ export async function getEligibilityForUser(
         reasons: [],
       }
     }
+  } else if (!ref.is_verified_for_sbp) {
+    /** Partner may have verified async (IDX / webhook lag); avoid blocking send on stale local flags. */
+    await pullPartnerSnapshot()
   }
 
-  const verified = options?.refresh
-    ? await isUserVerifiedForSbp(admin, userId)
-    : ref.is_verified_for_sbp
+  const verified = await isUserVerifiedForSbp(admin, userId)
 
   if (verified) {
     return { status: "verified", isVerifiedForSbp: true, clientId: ref.client_id, reasons: [] }
@@ -76,7 +85,7 @@ export async function getEligibilityForUser(
 
 export async function requireBitbankerEligible(admin: SupabaseClient, userId: string): Promise<void> {
   if (!isBitbankerSendVerificationGateEnabled()) return
-  const { isVerifiedForSbp, status } = await getEligibilityForUser(admin, userId)
+  const { isVerifiedForSbp, status } = await getEligibilityForUser(admin, userId, { refresh: true })
   if (!isVerifiedForSbp) {
     const err = new Error("Account verification required for send")
     ;(err as Error & { code: string; status: number }).code = "bitbanker_not_verified"
