@@ -1,12 +1,24 @@
 import type { Metadata, Viewport } from "next"
-import { GeistSans } from "geist/font/sans"
-import { GeistMono } from "geist/font/mono"
+import localFont from "next/font/local"
 import { ToastProvider } from "@ciuna/ui-web"
 import { UiStringsBridge } from "@/components/ui-strings-bridge"
 import { I18nProvider } from "@/lib/i18n"
 import { SessionProvider } from "@/lib/session"
 import Script from "next/script"
 import "./globals.css"
+
+/** Onest, the Ciuna typeface (Latin and Cyrillic), same four weights as the app. System fonts cover other scripts. */
+const onest = localFont({
+  src: [
+    { path: "./fonts/Onest_400Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Onest_500Medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/Onest_600SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/Onest_700Bold.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-onest",
+  display: "swap",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "sans-serif"],
+})
 
 export const metadata: Metadata = {
   title: { default: "Ciuna Seller", template: "%s · Ciuna Seller" },
@@ -17,7 +29,7 @@ export const metadata: Metadata = {
   icons: { icon: "https://seeqjiebmrnolcyydewj.supabase.co/storage/v1/object/public/brand/Ciuna%20favicon.png" },
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FAFAF8" }
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#F6F4EF" }
 
 // Design-review demo mode: NEXT_PUBLIC_SELLER_MOCK=1 loads /dev-mock.js (fake session + canned API). Off everywhere else.
 const mock = process.env.NEXT_PUBLIC_SELLER_MOCK === "1"
@@ -26,7 +38,7 @@ const mockRef = mock ? (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/^ht
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning data-supabase-ref={mockRef}>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <body className={`font-sans ${onest.variable}`} suppressHydrationWarning>
         {mock ? <Script src="/dev-mock.js" strategy="beforeInteractive" /> : null}
         <I18nProvider>
           <UiStringsBridge>

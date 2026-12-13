@@ -12,7 +12,7 @@ export function SidePanel({ open, onOpenChange, title, description, children, fo
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/55 backdrop-blur-[2px]" />
-        <Dialog.Content className={cn("fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-xl outline-none sm:max-w-md", className)}>
+        <Dialog.Content className={cn("fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-sheet outline-none sm:max-w-md", className)}>
           <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
             <div className="min-w-0">
               <Dialog.Title className="text-lg font-semibold text-ink">{title}</Dialog.Title>

@@ -63,18 +63,27 @@
 @source "../../packages/ui-web/src";
 
 :root {
-  --background: #FAFAF8;
-  --foreground: #111827;
-  --muted-foreground: #52596B;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --muted-foreground: #4A5060;
   --input: #8A8578;
-  --border: #E8E4DC;
-  --radius: 0.75rem;
+  --border: var(--hairline);
+  --radius: 0.875rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-onest), "Onest", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Design system v2 radii: control 14, card 20, sheet 28. xs 6 and sm 10 are new. */
+  --radius-xs: 6px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  /* Design system v2 shadows */
+  --shadow-raised: 0 1px 2px rgba(20,22,28,0.05), 0 6px 18px rgba(20,22,28,0.06);
+  --shadow-float: 0 2px 4px rgba(20,22,28,0.06), 0 14px 32px rgba(20,22,28,0.14);
+  --shadow-sheet: 0 -8px 40px rgba(20,22,28,0.18);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -82,14 +91,17 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-muted: var(--muted-foreground);
-  --color-subtle: #8A8F9C;
+  --color-subtle: #8A8F9C; /* ink-3: icons and placeholders only */
   --color-hairline: var(--border);
 }
 
 @layer base {
   * { @apply border-hairline; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-background text-foreground antialiased; font-size: 15px; line-height: 1.5; overscroll-behavior-y: none; }
+  body { @apply bg-background text-foreground antialiased;  font-size: 15px; line-height: 1.5; overscroll-behavior-y: none; }
+  /* One icon set: Lucide drawn on a 24px grid, 1.75 stroke, round caps and joins (design-system README, Iconography). */
+  svg.lucide { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  svg.lucide[data-active="true"], [aria-current="page"] > svg.lucide { stroke-width: 2; }
   button, a, [role="tab"], [role="button"] { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }

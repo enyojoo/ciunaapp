@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
         {toasts.map((t) => (
-          <div key={t.id} className={cn("pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg", t.tone === "success" ? "bg-ink text-white" : "bg-destructive text-white")}>
+          <div key={t.id} className={cn("pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-float", t.tone === "success" ? "bg-ink text-white" : "bg-destructive text-white")}>
             {t.tone === "success" ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}
             {t.message}
           </div>

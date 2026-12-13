@@ -15,7 +15,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/55 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           className={cn(
-            "fixed z-50 flex max-h-[90dvh] flex-col bg-white shadow-xl outline-none",
+            "fixed z-50 flex max-h-[90dvh] flex-col bg-white shadow-sheet outline-none",
             "inset-x-0 bottom-0 rounded-t-3xl pb-[env(safe-area-inset-bottom)]",
             "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:pb-0",
           )}
