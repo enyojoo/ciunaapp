@@ -1410,6 +1410,22 @@
       "minutes_other": "{{count}} min",
       "book": "Reservar",
       "perHour": "/h"
+    },
+    "service": {
+      "online": "En línea",
+      "inPerson": "En persona",
+      "both": "En línea o en persona",
+      "onlineBody": "El enlace de la reunión llega tras el pago.",
+      "bothBody": "Eliges en línea o en persona al pagar.",
+      "hourlyNote": "El precio depende de la duración del horario elegido",
+      "how": "Cómo funciona",
+      "price": "Precio",
+      "onRequest": "Precio a consultar",
+      "onRequestBody": "El experto acuerda el precio contigo. Este servicio aún no se puede reservar en línea.",
+      "pickTime": "Elige un horario",
+      "priceFor": "{{price}} por {{minutes}} min",
+      "noTimes": "No hay horarios disponibles ahora",
+      "bookAt": "Reservar · {{when}}"
     }
   },
   "referralLanding": {

@@ -557,6 +557,22 @@
       "minutes_other": "{{count}} min",
       "book": "Reservar",
       "perHour": "/h"
+    },
+    "service": {
+      "online": "Online",
+      "inPerson": "Presencial",
+      "both": "Online ou presencial",
+      "onlineBody": "O link da reunião chega após o pagamento.",
+      "bothBody": "Você escolhe online ou presencial ao finalizar.",
+      "hourlyNote": "O preço segue a duração do horário escolhido",
+      "how": "Como funciona",
+      "price": "Preço",
+      "onRequest": "Preço sob consulta",
+      "onRequestBody": "O especialista combina o preço com você. Este serviço ainda não pode ser reservado online.",
+      "pickTime": "Escolha um horário",
+      "priceFor": "{{price}} por {{minutes}} min",
+      "noTimes": "Sem horários disponíveis agora",
+      "bookAt": "Reservar · {{when}}"
     }
   },
   "transactions": {

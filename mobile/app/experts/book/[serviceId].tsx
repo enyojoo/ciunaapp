@@ -20,9 +20,10 @@ import { useExpertCatalogService } from "@/lib/use-expert-catalog-services"
 import { colors, type as typeSize } from "@/lib/theme"
 
 function ExpertBookBody() {
-  const { serviceId } = useLocalSearchParams<{ serviceId: string }>(),
+  const { serviceId } = useLocalSearchParams<{ serviceId: string; slot?: string }>(),
     { data, loading, error, revalidate } = useExpertSlots(serviceId),
-    [slotId, setSlotId] = useState(""),
+    { slot: slotParam } = useLocalSearchParams<{ slot?: string }>(),
+    [slotId, setSlotId] = useState(String(slotParam || "")),
     [chosen, setChosen] = useState<ExpertSlot | null>(null),
     svc = useExpertCatalogService(serviceId).data,
     { showError } = useToast(),

@@ -557,6 +557,22 @@
       "minutes_other": "{{count}} 分钟",
       "book": "预约",
       "perHour": "/小时"
+    },
+    "service": {
+      "online": "线上",
+      "inPerson": "线下面对面",
+      "both": "线上或线下",
+      "onlineBody": "付款后会收到会议链接。",
+      "bothBody": "结账时选择线上或线下。",
+      "hourlyNote": "价格随所选时段长度而定",
+      "how": "如何进行",
+      "price": "价格",
+      "onRequest": "价格面议",
+      "onRequestBody": "专家将与你商定价格。此服务暂时无法在线预约。",
+      "pickTime": "选择时间",
+      "priceFor": "{{minutes}} 分钟 {{price}}",
+      "noTimes": "暂无可预约时间",
+      "bookAt": "预约 · {{when}}"
     }
   },
   "transactions": {

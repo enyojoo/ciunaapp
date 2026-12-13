@@ -239,6 +239,7 @@ export type ExpertCatalogService = {
   title: string
   short_description?: string | null
   fulfillment_type?: string | null
+  meeting_instructions?: string | null
   pricing_type?: string
   hourly_rate?: number | null
   hourly_currency?: string | null
@@ -254,6 +255,7 @@ export type ExpertCatalogService = {
     category?: string | null
     main_category?: string | null
     is_verified?: boolean
+    city?: string | null
   }
 }
 

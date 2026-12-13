@@ -25,7 +25,7 @@ Every customer-app route now has a card.
 | Category and listing pages | `hub/[slug]/c|stores|products`, `experts/c` | `MobileBrowse` |
 | Send (amount, recipient, review, pay) | `send` | `MobileSend` |
 | Experts directory, profile, booking | `experts/*` | `MobileExperts` |
-| Expert service page | `experts/s/[serviceId]` | `MobileBrowse` |
+| Expert service page | `experts/s/[serviceId]` | `MobileExpertService` |
 | Activity, order detail, transfer detail | `(app)/activities`, `orders/[id]` | `MobileActivity` |
 | Search | `search` | `MobileSearch` |
 | Inbox, chat, notifications | `notifications`, `orders/[id]/chat` | `MobileInbox` |

@@ -557,6 +557,22 @@
       "minutes_other": "{{count}} min",
       "book": "Book",
       "perHour": "/hr"
+    },
+    "service": {
+      "online": "Online",
+      "inPerson": "In person",
+      "both": "Online or in person",
+      "onlineBody": "The meeting link arrives after payment.",
+      "bothBody": "You choose online or in person when you check out.",
+      "hourlyNote": "Price follows the length of the time you pick",
+      "how": "How it works",
+      "price": "Price",
+      "onRequest": "Price on request",
+      "onRequestBody": "The expert agrees the price with you. This service cannot be booked online yet.",
+      "pickTime": "Pick a time",
+      "priceFor": "{{price}} for {{minutes}} min",
+      "noTimes": "No open times right now",
+      "bookAt": "Book · {{when}}"
     }
   },
   "transactions": {

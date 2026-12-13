@@ -1,0 +1,41 @@
+<!-- @dsCard group="Mobile" height=1040 width=1360 subtitle="Service page by kind: online fixed price, in person, hourly, no open times, price on request. Times are on the page" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MobileExpertService — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+
+var Head = function (title, expert) { return D(null, { display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 20px 0' }, h('h1', { style: { fontSize: 22, fontWeight: 700, margin: 0 } }, title), D(null, { display: 'flex', alignItems: 'center', gap: 8 }, h(C.Avatar, { name: expert, size: 28 }), h('span', { style: { fontSize: 15, fontWeight: 500 } }, expert), h(C.Icon, { name: 'check', size: 14 }))); };
+var Price = function (p, meta) { return D(null, { padding: '4px 20px 0' }, h('div', { style: { fontSize: 24, fontWeight: 700 } }, p), h('div', { className: 'cn-row-meta' }, meta)); };
+var H2 = function (t) { return D('cn-sh', null, h('h2', null, t)); };
+var Days = function (on) { return D('cn-hscroll', null, ['Mon 8', 'Tue 9', 'Wed 10', 'Thu 11', 'Fri 12'].map(function (d, i) { return h('button', { key: i, className: 'cn-chip' + (i === on ? ' is-selected' : ''), disabled: i === 0, style: { flexDirection: 'column', gap: 0, height: 56 } }, d); })); };
+var Times = function (on) { return Pad({ gap: 12 }, h('div', { className: 'cn-row-meta' }, 'Your time · MSK (UTC+3). Anna: same time zone.'), D(null, { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }, ['10:00', '11:30', '14:00', '15:30', '17:00'].map(function (t, i) { return h('button', { key: i, className: 'cn-chip' + (i === on ? ' is-selected' : ''), style: { justifyContent: 'center' } }, t); }))); };
+var How = function (title, body) { return Pad(null, h(C.Group, null, h(C.ListRow, { title: title, meta: body, chevron: false }))); };
+
+mount(Row3(
+ h(C.Phone, { caption: 'Online, fixed price. Title and expert, the price with the session length, a short description, How it works (the meeting link arrives after payment), then the times on the page. The sticky bar names the time and books it.' }, h(C.Header, { back: true, title: '' }),
+  Sc({ gap: 14 }, Head('Residence permit consultation', 'Anna Petrova'), Price('₽2,400', '60 min'), Pad(null, D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, 'A video call to review your documents and plan the steps.')), H2('How it works'), How('Online', 'The meeting link arrives after payment.'), H2('Pick a time'), Days(1), Times(0)),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Book · Tue 9, 10:00'))),
+ h(C.Phone, { caption: 'In person. How it works says where: the expert\'s city and the meeting instructions, or that the expert shares the place after payment. No address is asked from the buyer.' }, h(C.Header, { back: true, title: '' }),
+  Sc({ gap: 14 }, Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'Meets in Moscow · Tverskaya 12, second floor. Exact location is confirmed after booking.'), H2('Pick a time'), Days(2), Times(1)),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Book · Wed 10, 11:30'))),
+ h(C.Phone, { caption: 'Hourly. The price is per hour and the page says it follows the length of the time chosen. After a time is picked the bar hint shows that time\'s price. A service offering both ways says the buyer chooses online or in person at checkout.' }, h(C.Header, { back: true, title: '' }),
+  Sc({ gap: 14 }, Head('Immigration consultation', 'Anna Petrova'), Price('₽1,500/hr', '60 min · Price follows the length of the time you pick'), H2('How it works'), How('Online or in person', 'You choose online or in person when you check out. Meets in Moscow.'), H2('Pick a time'), Days(1), Times(2)),
+  h(C.StickyBar, { note: '₽1,500 for 60 min' }, h(C.Button, { size: 'lg' }, 'Book · Tue 9, 14:00'))),
+ h(C.Phone, { caption: 'No open times: the times area becomes "No open times right now" with Notify me (one push when times appear) and the bar stays disabled. A price-on-request service has no times and no bar: it says the expert agrees the price and that it cannot be booked online yet.' }, h(C.Header, { back: true, title: '' }),
+  Sc({ gap: 14 }, Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'The expert shares the place after payment.'), H2('Pick a time'), Pad(null, D('cn-note', null, h('b', null, 'No open times right now'), h('span', null, 'Get a notification when this expert opens new times.')), h(C.Button, { size: 'lg' }, 'Notify me')), H2('Price on request'), How('Price on request', 'The expert agrees the price with you. This service cannot be booked online yet.')),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', disabled: true }, 'Choose a time')))
+));
+
+</script>
+</body></html>

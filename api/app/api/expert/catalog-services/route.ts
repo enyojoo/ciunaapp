@@ -3,17 +3,17 @@ import { createServerClient } from "@/lib/supabase"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { EXPERT_CATALOG_JSON_CACHE_CONTROL } from "@/lib/expert-http-cache"
 
-const PROFILE_FIELDS = "id, slug, display_name, image_url, category, main_category, is_published, is_verified"
+const PROFILE_FIELDS = "id, slug, display_name, image_url, category, main_category, is_published, is_verified, city"
 const PROFILE_FIELDS_BASE = "id, slug, display_name, image_url, category, is_published"
 
 const SERVICE_FIELDS_BASE =
   "id, expert_profile_id, title, short_description, sort_order, is_published, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency, package_label, default_duration_minutes, min_session_minutes, max_session_minutes, created_at"
 
-const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type`
+const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type, meeting_instructions`
 
 function isMissingFulfillmentColumnError(err: { message?: string } | null): boolean {
   const m = String(err?.message || "").toLowerCase()
-  if (!m.includes("fulfillment_type")) return false
+  if (!m.includes("fulfillment_type") && !m.includes("meeting_instructions")) return false
   return (
     m.includes("does not exist") ||
     m.includes("schema cache") ||
@@ -32,6 +32,8 @@ type CatalogExpertSummary = {
   main_category: string | null
   /** From expert_profiles.is_verified (set when the merchant is live and has passed KYB); false until the column exists. */
   is_verified: boolean
+  /** Where in-person sessions happen (expert_profiles.city); null until it is filled in. */
+  city: string | null
 }
 
 type CatalogServiceRow = {
@@ -41,6 +43,7 @@ type CatalogServiceRow = {
   short_description: string | null
   sort_order: number | null
   fulfillment_type?: string | null
+  meeting_instructions?: string | null
   pricing_type: string
   hourly_rate: number | null
   hourly_currency: string | null
@@ -59,7 +62,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
     .from("expert_profiles")
     .select(PROFILE_FIELDS)
     .eq("is_published", true)
-  if (pErr && /is_verified|main_category|does not exist|schema cache/i.test(String(pErr.message))) {
+  if (pErr && /is_verified|main_category|city|does not exist|schema cache/i.test(String(pErr.message))) {
     // The storefront-details migration has not been applied yet: fall back to the old columns.
     const retry = await server.from("expert_profiles").select(PROFILE_FIELDS_BASE).eq("is_published", true)
     profiles = retry.data as typeof profiles
@@ -107,6 +110,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
       short_description: r.short_description != null ? String(r.short_description) : null,
       sort_order: r.sort_order != null ? Number(r.sort_order) : null,
       fulfillment_type: r.fulfillment_type != null ? String(r.fulfillment_type) : "online",
+      meeting_instructions: r.meeting_instructions != null ? String(r.meeting_instructions) : null,
       pricing_type: String(r.pricing_type ?? ""),
       hourly_rate: r.hourly_rate != null ? Number(r.hourly_rate) : null,
       hourly_currency: r.hourly_currency != null ? String(r.hourly_currency) : null,
@@ -123,6 +127,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
         category: prof.category != null ? String(prof.category) : null,
         main_category: (prof as Record<string, unknown>).main_category != null ? String((prof as Record<string, unknown>).main_category) : null,
         is_verified: Boolean((prof as Record<string, unknown>).is_verified),
+        city: (prof as Record<string, unknown>).city != null ? String((prof as Record<string, unknown>).city) : null,
       },
     })
   }
