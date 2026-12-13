@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useRouter } from "expo-router"
+import { useNavigation, useRouter } from "expo-router"
 import * as ImagePicker from "expo-image-picker"
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
@@ -22,6 +22,8 @@ import { colors, radius, type as typeSize, ui } from "@/lib/theme"
 export default function ProfileScreen() {
   const { t } = useTranslation("app")
   const router = useRouter()
+  const navigation = useNavigation()
+  const [leaveAction, setLeaveAction] = useState<unknown>(null)
   const { profile, refreshProfile } = useAuth()
   const { showError, showSuccess } = useToast()
 
@@ -43,6 +45,15 @@ export default function ProfileScreen() {
   const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || t("profile.notSet")
 
   const dirty = firstName.trim() !== (profile?.first_name || "") || lastName.trim() !== (profile?.last_name || "") || phone.trim() !== (profile?.phone || "")
+  // Leaving with unsaved edits asks first, so a stray back never loses them.
+  useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- beforeRemove is not in expo-router's typed event map
+    return (navigation as any).addListener("beforeRemove", (e: { preventDefault: () => void; data: { action: unknown } }) => {
+      if (!dirty || saving) return
+      e.preventDefault()
+      setLeaveAction(e.data.action)
+    })
+  }, [navigation, dirty, saving])
   const phoneOk = !phone.trim() || /^\+?[0-9 ()\-]{7,20}$/.test(phone.trim())
   const save = async () => {
     if (!profile?.id || !phoneOk) return
@@ -194,6 +205,20 @@ export default function ProfileScreen() {
         }}
         onSelect={handlePhotoAction}
         onClose={() => setPhotoSheetOpen(false)}
+      />
+      <ConfirmDialog
+        open={leaveAction !== null}
+        title={t("profile.discardTitle", { defaultValue: "Discard changes?" })}
+        description={t("profile.discardBody", { defaultValue: "Your edits have not been saved." })}
+        confirmLabel={t("profile.discard", { defaultValue: "Discard" })}
+        cancelLabel={t("profile.keepEditing", { defaultValue: "Keep editing" })}
+        destructive
+        onCancel={() => setLeaveAction(null)}
+        onConfirm={() => {
+          const a = leaveAction
+          setLeaveAction(null)
+          if (a) navigation.dispatch(a as never)
+        }}
       />
       <ConfirmDialog
         open={confirm === "photo"}

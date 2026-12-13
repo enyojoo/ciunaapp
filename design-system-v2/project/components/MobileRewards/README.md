@@ -4,3 +4,5 @@ Favourites by type (stores, products, experts) with ink hearts, red when saved; 
 **As built.** **Invite friends:** the code is the hero (eyebrow "Your code", Copy and Share buttons, the reward rule beneath); two tiles, Friends joined and Earned (lifetime); then the share link with QR and the tiered commission rules, the withdrawable balance with Withdraw, and a History group (avatar, name, completed transfers and "rewards until", earnings). **Profile:** always editable, no Edit mode; photo with Change photo, first name, last name, email (read-only, "contact support to change"), phone; a sticky Save changes bar that enables only when something changed; Delete account sits last. **Not built:** a code check when changing email or phone (email change goes through support), the "+7" phone prefix, and the Favourites 2-column grid (Favourites is still a list with swipe to remove).
 
 **Favourites, as built.** The Stores, Products and Experts tabs each show the same two-column cards used in browsing, with the heart to remove (no swipe).
+
+**Profile, leaving with edits.** Going back with unsaved changes asks "Discard changes?" (Keep editing or Discard).

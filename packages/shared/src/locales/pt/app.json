@@ -342,7 +342,19 @@
     "noStoresForFilter": "Nenhuma loja para esta cidade ou comunidade. Tente outra.",
     "storesFor": "Lojas para {{city}}",
     "noCityTitle": "Cidade não encontrada",
-    "clearSearch": "Limpar busca"
+    "clearSearch": "Limpar busca",
+    "filters": {
+      "title": "Filtros",
+      "how": "Como receber",
+      "any": "Qualquer",
+      "pickup": "Retirada",
+      "delivery": "Pedido de entrega",
+      "sort": "Ordenar",
+      "recommended": "Recomendados",
+      "rating": "Mais bem avaliados",
+      "show": "Mostrar {{count}} lojas",
+      "reset": "Redefinir"
+    }
   },
   "assistant": {
     "title": "Assistente",
@@ -1164,7 +1176,10 @@
     "deleting": "Excluindo...",
     "emailHint": "Enviamos seus recibos aqui. Para alterar, fale com o suporte.",
     "phoneInvalid": "Informe um telefone com o código do país, por exemplo +55 11 91234-5678.",
-    "saveChanges": "Salvar alterações"
+    "saveChanges": "Salvar alterações",
+    "discardTitle": "Descartar alterações?",
+    "discardBody": "Suas edições não foram salvas.",
+    "keepEditing": "Continuar editando"
   },
   "verification": {
     "hubTitle": "Verificação",
@@ -1782,7 +1797,8 @@
     "cancelPaidBody": "Você recebe {{total}} de volta na forma de pagamento usada. Pode levar alguns dias.",
     "cancelUnpaidBody": "Você não pagou, então não será cobrado.",
     "buyAgain": "Comprar novamente",
-    "buyAgainFailed": "Alguns itens não estão disponíveis agora."
+    "buyAgainFailed": "Alguns itens não estão disponíveis agora.",
+    "payBy": "Pague até {{time}}. Depois disso o pedido é liberado."
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",

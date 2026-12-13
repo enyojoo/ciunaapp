@@ -1132,6 +1132,11 @@ export function MarketplaceOrderView({
           <View style={styles.zoneBanner} accessibilityRole="alert">
             <Text style={styles.zoneTitle}>{t("marketplace.completePaymentTitle", { defaultValue: "Complete your payment" })}</Text>
             <Text style={styles.zoneBody}>{t("marketplace.completePaymentBody", { total: formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency), defaultValue: "Pay {{total}} below to place this order." })}</Text>
+            {Number.isFinite(Date.parse(order.payment_deadline)) ? (
+              <Text style={styles.zoneBody}>
+                {t("marketplace.payBy", { time: new Date(order.payment_deadline).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }), defaultValue: "Pay by {{time}}. After that the order is released." })}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         <OrderStatusHeader

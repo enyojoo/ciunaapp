@@ -29,6 +29,7 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useLocationCity, useLocationFilter } from "@/lib/location"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
 import { CommunityChips } from "@/components/community-chips"
+import { FiltersControl, NO_FILTERS, applyStoreFilters, type CatalogFilters } from "@/components/catalog-filters"
 import { HubCategoryRow, useHubCategoryCounts } from "@/components/hub-categories"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { colors, textStyles, type as typeSize } from "@/lib/theme"
@@ -57,7 +58,10 @@ export default function HubLineCatalog() {
   )
   const allProducts = data?.products || []
   const allVendors = data?.vendors || []
-  const { vendors, products } = useLocationFilter(allVendors, allProducts)
+  const located = useLocationFilter(allVendors, allProducts)
+  const [filters, setFilters] = useState<CatalogFilters>(NO_FILTERS)
+  const vendors = useMemo(() => applyStoreFilters(located.vendors, filters), [located.vendors, filters])
+  const products = useMemo(() => (filters.how === "any" ? located.products : located.products.filter((p) => !p.vendor_id || vendors.some((v) => v.id === p.vendor_id))), [located.products, vendors, filters.how])
 
   useFocusRevalidate(revalidate)
   useRevalidateOnForeground(revalidate)
@@ -106,6 +110,11 @@ export default function HubLineCatalog() {
         </View>
       ) : null}
       {marketplace ? <CommunityChips /> : null}
+      {marketplace ? (
+        <View style={styles.filtersRow}>
+          <FiltersControl vendors={located.vendors} value={filters} onChange={setFilters} />
+        </View>
+      ) : null}
       {marketplace && noStoreDelivers(vendors) && line === "food" ? (
         <View style={styles.noDelivery} accessibilityRole="alert">
           <Text style={styles.noDeliveryTitle}>{t("hub.noDeliveryTitle", { defaultValue: "No stores deliver yet" })}</Text>
@@ -194,6 +203,7 @@ const styles = StyleSheet.create({
   noDeliveryTitle: { fontSize: typeSize.label, fontWeight: "700", color: colors.warningText },
   noDeliveryBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.warningText },
   flex: { flex: 1 },
+  filtersRow: { marginBottom: 12 },
   storesBlock: {
     marginTop: 8, marginBottom: 16 },
   storesRail: { gap: 12, paddingHorizontal: 20, paddingBottom: 4 },
