@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { ChevronRight } from "lucide-react-native"
@@ -6,8 +6,10 @@ import { useTranslation } from "react-i18next"
 import { hubServiceLineShellLabels } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { EmptyState } from "@/components/empty-state"
-import { ExpertFeaturedChip, ExpertFeaturedSkeleton, ExpertServiceCard, ExpertServiceSkeleton } from "@/components/expert-catalog"
-import { ExpertCategoryGrid, useCategoryCounts } from "@/components/expert-categories"
+import { ExpertPersonCard, ExpertServiceRow } from "@/components/expert-catalog"
+import { useCategoryCounts } from "@/components/expert-categories"
+import { MAIN_CATEGORIES, expertMainCategory, serviceMainCategory, type MainCategoryId } from "@/lib/expert-category"
+import { ChipRow } from "@/components/ui/chip"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { Skeleton } from "@/components/ui"
 import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
@@ -50,6 +52,17 @@ export default function ExpertsDirectory() {
   )
   const loading = (loadingProfiles && profiles.length === 0) || (loadingServices && services.length === 0)
 
+  const [cat, setCat] = useState<MainCategoryId | "all">("all")
+  const chips = useMemo(
+    () => [
+      { id: "all" as const, label: t("experts.discover.all", { defaultValue: "All" }) },
+      ...MAIN_CATEGORIES.filter((c) => { const n = counts.get(c.id); return n && (n.experts > 0 || n.services > 0) }).map((c) => ({ id: c.id, label: t(`experts.cat.${c.id}.title`, { defaultValue: c.id }) })),
+    ],
+    [counts, t],
+  )
+  const shownFeatured = cat === "all" ? featured : featured.filter((p) => expertMainCategory(p) === cat)
+  const shownServices = (cat === "all" ? services : services.filter((s) => serviceMainCategory(s) === cat)).slice(0, SERVICES_PREVIEW)
+
   return (
     <HubLinePageShell
       title={labels.title}
@@ -58,70 +71,54 @@ export default function ExpertsDirectory() {
       searchLine="experts"
       locationPicker
     >
-      <View style={styles.block}>
-        <Text style={styles.heading}>{t("experts.discover.needHeading", { defaultValue: "What do you need?" })}</Text>
-        {loading ? (
-          <View style={styles.skeletonGrid}>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} width="48.6%" height={68} rounded={radius.card} />
-            ))}
-          </View>
-        ) : profiles.length === 0 && services.length === 0 ? (
-          <EmptyState title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
-        ) : (
-          <ExpertCategoryGrid counts={counts} />
-        )}
-      </View>
-
-      {loading || featured.length > 0 ? (
+      {/* MobileExperts: need chips, featured people, then services as rows. */}
+      {loading ? (
         <View style={styles.block}>
-          <View style={styles.head}>
-            <Text style={styles.heading}>{t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })}</Text>
-            {profiles.length > 0 ? (
-              <Pressable
-                onPress={() => router.push("/experts/browse" as never)}
-                hitSlop={8}
-                style={styles.seeAllHit}
-                accessibilityRole="button"
-                accessibilityLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })}
-              >
-                <Text style={styles.seeAll}>{t("hub.expertsSeeAll", { defaultValue: "All experts" })}</Text>
-                <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
-              </Pressable>
-            ) : null}
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} style={styles.bleed}>
-            {loadingProfiles && profiles.length === 0
-              ? Array.from({ length: 3 }).map((_, i) => <ExpertFeaturedSkeleton key={i} />)
-              : featured.map((ex) => <ExpertFeaturedChip key={ex.id} expert={ex} />)}
-          </ScrollView>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} width="100%" height={84} rounded={radius.card} />
+          ))}
         </View>
-      ) : null}
-
-      {loading || services.length > 0 ? (
-        <View style={styles.block}>
-          <View style={styles.head}>
-            <Text style={styles.heading}>{t("experts.discover.servicesHeading", { defaultValue: "Services" })}</Text>
-            {services.length > 0 ? (
-              <Pressable
-                onPress={() => router.push("/experts/services" as never)}
-                hitSlop={8}
-                style={styles.seeAllHit}
-                accessibilityRole="button"
-                accessibilityLabel={t("experts.discover.allServices", { defaultValue: "All services" })}
-              >
-                <Text style={styles.seeAll}>{t("experts.discover.allServices", { defaultValue: "All services" })}</Text>
-                <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
-              </Pressable>
-            ) : null}
+      ) : profiles.length === 0 && services.length === 0 ? (
+        <EmptyState title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
+      ) : (
+        <>
+          <View style={styles.bleed}>
+            <ChipRow options={chips} value={cat} onChange={setCat} accessibilityLabel={t("experts.discover.needHeading", { defaultValue: "What do you need?" })} />
           </View>
-          <View style={styles.grid}>
-            {loadingServices && services.length === 0
-              ? Array.from({ length: 4 }).map((_, i) => <ExpertServiceSkeleton key={i} />)
-              : services.slice(0, SERVICES_PREVIEW).map((s) => <ExpertServiceCard key={s.id} service={s} />)}
-          </View>
-        </View>
-      ) : null}
+          {shownFeatured.length > 0 ? (
+            <View style={styles.block}>
+              <View style={styles.head}>
+                <Text style={styles.heading}>{t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })}</Text>
+                <Pressable onPress={() => router.push("/experts/browse" as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button" accessibilityLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })}>
+                  <Text style={styles.seeAll}>{t("hub.expertsSeeAll", { defaultValue: "All experts" })}</Text>
+                  <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+              <View style={styles.people}>
+                {shownFeatured.slice(0, 4).map((ex) => (
+                  <ExpertPersonCard key={ex.id} expert={ex} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {shownServices.length > 0 ? (
+            <View style={styles.block}>
+              <View style={styles.head}>
+                <Text style={styles.heading}>{t("experts.discover.servicesHeading", { defaultValue: "Services" })}</Text>
+                <Pressable onPress={() => router.push("/experts/services" as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button" accessibilityLabel={t("experts.discover.allServices", { defaultValue: "All services" })}>
+                  <Text style={styles.seeAll}>{t("experts.discover.allServices", { defaultValue: "All services" })}</Text>
+                  <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+              <View style={styles.svcGroup}>
+                {shownServices.map((s, i) => (
+                  <ExpertServiceRow key={s.id} service={s} last={i === shownServices.length - 1} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </>
+      )}
     </HubLinePageShell>
   )
 }
@@ -133,7 +130,9 @@ const styles = StyleSheet.create({
   seeAllHit: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 2, paddingLeft: 12 },
   seeAll: { fontSize: typeSize.listTitle, fontWeight: "600", color: colors.primaryText },
   // Rows that run to the screen edge inside the padded page.
-  bleed: { marginHorizontal: -20 },
+  bleed: { marginHorizontal: -20, marginBottom: 12 },
+  people: { gap: 10 },
+  svcGroup: { borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden" },
   strip: { gap: 12, paddingHorizontal: 20, paddingVertical: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   skeletonGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },

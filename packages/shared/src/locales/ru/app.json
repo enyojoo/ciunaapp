@@ -335,7 +335,8 @@
     "vendorProductCount_few": "{{count}} товара",
     "vendorProductCount_many": "{{count}} товаров",
     "vendorProductCount_other": "{{count}} товара",
-    "noStoresForFilter": "В этом городе или сообществе магазинов нет. Выберите другой вариант."
+    "noStoresForFilter": "В этом городе или сообществе магазинов нет. Выберите другой вариант.",
+    "storesFor": "Магазины: {{city}}"
   },
   "assistant": {
     "title": "Ассистент",
@@ -1345,7 +1346,8 @@
       "from": "От {{price}}",
       "fromPerHour": "От {{price}}/ч",
       "customQuote": "Цена по запросу",
-      "nextAvailable": "Ближайшее: {{when}}"
+      "nextAvailable": "Ближайшее: {{when}}",
+      "sessions": "{{count}} сессий"
     },
     "discover": {
       "needHeading": "Что вам нужно?",

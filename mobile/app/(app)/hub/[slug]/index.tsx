@@ -3,7 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
 import { ChevronRight } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
-import { hubServiceLineShellLabels } from "@ciuna/shared"
+import { hubServiceLineShellLabels, ruCityLabel } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { CatalogProducts } from "@/components/catalog-products"
 import { EmptyState } from "@/components/empty-state"
@@ -26,9 +26,10 @@ import {
   isHubSendSlug,
 } from "@/lib/hub"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
-import { useLocationFilter } from "@/lib/location"
+import { useLocationCity, useLocationFilter } from "@/lib/location"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
-import { HubCategoryGrid, useHubCategoryCounts } from "@/components/hub-categories"
+import { CommunityChips } from "@/components/community-chips"
+import { HubCategoryRow, useHubCategoryCounts } from "@/components/hub-categories"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { colors, textStyles, type as typeSize } from "@/lib/theme"
 
@@ -71,96 +72,73 @@ export default function HubLineCatalog() {
   const [category, setCategory] = useState("")
   const storesLoading = loading && vendors.length === 0
 
+  const city = useLocationCity().city
+  const { i18n: i18nx } = useTranslation()
+  const cityName = city ? ruCityLabel(city, i18nx.language || "en") : ""
+
+  const storesGrid = storesLoading ? (
+    <View style={styles.storesGrid}>
+      {Array.from({ length: 4 }).map((_, i) => (
+        <StoreGridSkeleton key={i} />
+      ))}
+    </View>
+  ) : vendors.length === 0 && error ? (
+    <LoadError onRetry={() => void revalidate()} />
+  ) : vendors.length === 0 ? (
+    <Text style={styles.storesEmpty}>
+      {allVendors.length > 0 ? t("hub.noStoresForFilter") : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })}
+    </Text>
+  ) : (
+    // Two-column cards (MobileCatalog): each says how the store gets orders to you.
+    <View style={styles.storesGrid}>
+      {vendors.map((v) => (
+        <StoreGridCard key={v.id} vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />
+      ))}
+    </View>
+  )
+
+  // Food home is the stores (MobileCatalog); Mart home is the product grid under a row of categories.
   const catalog = (
     <>
-      {marketplace ? <SearchEntryField line={line as "food" | "mart"} embedded /> : null}
-      {/* Meal types (Food) or categories (Mart), all visible at once, then stores. */}
-      {marketplace && catalogProducts.length > 0 ? (
+      {marketplace && line === "mart" && catalogProducts.length > 0 ? (
         <View style={styles.catBlock}>
-          <Text style={styles.storesTitle}>
-            {line === "food" ? t("hub.cat.foodHeading", { defaultValue: "What are you craving?" }) : t("hub.cat.martHeading", { defaultValue: "What do you need?" })}
-          </Text>
-          <HubCategoryGrid line={line === "mart" ? "mart" : "food"} counts={categoryCounts} />
+          <HubCategoryRow line="mart" counts={categoryCounts} />
         </View>
       ) : null}
-      {marketplace && noStoreDelivers(vendors) ? (
+      {marketplace ? <CommunityChips /> : null}
+      {marketplace && noStoreDelivers(vendors) && line === "food" ? (
         <View style={styles.noDelivery} accessibilityRole="alert">
           <Text style={styles.noDeliveryTitle}>{t("hub.noDeliveryTitle", { defaultValue: "No stores deliver yet" })}</Text>
           <Text style={styles.noDeliveryBody}>{t("hub.noDeliveryBody", { defaultValue: "These stores offer pickup. Delivery will appear here as stores open it." })}</Text>
         </View>
       ) : null}
-      {marketplace ? (
+      {marketplace && line === "food" ? (
         <View style={styles.storesBlock}>
           <View style={styles.storesHead}>
-            <Text style={styles.storesTitle}>{t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}</Text>
-            {vendors.length > 0 ? (
-              <Pressable
-                onPress={() => router.push(hubMarketplaceStoresPath(line) as never)}
-                hitSlop={8}
-                style={styles.seeAllHit}
-                accessibilityRole="button"
-                accessibilityLabel={t("hub.marketplaceSeeAllStores", { defaultValue: "All Stores" })}
-              >
-                <Text style={styles.seeAll}>{t("hub.marketplaceSeeAllStores", { defaultValue: "All Stores" })}</Text>
-                <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
-              </Pressable>
-            ) : null}
-          </View>
-          {storesLoading ? (
-            <View style={styles.storesGrid}>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <StoreGridSkeleton key={i} />
-              ))}
-            </View>
-          ) : vendors.length === 0 && error ? (
-            <LoadError onRetry={() => void revalidate()} />
-          ) : vendors.length === 0 ? (
-            <Text style={styles.storesEmpty}>
-              {allVendors.length > 0
-                ? t("hub.noStoresForFilter")
-                : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })}
+            <Text style={styles.storesTitle}>
+              {cityName ? t("hub.storesFor", { city: cityName, defaultValue: "Stores for {{city}}" }) : t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}
             </Text>
-          ) : (
-            // Two-column cards (MobileCatalog): each says how the store gets orders to you.
-            <View style={styles.storesGrid}>
-              {previewVendors.map((v) => (
-                <StoreGridCard key={v.id} vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />
-              ))}
-            </View>
-          )}
+          </View>
+          {storesGrid}
         </View>
       ) : null}
-
-      {marketplace && catalogProducts.length > 0 ? (
-        <View style={styles.storesHead}>
-          <Text style={styles.storesTitle}>{t("hub.marketplaceProductsHeading", { defaultValue: "Products" })}</Text>
-          <Pressable
-            onPress={() => router.push(hubMarketplaceProductsPath(line) as never)}
-            hitSlop={8}
-            style={styles.seeAllHit}
-            accessibilityRole="button"
-            accessibilityLabel={t("hub.marketplaceSeeAllProducts", { defaultValue: "All Products" })}
-          >
-            <Text style={styles.seeAll}>{t("hub.marketplaceSeeAllProducts", { defaultValue: "All Products" })}</Text>
-            <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
-          </Pressable>
-        </View>
+      {!marketplace || line === "mart" ? (
+        <CatalogProducts
+          products={marketplace ? catalogProducts : previewProducts}
+          hideHeading={marketplace}
+          loading={loading}
+          category={category}
+          onCategoryChange={setCategory}
+          hideChips={marketplace}
+          showVendor
+          onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
+          onVendorPress={(p) => {
+            const vendorSlug = p.vendor?.slug
+            if (vendorSlug) router.push(hubMarketplaceVendorPath(line, vendorSlug) as never)
+          }}
+          cartLineSlug={marketplace ? (line as "food" | "mart") : undefined}
+        />
       ) : null}
-      <CatalogProducts
-        products={previewProducts}
-        hideHeading={marketplace}
-        loading={loading}
-        category={category}
-        onCategoryChange={setCategory}
-        hideChips={marketplace}
-        showVendor
-        onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
-        onVendorPress={(p) => {
-          const vendorSlug = p.vendor?.slug
-          if (vendorSlug) router.push(hubMarketplaceVendorPath(line, vendorSlug) as never)
-        }}
-        cartLineSlug={marketplace ? (line as "food" | "mart") : undefined}
-      />
     </>
   )
 
@@ -187,8 +165,8 @@ export default function HubLineCatalog() {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
         }
         locationPicker={marketplace}
-        communityPicker={marketplace}
-        trailingAction={marketplace ? <HubCartHeaderButton lineSlug={line as "food" | "mart"} /> : undefined}
+                searchLine={marketplace && line === "food" ? "food" : undefined}
+        trailingAction={marketplace && line === "mart" ? <HubCartHeaderButton lineSlug="mart" /> : undefined}
       >
         {catalog}
       </HubLinePageShell>

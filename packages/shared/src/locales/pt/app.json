@@ -329,7 +329,8 @@
     "soldOut": "Esgotado",
     "vendorProductCount_one": "{{count}} produto",
     "vendorProductCount_other": "{{count}} produtos",
-    "noStoresForFilter": "Nenhuma loja para esta cidade ou comunidade. Tente outra."
+    "noStoresForFilter": "Nenhuma loja para esta cidade ou comunidade. Tente outra.",
+    "storesFor": "Lojas para {{city}}"
   },
   "assistant": {
     "title": "Assistente",
@@ -486,7 +487,8 @@
       "from": "A partir de {{price}}",
       "fromPerHour": "A partir de {{price}}/h",
       "customQuote": "Sob orçamento",
-      "nextAvailable": "Próximo: {{when}}"
+      "nextAvailable": "Próximo: {{when}}",
+      "sessions": "{{count}} sessões"
     },
     "discover": {
       "needHeading": "Do que você precisa?",

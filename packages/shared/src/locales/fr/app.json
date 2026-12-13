@@ -329,7 +329,8 @@
     "soldOut": "Épuisé",
     "vendorProductCount_one": "{{count}} produit",
     "vendorProductCount_other": "{{count}} produits",
-    "noStoresForFilter": "Aucune boutique pour cette ville ou communauté. Essayez-en une autre."
+    "noStoresForFilter": "Aucune boutique pour cette ville ou communauté. Essayez-en une autre.",
+    "storesFor": "Boutiques pour {{city}}"
   },
   "assistant": {
     "title": "Assistant",
@@ -1339,7 +1340,8 @@
       "from": "À partir de {{price}}",
       "fromPerHour": "À partir de {{price}}/h",
       "customQuote": "Sur devis",
-      "nextAvailable": "Prochain : {{when}}"
+      "nextAvailable": "Prochain : {{when}}",
+      "sessions": "{{count}} séances"
     },
     "discover": {
       "needHeading": "De quoi avez-vous besoin ?",

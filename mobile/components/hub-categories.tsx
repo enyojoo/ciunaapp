@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Icon, PressableScale } from "@/components/ui"
@@ -67,4 +67,34 @@ const styles = StyleSheet.create({
   tileCopy: { flex: 1, minWidth: 0, gap: 2 },
   tileName: { fontSize: typeSize.meta, lineHeight: 18, fontWeight: "700", color: colors.text },
   tileCount: { fontSize: typeSize.caption, color: colors.muted },
+})
+
+/** Mart: categories as a single sideways row of round icons above the product grid (`cn-catrow`). */
+export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<string, number> }) {
+  const { t } = useTranslation("app")
+  const router = useRouter()
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={rowStyles.row}>
+      {visible(line, counts).map((c) => {
+        const name = t(`hub.cat.${line}.${c.id}`)
+        return (
+          <PressableScale key={c.id} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.96} accessibilityRole="button" accessibilityLabel={name} style={rowStyles.item}>
+            <View style={[rowStyles.circle, { backgroundColor: c.bg }]}>
+              <Icon name={c.icon} size={24} color={c.fg} />
+            </View>
+            <Text style={rowStyles.name} numberOfLines={2}>
+              {name}
+            </Text>
+          </PressableScale>
+        )
+      })}
+    </ScrollView>
+  )
+}
+
+const rowStyles = StyleSheet.create({
+  row: { gap: 14, paddingVertical: 4 },
+  item: { width: 72, alignItems: "center", gap: 6 },
+  circle: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  name: { fontSize: typeSize.caption, lineHeight: 15, fontWeight: "600", color: colors.text, textAlign: "center" },
 })

@@ -329,7 +329,8 @@
     "soldOut": "已售罄",
     "vendorProductCount_other": "{{count}} 件商品",
     "vendorProductCount_one": "{{count}} 件商品",
-    "noStoresForFilter": "此城市或社群暂无店铺，请换一个试试。"
+    "noStoresForFilter": "此城市或社群暂无店铺，请换一个试试。",
+    "storesFor": "{{city}} 的商店"
   },
   "assistant": {
     "title": "助手",
@@ -486,7 +487,8 @@
       "from": "{{price}} 起",
       "fromPerHour": "{{price}}/小时起",
       "customQuote": "按需报价",
-      "nextAvailable": "最近：{{when}}"
+      "nextAvailable": "最近：{{when}}",
+      "sessions": "{{count}} 次咨询"
     },
     "discover": {
       "needHeading": "你需要什么？",

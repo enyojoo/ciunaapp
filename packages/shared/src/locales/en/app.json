@@ -329,7 +329,8 @@
     "soldOut": "Sold out",
     "vendorProductCount_one": "{{count}} product",
     "vendorProductCount_other": "{{count}} products",
-    "noStoresForFilter": "No stores match this city or community. Try another."
+    "noStoresForFilter": "No stores match this city or community. Try another.",
+    "storesFor": "Stores for {{city}}"
   },
   "assistant": {
     "title": "Assistant",
@@ -486,7 +487,8 @@
       "from": "From {{price}}",
       "fromPerHour": "From {{price}}/hr",
       "customQuote": "Custom quote",
-      "nextAvailable": "Next: {{when}}"
+      "nextAvailable": "Next: {{when}}",
+      "sessions": "{{count}} sessions"
     },
     "discover": {
       "needHeading": "What do you need?",
