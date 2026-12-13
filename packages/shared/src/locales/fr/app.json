@@ -976,7 +976,7 @@
     "takePhoto": "Prendre une photo",
     "chooseFromLibrary": "Choisir depuis la bibliothèque",
     "profileInfo": "Informations du profil",
-    "edit": "Modifier",
+    "edit": "Modifier le profil",
     "discard": "Annuler les modifications",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -1001,7 +1001,8 @@
     "saveChanges": "Enregistrer",
     "discardTitle": "Annuler les modifications ?",
     "discardBody": "Vos modifications ne sont pas enregistrées.",
-    "keepEditing": "Continuer"
+    "keepEditing": "Continuer",
+    "saved": "Profil enregistré"
   },
   "verification": {
     "hubTitle": "Vérification du compte",

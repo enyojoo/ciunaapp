@@ -1166,7 +1166,7 @@
     "takePhoto": "Take Photo",
     "chooseFromLibrary": "Choose from Library",
     "profileInfo": "Profile Information",
-    "edit": "Edit",
+    "edit": "Edit profile",
     "discard": "Discard",
     "save": "Save",
     "saving": "Saving...",
@@ -1191,7 +1191,8 @@
     "saveChanges": "Save changes",
     "discardTitle": "Discard changes?",
     "discardBody": "Your edits have not been saved.",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "saved": "Profile saved"
   },
   "verification": {
     "hubTitle": "Verification",

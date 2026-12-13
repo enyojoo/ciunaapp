@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/auth-context"
 import { removeProfileAvatar, uploadProfileAvatar } from "@/lib/profile-avatar-upload"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui"
+import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { colors, radius, type as typeSize, ui } from "@/lib/theme"
 
@@ -28,6 +29,8 @@ export default function ProfileScreen() {
   const { showError, showSuccess } = useToast()
 
   const [saving, setSaving] = useState(false)
+  // The profile opens as a read-only preview; Edit switches to the form, with Save and Cancel.
+  const [editing, setEditing] = useState(false)
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [phone, setPhone] = useState("")
@@ -54,6 +57,16 @@ export default function ProfileScreen() {
       setLeaveAction(e.data.action)
     })
   }, [navigation, dirty, saving])
+  const resetForm = () => {
+    setFirstName(profile?.first_name || "")
+    setLastName(profile?.last_name || "")
+    setPhone(profile?.phone || "")
+    setEditing(false)
+  }
+  const cancelEdit = () => {
+    if (dirty) setConfirm("cancel")
+    else resetForm()
+  }
   const phoneOk = !phone.trim() || /^\+?[0-9 ()\-]{7,20}$/.test(phone.trim())
   const save = async () => {
     if (!profile?.id || !phoneOk) return
@@ -72,7 +85,8 @@ export default function ProfileScreen() {
       return
     }
     await refreshProfile()
-    showSuccess(t("profile.saveChanges", { defaultValue: "Save changes" }))
+    setEditing(false)
+    showSuccess(t("profile.saved", { defaultValue: "Profile saved" }))
   }
 
   const uploadAvatar = async (asset: ImagePicker.ImagePickerAsset) => {
@@ -144,7 +158,7 @@ export default function ProfileScreen() {
     }
   }
 
-  const [confirm, setConfirm] = useState<"photo" | "delete" | null>(null)
+  const [confirm, setConfirm] = useState<"photo" | "delete" | "cancel" | null>(null)
   const confirmRemoveAvatar = () => setConfirm("photo")
 
   return (
@@ -154,25 +168,46 @@ export default function ProfileScreen() {
         <View style={styles.avatarWrap}>
           <Pressable
             onPress={() => setPhotoSheetOpen(true)}
-            disabled={avatarUploading || avatarRemoving}
+            disabled={!editing || avatarUploading || avatarRemoving}
             accessibilityRole="button"
             accessibilityLabel={t("profile.changePhoto", { defaultValue: "Change photo" })}
           >
             <Avatar name={name} size={88} uri={profile?.avatar_url} />
-            <View style={styles.avatarBadge}>
-              {avatarUploading || avatarRemoving ? (
-                <ActivityIndicator size="small" color={colors.onPrimary} />
-              ) : (
-                <Camera size={14} color={colors.onPrimary} strokeWidth={2.4} />
-              )}
-            </View>
+            {editing ? (
+              <View style={styles.avatarBadge}>
+                {avatarUploading || avatarRemoving ? (
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
+                ) : (
+                  <Camera size={14} color={colors.onPrimary} strokeWidth={2.4} />
+                )}
+              </View>
+            ) : null}
           </Pressable>
         </View>
-        <View style={{ alignSelf: "center" }}>
-          <Button size="sm" variant="ghost" fullWidth={false} label={t("profile.changePhoto", { defaultValue: "Change photo" })} onPress={() => setPhotoSheetOpen(true)} />
-        </View>
+        {editing ? (
+          <View style={{ alignSelf: "center" }}>
+            <Button size="sm" variant="ghost" fullWidth={false} label={t("profile.changePhoto", { defaultValue: "Change photo" })} onPress={() => setPhotoSheetOpen(true)} />
+          </View>
+        ) : (
+          <>
+            <Text style={styles.viewName}>{name}</Text>
+            <View style={{ alignSelf: "center" }}>
+              <Button size="sm" variant="secondary" fullWidth={false} label={t("profile.edit", { defaultValue: "Edit profile" })} onPress={() => setEditing(true)} />
+            </View>
+          </>
+        )}
       </View>
 
+      {!editing ? (
+        <ListGroup>
+          <ListRow title={t("profile.firstName")} value={profile?.first_name || t("profile.notSet")} chevron={false} />
+          <ListRow title={t("profile.lastName")} value={profile?.last_name || t("profile.notSet")} chevron={false} />
+          <ListRow title={t("profile.email")} value={profile?.email || t("profile.notSet")} chevron={false} />
+          <ListRow title={t("profile.phone")} value={profile?.phone || t("profile.notSet")} chevron={false} />
+        </ListGroup>
+      ) : null}
+
+      {editing ? (
       <View style={styles.form}>
         <Field label={t("profile.firstName")} value={firstName} onChangeText={setFirstName} editable={!saving} />
         <Field label={t("profile.lastName")} value={lastName} onChangeText={setLastName} editable={!saving} />
@@ -187,11 +222,14 @@ export default function ProfileScreen() {
           error={phoneOk ? undefined : t("profile.phoneInvalid", { defaultValue: "Enter a phone number with the country code, for example +7 900 000 00 00." })}
         />
       </View>
+      ) : null}
 
       {/* Deleting the account is about this person's data, so it lives here, last and apart from everything else. */}
+      {!editing ? (
       <View style={styles.dangerZone}>
         <Button label={t("profile.deleteAccount")} variant="dangerGhost" onPress={() => router.push("/delete-account" as never)} />
       </View>
+      ) : null}
 
       <SheetPicker<PhotoAction>
         open={photoSheetOpen}
@@ -221,6 +259,19 @@ export default function ProfileScreen() {
         }}
       />
       <ConfirmDialog
+        open={confirm === "cancel"}
+        title={t("profile.discardTitle", { defaultValue: "Discard changes?" })}
+        description={t("profile.discardBody", { defaultValue: "Your edits have not been saved." })}
+        confirmLabel={t("profile.discard", { defaultValue: "Discard" })}
+        cancelLabel={t("profile.keepEditing", { defaultValue: "Keep editing" })}
+        destructive
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          setConfirm(null)
+          resetForm()
+        }}
+      />
+      <ConfirmDialog
         open={confirm === "photo"}
         title={t("profile.removePhoto", { defaultValue: "Remove photo" })}
         description={t("profile.removePhotoConfirm", { defaultValue: "Remove your profile photo?" })}
@@ -234,9 +285,18 @@ export default function ProfileScreen() {
         }}
       />
     </ScreenScroll>
-    <StickyActionBar>
-      <Button size="lg" label={saving ? t("profile.saving") : t("profile.saveChanges", { defaultValue: "Save changes" })} onPress={() => void save()} busy={saving} disabled={!dirty || !phoneOk} />
-    </StickyActionBar>
+    {editing ? (
+      <StickyActionBar>
+        <View style={styles.actions}>
+          <View style={styles.actionHalf}>
+            <Button size="lg" variant="secondary" label={t("profile.cancel")} onPress={cancelEdit} disabled={saving} />
+          </View>
+          <View style={styles.actionHalf}>
+            <Button size="lg" label={saving ? t("profile.saving") : t("profile.saveChanges", { defaultValue: "Save changes" })} onPress={() => void save()} busy={saving} disabled={!dirty || !phoneOk} />
+          </View>
+        </View>
+      </StickyActionBar>
+    ) : null}
     </View>
   )
 }
@@ -254,6 +314,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   dangerZone: { marginTop: 24 },
+  viewName: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
   identity: { alignItems: "center", gap: 8, paddingTop: 8, marginBottom: 24 },
   avatarWrap: { position: "relative" },
   avatarBadge: {

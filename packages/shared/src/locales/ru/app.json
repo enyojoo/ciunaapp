@@ -982,7 +982,7 @@
     "takePhoto": "Сделать фото",
     "chooseFromLibrary": "Выбрать из галереи",
     "profileInfo": "Данные профиля",
-    "edit": "Изменить",
+    "edit": "Изменить профиль",
     "discard": "Отменить",
     "save": "Сохранить",
     "saving": "Сохранение…",
@@ -1007,7 +1007,8 @@
     "saveChanges": "Сохранить",
     "discardTitle": "Отменить изменения?",
     "discardBody": "Ваши правки не сохранены.",
-    "keepEditing": "Продолжить"
+    "keepEditing": "Продолжить",
+    "saved": "Профиль сохранён"
   },
   "verification": {
     "hubTitle": "Верификация",

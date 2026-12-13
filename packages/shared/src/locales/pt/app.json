@@ -1166,7 +1166,7 @@
     "takePhoto": "Tirar foto",
     "chooseFromLibrary": "Escolher da galeria",
     "profileInfo": "Informações do perfil",
-    "edit": "Editar",
+    "edit": "Editar perfil",
     "discard": "Descartar",
     "save": "Salvar",
     "saving": "Salvando...",
@@ -1191,7 +1191,8 @@
     "saveChanges": "Salvar alterações",
     "discardTitle": "Descartar alterações?",
     "discardBody": "Suas edições não foram salvas.",
-    "keepEditing": "Continuar editando"
+    "keepEditing": "Continuar editando",
+    "saved": "Perfil salvo"
   },
   "verification": {
     "hubTitle": "Verificação",
