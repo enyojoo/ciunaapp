@@ -11,3 +11,5 @@ The **Region and language** row opens one sheet, shown as the last phone: the **
 - It is the only place to change region and language after onboarding; Home does not carry it.
 
 **As built.** One **Region and language** row (value "Russia · English") opens the sheet: a Region group with flag rows, then Language with a search field and each language in its own name with the English name beneath and a check on the current one.
+
+**Also built.** Identity is a left-aligned row (56px avatar, name, email, a Verified or Not verified badge); tapping opens Profile, and there is no separate Edit pill. The nudge ("Verify to raise your limit / Takes about 3 minutes") has a Start button and hides once verified or in review. Groups: **Money** (Recipients, Limits), **App** (Region and language, Notifications, Favourites), **Security** (Verification with its status, Security), **Help** (Support, Invite friends, Legal), then Log out and the version line. Not built: the Limits value on its row.

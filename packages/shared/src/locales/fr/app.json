@@ -2166,7 +2166,15 @@
     "region": "Région",
     "language": "Langue",
     "searchLanguage": "Rechercher une langue",
-    "noLanguage": "Aucune langue ne correspond."
+    "noLanguage": "Aucune langue ne correspond.",
+    "notVerified": "Non vérifié",
+    "nudgeTitle": "Vérifiez pour relever votre limite",
+    "nudgeBody": "Environ 3 minutes",
+    "start": "Commencer",
+    "groupMoney": "Argent",
+    "groupApp": "Application",
+    "invite": "Inviter des amis",
+    "groupSafety": "Sécurité"
   },
   "common": {
     "back": "Retour",

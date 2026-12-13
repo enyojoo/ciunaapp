@@ -2166,7 +2166,15 @@
     "region": "地区",
     "language": "语言",
     "searchLanguage": "搜索语言",
-    "noLanguage": "没有匹配的语言。"
+    "noLanguage": "没有匹配的语言。",
+    "notVerified": "未验证",
+    "nudgeTitle": "验证以提高额度",
+    "nudgeBody": "约需 3 分钟",
+    "start": "开始",
+    "groupMoney": "资金",
+    "groupApp": "应用",
+    "invite": "邀请好友",
+    "groupSafety": "安全"
   },
   "common": {
     "back": "返回",

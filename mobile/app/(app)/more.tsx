@@ -23,19 +23,6 @@ function RowIcon({ name, tint }: { name: IconName; tint?: string }) {
 }
 
 /** A square shortcut for the places people open most from Account. */
-function Shortcut({ icon, label, onPress, tint, bg }: { icon: IconName; label: string; onPress: () => void; tint: string; bg: string }) {
-  return (
-    <PressableScale onPress={onPress} haptics accessibilityRole="button" accessibilityLabel={label} style={styles.shortcut}>
-      <View style={[styles.shortcutIcon, { backgroundColor: bg }]}>
-        <Icon name={icon} size={20} color={tint} />
-      </View>
-      <AppText variant="label" numberOfLines={1}>
-        {label}
-      </AppText>
-    </PressableScale>
-  )
-}
-
 export default function AccountScreen() {
   const { t } = useTranslation("common")
   const { t: tApp } = useTranslation("app")
@@ -85,25 +72,18 @@ export default function AccountScreen() {
 
       {/* Who you are, and whether you can send money yet. Tapping opens Profile. */}
       <PressableScale onPress={() => router.push("/profile")} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={name} style={styles.identity}>
-        <View style={styles.avatarRing}>
-          <Avatar name={name} size={72} uri={profile?.avatar_url} />
-        </View>
-        <View style={styles.nameRow}>
-          <AppText variant="title" numberOfLines={1} style={styles.name}>
+        <Avatar name={name} size={56} uri={profile?.avatar_url} />
+        <View style={styles.identityBody}>
+          <AppText variant="title" numberOfLines={1}>
             {name}
           </AppText>
-          {verified ? <Icon name="verified" size={20} color={colors.success} /> : null}
+          {profile?.email ? (
+            <AppText variant="meta" tone="muted" numberOfLines={1}>
+              {profile.email}
+            </AppText>
+          ) : null}
         </View>
-        {profile?.email ? (
-          <AppText variant="meta" tone="muted" numberOfLines={1}>
-            {profile.email}
-          </AppText>
-        ) : null}
-        <View style={styles.editPill}>
-          <AppText variant="label" style={styles.editText}>
-            {tApp("account.editProfile", { defaultValue: "Edit profile" })}
-          </AppText>
-        </View>
+        <Badge label={verified ? t("kyc.verified") : inReview ? t("kyc.inReview") : tApp("account.notVerified", { defaultValue: "Not verified" })} tone={verified ? "success" : inReview ? "warning" : "neutral"} />
       </PressableScale>
 
       {!verified && !inReview ? (
@@ -112,22 +92,29 @@ export default function AccountScreen() {
             <Icon name="shield" size={20} color={colors.primaryText} />
           </View>
           <View style={styles.verifyBody}>
-            <AppText variant="bodyStrong">{tApp("home.banner.verify.title", { defaultValue: "Verify your identity" })}</AppText>
+            <AppText variant="bodyStrong">{tApp("account.nudgeTitle", { defaultValue: "Verify to raise your limit" })}</AppText>
             <AppText variant="meta" tone="muted">
-              {tApp("home.banner.verify.body", { defaultValue: "One-time check so you can send money." })}
+              {tApp("account.nudgeBody", { defaultValue: "Takes about 3 minutes" })}
             </AppText>
           </View>
-          <Icon name="chevronRight" size={16} color={colors.primaryText} />
+          <View style={styles.startPill}>
+            <AppText variant="label" style={{ color: colors.surface }}>{tApp("account.start", { defaultValue: "Start" })}</AppText>
+          </View>
         </PressableScale>
       ) : null}
 
-      <View style={styles.shortcuts}>
-        <Shortcut icon="heart" label={tApp("favourites.title", { defaultValue: "Favourites" })} onPress={() => router.push("/favourites" as never)} tint={colors.dangerText} bg={colors.dangerSurface} />
-        <Shortcut icon="bank" label={t("more.recipients")} onPress={() => router.push("/recipients")} tint={colors.info} bg={colors.infoSurface} />
-        <Shortcut icon="gift" label={tApp("dashboard.referShort", { defaultValue: "Refer" })} onPress={() => router.push("/referrals")} tint={colors.refer} bg={colors.referBg} />
-      </View>
+      <ListGroup title={tApp("account.groupMoney", { defaultValue: "Money" })}>
+        <ListRow leading={<RowIcon name="bank" />} title={t("more.recipients")} onPress={() => router.push("/recipients")} />
+        <ListRow leading={<RowIcon name="gauge" />} title={tApp("limits.title", { defaultValue: "Limits" })} onPress={() => router.push("/limits" as never)} />
+      </ListGroup>
 
-      <ListGroup title={tApp("account.groupSecurity", { defaultValue: "Security and limits" })}>
+      <ListGroup title={tApp("account.groupApp", { defaultValue: "App" })}>
+        <RegionLanguageRow />
+        <ListRow leading={<RowIcon name="bell" />} title={tApp("more.notifications", { defaultValue: "Notifications" })} onPress={() => router.push("/notifications" as never)} />
+        <ListRow leading={<RowIcon name="heart" />} title={tApp("favourites.title", { defaultValue: "Favourites" })} onPress={() => router.push("/favourites" as never)} />
+      </ListGroup>
+
+      <ListGroup title={tApp("account.groupSafety", { defaultValue: "Security" })}>
         <ListRow leading={<RowIcon name="shield" />} title={t("more.accountVerification")} onPress={() => router.push("/verification")} trailing={<Badge label={kycLabel} tone={kycTone} />} />
         <ListRow
           leading={<RowIcon name="lock" />}
@@ -135,16 +122,11 @@ export default function AccountScreen() {
           value={pinSet ? tApp("security.on", { defaultValue: "On" }) : tApp("security.off", { defaultValue: "Off" })}
           onPress={() => router.push("/security" as never)}
         />
-        <ListRow leading={<RowIcon name="gauge" />} title={tApp("limits.title", { defaultValue: "Limits" })} onPress={() => router.push("/limits" as never)} />
-      </ListGroup>
-
-      <ListGroup title={tApp("account.groupPreferences", { defaultValue: "Preferences" })}>
-        <RegionLanguageRow />
-        <ListRow leading={<RowIcon name="bell" />} title={tApp("more.notifications", { defaultValue: "Notifications" })} onPress={() => router.push("/notifications" as never)} />
       </ListGroup>
 
       <ListGroup title={tApp("account.groupHelp", { defaultValue: "Help" })}>
         <ListRow leading={<RowIcon name="help" />} title={t("more.support")} onPress={() => router.push("/support")} />
+        <ListRow leading={<RowIcon name="gift" />} title={tApp("account.invite", { defaultValue: "Invite friends" })} onPress={() => router.push("/referrals")} />
         <ListRow leading={<RowIcon name="document" />} title={t("more.legal", { defaultValue: "Legal" })} onPress={() => router.push("/legal" as never)} />
       </ListGroup>
 
@@ -185,17 +167,11 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.gutter },
   title: { paddingTop: space.xs, paddingBottom: space.md },
-  identity: { alignItems: "center", gap: 4, paddingVertical: space.lg, marginBottom: space.md },
-  avatarRing: { padding: 3, borderRadius: 42, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.inputEdge, marginBottom: space.sm },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
-  name: { flexShrink: 1 },
-  editPill: { marginTop: space.sm, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  editText: { fontSize: typeSize.meta },
+  identity: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, marginBottom: space.md },
+  identityBody: { flex: 1, minWidth: 0 },
+  startPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.primary },
   verify: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, borderRadius: radius.card, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.primaryBorder, marginBottom: space.lg },
   verifyIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
   verifyBody: { flex: 1, minWidth: 0, gap: 2 },
-  shortcuts: { flexDirection: "row", gap: space.md, marginBottom: space.xl },
-  shortcut: { flex: 1, alignItems: "center", gap: space.sm, paddingVertical: space.lg, borderRadius: radius.card, backgroundColor: colors.surface },
-  shortcutIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   version: { textAlign: "center", marginTop: -space.sm },
 })

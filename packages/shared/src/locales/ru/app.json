@@ -2180,7 +2180,15 @@
     "region": "Регион",
     "language": "Язык",
     "searchLanguage": "Поиск языка",
-    "noLanguage": "Такой язык не найден."
+    "noLanguage": "Такой язык не найден.",
+    "notVerified": "Не подтверждён",
+    "nudgeTitle": "Подтвердите, чтобы поднять лимит",
+    "nudgeBody": "Займёт около 3 минут",
+    "start": "Начать",
+    "groupMoney": "Деньги",
+    "groupApp": "Приложение",
+    "invite": "Пригласить друзей",
+    "groupSafety": "Безопасность"
   },
   "common": {
     "back": "Назад",

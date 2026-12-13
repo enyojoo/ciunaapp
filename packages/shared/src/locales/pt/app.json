@@ -2166,7 +2166,15 @@
     "region": "Região",
     "language": "Idioma",
     "searchLanguage": "Buscar idioma",
-    "noLanguage": "Nenhum idioma corresponde."
+    "noLanguage": "Nenhum idioma corresponde.",
+    "notVerified": "Não verificado",
+    "nudgeTitle": "Verifique para aumentar seu limite",
+    "nudgeBody": "Leva cerca de 3 minutos",
+    "start": "Começar",
+    "groupMoney": "Dinheiro",
+    "groupApp": "App",
+    "invite": "Convidar amigos",
+    "groupSafety": "Segurança"
   },
   "common": {
     "back": "Voltar",
