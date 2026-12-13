@@ -3,7 +3,7 @@ import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { StatusBar } from "expo-status-bar"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Minus, Plus, Trash2 } from "lucide-react-native"
+import { Minus, Plus } from "lucide-react-native"
 import { Image } from "expo-image"
 import { Button } from "@/components/ui/button"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
@@ -234,8 +234,8 @@ export default function HubProductDetailScreen() {
         ) : cartQuantity > 0 ? (
           <View style={styles.actionRow}>
             <View style={styles.stepper}>
-              <Pressable onPress={() => handleQuantityChange(cartQuantity - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={cartQuantity === 1 ? t("hub.cart.remove", { defaultValue: "Remove" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })} style={styles.stepperBtn}>
-                {cartQuantity === 1 ? <Trash2 size={18} color={colors.primary} strokeWidth={2.2} /> : <Minus size={18} color={colors.primary} strokeWidth={2.4} />}
+              <Pressable onPress={() => handleQuantityChange(cartQuantity - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })} style={styles.stepperBtn}>
+                <Minus size={18} color={colors.primary} strokeWidth={2.4} />
               </Pressable>
               <Text style={styles.stepperValue}>{cartQuantity}</Text>
               <Pressable onPress={() => handleQuantityChange(cartQuantity + 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })} style={styles.stepperBtn}>

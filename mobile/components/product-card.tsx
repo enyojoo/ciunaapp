@@ -1,7 +1,7 @@
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
-import { Minus, Plus, Trash2 } from "lucide-react-native"
+import { Minus, Plus } from "lucide-react-native"
 import { formatCardPrice } from "@/lib/money"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
@@ -168,10 +168,10 @@ export function ProductCard({
             onPress={() => handleQuantityChange(cartQuantity - 1)}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={cartQuantity === 1 ? t("hub.cart.remove", { defaultValue: "Remove" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
+            accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
             style={styles.fabStep}
           >
-            {cartQuantity === 1 ? <Trash2 size={15} color={colors.onPrimary} strokeWidth={2.2} /> : <Minus size={16} color={colors.onPrimary} strokeWidth={2.6} />}
+            <Minus size={16} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
           <Text style={styles.fabQty}>{cartQuantity}</Text>
           <Pressable
