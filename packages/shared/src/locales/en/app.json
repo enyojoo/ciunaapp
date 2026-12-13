@@ -543,7 +543,7 @@
     }
   },
   "transactions": {
-    "title": "Activities",
+    "title": "Activity",
     "searchPlaceholder": "Search activity...",
     "empty": "No activity found",
     "emptyHint": "Start by sending your first transfer",
@@ -581,7 +581,7 @@
     "helpTitle": "Need help with an order?",
     "helpBody": "Message the seller from the order, or ask Ciuna support.",
     "chipAll": "All",
-    "chipSend": "Transfers",
+    "chipSend": "Send",
     "chipHub": "Orders",
     "chipPayout": "Payouts",
     "badgeFood": "Food",
@@ -589,7 +589,7 @@
     "badgeReferral": "Referral",
     "groupToday": "Today",
     "groupYesterday": "Yesterday",
-    "chipBookings": "Bookings",
+    "chipBookings": "Experts",
     "statusRefunded": "Refunded",
     "rowItemsMore": "{{title}} +{{count}}"
   },
@@ -2114,5 +2114,13 @@
     "seller": "Seller",
     "closed": "Closed",
     "order": "Order {{id}}"
+  },
+  "activity": {
+    "needsAction": "Needs action",
+    "pay": "Pay {{name}}",
+    "payCta": "Pay",
+    "expiresIn": "Expires in {{time}}",
+    "search": "Search",
+    "showMore": "Show {{count}} more"
   }
 }

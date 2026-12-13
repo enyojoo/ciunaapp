@@ -589,7 +589,7 @@
     "badgeReferral": "推荐",
     "groupToday": "今天",
     "groupYesterday": "昨天",
-    "chipBookings": "预约",
+    "chipBookings": "专家",
     "statusRefunded": "已退款",
     "rowItemsMore": "{{title}} +{{count}}"
   },
@@ -2114,5 +2114,13 @@
     "seller": "卖家",
     "closed": "已关闭",
     "order": "订单 {{id}}"
+  },
+  "activity": {
+    "needsAction": "待处理",
+    "pay": "支付 {{name}}",
+    "payCta": "支付",
+    "expiresIn": "{{time}} 后过期",
+    "search": "搜索",
+    "showMore": "再显示 {{count}} 条"
   }
 }

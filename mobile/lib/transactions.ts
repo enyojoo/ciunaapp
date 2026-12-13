@@ -11,7 +11,7 @@ export function isHubTransaction(tx: Pick<CombinedTransaction, "transaction_sour
   return tx.transaction_source === "hub" || tx.type === "hub"
 }
 
-export type FilterChip = "all" | "send" | "hub" | "bookings" | "referral"
+export type FilterChip = "all" | "send" | "hub" | "food" | "mart" | "bookings" | "referral"
 
 export function activityKind(tx: CombinedTransaction): TransactionListLineIconKind {
   return transactionListLineIconKind(
@@ -42,6 +42,8 @@ export function matchesFilterChip(tx: CombinedTransaction, chip: FilterChip): bo
   if (chip === "referral") return kind === "referral"
   if (chip === "bookings") return kind === "experts"
   if (chip === "hub") return kind === "hub_food" || kind === "hub_mart"
+  if (chip === "food") return kind === "hub_food"
+  if (chip === "mart") return kind === "hub_mart"
   if (chip === "send") return kind === "send"
   return false
 }
@@ -170,6 +172,20 @@ export function isActiveTransaction(tx: CombinedTransaction, now = Date.now()): 
   if (isReferralPayout(tx)) return false
   const tone = statusTone(tx.status)
   if (tone !== "pending" && tone !== "processing") return false
+  const created = tx.created_at ? new Date(tx.created_at).getTime() : NaN
+  return Number.isFinite(created) && now - created <= ACTIVE_WINDOW_MS
+}
+
+/**
+ * Waiting on the customer: unpaid and the payment window has not closed. Pinned at the top of Activity with a Pay button,
+ * so an order that needs money is never buried among finished ones.
+ */
+export function needsAction(tx: CombinedTransaction, now = Date.now()): boolean {
+  if (isReferralPayout(tx)) return false
+  if (statusTone(tx.status) !== "pending") return false
+  const exp = tx.payment_expires_at ? new Date(tx.payment_expires_at).getTime() : null
+  if (exp != null) return exp > now
+  // No deadline (marketplace orders): treat it as waiting only while it is recent.
   const created = tx.created_at ? new Date(tx.created_at).getTime() : NaN
   return Number.isFinite(created) && now - created <= ACTIVE_WINDOW_MS
 }

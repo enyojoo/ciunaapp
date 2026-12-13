@@ -423,15 +423,15 @@
     "helpTitle": "Нужна помощь с заказом?",
     "helpBody": "Напишите продавцу из заказа или обратитесь в поддержку Ciuna.",
     "chipAll": "Все",
-    "chipSend": "Переводы",
+    "chipSend": "Перевод",
     "chipHub": "Заказы",
     "chipPayout": "Выплата",
-    "badgeFood": "Food",
-    "badgeMart": "Mart",
+    "badgeFood": "Еда",
+    "badgeMart": "Товары",
     "badgeReferral": "Реферал",
     "groupToday": "Сегодня",
     "groupYesterday": "Вчера",
-    "chipBookings": "Записи",
+    "chipBookings": "Эксперты",
     "statusRefunded": "Возвращено",
     "rowItemsMore": "{{title}} +{{count}}"
   },
@@ -2128,5 +2128,13 @@
     "seller": "Продавец",
     "closed": "Закрыт",
     "order": "Заказ {{id}}"
+  },
+  "activity": {
+    "needsAction": "Требует действия",
+    "pay": "Оплатить: {{name}}",
+    "payCta": "Оплатить",
+    "expiresIn": "Истекает через {{time}}",
+    "search": "Поиск",
+    "showMore": "Показать ещё {{count}}"
   }
 }

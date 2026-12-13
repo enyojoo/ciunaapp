@@ -379,7 +379,7 @@
     "submitFailed": "Impossible d’envoyer. Réessayez."
   },
   "transactions": {
-    "title": "Activités",
+    "title": "Activité",
     "searchPlaceholder": "Rechercher dans l'activité…",
     "empty": "Aucune activité",
     "emptyHint": "Commencez par votre premier transfert",
@@ -417,15 +417,15 @@
     "helpTitle": "Besoin d'aide pour une commande ?",
     "helpBody": "Écrivez au vendeur depuis la commande, ou contactez le support Ciuna.",
     "chipAll": "Tout",
-    "chipSend": "Envois",
+    "chipSend": "Envoi",
     "chipHub": "Commandes",
     "chipPayout": "Versement",
-    "badgeFood": "Food",
-    "badgeMart": "Mart",
+    "badgeFood": "Restauration",
+    "badgeMart": "Épicerie",
     "badgeReferral": "Parrainage",
     "groupToday": "Aujourd’hui",
     "groupYesterday": "Hier",
-    "chipBookings": "Réservations",
+    "chipBookings": "Experts",
     "statusRefunded": "Remboursé",
     "rowItemsMore": "{{title}} +{{count}}"
   },
@@ -2114,5 +2114,13 @@
     "seller": "Vendeur",
     "closed": "Fermé",
     "order": "Commande {{id}}"
+  },
+  "activity": {
+    "needsAction": "À traiter",
+    "pay": "Payer {{name}}",
+    "payCta": "Payer",
+    "expiresIn": "Expire dans {{time}}",
+    "search": "Rechercher",
+    "showMore": "Afficher {{count}} de plus"
   }
 }

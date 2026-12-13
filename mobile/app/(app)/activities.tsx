@@ -36,6 +36,7 @@ import {
   isReferralPayout,
   matchesFilterChip,
   matchesSearch,
+  needsAction,
   transactionTitle as counterparty,
 } from "@/lib/transactions"
 import { useCachedQuery } from "@/lib/use-cached-query"
@@ -45,6 +46,7 @@ import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { TX_TTL_MS, useTransactions } from "@/lib/use-transactions"
 import { useChatUnread } from "@/lib/order-chat"
 import { OrdersDesktop } from "@/components/activity-desktop"
+import { ActivityPhone } from "@/components/activity-phone"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
 import { colors, radius, space, textStyles, type as typeSize } from "@/lib/theme"
 import type { CombinedTransaction } from "@/lib/types"
@@ -79,6 +81,15 @@ const CHIPS: { id: FilterChip; label: string }[] = [
   { id: "hub", label: "orders.chipHub" },
   { id: "bookings", label: "orders.chipBookings" },
   { id: "referral", label: "orders.chipPayout" },
+]
+
+/** Phone chips follow the design: All, Send, Food, Mart, Experts; Payouts only appears when the account has one. */
+const PHONE_CHIPS: { id: FilterChip; label: string }[] = [
+  { id: "all", label: "orders.chipAll" },
+  { id: "send", label: "orders.chipSend" },
+  { id: "food", label: "orders.badgeFood" },
+  { id: "mart", label: "orders.badgeMart" },
+  { id: "bookings", label: "orders.chipBookings" },
 ]
 
 export default function TransactionsScreen() {
@@ -162,124 +173,31 @@ export default function TransactionsScreen() {
     )
   }
 
+  const needs = filtered.filter((x) => needsAction(x))
+  const phoneGroups = groupByDay(filtered.filter((x) => !needsAction(x)), t, locale)
+  const phoneChips = rows.some((r) => isReferralPayout(r)) ? [...PHONE_CHIPS, { id: "referral" as FilterChip, label: "orders.chipPayout" }] : PHONE_CHIPS
+
   return (
     <Screen>
-      <Text style={styles.title}>{t("transactions.title", { defaultValue: "Activities" })}</Text>
-
-      <View style={[styles.searchBox, searchFocus.boxStyle]}>
-        <Search size={16} color={colors.muted} />
-        <AppTextInput
-          value={query}
-          onChangeText={setQuery}
-          onFocus={searchFocus.onFocus}
-          onBlur={searchFocus.onBlur}
-          placeholder={t("orders.searchPlaceholder", { defaultValue: "Search orders..." })}
-          placeholderTextColor={colors.subtle}
-          style={styles.searchInput}
-        />
-      </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipRow}
-        contentContainerStyle={styles.chipRowContent}
-      >
-        {CHIPS.map((c) => {
-          const active = chip === c.id
-          return (
-            <Pressable
-              key={c.id}
-              onPress={() => setChip(c.id)}
-              style={[styles.chip, active && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{t(c.label)}</Text>
-            </Pressable>
-          )
-        })}
-      </ScrollView>
-
-      <ScrollView
-        style={styles.list}
-        contentContainerStyle={[styles.listContent, { paddingBottom: tabContentPadding }]}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refreshAll} tintColor={colors.primary} />
-        }
-      >
-        {loading && rows.length === 0
-          ? [0, 1, 2, 3, 4].map((i) => <View key={i} style={[styles.row, styles.skeletonRow]} />)
-          : null}
-
-        {!loading && tx.error && rows.length === 0 ? <LoadError onRetry={revalidateAll} /> : null}
-
-        {!loading && tx.error && rows.length > 0 ? (
-          <Text style={styles.offline}>{t("transactions.offline", { defaultValue: "Showing your saved activity. Pull down to refresh when you are back online." })}</Text>
-        ) : null}
-
-        {!loading && !tx.error && rows.length === 0 ? (
-          <EmptyState
-            title={t("transactions.empty", { defaultValue: "No orders found" })}
-            body={t("transactions.emptyHint", { defaultValue: "Start by sending your first transfer" })}
-          />
-        ) : null}
-
-        {!loading && rows.length > 0 && filtered.length === 0 ? (
-          <EmptyState
-            title={t("transactions.noSearchResults", { defaultValue: "No orders match your search" })}
-            body={t("transactions.adjustSearch", { defaultValue: "Try adjusting your search terms" })}
-          />
-        ) : null}
-
-        {groups.map((group) => (
-          <View key={group.heading} style={styles.group}>
-            <Text style={styles.groupHeading}>{group.heading}</Text>
-            {group.rows.map((tx) => {
-              const amount = isReferralPayout(tx) ? tx.send_amount : (tx.send_amount ?? tx.total_amount)
-              return (
-                <Pressable
-                  key={tx.transaction_id || tx.id}
-                  onPress={() => router.push(`/orders/${String(tx.transaction_id).toLowerCase()}` as never)}
-                  style={styles.row}
-                >
-                  <View style={styles.rowIcon}>
-                    <RowIcon tx={tx} />
-                  </View>
-                  <View style={styles.rowBody}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>
-                      {counterparty(tx, t)}
-                    </Text>
-                    <View style={styles.metaLine}>
-                      <Text style={styles.kind}>{t(activityKindLabelKey(activityKind(tx)))}</Text>
-                      <Text style={styles.rowMeta} numberOfLines={1}>
-                        {formatDateTimeLine(tx.created_at, locale)}
-                      </Text>
-                      {tx.marketplace_order?.fulfillment_mode === "delivery" || tx.marketplace_order?.fulfillment_mode === "pickup" || tx.marketplace_order?.fulfillment_mode === "delivery_request" ? (
-                        <View style={styles.modeChip}>
-                          <Text style={styles.modeChipText}>{t(`marketplace.${tx.marketplace_order.fulfillment_mode}`)}</Text>
-                        </View>
-                      ) : null}
-                    </View>
-                  </View>
-                  <View style={styles.rowTrail}>
-                    <Text style={styles.rowAmount} numberOfLines={1}>
-                      {isReferralPayout(tx) ? "+" : "−"}
-                      {formatMoney(amount, tx.send_currency)}
-                    </Text>
-                    {tx.marketplace_order ? (
-                      <View style={styles.orderTrail}>
-                        {chat.byOrder[tx.marketplace_order.id] > 0 ? <View style={styles.unreadDot} accessibilityLabel={t("chat.unreadDot", { defaultValue: "New message from the seller" })} /> : null}
-                        <StatusChip status={tx.status} />
-                      </View>
-                    ) : (
-                      <StatusChip status={tx.status} />
-                    )}
-                  </View>
-                </Pressable>
-              )
-            })}
-          </View>
-        ))}
-      </ScrollView>
+      <ActivityPhone
+        chips={phoneChips}
+        chip={chip}
+        onChip={setChip}
+        query={query}
+        onQuery={setQuery}
+        needs={needs}
+        groups={phoneGroups}
+        total={rows.length}
+        loading={loading}
+        error={Boolean(tx.error)}
+        refreshing={refreshing}
+        onRefresh={refreshAll}
+        onRetry={revalidateAll}
+        locale={locale}
+        onOpen={(x) => router.push(`/orders/${String(x.transaction_id).toLowerCase()}` as never)}
+        unread={(x) => Boolean(x.marketplace_order && chat.byOrder[x.marketplace_order.id] > 0)}
+        bottomPadding={tabContentPadding}
+      />
     </Screen>
   )
 }

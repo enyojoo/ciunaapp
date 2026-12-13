@@ -543,7 +543,7 @@
     }
   },
   "transactions": {
-    "title": "Atividades",
+    "title": "Atividade",
     "searchPlaceholder": "Buscar atividades...",
     "empty": "Nenhuma atividade encontrada",
     "emptyHint": "Comece enviando sua primeira transferência",
@@ -589,7 +589,7 @@
     "badgeReferral": "Indicação",
     "groupToday": "Hoje",
     "groupYesterday": "Ontem",
-    "chipBookings": "Reservas",
+    "chipBookings": "Especialistas",
     "statusRefunded": "Reembolsado",
     "rowItemsMore": "{{title}} +{{count}}"
   },
@@ -2114,5 +2114,13 @@
     "seller": "Vendedor",
     "closed": "Fechado",
     "order": "Pedido {{id}}"
+  },
+  "activity": {
+    "needsAction": "Precisa de ação",
+    "pay": "Pagar {{name}}",
+    "payCta": "Pagar",
+    "expiresIn": "Expira em {{time}}",
+    "search": "Buscar",
+    "showMore": "Mostrar mais {{count}}"
   }
 }
