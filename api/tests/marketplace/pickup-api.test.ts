@@ -81,7 +81,7 @@ test("seller actions by mode: pickup hands over with a code, a delivery request 
   assert.deepEqual(sellerActions({ ...request, fulfillment_state: "in_progress" }), ["arrange_delivery", "fulfill"])
   // Other modes and the first step are unchanged.
   assert.deepEqual(sellerActions({ ...pickup, fulfillment_state: "awaiting_acceptance" }), ["accept", "reject"])
-  assert.deepEqual(sellerActions({ ...base, fulfillment_mode: "delivery", fulfillment_state: "accepted" }), ["start", "fulfill"])
+  assert.deepEqual(sellerActions({ ...base, fulfillment_mode: "delivery", fulfillment_state: "accepted" }), ["start", "out_for_delivery", "fulfill"])
   assert.deepEqual(sellerActions({ ...pickup, fulfillment_state: "accepted", exception_reason: "LATE_PAYMENT" }), [])
 })
 

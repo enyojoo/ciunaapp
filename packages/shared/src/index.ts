@@ -124,6 +124,7 @@ export {
   isPointError,
   pickupStage,
   deliveryRequestStage,
+  deliveryStage,
   storeFulfilmentKind,
   DELIVERY_WINDOW_HOURS,
   type PickupSlot,
@@ -132,3 +133,5 @@ export {
   type DeliveryRequestStage,
   type StoreFulfilmentKind,
 } from "./marketplace/fulfilment"
+
+export { orderLadder, hasPreparingStep, type Ladder, type LadderAction, type LadderInput, type BoardColumn } from "./marketplace/stages"

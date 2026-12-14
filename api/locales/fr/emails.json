@@ -226,6 +226,10 @@
       "refund": {
         "title": "Remboursement envoyé",
         "body": "Le remboursement de la commande {{id}} a été envoyé."
+      },
+      "out_for_delivery": {
+        "title": "En cours de livraison",
+        "body": "La commande {{id}} est en route."
       }
     },
     "chat": {

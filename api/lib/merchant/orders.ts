@@ -33,10 +33,13 @@ export function sellerActions(o: { fulfillment_state: string; payment_state: str
       // Pickup is completed by handing the order over (with the buyer's code); a delivery request by arranging a carrier, then marking it delivered.
       if (pickup) return ["start", "ready", "handover"]
       if (request) return ["start", "arrange_delivery", "fulfill"]
-      return o.line === "experts" ? ["fulfill"] : ["start", "fulfill"]
+      if (o.fulfillment_mode === "delivery") return ["start", "out_for_delivery", "fulfill"]
+      // Digital goods and bookings have no preparing step.
+      return ["fulfill"]
     case "in_progress":
       if (pickup) return ["ready", "handover"]
       if (request) return ["arrange_delivery", "fulfill"]
+      if (o.fulfillment_mode === "delivery") return ["out_for_delivery", "fulfill"]
       return ["fulfill"]
     default:
       return []
@@ -58,6 +61,8 @@ export function toSellerOrder(o: any) {
             readyAt: null as string | null,
           }
         : null,
+    // Own delivery: when the seller marked the order out for delivery.
+    outForDeliveryAt: null as string | null,
     deliveryRequest:
       o.fulfillment_mode === "delivery_request"
         ? { window: snap.deliveryWindow ?? "any", note: snap.deliveryNote ?? null, arrangement: null as Record<string, unknown> | null }
@@ -96,6 +101,7 @@ export function toSellerOrder(o: any) {
  */
 export async function attachLogistics(orders: any[]): Promise<void> {
   const pickups = orders.filter((o) => o.pickup)
+  const deliveries = orders.filter((o) => o.fulfillmentMode === "delivery")
   const requests = orders.filter((o) => o.deliveryRequest)
   const db = createServerClient()
   if (pickups.length) {
@@ -103,6 +109,13 @@ export async function attachLogistics(orders: any[]): Promise<void> {
     if (!r.error) for (const e of (r.data as { order_id: string; created_at: string }[]) || []) {
       const o = pickups.find((x) => x.id === e.order_id)
       if (o && (!o.pickup.readyAt || e.created_at < o.pickup.readyAt)) o.pickup.readyAt = e.created_at
+    }
+  }
+  if (deliveries.length) {
+    const r = await db.from("marketplace_events").select("order_id,created_at").eq("kind", "out_for_delivery").in("order_id", deliveries.map((o) => o.id))
+    if (!r.error) for (const e of (r.data as { order_id: string; created_at: string }[]) || []) {
+      const o = deliveries.find((x) => x.id === e.order_id)
+      if (o && (!o.outForDeliveryAt || e.created_at < o.outForDeliveryAt)) o.outForDeliveryAt = e.created_at
     }
   }
   if (requests.length) {

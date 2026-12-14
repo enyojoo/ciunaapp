@@ -226,6 +226,10 @@
       "refund": {
         "title": "Reembolso enviado",
         "body": "Se envió tu reembolso del pedido {{id}}."
+      },
+      "out_for_delivery": {
+        "title": "En camino",
+        "body": "El pedido {{id}} va en camino."
       }
     },
     "chat": {

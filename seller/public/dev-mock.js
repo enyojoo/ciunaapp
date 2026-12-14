@@ -19,7 +19,7 @@
     var live = status === "new" || status === "accepted" || status === "preparing"
     var due = dueMin !== undefined ? dueMin : (status === "new" ? 8 : 30)
     var booking = mode === "online_appointment" || mode === "in_person_appointment"
-    return { id: "o" + i, publicId: "CIU-100" + i, line: booking ? "experts" : type === "store" ? "food" : "experts", status: status, paymentState: "paid", fulfillmentMode: mode || "delivery", createdAt: new Date(now - min * 60000).toISOString(), dueAt: live ? new Date(now + due * 60000).toISOString() : null, overdue: live && due < 0, title: "Mama T · 2", items: booking ? [{ id: "a", title: "Residence permit consultation", quantity: 1, unitPrice: 3000 }] : [{ id: "a", title: "Jollof rice", quantity: 2, unitPrice: 450 }, { id: "b", title: "Fried plantain", quantity: 1, unitPrice: 200 }], totals: { currency: "RUB", subtotal: booking ? 3000 : 1100, deliveryFee: booking ? 0 : 150 }, customer: { name: i % 2 ? "Amara Okafor" : "Ivan Petrov", phone: "+79161234567", email: "amara@example.com" }, delivery: { address: "Moscow, Tverskaya 12, apt 5", pickupLocation: null, pickupHours: null }, note: "No pepper please", slot: booking ? { start: new Date(now + 2 * 86400000).toISOString(), end: new Date(now + 2 * 86400000 + 3600000).toISOString(), timezone: "Europe/Moscow" } : null, digitalContent: null, actions: status === "new" ? ["accept", "reject"] : status === "accepted" ? ["start", "fulfill"] : status === "preparing" ? ["fulfill"] : [], earnings: status === "cancelled" ? null : (function () { var g = booking ? 3000 : 1100; var f = Math.round(g * 0.08 * 100) / 100; return { currency: "RUB", gross: g, fee: f, net: g - f, percent: 8, estimated: status === "new" } })(), exception: null, rejectReason: status === "cancelled" ? "Out of stock today." : null }
+    return { id: "o" + i, publicId: "CIU-100" + i, line: booking ? "experts" : type === "store" ? "food" : "experts", status: status, paymentState: "paid", fulfillmentMode: mode || "delivery", createdAt: new Date(now - min * 60000).toISOString(), dueAt: live ? new Date(now + due * 60000).toISOString() : null, overdue: live && due < 0, title: "Mama T · 2", items: booking ? [{ id: "a", title: "Residence permit consultation", quantity: 1, unitPrice: 3000 }] : [{ id: "a", title: "Jollof rice", quantity: 2, unitPrice: 450 }, { id: "b", title: "Fried plantain", quantity: 1, unitPrice: 200 }], totals: { currency: "RUB", subtotal: booking ? 3000 : 1100, deliveryFee: booking ? 0 : 150 }, customer: { name: i % 2 ? "Amara Okafor" : "Ivan Petrov", phone: "+79161234567", email: "amara@example.com" }, delivery: { address: "Moscow, Tverskaya 12, apt 5", pickupLocation: null, pickupHours: null }, note: "No pepper please", slot: booking ? { start: new Date(now + 2 * 86400000).toISOString(), end: new Date(now + 2 * 86400000 + 3600000).toISOString(), timezone: "Europe/Moscow" } : null, digitalContent: null, actions: status === "new" ? ["accept", "reject"] : status === "accepted" ? (booking ? ["fulfill"] : ["start", "out_for_delivery", "fulfill"]) : status === "preparing" ? (booking ? ["fulfill"] : ["out_for_delivery", "fulfill"]) : [], earnings: status === "cancelled" ? null : (function () { var g = booking ? 3000 : 1100; var f = Math.round(g * 0.08 * 100) / 100; return { currency: "RUB", gross: g, fee: f, net: g - f, percent: 8, estimated: status === "new" } })(), exception: null, rejectReason: status === "cancelled" ? "Out of stock today." : null }
   }
   var TVERSKAYA = "Tverskaya ul. 12, Moscow 125009"
   function pickupOf(slotStartMin, ready) { return { pointName: "Tverskaya 12", address: TVERSKAYA, slot: { start: new Date(now + slotStartMin * 60000).toISOString(), end: new Date(now + (slotStartMin + 30) * 60000).toISOString(), timezone: "Europe/Moscow" }, codeRequired: true, readyAt: ready ? new Date(now - 10 * 60000).toISOString() : null } }
@@ -33,7 +33,8 @@
       var request = order(9, "accepted", 26, "delivery_request", 120)
       request.deliveryRequest = { window: "afternoon", note: "Intercom is broken. Please call from the gate.", arrangement: null }
       request.delivery = { address: "ul. Tverskaya 18, apt 42, entrance 3, Moscow 125009", pickupLocation: null, pickupHours: null }; request.note = null; request.totals.deliveryFee = 0; request.actions = ["start", "arrange_delivery", "fulfill"]
-      extra = [ready, request]
+      var own = order(10, "preparing", 50, "delivery", 25)
+      extra = [ready, request, own]
     }
     return extra
   }
@@ -47,6 +48,7 @@
   function logisticsAction(o, body) {
     var a = body.action
     if (a === "ready") { o.pickup.readyAt = new Date().toISOString() }
+    else if (a === "out_for_delivery") { o.outForDeliveryAt = new Date().toISOString(); o.actions = ["fulfill"] }
     else if (a === "handover") {
       if (body.code) { if (body.code !== "1234") return json({ errorCode: "PICKUP_CODE_INVALID" }, 422) }
       else if (!(body.reason || "").trim()) return json({ errorCode: "REASON_REQUIRED" }, 422)

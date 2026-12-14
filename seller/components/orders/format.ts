@@ -1,6 +1,6 @@
 import { enUS, ru, fr, es, zhCN, pt } from "date-fns/locale"
 import type { Locale as DateLocale } from "date-fns"
-import { NOT_COLLECTED_GRACE_MINUTES } from "@ciuna/shared"
+import { NOT_COLLECTED_GRACE_MINUTES, orderLadder, type Ladder } from "@ciuna/shared"
 
 export interface SellerOrderItem { id: string; title: string; quantity: number; unitPrice: number }
 export interface SellerOrder {
@@ -23,7 +23,9 @@ export interface SellerOrder {
   note: string | null
   slot: { start: string; end?: string; timezone?: string } | null
   digitalContent: string | null
-  actions: Array<"accept" | "start" | "fulfill" | "reject" | "ready" | "handover" | "arrange_delivery">
+  actions: Array<"accept" | "start" | "fulfill" | "reject" | "ready" | "handover" | "arrange_delivery" | "out_for_delivery">
+  /** Own delivery: when the seller marked the order out for delivery. */
+  outForDeliveryAt?: string | null
   /** Pickup orders only. The pickup code is never sent to the seller; `codeRequired` says whether to ask for it. */
   pickup?: PickupInfo | null
   /** Delivery-request orders only. */
@@ -99,24 +101,26 @@ export function isNotCollected(o: Pick<SellerOrder, "status" | "pickup">, now = 
 
 export const isArranged = (o: Pick<SellerOrder, "deliveryRequest">) => !!o.deliveryRequest?.arrangement
 
-export type CardAction = "accept" | "start" | "ready" | "handover" | "arrange" | "deliver"
+export type CardAction = "accept" | "start" | "ready" | "out" | "handover" | "arrange" | "deliver" | "deliverOwn"
+
+/** Where the order stands on the ladder (see orderLadder in @ciuna/shared): its board column and its one main button. */
+export function ladderOf(o: Pick<SellerOrder, "status" | "actions" | "fulfillmentMode" | "pickup" | "deliveryRequest" | "outForDeliveryAt">, now = Date.now()): Ladder {
+  const ready = !!o.pickup?.readyAt || !!o.outForDeliveryAt || !!o.deliveryRequest?.arrangement
+  return orderLadder({ mode: o.fulfillmentMode, status: o.status, actions: o.actions, ready, notCollected: isNotCollected(o, now) })
+}
 
 /** Primary action shown on a list card, only if the API allows it. One per card; Reject and anything that needs a note live in the detail. */
-export function primaryCardAction(o: Pick<SellerOrder, "status" | "actions" | "pickup" | "deliveryRequest">, now = Date.now()): CardAction | null {
-  const has = (a: string) => (o.actions as string[]).includes(a)
-  if (o.status === "new") return has("accept") ? "accept" : null
-  if (!isLive(o)) return null
-  if (o.pickup) {
-    if (isNotCollected(o, now)) return null
-    if (o.pickup.readyAt) return has("handover") ? "handover" : null
-    if (o.status === "accepted" && has("start")) return "start"
-    return has("ready") ? "ready" : null
+export function primaryCardAction(o: Pick<SellerOrder, "status" | "actions" | "fulfillmentMode" | "pickup" | "deliveryRequest" | "outForDeliveryAt">, now = Date.now()): CardAction | null {
+  switch (ladderOf(o, now).primary) {
+    case "accept": return "accept"
+    case "start": return "start"
+    case "ready": return "ready"
+    case "out_for_delivery": return "out"
+    case "handover": return "handover"
+    case "arrange_delivery": return "arrange"
+    case "deliver": return o.deliveryRequest ? "deliver" : "deliverOwn"
+    default: return null
   }
-  if (o.deliveryRequest) {
-    if (!o.deliveryRequest.arrangement) return has("arrange_delivery") ? "arrange" : null
-    return has("fulfill") ? "deliver" : null
-  }
-  return o.status === "accepted" && has("start") ? "start" : null
 }
 
 /** Opens the maps app on the address text. No Maps API, key or licence (decision D8). */

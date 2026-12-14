@@ -1657,7 +1657,8 @@
       "collected": "Obrigado por retirar.",
       "not_collected": "Escreva ao vendedor para combinar outro horário.",
       "dr_waiting": "O vendedor vai reservar uma transportadora e colocar os detalhes aqui.",
-      "dr_arranged": "A transportadora e o horário estão nos detalhes da entrega abaixo."
+      "dr_arranged": "A transportadora e o horário estão nos detalhes da entrega abaixo.",
+      "out_for_delivery": "Está a caminho de si."
     },
     "zoneNotServedTitle": "Ainda não entregamos aqui",
     "pickupInstead": "Retirar na loja",
@@ -1819,7 +1820,8 @@
     "itemsCount": "{{count}} itens",
     "not_paid": "Não paga",
     "cancelledRefund": "Pedido cancelado. Seu reembolso está a caminho.",
-    "cancelFailed": "Não foi possível cancelar este pedido. Tente de novo ou informe um problema."
+    "cancelFailed": "Não foi possível cancelar este pedido. Tente de novo ou informe um problema.",
+    "out_for_delivery": "A caminho"
   },
   "social": {
     "loadFailed": "Não foi possível carregar, tente novamente",

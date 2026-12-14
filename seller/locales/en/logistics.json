@@ -198,5 +198,8 @@
   "serve.invalid": "A city name needs 2 to 60 characters.",
   "serve.saved": "Cities saved",
   "serve.footer": "Shoppers who choose these cities see your store. Checkout shows \"This store arranges delivery in {cities}\".",
-  "serve.footer.none": "your cities"
+  "serve.footer.none": "your cities",
+  "orders.action.out": "Out for delivery",
+  "orders.toast.out_for_delivery": "Order {id} is out for delivery",
+  "orders.outForDelivery": "Out for delivery"
 }

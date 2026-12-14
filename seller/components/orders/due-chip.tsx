@@ -77,6 +77,7 @@ export function PlainStatus({ order, className }: { order: SellerOrder; classNam
     const mins = Math.max(0, Math.floor((tick - new Date(pickup.readyAt).getTime()) / 60_000))
     return <span className={cls("neutral")}>{t("orders.waiting", { time: mins >= 60 ? t("orders.duration.hm", { h: Math.floor(mins / 60), m: mins % 60 }) : t("orders.duration.m", { m: mins }) })}</span>
   }
+  if (live && order.outForDeliveryAt) return <span className={cls("neutral")}>{t("orders.outForDelivery")}</span>
   if (live && !isNew && pickup?.slot) return <SlotTimer plain start={pickup.slot.start} end={pickup.slot.end} />
   if (isNew && order.dueAt) {
     const secs = Math.floor((new Date(order.dueAt).getTime() - tick) / 1000)

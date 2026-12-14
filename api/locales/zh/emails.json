@@ -226,6 +226,10 @@
       "refund": {
         "title": "退款已发出",
         "body": "订单 {{id}} 的退款已发出。"
+      },
+      "out_for_delivery": {
+        "title": "配送中",
+        "body": "订单 {{id}} 正在配送途中。"
       }
     },
     "chat": {

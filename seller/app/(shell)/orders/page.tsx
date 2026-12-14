@@ -11,7 +11,7 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { OrderCard } from "@/components/orders/order-card"
 import { OrderDetail } from "@/components/orders/order-detail"
 import { useMedia } from "@/hooks/use-media"
-import { isNotCollected, type OrderTab, type SellerOrder } from "@/components/orders/format"
+import { ladderOf, type OrderTab, type SellerOrder } from "@/components/orders/format"
 
 interface ListResponse { orders: SellerOrder[]; total: number; counts: { new: number; active: number } }
 
@@ -88,10 +88,9 @@ function OrdersList() {
     const act = keep(active.data?.orders)
     return [
       { key: "new", label: t("orders.status.new"), orders: keep(data?.orders) ?? [] as SellerOrder[] | undefined },
-      // Accepted orders wait here with "Start preparing", then keep their place while they are prepared.
-      { key: "preparing", label: t("orders.status.preparing"), orders: act?.filter((o) => (o.status === "accepted" || o.status === "preparing") && !o.pickup?.readyAt && !isNotCollected(o)) },
-      // Ready holds pickup orders waiting at the counter, and the ones nobody collected.
-      { key: "ready", label: t("orders.board.ready"), orders: act?.filter((o) => !!o.pickup?.readyAt || isNotCollected(o)) },
+      // Preparing and Ready come from the order ladder: a pickup marked ready, an order out for delivery and an arranged carrier all sit in Ready.
+      { key: "preparing", label: t("orders.status.preparing"), orders: act?.filter((o) => ladderOf(o).column === "preparing") },
+      { key: "ready", label: t("orders.board.ready"), orders: act?.filter((o) => ladderOf(o).column === "ready") },
     ]
   }, [keep, data, active.data, t])
 

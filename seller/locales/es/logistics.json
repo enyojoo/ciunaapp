@@ -198,5 +198,8 @@
   "serve.invalid": "El nombre de una ciudad debe tener de 2 a 60 caracteres.",
   "serve.saved": "Ciudades guardadas",
   "serve.footer": "Los clientes que elijan estas ciudades verán su tienda. En el pago se muestra «Esta tienda organiza la entrega en {cities}».",
-  "serve.footer.none": "sus ciudades"
+  "serve.footer.none": "sus ciudades",
+  "orders.action.out": "En camino",
+  "orders.toast.out_for_delivery": "El pedido {id} va en camino",
+  "orders.outForDelivery": "En camino"
 }

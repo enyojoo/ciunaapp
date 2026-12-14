@@ -198,5 +198,8 @@
   "serve.invalid": "Le nom d'une ville compte de 2 à 60 caractères.",
   "serve.saved": "Villes enregistrées",
   "serve.footer": "Les clients qui choisissent ces villes voient votre boutique. Au paiement, ils lisent « Cette boutique organise la livraison à {cities} ».",
-  "serve.footer.none": "vos villes"
+  "serve.footer.none": "vos villes",
+  "orders.action.out": "En livraison",
+  "orders.toast.out_for_delivery": "La commande {id} est en livraison",
+  "orders.outForDelivery": "En livraison"
 }

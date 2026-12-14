@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { pickupStage, type DeliveryArrangement } from "@ciuna/shared"
+import { pickupStage, deliveryStage, type DeliveryArrangement } from "@ciuna/shared"
 import { CollapsedProgress, type ProgressStep } from "@/components/detail-kit"
 
 type Props = {
@@ -51,6 +51,15 @@ export function OrderTimeline({ order }: Props) {
           ["in_progress", inProgress, "preparing"],
           ["ready", ready, "ready_pickup"],
           ["fulfilled", fulfilled, "collected"],
+        ]
+      : mode === "delivery"
+      ? [
+          ["placed", true, "placed"],
+          ["paid", paid, "paid"],
+          ["accepted", accepted, "accepted"],
+          ["in_progress", inProgress, "preparing"],
+          ["out", fulfilled || hasEvent("out_for_delivery"), "out_for_delivery"],
+          ["fulfilled", fulfilled, "delivered"],
         ]
       : mode === "delivery_request"
         ? [
@@ -118,6 +127,7 @@ export function OrderTimeline({ order }: Props) {
     paid: fmt(at("paid")),
     accepted: fmt(at("accept")),
     in_progress: fmt(at("start")),
+    out: fmt(at("out_for_delivery")),
     ready: fmt(at("ready")),
     arranged: fmt(at("delivery_arranged")),
     fulfilled: fmt(at("fulfill")),

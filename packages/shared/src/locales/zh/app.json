@@ -1657,7 +1657,8 @@
       "collected": "感谢你前来取货。",
       "not_collected": "请联系卖家约定其他时间。",
       "dr_waiting": "卖家会安排承运人并在此添加详情。",
-      "dr_arranged": "承运人和时间见下方配送详情。"
+      "dr_arranged": "承运人和时间见下方配送详情。",
+      "out_for_delivery": "正在送往您的途中。"
     },
     "zoneNotServedTitle": "暂不支持配送到此处",
     "pickupInstead": "改为自取",
@@ -1819,7 +1820,8 @@
     "itemsCount": "{{count}} 件商品",
     "not_paid": "未付款",
     "cancelledRefund": "订单已取消。退款正在处理中。",
-    "cancelFailed": "无法取消此订单。请重试，或报告问题。"
+    "cancelFailed": "无法取消此订单。请重试，或报告问题。",
+    "out_for_delivery": "配送中"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

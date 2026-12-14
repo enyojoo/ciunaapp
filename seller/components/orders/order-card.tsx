@@ -13,7 +13,7 @@ import { fulfilmentKind, isNotCollected, itemsLine, orderTotal, primaryCardActio
 import { useOrderAction } from "./use-order-action"
 
 const ACTION_LABEL: Record<CardAction, string> = {
-  accept: "orders.action.accept", start: "orders.action.start", ready: "orders.action.ready", handover: "orders.action.handover", arrange: "orders.action.arrange", deliver: "orders.action.delivered",
+  accept: "orders.action.accept", start: "orders.action.start", ready: "orders.action.ready", handover: "orders.action.handover", arrange: "orders.action.arrange", deliver: "orders.action.delivered", out: "orders.action.out", deliverOwn: "orders.action.delivered",
 }
 
 /**
@@ -44,9 +44,9 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   async function go() {
     if (!primary) return
     if (primary === "handover") return setHandover(true)
-    if (primary === "deliver") return setConfirmDeliver(true)
+    if (primary === "deliver" || primary === "deliverOwn") return setConfirmDeliver(true)
     if (primary === "arrange") return
-    const r = await run(order.id, primary)
+    const r = await run(order.id, primary === "out" ? "out_for_delivery" : primary)
     if (r.ok) onChanged()
   }
   async function deliver() {
@@ -86,7 +86,7 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
     <>
       {pickup ? <HandoverSheet order={order} open={handover} onOpenChange={setHandover} onDone={onChanged} /> : null}
       {canReject ? <RejectSheet order={order} open={rejecting} onOpenChange={setRejecting} onDone={onChanged} /> : null}
-      {request ? <ConfirmDialog open={confirmDeliver} onOpenChange={setConfirmDeliver} title={t("arrange.delivered.title", { id: order.publicId })} description={t("arrange.delivered.body", { name: order.customer.name ?? t("handover.buyerFallback") })} confirmLabel={t("arrange.delivered")} cancelLabel={t("arrange.delivered.keep")} busy={busy === `${order.id}:fulfill`} onConfirm={deliver} /> : null}
+      {request || order.fulfillmentMode === "delivery" ? <ConfirmDialog open={confirmDeliver} onOpenChange={setConfirmDeliver} title={t("arrange.delivered.title", { id: order.publicId })} description={t("arrange.delivered.body", { name: order.customer.name ?? t("handover.buyerFallback") })} confirmLabel={t("arrange.delivered")} cancelLabel={t("arrange.delivered.keep")} busy={busy === `${order.id}:fulfill`} onConfirm={deliver} /> : null}
     </>
   )
   const bookingLine = booking && order.slot ? <BookingTime slot={{ start: order.slot.start, end: order.slot.end ?? order.slot.start, timezone: order.slot.timezone ?? null }} compact /> : null

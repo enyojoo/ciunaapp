@@ -226,6 +226,10 @@
       "refund": {
         "title": "Refund sent",
         "body": "Your refund for order {{id}} has been sent."
+      },
+      "out_for_delivery": {
+        "title": "Out for delivery",
+        "body": "Order {{id}} is on its way."
       }
     },
     "chat": {

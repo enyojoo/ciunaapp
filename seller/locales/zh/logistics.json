@@ -198,5 +198,8 @@
   "serve.invalid": "城市名称需为 2 到 60 个字符。",
   "serve.saved": "城市已保存",
   "serve.footer": "选择这些城市的顾客会看到你的店铺。结账时显示“此店铺安排 {cities} 的配送”。",
-  "serve.footer.none": "你的城市"
+  "serve.footer.none": "你的城市",
+  "orders.action.out": "开始配送",
+  "orders.toast.out_for_delivery": "订单 {id} 已开始配送",
+  "orders.outForDelivery": "配送中"
 }

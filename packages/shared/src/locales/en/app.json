@@ -1657,7 +1657,8 @@
       "collected": "Thanks for picking it up.",
       "not_collected": "Message the seller to arrange another time.",
       "dr_waiting": "The seller will book a carrier and add the details here.",
-      "dr_arranged": "The carrier and time are in the delivery details below."
+      "dr_arranged": "The carrier and time are in the delivery details below.",
+      "out_for_delivery": "On its way to you."
     },
     "zoneNotServedTitle": "We can’t deliver here yet",
     "pickupInstead": "Pick up instead",
@@ -1819,7 +1820,8 @@
     "itemsCount": "{{count}} items",
     "not_paid": "Not paid",
     "cancelledRefund": "Order cancelled. Your refund is on its way.",
-    "cancelFailed": "We could not cancel this order. Try again, or report a problem."
+    "cancelFailed": "We could not cancel this order. Try again, or report a problem.",
+    "out_for_delivery": "Out for delivery"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",

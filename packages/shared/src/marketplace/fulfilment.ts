@@ -158,6 +158,16 @@ export function deliveryRequestStage(o: OrderBits): DeliveryRequestStage | null 
   return o.delivery || hasEvent(o, "delivery_arranged") ? "arranged" : "waiting"
 }
 
+export type DeliveryStage = "preparing" | "out" | "delivered"
+/** Where an order the store delivers itself stands: being prepared, out for delivery (an event the seller sets), or delivered. */
+export function deliveryStage(o: OrderBits): DeliveryStage | null {
+  if (o.fulfillment_mode !== "delivery") return null
+  const f = o.fulfillment_state
+  if (f === "fulfilled") return "delivered"
+  if (!["accepted", "in_progress"].includes(f)) return null
+  return hasEvent(o, "out_for_delivery") ? "out" : "preparing"
+}
+
 /** What a store card should say about getting an order. Stores with zones keep the zone line. */
 export type StoreFulfilmentKind = "unknown" | "zones" | "request" | "request_pickup" | "pickup_only"
 export function storeFulfilmentKind(v: { delivery_zone_count?: number | null; delivery_requests?: boolean | null; pickup_point_count?: number | null } | null | undefined): StoreFulfilmentKind {

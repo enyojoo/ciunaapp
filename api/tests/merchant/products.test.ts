@@ -51,9 +51,10 @@ test("orders: seller status and allowed actions follow the database state machin
   const base = { payment_state: "paid", exception_reason: null, fulfillment_mode: "delivery", line: "food" }
   assert.equal(sellerStatus({ ...base, fulfillment_state: "awaiting_acceptance" }), "new")
   assert.deepEqual(sellerActions({ ...base, fulfillment_state: "awaiting_acceptance" }), ["accept", "reject"])
-  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "accepted" }), ["start", "fulfill"])
-  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "accepted", line: "experts" }), ["fulfill"])
-  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "in_progress" }), ["fulfill"])
+  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "accepted" }), ["start", "out_for_delivery", "fulfill"])
+  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "accepted", fulfillment_mode: "digital" }), ["fulfill"])
+  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "accepted", line: "experts", fulfillment_mode: "in_person_appointment" }), ["fulfill"])
+  assert.deepEqual(sellerActions({ ...base, fulfillment_state: "in_progress" }), ["out_for_delivery", "fulfill"])
   assert.deepEqual(sellerActions({ ...base, fulfillment_state: "fulfilled" }), [])
   assert.deepEqual(sellerActions({ ...base, fulfillment_state: "awaiting_acceptance", exception_reason: "LATE_PAYMENT" }), [])
   assert.deepEqual(sellerActions({ ...base, payment_state: "awaiting_payment", fulfillment_state: "awaiting_acceptance" }), [])

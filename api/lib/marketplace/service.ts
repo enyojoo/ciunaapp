@@ -642,7 +642,7 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
   return data as string
 }
 /** Runs one of the pickup and delivery-request functions and turns a database error into a MarketplaceError code. */
-export async function callOrderFunction(fn: "marketplace_pickup_ready" | "marketplace_handover" | "marketplace_arrange_delivery" | "marketplace_add_note", args: Record<string, unknown>) {
+export async function callOrderFunction(fn: "marketplace_pickup_ready" | "marketplace_handover" | "marketplace_arrange_delivery" | "marketplace_add_note" | "marketplace_event", args: Record<string, unknown>) {
   const result = await db().rpc(fn, args)
   check(result.error)
 }

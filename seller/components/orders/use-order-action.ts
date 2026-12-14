@@ -6,7 +6,7 @@ import { invalidate } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import type { SellerOrder } from "./format"
 
-export type OrderActionName = "accept" | "start" | "fulfill" | "reject" | "ready" | "handover" | "arrange_delivery"
+export type OrderActionName = "accept" | "start" | "fulfill" | "reject" | "ready" | "handover" | "arrange_delivery" | "out_for_delivery"
 export interface OrderActionPayload {
   reason?: string; note?: string; digitalContent?: string
   /** handover: the buyer's 4-digit pickup code. */

@@ -1657,7 +1657,8 @@
       "collected": "Merci d'être venu la chercher.",
       "not_collected": "Écrivez au vendeur pour convenir d'un autre moment.",
       "dr_waiting": "Le vendeur va trouver un transporteur et ajouter les détails ici.",
-      "dr_arranged": "Le transporteur et l'heure figurent dans les détails de livraison ci-dessous."
+      "dr_arranged": "Le transporteur et l'heure figurent dans les détails de livraison ci-dessous.",
+      "out_for_delivery": "Elle est en route vers vous."
     },
     "zoneNotServedTitle": "Nous ne livrons pas encore ici",
     "pickupInstead": "Retrait sur place",
@@ -1819,7 +1820,8 @@
     "itemsCount": "{{count}} articles",
     "not_paid": "Non payée",
     "cancelledRefund": "Commande annulée. Votre remboursement est en route.",
-    "cancelFailed": "Nous n'avons pas pu annuler cette commande. Réessayez ou signalez un problème."
+    "cancelFailed": "Nous n'avons pas pu annuler cette commande. Réessayez ou signalez un problème.",
+    "out_for_delivery": "En cours de livraison"
   },
   "social": {
     "loadFailed": "Chargement impossible, réessayez",

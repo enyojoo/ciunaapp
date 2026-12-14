@@ -17,7 +17,7 @@ export const POST = merchantRoute(
   async (req, { user, merchant }, params) => {
     const body = await readJson(req)
     const action = String(body.action)
-    assert(["accept", "start", "fulfill", "reject", "ready", "handover", "arrange_delivery"].includes(action), "INVALID_ACTION")
+    assert(["accept", "start", "fulfill", "reject", "ready", "handover", "arrange_delivery", "out_for_delivery"].includes(action), "INVALID_ACTION")
     const order = await loadOwnedOrder(merchant.id, params.id)
     assert(sellerActions(order).includes(action), action === "reject" ? "REJECT_NOT_ALLOWED" : "INVALID_TRANSITION", 409, { state: order.fulfillment_state })
 
@@ -25,6 +25,13 @@ export const POST = merchantRoute(
     let dbAction = action
     let custom: (() => Promise<void>) | null = null
     if (action === "ready") custom = () => callOrderFunction("marketplace_pickup_ready", { p_order: order.id, p_actor: user.id })
+    if (action === "out_for_delivery") {
+      custom = async () => {
+        const seen = await createServerClient().from("marketplace_events").select("id", { count: "exact", head: true }).eq("order_id", order.id).eq("kind", "out_for_delivery")
+        if ((seen.count ?? 0) > 0) return
+        await callOrderFunction("marketplace_event", { p_order: order.id, p_kind: "out_for_delivery", p_actor: user.id, p_message: "Out for delivery.", p_visible: true, p_details: {} })
+      }
+    }
     if (action === "handover") {
       const code = String(body.code ?? "").trim()
       assert(code === "" || /^[0-9]{4}$/.test(code), "PICKUP_CODE_INVALID", 422)
@@ -43,12 +50,14 @@ export const POST = merchantRoute(
     }
     if (action === "fulfill") {
       data.note = String(body.note || "").trim().slice(0, 1000)
-      if (order.fulfillment_mode === "delivery_request" && !data.note) data.note = "Delivered."
+      if ((order.fulfillment_mode === "delivery_request" || order.fulfillment_mode === "delivery") && !data.note) data.note = "Delivered."
       if (order.fulfillment_mode === "digital") data.digitalContent = String(body.digitalContent || "").trim().slice(0, 8000)
     }
     try {
       if (custom) await custom()
       else await transition(order.id, dbAction, user.id, data)
+      // Accepting an order that has a preparing step starts it too: one tap for the seller, and the customer sees "Preparing".
+      if (action === "accept" && ["pickup", "delivery", "delivery_request"].includes(order.fulfillment_mode)) await transition(order.id, "start", user.id, {})
     } catch (e) {
       if (e instanceof MarketplaceError) throw new MerchantError(e.code, e.status)
       throw e

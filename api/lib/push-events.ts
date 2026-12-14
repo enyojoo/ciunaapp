@@ -23,7 +23,7 @@ export async function notifySupportReply(requestId: string): Promise<void> {
 }
 
 /** Order event kinds the customer is told about, and the age after which a late event is not worth a notification. */
-export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "delivery_arranged", "fulfill", "cancel", "refund"] as const
+export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "out_for_delivery", "delivery_arranged", "fulfill", "cancel", "refund"] as const
 export const ORDER_PUSH_MAX_AGE_MS = 6 * 3600_000
 
 export function orderPushWanted(kind: string, createdAt: string, now = Date.now()): boolean {
@@ -35,7 +35,10 @@ export async function sendOrderNotifications(): Promise<{ claimed: number; sent:
   const db = createServerClient()
   const { data, error } = await db.from("marketplace_events").update({ notified_at: new Date().toISOString() }).is("notified_at", null).eq("customer_visible", true).select("id,order_id,kind,created_at").limit(200)
   if (error) throw new Error(error.message)
-  const events = ((data as any[]) || []).filter((e) => orderPushWanted(e.kind, e.created_at))
+  const all = (data as any[]) || []
+  // Accept and start arrive together when a seller accepts: one notification ("being prepared") is enough.
+  const started = new Set(all.filter((e) => e.kind === "start").map((e) => e.order_id))
+  const events = all.filter((e) => orderPushWanted(e.kind, e.created_at) && !(e.kind === "accept" && started.has(e.order_id)))
   let sent = 0
   for (const ev of events) {
     try {
