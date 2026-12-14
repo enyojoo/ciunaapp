@@ -60,7 +60,7 @@ export default function MorePage() {
     const shown = rows.filter((r) => r.show)
     if (!shown.length) return null
     return (
-      <section aria-label={title}>
+      <section aria-label={title} className={shown.every((r) => r.inSidebar) ? "md:hidden" : undefined}>
         <h2 className="px-4 pb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2">{title}</h2>
         <div className="overflow-hidden rounded-[20px] bg-white">
           {shown.map((r) => (
@@ -79,18 +79,21 @@ export default function MorePage() {
   }
 
   return (
-    <div className="mx-auto w-full md:max-w-[520px]">
+    <div>
       <PageHeader title={t("nav.more")} description={me?.user.email} />
-      <div className="space-y-6">
-        {group(t("more.group.business"), business)}
-        {group(t("more.group.settings"), settings)}
-        {group(t("more.group.account"), account)}
-        <div className="overflow-hidden rounded-[20px] bg-white">
-          <RegionLanguageRow className={rowCls} />
-          <button type="button" onClick={signOut} className={rowCls}>
-            {tile(LogOut)}
-            <span className="text-base font-semibold leading-[22px]">{t("action.signOut")}</span>
-          </button>
+      {/* Full page width like every other page: one column on phones, two from 1024px (business on the left, settings and account on the right). */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">{group(t("more.group.business"), business)}</div>
+        <div className="space-y-6">
+          {group(t("more.group.settings"), settings)}
+          {group(t("more.group.account"), account)}
+          <div className="overflow-hidden rounded-[20px] bg-white">
+            <RegionLanguageRow className={rowCls} />
+            <button type="button" onClick={signOut} className={rowCls}>
+              {tile(LogOut)}
+              <span className="text-base font-semibold leading-[22px]">{t("action.signOut")}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

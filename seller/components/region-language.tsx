@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Check, Globe, Search, Sheet } from "@ciuna/ui-web"
+import { Check, ChevronRight, Globe, Search, Sheet } from "@ciuna/ui-web"
 import { LOCALE_LIST, useT } from "@/lib/i18n"
 import { countryName } from "@/lib/countries"
 import { cn } from "@ciuna/ui-web"
@@ -86,11 +86,12 @@ export function RegionLanguageRow({ className, leading, onPick }: { className?: 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={className}>
-        {leading ?? <Flag code={REGIONS[0].id} />}
+        {leading ?? <span className="flex size-10 shrink-0 items-center justify-center"><Flag code={REGIONS[0].id} /></span>}
         <span className="min-w-0 flex-1">
           <span className="block text-base font-semibold leading-[22px]">{t("region.title")}</span>
           <span className="block text-[13px] font-medium leading-[18px] text-ink-2">{countryName(REGIONS[0].id, locale)} · {LANGS[locale]?.native ?? "English"}</span>
         </span>
+        <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
       </button>
       <RegionLanguageSheet open={open} onOpenChange={setOpen} onPick={onPick} />
     </>
