@@ -1,63 +1,103 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
-import { Package, Plus, Search, Truck, Upload } from "@ciuna/ui-web"
-import { Amount, Banner, Button, Card, EmptyState, PageHeader, SidePanel, Skeleton, StatusBadge, Switch, cn, useToast } from "@ciuna/ui-web"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Archive, Dots, Download, Package, Plus, Search, Truck, Upload, X } from "@ciuna/ui-web"
+import { Banner, Button, Card, ConfirmDialog, EmptyState, Input, PageHeader, SidePanel, Skeleton, StatusBadge, Switch, Amount, cn, useToast } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { useMedia } from "@/hooks/use-media"
-import { PRODUCTS_KEY, num, type Product } from "@/components/catalog/shared"
-import { ProductPanel } from "@/components/catalog/product-panel"
+import { categoriesFor, PRODUCTS_KEY, type Product } from "@/components/catalog/shared"
+import { ProductForm } from "@/components/catalog/product-form"
+import { ProductTable, type Sort } from "@/components/catalog/product-table"
+import { ACTIONS, COLUMNS, type CatalogCtx } from "@/components/catalog/registry"
+import { Menu } from "@/components/catalog/menu"
+import { exportProducts } from "@/components/catalog/export"
 import { rowStatus, Thumb } from "@/components/catalog/ui"
 
-type Filter = "all" | "review" | "out" | "drafts"
+type Filter = "all" | "live" | "review" | "out" | "drafts" | "archived"
 type Resp = { products: Product[]; total: number }
+type Job = { id: string; run: (p: Product) => Promise<unknown> }
+
+const FILTERS: Filter[] = ["all", "live", "review", "out", "drafts", "archived"]
+const patchOf = (p: Product, json: Record<string, unknown>) => api(`/api/merchant/products/${p.id}`, { method: "PATCH", json })
 
 export default function CatalogPage() {
-  return <RequirePermission permission="catalog"><CatalogPageContent /></RequirePermission>
+  return <RequirePermission permission="catalog"><React.Suspense fallback={null}><CatalogPageContent /></React.Suspense></RequirePermission>
 }
 
 function CatalogPageContent() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const errText = useErrorText()
   const toast = useToast()
+  const router = useRouter()
+  const params = useSearchParams()
   const { merchant } = useSeller()
-  const tablet = useMedia("(min-width: 768px)")
-  const desktop = useMedia("(min-width: 1280px)")
-  const [filter, setFilter] = React.useState<Filter>("all")
-  const [text, setText] = React.useState("")
+  const wide = useMedia("(min-width: 768px)")
+  const [text, setText] = React.useState(params.get("q") ?? "")
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [pending, setPending] = React.useState<Set<string>>(new Set())
-  const [selected, setSelected] = React.useState<string | null>(null)
+  const [selected, setSelected] = React.useState<Set<string>>(new Set())
+  const [confirm, setConfirm] = React.useState<{ ids: string[] } | null>(null)
+  const [priceFor, setPriceFor] = React.useState<string[] | null>(null)
+  const [pct, setPct] = React.useState("")
+  const [dirty, setDirty] = React.useState(false)
+  const [discard, setDiscard] = React.useState(false)
+
+  // The view lives in the URL: filter, sort, search and the open editor are all linkable.
+  const filter = (FILTERS.includes(params.get("filter") as Filter) ? params.get("filter") : "all") as Filter
+  const sort: Sort = params.get("sort") ? { id: params.get("sort")!, dir: params.get("dir") === "desc" ? "desc" : "asc" } : null
+  const editId = params.get("edit")
+  const dupId = params.get("dup")
+  const isNew = params.get("new") === "1"
+  const setUrl = React.useCallback((change: Record<string, string | null>) => {
+    const next = new URLSearchParams(params.toString())
+    for (const [k, v] of Object.entries(change)) (v === null || v === "" ? next.delete(k) : next.set(k, v))
+    const s = next.toString()
+    router.replace(s ? `/catalog?${s}` : "/catalog", { scroll: false })
+  }, [params, router])
+  React.useEffect(() => {
+    const id = setTimeout(() => { if ((params.get("q") ?? "") !== text.trim()) setUrl({ q: text.trim() || null }) }, 250)
+    return () => clearTimeout(id)
+  }, [text, params, setUrl])
 
   // One fetch of the whole catalog: the chips count from it and filtering is instant.
   const q = useQuery<Resp>(PRODUCTS_KEY, () => api<Resp>("/api/merchant/products?limit=200"))
   const all = q.data?.products ?? []
   const isFood = merchant?.service_line === "food"
-  const needle = text.trim().toLowerCase()
-
-  const counts = {
-    all: all.length,
-    review: all.filter((p) => p.review_status === "pending").length,
-    out: all.filter((p) => p.sold_out && p.status !== "archived").length,
-    drafts: all.filter((p) => p.status === "draft").length,
-  }
-  const products = all.filter((p) => {
-    if (needle && !p.title.toLowerCase().includes(needle)) return false
-    if (filter === "review") return p.review_status === "pending"
-    if (filter === "out") return p.sold_out && p.status !== "archived"
-    if (filter === "drafts") return p.status === "draft"
-    return true
-  })
   const canPublish = merchant?.status === "live"
-  // The design opens the first row in the panel by default on a wide screen.
-  const activeId = selected && products.some((p) => p.id === selected) ? selected : desktop ? products[0]?.id ?? null : null
-  const active = products.find((p) => p.id === activeId) ?? null
+  const needle = (params.get("q") ?? "").trim().toLowerCase()
+  const categories = categoriesFor(merchant?.service_line)
 
-  /** Optimistic PATCH: apply now, roll back and say why if the API refuses. */
+  const match: Record<Filter, (p: Product) => boolean> = {
+    all: (p) => p.status !== "archived",
+    live: (p) => p.status === "live" && p.review_status !== "pending",
+    review: (p) => p.status !== "archived" && p.review_status === "pending",
+    out: (p) => p.sold_out && p.status !== "archived",
+    drafts: (p) => p.status === "draft",
+    archived: (p) => p.status === "archived",
+  }
+  const counts = Object.fromEntries(FILTERS.map((f) => [f, all.filter(match[f]).length])) as Record<Filter, number>
+  const products = React.useMemo(() => {
+    const list = all.filter((p) => match[filter](p) && (!needle || p.title.toLowerCase().includes(needle)))
+    const col = COLUMNS.find((c) => c.id === sort?.id)
+    if (col?.sort) list.sort((a, b) => col.sort!(a, b) * (sort!.dir === "asc" ? 1 : -1))
+    return list
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, filter, needle, sort?.id, sort?.dir])
+  const picked = all.filter((p) => selected.has(p.id))
+
+  const onSort = (id: string) => {
+    if (sort?.id !== id) setUrl({ sort: id, dir: "asc" })
+    else if (sort.dir === "asc") setUrl({ sort: id, dir: "desc" })
+    else setUrl({ sort: null, dir: null })
+  }
+  const select = (ids: string[], on: boolean) => setSelected((s) => { const n = new Set(s); for (const id of ids) (on ? n.add(id) : n.delete(id)); return n })
+
+  /** Optimistic single-field change from the table (stock toggle, inline price). */
   async function patch(p: Product, change: Partial<Product>, okMessage: string) {
     if (pending.has(p.id)) return
     const apply = (fn: (x: Product) => Product) => q.setData((d) => (d ? { ...d, products: d.products.map((x) => (x.id === p.id ? fn(x) : x)) } : d))
@@ -80,17 +120,68 @@ function CatalogPageContent() {
   }
   const setStock = (p: Product, inStock: boolean) => patch(p, { sold_out: !inStock }, inStock ? t("catalog.toast.soldOutOff") : t("catalog.toast.soldOutOn"))
   const setPrice = (p: Product, v: number) => patch(p, { list_price: v }, t("catalog.toast.priceSaved"))
-  const onSaved = (p: Product) => q.setData((d) => (d ? { ...d, products: d.products.map((x) => (x.id === p.id ? p : x)) } : d))
 
-  const chips: Array<{ value: Filter; label: string; count?: number }> = [
-    { value: "all", label: t("catalog.tab.all"), count: counts.all },
-    { value: "review", label: t("catalog.chip.review"), count: counts.review },
-    { value: "out", label: t("catalog.chip.out"), count: counts.out },
-    { value: "drafts", label: t("catalog.chip.drafts") },
-  ]
+  /** Run one change over one or many products, four at a time, then say how many worked. */
+  async function runJob(ids: string[], job: Job) {
+    const items = all.filter((p) => ids.includes(p.id))
+    if (!items.length) return
+    setPending((s) => new Set([...s, ...ids]))
+    let ok = 0
+    let failed = 0
+    let lastCode: string | undefined
+    const queue = [...items]
+    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) {
+        try { await job.run(p); ok++ } catch (e) { failed++; lastCode = e instanceof ApiError ? e.code : undefined }
+      }
+    }))
+    invalidate(PRODUCTS_KEY)
+    await q.reload()
+    setPending((s) => { const n = new Set(s); for (const id of ids) n.delete(id); return n })
+    setSelected((s) => { const n = new Set(s); for (const p of items) n.delete(p.id); return n })
+    if (failed === 0) toast.show(items.length === 1 ? t(`catalog.job.${job.id}`) : t("catalog.bulk.done", { count: ok }))
+    else toast.show(items.length === 1 ? errText(lastCode) : t("catalog.bulk.partial", { ok, failed }), "error")
+  }
+  const jobs = {
+    publish: { id: "publish", run: (p: Product) => patchOf(p, { status: "live" }) },
+    draft: { id: "draft", run: (p: Product) => patchOf(p, { status: "draft" }) },
+    restore: { id: "restore", run: (p: Product) => patchOf(p, { status: "draft" }) },
+    archive: { id: "archive", run: (p: Product) => api(`/api/merchant/products/${p.id}`, { method: "DELETE" }) },
+    inStock: { id: "inStock", run: (p: Product) => patchOf(p, { sold_out: false }) },
+    outStock: { id: "outStock", run: (p: Product) => patchOf(p, { sold_out: true }) },
+  } satisfies Record<string, Job>
+  const category = (c: string): Job => ({ id: "category", run: (p) => patchOf(p, { category: c }) })
+  const reprice = (percent: number): Job => ({
+    id: "price",
+    run: (p) => {
+      const f = 1 + percent / 100
+      const r = (n: number) => Math.round(n * 100) / 100
+      return patchOf(p, { list_price: r(Number(p.list_price) * f), ...(p.sale_price && Number(p.sale_price) > 0 ? { sale_price: r(Number(p.sale_price) * f) } : {}) })
+    },
+  })
+
+  const edit = (p: Product) => setUrl({ edit: p.id, new: null, dup: null })
+  function onAction(action: string, p: Product) {
+    if (action === "edit") edit(p)
+    else if (action === "duplicate") setUrl({ dup: p.id, edit: null, new: null })
+    else if (action === "archive") setConfirm({ ids: [p.id] })
+    else void runJob([p.id], jobs[action as "publish" | "draft" | "restore"])
+  }
+
+  const ctx: CatalogCtx = { t, isFood, canPublish, locale, busy: (id) => pending.has(id), setStock, setPrice, edit, price: () => null }
   const addLabel = isFood ? t("catalog.action.addDish") : t("catalog.action.add")
   const firstLoad = q.loading && !q.data
   const nothingAtAll = !firstLoad && all.length === 0
+
+  const editing = editId ? all.find((p) => p.id === editId) ?? null : null
+  const seed = dupId ? all.find((p) => p.id === dupId) ?? null : null
+  const editorOpen = wide && ((Boolean(editId) && Boolean(editing)) || isNew || (Boolean(dupId) && Boolean(seed)))
+  const closeEditor = () => { setDirty(false); setUrl({ edit: null, new: null, dup: null }) }
+  const requestClose = () => (dirty ? setDiscard(true) : closeEditor())
+  const afterSave = () => { void q.reload(); closeEditor() }
+
+  const chipLabel: Record<Filter, string> = { all: t("catalog.tab.all"), live: t("catalog.tab.live"), review: t("catalog.chip.review"), out: t("catalog.chip.out"), drafts: t("catalog.chip.drafts"), archived: t("catalog.tab.archived") }
+  const bulkBtn = "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
 
   return (
     <div className="mx-auto w-full">
@@ -119,26 +210,46 @@ function CatalogPageContent() {
           <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("catalog.searchShort")} aria-label={t("catalog.search")} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-subtle" />
         </label>
         <div className="ml-auto flex items-center gap-2">
+          <Button variant="secondary" className="hidden lg:inline-flex" disabled={!products.length} onClick={() => exportProducts(products)}><Download />{t("catalog.action.export")}</Button>
           <Button asChild variant="secondary" className="hidden lg:inline-flex"><Link href="/catalog/import"><Upload />{t("catalog.action.importShort")}</Link></Button>
-          <Button asChild><Link href="/catalog/new"><Plus />{addLabel}</Link></Button>
+          <Button onClick={() => setUrl({ new: "1", edit: null, dup: null })}><Plus />{addLabel}</Button>
         </div>
       </div>
 
       {!canPublish && merchant ? <div className="mb-4"><Banner tone="neutral" title={t("catalog.form.publishLater")} /></div> : null}
 
-      <div className="mb-3 flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={t("catalog.filter")}>
-        {chips.map((c) => (
-          <button key={c.value} type="button" aria-pressed={filter === c.value} onClick={() => setFilter(c.value)} className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", filter === c.value ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")}>
-            {c.label}
-            {typeof c.count === "number" ? <span className="text-xs font-semibold opacity-70">{c.count}</span> : null}
-          </button>
-        ))}
+      <div className="mb-3 flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={t("catalog.filter")}>
+          {FILTERS.filter((f) => f !== "archived" || counts.archived > 0 || filter === "archived").map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setUrl({ filter: f === "all" ? null : f }); setSelected(new Set()) }} className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", filter === f ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")}>
+              {chipLabel[f]}
+              {f !== "drafts" || counts.drafts ? <span className="text-xs font-semibold opacity-70">{counts[f]}</span> : null}
+            </button>
+          ))}
+        </div>
+        <Menu label={t("catalog.more")} className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 text-sm font-semibold text-ink hover:bg-plate-quiet" trigger={<><Dots className="size-4" aria-hidden />{t("catalog.more")}</>} items={[
+          { id: "zones", label: t("catalog.link.fulfilment"), icon: Truck, onSelect: () => router.push("/catalog/fulfillment") },
+          { id: "import", label: t("catalog.action.import"), icon: Upload, onSelect: () => router.push("/catalog/import") },
+          { id: "export", label: t("catalog.action.export"), icon: Download, onSelect: () => exportProducts(products) },
+        ]} />
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-x-5 text-sm font-semibold">
-        <Link href="/catalog/fulfillment" className="inline-flex min-h-9 items-center gap-1.5 text-primary-text hover:underline"><Truck className="size-4" aria-hidden />{t("catalog.link.fulfilment")}</Link>
-        <Link href="/catalog/import" className="inline-flex min-h-9 items-center gap-1.5 text-primary-text hover:underline lg:hidden"><Upload className="size-4" aria-hidden />{t("catalog.action.import")}</Link>
-      </div>
+      {wide && picked.length ? (
+        <div role="toolbar" aria-label={t("catalog.bulk.label")} className="sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-[20px] bg-ink px-4 py-2.5 text-white shadow-float">
+          <span className="mr-1 text-sm font-semibold tabular-nums">{t("catalog.bulk.selected", { count: picked.length })}</span>
+          <button type="button" className={bulkBtn} onClick={() => void runJob(picked.map((p) => p.id), jobs.inStock)}>{t("catalog.bulk.inStock")}</button>
+          <button type="button" className={bulkBtn} onClick={() => void runJob(picked.map((p) => p.id), jobs.outStock)}>{t("catalog.bulk.outStock")}</button>
+          {canPublish ? <button type="button" className={bulkBtn} onClick={() => void runJob(picked.map((p) => p.id), jobs.publish)}>{t("catalog.action.publish")}</button> : null}
+          <button type="button" className={bulkBtn} onClick={() => void runJob(picked.map((p) => p.id), jobs.draft)}>{t("catalog.action.moveToDraft")}</button>
+          <button type="button" className={bulkBtn} onClick={() => setConfirm({ ids: picked.map((p) => p.id) })}><Archive className="size-4" aria-hidden />{t("catalog.bulk.archive")}</button>
+          <Menu label={t("catalog.more")} className={bulkBtn} trigger={<><Dots className="size-4" aria-hidden />{t("catalog.more")}</>} items={[
+            ...categories.map((c) => ({ id: `cat-${c}`, label: t("catalog.bulk.moveTo", { category: t(`catalog.cat.${c}`) }), onSelect: () => void runJob(picked.map((p) => p.id), category(c)) })),
+            { id: "price", label: t("catalog.bulk.price"), onSelect: () => { setPct(""); setPriceFor(picked.map((p) => p.id)) } },
+            { id: "export", label: t("catalog.bulk.export"), icon: Download, onSelect: () => exportProducts(picked, "ciuna-products-selected.csv") },
+          ]} />
+          <button type="button" onClick={() => setSelected(new Set())} className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-white/80 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"><X className="size-4" aria-hidden />{t("catalog.bulk.clear")}</button>
+        </div>
+      ) : null}
 
       {q.error && !q.data ? (
         <Banner tone="destructive" title={errText(q.error.code)} action={<Button size="sm" variant="secondary" onClick={() => void q.reload()}>{t("action.retry")}</Button>} />
@@ -155,41 +266,48 @@ function CatalogPageContent() {
         </Card>
       ) : (
         <>
-          {/* Phone: grouped rows with a stock toggle on every one. */}
+          {/* Phone: grouped rows with a stock toggle and a row menu on every one. */}
           <ul className="overflow-hidden rounded-[20px] bg-white md:hidden">
-            {products.map((p) => <PhoneRow key={p.id} p={p} busy={pending.has(p.id)} onStock={(v) => setStock(p, v)} />)}
+            {products.map((p) => <PhoneRow key={p.id} p={p} ctx={ctx} onAction={onAction} />)}
           </ul>
-
-          {/* From 768px: table with inline stock and price; the editor opens beside it (1280px) or slides over (tablet). */}
-          <div className="hidden items-start gap-3.5 md:flex">
-            <div className="min-w-0 flex-1">
-              <ProductTable products={products} activeId={activeId} pending={pending} onSelect={setSelected} onStock={setStock} onPrice={setPrice} isFood={isFood} />
-              {!desktop ? <p className="mt-3 text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.edit.selectRow")}</p> : null}
-            </div>
-            {desktop && active ? (
-              <aside aria-label={active.title} className="sticky top-6 flex min-h-[560px] w-[340px] flex-none flex-col self-stretch rounded-[20px] border border-hairline bg-white p-5">
-                <ProductPanel key={active.id} product={active} onSaved={onSaved} />
-              </aside>
-            ) : null}
+          <div className="hidden md:block">
+            <ProductTable products={products} ctx={ctx} sort={sort} onSort={onSort} selected={selected} onSelect={select} onAction={onAction} />
+            <p className="mt-3 text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.table.count", { count: products.length })}</p>
           </div>
         </>
       )}
 
-      {tablet && !desktop ? (
-        <SidePanel open={Boolean(selected && active)} onOpenChange={(o) => { if (!o) setSelected(null) }} title={active?.title ?? t("catalog.title")} className="sm:max-w-[420px]">
-          {active ? <div className="flex min-h-full flex-col"><ProductPanel key={active.id} product={active} onSaved={onSaved} embedded /></div> : null}
-        </SidePanel>
-      ) : null}
+      {/* One form for adding and editing: wide slide-over on the right. */}
+      <SidePanel
+        open={editorOpen}
+        onOpenChange={(o) => { if (!o) requestClose() }}
+        title={isNew || dupId ? addLabel : editing?.title ?? t("catalog.edit.title")}
+        className="sm:max-w-[620px]"
+        headerAction={editing && !isNew && !dupId ? <Link href={`/catalog/${editing.id}`} className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-semibold text-primary-text hover:underline">{t("catalog.panel.details")}</Link> : undefined}
+      >
+        {editorOpen ? <ProductForm key={`${editId ?? ""}${dupId ?? ""}${isNew}`} product={isNew || dupId ? null : editing} seed={dupId ? seed : null} embedded onDirtyChange={setDirty} onSaved={afterSave} onArchived={afterSave} /> : null}
+      </SidePanel>
+      <ConfirmDialog open={discard} onOpenChange={setDiscard} title={t("catalog.discard.title")} description={t("catalog.discard.body")} confirmLabel={t("catalog.discard.confirm")} cancelLabel={t("catalog.discard.keep")} destructive onConfirm={() => { setDiscard(false); closeEditor() }} />
+      <ConfirmDialog open={Boolean(confirm)} onOpenChange={(o) => { if (!o) setConfirm(null) }} title={t("catalog.bulk.archiveTitle", { count: confirm?.ids.length ?? 0 })} description={t("catalog.bulk.archiveBody")} confirmLabel={t("catalog.action.archive")} cancelLabel={t("action.cancel")} destructive onConfirm={() => { const ids = confirm?.ids ?? []; setConfirm(null); void runJob(ids, jobs.archive) }} />
+      <ConfirmDialog open={Boolean(priceFor)} onOpenChange={(o) => { if (!o) setPriceFor(null) }} title={t("catalog.bulk.priceTitle", { count: priceFor?.length ?? 0 })} description={t("catalog.bulk.priceBody")} confirmLabel={t("catalog.bulk.apply")} cancelLabel={t("action.cancel")} onConfirm={() => {
+        const n = Number(pct.trim().replace(",", "."))
+        if (!Number.isFinite(n) || n === 0 || n <= -100 || n > 1000) { toast.show(t("catalog.bulk.priceInvalid"), "error"); return }
+        const ids = priceFor ?? []
+        setPriceFor(null)
+        void runJob(ids, reprice(n))
+      }}>
+        <Input autoFocus inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} placeholder="-10" aria-label={t("catalog.bulk.priceLabel")} className="mt-3 h-12" />
+      </ConfirmDialog>
     </div>
   )
 }
 
-function PhoneRow({ p, busy, onStock }: { p: Product; busy: boolean; onStock: (inStock: boolean) => void }) {
-  const { t } = useT()
+function PhoneRow({ p, ctx, onAction }: { p: Product; ctx: CatalogCtx; onAction: (a: string, p: Product) => void }) {
+  const { t } = ctx
   const sale = p.sale_price !== null && p.sale_price !== undefined && Number(p.sale_price) > 0
   const st = rowStatus(p)
   return (
-    <li className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:inset-x-4 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-hairline">
+    <li className="relative flex min-h-14 items-center gap-2 py-2.5 pl-4 pr-2 [&+&]:before:absolute [&+&]:before:inset-x-4 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-hairline">
       <Link href={`/catalog/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Thumb src={p.image_url} className="size-12" />
         <div className="min-w-0">
@@ -201,76 +319,8 @@ function PhoneRow({ p, busy, onStock }: { p: Product; busy: boolean; onStock: (i
         </div>
       </Link>
       <StatusBadge status={st.status} label={t(st.key)} />
-      {p.status !== "archived" ? <Switch checked={!p.sold_out} onCheckedChange={onStock} disabled={busy} label={t("catalog.stock.inStockToggle", { title: p.title })} /> : null}
+      {p.status !== "archived" ? <Switch checked={!p.sold_out} onCheckedChange={(v) => ctx.setStock(p, v)} disabled={ctx.busy(p.id)} label={t("catalog.stock.inStockToggle", { title: p.title })} /> : null}
+      <Menu label={t("catalog.row.menu", { title: p.title })} items={ACTIONS.filter((a) => a.id !== "edit" && a.id !== "duplicate" && a.show(p, ctx)).map((a) => ({ id: a.id, label: a.label(t), icon: a.icon, tone: a.tone, onSelect: () => onAction(a.id, p) }))} />
     </li>
-  )
-}
-
-function ProductTable({ products, activeId, pending, onSelect, onStock, onPrice, isFood }: { products: Product[]; activeId: string | null; pending: Set<string>; onSelect: (id: string) => void; onStock: (p: Product, inStock: boolean) => void; onPrice: (p: Product, v: number) => void; isFood: boolean }) {
-  const { t } = useT()
-  const th = "border-b border-hairline bg-background px-3.5 py-2.5 text-left text-xs font-semibold uppercase tracking-[.04em] text-ink-2"
-  const td = "border-b border-hairline px-3.5 py-[11px]"
-  return (
-    <div className="overflow-x-auto rounded-[20px] border border-hairline bg-white">
-      <table className="w-full border-collapse text-[13px] font-medium leading-[18px]">
-        <thead>
-          <tr>
-            <th scope="col" className={th}>{isFood ? t("catalog.col.dish") : t("catalog.col.product")}</th>
-            <th scope="col" className={cn(th, "hidden lg:table-cell")}>{t("catalog.col.category")}</th>
-            <th scope="col" className={cn(th, "text-right")}>{t("catalog.col.price")}</th>
-            <th scope="col" className={th}>{t("catalog.col.stock")}</th>
-            <th scope="col" className={th}>{t("catalog.col.status")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((p) => {
-            const st = rowStatus(p)
-            const on = p.id === activeId
-            return (
-              <tr key={p.id} className="[&:last-child>td]:border-b-0">
-                <td className={cn(td, on && "bg-primary-tint")}>
-                  <button type="button" onClick={() => onSelect(p.id)} aria-current={on || undefined} className="flex w-full min-w-0 items-center gap-3 rounded-lg text-left text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <span className="truncate">{p.title}</span>
-                  </button>
-                </td>
-                <td className={cn(td, "hidden text-ink-2 lg:table-cell", on && "bg-primary-tint")}>{t(`catalog.cat.${p.category}`)}</td>
-                <td className={cn(td, "whitespace-nowrap text-right tabular-nums", on && "bg-primary-tint")}>
-                  <InlinePrice p={p} busy={pending.has(p.id)} onSave={(v) => onPrice(p, v)} />
-                </td>
-                <td className={cn(td, on && "bg-primary-tint")}>
-                  {p.status !== "archived" ? <Switch checked={!p.sold_out} onCheckedChange={(v) => onStock(p, v)} disabled={pending.has(p.id)} label={t("catalog.stock.inStockToggle", { title: p.title })} /> : null}
-                </td>
-                <td className={cn(td, on && "bg-primary-tint")}><StatusBadge status={st.status} label={t(st.key)} /></td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/** Price as text; click to edit in place, Enter or leaving the field saves, Escape cancels. */
-function InlinePrice({ p, busy, onSave }: { p: Product; busy: boolean; onSave: (v: number) => void }) {
-  const { t } = useT()
-  const [editing, setEditing] = React.useState(false)
-  const [v, setV] = React.useState("")
-  const sale = p.sale_price !== null && p.sale_price !== undefined && Number(p.sale_price) > 0
-  if (p.status === "archived") return <Amount value={p.list_price} currency={p.fixed_currency} className="!text-[13px]" />
-  function commit() {
-    setEditing(false)
-    const n = num(v)
-    if (n > 0 && n !== Number(p.list_price)) onSave(n)
-  }
-  if (editing) {
-    return (
-      <input autoFocus inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") setEditing(false) }} aria-label={t("catalog.field.listPrice")} className="h-9 w-24 rounded-[10px] border border-primary bg-white px-2 text-right text-[13px] tabular-nums outline-none ring-[3px] ring-primary-tint" />
-    )
-  }
-  return (
-    <button type="button" disabled={busy} onClick={() => { setV(String(Number(p.list_price ?? 0))); setEditing(true) }} aria-label={`${t("catalog.field.listPrice")}: ${p.title}`} className="inline-flex items-baseline gap-2 rounded-lg text-ink outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50">
-      <Amount value={sale ? p.sale_price : p.list_price} currency={p.fixed_currency} className="!text-[13px]" />
-      {sale ? <Amount value={p.list_price} currency={p.fixed_currency} className="!text-[13px] text-ink-2 line-through" /> : null}
-    </button>
   )
 }

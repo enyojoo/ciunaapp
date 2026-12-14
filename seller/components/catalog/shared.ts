@@ -20,6 +20,7 @@ export interface Product {
   translations: Record<string, { title?: string; short_description?: string; long_description?: string }> | null
   review_status: "pending" | "approved" | "rejected" | null
   review_note: string | null
+  updated_at?: string | null
 }
 
 export interface FulfillmentData {

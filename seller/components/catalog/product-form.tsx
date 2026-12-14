@@ -61,7 +61,18 @@ function initial(p: Product | null, currency: string, category: string, canPubli
   }
 }
 
-export function ProductForm({ product }: { product: Product | null }) {
+export interface ProductFormProps {
+  product: Product | null
+  /** Start a new product from this one (Duplicate): same fields, saved as a new draft. */
+  seed?: Product | null
+  /** Inside the catalog slide-over: one column, and saving hands control back instead of navigating. */
+  embedded?: boolean
+  onSaved?: (p: Product) => void
+  onArchived?: () => void
+  onDirtyChange?: (dirty: boolean) => void
+}
+
+export function ProductForm({ product, seed = null, embedded, onSaved, onArchived, onDirtyChange }: ProductFormProps) {
   const { t } = useT()
   const errText = useErrorText()
   const router = useRouter()
@@ -76,7 +87,10 @@ export function ProductForm({ product }: { product: Product | null }) {
   const appCategories = merchant?.service_line ? HUB_PRODUCT_MAIN_CATEGORIES[merchant.service_line] : []
   const currency = merchant?.default_currency ?? "USD"
 
-  const [form, setForm] = React.useState<FormState>(() => initial(product, currency, categories[0] ?? "", merchant?.status === "live"))
+  const [form, setForm] = React.useState<FormState>(() => {
+    const f = initial(product ?? seed, currency, categories[0] ?? "", merchant?.status === "live")
+    return seed && !product ? { ...f, title: `${f.title} ${t("catalog.copySuffix")}`.trim(), soldOut: false } : f
+  })
   const currencyOpts = useCurrencyOptions(CURRENCIES.includes(form.currency) ? CURRENCIES : [form.currency, ...CURRENCIES])
   const [saved, setSaved] = React.useState(() => JSON.stringify(form))
   const [current, setCurrent] = React.useState<Product | null>(product)
@@ -99,6 +113,7 @@ export function ProductForm({ product }: { product: Product | null }) {
   }, [merchant?.id, merchant?.service_line])
 
   const dirty = JSON.stringify(form) !== saved
+  React.useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
   React.useEffect(() => {
     if (!dirty) return
     const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = "" }
@@ -180,7 +195,8 @@ export function ProductForm({ product }: { product: Product | null }) {
       setCurrent(res.product)
       toast.show(status === "live" ? t("catalog.toast.published") : t("catalog.toast.savedDraft"))
       // Let the saved-state commit before navigating so the unload guard stays quiet.
-      setTimeout(() => router.push("/catalog"), 0)
+      if (onSaved) setTimeout(() => onSaved(res.product), 0)
+      else setTimeout(() => router.push("/catalog"), 0)
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined
       setServerError(errText(code))
@@ -197,7 +213,8 @@ export function ProductForm({ product }: { product: Product | null }) {
       invalidate(PRODUCTS_KEY)
       setSaved(JSON.stringify(form))
       toast.show(t("catalog.toast.archived"))
-      setTimeout(() => router.push("/catalog"), 0)
+      if (onArchived) setTimeout(onArchived, 0)
+      else setTimeout(() => router.push("/catalog"), 0)
     } catch (err) {
       setArchiveOpen(false)
       setServerError(errText(err instanceof ApiError ? err.code : undefined))
@@ -224,7 +241,7 @@ export function ProductForm({ product }: { product: Product | null }) {
       {serverError ? <Banner tone="destructive" title={serverError} /> : null}
       {current?.review_status === "rejected" ? <Banner tone="destructive" title={t("catalog.review.rejected", { note: current.review_note ?? "" })} /> : current?.review_status === "pending" ? <Banner tone="warning" title={t("catalog.review.pending")} /> : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className={cn("grid grid-cols-1 gap-4", !embedded && "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start")}>
         <div className="space-y-3.5">
           {/* Photos first: the main photo, then more, in one row of squares. */}
           <section aria-label={t("catalog.section.photos")}>
@@ -288,7 +305,7 @@ export function ProductForm({ product }: { product: Product | null }) {
           </section>
         </div>
 
-        <div className="space-y-4 lg:sticky lg:top-6">
+        <div className={cn("space-y-4", !embedded && "lg:sticky lg:top-6")}>
           <section>
             <h2 className={groupTitle}>{t("catalog.section.priceMore")}</h2>
             <div className={cn(plate, "grid gap-4 p-4")}>
@@ -349,7 +366,7 @@ export function ProductForm({ product }: { product: Product | null }) {
       </div>
 
       {/* Sticky bar: a note, then Save draft and Publish side by side. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 bg-white px-4 py-3 shadow-[0_-1px_0_var(--hairline)] md:bottom-4 md:mx-0 md:rounded-[20px] md:border md:border-hairline md:shadow-none">
+      <div className={cn("sticky z-30 bg-white py-3", embedded ? "-bottom-4 -mx-5 -mb-4 px-5 shadow-[0_-1px_0_var(--hairline)]" : "bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 px-4 shadow-[0_-1px_0_var(--hairline)] md:bottom-4 md:mx-0 md:rounded-[20px] md:border md:border-hairline md:shadow-none")}>
         {!canPublish ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.publishLater")}</p> : dirty ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.unsaved")}</p> : null}
         <div className="flex gap-3 md:justify-end">
           <Button type="button" size="lg" variant="secondary" className="flex-1 md:flex-none" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
