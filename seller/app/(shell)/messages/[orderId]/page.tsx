@@ -3,13 +3,15 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { format } from "date-fns"
-import { ArrowLeft, Briefcase, SearchX } from "@ciuna/ui-web"
+import { ArrowLeft, Briefcase, ChevronDown, SearchX } from "@ciuna/ui-web"
 import { Banner, Button, EmptyState, LANGUAGE_LABELS, PageHeader, Skeleton, StatusBadge, cn } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import { Composer } from "@/components/messages/composer"
-import { unreadCustomerId, type ChatMessage, type ThreadResponse } from "@/components/messages/format"
+import { quickRepliesFor, unreadCustomerId, type ChatMessage, type ThreadResponse } from "@/components/messages/format"
+import { OrderActions } from "@/components/orders/order-actions"
+import { Avatar } from "@/components/expert/ds"
 import { dateLocale, fulfilmentKind, itemsLine, STATUS_LABEL_KEY, type SellerOrder } from "@/components/orders/format"
 import { useSeller } from "@/lib/session"
 
@@ -24,8 +26,11 @@ function Thread() {
   const params = useParams<{ orderId: string }>()
   const orderId = decodeURIComponent(String(params.orderId))
   const { data, error, loading, reload, setData } = useQuery<ThreadResponse>(`messages:thread:${orderId}`, () => api<ThreadResponse>(`/api/merchant/messages/${encodeURIComponent(orderId)}`), { refreshMs: 10_000 })
-  const [busy, setBusy] = React.useState(false)
-  const [sendError, setSendError] = React.useState<string | null>(null)
+  // Messages being sent or that failed: they show in the conversation at once and are retried from there.
+  const [outbox, setOutbox] = React.useState<Array<{ key: number; body: string; failed: boolean; at: string }>>([])
+  const [atBottom, setAtBottom] = React.useState(true)
+  const [fresh, setFresh] = React.useState(0)
+  const firstUnread = React.useRef<number | null | undefined>(undefined)
   const dl = dateLocale(locale)
   const { merchant } = useSeller()
   // Same key as the order page, so the summary under the name is shared with it.
@@ -44,29 +49,50 @@ function Thread() {
       .catch(() => { marked.current = null })
   }, [latest, orderId, setData])
 
-  const count = data?.messages.length ?? 0
-  React.useEffect(() => {
-    // Wide screens scroll the conversation pane itself; phones scroll the page.
-    const pane = scrollRef.current
-    if (pane && window.matchMedia("(min-width: 768px)").matches) pane.scrollTop = pane.scrollHeight
-    else endRef.current?.scrollIntoView({ block: "end" })
-  }, [count, loading])
+  // Where the "New messages" divider goes: the first customer message that was unread when the conversation opened.
+  if (data && firstUnread.current === undefined) firstUnread.current = data.messages.find((m) => m.senderKind === "customer" && !m.readAt)?.id ?? null
 
-  async function send(body: string): Promise<boolean> {
-    setBusy(true)
-    setSendError(null)
+  const count = (data?.messages.length ?? 0) + outbox.length
+  const prevCount = React.useRef(0)
+  const lastMine = outbox.length > 0 || data?.messages[data.messages.length - 1]?.senderKind === "merchant"
+  React.useEffect(() => {
+    const grew = count - prevCount.current
+    const first = prevCount.current === 0
+    prevCount.current = count
+    const pane = scrollRef.current
+    const wide = window.matchMedia("(min-width: 768px)").matches
+    if (first || atBottom || lastMine) {
+      if (pane && wide) pane.scrollTop = pane.scrollHeight
+      else endRef.current?.scrollIntoView({ block: "end" })
+      setFresh(0)
+    } else if (grew > 0) setFresh((n) => n + grew)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, loading])
+  const jump = () => { const pane = scrollRef.current; if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: "smooth" }); setFresh(0) }
+  const onScroll = () => {
+    const pane = scrollRef.current
+    if (!pane) return
+    const near = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 80
+    setAtBottom(near)
+    if (near) setFresh(0)
+  }
+
+  async function deliver(key: number, body: string) {
+    setOutbox((o) => o.map((m) => (m.key === key ? { ...m, failed: false } : m)))
     try {
       const r = await api<{ message: ChatMessage }>(`/api/merchant/messages/${encodeURIComponent(orderId)}`, { method: "POST", json: { body, language: locale } })
       setData((d) => (d ? { ...d, messages: [...d.messages, r.message] } : d))
+      setOutbox((o) => o.filter((m) => m.key !== key))
       invalidate("messages:list")
-      return true
     } catch (e) {
-      setSendError(errText(e instanceof ApiError ? e.code : undefined))
+      setOutbox((o) => o.map((m) => (m.key === key ? { ...m, failed: true } : m)))
       if (e instanceof ApiError && e.code === "CHAT_CLOSED") void reload()
-      return false
-    } finally {
-      setBusy(false)
     }
+  }
+  function send(body: string) {
+    const key = Date.now() + Math.random()
+    setOutbox((o) => [...o, { key, body, failed: false, at: new Date().toISOString() }])
+    void deliver(key, body)
   }
 
   const back = (
@@ -93,54 +119,86 @@ function Thread() {
   const summary = full
     ? [expert ? full.title : itemsLine(full.items, t), kind === "pickup" ? t("orders.mode.pickup") : kind === "delivery" || kind === "deliveryRequest" ? t("orders.mode.delivery") : null].filter(Boolean).join(" · ")
     : ""
-  let lastDay = ""
+  const name = order.customerName ?? t("messages.customer")
+  const orderHref = `/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`
+  const quick = quickRepliesFor(full?.status ?? order.status, full?.fulfillmentMode)
+
+  // One list of what to draw: server messages, then the ones still being sent. A new group starts when the sender, the day or a 5-minute gap changes.
+  type Item = { id: string; mine: boolean; body: string; at: string; language?: string; readAt?: string | null; out?: { key: number; failed: boolean } }
+  const items: Item[] = [
+    ...messages.map((m) => ({ id: String(m.id), mine: m.senderKind === "merchant", body: m.body, at: m.createdAt, language: m.language, readAt: m.readAt })),
+    ...outbox.map((m) => ({ id: `out-${m.key}`, mine: true, body: m.body, at: m.at, out: { key: m.key, failed: m.failed } })),
+  ]
+  const dayOf = (iso: string) => format(new Date(iso), "PP", { locale: dl })
+  const gapped = (a: Item, b: Item) => a.mine !== b.mine || dayOf(a.at) !== dayOf(b.at) || Date.parse(b.at) - Date.parse(a.at) > 5 * 60_000
   return (
     <div className="pb-[17rem] md:flex md:h-full md:flex-col md:pb-0" key={orderId}>
-      <div className="md:hidden"><PageHeader back={back} title={order.customerName ?? t("messages.customer")} /></div>
+      <div className="md:hidden"><PageHeader back={back} title={name} /></div>
       <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
         {back}
-        <h2 className="min-w-0 truncate text-xl font-bold tracking-tight text-ink">{order.customerName ?? t("messages.customer")}</h2>
+        <Avatar name={name} size={40} />
+        <h2 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-ink">{name}</h2>
+        {full ? <OrderActions order={full} layout="header" onDone={(o) => detail.setData({ order: o })} /> : null}
       </div>
       {/* The order or booking this chat is about stays pinned under the name. */}
-      <Link href={`/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href={orderHref} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Briefcase className="size-[18px] flex-none" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
           <span className="block truncate text-[13px] font-medium leading-[18px] text-ink-2">{summary || t(expert ? "messages.viewBooking" : "messages.viewOrder")}</span>
         </span>
         <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
+        <span className="hidden text-sm font-semibold text-primary-text sm:inline">{t(expert ? "messages.openBooking" : "messages.openOrder")}</span>
       </Link>
       {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
       {closed ? <div className="mb-3"><Banner tone="neutral" title={t(available ? "messages.closed.title" : "messages.unavailable.title")}>{t(available ? "messages.closed.body" : "messages.unavailable.body")}</Banner></div> : null}
 
-      <div ref={scrollRef} className="relative md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
-      <ol className="mb-4 flex flex-col gap-2 md:mb-0 md:min-h-full md:justify-end" aria-label={t("messages.history")} aria-live="polite">
-        {messages.length === 0 ? <li className="py-10 text-center text-sm text-ink-2">{t("messages.thread.empty")}</li> : null}
-        {messages.map((m) => {
-          const mine = m.senderKind === "merchant"
-          const day = format(new Date(m.createdAt), "PP", { locale: dl })
-          const showDay = day !== lastDay
-          lastDay = day
-          const lang = !mine && m.language ? LANGUAGE_LABELS[m.language] ?? m.language : null
-          return (
-            <React.Fragment key={m.id}>
-              {showDay ? <li className="py-2 text-center text-xs font-semibold text-ink-2" aria-hidden>{day}</li> : null}
-              <li className={cn("max-w-[78%] rounded-[18px] px-3.5 py-2.5 text-[15px] leading-[21px]", mine ? "self-end rounded-br-md bg-ink text-white" : "self-start rounded-bl-md bg-white text-ink")}>
-                <p className="sr-only">{t(mine ? "messages.you" : "messages.customer")}</p>
-                <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                <small className="mt-0.5 block text-[11px] opacity-65">
-                  <time dateTime={m.createdAt}>{format(new Date(m.createdAt), "p", { locale: dl })}</time>
-                  {lang ? ` · ${lang}` : ""}
-                  {mine && m.readAt ? ` · ${t("messages.seen")}` : ""}
-                </small>
-              </li>
-            </React.Fragment>
-          )
-        })}
-      </ol>
-      <div ref={endRef} />
+      <div className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
+        <div ref={scrollRef} onScroll={onScroll} className="relative md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
+          <ol className="mb-4 flex flex-col md:mb-0 md:min-h-full md:justify-end" aria-label={t("messages.history")} aria-live="polite">
+            {items.length === 0 ? <li className="py-10 text-center text-sm text-ink-2">{t("messages.thread.empty")}</li> : null}
+            {items.map((m, i) => {
+              const prev = items[i - 1]
+              const next = items[i + 1]
+              const startsGroup = !prev || gapped(prev, m)
+              const endsGroup = !next || gapped(m, next)
+              const newDay = !prev || dayOf(prev.at) !== dayOf(m.at)
+              const lang = !m.mine && m.language ? LANGUAGE_LABELS[m.language] ?? m.language : null
+              return (
+                <React.Fragment key={m.id}>
+                  {newDay ? <li className="sticky top-1 z-10 my-2 self-center rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-ink-2 backdrop-blur" aria-hidden>{dayOf(m.at)}</li> : null}
+                  {firstUnread.current !== null && String(firstUnread.current) === m.id ? (
+                    <li className="my-2 flex items-center gap-3 text-xs font-bold text-primary-text" role="separator"><span className="h-px flex-1 bg-primary/30" />{t("messages.newDivider")}<span className="h-px flex-1 bg-primary/30" /></li>
+                  ) : null}
+                  <li className={cn("max-w-[78%] px-3.5 py-2.5 text-[15px] leading-[21px] rounded-[18px]", startsGroup ? "mt-2" : "mt-0.5", m.mine ? "self-end bg-ink text-white" : "self-start bg-white text-ink", m.mine ? (endsGroup ? "rounded-br-md" : "") : (endsGroup ? "rounded-bl-md" : ""), m.mine && !startsGroup && "rounded-tr-md", !m.mine && !startsGroup && "rounded-tl-md", m.out && !m.out.failed && "opacity-70")}>
+                    <p className="sr-only">{t(m.mine ? "messages.you" : "messages.customer")}</p>
+                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    {m.out ? (
+                      <small className={cn("mt-0.5 flex items-center gap-2 text-[11px]", m.out.failed ? "font-semibold text-white" : "opacity-65")}>
+                        {m.out.failed ? <>{t("messages.failed")}<button type="button" onClick={() => void deliver(m.out!.key, m.body)} className="rounded font-bold underline outline-none focus-visible:ring-2 focus-visible:ring-white">{t("messages.retry")}</button></> : t("messages.sending")}
+                      </small>
+                    ) : endsGroup ? (
+                      <small className="mt-0.5 block text-[11px] opacity-65">
+                        <time dateTime={m.at}>{format(new Date(m.at), "p", { locale: dl })}</time>
+                        {lang ? ` · ${lang}` : ""}
+                        {m.mine && m.readAt ? ` · ${t("messages.seen")}` : ""}
+                      </small>
+                    ) : null}
+                  </li>
+                </React.Fragment>
+              )
+            })}
+          </ol>
+          <div ref={endRef} />
+        </div>
+        {!atBottom ? (
+          <button type="button" onClick={jump} className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-float outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50 md:inline-flex">
+            <ChevronDown className="size-4" aria-hidden />
+            {fresh > 0 ? t("messages.jumpNew", { count: fresh }) : t("messages.jump")}
+          </button>
+        ) : null}
       </div>
-      <div className="md:shrink-0 md:pt-3"><Composer busy={busy} disabled={closed} error={sendError} onSend={send} /></div>
+      <div className="md:shrink-0 md:pt-3"><Composer disabled={closed} quick={quick} onSend={send} /></div>
     </div>
   )
 }

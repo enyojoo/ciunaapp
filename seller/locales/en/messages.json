@@ -44,5 +44,20 @@
   "messages.ago.d": "{count} d",
   "messages.quick.ready": "Ready in 20 min",
   "messages.quick.stock": "Out of stock",
-  "messages.quick.late": "Running late"
+  "messages.quick.late": "Running late",
+  "messages.filter.needsReply": "Needs reply",
+  "messages.filter.noneReply": "Nothing needs a reply",
+  "messages.search": "Search conversations",
+  "messages.search.none": "No conversations match",
+  "messages.quick.accepting": "Thank you, I have your order.",
+  "messages.quick.onway": "On the way to you now.",
+  "messages.newDivider": "New messages",
+  "messages.jump": "Jump to latest",
+  "messages.jumpNew": "{count} new",
+  "messages.retry": "Retry",
+  "messages.sending": "Sending…",
+  "messages.failed": "Not sent",
+  "messages.openOrder": "Open order",
+  "messages.openBooking": "Open booking",
+  "messages.filter.reply": "To reply"
 }

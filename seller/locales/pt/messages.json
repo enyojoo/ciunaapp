@@ -44,5 +44,20 @@
   "messages.ago.d": "{count} d",
   "messages.quick.ready": "Pronto em 20 min",
   "messages.quick.stock": "Sem estoque",
-  "messages.quick.late": "Estou atrasado"
+  "messages.quick.late": "Estou atrasado",
+  "messages.filter.needsReply": "Por responder",
+  "messages.filter.noneReply": "Nada por responder",
+  "messages.search": "Pesquisar conversas",
+  "messages.search.none": "Nenhuma conversa corresponde",
+  "messages.quick.accepting": "Obrigado, recebi o seu pedido.",
+  "messages.quick.onway": "A caminho de si.",
+  "messages.newDivider": "Novas mensagens",
+  "messages.jump": "Ir para o último",
+  "messages.jumpNew": "{count} nova(s)",
+  "messages.retry": "Tentar de novo",
+  "messages.sending": "A enviar…",
+  "messages.failed": "Não enviado",
+  "messages.openOrder": "Abrir pedido",
+  "messages.openBooking": "Abrir reserva",
+  "messages.filter.reply": "Por fazer"
 }

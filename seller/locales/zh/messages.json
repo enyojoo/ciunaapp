@@ -44,5 +44,20 @@
   "messages.ago.d": "{count} 天",
   "messages.quick.ready": "20 分钟后准备好",
   "messages.quick.stock": "缺货",
-  "messages.quick.late": "会稍晚一些"
+  "messages.quick.late": "会稍晚一些",
+  "messages.filter.needsReply": "待回复",
+  "messages.filter.noneReply": "没有待回复的消息",
+  "messages.search": "搜索对话",
+  "messages.search.none": "没有匹配的对话",
+  "messages.quick.accepting": "谢谢，我已收到您的订单。",
+  "messages.quick.onway": "正在送往您那里。",
+  "messages.newDivider": "新消息",
+  "messages.jump": "跳到最新",
+  "messages.jumpNew": "{count} 条新消息",
+  "messages.retry": "重试",
+  "messages.sending": "发送中…",
+  "messages.failed": "未发送",
+  "messages.openOrder": "打开订单",
+  "messages.openBooking": "打开预约",
+  "messages.filter.reply": "待回复"
 }

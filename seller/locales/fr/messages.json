@@ -44,5 +44,20 @@
   "messages.ago.d": "{count} j",
   "messages.quick.ready": "Prêt dans 20 min",
   "messages.quick.stock": "Rupture de stock",
-  "messages.quick.late": "Un peu de retard"
+  "messages.quick.late": "Un peu de retard",
+  "messages.filter.needsReply": "À répondre",
+  "messages.filter.noneReply": "Rien à répondre",
+  "messages.search": "Rechercher une conversation",
+  "messages.search.none": "Aucune conversation trouvée",
+  "messages.quick.accepting": "Merci, j’ai bien votre commande.",
+  "messages.quick.onway": "En route vers vous.",
+  "messages.newDivider": "Nouveaux messages",
+  "messages.jump": "Aller au dernier",
+  "messages.jumpNew": "{count} nouveau(x)",
+  "messages.retry": "Réessayer",
+  "messages.sending": "Envoi…",
+  "messages.failed": "Non envoyé",
+  "messages.openOrder": "Ouvrir la commande",
+  "messages.openBooking": "Ouvrir la réservation",
+  "messages.filter.reply": "À traiter"
 }

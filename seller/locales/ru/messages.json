@@ -44,5 +44,20 @@
   "messages.ago.d": "{count} дн",
   "messages.quick.ready": "Будет готово через 20 минут",
   "messages.quick.stock": "Нет в наличии",
-  "messages.quick.late": "Задерживаюсь"
+  "messages.quick.late": "Задерживаюсь",
+  "messages.filter.needsReply": "Нужен ответ",
+  "messages.filter.noneReply": "Отвечать не на что",
+  "messages.search": "Поиск по диалогам",
+  "messages.search.none": "Ничего не найдено",
+  "messages.quick.accepting": "Спасибо, заказ получен.",
+  "messages.quick.onway": "Уже в пути к вам.",
+  "messages.newDivider": "Новые сообщения",
+  "messages.jump": "К последним",
+  "messages.jumpNew": "Новых: {count}",
+  "messages.retry": "Повторить",
+  "messages.sending": "Отправка…",
+  "messages.failed": "Не отправлено",
+  "messages.openOrder": "Открыть заказ",
+  "messages.openBooking": "Открыть запись",
+  "messages.filter.reply": "Ответить"
 }

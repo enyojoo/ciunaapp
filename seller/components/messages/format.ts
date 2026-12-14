@@ -19,7 +19,20 @@ export interface ThreadResponse {
 }
 
 export const MAX_BODY = 2000
-export const QUICK_REPLY_KEYS = ["messages.quick.ready", "messages.quick.stock", "messages.quick.late"] as const
+/** Quick replies that fit where the order is: a new order gets acknowledgements, a preparing one gets timing, a delivery gets "on the way". */
+export function quickRepliesFor(status: SellerOrderStatus | undefined, mode?: string | null): string[] {
+  const delivery = mode === "delivery" || mode === "delivery_request"
+  switch (status) {
+    case "new": return ["messages.quick.accepting", "messages.quick.question", "messages.quick.stock"]
+    case "accepted":
+    case "preparing": return ["messages.quick.ready", "messages.quick.late", ...(delivery ? ["messages.quick.onway"] : []), "messages.quick.stock"]
+    case "completed": return ["messages.quick.thanks"]
+    default: return ["messages.quick.ready", "messages.quick.stock", "messages.quick.late"]
+  }
+}
+
+/** The customer wrote last and the chat is still open: this one needs an answer. */
+export const needsReply = (t: Pick<Thread, "lastFrom" | "closed" | "status">) => t.lastFrom === "customer" && !t.closed && t.status !== "cancelled"
 
 /** Appends a quick reply to the draft, never past the limit. */
 export function insertQuick(draft: string, text: string): string {
