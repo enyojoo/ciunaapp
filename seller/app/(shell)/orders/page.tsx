@@ -40,6 +40,9 @@ function OrdersList() {
   const [tab, setTab] = React.useState<OrderTab>("new")
   const [selected, setSelected] = React.useState<string | null>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
+  // The board fills the screen from its own top edge down to a 24px margin; only the columns scroll.
+  const boardRef = React.useRef<HTMLDivElement>(null)
+  const [boardH, setBoardH] = React.useState<number | undefined>(undefined)
   // Desktop shows New, Preparing and Ready side by side ("board"); Completed and Cancelled stay as tabs.
   const board = wide && (tab === "new" || tab === "active")
   const { data, error, loading, reload } = useQuery<ListResponse>(`orders:list:${board ? "new" : tab}`, () => api<ListResponse>(`/api/merchant/orders?status=${board ? "new" : tab}&limit=50`), { refreshMs: 30_000 })
@@ -101,6 +104,12 @@ function OrdersList() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panelOn, shown.map((o) => o.id).join(",")])
 
+  React.useLayoutEffect(() => {
+    const fit = () => { const el = boardRef.current; if (el) setBoardH(Math.max(420, Math.round(window.innerHeight - el.getBoundingClientRect().top - 24))) }
+    fit()
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  })
   const filterChip = (on: boolean) => cn("inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", on ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")
   const tabs: Array<{ value: OrderTab; label: string; count?: number }> = [
     ...(wide
@@ -169,7 +178,7 @@ function OrdersList() {
       </div>
       <div role="tabpanel" aria-busy={loading}>
         {board && data && !error ? (
-          <div className="h-[calc(100dvh-14rem)] min-h-[420px]">
+          <div ref={boardRef} style={{ height: boardH }} className="min-h-[420px] md:-mb-16">
             <div className="grid h-full min-w-0 grid-cols-3 gap-3.5">
               {cols.map((c) => (
                 <section key={c.key} aria-label={c.label} className="flex min-h-0 min-w-0 flex-col gap-2.5 rounded-[20px] bg-plate-quiet p-2.5">

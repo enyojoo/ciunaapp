@@ -44,7 +44,7 @@ export function SlotTimer({ start, end, size = "sm", plain, className }: { start
   if (toStart >= 0) { text = t("orders.slotTimer.in", { time: span(toStart) }); warn = toStart < SLOT_WARN_MINUTES }
   else if (toEnd !== null && toEnd < 0) { text = t("orders.slotTimer.ended", { time: span(toEnd) }); warn = true }
   else { text = t("orders.slotTimer.started", { time: span(toStart) }); warn = true }
-  if (plain) return <span data-state={warn ? "warning" : "running"} className={cn("whitespace-nowrap text-xs font-semibold", warn ? "text-warning-text" : "text-neutral-text", className)}>{text}</span>
+  if (plain) return <span data-state={warn ? "warning" : "running"} className={cn("whitespace-nowrap text-xs font-semibold tabular-nums", warn ? "text-warning-text" : "text-neutral-text", className)}>{text}</span>
   return (
     <span data-state={warn ? "warning" : "running"} className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 font-semibold", size === "md" ? "h-9 text-sm" : "h-7 text-xs", warn ? "border-warning-text/30 bg-warning-surface text-warning-text" : "border-hairline bg-white text-ink", className)}>
       <Timer className={size === "md" ? "size-4" : "size-3.5"} aria-hidden />

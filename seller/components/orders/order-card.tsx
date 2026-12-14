@@ -94,7 +94,9 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   if (board) {
     return (
       <div className={cn("relative flex flex-col gap-1.5 rounded-[20px] p-3.5 shadow-raised", selected ? "bg-primary-tint ring-1 ring-primary-border" : "bg-white", !live && "opacity-80")}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2">{link}<PlainStatus order={order} /></div>
+        {link}
+        {/* The status line has its own row and a fixed height, so a ticking timer or a change from "Accept in" to "Overdue" never moves anything. */}
+        <div className="flex h-[18px] items-center text-[13px] leading-[18px] [&>span]:text-[13px]"><PlainStatus order={order} /></div>
         <p className="text-[13px] font-medium leading-[18px] text-ink-2">{customer ? `${customer} · ` : ""}{mode}</p>
         {bookingLine}
         {extra}
