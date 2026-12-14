@@ -46,7 +46,7 @@ function initial(p: Product | null, currency: string, category: string, canPubli
     title: p?.title ?? "",
     short: p?.short_description ?? "",
     long: p?.long_description ?? "",
-    category: p?.category ?? category,
+    category: p?.category ?? "",
     appCategory: p?.main_category ?? "",
     image: p?.image_url ?? null,
     gallery: p?.gallery ?? [],
@@ -105,7 +105,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
   React.useEffect(() => {
     if (current) return
     setForm((f) => {
-      const next = { ...f, category: f.category || categories[0] || "", currency: f.currency || currency }
+      const next = { ...f, currency: f.currency || currency }
       setSaved((s) => (s === JSON.stringify(f) ? JSON.stringify(next) : s))
       return next
     })
@@ -285,17 +285,12 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
             </Field>
             {isDefault && categories.length ? (
               <Field label={t("catalog.field.category")} hint={t("catalog.field.categoryHint")}>
-                <Select className={ctl} value={form.category} onChange={(e) => set("category", e.target.value)}>
-                  {categories.map((c) => <option key={c} value={c}>{t(`catalog.cat.${c}`)}</option>)}
-                </Select>
+                <FlagSelect title={t("catalog.field.category")} className={ctl} placeholder={t("catalog.appCat.choose")} value={form.category} onChange={(v) => set("category", v)} options={categories.map((c) => ({ value: c, label: t(`catalog.cat.${c}`) }))} />
               </Field>
             ) : null}
             {isDefault && appCategories.length ? (
               <Field label={t("catalog.field.appCategory")} hint={t("catalog.field.appCategoryHint")}>
-                <Select className={ctl} value={form.appCategory} onChange={(e) => set("appCategory", e.target.value)}>
-                  <option value="">{t("catalog.appCat.choose")}</option>
-                  {appCategories.map((c) => <option key={c.id} value={c.id}>{t(`catalog.appCat.${merchant!.service_line}.${c.id}`)}</option>)}
-                </Select>
+                <FlagSelect title={t("catalog.field.appCategory")} className={ctl} placeholder={t("catalog.appCat.choose")} value={form.appCategory} onChange={(v) => set("appCategory", v)} options={appCategories.map((c) => ({ value: c.id, label: t(`catalog.appCat.${merchant!.service_line}.${c.id}`) }))} />
               </Field>
             ) : null}
             <Field label={t("catalog.field.long")}>

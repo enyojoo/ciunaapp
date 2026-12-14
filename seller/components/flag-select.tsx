@@ -30,7 +30,7 @@ export function useCurrencyOptions(codes: readonly string[]): PickOption[] {
  * A form control that looks like a Select, shows the flag and opens a dropdown right under it, with a search box inside.
  * No overlay: the list sits on the page like a native select. It takes the id / aria props that Field passes to its child.
  */
-export function FlagSelect({ value, onChange, options, title, disabled, searchable, className, id, ...aria }: { value: string; onChange: (v: string) => void; options: PickOption[]; title: string; disabled?: boolean; searchable?: boolean; className?: string; id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) {
+export function FlagSelect({ value, onChange, options, title, disabled, searchable, placeholder, className, id, ...aria }: { placeholder?: string; value: string; onChange: (v: string) => void; options: PickOption[]; title: string; disabled?: boolean; searchable?: boolean; className?: string; id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) {
   const { t } = useT()
   const [open, setOpen] = React.useState(false)
   const [q, setQ] = React.useState("")
@@ -88,7 +88,7 @@ export function FlagSelect({ value, onChange, options, title, disabled, searchab
     <div ref={root} className="relative" onKeyDown={open ? key : undefined}>
       <button type="button" id={id} disabled={disabled} onClick={() => (open ? close() : show())} aria-haspopup="listbox" aria-expanded={open} {...aria} className={cn("flex h-12 w-full items-center gap-2 rounded-[14px] border border-input-edge bg-white px-3.5 text-left text-base text-ink outline-none transition-shadow focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary-tint disabled:cursor-not-allowed disabled:bg-neutral-surface aria-[invalid=true]:border-destructive-text", open && "border-primary ring-[3px] ring-primary-tint", className)}>
         {cur?.flag !== undefined ? <Flag code={cur.flag ?? ""} size={20} /> : null}
-        <span className="min-w-0 flex-1 truncate">{cur?.label ?? value}{cur?.hint ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
+        <span className={cn("min-w-0 flex-1 truncate", !cur && placeholder && "text-subtle")}>{cur ? cur.label : placeholder ?? value}{cur?.hint ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
         <Icon name="down" size={16} className={cn("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} />
       </button>
       {open && box ? (
