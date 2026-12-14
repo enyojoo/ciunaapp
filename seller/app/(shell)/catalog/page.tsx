@@ -227,11 +227,7 @@ function CatalogPageContent() {
             </button>
           ))}
         </div>
-        <Menu label={t("catalog.more")} className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 text-sm font-semibold text-ink hover:bg-plate-quiet" trigger={<><Dots className="size-4" aria-hidden />{t("catalog.more")}</>} items={[
-          { id: "zones", label: t("catalog.link.fulfilment"), icon: Truck, onSelect: () => router.push("/catalog/fulfillment") },
-          { id: "import", label: t("catalog.action.import"), icon: Upload, onSelect: () => router.push("/catalog/import") },
-          { id: "export", label: t("catalog.action.export"), icon: Download, onSelect: () => exportProducts(products) },
-        ]} />
+        <Link href="/catalog/fulfillment" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3.5 text-sm font-semibold text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><Truck className="size-4" aria-hidden />{t("catalog.link.fulfilment")}</Link>
       </div>
 
       {wide && picked.length ? (

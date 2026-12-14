@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Archive, Bike, Copy, Download, FileText, RotateCcw, Store, Undo2, Send } from "@ciuna/ui-web"
+import { Archive, Bike, Copy, Download, Pencil, RotateCcw, Store, Undo2, Send } from "@ciuna/ui-web"
 import { StatusBadge, Switch } from "@ciuna/ui-web"
 import type { Product } from "./shared"
 import { rowStatus, Thumb } from "./ui"
@@ -112,7 +112,7 @@ export interface CatalogAction {
 }
 
 export const ACTIONS: CatalogAction[] = [
-  { id: "edit", label: (t) => t("catalog.row.edit"), icon: FileText, show: () => true },
+  { id: "edit", label: (t) => t("catalog.row.edit"), icon: Pencil, show: () => true },
   { id: "duplicate", label: (t) => t("catalog.row.duplicate"), icon: Copy, show: () => true },
   { id: "publish", label: (t) => t("catalog.action.publish"), icon: Send, show: (p, c) => c.canPublish && p.status === "draft" },
   { id: "draft", label: (t) => t("catalog.action.moveToDraft"), icon: Undo2, show: (p) => p.status === "live" },

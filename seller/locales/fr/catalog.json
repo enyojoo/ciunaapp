@@ -260,5 +260,6 @@
   "catalog.discard.title": "Abandonner les modifications ?",
   "catalog.discard.body": "Vos modifications de ce produit ne sont pas enregistrées.",
   "catalog.discard.confirm": "Abandonner",
-  "catalog.discard.keep": "Continuer"
+  "catalog.discard.keep": "Continuer",
+  "catalog.field.categoryHint": "Regroupe ce produit dans votre catalogue et les filtres."
 }

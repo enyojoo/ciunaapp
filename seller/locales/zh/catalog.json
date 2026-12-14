@@ -260,5 +260,6 @@
   "catalog.discard.title": "放弃更改？",
   "catalog.discard.body": "此商品的更改尚未保存。",
   "catalog.discard.confirm": "放弃",
-  "catalog.discard.keep": "继续编辑"
+  "catalog.discard.keep": "继续编辑",
+  "catalog.field.categoryHint": "用于在你的目录和筛选中为该商品分组。"
 }

@@ -260,5 +260,6 @@
   "catalog.discard.title": "Discard your changes?",
   "catalog.discard.body": "What you changed on this product has not been saved.",
   "catalog.discard.confirm": "Discard",
-  "catalog.discard.keep": "Keep editing"
+  "catalog.discard.keep": "Keep editing",
+  "catalog.field.categoryHint": "Groups this product in your own catalog and in filters."
 }

@@ -5,6 +5,7 @@ import { PageHeader, cn } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { ThreadList } from "@/components/messages/thread-list"
 import { useT } from "@/lib/i18n"
+import { useFillHeight } from "@/hooks/use-fill-height"
 
 /** One route tree, two presentations. Phones: the list page, then a thread page. From 1024px: list on the left, the open thread on the right, same URLs so alert links still land on the right thread. */
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
@@ -14,15 +15,26 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   const selected = match ? decodeURIComponent(match[1]) : null
   return (
     <RequirePermission permission="messages" titleKey="messages.noAccess.title" bodyKey="messages.noAccess.body">
-      <div className={cn(selected && "max-lg:hidden")}>
+      <Frame selected={selected}>{children}</Frame>
+    </RequirePermission>
+  )
+}
+
+/** From 768px the whole messages area is exactly the window: the list and the open conversation scroll inside their own panes. */
+function Frame({ selected, children }: { selected: string | null; children: React.ReactNode }) {
+  const { t } = useT()
+  const { ref, style } = useFillHeight()
+  return (
+    <div ref={ref} style={style} className="flex flex-col md:-mb-4">
+      <div className={cn("shrink-0", selected && "max-lg:hidden")}>
         <PageHeader title={t("messages.title")} />
       </div>
-      <div className="lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <aside aria-label={t("messages.title")} className={cn("lg:sticky lg:top-20 lg:max-h-[calc(100dvh-9rem)] lg:overflow-y-auto lg:pr-1", selected && "max-lg:hidden")}>
+      <div className="md:min-h-0 md:flex-1 lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6">
+        <aside aria-label={t("messages.title")} className={cn("lg:h-full lg:overflow-y-auto lg:pr-1", selected && "max-lg:hidden")}>
           <ThreadList selectedId={selected} />
         </aside>
-        <section className={cn("min-w-0", !selected && "max-lg:hidden")}>{children}</section>
+        <section className={cn("min-w-0 md:h-full", !selected && "max-lg:hidden")}>{children}</section>
       </div>
-    </RequirePermission>
+    </div>
   )
 }

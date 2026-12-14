@@ -271,14 +271,6 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
 
           <section>
             <div className={plate}>
-              {isDefault && categories.length ? (
-                <label className={row}>
-                  <span className="text-base font-semibold text-ink">{t("catalog.field.category")}</span>
-                  <Select className="h-10 w-auto max-w-[60%] border-0 pl-2 pr-7 text-right text-[15px] font-semibold text-ink-2 focus-visible:ring-0" value={form.category} onChange={(e) => set("category", e.target.value)}>
-                    {categories.map((c) => <option key={c} value={c}>{t(`catalog.cat.${c}`)}</option>)}
-                  </Select>
-                </label>
-              ) : null}
               <div className={row}>
                 <span className="text-base font-semibold text-ink">{t("catalog.stock.inStock")}</span>
                 <Switch checked={!form.soldOut} onCheckedChange={(v) => set("soldOut", !v)} label={t("catalog.stock.inStock")} />
@@ -291,6 +283,13 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
             <Field label={t("catalog.field.short")} hint={t("catalog.field.shortHint")}>
               <Input className={ctl} value={view.short} maxLength={300} onChange={(e) => edit("short", e.target.value)} />
             </Field>
+            {isDefault && categories.length ? (
+              <Field label={t("catalog.field.category")} hint={t("catalog.field.categoryHint")}>
+                <Select className={ctl} value={form.category} onChange={(e) => set("category", e.target.value)}>
+                  {categories.map((c) => <option key={c} value={c}>{t(`catalog.cat.${c}`)}</option>)}
+                </Select>
+              </Field>
+            ) : null}
             {isDefault && appCategories.length ? (
               <Field label={t("catalog.field.appCategory")} hint={t("catalog.field.appCategoryHint")}>
                 <Select className={ctl} value={form.appCategory} onChange={(e) => set("appCategory", e.target.value)}>

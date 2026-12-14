@@ -260,5 +260,6 @@
   "catalog.discard.title": "Отменить изменения?",
   "catalog.discard.body": "Изменения в этом товаре не сохранены.",
   "catalog.discard.confirm": "Отменить",
-  "catalog.discard.keep": "Продолжить"
+  "catalog.discard.keep": "Продолжить",
+  "catalog.field.categoryHint": "Группирует товар в вашем каталоге и фильтрах."
 }

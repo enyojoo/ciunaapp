@@ -31,6 +31,7 @@ function Thread() {
   // Same key as the order page, so the summary under the name is shared with it.
   const detail = useQuery<{ order: SellerOrder }>(`orders:detail:${orderId}`, () => api<{ order: SellerOrder }>(`/api/merchant/orders/${encodeURIComponent(orderId)}`), { refreshMs: 30_000 })
   const endRef = React.useRef<HTMLDivElement>(null)
+  const scrollRef = React.useRef<HTMLDivElement>(null)
 
   // Mark the customer's messages read when they are on screen (open, new arrivals, and when the tab regains focus via the poll).
   const latest = data ? unreadCustomerId(data.messages) : null
@@ -44,7 +45,12 @@ function Thread() {
   }, [latest, orderId, setData])
 
   const count = data?.messages.length ?? 0
-  React.useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }) }, [count])
+  React.useEffect(() => {
+    // Wide screens scroll the conversation pane itself; phones scroll the page.
+    const pane = scrollRef.current
+    if (pane && window.matchMedia("(min-width: 768px)").matches) pane.scrollTop = pane.scrollHeight
+    else endRef.current?.scrollIntoView({ block: "end" })
+  }, [count, loading])
 
   async function send(body: string): Promise<boolean> {
     setBusy(true)
@@ -89,10 +95,14 @@ function Thread() {
     : ""
   let lastDay = ""
   return (
-    <div className="pb-[17rem] md:pb-0" key={orderId}>
-      <PageHeader back={back} title={order.customerName ?? t("messages.customer")} />
+    <div className="pb-[17rem] md:flex md:h-full md:flex-col md:pb-0" key={orderId}>
+      <div className="md:hidden"><PageHeader back={back} title={order.customerName ?? t("messages.customer")} /></div>
+      <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
+        {back}
+        <h2 className="min-w-0 truncate text-xl font-bold tracking-tight text-ink">{order.customerName ?? t("messages.customer")}</h2>
+      </div>
       {/* The order or booking this chat is about stays pinned under the name. */}
-      <Link href={`/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`} className="mb-3 flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href={`/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Briefcase className="size-[18px] flex-none" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
@@ -103,7 +113,8 @@ function Thread() {
       {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
       {closed ? <div className="mb-3"><Banner tone="neutral" title={t(available ? "messages.closed.title" : "messages.unavailable.title")}>{t(available ? "messages.closed.body" : "messages.unavailable.body")}</Banner></div> : null}
 
-      <ol className="mb-4 flex flex-col gap-2" aria-label={t("messages.history")} aria-live="polite">
+      <div ref={scrollRef} className="relative md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
+      <ol className="mb-4 flex flex-col gap-2 md:mb-0 md:min-h-full md:justify-end" aria-label={t("messages.history")} aria-live="polite">
         {messages.length === 0 ? <li className="py-10 text-center text-sm text-ink-2">{t("messages.thread.empty")}</li> : null}
         {messages.map((m) => {
           const mine = m.senderKind === "merchant"
@@ -128,7 +139,8 @@ function Thread() {
         })}
       </ol>
       <div ref={endRef} />
-      <Composer busy={busy} disabled={closed} error={sendError} onSend={send} />
+      </div>
+      <div className="md:shrink-0 md:pt-3"><Composer busy={busy} disabled={closed} error={sendError} onSend={send} /></div>
     </div>
   )
 }

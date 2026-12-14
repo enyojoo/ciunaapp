@@ -260,5 +260,6 @@
   "catalog.discard.title": "Descartar as alterações?",
   "catalog.discard.body": "As alterações deste produto não foram guardadas.",
   "catalog.discard.confirm": "Descartar",
-  "catalog.discard.keep": "Continuar a editar"
+  "catalog.discard.keep": "Continuar a editar",
+  "catalog.field.categoryHint": "Agrupa este produto no seu catálogo e nos filtros."
 }
