@@ -115,5 +115,10 @@
   "orders.hero.new": "Novo pedido",
   "orders.hero.released": "Depois disso, ele vai para outro vendedor.",
   "orders.openFull": "Abrir pedido completo",
-  "orders.reject.chip.busy": "Ocupado demais agora"
+  "orders.reject.chip.busy": "Ocupado demais agora",
+  "orders.status.packing": "A embalar",
+  "orders.action.sendContent": "Enviar o conteúdo",
+  "orders.action.completeSession": "Concluir a sessão",
+  "orders.fulfill.titleDigital": "Enviar o conteúdo ao comprador?",
+  "orders.fulfill.titleBooking": "Marcar esta sessão como concluída?"
 }

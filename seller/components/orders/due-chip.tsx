@@ -3,6 +3,7 @@ import * as React from "react"
 import { Timer } from "@ciuna/ui-web"
 import { DueTimer, minutesUntil, cn, type DueTimerLabels } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
+import { useNow } from "@/hooks/use-now"
 import { isNotCollected, type SellerOrder } from "./format"
 
 /** Seller wrapper over the shared DueTimer: localised words, running, warning under 5 minutes, overdue. 28px on cards, 36px (`md`) in the detail header. */
@@ -26,11 +27,7 @@ export const SLOT_WARN_MINUTES = 15
  */
 export function SlotTimer({ start, end, size = "sm", plain, className }: { start: string | null | undefined; end?: string | null; size?: "sm" | "md"; /** Design card: bare coloured text, no pill. */ plain?: boolean; className?: string }) {
   const { t } = useT()
-  const [tick, setTick] = React.useState(() => Date.now())
-  React.useEffect(() => {
-    const id = setInterval(() => setTick(Date.now()), 30_000)
-    return () => clearInterval(id)
-  }, [])
+  const tick = useNow(30_000)
   if (!start) return null
   const span = (mins: number) => {
     const abs = Math.abs(mins)
@@ -64,11 +61,7 @@ const clock = (iso: string, locale: string) => {
 export function PlainStatus({ order, className }: { order: SellerOrder; className?: string }) {
   const { t, locale } = useT()
   const isNew = order.status === "new"
-  const [tick, setTick] = React.useState(() => Date.now())
-  React.useEffect(() => {
-    const id = setInterval(() => setTick(Date.now()), isNew ? 1000 : 30_000)
-    return () => clearInterval(id)
-  }, [isNew])
+  const tick = useNow(isNew ? 1000 : 30_000)
   const live = isNew || order.status === "accepted" || order.status === "preparing"
   const cls = (tone: "warning" | "neutral" | "destructive") => cn("whitespace-nowrap text-xs font-semibold", tone === "warning" ? "text-warning-text" : tone === "destructive" ? "text-destructive-text" : "text-neutral-text", className)
   const pickup = order.pickup

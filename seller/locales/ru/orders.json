@@ -115,5 +115,10 @@
   "orders.hero.new": "Новый заказ",
   "orders.hero.released": "После этого заказ уйдёт другому продавцу.",
   "orders.openFull": "Открыть заказ целиком",
-  "orders.reject.chip.busy": "Сейчас слишком занят"
+  "orders.reject.chip.busy": "Сейчас слишком занят",
+  "orders.status.packing": "Сборка",
+  "orders.action.sendContent": "Отправить содержимое",
+  "orders.action.completeSession": "Завершить сессию",
+  "orders.fulfill.titleDigital": "Отправить содержимое покупателю?",
+  "orders.fulfill.titleBooking": "Отметить сессию завершённой?"
 }

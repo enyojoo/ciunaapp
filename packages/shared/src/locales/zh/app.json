@@ -1821,7 +1821,8 @@
     "not_paid": "未付款",
     "cancelledRefund": "订单已取消。退款正在处理中。",
     "cancelFailed": "无法取消此订单。请重试，或报告问题。",
-    "out_for_delivery": "配送中"
+    "out_for_delivery": "配送中",
+    "packing": "打包中"
   },
   "social": {
     "loadFailed": "加载失败，请重试",

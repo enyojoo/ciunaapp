@@ -115,5 +115,10 @@
   "orders.hero.new": "新订单",
   "orders.hero.released": "超时后订单将转给其他卖家。",
   "orders.openFull": "打开完整订单",
-  "orders.reject.chip.busy": "现在太忙"
+  "orders.reject.chip.busy": "现在太忙",
+  "orders.status.packing": "打包中",
+  "orders.action.sendContent": "发送内容",
+  "orders.action.completeSession": "完成会话",
+  "orders.fulfill.titleDigital": "向买家发送内容？",
+  "orders.fulfill.titleBooking": "将此会话标记为已完成？"
 }

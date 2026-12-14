@@ -51,6 +51,9 @@ export const STATUS_LABEL_KEY: Record<SellerOrder["status"], string> = {
   cancelled: "orders.status.cancelled",
 }
 
+/** Status label key: a mart packs an order where a kitchen prepares it. */
+export const statusLabelKey = (o: Pick<SellerOrder, "status" | "line">): string => (o.status === "preparing" && o.line === "mart" ? "orders.status.packing" : STATUS_LABEL_KEY[o.status])
+
 /** "2 × Jollof rice, +1 more" */
 export function itemsSummary(items: SellerOrderItem[], t: (k: string, v?: Record<string, string | number>) => string): string {
   if (!items.length) return ""

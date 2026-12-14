@@ -8,6 +8,7 @@ type Props = {
     payment_state: string
     fulfillment_state: string
     fulfillment_mode?: string
+    line?: string
     events?: { kind: string; created_at: string }[]
     pickup_slot_end?: string | null
     pickup_code?: string | null
@@ -80,7 +81,7 @@ export function OrderTimeline({ order }: Props) {
   let currentSet = false
   const steps: Step[] = []
   for (const [key, done, labelKey] of flags) {
-    const lbl = label(labelKey, labelKey)
+    const lbl = label(labelKey === "preparing" && order.line === "mart" ? "packing" : labelKey, labelKey)
     if (cancelled) {
       // Steps after a cancellation never happen; show the ones that did, then a stop.
       if (done) steps.push({ key, label: lbl, state: "done" })

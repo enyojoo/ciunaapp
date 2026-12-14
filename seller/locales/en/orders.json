@@ -115,5 +115,10 @@
   "orders.hero.new": "New order",
   "orders.hero.released": "It is released to another seller after that.",
   "orders.openFull": "Open full order",
-  "orders.reject.chip.busy": "Too busy right now"
+  "orders.reject.chip.busy": "Too busy right now",
+  "orders.status.packing": "Packing",
+  "orders.action.sendContent": "Send content",
+  "orders.action.completeSession": "Complete session",
+  "orders.fulfill.titleDigital": "Send the content to the buyer?",
+  "orders.fulfill.titleBooking": "Mark this session as completed?"
 }

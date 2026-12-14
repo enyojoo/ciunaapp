@@ -115,5 +115,10 @@
   "orders.hero.new": "Nouvelle commande",
   "orders.hero.released": "Elle est ensuite proposée à un autre vendeur.",
   "orders.openFull": "Ouvrir la commande",
-  "orders.reject.chip.busy": "Trop occupé en ce moment"
+  "orders.reject.chip.busy": "Trop occupé en ce moment",
+  "orders.status.packing": "Préparation du colis",
+  "orders.action.sendContent": "Envoyer le contenu",
+  "orders.action.completeSession": "Terminer la séance",
+  "orders.fulfill.titleDigital": "Envoyer le contenu à l’acheteur ?",
+  "orders.fulfill.titleBooking": "Marquer cette séance comme terminée ?"
 }

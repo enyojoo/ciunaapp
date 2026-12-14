@@ -21,6 +21,7 @@ export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerO
   const digital = order.fulfillmentMode === "digital"
   const pickup = !!order.pickup
   const request = !!order.deliveryRequest
+  const booking = order.fulfillmentMode === "online_appointment" || order.fulfillmentMode === "in_person_appointment"
   // One main button per stage, from the shared ladder: Accept; then Ready for pickup, Out for delivery or Arrange delivery; then Hand over or Mark delivered.
   // A delivery request is arranged and marked delivered in its own card, so no button is drawn here for those two.
   const L = ladderOf(order)
@@ -60,7 +61,7 @@ export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerO
       <div className={cn(sticky)}>
         <div className={cn("mx-auto flex max-w-[1100px] gap-2", header && "justify-end")}>
           {L.canReject ? <Button size={size} variant="danger-quiet" className={cn(grow, "order-first")} onClick={() => setSheet("reject")}>{t("orders.action.reject")}</Button> : null}
-          {primary ? <Button size={size} className={grow} busy={busy === `${order.id}:${BUSY[primary] ?? primary}`} onClick={() => press(primary)}>{t(LABEL[primary])}</Button> : null}
+          {primary ? <Button size={size} className={grow} busy={busy === `${order.id}:${BUSY[primary] ?? primary}`} onClick={() => press(primary)}>{t(primary === "fulfill" ? (digital ? "orders.action.sendContent" : booking ? "orders.action.completeSession" : LABEL.fulfill) : LABEL[primary])}</Button> : null}
         </div>
       </div>
 
@@ -73,12 +74,12 @@ export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerO
       <Sheet
         open={sheet === "fulfill"}
         onOpenChange={(o) => !o && close()}
-        title={t("orders.fulfill.title")}
+        title={t(digital ? "orders.fulfill.titleDigital" : booking ? "orders.fulfill.titleBooking" : "orders.fulfill.title")}
         description={t(digital ? "orders.fulfill.bodyDigital" : "orders.fulfill.body")}
         footer={
           <>
             <Button variant="secondary" size="lg" onClick={close} disabled={busy !== null}>{t("action.cancel")}</Button>
-            <Button size="lg" onClick={fulfill} busy={busy === `${order.id}:fulfill`}>{t("orders.fulfill.confirm")}</Button>
+            <Button size="lg" onClick={fulfill} busy={busy === `${order.id}:fulfill`}>{t(digital ? "orders.action.sendContent" : booking ? "orders.action.completeSession" : "orders.fulfill.confirm")}</Button>
           </>
         }
       >

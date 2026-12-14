@@ -28,6 +28,7 @@ export default function OrdersPage() {
 
 function OrdersList() {
   const { t } = useT()
+  const { merchant } = useSeller()
   const errText = useErrorText()
   const toast = useToast()
   // Phone under 768 (one pane), tablet 768 to 1023 (list and detail side by side), desktop 1024 and up (three board columns), panel inline from 1280.
@@ -89,7 +90,7 @@ function OrdersList() {
     return [
       { key: "new", label: t("orders.status.new"), orders: keep(data?.orders) ?? [] as SellerOrder[] | undefined },
       // Preparing and Ready come from the order ladder: a pickup marked ready, an order out for delivery and an arranged carrier all sit in Ready.
-      { key: "preparing", label: t("orders.status.preparing"), orders: act?.filter((o) => ladderOf(o).column === "preparing") },
+      { key: "preparing", label: t(merchant?.service_line === "mart" ? "orders.status.packing" : "orders.status.preparing"), orders: act?.filter((o) => ladderOf(o).column === "preparing") },
       { key: "ready", label: t("orders.board.ready"), orders: act?.filter((o) => ladderOf(o).column === "ready") },
     ]
   }, [keep, data, active.data, t])

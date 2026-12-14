@@ -56,7 +56,7 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   const btn = "relative z-10"
   const size = "sm" as const
   const link = (
-    <Link href={`/orders/${encodeURIComponent(order.id)}`} onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined} className="whitespace-nowrap rounded-md text-base font-bold text-ink outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <Link href={`/orders/${encodeURIComponent(order.id)}`} onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined} className="min-w-0 truncate whitespace-nowrap rounded-md text-base font-bold text-ink outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:ring-[3px] focus-visible:ring-ring/50">
       {board ? t("orders.numberShort", { id: order.publicId }) : t("orders.numberCustomer", { id: order.publicId, name: customer ?? t("orders.customer.unknown") })}
     </Link>
   )
@@ -110,7 +110,7 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   }
   return (
     <div className={cn("relative flex flex-col gap-2 rounded-[20px] bg-white px-4 py-3.5", selected && "bg-primary-tint", !live && "bg-white/70")}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2">{link}<PlainStatus order={order} /></div>
+      <div className="flex items-baseline justify-between gap-3">{link}<span className="flex-none text-right"><PlainStatus order={order} /></span></div>
       <p className="text-[13px] font-medium leading-[18px] text-ink-2">{booking && order.items[0]?.title ? order.items[0].title : itemsLine(order.items, t)}{` · ${mode}`}</p>
       {bookingLine}
       {extra}

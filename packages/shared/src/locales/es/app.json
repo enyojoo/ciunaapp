@@ -1821,7 +1821,8 @@
     "not_paid": "Sin pagar",
     "cancelledRefund": "Pedido cancelado. Tu reembolso está en camino.",
     "cancelFailed": "No pudimos cancelar este pedido. Inténtalo de nuevo o informa de un problema.",
-    "out_for_delivery": "En camino"
+    "out_for_delivery": "En camino",
+    "packing": "Empaquetando"
   },
   "social": {
     "loadFailed": "No se pudo cargar, inténtalo de nuevo",

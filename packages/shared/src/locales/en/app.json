@@ -1821,7 +1821,8 @@
     "not_paid": "Not paid",
     "cancelledRefund": "Order cancelled. Your refund is on its way.",
     "cancelFailed": "We could not cancel this order. Try again, or report a problem.",
-    "out_for_delivery": "Out for delivery"
+    "out_for_delivery": "Out for delivery",
+    "packing": "Packing"
   },
   "social": {
     "loadFailed": "Couldn't load, try again",
