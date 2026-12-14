@@ -60,10 +60,8 @@ function Thread() {
     const first = prevCount.current === 0
     prevCount.current = count
     const pane = scrollRef.current
-    const wide = window.matchMedia("(min-width: 768px)").matches
     if (first || atBottom || lastMine) {
-      if (pane && wide) pane.scrollTop = pane.scrollHeight
-      else endRef.current?.scrollIntoView({ block: "end" })
+      if (pane) pane.scrollTop = pane.scrollHeight
       setFresh(0)
     } else if (grew > 0) setFresh((n) => n + grew)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,7 +94,7 @@ function Thread() {
   }
 
   const back = (
-    <Link href="/messages" className="inline-flex min-h-12 items-center lg:hidden gap-1.5 rounded-lg text-sm font-semibold text-ink-2 outline-none hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <Link href="/messages" className="inline-flex min-h-12 items-center md:hidden gap-1.5 rounded-lg text-sm font-semibold text-ink-2 outline-none hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/50">
       <ArrowLeft className="size-4" aria-hidden />
       {t("messages.back")}
     </Link>
@@ -132,16 +130,25 @@ function Thread() {
   const dayOf = (iso: string) => format(new Date(iso), "PP", { locale: dl })
   const gapped = (a: Item, b: Item) => a.mine !== b.mine || dayOf(a.at) !== dayOf(b.at) || Date.parse(b.at) - Date.parse(a.at) > 5 * 60_000
   return (
-    <div className="pb-[17rem] md:flex md:h-full md:flex-col md:rounded-[20px] md:bg-white md:p-4 md:pb-4" key={orderId}>
-      <div className="md:hidden"><PageHeader back={back} title={name} /></div>
+    <div className="flex flex-col max-md:fixed max-md:inset-0 max-md:z-[60] max-md:bg-background md:h-full md:rounded-[20px] md:bg-white md:p-4" key={orderId}>
+      {/* Phone: a full-screen chat, like a messaging app. Back, who it is, the order; the conversation scrolls; the reply box stays put. */}
+      <header className="flex shrink-0 items-center gap-1 border-b border-hairline bg-white px-1.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+        <Link href="/messages" aria-label={t("messages.back")} className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><ArrowLeft className="size-5" aria-hidden /></Link>
+        <Avatar name={name} size={36} />
+        <div className="ml-1.5 min-w-0 flex-1">
+          <p className="truncate text-base font-bold leading-5 text-ink">{name}</p>
+          <p className="truncate text-xs font-medium text-ink-2">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</p>
+        </div>
+        <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
+        <Link href={orderHref} className="ml-1 shrink-0 rounded-full px-3 py-2 text-sm font-semibold text-primary-text outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50">{t(expert ? "messages.openBooking" : "messages.openOrder")}</Link>
+      </header>
       <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
-        {back}
         <Avatar name={name} size={40} />
         <h2 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-ink">{name}</h2>
-        {full ? <OrderActions order={full} layout="header" onDone={(o) => detail.setData({ order: o })} /> : null}
+        {full ? <div className="hidden lg:block"><OrderActions order={full} layout="header" onDone={(o) => detail.setData({ order: o })} /></div> : null}
       </div>
       {/* The order or booking this chat is about stays pinned under the name. */}
-      <Link href={orderHref} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 md:bg-plate-quiet md:hover:bg-neutral-surface focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href={orderHref} className="mb-3 hidden min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white md:flex px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 md:bg-plate-quiet md:hover:bg-neutral-surface focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Briefcase className="size-[18px] flex-none" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
@@ -150,12 +157,12 @@ function Thread() {
         <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
         <span className="hidden text-sm font-semibold text-primary-text sm:inline">{t(expert ? "messages.openBooking" : "messages.openOrder")}</span>
       </Link>
-      {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
-      {closed ? <div className="mb-3"><Banner tone="neutral" title={t(available ? "messages.closed.title" : "messages.unavailable.title")}>{t(available ? "messages.closed.body" : "messages.unavailable.body")}</Banner></div> : null}
+      {error ? <div className="mx-3 mb-3 mt-2 md:mx-0 md:mt-0"><Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /></div> : null}
+      {closed ? <div className="mx-3 mb-3 mt-2 md:mx-0 md:mt-0"><Banner tone="neutral" title={t(available ? "messages.closed.title" : "messages.unavailable.title")}>{t(available ? "messages.closed.body" : "messages.unavailable.body")}</Banner></div> : null}
 
-      <div className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
-        <div ref={scrollRef} onScroll={onScroll} className="relative md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
-          <ol className="mb-4 flex flex-col md:mb-0 md:min-h-full md:justify-end" aria-label={t("messages.history")} aria-live="polite">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={scrollRef} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-2 md:px-0 md:pb-0 md:pr-1">
+          <ol className="flex min-h-full flex-col justify-end" aria-label={t("messages.history")} aria-live="polite">
             {items.length === 0 ? <li className="py-10 text-center text-sm text-ink-2">{t("messages.thread.empty")}</li> : null}
             {items.map((m, i) => {
               const prev = items[i - 1]
@@ -192,13 +199,13 @@ function Thread() {
           <div ref={endRef} />
         </div>
         {!atBottom ? (
-          <button type="button" onClick={jump} className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-float outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50 md:inline-flex">
+          <button type="button" onClick={jump} className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-float outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50">
             <ChevronDown className="size-4" aria-hidden />
             {fresh > 0 ? t("messages.jumpNew", { count: fresh }) : t("messages.jump")}
           </button>
         ) : null}
       </div>
-      <div className="md:shrink-0 md:pt-3"><Composer disabled={closed} quick={quick} onSend={send} /></div>
+      <div className="shrink-0 md:pt-3"><Composer disabled={closed} quick={quick} onSend={send} /></div>
     </div>
   )
 }

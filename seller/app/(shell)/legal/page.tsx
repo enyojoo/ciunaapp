@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-/** Moved into Settings. Old links and alert deep links land on the right tab. */
+/** Moved into Settings. */
 export default function Moved() {
-  redirect("/settings?tab=account&section=legal")
+  redirect("/settings")
 }

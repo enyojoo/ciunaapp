@@ -1,12 +1,12 @@
 "use client"
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Banner, Button, Chip, Field, Input, PageHeader, Textarea } from "@ciuna/ui-web"
+import { Banner, Button, Chip, Field, Input, Textarea } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { invalidate } from "@/lib/query"
-import { BackLink, StickyBar } from "@/components/money/ui"
+import { PaneShell } from "@/components/support/pane-shell"
 import { MAX_BODY, PhotoStrip, TOPICS, chars, useSupportError, useSupportPhotos, type Topic } from "@/components/support/parts"
 
 /** New request: topic, subject, message and optional photos. The API has no context field, so the business is named on the first line of the message. */
@@ -42,9 +42,16 @@ export default function NewSupportRequestPage() {
   }
 
   return (
-    <div className="mx-auto w-full pb-24 md:max-w-[520px] md:pb-0">
-      <PageHeader back={<BackLink href="/settings?tab=account&section=support" label={t("action.back")} />} title={t("support.req.newRequest")} />
-      <form id="support-form" onSubmit={(e) => { e.preventDefault(); void send() }} noValidate className="space-y-4">
+    <PaneShell
+      title={t("support.req.newRequest")}
+      footer={
+        <div className="flex items-center gap-3">
+          <p className="hidden flex-1 text-[13px] font-medium text-ink-2 md:block">{t("support.replyNote")}</p>
+          <Button type="submit" form="support-form" size="lg" className="flex-1 md:flex-none" busy={busy} disabled={over || photos.uploading}>{t("support.req.send")}</Button>
+        </div>
+      }
+    >
+      <form id="support-form" onSubmit={(e) => { e.preventDefault(); void send() }} noValidate className="mx-auto max-w-[560px] space-y-4">
         <div>
           <p className="mb-2 text-sm font-semibold text-ink">{t("support.req.topicLabel")}</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("support.req.topicLabel")}>
@@ -63,10 +70,6 @@ export default function NewSupportRequestPage() {
         <PhotoStrip state={photos} />
         {error ? <Banner tone="destructive" title={error} /> : null}
       </form>
-      <StickyBar>
-        <p className="hidden flex-1 text-[13px] font-medium text-ink-2 md:block">{t("support.replyNote")}</p>
-        <Button type="submit" form="support-form" size="lg" className="flex-1 md:flex-none" busy={busy} disabled={over || photos.uploading}>{t("support.req.send")}</Button>
-      </StickyBar>
-    </div>
+    </PaneShell>
   )
 }

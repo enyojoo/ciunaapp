@@ -21,7 +21,7 @@ export function Composer({ disabled, error, quick, onSend }: { disabled: boolean
     setDraft("")
   }
   return (
-    <div className="fixed inset-x-0 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-30 bg-background px-4 pb-3 pt-2 shadow-[0_-1px_0_var(--hairline)] md:static md:z-auto md:p-0 md:shadow-none">
+    <div className="bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-1px_0_var(--hairline)] md:bg-transparent md:p-0 md:shadow-none">
       <div className="mx-auto max-w-[1100px]">
         {!disabled ? (
           <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0" role="group" aria-label={t("messages.quick.label")}>

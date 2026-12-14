@@ -139,5 +139,7 @@
   "legal.title": "Mentions légales",
   "legal.lead": "Les documents qui encadrent votre usage de Ciuna. Ils s’ouvrent sur notre site.",
   "legal.terms": "Conditions d’utilisation",
-  "legal.privacy": "Politique de confidentialité"
+  "legal.privacy": "Politique de confidentialité",
+  "support.pick.title": "Choisissez une demande",
+  "support.pick.body": "Ouvrez une demande de la liste pour lire la conversation, ou créez-en une."
 }

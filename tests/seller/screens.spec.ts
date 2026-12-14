@@ -78,7 +78,7 @@ test("Earnings: fee rule name and reversed state on the statement", async ({ pag
 })
 
 test("Payout methods: Default badge and a disabled Ciuna Send row", async ({ page }) => {
-  await open(page, "/settings?tab=payouts")
+  await open(page, "/settings?tab=business&section=payouts")
   await expect(page.getByText("Default", { exact: true })).toBeVisible()
   await expect(page.getByText("Withdraw via Ciuna Send")).toBeVisible()
   await expect(page.getByText("Coming soon")).toBeVisible()

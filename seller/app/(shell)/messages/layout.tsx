@@ -26,14 +26,14 @@ function Frame({ selected, children }: { selected: string | null; children: Reac
   const { ref, style } = useFillHeight()
   return (
     <div ref={ref} style={style} className="flex flex-col md:-mb-4">
-      <div className={cn("shrink-0", selected && "max-lg:hidden")}>
+      <div className={cn("shrink-0", selected && "max-md:hidden")}>
         <PageHeader title={t("messages.title")} />
       </div>
-      <div className="md:min-h-0 md:flex-1 lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6">
-        <aside aria-label={t("messages.title")} className={cn("lg:h-full lg:overflow-y-auto lg:pr-1", selected && "max-lg:hidden")}>
+      <div className="md:min-h-0 md:flex-1 md:grid md:grid-cols-[minmax(250px,300px)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-6">
+        <aside aria-label={t("messages.title")} className={cn("md:h-full md:overflow-y-auto md:pr-1", selected && "max-md:hidden")}>
           <ThreadList selectedId={selected} />
         </aside>
-        <section className={cn("min-w-0 md:h-full", !selected && "max-lg:hidden")}>{children}</section>
+        <section className={cn("min-w-0 md:h-full", !selected && "max-md:hidden")}>{children}</section>
       </div>
     </div>
   )

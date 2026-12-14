@@ -2,7 +2,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ChevronRight, MessageSquare, Star, PageHeader, Tabs, cn } from "@ciuna/ui-web"
+import { ChevronRight, HelpCircle, MessageSquare, Star, PageHeader, Tabs, cn } from "@ciuna/ui-web"
 import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { Group } from "@/components/money/ui"
@@ -15,9 +15,6 @@ import { PayoutMethodsSection } from "@/components/settings/payout-methods"
 import { TeamSection } from "@/components/settings/team"
 import { NotificationsSection } from "@/components/settings/notifications"
 import { SecuritySection } from "@/components/settings/security"
-import { SupportSection } from "@/components/settings/support"
-import { LegalSection } from "@/components/settings/legal"
-import { PreferencesSection } from "@/components/settings/preferences"
 
 interface SectionDef { id: string; label: string; permission?: string; only?: "store" | "expert"; Comp: React.ComponentType }
 interface TabDef { id: string; label: string; sections: SectionDef[] }
@@ -40,19 +37,12 @@ function SettingsContent() {
         { id: "verification", label: t("more.verification"), permission: "documents", Comp: VerificationSection },
         { id: "fulfilment", label: t("more.fulfillment"), permission: "catalog", only: "store", Comp: FulfilmentSection },
         { id: "availability", label: t("nav.availability"), permission: "availability", only: "expert", Comp: AvailabilitySection },
+        { id: "payouts", label: t("more.payoutMethods"), permission: "payouts", Comp: PayoutMethodsSection },
       ],
     },
-    { id: "payouts", label: t("more.payoutMethods"), sections: [{ id: "methods", label: t("more.payoutMethods"), permission: "payouts", Comp: PayoutMethodsSection }] },
     { id: "team", label: t("more.team"), sections: [{ id: "team", label: t("more.team"), permission: "team", Comp: TeamSection }] },
     { id: "notifications", label: t("more.alerts"), sections: [{ id: "alerts", label: t("more.alerts"), Comp: NotificationsSection }] },
-    {
-      id: "account", label: t("more.group.account"), sections: [
-        { id: "security", label: t("more.security"), Comp: SecuritySection },
-        { id: "preferences", label: t("settings.preferences"), Comp: PreferencesSection },
-        { id: "support", label: t("more.support"), Comp: SupportSection },
-        { id: "legal", label: t("more.legal"), Comp: LegalSection },
-      ],
-    },
+    { id: "security", label: t("more.security"), sections: [{ id: "security", label: t("more.security"), Comp: SecuritySection }] },
   ]
   const tabs = defs
     .map((tab) => ({ ...tab, sections: tab.sections.filter((s) => (!s.permission || can(s.permission)) && (!s.only || s.only === merchant.type)) }))
@@ -64,12 +54,13 @@ function SettingsContent() {
   const quick = [
     can("messages") ? { href: "/messages", label: t("nav.messages"), icon: MessageSquare } : null,
     can("orders") ? { href: "/reviews", label: t("reviews.nav"), icon: Star } : null,
+    { href: "/support", label: t("more.support"), icon: HelpCircle },
   ].filter(Boolean) as Array<{ href: string; label: string; icon: React.ElementType }>
 
   return (
     <div>
       <PageHeader title={t("nav.settings")} description={me?.user.email} />
-      {/* Messages and Reviews are in the sidebar from 768px; on phones they stay one tap away here. */}
+      {/* Messages, Reviews and Support are in the sidebar from 768px; on phones they stay one tap away here. */}
       {quick.length ? (
         <div className="mb-4 md:hidden">
           <Group>

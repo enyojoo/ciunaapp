@@ -10,7 +10,7 @@ import { ThreadRow } from "./thread-row"
 import { needsReply, type Thread } from "./format"
 
 interface ListResponse { threads: Thread[]; unread: number }
-type Filter = "all" | "unread" | "reply"
+type Filter = "all" | "reply"
 
 /** Thread list with its loading, error and empty states. Used as the list page on phones and the left pane of the desktop split view. */
 export function ThreadList({ selectedId }: { selectedId?: string | null }) {
@@ -32,7 +32,7 @@ export function ThreadList({ selectedId }: { selectedId?: string | null }) {
     const all = [...(data?.threads ?? [])].sort((a, b) => (b.unread ? 1 : 0) - (a.unread ? 1 : 0) || b.lastAt.localeCompare(a.lastAt))
     const n = search.trim().toLowerCase()
     return all
-      .filter((x) => (filter === "unread" ? x.unread > 0 : filter === "reply" ? needsReply(x) : true))
+      .filter((x) => (filter === "reply" ? needsReply(x) : true))
       .filter((x) => !n || `${x.customerName ?? ""} ${x.publicId}`.toLowerCase().includes(n))
   }, [data, filter, search])
   const replyCount = (data?.threads ?? []).filter(needsReply).length
@@ -44,12 +44,12 @@ export function ThreadList({ selectedId }: { selectedId?: string | null }) {
   return (
     <div className="space-y-3">
       {error ? <Banner tone="warning" title={errText(error.code)} action={retry} /> : null}
-      <Tabs<Filter> value={filter} onChange={setFilter} items={[{ value: "all", label: t("messages.filter.all") }, { value: "unread", label: t("messages.filter.unread"), count: unread }, { value: "reply", label: t("messages.filter.reply"), count: replyCount }]} />
+      <Tabs<Filter> value={filter} onChange={setFilter} items={[{ value: "all", label: t("messages.filter.all") }, { value: "reply", label: t("messages.filter.reply"), count: replyCount }]} />
       <label className="flex h-11 items-center gap-2 rounded-[14px] border border-hairline bg-white px-3 text-ink-2 focus-within:ring-[3px] focus-within:ring-ring/50">
         <Search className="size-4 shrink-0" aria-hidden />
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.search")} aria-label={t("messages.search")} className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-subtle" />
       </label>
-      {threads.length === 0 ? <p className="rounded-[20px] bg-white px-4 py-6 text-center text-[15px] text-ink-2">{t(search.trim() ? "messages.search.none" : filter === "reply" ? "messages.filter.noneReply" : "messages.filter.none")}</p> : (
+      {threads.length === 0 ? <p className="rounded-[20px] bg-white px-4 py-6 text-center text-[15px] text-ink-2">{t(search.trim() ? "messages.search.none" : "messages.filter.noneReply")}</p> : (
         <Group>
           {threads.map((th) => <ThreadRow key={th.orderId} thread={th} selected={selectedId === th.orderId} />)}
         </Group>

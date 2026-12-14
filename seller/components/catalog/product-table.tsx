@@ -4,7 +4,7 @@ import { ChevronDown, ChevronsUpDown, cn } from "@ciuna/ui-web"
 import { Amount } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { ACTIONS, COLUMNS, type CatalogCtx } from "./registry"
-import { Menu } from "./menu"
+import { Menu } from "@/components/menu"
 import { num, type Product } from "./shared"
 
 export type Sort = { id: string; dir: "asc" | "desc" } | null

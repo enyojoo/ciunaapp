@@ -1,4 +1,4 @@
-import { Home, Receipt, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Settings, Star, type LucideIcon } from "@ciuna/ui-web"
+import { Home, Receipt, Package, Wallet, CalendarCheck, Briefcase, Clock, MessageSquare, Settings, Star, HelpCircle, type LucideIcon } from "@ciuna/ui-web"
 
 export interface NavItem { href: string; labelKey: string; icon: LucideIcon; permission?: string; primary?: boolean; ready: boolean; /** Count badge key: orders or bookings waiting. */ badge?: "new" }
 
@@ -20,7 +20,8 @@ export function navFor(type: "store" | "expert"): NavItem[] {
     { href: "/earnings", labelKey: "nav.earnings", icon: Wallet, permission: "earnings", primary: true, ready: true },
     { href: "/reviews", labelKey: "reviews.nav", icon: Star, permission: "orders", primary: false, ready: true },
   ]
-  return [...common, ...(type === "store" ? store : expert)]
+  const support: NavItem[] = [{ href: "/support", labelKey: "more.support", icon: HelpCircle, primary: false, ready: true }]
+  return [...common, ...(type === "store" ? store : expert), ...support]
 }
 
 export const MORE_ITEM = { href: "/settings", labelKey: "nav.settings", icon: Settings }

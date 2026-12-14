@@ -14,7 +14,7 @@ import { categoriesFor, PRODUCTS_KEY, type Product } from "@/components/catalog/
 import { ProductForm } from "@/components/catalog/product-form"
 import { ProductTable, type Sort } from "@/components/catalog/product-table"
 import { ACTIONS, COLUMNS, type CatalogCtx } from "@/components/catalog/registry"
-import { Menu } from "@/components/catalog/menu"
+import { Menu } from "@/components/menu"
 import { exportProducts } from "@/components/catalog/export"
 import { rowStatus, Thumb } from "@/components/catalog/ui"
 

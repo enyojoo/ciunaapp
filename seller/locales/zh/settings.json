@@ -139,5 +139,7 @@
   "legal.title": "法律信息",
   "legal.lead": "适用于你使用 Ciuna 的文件，将在我们的网站上打开。",
   "legal.terms": "服务条款",
-  "legal.privacy": "隐私政策"
+  "legal.privacy": "隐私政策",
+  "support.pick.title": "选择一个请求",
+  "support.pick.body": "从列表中打开一个请求查看对话，或新建一个。"
 }

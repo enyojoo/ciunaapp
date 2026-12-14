@@ -2,10 +2,13 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, ChevronsUpDown, Plus } from "@ciuna/ui-web"
+import { Check, ChevronsUpDown, FileText, Globe, LogOut, Plus, Store } from "@ciuna/ui-web"
 import { Sheet, cn } from "@ciuna/ui-web"
 import { useSeller, type SellerMerchant } from "@/lib/session"
 import { useT } from "@/lib/i18n"
+import { Menu, type MenuItem } from "@/components/menu"
+import { RegionLanguageSheet } from "@/components/region-language"
+import { LEGAL_URLS } from "@/lib/legal-links"
 
 function Tile({ m, size = "size-9" }: { m: Pick<SellerMerchant, "logo_url" | "display_name" | "type">; size?: string }) {
   const shape = m.type === "expert" ? "rounded-full" : "rounded-lg"
@@ -19,31 +22,44 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
   const { me, merchant, setMerchantId } = useSeller()
   const { t } = useT()
   const router = useRouter()
+  const { signOut } = useSeller()
   const [open, setOpen] = React.useState(false)
+  const [regionOpen, setRegionOpen] = React.useState(false)
   if (!me || !merchant) return null
   const many = me.merchants.length > 1
+  const items: MenuItem[] = [
+    ...(many ? [{ id: "switch", label: t("merchant.switch"), icon: Store, onSelect: () => setOpen(true) }] : []),
+    { id: "region", label: t("settings.preferences"), icon: Globe, onSelect: () => setRegionOpen(true) },
+    { id: "terms", label: t("legal.terms"), icon: FileText, divider: true, onSelect: () => { window.open(LEGAL_URLS.terms, "_blank", "noopener") } },
+    { id: "privacy", label: t("legal.privacy"), icon: FileText, onSelect: () => { window.open(LEGAL_URLS.privacy, "_blank", "noopener") } },
+    { id: "out", label: t("action.signOut"), icon: LogOut, divider: true, onSelect: () => void signOut() },
+  ]
   const body = compact ? (
     <>
       <span className="min-w-0 truncate text-[17px] font-[650] leading-6">{merchant.display_name}</span>
-      {many ? <ChevronsUpDown className="size-4 shrink-0 text-ink-2" aria-hidden /> : null}
+      <ChevronsUpDown className="size-4 shrink-0 text-ink-2" aria-hidden />
     </>
   ) : (
     <>
       <Tile m={merchant} />
       <span className={cn("min-w-0 flex-1 text-left", rail && "hidden lg:block")}>
         <span className="block truncate text-base font-semibold leading-[22px]">{merchant.display_name}</span>
-        <span className="block truncate text-[13px] font-medium text-ink-2">{many ? t("merchant.switch") : `${t(`type.${merchant.type}`)} · ${t(`role.${merchant.role}`)}`}</span>
+        <span className="block truncate text-[13px] font-medium text-ink-2">{`${t(`type.${merchant.type}`)} · ${t(`role.${merchant.role}`)}`}</span>
       </span>
-      {many ? <ChevronsUpDown className={cn("size-4 shrink-0 text-muted", rail && "hidden lg:block")} aria-hidden /> : null}
+      <ChevronsUpDown className={cn("size-4 shrink-0 text-muted", rail && "hidden lg:block")} aria-hidden />
     </>
   )
   return (
     <>
-      {many ? (
-        <button type="button" aria-haspopup="dialog" aria-label={t("merchant.switch")} onClick={() => setOpen(true)} className={cn("flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0 gap-1.5" : "w-full p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}>{body}</button>
-      ) : (
-        <div className={cn("flex items-center gap-3 rounded-xl", compact ? "min-w-0 flex-1" : "p-2", rail && "justify-center lg:justify-start")}>{body}</div>
-      )}
+      {/* The business block is the account menu: switch business, region and language, the legal pages, sign out. */}
+      <Menu
+        label={t("merchant.switch")}
+        align="left"
+        items={items}
+        className={cn("flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0 gap-1.5" : "w-full p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}
+        trigger={body}
+      />
+      <RegionLanguageSheet open={regionOpen} onOpenChange={setRegionOpen} />
       <Sheet open={open} onOpenChange={setOpen} title={t("merchant.switch")}>
         <ul className="-mx-2 space-y-1">
           {me.merchants.map((m) => {

@@ -78,7 +78,7 @@ export default function EarningsPage() {
           <Group>
             <ListRow icon={<Receipt />} title={t("earnings.statement")} meta={t("earnings.statement.link")} href="/earnings/statement" chevron />
             {can("payouts") ? <ListRow icon={<Banknote />} title={t("earnings.nav.payouts")} meta={t("earnings.payouts.link")} href="/earnings/payouts" chevron /> : null}
-            {can("payouts") ? <ListRow icon={<Wallet />} title={t("earnings.nav.methods")} meta={t("earnings.methods.link")} href="/settings?tab=payouts" chevron /> : null}
+            {can("payouts") ? <ListRow icon={<Wallet />} title={t("earnings.nav.methods")} meta={t("earnings.methods.link")} href="/settings?tab=business&section=payouts" chevron /> : null}
           </Group>
         ) : null}
       </div>

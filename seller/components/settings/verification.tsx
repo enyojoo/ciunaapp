@@ -93,7 +93,7 @@ function SetupPageContent() {
     { key: "docs", title: t("setup.docs.title"), meta: t("setup.meta.docs"), tone: docsTone, href: "#documents" },
     { key: "listing", title: t(merchant.type === "store" ? "setup.listing.store" : "setup.listing.expert"), meta: t(merchant.type === "store" ? "setup.meta.listing.store" : "setup.meta.listing.expert"), tone: done("first_listing") ? "done" : "todo", href: listingHref },
     { key: "serve", title: t("setup.item.serve"), meta: t(merchant.type === "store" ? "setup.meta.serve.store" : "setup.meta.serve.expert"), tone: done("service_cities") ? "done" : "todo", href: merchant.type === "store" ? "/settings?tab=business&section=fulfilment" : "/settings?tab=business&section=profile", optional: merchant.type !== "store" },
-    { key: "payout", title: t("setup.item.payout"), meta: t("setup.meta.payout"), tone: done("payout") ? "done" : "todo", href: "/settings?tab=payouts", optional: true },
+    { key: "payout", title: t("setup.item.payout"), meta: t("setup.meta.payout"), tone: done("payout") ? "done" : "todo", href: "/settings?tab=business&section=payouts", optional: true },
     { key: "submit", title: t("setup.submit.title"), meta: t("setup.meta.submit"), tone: submitted ? "done" : "todo", href: "#submit" },
   ]
   const required = rows.filter((r) => !r.optional)

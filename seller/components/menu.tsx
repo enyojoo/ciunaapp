@@ -2,7 +2,7 @@
 import * as React from "react"
 import { Dots, cn } from "@ciuna/ui-web"
 
-export interface MenuItem { id: string; label: string; icon?: React.ElementType; tone?: "danger"; onSelect: () => void; disabled?: boolean }
+export interface MenuItem { id: string; label: string; /** A hairline above this item. */ divider?: boolean; hint?: string; icon?: React.ElementType; tone?: "danger"; onSelect: () => void; disabled?: boolean }
 
 /** A small action menu. The panel is fixed to the trigger so a scrolling table never clips it, and it flips up near the bottom edge. */
 export function Menu({ label, items, trigger, align = "right", className }: { label: string; items: MenuItem[]; trigger?: React.ReactNode; align?: "left" | "right"; className?: string }) {
@@ -37,9 +37,9 @@ export function Menu({ label, items, trigger, align = "right", className }: { la
         {trigger ?? <Dots className="size-5" aria-hidden />}
       </button>
       {open && pos ? (
-        <div ref={panel} role="menu" style={pos} className="fixed z-50 min-w-48 overflow-hidden rounded-[14px] border border-hairline bg-white py-1 shadow-float">
+        <div ref={panel} role="menu" style={pos} className="fixed z-50 min-w-60 overflow-hidden rounded-[14px] border border-hairline bg-white py-1 shadow-float">
           {items.map((it) => (
-            <button key={it.id} type="button" role="menuitem" disabled={it.disabled} onClick={() => { setOpen(false); it.onSelect() }} className={cn("flex min-h-11 w-full items-center gap-2.5 px-3.5 text-left text-sm font-semibold outline-none hover:bg-plate-quiet focus-visible:bg-plate-quiet disabled:opacity-50", it.tone === "danger" ? "text-destructive-text" : "text-ink")}>
+            <button key={it.id} type="button" role="menuitem" disabled={it.disabled} onClick={() => { setOpen(false); it.onSelect() }} className={cn(it.divider && "border-t border-hairline", "flex min-h-11 w-full items-center gap-2.5 px-3.5 text-left text-sm font-semibold outline-none hover:bg-plate-quiet focus-visible:bg-plate-quiet disabled:opacity-50", it.tone === "danger" ? "text-destructive-text" : "text-ink")}>
               {it.icon ? <it.icon className="size-4 shrink-0" aria-hidden /> : null}
               {it.label}
             </button>
