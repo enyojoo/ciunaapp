@@ -38,11 +38,11 @@ function SettingsContent() {
         { id: "fulfilment", label: t("more.fulfillment"), permission: "catalog", only: "store", Comp: FulfilmentSection },
         { id: "availability", label: t("nav.availability"), permission: "availability", only: "expert", Comp: AvailabilitySection },
         { id: "payouts", label: t("more.payoutMethods"), permission: "payouts", Comp: PayoutMethodsSection },
+        { id: "security", label: t("more.security"), Comp: SecuritySection },
       ],
     },
     { id: "team", label: t("more.team"), sections: [{ id: "team", label: t("more.team"), permission: "team", Comp: TeamSection }] },
     { id: "notifications", label: t("more.alerts"), sections: [{ id: "alerts", label: t("more.alerts"), Comp: NotificationsSection }] },
-    { id: "security", label: t("more.security"), sections: [{ id: "security", label: t("more.security"), Comp: SecuritySection }] },
   ]
   const tabs = defs
     .map((tab) => ({ ...tab, sections: tab.sections.filter((s) => (!s.permission || can(s.permission)) && (!s.only || s.only === merchant.type)) }))
