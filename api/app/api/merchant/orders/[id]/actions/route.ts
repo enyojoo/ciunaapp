@@ -21,6 +21,10 @@ export const POST = merchantRoute(
     const order = await loadOwnedOrder(merchant.id, params.id)
     assert(sellerActions(order).includes(action), action === "reject" ? "REJECT_NOT_ALLOWED" : "INVALID_TRANSITION", 409, { state: order.fulfillment_state })
 
+    // An order accepted before accept started it moves to preparing with its first real step, so the customer never sees it skip "Preparing".
+    if (["ready", "out_for_delivery", "arrange_delivery"].includes(action) && order.fulfillment_state === "accepted") {
+      try { await transition(order.id, "start", user.id, {}) } catch (e) { if (e instanceof MarketplaceError) throw new MerchantError(e.code, e.status); throw e }
+    }
     const data: Record<string, unknown> = {}
     let dbAction = action
     let custom: (() => Promise<void>) | null = null

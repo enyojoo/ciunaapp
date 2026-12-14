@@ -32,9 +32,10 @@ test("digital and bookings have no Ready column", () => {
   assert.equal(L("in_person_appointment", "accepted", ["fulfill"]).column, "preparing")
 })
 
-test("an order accepted before accept started it still offers Start", () => {
-  assert.equal(L("pickup", "accepted", ["start", "ready", "handover"]).primary, "start")
-  assert.equal(L("delivery", "accepted", ["start", "out_for_delivery", "fulfill"]).primary, "start")
+test("start is never a button: an order still in accepted shows the real next step", () => {
+  assert.equal(L("pickup", "accepted", ["start", "ready", "handover"]).primary, "ready")
+  assert.equal(L("delivery", "accepted", ["start", "out_for_delivery", "fulfill"]).primary, "out_for_delivery")
+  assert.equal(L("delivery_request", "accepted", ["start", "arrange_delivery", "fulfill"]).primary, "arrange_delivery")
 })
 
 test("finished and cancelled orders have no column or button", () => {
