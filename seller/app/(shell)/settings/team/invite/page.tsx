@@ -31,13 +31,13 @@ export default function InvitePage() {
       const { invite } = await api<{ invite: { token: string } }>("/api/merchant/team/invites", { method: "POST", json: { email, role } })
       const link = `${window.location.origin}/onboarding?invite=${invite.token}`
       try { await navigator.clipboard.writeText(link); toast.show(t("team.invite.copied")) } catch { toast.show(link) }
-      router.push("/settings/team")
+      router.push("/settings?tab=team")
     } catch (err) { setError(errText(err instanceof ApiError ? err.code : undefined)); setBusy(false) }
   }
 
   return (
     <>
-      <PageHeader back={<BackLink href="/settings/team" label={t("action.back")} />} title={t("team.inviteShort")} />
+      <PageHeader back={<BackLink href="/settings?tab=team" label={t("action.back")} />} title={t("team.inviteShort")} />
       <form id="invite-form" onSubmit={invite} noValidate className="space-y-3.5 pb-20 md:pb-0">
         <Field label={t("auth.email")}><Input type="email" autoComplete="off" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Tabs<AssignableRole> value={role} onChange={setRole} items={ASSIGNABLE_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />

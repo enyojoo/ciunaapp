@@ -132,7 +132,7 @@ function Thread() {
   const dayOf = (iso: string) => format(new Date(iso), "PP", { locale: dl })
   const gapped = (a: Item, b: Item) => a.mine !== b.mine || dayOf(a.at) !== dayOf(b.at) || Date.parse(b.at) - Date.parse(a.at) > 5 * 60_000
   return (
-    <div className="pb-[17rem] md:flex md:h-full md:flex-col md:pb-0" key={orderId}>
+    <div className="pb-[17rem] md:flex md:h-full md:flex-col md:rounded-[20px] md:bg-white md:p-4 md:pb-4" key={orderId}>
       <div className="md:hidden"><PageHeader back={back} title={name} /></div>
       <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
         {back}
@@ -141,7 +141,7 @@ function Thread() {
         {full ? <OrderActions order={full} layout="header" onDone={(o) => detail.setData({ order: o })} /> : null}
       </div>
       {/* The order or booking this chat is about stays pinned under the name. */}
-      <Link href={orderHref} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href={orderHref} className="mb-3 flex min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 md:bg-plate-quiet md:hover:bg-neutral-surface focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Briefcase className="size-[18px] flex-none" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
@@ -166,11 +166,11 @@ function Thread() {
               const lang = !m.mine && m.language ? LANGUAGE_LABELS[m.language] ?? m.language : null
               return (
                 <React.Fragment key={m.id}>
-                  {newDay ? <li className="sticky top-1 z-10 my-2 self-center rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-ink-2 backdrop-blur" aria-hidden>{dayOf(m.at)}</li> : null}
+                  {newDay ? <li className="sticky top-1 z-10 my-2 self-center rounded-full bg-background/90 px-3 py-1 md:bg-white/90 text-xs font-semibold text-ink-2 backdrop-blur" aria-hidden>{dayOf(m.at)}</li> : null}
                   {firstUnread.current !== null && String(firstUnread.current) === m.id ? (
                     <li className="my-2 flex items-center gap-3 text-xs font-bold text-primary-text" role="separator"><span className="h-px flex-1 bg-primary/30" />{t("messages.newDivider")}<span className="h-px flex-1 bg-primary/30" /></li>
                   ) : null}
-                  <li className={cn("max-w-[78%] px-3.5 py-2.5 text-[15px] leading-[21px] rounded-[18px]", startsGroup ? "mt-2" : "mt-0.5", m.mine ? "self-end bg-ink text-white" : "self-start bg-white text-ink", m.mine ? (endsGroup ? "rounded-br-md" : "") : (endsGroup ? "rounded-bl-md" : ""), m.mine && !startsGroup && "rounded-tr-md", !m.mine && !startsGroup && "rounded-tl-md", m.out && !m.out.failed && "opacity-70")}>
+                  <li className={cn("max-w-[78%] px-3.5 py-2.5 text-[15px] leading-[21px] rounded-[18px]", startsGroup ? "mt-2" : "mt-0.5", m.mine ? "self-end bg-ink text-white" : "self-start bg-white text-ink md:bg-plate-quiet", m.mine ? (endsGroup ? "rounded-br-md" : "") : (endsGroup ? "rounded-bl-md" : ""), m.mine && !startsGroup && "rounded-tr-md", !m.mine && !startsGroup && "rounded-tl-md", m.out && !m.out.failed && "opacity-70")}>
                     <p className="sr-only">{t(m.mine ? "messages.you" : "messages.customer")}</p>
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     {m.out ? (

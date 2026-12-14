@@ -51,7 +51,7 @@ export function NeedsYou({ data, isExpert, loading }: { data: ReturnType<typeof 
   }
   const low = data.aggregate?.lowStock ?? []
   if (low.length > 0) items.push({ key: "stock", href: low.length === 1 ? `/catalog/${encodeURIComponent(low[0].id)}` : "/catalog", icon: Package, action: "restock", title: t(low.length === 1 ? "home.needs.lowStock.one" : "home.needs.lowStock.other", { count: low.length }), sub: low.map((p) => p.title).join(", ") })
-  for (const d of data.aggregate?.documentsExpiring ?? []) items.push({ key: `doc-${d.kind}`, href: "/setup", icon: FileWarning, action: "open", title: t("home.needs.doc", { label: d.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), date: date(d.expiresAt) }), sub: t("home.needs.docSub") })
+  for (const d of data.aggregate?.documentsExpiring ?? []) items.push({ key: `doc-${d.kind}`, href: "/settings?tab=business&section=verification", icon: FileWarning, action: "open", title: t("home.needs.doc", { label: d.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), date: date(d.expiresAt) }), sub: t("home.needs.docSub") })
 
   if (loading) return <section aria-busy="true" className="space-y-2.5"><Skeleton className="h-4 w-28" /><Skeleton className="h-[74px] rounded-[20px]" /><Skeleton className="h-[74px] rounded-[20px]" /></section>
   const waiting = !data.orders.data && !data.messages.data

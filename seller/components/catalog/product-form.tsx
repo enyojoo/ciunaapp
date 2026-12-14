@@ -341,7 +341,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
                 ))}
               </div>
               {fulMissing ? (
-                <Banner tone="warning" title={form.mode === "pickup" ? t("catalog.fulfilment.pickupMissing") : t("catalog.fulfilment.zonesMissing")} action={<Link href="/catalog/fulfillment" className="text-sm font-semibold underline">{t("catalog.fulfilment.setup")}</Link>} />
+                <Banner tone="warning" title={form.mode === "pickup" ? t("catalog.fulfilment.pickupMissing") : t("catalog.fulfilment.zonesMissing")} action={<Link href="/settings?tab=business&section=fulfilment" className="text-sm font-semibold underline">{t("catalog.fulfilment.setup")}</Link>} />
               ) : (
                 <p className="text-[13px] leading-[18px] text-ink-2">{t(`catalog.mode.${form.mode}Hint`)}</p>
               )}

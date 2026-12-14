@@ -180,5 +180,6 @@
   "errors.ATTACHMENT_UPLOAD_FAILED": "A foto não foi enviada. Tente de novo.",
   "errors.ATTACHMENTS_UNAVAILABLE": "As fotos não estão disponíveis agora.",
   "pick.search": "Pesquisar",
-  "pick.none": "Nada encontrado"
+  "pick.none": "Nada encontrado",
+  "settings.preferences": "Região e idioma"
 }

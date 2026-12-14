@@ -43,7 +43,7 @@ export default function NewSupportRequestPage() {
 
   return (
     <div className="mx-auto w-full pb-24 md:max-w-[520px] md:pb-0">
-      <PageHeader back={<BackLink href="/support" label={t("action.back")} />} title={t("support.req.newRequest")} />
+      <PageHeader back={<BackLink href="/settings?tab=account&section=support" label={t("action.back")} />} title={t("support.req.newRequest")} />
       <form id="support-form" onSubmit={(e) => { e.preventDefault(); void send() }} noValidate className="space-y-4">
         <div>
           <p className="mb-2 text-sm font-semibold text-ink">{t("support.req.topicLabel")}</p>

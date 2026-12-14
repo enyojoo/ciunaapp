@@ -227,7 +227,7 @@ function CatalogPageContent() {
             </button>
           ))}
         </div>
-        <Link href="/catalog/fulfillment" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3.5 text-sm font-semibold text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><Truck className="size-4" aria-hidden />{t("catalog.link.fulfilment")}</Link>
+        <Link href="/settings?tab=business&section=fulfilment" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3.5 text-sm font-semibold text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><Truck className="size-4" aria-hidden />{t("catalog.link.fulfilment")}</Link>
       </div>
 
       {wide && picked.length ? (

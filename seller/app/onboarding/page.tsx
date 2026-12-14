@@ -39,7 +39,7 @@ export default function OnboardingPage() {
     try {
       await api("/api/merchant/merchants", { method: "POST", merchantId: null, json: { type, displayName: name, country, operatingCountry: operating, languages, line: type === "store" ? line : undefined } })
       await refresh()
-      router.replace("/setup")
+      router.replace("/settings?tab=business&section=verification")
     } catch (err) {
       setError(errText(err instanceof ApiError ? err.code : undefined))
       setBusy(false)

@@ -43,10 +43,10 @@ for (const as of ["store", "expert"] as const) {
       if (width < 768) {
         const items = bottom.locator("a")
         await expect(items).toHaveCount(5)
-        await expect(items.last()).toHaveAttribute("href", "/more")
+        await expect(items.last()).toHaveAttribute("href", "/settings")
         await items.last().click()
-        await expect(page).toHaveURL(/\/more/, { timeout: 60_000 })
-        await expect(page.locator('main a[href="/earnings"]')).toBeVisible()
+        await expect(page).toHaveURL(/\/settings/, { timeout: 60_000 })
+        await expect(page.locator('main a[href="/messages"]')).toBeVisible()
         await expect(page.locator('main a[href="/reviews"]')).toBeVisible()
       } else {
         // sidebar from md: all items plus More
@@ -55,7 +55,7 @@ for (const as of ["store", "expert"] as const) {
         expect(await links.count()).toBeGreaterThanOrEqual(5)
         await expect(page.locator('aside nav a[href="/earnings"]')).toBeVisible()
         await expect(page.locator('aside nav a[href="/reviews"]')).toBeVisible()
-        await expect(page.locator('aside nav a[href="/more"]')).toBeVisible()
+        await expect(page.locator('aside nav a[href="/settings"]')).toBeVisible()
         // the phone bottom bar is hidden
         await expect(page.locator('nav[aria-label="Main"]:visible')).toHaveCount(1)
       }

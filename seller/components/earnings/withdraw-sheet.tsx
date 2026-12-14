@@ -121,10 +121,10 @@ export function WithdrawSheet({ open, onOpenChange, balances, minPayout, onDone 
           {verified.map((m) => (
             <PayRow key={m.id} icon={<Wallet />} title={methodName(m, m.label)} meta={m.is_default ? t("earnings.methods.defaultBadge") : t(`earnings.kind.${m.kind}`)} selected={methodId === m.id} onClick={() => setMethodId(m.id)} />
           ))}
-          <PayRow icon={<Plus />} title={t("earnings.methods.addPayout")} onClick={() => { onOpenChange(false); router.push("/earnings/methods") }} />
+          <PayRow icon={<Plus />} title={t("earnings.methods.addPayout")} onClick={() => { onOpenChange(false); router.push("/settings?tab=payouts") }} />
         </div>
         {noMethods ? (
-          <Banner tone="warning" title={unverified.length ? t("earnings.withdraw.unverified.title") : t("earnings.withdraw.none.title", { currency })} action={<Link href="/earnings/methods" className="text-sm font-semibold underline">{t("earnings.methods.manage")}</Link>}>
+          <Banner tone="warning" title={unverified.length ? t("earnings.withdraw.unverified.title") : t("earnings.withdraw.none.title", { currency })} action={<Link href="/settings?tab=payouts" className="text-sm font-semibold underline">{t("earnings.methods.manage")}</Link>}>
             {unverified.length ? t("earnings.withdraw.unverified.body", { names: unverified.map((m) => m.label).join(", ") }) : t("earnings.withdraw.none.body")}
           </Banner>
         ) : unverified.length ? (

@@ -78,7 +78,7 @@ test("Earnings: fee rule name and reversed state on the statement", async ({ pag
 })
 
 test("Payout methods: Default badge and a disabled Ciuna Send row", async ({ page }) => {
-  await open(page, "/earnings/methods")
+  await open(page, "/settings?tab=payouts")
   await expect(page.getByText("Default", { exact: true })).toBeVisible()
   await expect(page.getByText("Withdraw via Ciuna Send")).toBeVisible()
   await expect(page.getByText("Coming soon")).toBeVisible()
@@ -115,12 +115,14 @@ test("Reviews: edit window and locked note", async ({ page }) => {
   await expect(page.getByText("This reply can no longer be edited.")).toBeVisible()
 })
 
-test("More: grouped rows, Earnings and Reviews reachable on phones", async ({ page }, info) => {
-  await open(page, "/more")
-  await expect(page.getByRole("heading", { name: "Business" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible()
+test("Settings: tabs for business, payouts, team, alerts and account; Messages and Reviews reachable on phones", async ({ page }, info) => {
+  await open(page, "/settings")
+  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible()
+  for (const name of ["Business", "Payout methods", "Team", "Alerts", "Account"]) await expect(page.getByRole("tab", { name })).toBeVisible()
+  await page.getByRole("tab", { name: "Account" }).click()
+  await expect(page.getByRole("button", { name: "Security" })).toBeVisible()
   if (width(info) < 768) {
-    await expect(page.locator('main a[href="/earnings"]')).toBeVisible()
+    await expect(page.locator('main a[href="/messages"]')).toBeVisible()
     await expect(page.locator('main a[href="/reviews"]')).toBeVisible()
   }
 })
@@ -145,12 +147,12 @@ test("Home: Needs you lists Arrange delivery and Pickups today", async ({ page }
 })
 
 test("Alerts: Delivery not arranged can be muted", async ({ page }) => {
-  await open(page, "/settings/notifications")
+  await open(page, "/settings?tab=notifications")
   await expect(page.getByText("Delivery not arranged")).toBeVisible()
 })
 
 test("Delivery and pickup: points, Delivery requests and Own delivery collapsed", async ({ page }) => {
-  await open(page, "/catalog/fulfillment")
+  await open(page, "/settings?tab=business&section=fulfilment")
   await expect(page.getByRole("heading", { name: "Pickup points" })).toBeVisible()
   await expect(page.getByText("Tverskaya 12").first()).toBeVisible()
   await expect(page.getByText("Mon–Fri 10:00–21:00 · Sat 11:00–18:00")).toBeVisible()
@@ -163,7 +165,7 @@ test("Delivery and pickup: points, Delivery requests and Own delivery collapsed"
 })
 
 test("Pickup point editor: live preview line, error under the field, Save disabled after a failed try", async ({ page }) => {
-  await open(page, "/catalog/fulfillment")
+  await open(page, "/settings?tab=business&section=fulfilment")
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByText("Customers will see:")).toBeVisible()

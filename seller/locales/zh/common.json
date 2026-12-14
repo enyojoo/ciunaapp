@@ -180,5 +180,6 @@
   "errors.ATTACHMENT_UPLOAD_FAILED": "照片上传失败，请重试。",
   "errors.ATTACHMENTS_UNAVAILABLE": "暂时无法添加照片。",
   "pick.search": "搜索",
-  "pick.none": "没有匹配项"
+  "pick.none": "没有匹配项",
+  "settings.preferences": "地区和语言"
 }

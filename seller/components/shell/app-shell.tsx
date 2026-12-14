@@ -123,11 +123,11 @@ function StatusBanner({ status, reason, onResume }: { status: string; reason: st
   if (status === "live") return null
   const common = "mb-5"
   if (status === "draft")
-    return <div className={common}><Banner tone="warning" title={t("banner.draft.title")} action={<Link href="/setup"><Button size="sm">{t("banner.draft.action")}</Button></Link>} /></div>
+    return <div className={common}><Banner tone="warning" title={t("banner.draft.title")} action={<Link href="/settings?tab=business&section=verification"><Button size="sm">{t("banner.draft.action")}</Button></Link>} /></div>
   if (status === "in_review")
     return <div className={common}><Banner tone="neutral" title={t("banner.review.title")}>{t("banner.review.body")}</Banner></div>
   if (status === "rejected")
-    return <div className={common}><Banner tone="destructive" title={t("banner.rejected.title")} action={<Link href="/setup"><Button size="sm" variant="secondary">{t("banner.draft.action")}</Button></Link>}>{reason}</Banner></div>
+    return <div className={common}><Banner tone="destructive" title={t("banner.rejected.title")} action={<Link href="/settings?tab=business&section=verification"><Button size="sm" variant="secondary">{t("banner.draft.action")}</Button></Link>}>{reason}</Banner></div>
   if (status === "suspended")
     return <div className={common}><Banner tone="destructive" title={t("banner.suspended.title")}>{reason}</Banner></div>
   return <div className={common}><Banner tone="warning" title={t("banner.paused.title")} action={<Button size="sm" busy={busy} onClick={async () => { setBusy(true); try { await onResume() } finally { setBusy(false) } }}>{t("banner.paused.action")}</Button>} /></div>

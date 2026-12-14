@@ -54,7 +54,7 @@ export default function SupportThreadPage() {
     finally { setBusy(false) }
   }
 
-  const back = <BackLink href="/support" label={t("action.back")} />
+  const back = <BackLink href="/settings?tab=account&section=support" label={t("action.back")} />
   if (!data) {
     return (
       <div className="mx-auto w-full md:max-w-[520px]">

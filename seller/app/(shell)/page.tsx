@@ -60,7 +60,7 @@ function SetupCard({ checklist, loading, canContinue }: { checklist?: Checklist;
           </ul>
         </>
       ) : null}
-      {canContinue ? <Link href="/setup" className="inline-block"><Button>{t("banner.draft.action")} <ArrowRight /></Button></Link> : null}
+      {canContinue ? <Link href="/settings?tab=business&section=verification" className="inline-block"><Button>{t("banner.draft.action")} <ArrowRight /></Button></Link> : null}
     </section>
   )
 }
