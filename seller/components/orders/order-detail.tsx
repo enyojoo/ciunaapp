@@ -158,7 +158,7 @@ export function OrderDetail({ id, embedded, sheet, onChanged }: { id: string; em
         {pickup ? <PickupCard order={order} /> : whereGroup}
         {customerGroup}
         {sheet ? null : timeline}
-        <OrderActions order={order} onDone={done} layout="panel" />
+        <OrderActions order={order} onDone={done} layout={sheet ? "sheet" : "panel"} />
         {sheet ? null : <Link href={`/orders/${encodeURIComponent(order.id)}`} className="self-center rounded-lg py-1 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("orders.openFull")}</Link>}
       </div>
     )

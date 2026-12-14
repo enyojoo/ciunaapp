@@ -8,7 +8,7 @@ import { RejectSheet } from "./reject-sheet"
 import { isNotCollected, type SellerOrder } from "./format"
 
 /** Detail action bar. Shows only the actions the API lists. Sticky above the bottom nav on phones. */
-export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerOrder; onDone: (o: SellerOrder) => void; /** `panel`: the footer of the 340px order panel (block buttons, 48px). `bar`: the sticky detail bar on phones, in flow from 768px. */ layout?: "bar" | "panel" | "header" }) {
+export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerOrder; onDone: (o: SellerOrder) => void; /** `panel`: the footer of the 340px order panel (block buttons, 48px). `bar`: the sticky detail bar on phones, in flow from 768px. */ layout?: "bar" | "panel" | "header" | "sheet" }) {
   const { t } = useT()
   const { run, busy } = useOrderAction()
   const [sheet, setSheet] = React.useState<"reject" | "fulfill" | "handover" | "complete" | null>(null)
@@ -45,9 +45,9 @@ export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerO
     if (r.ok) { close(); setNote(""); setContent(""); onDone(r.order) }
   }
 
-  const panel = layout === "panel"
+  const panel = layout === "panel" || layout === "sheet"
   const header = layout === "header"
-  const sticky = header ? "hidden md:block" : panel ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-5 bg-white px-5 pb-5 pt-3" : "cn-sticky fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--color-hairline)] md:hidden"
+  const sticky = header ? "hidden md:block" : layout === "sheet" ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-4 bg-white px-5 pb-4 pt-3" : panel ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-5 bg-white px-5 pb-5 pt-3" : "cn-sticky fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--color-hairline)] md:hidden"
   const size = panel || header ? undefined : "lg"
   const grow = panel ? "flex-1" : header ? "" : "flex-1"
   return (
