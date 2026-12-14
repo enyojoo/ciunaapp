@@ -181,5 +181,6 @@
   "errors.ATTACHMENTS_UNAVAILABLE": "Photos are not available right now.",
   "pick.search": "Search",
   "pick.none": "No match",
-  "settings.preferences": "Region and language"
+  "settings.preferences": "Region and language",
+  "nav.support": "Support"
 }

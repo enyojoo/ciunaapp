@@ -54,7 +54,7 @@ function SettingsContent() {
   const quick = [
     can("messages") ? { href: "/messages", label: t("nav.messages"), icon: MessageSquare } : null,
     can("orders") ? { href: "/reviews", label: t("reviews.nav"), icon: Star } : null,
-    { href: "/support", label: t("more.support"), icon: HelpCircle },
+    { href: "/support", label: t("nav.support"), icon: HelpCircle },
   ].filter(Boolean) as Array<{ href: string; label: string; icon: React.ElementType }>
 
   return (

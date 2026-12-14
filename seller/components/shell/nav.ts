@@ -20,7 +20,7 @@ export function navFor(type: "store" | "expert"): NavItem[] {
     { href: "/earnings", labelKey: "nav.earnings", icon: Wallet, permission: "earnings", primary: true, ready: true },
     { href: "/reviews", labelKey: "reviews.nav", icon: Star, permission: "orders", primary: false, ready: true },
   ]
-  const support: NavItem[] = [{ href: "/support", labelKey: "more.support", icon: HelpCircle, primary: false, ready: true }]
+  const support: NavItem[] = [{ href: "/support", labelKey: "nav.support", icon: HelpCircle, primary: false, ready: true }]
   return [...common, ...(type === "store" ? store : expert), ...support]
 }
 
