@@ -178,7 +178,7 @@ function OrdersList() {
       </div>
       <div role="tabpanel" aria-busy={loading}>
         {board && data && !error ? (
-          <div ref={boardRef} style={{ height: boardH }} className="min-h-[420px] md:-mb-16">
+          <div ref={boardRef} style={{ height: boardH }} className="min-h-[420px] md:-mb-4">
             <div className="grid h-full min-w-0 grid-cols-3 gap-3.5">
               {cols.map((c) => (
                 <section key={c.key} aria-label={c.label} className="flex min-h-0 min-w-0 flex-col gap-2.5 rounded-[20px] bg-plate-quiet p-2.5">

@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : null}
         </header>
 
-        <main className="relative mx-auto w-full max-w-[1120px] px-4 pb-nav pt-5 sm:px-6 md:px-7 md:pb-12 md:pt-6">
+        <main className="relative mx-auto w-full max-w-[1120px] px-4 pb-nav pt-5 sm:px-6 md:px-7 md:pt-6">
           {/* The design has no top bar from 768px: the bell sits at the end of each page's title row. */}
           {live ? (
             <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="absolute right-7 top-6 z-10 hidden size-10 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:flex">
