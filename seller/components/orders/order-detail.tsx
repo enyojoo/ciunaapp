@@ -171,7 +171,7 @@ export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?
         back={back ?? undefined}
         title={t("orders.number", { id: order.publicId })}
         description={`${meta} · ${formatDistanceToNow(new Date(order.createdAt), { addSuffix: true, locale: dl })}`}
-        action={<OrderStatusBadge order={order} />}
+        action={<div className="flex items-center gap-3"><OrderStatusBadge order={order} /><OrderActions order={order} onDone={done} layout="header" /></div>}
       />
       <div className="mb-4 space-y-3 empty:hidden">{banners}</div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">

@@ -8,7 +8,7 @@ import { RejectSheet } from "./reject-sheet"
 import { isNotCollected, type SellerOrder } from "./format"
 
 /** Detail action bar. Shows only the actions the API lists. Sticky above the bottom nav on phones. */
-export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerOrder; onDone: (o: SellerOrder) => void; /** `panel`: the footer of the 340px order panel (block buttons, 48px). `bar`: the sticky detail bar on phones, in flow from 768px. */ layout?: "bar" | "panel" }) {
+export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerOrder; onDone: (o: SellerOrder) => void; /** `panel`: the footer of the 340px order panel (block buttons, 48px). `bar`: the sticky detail bar on phones, in flow from 768px. */ layout?: "bar" | "panel" | "header" }) {
   const { t } = useT()
   const { run, busy } = useOrderAction()
   const [sheet, setSheet] = React.useState<"reject" | "fulfill" | "handover" | "complete" | null>(null)
@@ -46,13 +46,14 @@ export function OrderActions({ order, onDone, layout = "bar" }: { order: SellerO
   }
 
   const panel = layout === "panel"
-  const sticky = panel ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-5 bg-white px-5 pb-5 pt-3" : "cn-sticky fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--color-hairline)] md:static md:z-auto md:bg-transparent md:p-0 md:shadow-none"
-  const size = panel ? undefined : "lg"
-  const grow = panel ? "flex-1" : "flex-1 md:flex-none"
+  const header = layout === "header"
+  const sticky = header ? "hidden md:block" : panel ? "sticky bottom-0 z-10 mt-auto -mx-5 -mb-5 bg-white px-5 pb-5 pt-3" : "cn-sticky fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white px-4 py-3 shadow-[0_-1px_0_var(--color-hairline)] md:hidden"
+  const size = panel || header ? undefined : "lg"
+  const grow = panel ? "flex-1" : header ? "" : "flex-1"
   return (
     <>
       <div className={cn(sticky)}>
-        <div className={cn("mx-auto flex max-w-[1100px] gap-2", !panel && "md:flex-wrap md:justify-end")}>
+        <div className={cn("mx-auto flex max-w-[1100px] gap-2", header && "justify-end")}>
           {has("reject") ? <Button size={size} variant="danger-quiet" className={cn(grow, "order-first")} onClick={() => setSheet("reject")}>{t("orders.action.reject")}</Button> : null}
           {has("accept") ? <Button size={size} className={grow} busy={busy === `${order.id}:accept`} onClick={() => instant("accept")}>{t("orders.action.accept")}</Button> : null}
           {showStart ? <Button size={size} className={grow} variant={primary === "start" ? "default" : "secondary"} busy={busy === `${order.id}:start`} onClick={() => instant("start")}>{t("orders.action.start")}</Button> : null}
