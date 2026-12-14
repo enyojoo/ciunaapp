@@ -19,7 +19,7 @@ import { dateLocale, fulfilmentKind, isNotCollected, orderTotal, type SellerOrde
 interface DetailResponse { order: SellerOrder; events: SellerOrderEvent[] }
 
 /** The whole order view. `embedded` is the 340px order panel (SellerDesktop): title and status, one meta line, a grouped list with what you earn, actions pinned at the bottom. */
-export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?: boolean; /** The panel is open beside a list: tell it to refetch after an action. */ onChanged?: () => void }) {
+export function OrderDetail({ id, embedded, sheet, onChanged }: { id: string; embedded?: boolean; /** Inside the right-hand sheet: the sheet header carries the order number and "Open full order", and timeline and email stay in the full order. */ sheet?: boolean; /** The panel is open beside a list: tell it to refetch after an action. */ onChanged?: () => void }) {
   const { t, locale } = useT()
   const errText = useErrorText()
   const { data, error, loading, reload, setData } = useQuery<DetailResponse>(`orders:detail:${id}`, () => api<DetailResponse>(`/api/merchant/orders/${encodeURIComponent(id)}`), { refreshMs: 30_000 })
@@ -114,7 +114,7 @@ export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?
   const customerGroup = (
     <Group title={t("orders.customer")}>
       <Row icon={<UserRound aria-hidden />} title={`${order.customer.name ?? t("orders.customer.unknown")}${order.customer.phone ? ` · ${order.customer.phone}` : ""}`} meta={phoneHref ? t("orders.tapToCall") : undefined} href={phoneHref} />
-      {order.customer.email ? <Row icon={<Mail aria-hidden />} title={<span className="break-all">{order.customer.email}</span>} href={`mailto:${order.customer.email}`} /> : null}
+      {order.customer.email && !sheet ? <Row icon={<Mail aria-hidden />} title={<span className="break-all">{order.customer.email}</span>} href={`mailto:${order.customer.email}`} /> : null}
       <Row icon={<MessageSquare aria-hidden />} title={t("orders.messageCustomer")} href={`/messages/${order.id}`} />
     </Group>
   )
@@ -145,7 +145,7 @@ export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?
     return (
       <div className="flex min-h-full flex-col gap-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-lg font-[650] leading-6 text-ink">{t("orders.number", { id: order.publicId })}</h3>
+          {sheet ? <span /> : <h3 className="text-lg font-[650] leading-6 text-ink">{t("orders.number", { id: order.publicId })}</h3>}
           <OrderStatusBadge order={order} />
         </div>
         <p className="-mt-2 text-[13px] font-medium leading-[18px] text-ink-2">{meta}</p>
@@ -157,9 +157,9 @@ export function OrderDetail({ id, embedded, onChanged }: { id: string; embedded?
         {digitalGroup}
         {pickup ? <PickupCard order={order} /> : whereGroup}
         {customerGroup}
-        {timeline}
+        {sheet ? null : timeline}
         <OrderActions order={order} onDone={done} layout="panel" />
-        <Link href={`/orders/${encodeURIComponent(order.id)}`} className="self-center rounded-lg py-1 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("orders.openFull")}</Link>
+        {sheet ? null : <Link href={`/orders/${encodeURIComponent(order.id)}`} className="self-center rounded-lg py-1 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("orders.openFull")}</Link>}
       </div>
     )
   }
