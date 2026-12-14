@@ -63,7 +63,7 @@ export function PlainStatus({ order, className }: { order: SellerOrder; classNam
   const isNew = order.status === "new"
   const tick = useNow(isNew ? 1000 : 30_000)
   const live = isNew || order.status === "accepted" || order.status === "preparing"
-  const cls = (tone: "warning" | "neutral" | "destructive") => cn("whitespace-nowrap text-xs font-semibold", tone === "warning" ? "text-warning-text" : tone === "destructive" ? "text-destructive-text" : "text-neutral-text", className)
+  const cls = (tone: "warning" | "neutral" | "destructive") => cn("whitespace-nowrap text-xs font-semibold tabular-nums", tone === "warning" ? "text-warning-text" : tone === "destructive" ? "text-destructive-text" : "text-neutral-text", className)
   const pickup = order.pickup
   if (live && isNotCollected(order)) return <span className={cls("warning")}>{t("orders.notCollected")}</span>
   if (live && pickup?.readyAt) {
