@@ -1617,7 +1617,8 @@
       "SLOT_REQUIRED": "请选择自提时间后继续。",
       "PICKUP_UNAVAILABLE": "该自提点暂不可用，请选择其他取货方式。",
       "PICKUP_POINT_INACTIVE": "该自提点暂不可用，请选择其他取货方式。",
-      "ADDRESS_REQUIRED": "请填写街道、门牌号和房间号，以便卖家安排配送。"
+      "ADDRESS_REQUIRED": "请填写街道、门牌号和房间号，以便卖家安排配送。",
+      "RATE_LIMITED": "尝试次数过多。请稍等一分钟后再试。"
     },
     "events": {
       "created": "待付款",

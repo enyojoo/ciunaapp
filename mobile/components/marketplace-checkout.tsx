@@ -339,6 +339,7 @@ export function MarketplaceCheckout({
   const gatewayMode = Platform.OS === "web" ? "embedded" : "native"
   const moneyLabel = totals ? formatMoney(totals.total, totals.payCurrency) : ""
   const onlineCreating =
+    !c.error &&
     activePayTab === "yookassa" &&
     !onlinePayment?.confirmationToken &&
     !!(
@@ -375,8 +376,8 @@ export function MarketplaceCheckout({
   }, [methodKey, attempt?.rail, attempt?.id])
 
   useEffect(() => {
-    autoOnline.current = false
-  }, [q?.id])
+    if (step !== "review") autoOnline.current = false
+  }, [step])
 
   useEffect(() => {
     if (!holdContinue || c.refreshing) return
@@ -393,15 +394,12 @@ export function MarketplaceCheckout({
   useEffect(() => {
     if (step !== "review" || doneOrder || paying || !q || activePayTab !== "yookassa") return
     if (!q.methods.some((m) => m.rail === "yookassa")) return
-    if (!canAct || c.busy || !c.contactName.trim()) return
+    if (!canAct || c.busy || !c.contactName.trim() || c.error) return
     if (onlinePayment?.confirmationToken) return
     if (autoOnline.current) return
     autoOnline.current = true
-    void handlePay().then((order) => {
-      const token = order?.attempts?.[0]?.confirmation_token
-      if (!order || (Platform.OS === "web" && !token)) autoOnline.current = false
-    })
-  }, [step, q?.id, canAct, activePayTab, paying, doneOrder, c.busy, c.contactName, onlinePayment?.confirmationToken])
+    void handlePay()
+  }, [step, q?.id, canAct, activePayTab, paying, doneOrder, c.busy, c.contactName, c.error, onlinePayment?.confirmationToken])
 
   if (cartOrdered)
     return (
@@ -872,7 +870,7 @@ export function MarketplaceCheckout({
           )}
 
 
-          {!paying && inReview && q && skipDetails && source.kind === "expert" && (
+          {inReview && q && skipDetails && source.kind === "expert" && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t(`marketplace.${q.fulfillmentMode}`, { defaultValue: q.fulfillmentMode })}</Text>
               <View style={styles.sectionCard}>
@@ -881,13 +879,15 @@ export function MarketplaceCheckout({
             </View>
           )}
 
-          {!paying && inReview && (q || seed) && !skipDetails && (
+          {inReview && (q || seed) && !skipDetails && (
             <View style={styles.section}>
               <View style={styles.recapHead}>
                 <Text style={styles.sectionTitle}>{destHeading}</Text>
-                <Pressable onPress={() => setStep("details")} hitSlop={8} accessibilityRole="button">
-                  <Text style={styles.link}>{label("edit", "Edit")}</Text>
-                </Pressable>
+                {!paying ? (
+                  <Pressable onPress={() => setStep("details")} hitSlop={8} accessibilityRole="button">
+                    <Text style={styles.link}>{label("edit", "Edit")}</Text>
+                  </Pressable>
+                ) : null}
               </View>
               <View style={styles.sectionCard}>
                 <Text style={styles.infoValue}>
@@ -931,6 +931,7 @@ export function MarketplaceCheckout({
               onWidgetCompleted={() => void c.refresh()}
               onWidgetFailed={() => void c.refresh()}
               onRetry={() => void c.action("payment-attempts", { rail: "yookassa", gatewayMode })}
+              onCreate={c.error && !onlinePayment?.confirmationToken ? () => void handlePay() : undefined}
               hideOnlineCta
               onlineCreating={onlineCreating}
               showNativePay={Platform.OS !== "web" && !!c.order && attempt?.rail === "yookassa"}

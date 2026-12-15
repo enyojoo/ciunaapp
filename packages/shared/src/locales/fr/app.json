@@ -1617,7 +1617,8 @@
       "SLOT_REQUIRED": "Choisissez une heure de retrait pour continuer.",
       "PICKUP_UNAVAILABLE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
       "PICKUP_POINT_INACTIVE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
-      "ADDRESS_REQUIRED": "Indiquez la rue, le numéro et l’appartement pour que le vendeur organise la livraison."
+      "ADDRESS_REQUIRED": "Indiquez la rue, le numéro et l’appartement pour que le vendeur organise la livraison.",
+      "RATE_LIMITED": "Trop de tentatives. Attendez une minute, puis réessayez."
     },
     "events": {
       "created": "En attente de paiement",

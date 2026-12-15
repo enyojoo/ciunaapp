@@ -1617,7 +1617,8 @@
       "SLOT_REQUIRED": "Elige una hora de recogida para continuar.",
       "PICKUP_UNAVAILABLE": "Este punto de recogida no está disponible. Elige otra forma de recibir tu pedido.",
       "PICKUP_POINT_INACTIVE": "Este punto de recogida no está disponible. Elige otra forma de recibir tu pedido.",
-      "ADDRESS_REQUIRED": "Indica la calle, el número y el apartamento para que el vendedor organice la entrega."
+      "ADDRESS_REQUIRED": "Indica la calle, el número y el apartamento para que el vendedor organice la entrega.",
+      "RATE_LIMITED": "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
     },
     "events": {
       "created": "Pendiente de pago",

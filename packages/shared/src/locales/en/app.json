@@ -1617,7 +1617,8 @@
       "SLOT_REQUIRED": "Choose a pickup time to continue.",
       "PICKUP_UNAVAILABLE": "This pickup point is not available. Choose another way to get your order.",
       "PICKUP_POINT_INACTIVE": "This pickup point is not available. Choose another way to get your order.",
-      "ADDRESS_REQUIRED": "Enter the street, house and apartment so the seller can arrange delivery."
+      "ADDRESS_REQUIRED": "Enter the street, house and apartment so the seller can arrange delivery.",
+      "RATE_LIMITED": "Too many tries. Wait a minute, then try again."
     },
     "events": {
       "created": "Awaiting payment",

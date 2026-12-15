@@ -23,6 +23,8 @@ type Props = {
   onWidgetFailed: () => void
   /** Create a fresh payment attempt after a failure (Try again). */
   onRetry?: () => void
+  /** Start checkout again after the first submit failed (no order yet). */
+  onCreate?: () => void
   hideOnlineCta?: boolean
   onNativePay?: () => void
   showNativePay?: boolean
@@ -40,6 +42,7 @@ export function MarketplacePayStep({
   onWidgetCompleted,
   onWidgetFailed,
   onRetry,
+  onCreate,
   hideOnlineCta,
   onNativePay,
   showNativePay,
@@ -57,6 +60,7 @@ export function MarketplacePayStep({
         </View>
       ) : (
         <View style={[styles.panel, styles.onlinePanel]}>
+          <Text style={styles.payHint}>{m("onlinePayHint", "Complete payment by card or SBP below.")}</Text>
           {onlinePayment?.confirmationToken ? (
             <YooKassaCheckoutWidget
               transactionId={onlinePayment.transactionId}
@@ -69,6 +73,10 @@ export function MarketplacePayStep({
             <View style={styles.nativeOnline}>
               <Button size="lg" label={`${m("pay", "Pay")} ${amountLabel}`} busy={busy} disabled={!canAct} onPress={onNativePay} />
               <Text style={styles.secureNote}>{m("payNativeNote", "A secure sheet opens with your card, SBP and SberPay. Card details go straight to the payment provider.")}</Text>
+            </View>
+          ) : onCreate && !onlineCreating ? (
+            <View style={styles.nativeOnline}>
+              <Button size="lg" label={t("hub.pay.tryAgain", { defaultValue: "Try again" })} busy={busy} disabled={!canAct || busy} onPress={onCreate} />
             </View>
           ) : (
             <OnlinePaySkeleton
@@ -125,11 +133,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignSelf: "stretch",
   },
-  /** Less inset so YooKassa (≥288px) can fit on narrow phones. */
+  payHint: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted, paddingHorizontal: 8, paddingTop: 8 },
+  /** Less inset so YooKassa (≥288px) can fit on narrow phones. Height stays visible so the widget can grow. */
   onlinePanel: {
-    gap: 0,
+    gap: 8,
     padding: 8,
-    overflow: "hidden",
+    overflow: "visible",
   },
   hint: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted },
   methodRow: {

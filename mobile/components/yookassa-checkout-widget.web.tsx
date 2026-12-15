@@ -169,14 +169,14 @@ export function YooKassaCheckoutWidget({
         mount.style.overflow = "hidden"
         host.appendChild(mount)
 
-        // Keep Checkout.js iframes / roots inside the pay card on narrow phones.
+        // Width only. Height is owned by the widget's resizer; clamping every child clips the form.
         const styleId = `${containerId}-fit`
         if (!document.getElementById(styleId)) {
           const style = document.createElement("style")
           style.id = styleId
           style.textContent = `
-            #${containerId}, #${containerId} * { max-width: 100% !important; box-sizing: border-box; }
-            #${containerId} iframe { width: 100% !important; max-width: 100% !important; }
+            #${containerId} { width: 100%; min-width: 0; }
+            #${containerId} iframe { width: 100% !important; border: 0; display: block; }
           `
           document.head.appendChild(style)
         }
@@ -188,8 +188,12 @@ export function YooKassaCheckoutWidget({
           return_url: typeof window !== "undefined" ? window.location.href : "",
           customization: {
             colors: {
-              background: "#FFFFFF",
+              background: colors.surface,
               control_primary: colors.primary,
+              control_primary_content: colors.onPrimary,
+              control_secondary: colors.paper,
+              text: colors.text,
+              border: colors.border,
             },
           },
           error_callback: () => {
@@ -282,10 +286,9 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: "100%",
     minWidth: 0,
-    minHeight: 320,
+    minHeight: 280,
     position: "relative",
     alignSelf: "stretch",
-    overflow: "hidden",
   },
   skeletonLayer: {
     position: "absolute",
@@ -301,7 +304,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 280,
     alignSelf: "stretch",
-    overflow: "hidden",
   },
   confirm: { gap: 8, alignItems: "center" },
   confirmTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, textAlign: "center" },
@@ -310,18 +312,14 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 16,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#FECACA",
-    backgroundColor: "#FEF2F2",
+    backgroundColor: colors.dangerSurface,
   },
   errorTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, textAlign: "center" },
-  errorText: { fontSize: typeSize.meta, color: "#B91C1C", textAlign: "center" },
+  errorText: { fontSize: typeSize.meta, color: colors.dangerText, textAlign: "center" },
   boxOk: {
     padding: 16,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#BBF7D0",
-    backgroundColor: "#F0FDF4",
+    backgroundColor: colors.successSurface,
   },
-  okText: { fontSize: typeSize.meta, color: "#166534", textAlign: "center" },
+  okText: { fontSize: typeSize.meta, color: colors.successText, textAlign: "center" },
 })

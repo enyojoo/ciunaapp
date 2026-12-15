@@ -316,7 +316,8 @@ export function useMarketplaceCheckout({
           keepError.current = true
           refreshQuote()
         }
-        setRevision((v) => v + 1)
+        // 429 is "slow down", not a stale quote. Refreshing would mint a new quote and the review screen would submit again.
+        if ((e as { status?: number }).status !== 429) setRevision((v) => v + 1)
       }
     } finally {
       setBusy(false)
