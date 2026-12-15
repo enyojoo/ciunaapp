@@ -1562,7 +1562,7 @@
     "ivePaid": "I've paid",
     "payOnline": "Pay online",
     "payManual": "Bank transfer",
-    "onlinePayHint": "Complete payment by card or SBP below.",
+    "paymentHeading": "Complete payment",
     "onlinePayFrame": "Preparing secure payment…",
     "preparingPay": "Preparing secure payment…",
     "noManualMethods": "No bank transfer methods are available for this currency yet.",

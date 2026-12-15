@@ -1562,7 +1562,7 @@
     "ivePaid": "Ya pagué",
     "payOnline": "Pagar en línea",
     "payManual": "Transferencia bancaria",
-    "onlinePayHint": "Completa el pago con tarjeta o SBP abajo.",
+    "paymentHeading": "Completa el pago",
     "onlinePayFrame": "Preparando el pago seguro…",
     "preparingPay": "Preparando el pago seguro…",
     "noManualMethods": "Aún no hay métodos de transferencia para esta moneda.",

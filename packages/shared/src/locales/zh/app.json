@@ -1562,7 +1562,7 @@
     "ivePaid": "我已付款",
     "payOnline": "在线支付",
     "payManual": "银行转账",
-    "onlinePayHint": "请在下方使用银行卡或 SBP 完成付款。",
+    "paymentHeading": "完成付款",
     "onlinePayFrame": "正在准备安全支付…",
     "preparingPay": "正在准备安全支付…",
     "noManualMethods": "该币种暂无可用的银行转账方式。",

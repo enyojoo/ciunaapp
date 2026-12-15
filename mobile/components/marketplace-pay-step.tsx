@@ -60,7 +60,6 @@ export function MarketplacePayStep({
         </View>
       ) : (
         <View style={[styles.panel, styles.onlinePanel]}>
-          <Text style={styles.payHint}>{m("onlinePayHint", "Complete payment by card or SBP below.")}</Text>
           {onlinePayment?.confirmationToken ? (
             <YooKassaCheckoutWidget
               transactionId={onlinePayment.transactionId}
@@ -133,7 +132,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignSelf: "stretch",
   },
-  payHint: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted, paddingHorizontal: 8, paddingTop: 8 },
   /** Less inset so YooKassa (≥288px) can fit on narrow phones. Height stays visible so the widget can grow. */
   onlinePanel: {
     gap: 8,

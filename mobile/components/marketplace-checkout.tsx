@@ -922,23 +922,26 @@ export function MarketplaceCheckout({
           ) : null}
 
           {inReview && (payMethods.length > 0 || !!q) && (
-<MarketplacePayStep
-              methods={payMethods}
-              amountLabel={moneyLabel}
-              onlinePayment={Platform.OS === "web" ? onlinePayment : null}
-              busy={c.busy}
-              canAct={canAct}
-              onWidgetCompleted={() => void c.refresh()}
-              onWidgetFailed={() => void c.refresh()}
-              onRetry={() => void c.action("payment-attempts", { rail: "yookassa", gatewayMode })}
-              onCreate={c.error && !onlinePayment?.confirmationToken ? () => void handlePay() : undefined}
-              hideOnlineCta
-              onlineCreating={onlineCreating}
-              showNativePay={Platform.OS !== "web" && !!c.order && attempt?.rail === "yookassa"}
-              onNativePay={() => {
-                if (c.order && attempt) void nativePay(c.order, attempt)
-              }}
-            />
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>{label("paymentHeading", "Complete payment")}</Text>
+              <MarketplacePayStep
+                methods={payMethods}
+                amountLabel={moneyLabel}
+                onlinePayment={Platform.OS === "web" ? onlinePayment : null}
+                busy={c.busy}
+                canAct={canAct}
+                onWidgetCompleted={() => void c.refresh()}
+                onWidgetFailed={() => void c.refresh()}
+                onRetry={() => void c.action("payment-attempts", { rail: "yookassa", gatewayMode })}
+                onCreate={c.error && !onlinePayment?.confirmationToken ? () => void handlePay() : undefined}
+                hideOnlineCta
+                onlineCreating={onlineCreating}
+                showNativePay={Platform.OS !== "web" && !!c.order && attempt?.rail === "yookassa"}
+                onNativePay={() => {
+                  if (c.order && attempt) void nativePay(c.order, attempt)
+                }}
+              />
+            </View>
           )}
 
           {(paying || leaving) && !restored && (c.order?.canCancel || leaving) ? (

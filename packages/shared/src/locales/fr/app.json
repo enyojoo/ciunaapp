@@ -1562,7 +1562,7 @@
     "ivePaid": "J’ai payé",
     "payOnline": "Payer en ligne",
     "payManual": "Virement bancaire",
-    "onlinePayHint": "Finalisez le paiement par carte ou SBP ci-dessous.",
+    "paymentHeading": "Finalisez le paiement",
     "onlinePayFrame": "Préparation du paiement sécurisé…",
     "preparingPay": "Préparation du paiement sécurisé…",
     "noManualMethods": "Aucun virement bancaire n’est encore disponible pour cette devise.",

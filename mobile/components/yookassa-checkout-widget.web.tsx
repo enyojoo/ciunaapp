@@ -14,6 +14,22 @@ const WIDGET_SCRIPT_SRC = "https://yookassa.ru/checkout-widget/v1/checkout-widge
 const POLL_INTERVAL_MS = 3000
 const POLL_TIMEOUT_MS = 120000
 
+/** Checkout.js logs an iframe-resizer upgrade note and sets a retired iframe attribute. Neither affects payment. */
+const WIDGET_NOISE = ["iframe-resizer", "Iframe-Resizer", "IFRAME-RESIZER", "allowpaymentrequest", "Allow attribute will take precedence"]
+
+function quietWidgetNoise() {
+  const w = window as Window & { __ciunaWidgetNoise?: boolean }
+  if (w.__ciunaWidgetNoise) return
+  w.__ciunaWidgetNoise = true
+  const noise = (args: unknown[]) => args.some((a) => typeof a === "string" && WIDGET_NOISE.some((s) => a.includes(s)))
+  for (const method of ["log", "info", "warn"] as const) {
+    const original = console[method].bind(console)
+    console[method] = (...args: unknown[]) => {
+      if (!noise(args)) original(...args)
+    }
+  }
+}
+
 type GatewayState = {
   transactionId: string
   status: string
@@ -32,8 +48,22 @@ declare global {
   }
 }
 
+/** Chrome paints this inside the frame when yoomoney.ru resets the connection. A live payment frame is cross-origin and throws. */
+function paymentFrameFailed(frame: HTMLIFrameElement): boolean {
+  try {
+    const href = frame.contentWindow?.location?.href || ""
+    if (!href || href === "about:blank") return false
+    if (href.startsWith("chrome-error:") || href.includes("chromewebdata")) return true
+    const text = frame.contentDocument?.body?.innerText || ""
+    return /unexpectedly closed the connection|refused to connect/i.test(text)
+  } catch {
+    return false
+  }
+}
+
 function loadWidgetScript(): Promise<void> {
   if (typeof window === "undefined") return Promise.reject(new Error("no window"))
+  quietWidgetNoise()
   if (window.YooMoneyCheckoutWidget) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[src="${WIDGET_SCRIPT_SRC}"]`)
@@ -176,16 +206,23 @@ export function YooKassaCheckoutWidget({
           style.id = styleId
           style.textContent = `
             #${containerId} { width: 100%; min-width: 0; }
-            #${containerId} iframe { width: 100% !important; border: 0; display: block; }
+            #${containerId} iframe { width: 100% !important; border: 0; }
           `
           document.head.appendChild(style)
         }
 
         const Widget = window.YooMoneyCheckoutWidget
         if (!Widget) throw new Error("widget unavailable")
+        const fail = (expired = false) => {
+          const msg = expired
+            ? t("hub.pay.missingToken", { defaultValue: "This payment link has expired." })
+            : t("hub.pay.widgetError", { defaultValue: "Payment could not be started." })
+          setError(msg)
+          onFailed?.(msg)
+        }
         const widget = new Widget({
           confirmation_token: token,
-          return_url: typeof window !== "undefined" ? window.location.href : "",
+          return_url: `${window.location.origin}${window.location.pathname}`,
           customization: {
             colors: {
               background: colors.surface,
@@ -196,14 +233,17 @@ export function YooKassaCheckoutWidget({
               border: colors.border,
             },
           },
-          error_callback: () => {
-            const msg = t("hub.pay.widgetError", { defaultValue: "Payment could not be started." })
-            setError(msg)
-            onFailed?.(msg)
+          error_callback: (code?: unknown) => {
+            fail(code === "token_expired" || code === "invalid_token" || code === "token_required")
           },
         })
         widgetRef.current = widget
         widget.render(containerId)
+        mount.querySelector("iframe")?.addEventListener("load", () => {
+          const frame = mount.querySelector("iframe")
+          if (cancelled || !frame || !paymentFrameFailed(frame)) return
+          fail()
+        })
         widget.on("success", () => {
           setConfirming(true)
           startPolling()
