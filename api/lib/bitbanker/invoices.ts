@@ -78,6 +78,9 @@ export async function createBitbankerSendInvoice(
       payment_currencies: ["RUBR"],
       auto_withdraw: false,
       crypto_payment: false,
+      // Bitbanker rejects the invoice as BadRequestParameters when these are missing.
+      header: "Ciuna",
+      language: "ru",
     },
     idempotencyKey,
   })
