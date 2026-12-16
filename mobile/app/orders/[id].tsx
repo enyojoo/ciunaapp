@@ -4,7 +4,7 @@ import { OrderChat } from "./[id]/chat"
 import { TransferDetail } from "@/components/transfer-detail"
 import { LegacyHubDetail } from "@/components/legacy-hub-detail"
 import { SbpPaymentPanel } from "@/components/sbp-payment-panel"
-import { SbpPaySheet } from "@/components/send/sbp-pay-sheet"
+import { armSbpHandoff, releaseSbpHandoff, SbpPaySheet, type SbpHandoff } from "@/components/send/sbp-pay-sheet"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
 import { chatAvailableFor } from "@/lib/chat-panel"
 import { useEffect, useRef, useState } from "react"
@@ -234,22 +234,30 @@ function LegacyOrderScreen() {
   )
 }
 
-/** Phone: a waiting SBP request is one card with a button that reopens the pay sheet (bank list + QR). */
+/** Phone: a waiting SBP request is one card. Opening it hands the bank link over; a wide screen shows the QR. */
 function MobileBitbankerPayCard({ transactionId, totalRub, onPaid }: { transactionId: string; totalRub: number; onPaid: () => void }) {
   const { t } = useTranslation("app")
+  const { isWeb, mode } = useResponsiveLayout()
   const [open, setOpen] = useState(false)
+  const handoff = useRef<SbpHandoff | null>(null)
+  const openPay = () => {
+    releaseSbpHandoff(handoff.current)
+    handoff.current = armSbpHandoff(isWeb && mode !== "mobile")
+    setOpen(true)
+  }
   return (
     <View style={styles.bitbankerCard}>
       <Text style={styles.bitbankerTitle}>{t("transferDetail.sbp.title", { defaultValue: "Pay with SBP" })}</Text>
       <Text style={styles.bitbankerAmount}>{formatMoney(totalRub, "RUB")}</Text>
       <Text style={styles.bitbankerHint}>{t("send.sbp.unpaidNote", { defaultValue: "Pay this request: several unpaid requests in a row pause SBP for you." })}</Text>
       <View style={styles.bitbankerBtn}>
-        <PrimaryButton label={t("send.sbp.openPay", { defaultValue: "Pay by SBP" })} onPress={() => setOpen(true)} />
+        <PrimaryButton label={t("marketplace.paymentHeading", { defaultValue: "Complete payment" })} onPress={openPay} />
       </View>
       <SbpPaySheet
         open={open}
         transactionId={transactionId}
         totalRub={totalRub}
+        handoff={handoff.current}
         onPaid={() => {
           setOpen(false)
           onPaid()

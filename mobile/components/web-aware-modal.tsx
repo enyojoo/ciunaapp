@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Animated, Dimensions, Easing, Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import { Animated, Dimensions, Easing, Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
 import { useWebCenteredModal, webCenteredModalStyles } from "@/lib/web-centered-modal"
 import { colors } from "@/lib/theme"
 
@@ -17,21 +17,28 @@ export function WebAwareModal({
   sheetStyle?: StyleProp<ViewStyle>
 }) {
   const centered = useWebCenteredModal()
+  const nativeDriver = Platform.OS !== "web"
   // Bottom sheet: the system "slide" animation carries the dark backdrop down with the sheet, which looks abrupt. Run our
   // own: the backdrop fades while the sheet slides, and the Modal stays mounted until the exit has finished.
   const [mounted, setMounted] = useState(visible)
   const progress = useRef(new Animated.Value(visible ? 1 : 0)).current
   useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return
+    // The page button that opened the sheet keeps focus under the hidden app root. Blur it before the modal hides that root.
+    const el = document.activeElement
+    if (el instanceof HTMLElement) el.blur()
+  }, [visible])
+  useEffect(() => {
     if (centered) return
     if (visible) {
       setMounted(true)
-      Animated.timing(progress, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start()
+      Animated.timing(progress, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: nativeDriver }).start()
     } else {
-      Animated.timing(progress, { toValue: 0, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
+      Animated.timing(progress, { toValue: 0, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: nativeDriver }).start(({ finished }) => {
         if (finished) setMounted(false)
       })
     }
-  }, [visible, centered, progress])
+  }, [visible, centered, progress, nativeDriver])
 
   if (centered) {
     return (

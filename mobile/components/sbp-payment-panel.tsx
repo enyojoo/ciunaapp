@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { Image, Linking, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
+import QRCode from "react-native-qrcode-svg"
 import { useTranslation } from "react-i18next"
-import { PrimaryButton } from "@/components/primary-button"
 import { fetchWithAuth } from "@/lib/api"
 import { formatCountdown } from "@/lib/countdown"
 import { formatTimeZone } from "@/lib/format-date"
@@ -26,8 +26,14 @@ export function SbpPaymentPanel({ transactionId, totalRub, expiresAt, rateLocked
 
   useEffect(() => {
     let cancelled = false
+    let missing = false
     const load = async () => {
+      if (missing) return
       const res = await fetchWithAuth(`/api/send/transfers/${encodeURIComponent(transactionId)}/payment-status`)
+      if (res.status === 404) {
+        missing = true
+        return
+      }
       if (!res.ok || cancelled) return
       const body = (await res.json()) as { payment?: Partial<Payment>; rateLockedUntil?: string | null }
       if (body.rateLockedUntil) setServerLock(body.rateLockedUntil)
@@ -63,13 +69,12 @@ export function SbpPaymentPanel({ transactionId, totalRub, expiresAt, rateLocked
         ) : null}
         <Text style={styles.scan}>{t("transferDetail.sbp.scan", { defaultValue: "Scan the QR code in your banking app and pay exactly this amount." })}</Text>
         <Text style={styles.deadline}>{t("transferDetail.sbp.honoured", { defaultValue: "A payment to this QR is always completed, even if you leave this screen or cancel." })}</Text>
-        {payment?.link ? (
-          <View style={styles.openBtn}>
-            <PrimaryButton label={t("transferDetail.sbp.openBank", { defaultValue: "Open my bank" })} variant="secondary" onPress={() => void Linking.openURL(payment.link as string)} />
-          </View>
-        ) : null}
       </View>
-      {payment?.qrData ? <Image source={{ uri: payment.qrData }} style={styles.qr} accessibilityLabel={t("send.qrCodeAlt", { defaultValue: "Payment QR code" })} /> : null}
+      {payment?.link ? (
+        <View style={styles.qr} accessibilityLabel={t("send.qrCodeAlt", { defaultValue: "Payment QR code" })}>
+          <QRCode value={payment.link} size={148} color={colors.text} backgroundColor={colors.surface} />
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -87,6 +92,5 @@ const styles = StyleSheet.create({
   lockText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.warningText, fontVariant: ["tabular-nums"] },
   lockTextUrgent: { color: colors.dangerText },
   scan: { marginTop: 4, fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
-  openBtn: { marginTop: 8, maxWidth: 280 },
-  qr: { width: 200, height: 200, borderRadius: radius.card },
+  qr: { width: 180, height: 180, borderRadius: radius.card, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
 })

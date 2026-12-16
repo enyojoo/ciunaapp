@@ -11,11 +11,13 @@ export const GET = withErrorHandling(
     const idParam = String(resolved?.id || "").trim().toUpperCase()
 
     const admin = createServerClient()
+    // `id` is a uuid. Comparing it to CTID… makes Postgres reject the whole lookup, which the client then polls as 404.
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idParam)
     const { data: tx, error } = await admin
       .from("transactions")
       .select("*")
       .eq("user_id", user.id)
-      .or(`transaction_id.eq.${idParam},id.eq.${idParam}`)
+      .eq(isUuid ? "id" : "transaction_id", idParam)
       .maybeSingle()
 
     if (error || !tx) {

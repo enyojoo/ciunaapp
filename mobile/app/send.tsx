@@ -31,7 +31,7 @@ import { PrimaryButton } from "@/components/primary-button"
 import { Screen } from "@/components/screen"
 import { RecipientSheet } from "@/components/send/recipient-sheet"
 import { SendReviewDesign } from "@/components/send/send-review-design"
-import { SbpPaySheet } from "@/components/send/sbp-pay-sheet"
+import { armSbpHandoff, releaseSbpHandoff, SbpPaySheet, type SbpHandoff } from "@/components/send/sbp-pay-sheet"
 import { Sheet } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { NavBar } from "@/components/ui/nav-bar"
@@ -78,6 +78,8 @@ export default function SendScreen() {
   useFocusRevalidate(reloadFx)
   const { user, profile } = useAuth()
   const { isWeb, mode } = useResponsiveLayout()
+  const sbpHandoff = useRef<SbpHandoff | null>(null)
+  const deskPay = isWeb && mode !== "mobile"
   const desktop = isWeb && mode === "desktop"
   const [panelOpen, setPanelOpen] = useState(false)
   const { data: eligibility, revalidateFromPartner } = useBitbankerEligibility(user?.id)
@@ -288,6 +290,8 @@ export default function SendScreen() {
     setBusy(true)
     try {
       if (usesBitbanker) {
+        releaseSbpHandoff(sbpHandoff.current)
+        sbpHandoff.current = armSbpHandoff(deskPay)
         await startSbp(false)
         return
       }
@@ -311,6 +315,8 @@ export default function SendScreen() {
       const id = (body as { transaction?: { transaction_id: string } }).transaction?.transaction_id
       if (id) router.replace(`/orders/${id.toLowerCase()}` as never)
     } catch (e) {
+      releaseSbpHandoff(sbpHandoff.current)
+      sbpHandoff.current = null
       if (e instanceof LastChanceError) {
         setLastChanceOpen(true)
         return
@@ -330,9 +336,13 @@ export default function SendScreen() {
   const confirmLastChance = async () => {
     setLastChanceOpen(false)
     setBusy(true)
+    releaseSbpHandoff(sbpHandoff.current)
+    sbpHandoff.current = armSbpHandoff(deskPay)
     try {
       await startSbp(true)
     } catch (e) {
+      releaseSbpHandoff(sbpHandoff.current)
+      sbpHandoff.current = null
       showError(e instanceof Error ? e.message : t("send.failedCreateTxn"))
     } finally {
       setBusy(false)
@@ -352,6 +362,7 @@ export default function SendScreen() {
           transactionId={sbpPay.id}
           totalRub={sbpPay.amount}
           initial={bitbankerPayment}
+          handoff={sbpHandoff.current}
           onPaid={() => goToOrder(sbpPay.id)}
           onClose={() => goToOrder(sbpPay.id)}
         />
@@ -390,7 +401,7 @@ export default function SendScreen() {
     }
     const payLabel = displayQuote
       ? usesBitbanker
-        ? t("send.mobile.paySbpAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}} by SBP" })
+        ? t("marketplace.paymentHeading", { defaultValue: "Complete payment" })
         : t("send.payAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}}" })
       : ""
     const needsRecipient = !bitbankerGateActive && canAmount && !recipientId
@@ -625,7 +636,7 @@ export default function SendScreen() {
             <PrimaryButton
               label={
                 usesBitbanker
-                  ? t("send.mobile.paySbpAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}} by SBP" })
+                  ? t("marketplace.paymentHeading", { defaultValue: "Complete payment" })
                   : t("send.payAmount", { amount: formatMoneyText(displayQuote.totalAmount, sendCurrency), defaultValue: "Pay {{amount}}" })
               }
               onPress={() => void submit()}

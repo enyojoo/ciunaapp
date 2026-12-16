@@ -1,18 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { AppState, Image, Linking, Platform, StyleSheet, View } from "react-native"
+import { AppState, Linking, Platform, StyleSheet, View } from "react-native"
+import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
 import { useTranslation } from "react-i18next"
 import { AppText } from "@/components/ui/app-text"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/sheet"
-import { Skeleton } from "@/components/ui/skeleton"
 import { fetchWithAuth } from "@/lib/api"
 import { formatCountdown } from "@/lib/countdown"
 import { formatMoney } from "@/lib/money"
 import { useCountdown } from "@/lib/use-countdown"
+import { useWebCenteredModal } from "@/lib/web-centered-modal"
 import { colors, radius, space } from "@/lib/theme"
 
 export type SbpPayment = { qrData: string | null; link: string | null; amount: number | null }
+
+/** A tab opened in the Pay click, so a phone browser will still allow the bank link after the request returns. */
+export type SbpHandoff = { location: { href: string }; closed: boolean; close: () => void }
+
+export function armSbpHandoff(desk: boolean): SbpHandoff | null {
+  if (desk || Platform.OS !== "web" || typeof window === "undefined") return null
+  return window.open("about:blank", "_blank")
+}
+
+export function releaseSbpHandoff(popup: SbpHandoff | null) {
+  if (!popup || popup.closed) return
+  try {
+    popup.close()
+  } catch {
+    // the customer may already have closed the tab
+  }
+}
 
 type StatusBody = {
   status?: string
@@ -25,16 +43,16 @@ type StatusBody = {
 const WAITING = "pending"
 
 /**
- * "Pay by SBP" sheet that opens over Review the moment the QR exists. The button hands the payment link to the phone, which
- * lists the customer's banks; the QR is there for another device. It polls the transfer and, when the bank reports the payment,
- * calls `onPaid` so the caller can go to the order. Closing the sheet never cancels anything: the request stays open and can be
- * reopened from the order (the bank's QR cannot be cancelled, so a payment to it always completes).
+ * Phone (the app and mobile web) opens the SBP page, where the customer picks a bank. A wide web screen keeps them here and
+ * shows that same link as a QR code. The sheet still shows the amount, the wait, and the unpaid-request note. It polls the
+ * transfer and, when the bank reports the payment, calls `onPaid`. Closing never cancels the request.
  */
 export function SbpPaySheet({
   open,
   transactionId,
   totalRub,
   initial,
+  handoff,
   onPaid,
   onClose,
 }: {
@@ -42,20 +60,31 @@ export function SbpPaySheet({
   transactionId: string
   totalRub: number
   initial?: SbpPayment | null
+  /** Phone web: the tab opened by the Pay tap. Native ignores this and opens the bank link itself. */
+  handoff?: SbpHandoff | null
   onPaid: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation("app")
+  /** Wide web keeps the customer on this screen with a QR. The app and phone web open the SBP page. */
+  const desk = useWebCenteredModal()
   const [payment, setPayment] = useState<SbpPayment | null>(initial ?? null)
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [lockedUntil, setLockedUntil] = useState<string | null>(null)
   const [ended, setEnded] = useState<"expired" | "closed" | null>(null)
   const [copied, setCopied] = useState(false)
   const paidRef = useRef(false)
+  const handedOff = useRef(false)
+  const stopPoll = useRef(false)
 
   const poll = useCallback(async () => {
+    if (stopPoll.current) return
     try {
       const res = await fetchWithAuth(`/api/send/transfers/${encodeURIComponent(transactionId)}/payment-status`)
+      if (res.status === 404) {
+        stopPoll.current = true
+        return
+      }
       if (!res.ok) return
       const body = (await res.json()) as StatusBody
       if (body.payment) setPayment({ qrData: body.payment.qrData ?? null, link: body.payment.link ?? null, amount: body.payment.amount ?? null })
@@ -76,7 +105,11 @@ export function SbpPaySheet({
   }, [transactionId, onPaid])
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      handedOff.current = false
+      stopPoll.current = false
+      return
+    }
     paidRef.current = false
     setEnded(null)
     void poll()
@@ -91,15 +124,22 @@ export function SbpPaySheet({
     }
   }, [open, poll])
 
+  useEffect(() => {
+    if (!open || desk || handedOff.current || !payment?.link) return
+    handedOff.current = true
+    if (handoff && !handoff.closed) {
+      handoff.location.href = payment.link
+      return
+    }
+    if (Platform.OS !== "web") void Linking.openURL(payment.link)
+  }, [open, desk, handoff, payment?.link])
+
   const left = useCountdown(expiresAt)
   const lockLeft = useCountdown(lockedUntil)
   const expired = ended === "expired" || (left != null && left <= 0)
   const amount = payment?.amount ?? totalRub
   const urgent = left != null && left < 5 * 60_000
 
-  const openBank = () => {
-    if (payment?.link) void Linking.openURL(payment.link)
-  }
   const copyLink = async () => {
     if (!payment?.link) return
     await Clipboard.setStringAsync(payment.link)
@@ -136,17 +176,6 @@ export function SbpPaySheet({
           </View>
         ) : (
           <>
-            {payment?.link ? (
-              <View style={styles.actions}>
-                <Button size="lg" label={t("send.sbp.openBank", { defaultValue: "Open my bank app" })} onPress={openBank} />
-                <AppText variant="meta" tone="muted" style={styles.center}>
-                  {t("send.sbp.pickBank", { defaultValue: "Choose your bank on the next screen, then confirm the payment there." })}
-                </AppText>
-              </View>
-            ) : (
-              <Skeleton height={52} rounded={radius.row} />
-            )}
-
             <View style={styles.status} accessibilityLiveRegion="polite">
               <View style={styles.pulse} />
               <AppText variant="meta" style={styles.statusText}>
@@ -159,21 +188,18 @@ export function SbpPaySheet({
                 {t("transferDetail.sbp.locked", { time: formatCountdown(lockLeft), defaultValue: "Rate locked for {{time}}" })}
               </AppText>
             ) : null}
-            <View style={styles.qrWrap}>
-              {payment?.qrData ? (
-                <Image source={{ uri: payment.qrData }} style={styles.qr} accessibilityLabel={t("send.qrCodeAlt", { defaultValue: "Payment QR code" })} />
-              ) : (
-                <Skeleton width={160} height={160} rounded={radius.card} />
-              )}
-              <AppText variant="meta" tone="muted" style={styles.center}>
-                {Platform.OS === "web"
-                  ? t("transferDetail.sbp.scan", { defaultValue: "Scan the QR code in your banking app and pay exactly this amount." })
-                  : t("send.sbp.orScan", { defaultValue: "Or scan this code from another device." })}
-              </AppText>
-              {payment?.link ? (
+
+            {desk && payment?.link ? (
+              <View style={styles.qrWrap}>
+                <View style={styles.qrPlate} accessibilityLabel={t("send.qrCodeAlt", { defaultValue: "Payment QR code" })}>
+                  <QRCode value={payment.link} size={180} color={colors.text} backgroundColor={colors.surface} />
+                </View>
+                <AppText variant="meta" tone="muted" style={styles.center}>
+                  {t("transferDetail.sbp.scan", { defaultValue: "Scan the QR code in your banking app and pay exactly this amount." })}
+                </AppText>
                 <Button variant="tinted" size="sm" fullWidth={false} label={copied ? t("send.sbp.copied", { defaultValue: "Link copied" }) : t("send.sbp.copyLink", { defaultValue: "Copy payment link" })} onPress={() => void copyLink()} />
-              ) : null}
-            </View>
+              </View>
+            ) : null}
 
             <View style={[styles.note, urgent && styles.noteUrgent]}>
               <AppText variant="meta" style={styles.noteText}>
@@ -191,10 +217,9 @@ const styles = StyleSheet.create({
   body: { gap: space.lg, paddingBottom: space.sm },
   amountBlock: { alignItems: "center", gap: 4 },
   amount: { fontVariant: ["tabular-nums"] },
-  actions: { gap: space.sm },
   center: { textAlign: "center" },
   qrWrap: { alignItems: "center", gap: space.sm },
-  qr: { width: 160, height: 160, borderRadius: radius.card },
+  qrPlate: { padding: space.md, borderRadius: radius.card, backgroundColor: colors.surface },
   status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   pulse: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   statusText: { color: colors.text, fontVariant: ["tabular-nums"] },

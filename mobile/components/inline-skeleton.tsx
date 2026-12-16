@@ -1,6 +1,6 @@
 import { colors } from "@/lib/theme"
 import { useEffect, useRef } from "react"
-import { Animated, Easing, StyleSheet, View, type ViewStyle } from "react-native"
+import { Animated, Easing, Platform, StyleSheet, View, type ViewStyle } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 
 const SHIMMER_BAND = 96
@@ -23,7 +23,7 @@ export function InlineSkeleton({
         toValue: 1,
         duration: 950,
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }),
     )
     loop.start()
