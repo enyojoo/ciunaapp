@@ -22,12 +22,25 @@ export function WebAwareModal({
   // own: the backdrop fades while the sheet slides, and the Modal stays mounted until the exit has finished.
   const [mounted, setMounted] = useState(visible)
   const progress = useRef(new Animated.Value(visible ? 1 : 0)).current
+  const ignoreBackdropUntil = useRef(0)
+  useEffect(() => {
+    if (!visible) return
+    // The click that opened the sheet also lands on the backdrop. Ignore that one so the sheet stays up.
+    ignoreBackdropUntil.current = Date.now() + 400
+  }, [visible])
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return
-    // The page button that opened the sheet keeps focus under the hidden app root. Blur it before the modal hides that root.
-    const el = document.activeElement
-    if (el instanceof HTMLElement) el.blur()
+    // The page button that opened the sheet keeps focus under the hidden app root. Blur it after the click, so it does not dismiss the sheet.
+    const frame = requestAnimationFrame(() => {
+      const el = document.activeElement
+      if (el instanceof HTMLElement) el.blur()
+    })
+    return () => cancelAnimationFrame(frame)
   }, [visible])
+  const closeFromBackdrop = () => {
+    if (Date.now() < ignoreBackdropUntil.current) return
+    onRequestClose()
+  }
   useEffect(() => {
     if (centered) return
     if (visible) {
@@ -46,7 +59,7 @@ export function WebAwareModal({
         <View style={webCenteredModalStyles.overlay}>
           <Pressable
             style={StyleSheet.absoluteFill}
-            onPress={onRequestClose}
+            onPress={closeFromBackdrop}
             accessibilityRole="button"
             accessibilityLabel="Close dialog"
           />
@@ -63,7 +76,7 @@ export function WebAwareModal({
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onRequestClose}>
       <View style={styles.sheetOverlay}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]} />
-        <Pressable style={StyleSheet.absoluteFill} onPress={onRequestClose} accessibilityRole="button" accessibilityLabel="Close" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeFromBackdrop} accessibilityRole="button" accessibilityLabel="Close" />
         <Animated.View style={[styles.sheet, sheetStyle, { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [travel, 0] }) }] }]}>
           {children}
         </Animated.View>

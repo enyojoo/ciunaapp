@@ -12,10 +12,11 @@ const ORDER_TTL_MS = 20_000
 export const orderLookupKey = (id: string) => `ciuna_order_${id.toUpperCase()}`
 
 async function fetchLookup(id: string): Promise<OrderLookup> {
-  const r = await fetchWithAuth(`/api/hub/orders/${encodeURIComponent(id)}`)
-  if (r.status === 404) return { kind: "other" }
+  const r = await fetchWithAuth(`/api/hub/orders/${encodeURIComponent(id)}?lookup=1`)
   if (!r.ok) throw new Error("ORDER_LOAD_FAILED")
-  return { kind: "order", order: (await r.json()).order as MarketplaceOrder }
+  const order = ((await r.json()) as { order?: MarketplaceOrder | null }).order
+  if (!order) return { kind: "other" }
+  return { kind: "order", order }
 }
 
 /** Opens at once from what Activity already knows; refreshes quietly behind it. A spinner only shows the very first time. */
