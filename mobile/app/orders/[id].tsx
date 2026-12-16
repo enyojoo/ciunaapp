@@ -24,7 +24,7 @@ import { useToast } from "@/components/toast-provider"
 import { apiUrl, fetchWithAuth } from "@/lib/api"
 import { openInAppBrowser } from "@/lib/in-app-browser"
 import { formatMoney } from "@/lib/money"
-import { isHubTransaction, isReferralPayout, statusTone } from "@/lib/transactions"
+import { isHubTransaction, isReferralPayout, paymentDeadlineMs, paymentWindowClosed, statusTone } from "@/lib/transactions"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { useTransaction } from "@/lib/use-transaction"
@@ -90,6 +90,13 @@ function LegacyOrderScreen() {
 
   useFocusRevalidate(revalidate)
   useRevalidateOnForeground(revalidate)
+  const closedRef = useRef(false)
+  useEffect(() => {
+    // First open paints from the activity list and skips a fetch. Ask the server to close a window that has already ended.
+    if (closedRef.current || !tx || !paymentWindowClosed(tx)) return
+    closedRef.current = true
+    void revalidate()
+  }, [tx, revalidate])
 
   const referral = tx ? isReferralPayout(tx) : false
   const isHub = tx ? isHubTransaction(tx) : false
@@ -140,12 +147,12 @@ function LegacyOrderScreen() {
 
   const snap = (tx.hub_snapshot as HubSnapshot | null) || undefined
   // The window closed and nobody has paid: show the timed-out transfer, not another pay button.
-  const windowClosed =
-    tx.status === "pending" &&
-    Boolean(tx.payment_expires_at) &&
-    new Date(tx.payment_expires_at as string).getTime() <= Date.now() &&
-    !["paid", "processing", "succeeded", "confirmed", "authorized", "amount_mismatch", "converted"].includes(String(tx.gateway_status || ""))
-  const shown = windowClosed ? { ...tx, status: "cancelled" } : tx
+  // Activity seeds this screen without the deadline, so a missing timestamp still expires from when the send was created.
+  const windowClosed = paymentWindowClosed(tx)
+  const deadline = paymentDeadlineMs(tx)
+  const shown = windowClosed
+    ? { ...tx, status: "cancelled", payment_expires_at: tx.payment_expires_at ?? (deadline ? new Date(deadline).toISOString() : null) }
+    : tx
   const shownTone = statusTone(shown.status)
   const canPayNow = shown.payment_provider === "yookassa" && shownTone === "pending"
   const showBitbankerPay = shown.payment_provider === "bitbanker" && shownTone === "pending" && !isHub && !referral
@@ -258,10 +265,6 @@ function MobileBitbankerPayCard({ transactionId, totalRub, onPaid }: { transacti
         open={open}
         transactionId={transactionId}
         totalRub={totalRub}
-        onPaid={() => {
-          setOpen(false)
-          onPaid()
-        }}
         onClose={() => {
           setOpen(false)
           onPaid()

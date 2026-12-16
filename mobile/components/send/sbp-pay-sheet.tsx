@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { createElement, useCallback, useEffect, useRef, useState } from "react"
 import { AppState, Linking, Platform, StyleSheet, View } from "react-native"
+import { WebView, type WebViewNavigation } from "react-native-webview"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
 import { useTranslation } from "react-i18next"
@@ -15,21 +16,11 @@ import { colors, radius, space } from "@/lib/theme"
 
 export type SbpPayment = { qrData: string | null; link: string | null; amount: number | null }
 
-/** A tab opened in the Pay click, so a phone browser will still allow the bank link after the request returns. */
-export type SbpHandoff = { location: { href: string }; closed: boolean; close: () => void }
-
-export function armSbpHandoff(desk: boolean): SbpHandoff | null {
-  if (desk || Platform.OS !== "web" || typeof window === "undefined") return null
-  return window.open("about:blank", "_blank")
-}
-
-export function releaseSbpHandoff(popup: SbpHandoff | null) {
-  if (!popup || popup.closed) return
-  try {
-    popup.close()
-  } catch {
-    // the customer may already have closed the tab
-  }
+/** A bank app link (not the SBP page itself). Opening it leaves the sheet on screen. */
+function openBankApp(url: string) {
+  if (/^https?:/i.test(url)) return false
+  void Linking.openURL(url).catch(() => {})
+  return true
 }
 
 type StatusBody = {
@@ -43,26 +34,21 @@ type StatusBody = {
 const WAITING = "pending"
 
 /**
- * Phone (the app and mobile web) opens the SBP page, where the customer picks a bank. A wide web screen keeps them here and
- * shows that same link as a QR code. The sheet still shows the amount, the wait, and the unpaid-request note. It polls the
- * transfer and, when the bank reports the payment, calls `onPaid`. Closing never cancels the request.
+ * Phone (the app and mobile web) shows the SBP page inside this sheet. The customer picks a bank there; that choice opens
+ * their bank app, and this sheet stays up with the payment status. A wide web screen shows the same link as a QR code.
+ * Closing never cancels the request. A completed payment stays on screen until they close it.
  */
 export function SbpPaySheet({
   open,
   transactionId,
   totalRub,
   initial,
-  handoff,
-  onPaid,
   onClose,
 }: {
   open: boolean
   transactionId: string
   totalRub: number
   initial?: SbpPayment | null
-  /** Phone web: the tab opened by the Pay tap. Native ignores this and opens the bank link itself. */
-  handoff?: SbpHandoff | null
-  onPaid: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation("app")
@@ -72,9 +58,8 @@ export function SbpPaySheet({
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [lockedUntil, setLockedUntil] = useState<string | null>(null)
   const [ended, setEnded] = useState<"expired" | "closed" | null>(null)
+  const [received, setReceived] = useState(false)
   const [copied, setCopied] = useState(false)
-  const paidRef = useRef(false)
-  const handedOff = useRef(false)
   const stopPoll = useRef(false)
 
   const poll = useCallback(async () => {
@@ -92,29 +77,26 @@ export function SbpPaySheet({
       if (body.rateLockedUntil) setLockedUntil(body.rateLockedUntil)
       const status = String(body.status || WAITING)
       const lapsed = Boolean(body.expiresAt && new Date(body.expiresAt).getTime() <= Date.now())
-      const paid = Boolean(body.payment?.payed) || ["processing", "completed", "deposited", "converting", "converted"].includes(status)
-      if (paid && status !== "cancelled" && status !== "failed" && status !== "expired") {
-        if (!paidRef.current) {
-          paidRef.current = true
-          onPaid()
-        }
+      // The transfer itself has to leave "pending". An invoice flag alone used to close this sheet while the order stayed unpaid.
+      const moved = ["processing", "completed", "deposited", "converting", "converted"].includes(status)
+      if (moved && body.payment?.payed !== false) {
+        setReceived(true)
       } else if (lapsed || status === "expired") {
         setEnded("expired")
       } else if (status === "cancelled" || status === "failed") {
-        setEnded("closed")
+        setEnded(lapsed ? "expired" : "closed")
       }
     } catch {
       // a dropped request is retried on the next tick
     }
-  }, [transactionId, onPaid])
+  }, [transactionId])
 
   useEffect(() => {
     if (!open) {
-      handedOff.current = false
       stopPoll.current = false
       return
     }
-    paidRef.current = false
+    setReceived(false)
     setEnded(null)
     void poll()
     const id = setInterval(() => void poll(), 3000)
@@ -128,20 +110,10 @@ export function SbpPaySheet({
     }
   }, [open, poll])
 
-  useEffect(() => {
-    if (!open || desk || handedOff.current || !payment?.link) return
-    if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) return
-    handedOff.current = true
-    if (handoff && !handoff.closed) {
-      handoff.location.href = payment.link
-      return
-    }
-    if (Platform.OS !== "web") void Linking.openURL(payment.link)
-  }, [open, desk, handoff, payment?.link, expiresAt])
-
   const left = useCountdown(expiresAt)
   const lockLeft = useCountdown(lockedUntil)
   const expired = ended === "expired" || (left != null && left <= 0)
+  const showBankPage = !desk && !expired && ended !== "closed" && !received && Boolean(payment?.link)
   const amount = payment?.amount ?? totalRub
   const urgent = left != null && left < 5 * 60_000
 
@@ -156,12 +128,13 @@ export function SbpPaySheet({
     <Sheet
       open={open}
       onClose={onClose}
+      size={showBankPage ? "tall" : "auto"}
       title={t("send.sbp.title", { defaultValue: "Pay by SBP" })}
       footer={
         <Button
           variant="ghost"
           size="lg"
-          label={expired || ended === "closed" ? t("a11y.close", { defaultValue: "Close" }) : t("send.sbp.later", { defaultValue: "I'll pay later" })}
+          label={expired || ended === "closed" || received ? t("a11y.close", { defaultValue: "Close" }) : t("send.sbp.later", { defaultValue: "I'll pay later" })}
           onPress={onClose}
         />
       }
@@ -176,7 +149,13 @@ export function SbpPaySheet({
           </AppText>
         </View>
 
-        {expired || ended === "closed" ? (
+        {received ? (
+          <View style={styles.received} accessibilityRole="alert">
+            <AppText variant="meta" style={styles.receivedText}>
+              {t("send.sbp.received", { defaultValue: "Payment received. Close this to see the transfer." })}
+            </AppText>
+          </View>
+        ) : expired || ended === "closed" ? (
           <View style={styles.notice} accessibilityRole="alert">
             <AppText variant="meta" style={styles.noticeText}>
               {ended === "closed"
@@ -198,6 +177,8 @@ export function SbpPaySheet({
                 {t("transferDetail.sbp.locked", { time: formatCountdown(lockLeft), defaultValue: "Rate locked for {{time}}" })}
               </AppText>
             ) : null}
+
+            {showBankPage && payment?.link ? <SbpBankPage url={payment.link} /> : null}
 
             {desk && payment?.link ? (
               <View style={styles.qrWrap}>
@@ -223,8 +204,33 @@ export function SbpPaySheet({
   )
 }
 
+/** The SBP page, inside the sheet. A bank-app link opens the phone app and leaves this page where it is. */
+function SbpBankPage({ url }: { url: string }) {
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.bankFrame}>
+        {createElement("iframe", {
+          src: url,
+          title: "SBP",
+          style: { width: "100%", height: "100%", border: "none", backgroundColor: colors.surface },
+        })}
+      </View>
+    )
+  }
+  return (
+    <WebView
+      source={{ uri: url }}
+      style={styles.bankFrame}
+      originWhitelist={["*"]}
+      setSupportMultipleWindows={false}
+      onShouldStartLoadWithRequest={(req: WebViewNavigation) => !openBankApp(req.url)}
+    />
+  )
+}
+
 const styles = StyleSheet.create({
   body: { gap: space.lg, paddingBottom: space.sm },
+  bankFrame: { height: 460, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface },
   amountBlock: { alignItems: "center", gap: 4 },
   amount: { fontVariant: ["tabular-nums"] },
   center: { textAlign: "center" },
@@ -238,4 +244,6 @@ const styles = StyleSheet.create({
   noteText: { color: colors.muted, textAlign: "center" },
   notice: { padding: space.md, borderRadius: radius.row, backgroundColor: colors.dangerSurface },
   noticeText: { color: colors.dangerText, textAlign: "center" },
+  received: { padding: space.md, borderRadius: radius.row, backgroundColor: colors.successSurface },
+  receivedText: { color: colors.successText, textAlign: "center" },
 })

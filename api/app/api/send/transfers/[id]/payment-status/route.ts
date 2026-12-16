@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireUser, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { getInvoice, readSbpQrPayload } from "@/lib/bitbanker/invoices"
+import { readInvoiceOutcome } from "@/lib/bitbanker/invoice-status"
 import { reconcileInvoice } from "@/lib/bitbanker/reconcile-payment"
 import { closeIfPaymentWindowEnded } from "@/lib/expire-transfer"
 
@@ -56,12 +57,14 @@ export const GET = withErrorHandling(
           }
         }
         const sbp = readSbpQrPayload(record as Record<string, unknown>)
+        const outcome = readInvoiceOutcome(record as Record<string, unknown>)
         payment = {
           amount: sbp.amount,
           link: sbp.link ?? tx.gateway_confirmation_url,
           qrData: sbp.qrData,
           invoiceId: tx.gateway_payment_id,
-          payed: Boolean((record as Record<string, unknown>)?.payed),
+          // Only a captured invoice is paid. A stray truthy `payed` on an expired QR must not dismiss the sheet.
+          payed: outcome.state === "paid",
         }
       } catch {
         payment = {
@@ -69,7 +72,7 @@ export const GET = withErrorHandling(
           link: tx.gateway_confirmation_url,
           qrData: null,
           invoiceId: tx.gateway_payment_id,
-          payed: tx.status !== "pending",
+          payed: tx.status === "processing" || tx.status === "completed",
         }
       }
     }

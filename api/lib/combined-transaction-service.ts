@@ -110,6 +110,8 @@ export const combinedTransactionService = {
         payment_provider:
           (tx as { payment_provider?: "manual" | "yookassa" | "bitbanker" | null }).payment_provider ?? null,
         gateway_status: (tx as { gateway_status?: string | null }).gateway_status ?? null,
+        payment_expires_at: (tx as { payment_expires_at?: string | null }).payment_expires_at ?? null,
+        rate_locked_until: (tx as { rate_locked_until?: string | null }).rate_locked_until ?? null,
         gateway_confirmation_url:
           (tx as { gateway_confirmation_url?: string | null }).gateway_confirmation_url ?? null,
         receipt_url: (tx as { receipt_url?: string | null }).receipt_url ?? null,

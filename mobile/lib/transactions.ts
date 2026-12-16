@@ -181,6 +181,36 @@ export function transactionTitle(tx: CombinedTransaction, t: TFunc): string {
 }
 
 const ACTIVE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000
+/** Same windows as the payment-expiry trigger. Used when a list row was stored without `payment_expires_at`. */
+const BITBANKER_WINDOW_MS = 58 * 60 * 1000
+const YOOKASSA_WINDOW_MS = 15 * 60 * 1000
+const FUNDS_IN_FLIGHT = new Set(["paid", "processing", "succeeded", "confirmed", "authorized", "amount_mismatch", "converted"])
+
+/** When this pending payment stops being payable. Null when the row has no payment window. */
+export function paymentDeadlineMs(
+  tx: Pick<CombinedTransaction, "payment_expires_at" | "payment_provider" | "created_at">,
+): number | null {
+  if (tx.payment_expires_at) {
+    const at = new Date(tx.payment_expires_at).getTime()
+    return Number.isFinite(at) ? at : null
+  }
+  const created = tx.created_at ? new Date(tx.created_at).getTime() : NaN
+  if (!Number.isFinite(created)) return null
+  if (tx.payment_provider === "bitbanker") return created + BITBANKER_WINDOW_MS
+  if (tx.payment_provider === "yookassa") return created + YOOKASSA_WINDOW_MS
+  return null
+}
+
+/** Pending, unpaid, and past the payment window. The order should open as timed out, with no pay button. */
+export function paymentWindowClosed(
+  tx: Pick<CombinedTransaction, "status" | "marketplace_order" | "payment_expires_at" | "payment_provider" | "created_at" | "gateway_status">,
+  now = Date.now(),
+): boolean {
+  if (statusTone(effectiveStatus(tx)) !== "pending") return false
+  if (FUNDS_IN_FLIGHT.has(String(tx.gateway_status || ""))) return false
+  const deadline = paymentDeadlineMs(tx)
+  return deadline != null && deadline <= now
+}
 
 /** Still moving: pending or processing, started in the last 14 days (older ones are stale, not "now"). */
 export function isActiveTransaction(tx: CombinedTransaction, now = Date.now()): boolean {
@@ -198,7 +228,8 @@ export function isActiveTransaction(tx: CombinedTransaction, now = Date.now()): 
 export function needsAction(tx: CombinedTransaction, now = Date.now()): boolean {
   if (isReferralPayout(tx)) return false
   if (statusTone(effectiveStatus(tx)) !== "pending") return false
-  const exp = tx.payment_expires_at ? new Date(tx.payment_expires_at).getTime() : null
+  if (paymentWindowClosed(tx, now)) return false
+  const exp = paymentDeadlineMs(tx)
   if (exp != null) return exp > now
   // No deadline (marketplace orders): treat it as waiting only while it is recent.
   const created = tx.created_at ? new Date(tx.created_at).getTime() : NaN
