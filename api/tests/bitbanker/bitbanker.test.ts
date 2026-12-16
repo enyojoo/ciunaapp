@@ -377,6 +377,7 @@ test("limits: the week window is a rolling 7 days", async () => {
 // ---- errors shown to the customer, and the sweep for a missed webhook
 
 import { bitbankerErrorCode } from "../../lib/bitbanker/error-map"
+import { partnerSbpInvoiceBlockedReason } from "../../lib/bitbanker/partner-clients"
 import { sweepBitbankerPayments } from "../../lib/bitbanker/sweep"
 
 test("provider errors become Ciuna codes, never provider text", () => {
@@ -389,6 +390,12 @@ test("provider errors become Ciuna codes, never provider text", () => {
   assert.equal(bitbankerErrorCode(err(400, { code: "EmptyOrderbook" })), "sbp_unavailable")
   assert.equal(bitbankerErrorCode(err(429, {})), "sbp_unavailable")
   assert.equal(bitbankerErrorCode(err(503, null)), "sbp_unavailable")
+})
+
+test("a verified SBP client can be invoiced while the background check is still pending", () => {
+  assert.equal(partnerSbpInvoiceBlockedReason({ is_verified_for_sbp: true, check_status: "pending" }), null)
+  assert.equal(partnerSbpInvoiceBlockedReason({ is_verified_for_sbp: false, check_status: "pending" }), "verify")
+  assert.equal(partnerSbpInvoiceBlockedReason({ is_verified_for_sbp: true, check_status: "passed" }), null)
 })
 
 test("sweep: reads back only pending or unconfirmed invoices and applies them like a webhook", async () => {

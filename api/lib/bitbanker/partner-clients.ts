@@ -46,12 +46,12 @@ export function readPartnerCheckStatus(record: PartnerClientRecord): string {
     .toLowerCase()
 }
 
-/** Bitbanker may set `is_verified_for_sbp` before background checks finish; invoices can still be rejected. */
-export function partnerSbpInvoiceBlockedReason(
-  record: PartnerClientRecord,
-): "verify" | "checks_pending" | null {
+/**
+ * SBP invoices require `is_verified_for_sbp`. A still-pending `check_status` is not a reason to
+ * refuse: Bitbanker can leave that flag pending after verification, and the invoice call itself
+ * is what reports a real rejection.
+ */
+export function partnerSbpInvoiceBlockedReason(record: PartnerClientRecord): "verify" | null {
   if (!readVerifiedForSbp(record)) return "verify"
-  const check = readPartnerCheckStatus(record)
-  if (check === "pending" || check === "processing" || check === "in_progress") return "checks_pending"
   return null
 }

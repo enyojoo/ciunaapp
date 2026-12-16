@@ -10,16 +10,10 @@ import { bitbankerErrorCode } from "./error-map"
 import { getPartnerClient, partnerSbpInvoiceBlockedReason } from "./partner-clients"
 import { assertWithinSbpLimits } from "./sbp-limits"
 
-function throwForPartnerSbpBlock(reason: "verify" | "checks_pending"): never {
-  if (reason === "verify") {
-    throw new SendQuoteError(
-      SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
-      "Complete identity verification before paying by SBP.",
-    )
-  }
+function throwForPartnerSbpBlock(reason: "verify"): never {
   throw new SendQuoteError(
-    SEND_QUOTE_ERROR_CODE.SBP_UNAVAILABLE,
-    "Payment by SBP is temporarily unavailable.",
+    SEND_QUOTE_ERROR_CODE.SBP_VERIFY_REQUIRED,
+    "Complete identity verification before paying by SBP.",
   )
 }
 
