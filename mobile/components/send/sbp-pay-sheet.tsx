@@ -91,11 +91,15 @@ export function SbpPaySheet({
       if (body.expiresAt) setExpiresAt(body.expiresAt)
       if (body.rateLockedUntil) setLockedUntil(body.rateLockedUntil)
       const status = String(body.status || WAITING)
-      if ((status !== WAITING && status !== "cancelled" && status !== "failed") || body.payment?.payed) {
+      const lapsed = Boolean(body.expiresAt && new Date(body.expiresAt).getTime() <= Date.now())
+      const paid = Boolean(body.payment?.payed) || ["processing", "completed", "deposited", "converting", "converted"].includes(status)
+      if (paid && status !== "cancelled" && status !== "failed" && status !== "expired") {
         if (!paidRef.current) {
           paidRef.current = true
           onPaid()
         }
+      } else if (lapsed || status === "expired") {
+        setEnded("expired")
       } else if (status === "cancelled" || status === "failed") {
         setEnded("closed")
       }
@@ -126,13 +130,14 @@ export function SbpPaySheet({
 
   useEffect(() => {
     if (!open || desk || handedOff.current || !payment?.link) return
+    if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) return
     handedOff.current = true
     if (handoff && !handoff.closed) {
       handoff.location.href = payment.link
       return
     }
     if (Platform.OS !== "web") void Linking.openURL(payment.link)
-  }, [open, desk, handoff, payment?.link])
+  }, [open, desk, handoff, payment?.link, expiresAt])
 
   const left = useCountdown(expiresAt)
   const lockLeft = useCountdown(lockedUntil)
@@ -153,7 +158,12 @@ export function SbpPaySheet({
       onClose={onClose}
       title={t("send.sbp.title", { defaultValue: "Pay by SBP" })}
       footer={
-        <Button variant="ghost" size="lg" label={t("send.sbp.later", { defaultValue: "I'll pay later" })} onPress={onClose} />
+        <Button
+          variant="ghost"
+          size="lg"
+          label={expired || ended === "closed" ? t("a11y.close", { defaultValue: "Close" }) : t("send.sbp.later", { defaultValue: "I'll pay later" })}
+          onPress={onClose}
+        />
       }
     >
       <View style={styles.body}>

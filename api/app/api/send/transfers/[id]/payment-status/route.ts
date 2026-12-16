@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { requireUser, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { getInvoice, readSbpQrPayload } from "@/lib/bitbanker/invoices"
 import { reconcileInvoice } from "@/lib/bitbanker/reconcile-payment"
+import { closeIfPaymentWindowEnded } from "@/lib/expire-transfer"
 
 export const GET = withErrorHandling(
   async (request: NextRequest, context: { params: Promise<{ id: string }> | { id: string } }) => {
@@ -72,6 +73,9 @@ export const GET = withErrorHandling(
         }
       }
     }
+
+    const closed = await closeIfPaymentWindowEnded(admin, tx)
+    tx.status = closed.status
 
     return NextResponse.json({
       transactionId: tx.transaction_id,

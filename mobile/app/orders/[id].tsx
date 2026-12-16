@@ -139,8 +139,16 @@ function LegacyOrderScreen() {
   }
 
   const snap = (tx.hub_snapshot as HubSnapshot | null) || undefined
-  const canPayNow = tx.payment_provider === "yookassa" && tone === "pending"
-  const showBitbankerPay = tx.payment_provider === "bitbanker" && tone === "pending" && !isHub && !referral
+  // The window closed and nobody has paid: show the timed-out transfer, not another pay button.
+  const windowClosed =
+    tx.status === "pending" &&
+    Boolean(tx.payment_expires_at) &&
+    new Date(tx.payment_expires_at as string).getTime() <= Date.now() &&
+    !["paid", "processing", "succeeded", "confirmed", "authorized", "amount_mismatch", "converted"].includes(String(tx.gateway_status || ""))
+  const shown = windowClosed ? { ...tx, status: "cancelled" } : tx
+  const shownTone = statusTone(shown.status)
+  const canPayNow = shown.payment_provider === "yookassa" && shownTone === "pending"
+  const showBitbankerPay = shown.payment_provider === "bitbanker" && shownTone === "pending" && !isHub && !referral
 
   const payNow = async () => {
     setPayBusy(true)
@@ -177,7 +185,7 @@ function LegacyOrderScreen() {
       <>
         <StatusBar style="dark" />
         <TransferDetail
-          tx={tx}
+          tx={shown}
           locale={locale}
           onChanged={() => void revalidate()}
           paySlot={
@@ -254,7 +262,10 @@ function MobileBitbankerPayCard({ transactionId, totalRub, onPaid }: { transacti
           setOpen(false)
           onPaid()
         }}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false)
+          onPaid()
+        }}
       />
     </View>
   )

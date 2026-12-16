@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { transactionStatusService } from "@/lib/transaction-status-service"
 import { requireUser } from "@/lib/auth-utils"
 import { createServerClient } from "@/lib/supabase"
+import { closeIfPaymentWindowEnded } from "@/lib/expire-transfer"
 
 export async function GET(
   request: NextRequest,
@@ -24,6 +25,8 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
+    const current = await closeIfPaymentWindowEnded(createServerClient(), transaction as { id?: string; status?: string; payment_expires_at?: string | null; gateway_status?: string | null })
+
     // The times each status was reached (transfer-events.sql). Empty before that file has run.
     let events: { status: string; created_at: string }[] = []
     try {
@@ -32,7 +35,7 @@ export async function GET(
     } catch {
       events = []
     }
-    return NextResponse.json({ transaction: { ...transaction, events } })
+    return NextResponse.json({ transaction: { ...transaction, ...current, events } })
   } catch (error) {
     console.error("Error fetching transaction status:", error)
     return NextResponse.json({ 

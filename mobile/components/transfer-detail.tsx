@@ -115,7 +115,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
           <DetailHero
             eyebrow={statusLabel(t, tx.status)}
             big={tone === "pending" && paySlot ? undefined : heroAmount}
-            title={tone === "pending" && paySlot ? eyebrow : undefined}
+            title={timedOut || (tone === "pending" && paySlot) ? eyebrow : undefined}
             sub={tone === "failed" ? `${sub} ${t("transferDetail.safe")}` : sub}
             action={tone === "pending" ? { label: t("transferDetail.cancel.cta"), onPress: () => setConfirmCancel(true) } : undefined}
           />
