@@ -6,6 +6,7 @@ import {
   type OfficeConfigTopic,
 } from "@/lib/config-revalidate-bus"
 import { supabase } from "@/lib/supabase"
+import { useAuth } from "@/lib/auth-context"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 
 const DEBOUNCE_MS = 350
@@ -15,13 +16,15 @@ const DEBOUNCE_MS = 350
  * rails, hub tiles, platform flags). Matches Office admin live refresh behavior.
  */
 export function OfficeConfigLiveSync() {
+  const { user } = useAuth()
   const debounceRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
 
   useRevalidateOnForeground(() => {
-    triggerAllOfficeConfigRevalidate()
+    if (user) triggerAllOfficeConfigRevalidate()
   })
 
   useEffect(() => {
+    if (!user) return
     const schedule = (topic: OfficeConfigTopic) => {
       const existing = debounceRef.current[topic]
       if (existing) clearTimeout(existing)
@@ -65,7 +68,7 @@ export function OfficeConfigLiveSync() {
       debounceRef.current = {}
       void supabase.removeChannel(channel)
     }
-  }, [])
+  }, [user?.id])
 
   return null
 }

@@ -11,8 +11,10 @@ import {
   TAB_BAR_LABEL_SIZE,
 } from "@/lib/layout-metrics"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
+import { tabMotion } from "@/lib/stack-motion"
 import { isTabRootPath, tabBarBottomInset, tabBarHeight, tabBarPaddingTop } from "@/lib/tab-bar-layout"
 import { colors } from "@/lib/theme"
+import { APP_TAB_ROUTES, useWarmRoutes } from "@/lib/use-warm-routes"
 
 const HOME_HREF = "/(app)/hub" as const
 
@@ -25,6 +27,7 @@ export default function AppTabs() {
   const pathname = usePathname()
   const chatUnread = useChatUnread(null, Boolean(user))
   const supportUnread = useSupportUnread(Boolean(user))
+  useWarmRoutes(APP_TAB_ROUTES, Boolean(user && pinUnlocked))
   if (!loading && !user) return <Redirect href="/auth/login" />
   if (!loading && user && !pinUnlocked) return <Redirect href="/pin" />
 
@@ -40,7 +43,7 @@ export default function AppTabs() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
+        ...tabMotion,
         // sceneContainerStyle is read at runtime by the tabs navigator; its typing was dropped in newer versions.
         ...({ sceneContainerStyle: hideTabBar
           ? { flex: 1, minHeight: 0, backgroundColor: colors.paper }
@@ -85,7 +88,13 @@ export default function AppTabs() {
         name="hub"
         listeners={{
           tabPress: (e) => {
-            // Reset nested hub stack and clear leftover [slug] params (Expo web → /hub?slug=…).
+            const p = pathname.replace(/\/+$/, "") || "/"
+            const atHubRoot = p === "/hub" || p === "/"
+            if (atHubRoot) return
+            const inHub =
+              p.startsWith("/hub/") || p === "/food" || p.startsWith("/food/") || p === "/mart" || p.startsWith("/mart/") || p === "/experts" || p.startsWith("/experts/")
+            if (!inHub) return
+            // Nested hub (line, store, product): Home resets to the grid without remounting when already there.
             e.preventDefault()
             router.replace(HOME_HREF)
           },

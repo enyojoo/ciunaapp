@@ -1,4 +1,5 @@
 import { usePathname, useRouter, type Href } from "expo-router"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { Grip, History, Home, Inbox } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
@@ -47,10 +48,12 @@ export function DesktopNav() {
             <Pressable
               key={item.id}
               style={[styles.navItem, active && styles.navItemActive]}
+              onHoverIn={() => prefetchRoute(item.href)}
+              onPressIn={() => prefetchRoute(item.href)}
               onPress={() => {
-                // Home must reset nested hub stack; replace avoids /hub?slug=… leftovers on web.
-                if (item.id === "home") router.replace(item.href)
-                else router.push(item.href)
+                if (active) return
+                // Tab roots replace so the sidebar does not stack history.
+                router.replace(item.href)
               }}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native"
 import { useRouter } from "expo-router"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { useTranslation } from "react-i18next"
 import { designColors } from "@ciuna/shared/design"
 import { onestFor } from "@/lib/fonts"
@@ -90,7 +91,16 @@ export function HomeSlider({ slides }: { slides: HomeSlide[] }) {
               const title = item.title ?? t(`home.slide.${item.id}.title`)
               const body = item.body ?? t(`home.slide.${item.id}.body`)
               return (
-                <Pressable disabled={!item.href} onPress={() => item.href && router.push(item.href as never)} style={[styles.slide, { width: page }]} accessible accessibilityRole={item.href ? "link" : undefined} accessibilityLabel={`${title}. ${body}`}>
+                <Pressable
+                  disabled={!item.href}
+                  onHoverIn={() => prefetchRoute(item.href)}
+                  onPressIn={() => prefetchRoute(item.href)}
+                  onPress={() => item.href && router.push(item.href as never)}
+                  style={[styles.slide, { width: page }]}
+                  accessible
+                  accessibilityRole={item.href ? "link" : undefined}
+                  accessibilityLabel={`${title}. ${body}`}
+                >
                   <Mark />
                   <Text style={styles.title}>{title}</Text>
                   <Text style={styles.body}>{body}</Text>

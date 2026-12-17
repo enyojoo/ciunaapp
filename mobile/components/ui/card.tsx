@@ -1,5 +1,6 @@
 import { type ReactNode } from "react"
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import type { Href } from "expo-router"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { colors, elevation, radius, space } from "@/lib/theme"
 
@@ -10,6 +11,7 @@ import { colors, elevation, radius, space } from "@/lib/theme"
 export function Card({
   children,
   onPress,
+  prefetch,
   elevated,
   padded = true,
   style,
@@ -17,6 +19,7 @@ export function Card({
 }: {
   children: ReactNode
   onPress?: () => void
+  prefetch?: string | Href | null
   elevated?: boolean
   padded?: boolean
   style?: StyleProp<ViewStyle>
@@ -25,7 +28,7 @@ export function Card({
   const body = [styles.card, elevated ? styles.raised : styles.flat, padded && styles.padded, style]
   if (!onPress) return <View style={body}>{children}</View>
   return (
-    <PressableScale onPress={onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={body}>
+    <PressableScale prefetch={prefetch} onPress={onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={body}>
       {children}
     </PressableScale>
   )

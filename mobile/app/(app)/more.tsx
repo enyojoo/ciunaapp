@@ -16,6 +16,7 @@ import { hasPin } from "@/lib/pin"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useBitbankerEligibility } from "@/lib/use-bitbanker-eligibility"
 import { colors, radius, space, type as typeSize } from "@/lib/theme"
+import { ACCOUNT_WARM_ROUTES, useWarmRoutes } from "@/lib/use-warm-routes"
 
 function RowIcon({ name, tint }: { name: IconName; tint?: string }) {
   return (
@@ -37,6 +38,7 @@ export default function AccountScreen() {
   const { data: eligibility, revalidate } = useBitbankerEligibility(user?.id)
 
   useFocusRevalidate(() => void revalidate())
+  useWarmRoutes(ACCOUNT_WARM_ROUTES)
 
   useEffect(() => {
     if (!user) return
@@ -81,7 +83,7 @@ export default function AccountScreen() {
 
       {/* Who you are, and whether you can send money yet. Tapping opens Profile. */}
       <View style={styles.identity}>
-        <PressableScale onPress={() => router.push("/profile")} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={name} style={styles.identityTap}>
+        <PressableScale prefetch="/profile" onPress={() => router.push("/profile")} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={name} style={styles.identityTap}>
           <Avatar name={name} size={56} uri={profile?.avatar_url} />
           <View style={styles.identityBody}>
             <AppText variant="title" numberOfLines={1}>
@@ -113,26 +115,27 @@ export default function AccountScreen() {
       ) : null}
 
       <ListGroup title={tApp("account.groupMoney", { defaultValue: "Money" })}>
-        <ListRow leading={<RowIcon name="account" />} title={t("more.recipients")} onPress={() => router.push("/recipients")} />
-        <ListRow leading={<RowIcon name="shield" />} title={tApp("limits.title", { defaultValue: "Limits" })} value={limitValue} onPress={() => router.push("/limits" as never)} />
+        <ListRow leading={<RowIcon name="account" />} title={t("more.recipients")} prefetch="/recipients" onPress={() => router.push("/recipients")} />
+        <ListRow leading={<RowIcon name="shield" />} title={tApp("limits.title", { defaultValue: "Limits" })} value={limitValue} prefetch="/limits" onPress={() => router.push("/limits" as never)} />
       </ListGroup>
 
       <ListGroup title={tApp("account.groupApp", { defaultValue: "App" })}>
         <RegionLanguageRow />
-        <ListRow leading={<RowIcon name="bell" />} title={tApp("more.notifications", { defaultValue: "Notifications" })} onPress={() => router.push("/notifications" as never)} />
+        <ListRow leading={<RowIcon name="bell" />} title={tApp("more.notifications", { defaultValue: "Notifications" })} prefetch="/notifications" onPress={() => router.push("/notifications" as never)} />
         <ListRow
           leading={<RowIcon name="lock" />}
           title={tApp("more.security", { defaultValue: "Security" })}
           value={pinSet ? tApp("security.on", { defaultValue: "On" }) : tApp("security.off", { defaultValue: "Off" })}
+          prefetch="/security"
           onPress={() => router.push("/security" as never)}
         />
-        <ListRow leading={<RowIcon name="heart" />} title={tApp("favourites.title", { defaultValue: "Favourites" })} onPress={() => router.push("/favourites" as never)} />
+        <ListRow leading={<RowIcon name="heart" />} title={tApp("favourites.title", { defaultValue: "Favourites" })} prefetch="/favourites" onPress={() => router.push("/favourites" as never)} />
       </ListGroup>
 
       <ListGroup title={tApp("account.groupHelp", { defaultValue: "Help" })}>
-        <ListRow leading={<RowIcon name="help" />} title={t("more.support")} onPress={() => router.push("/support")} />
-        <ListRow leading={<RowIcon name="gift" />} title={tApp("account.invite", { defaultValue: "Invite friends" })} value={inviteValue} onPress={() => router.push("/referrals")} />
-        <ListRow leading={<RowIcon name="document" />} title={t("more.legal", { defaultValue: "Legal" })} onPress={() => router.push("/legal" as never)} />
+        <ListRow leading={<RowIcon name="help" />} title={t("more.support")} prefetch="/support" onPress={() => router.push("/support")} />
+        <ListRow leading={<RowIcon name="gift" />} title={tApp("account.invite", { defaultValue: "Invite friends" })} value={inviteValue} prefetch="/referrals" onPress={() => router.push("/referrals")} />
+        <ListRow leading={<RowIcon name="document" />} title={t("more.legal", { defaultValue: "Legal" })} prefetch="/legal" onPress={() => router.push("/legal" as never)} />
       </ListGroup>
 
       {/* Log out stands alone at the end, red, and always asks first. */}

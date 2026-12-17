@@ -1,19 +1,16 @@
 import { Stack } from "expo-router"
+import { stackMotion } from "@/lib/stack-motion"
 import { colors } from "@/lib/theme"
 
 export default function ExpertsLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
-        gestureEnabled: true,
-        fullScreenGestureEnabled: true,
+        ...stackMotion,
         headerStyle: { backgroundColor: colors.paper },
         headerShadowVisible: false,
         headerTintColor: colors.text,
         headerBackButtonDisplayMode: "minimal",
-        contentStyle: { backgroundColor: colors.paper },
-        animationDuration: 180,
       }}
     >
       <Stack.Screen name="index" />

@@ -1,5 +1,6 @@
 import { type ReactNode } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
+import type { Href } from "expo-router"
 import { AppText } from "@/components/ui/app-text"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { onestFor } from "@/lib/fonts"
@@ -26,6 +27,7 @@ export function Button({
   fullWidth = true,
   haptics = true,
   accessibilityHint,
+  prefetch,
 }: {
   label: string
   onPress?: () => void
@@ -37,6 +39,7 @@ export function Button({
   fullWidth?: boolean
   haptics?: boolean
   accessibilityHint?: string
+  prefetch?: string | Href | null
 }) {
   const dimmed = disabled || busy
   // A disabled filled button turns neutral (grey fill, muted label) so it never reads as a faded call to action.
@@ -45,6 +48,7 @@ export function Button({
   const fg = neutral ? colors.muted : FG[variant]
   return (
     <PressableScale
+      prefetch={prefetch}
       onPress={onPress}
       disabled={dimmed}
       haptics={haptics && variant !== "ghost" && variant !== "dangerGhost"}

@@ -1,3 +1,4 @@
+import type { Href } from "expo-router"
 import { Button, type ButtonSize } from "@/components/ui/button"
 
 /**
@@ -11,6 +12,7 @@ export function PrimaryButton({
   disabled,
   variant = "primary",
   size,
+  prefetch,
 }: {
   label: string
   onPress?: () => void
@@ -18,6 +20,7 @@ export function PrimaryButton({
   disabled?: boolean
   variant?: "primary" | "secondary" | "ghost" | "danger"
   size?: ButtonSize
+  prefetch?: string | Href | null
 }) {
-  return <Button label={label} onPress={onPress} busy={busy} disabled={disabled} variant={variant === "danger" ? "dangerGhost" : variant} size={size} />
+  return <Button label={label} onPress={onPress} busy={busy} disabled={disabled} variant={variant === "danger" ? "dangerGhost" : variant} size={size} prefetch={prefetch} />
 }

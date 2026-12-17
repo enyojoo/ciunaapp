@@ -27,6 +27,12 @@ export function isOAuthCancelled(message: string | null): boolean {
   )
 }
 
+/** Cheap check so boot can skip OAuth parsing on ordinary launches. */
+export function urlMayBeAuthCallback(url: string | null | undefined): boolean {
+  if (!url) return false
+  return /[?&#](code|access_token|error)=/.test(url)
+}
+
 export function parseAuthCallbackUrl(url: string): {
   code: string | null
   accessToken: string | null

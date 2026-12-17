@@ -33,6 +33,7 @@ export function ListRow({
   leading,
   trailing,
   onPress,
+  prefetch,
   destructive,
   chevron,
   accessibilityLabel,
@@ -45,6 +46,7 @@ export function ListRow({
   leading?: ReactNode
   trailing?: ReactNode
   onPress?: () => void
+  prefetch?: string | null
   destructive?: boolean
   /** Defaults to true when the row is tappable. */
   chevron?: boolean
@@ -85,7 +87,7 @@ export function ListRow({
   )
   if (!onPress) return <View style={styles.row}>{content}</View>
   return (
-    <PressableScale onPress={onPress} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} style={styles.row}>
+    <PressableScale prefetch={prefetch} onPress={onPress} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} style={styles.row}>
       {content}
     </PressableScale>
   )

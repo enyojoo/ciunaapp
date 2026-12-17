@@ -20,6 +20,8 @@ import { updateHubCartItemQuantity, useHubCart } from "@/lib/hub-cart"
 import { useGuardedAdd } from "@/lib/use-guarded-add"
 import { useToast } from "@/components/toast-provider"
 import { FavouriteHeart } from "@/components/favourite-heart"
+import { prefetchRoute } from "@/lib/prefetch-route"
+import { hubProductDetailPath } from "@/lib/hub"
 
 export function ProductCard({
   product,
@@ -62,6 +64,8 @@ export function ProductCard({
   const hasMin = typeof min === "number" && Number.isFinite(min)
   const cartMode = Boolean(cartLineSlug) && !userInput && Boolean(product.vendor_id)
   const soldOut = Boolean(product.sold_out) || (product.stock_quantity != null && Number(product.stock_quantity) <= 0)
+  const detailHref = hubProductDetailPath(product.service_line_slug === "mart" ? "mart" : "food", product.id)
+  const warmDetail = () => prefetchRoute(detailHref)
 
   const { cart } = useHubCart(cartMode ? product.vendor_id : null)
   const cartItem = cart?.items.find((i) => i.hub_product_id === product.id) || null
@@ -218,7 +222,7 @@ export function ProductCard({
   return (
     <View style={[styles.hit, { width: catalogCardWidth(columns) }, style]}>
       <View style={styles.mediaBox} onLayout={(e) => setCardW(e.nativeEvent.layout.width)}>
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
+        <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title}>
           {media}
         </Pressable>
         {fab}
@@ -228,7 +232,7 @@ export function ProductCard({
           </View>
         ) : null}
       </View>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title} style={styles.info}>
+      <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title} style={styles.info}>
         <View style={styles.priceLine}>
           <Text style={styles.priceNow}>{priceText}</Text>
           {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}

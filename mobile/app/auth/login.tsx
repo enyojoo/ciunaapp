@@ -1,4 +1,5 @@
 import { Link, useRouter } from "expo-router"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
@@ -138,7 +139,13 @@ export default function LoginScreen() {
           trailing={<PasswordEye show={show} onToggle={() => setShow((s) => !s)} />}
         />
         <Link href="/auth/forgot-password" asChild>
-          <Pressable hitSlop={8} style={styles.forgot} accessibilityRole="link">
+          <Pressable
+            hitSlop={8}
+            style={styles.forgot}
+            accessibilityRole="link"
+            onHoverIn={() => prefetchRoute("/auth/forgot-password")}
+            onPressIn={() => prefetchRoute("/auth/forgot-password")}
+          >
             <Text style={styles.forgotText}>{t("auth.forgotPassword", { defaultValue: "Forgot password?" })}</Text>
           </Pressable>
         </Link>

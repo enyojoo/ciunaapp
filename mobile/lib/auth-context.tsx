@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState, Platform } from "react-native"
 import * as Linking from "expo-linking"
 import * as WebBrowser from "expo-web-browser"
-import * as AppleAuthentication from "expo-apple-authentication"
 import type { User } from "@supabase/supabase-js"
 import { supabase, clearInvalidPersistedAuthSession } from "./supabase"
 import i18n, { setAppLocale, type AppLocale, SUPPORTED_LOCALES } from "./i18n"
@@ -17,6 +16,7 @@ import {
   OAUTH_INCOMPLETE,
   oauthRedirectsMatch,
   parseAuthCallbackUrl,
+  urlMayBeAuthCallback,
 } from "./oauth-callback"
 import { getOAuthRedirectUri, getWebsiteOAuthBounceUri } from "./oauth-redirect"
 import { isExpoGo } from "./expo-go"
@@ -97,19 +97,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     const sameUser = appliedUserId.current === sessionUser.id
-    const [{ data }, locked] = await Promise.all([
-      supabase.from("users").select("*").eq("id", sessionUser.id).maybeSingle(),
-      sameUser ? Promise.resolve(null) : hasPin(sessionUser.id),
-    ])
-    const row = data as Profile | null
-    const pref = row?.preferred_language
-    if (pref && (SUPPORTED_LOCALES as readonly string[]).includes(pref) && i18n.language.split("-")[0] !== pref) {
-      await setAppLocale(pref)
-    }
+    const locked = sameUser ? null : await hasPin(sessionUser.id)
     appliedUserId.current = sessionUser.id
-    setProfile(row)
     if (!sameUser) setPinUnlocked(!locked)
     setUser(sessionUser)
+    void supabase
+      .from("users")
+      .select("*")
+      .eq("id", sessionUser.id)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        if (appliedUserId.current !== sessionUser.id) return
+        const row = data as Profile | null
+        setProfile(row)
+        const pref = row?.preferred_language
+        if (pref && (SUPPORTED_LOCALES as readonly string[]).includes(pref) && (i18n.language || "en").split("-")[0] !== pref) {
+          await setAppLocale(pref)
+        }
+      })
   }, [])
 
   const consumeOAuthCallback = useCallback(async (url: string): Promise<boolean> => {
@@ -155,19 +160,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const linkSub = Linking.addEventListener("url", (event) => {
       void consumeOAuthCallback(event.url)
     })
-    supabase.auth.getSession().then(async () => {
-      await clearInvalidPersistedAuthSession()
-      const initialUrl = await Linking.getInitialURL()
-      if (initialUrl) await consumeOAuthCallback(initialUrl)
-      if (Platform.OS === "web" && typeof window !== "undefined") {
-        await consumeOAuthCallback(window.location.href)
+    void (async () => {
+      const [sessionResult, initialUrl] = await Promise.all([supabase.auth.getSession(), Linking.getInitialURL()])
+      if (sessionResult.error) await clearInvalidPersistedAuthSession()
+      const webHref = Platform.OS === "web" && typeof window !== "undefined" ? window.location.href : null
+      let consumedOAuth = false
+      if (urlMayBeAuthCallback(initialUrl)) {
+        consumedOAuth = (await consumeOAuthCallback(initialUrl as string)) || consumedOAuth
       }
-      const latest = await supabase.auth.getSession()
+      if (urlMayBeAuthCallback(webHref)) {
+        consumedOAuth = (await consumeOAuthCallback(webHref as string)) || consumedOAuth
+      }
+      const latest = consumedOAuth ? await supabase.auth.getSession() : sessionResult
       if (!mounted) return
-      void applySessionUser(latest.data.session?.user ?? null).finally(() => {
+      try {
+        await applySessionUser(latest.data.session?.user ?? null)
+      } finally {
         if (mounted) setLoading(false)
-      })
-    })
+      }
+    })()
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       void applySessionUser(session?.user ?? null)
     })
@@ -298,6 +309,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     if (Platform.OS === "ios") {
       try {
+        const AppleAuthentication = await import("expo-apple-authentication")
         const available = await AppleAuthentication.isAvailableAsync()
         if (!available) return signInWithOAuth("apple")
         const credential = await AppleAuthentication.signInAsync({

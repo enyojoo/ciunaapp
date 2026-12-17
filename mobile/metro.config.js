@@ -15,6 +15,22 @@ const workspaceRoot = path.resolve(projectRoot, "..")
 
 const config = getDefaultConfig(projectRoot)
 
+const previousGetTransformOptions = config.transformer?.getTransformOptions
+config.transformer = config.transformer || {}
+config.transformer.getTransformOptions = async (entryPoints, options, getDependencies) => {
+  const previous = previousGetTransformOptions
+    ? await previousGetTransformOptions(entryPoints, options, getDependencies)
+    : {}
+  return {
+    ...previous,
+    transform: {
+      experimentalImportSupport: false,
+      ...(previous.transform || {}),
+      inlineRequires: true,
+    },
+  }
+}
+
 try {
   const rootPkgPath = path.join(workspaceRoot, "package.json")
   if (fs.existsSync(rootPkgPath)) {

@@ -64,6 +64,7 @@ export function Tile({
   iconUrl,
   slug,
   onPress,
+  prefetch,
   disabled,
   soon,
 }: {
@@ -72,6 +73,7 @@ export function Tile({
   iconUrl?: string | null
   slug?: string
   onPress?: () => void
+  prefetch?: string | null
   disabled?: boolean
   /** Badge text for a line that is not open yet: the tile shows dashed and quiet and does nothing. */
   soon?: string
@@ -106,7 +108,7 @@ export function Tile({
   )
   if (!onPress || disabled || soon) return inner
   return (
-    <PressableScale onPress={onPress} haptics style={styles.press} accessibilityRole="button" accessibilityLabel={description ? `${title}. ${description}` : title}>
+    <PressableScale prefetch={prefetch} onPress={onPress} haptics style={styles.press} accessibilityRole="button" accessibilityLabel={description ? `${title}. ${description}` : title}>
       {inner}
     </PressableScale>
   )

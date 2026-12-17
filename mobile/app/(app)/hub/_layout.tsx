@@ -1,5 +1,6 @@
 import { Stack } from "expo-router"
 import { sheetOptions } from "@/lib/sheet-options"
+import { stackMotion } from "@/lib/stack-motion"
 import { colors } from "@/lib/theme"
 
 export const unstable_settings = {
@@ -10,11 +11,7 @@ export default function HubStack() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
-        gestureEnabled: true,
-        fullScreenGestureEnabled: true,
-        contentStyle: { backgroundColor: colors.paper },
-        animationDuration: 180,
+        ...stackMotion,
         headerStyle: { backgroundColor: colors.paper },
         headerShadowVisible: false,
         headerTintColor: colors.text,

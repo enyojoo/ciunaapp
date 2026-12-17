@@ -4,6 +4,7 @@ import "../global.css"
 import "@/lib/web-crypto"
 import { useFonts } from "expo-font"
 import { Stack, useRouter } from "expo-router"
+import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
@@ -22,11 +23,16 @@ import { ExternalLinkProvider } from "@/lib/external-link"
 import { installErrorReporting, reportClientError } from "@/lib/error-reporting"
 import { BackButton } from "@/components/ui/back-button"
 import { fontFiles, installOnestEverywhere, onestFor } from "@/lib/fonts"
-import { hydrateLocale } from "@/lib/i18n"
+import i18n, { hydrateLocale } from "@/lib/i18n"
 import { ResponsiveLayoutProvider } from "@/lib/responsive-layout"
+import { stackMotion } from "@/lib/stack-motion"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 installErrorReporting()
+
+if (Platform.OS !== "web") {
+  void SplashScreen.preventAutoHideAsync()
+}
 
 /** Shown by the router when a screen throws while rendering; the error is reported and the user can retry. */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
@@ -43,6 +49,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 }
 
 installOnestEverywhere()
+void i18n.isInitialized
 
 /** The design's Back control inside native stack headers. */
 function StackBack() {
@@ -59,6 +66,16 @@ export default function RootLayout() {
   useEffect(() => {
     void hydrateLocale()
   }, [])
+
+  useEffect(() => {
+    if (Platform.OS === "web") return
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync()
+      return
+    }
+    const t = setTimeout(() => void SplashScreen.hideAsync(), 3000)
+    return () => clearTimeout(t)
+  }, [fontsLoaded, fontError])
 
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return
@@ -79,8 +96,9 @@ export default function RootLayout() {
     }
   }, [])
 
-  if (!fontsLoaded && !fontError) {
-    return <View style={styles.fontGate} />
+  // Web paints immediately (system font until Onest arrives). Native keeps the splash until the faces load.
+  if (Platform.OS !== "web" && !fontsLoaded && !fontError) {
+    return null
   }
 
   return (
@@ -98,8 +116,7 @@ export default function RootLayout() {
                     <View style={styles.navRoot}>
                     <Stack
                       screenOptions={{
-                        headerShown: false,
-                        contentStyle: { backgroundColor: colors.paper },
+                        ...stackMotion,
                         headerStyle: { backgroundColor: colors.paper },
                         headerShadowVisible: false,
                         headerTintColor: colors.text,
@@ -107,7 +124,6 @@ export default function RootLayout() {
                         headerLeft: () => <StackBack />,
                         headerTitleStyle: { fontSize: 17, fontWeight: "normal", color: colors.text, fontFamily: onestFor("600") },
                         headerTitleAlign: "center",
-                        animationDuration: 180,
                         // Screens that show a header get the native one (system back, swipe, iOS glass). Screens with a
                         // cover photo or custom actions draw `NavBar` themselves and keep headerShown off.
                       }}
@@ -189,5 +205,4 @@ const styles = StyleSheet.create({
     minHeight: 0,
     height: Platform.OS === "web" ? "100%" : undefined,
   },
-  fontGate: { flex: 1, backgroundColor: colors.paper },
 })

@@ -1,7 +1,9 @@
 import { type ReactNode } from "react"
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native"
+import type { Href } from "expo-router"
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated"
 import { haptic } from "@/lib/haptics"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { motion } from "@/lib/theme"
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -15,13 +17,15 @@ export type PressableScaleProps = Omit<PressableProps, "style" | "children"> & {
   scaleTo?: number
   /** Fire a light haptic on press. Default off; buttons turn it on. */
   haptics?: boolean
+  /** Warm this route on press-in / hover so the next screen is already bundled. */
+  prefetch?: string | Href | null
 }
 
 /**
  * Pressable that settles to a smaller scale while held. Respects reduced motion (no scale, opacity only).
  * Use it for cards, tiles and rows; buttons use it through `Button`.
  */
-export function PressableScale({ children, style, scaleTo = motion.pressScale, haptics, onPressIn, onPressOut, onPress, ...rest }: PressableScaleProps) {
+export function PressableScale({ children, style, scaleTo = motion.pressScale, haptics, prefetch, onPressIn, onPressOut, onPress, onHoverIn, ...rest }: PressableScaleProps) {
   const scale = useSharedValue(1)
   const pressed = useSharedValue(0)
   const reduced = useReducedMotion()
@@ -34,7 +38,12 @@ export function PressableScale({ children, style, scaleTo = motion.pressScale, h
         if (haptics) haptic.light()
         onPress?.(e)
       }}
+      onHoverIn={(e) => {
+        prefetchRoute(prefetch)
+        onHoverIn?.(e)
+      }}
       onPressIn={(e) => {
+        prefetchRoute(prefetch)
         if (!reduced) scale.value = withSpring(scaleTo, SPRING)
         pressed.value = 1
         onPressIn?.(e)

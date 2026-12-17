@@ -23,7 +23,7 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
   const { t } = useTranslation("common")
   const { profile } = useAuth()
   const [open, setOpen] = useState(false)
-  const current = (i18n.language.split("-")[0] || "en") as AppLocale
+  const current = ((i18n.language || "en").split("-")[0] || "en") as AppLocale
 
   const changeLang = async (lng: AppLocale) => {
     await setAppLocale(lng)
@@ -71,7 +71,7 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
 export function LanguageChip() {
   const { t } = useTranslation("common")
   const [open, setOpen] = useState(false)
-  const current = (i18n.language.split("-")[0] || "en") as AppLocale
+  const current = ((i18n.language || "en").split("-")[0] || "en") as AppLocale
   return (
     <>
       <Pressable

@@ -23,8 +23,8 @@ export default function WelcomeScreen() {
   const router = useRouter()
   const [regionOpen, setRegionOpen] = useState(false)
 
-  const onContinue = async () => {
-    await markWelcomeSeen()
+  const onContinue = () => {
+    void markWelcomeSeen()
     router.push("/auth/login")
   }
 
@@ -33,7 +33,7 @@ export default function WelcomeScreen() {
       <AuthFrame
         hasOwnLogo
         footer={
-        <PrimaryButton size="lg" label={t("auth.welcome.continue", { defaultValue: "Continue" })} onPress={() => void onContinue()} />
+        <PrimaryButton size="lg" prefetch="/auth/login" label={t("auth.welcome.continue", { defaultValue: "Continue" })} onPress={onContinue} />
         }
       >
         <View style={styles.page}>

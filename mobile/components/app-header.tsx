@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "./avatar"
@@ -26,6 +26,7 @@ export function AppHeader() {
         {/* Static style: a function style on Pressable is dropped by NativeWind on native, which stacked the icon
             over the label with no pill. */}
         <PressableScale
+          prefetch="/search"
           onPress={() => router.push("/search" as never)}
           accessibilityRole="search"
           accessibilityLabel={t("search.placeholder", { defaultValue: "Search" })}
@@ -35,6 +36,7 @@ export function AppHeader() {
           <Icon name="search" size={20} color={colors.text} />
         </PressableScale>
         <PressableScale
+          prefetch="/referrals"
           onPress={() => router.push("/referrals")}
           haptics
           accessibilityRole="button"
@@ -47,7 +49,8 @@ export function AppHeader() {
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </Text>
         </PressableScale>
-        <Pressable
+        <PressableScale
+          prefetch="/profile"
           onPress={() => router.push("/profile")}
           accessibilityRole="button"
           accessibilityLabel={t("dashboard.profileAria", { defaultValue: "Your profile" })}
@@ -59,7 +62,7 @@ export function AppHeader() {
             size={36}
             uri={profile?.avatar_url}
           />
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   )

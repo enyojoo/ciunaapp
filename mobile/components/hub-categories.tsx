@@ -41,7 +41,7 @@ export function HubCategoryGrid({ line, counts }: { line: HubLine; counts: Map<s
         const n = counts.get(c.id) || 0
         const sub = n > 0 ? t("hub.cat.productCount", { count: n }) : t("experts.cat.soon", { defaultValue: "Coming soon" })
         return (
-          <PressableScale key={c.id} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${name}. ${sub}`} style={styles.tile}>
+          <PressableScale key={c.id} prefetch={hubCategoryPath(line, c.id)} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${name}. ${sub}`} style={styles.tile}>
             <View style={[styles.tileIcon, { backgroundColor: c.bg }]}>
               <Icon name={c.icon} size={20} color={c.fg} />
             </View>
@@ -78,7 +78,7 @@ export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<st
       {visible(line, counts).map((c) => {
         const name = t(`hub.cat.${line}.${c.id}`)
         return (
-          <PressableScale key={c.id} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.96} accessibilityRole="button" accessibilityLabel={name} style={rowStyles.item}>
+          <PressableScale key={c.id} prefetch={hubCategoryPath(line, c.id)} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.96} accessibilityRole="button" accessibilityLabel={name} style={rowStyles.item}>
             <View style={[rowStyles.circle, { backgroundColor: c.bg }]}>
               <Icon name={c.icon} size={24} color={c.fg} />
             </View>

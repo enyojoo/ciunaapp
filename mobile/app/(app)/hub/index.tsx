@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { HOME_WARM_ROUTES, useWarmRoutes } from "@/lib/use-warm-routes"
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -43,6 +44,7 @@ export default function HomeScreen() {
 
   useFocusRevalidate(revalidate)
   useRevalidateOnForeground(revalidate)
+  useWarmRoutes(HOME_WARM_ROUTES)
 
   const open = (line: HubServiceLineRow) => {
     const href = lineHref(line)
@@ -97,7 +99,7 @@ export default function HomeScreen() {
                   const { title, shortDescription } = hubServiceLineTileCopy(line, t, i18n.language)
                   return (
                     <View key={line.id} style={styles.cell}>
-                      <Tile title={title} description={shortDescription} slug={line.slug} onPress={() => open(line)} />
+                      <Tile title={title} description={shortDescription} slug={line.slug} prefetch={lineHref(line)} onPress={() => open(line)} />
                     </View>
                   )
                 })}

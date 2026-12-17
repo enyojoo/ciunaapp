@@ -17,6 +17,12 @@ export default function Root({ children }: { children: ReactNode }) {
               html, body { margin: 0; background-color: #FAFAF8; }
               #root { display: flex; flex-direction: column; min-height: 100%; }
               #root > * { flex: 1; min-height: 100%; width: 100%; }
+              #ciuna-boot {
+                position: fixed; inset: 0; z-index: 2147483646;
+                background: #FAFAF8;
+                pointer-events: none;
+              }
+              body:has(#root *) #ciuna-boot { display: none; }
               /* Keyboard focus: a 3px primary ring on every control, including Pressable (role=button) and links. */
               :focus-visible { outline: 3px solid #CD4B0E; outline-offset: 2px; }
               input:focus-visible, textarea:focus-visible { outline-offset: 0; }
@@ -27,7 +33,10 @@ export default function Root({ children }: { children: ReactNode }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <div id="ciuna-boot" aria-hidden="true" />
+        {children}
+      </body>
     </html>
   )
 }

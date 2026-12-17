@@ -1,6 +1,7 @@
 import { type ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { Link, useRouter, type Href } from "expo-router"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { Eye, EyeOff, HelpCircle } from "lucide-react-native"
 import { BackButton } from "@/components/ui/back-button"
 import { useTranslation } from "react-i18next"
@@ -175,7 +176,12 @@ export function AuthFooter({ prompt, href, action, replace, tight }: { prompt: s
     <View style={[styles.footer, tight && styles.footerTight]}>
       <Text style={styles.footerMuted}>{prompt} </Text>
       <Link href={href} replace={replace} asChild>
-        <Pressable hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} accessibilityRole="link">
+        <Pressable
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+          accessibilityRole="link"
+          onHoverIn={() => prefetchRoute(href)}
+          onPressIn={() => prefetchRoute(href)}
+        >
           <Text style={styles.footerLink}>{action}</Text>
         </Pressable>
       </Link>

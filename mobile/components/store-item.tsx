@@ -1,5 +1,7 @@
 import { Highlighted } from "@/components/highlight"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { PressableScale } from "@/components/ui/pressable-scale"
+import { hubMarketplaceVendorPath } from "@/lib/hub"
+import { StyleSheet, Text, View } from "react-native"
 import { Image } from "expo-image"
 import { MapPin, Star } from "lucide-react-native"
 import { VerifiedBadge } from "@/components/verified-badge"
@@ -21,11 +23,12 @@ export function StoreChip({
   onPress: () => void
 }) {
   const { t } = useTranslation("app")
+  const href = hubMarketplaceVendorPath(vendor.service_line_slug || "food", vendor.slug)
   return (
     <View style={styles.stripHit}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={vendor.name}>
+      <PressableScale prefetch={href} onPress={onPress} accessibilityRole="button" accessibilityLabel={vendor.name}>
         <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} compact />
-      </Pressable>
+      </PressableScale>
       <FavouriteHeart type="vendor" id={vendor.id} />
     </View>
   )
@@ -42,11 +45,12 @@ export function StoreGridCard({
   rail?: boolean
 }) {
   const { t } = useTranslation("app")
+  const href = hubMarketplaceVendorPath(vendor.service_line_slug || "food", vendor.slug)
   return (
     <View style={rail ? styles.railHit : styles.gridHit}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={vendor.name}>
+      <PressableScale prefetch={href} onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={vendor.name}>
         <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} showLocation />
-      </Pressable>
+      </PressableScale>
       <FavouriteHeart type="vendor" id={vendor.id} />
     </View>
   )

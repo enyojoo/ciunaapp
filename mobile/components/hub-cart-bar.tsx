@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
+import { PressableScale } from "@/components/ui/pressable-scale"
 import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
@@ -33,7 +34,8 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
 
   return (
     <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]} pointerEvents="box-none">
-      <Pressable
+      <PressableScale
+        prefetch={hubCartPath(lineSlug)}
         onPress={() => router.push(hubCartPath(lineSlug) as never)}
         style={styles.bar}
         accessibilityRole="button"
@@ -42,7 +44,7 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
         <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
         <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
         {currency ? <Text style={styles.amount} numberOfLines={1}>{formatMoney(subtotal, currency)}</Text> : <View />}
-      </Pressable>
+      </PressableScale>
     </View>
   )
 }

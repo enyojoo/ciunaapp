@@ -36,7 +36,13 @@ export function NowSection({ rows }: { rows: CombinedTransaction[] }) {
           const amount = tx.send_amount ?? tx.total_amount
           const title = transactionTitle(tx, t as never)
           return (
-            <Card key={tx.transaction_id} onPress={() => router.push(`/orders/${String(tx.transaction_id).toLowerCase()}` as never)} accessibilityLabel={title} style={styles.card}>
+            <Card
+              key={tx.transaction_id}
+              prefetch={`/orders/${String(tx.transaction_id).toLowerCase()}`}
+              onPress={() => router.push(`/orders/${String(tx.transaction_id).toLowerCase()}` as never)}
+              accessibilityLabel={title}
+              style={styles.card}
+            >
               <IconWell tone="primary" size={44}>
                 <Icon name={iconFor(tx)} size={22} color={colors.primaryText} />
               </IconWell>

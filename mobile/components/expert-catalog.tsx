@@ -1,5 +1,5 @@
 import { Highlighted } from "@/components/highlight"
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
 import { useRouter } from "expo-router"
 import { VerifiedBadge } from "@/components/verified-badge"
@@ -71,6 +71,7 @@ export function ExpertFeaturedChip({ expert, grid }: { expert: ExpertProfile; gr
   return (
     <View style={grid ? styles.featGrid : styles.featHit}>
       <PressableScale
+        prefetch={expertProfilePath(expert)}
         onPress={() => router.push(expertProfilePath(expert) as never)}
         scaleTo={0.97}
         accessibilityRole="button"
@@ -133,8 +134,10 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
     : null
   return (
     <View style={[styles.gridHit, { width: catalogCardWidth(directoryColumns) }]}>
-    <Pressable
+    <PressableScale
+      prefetch={expertProfilePath(expert)}
       onPress={() => { onBeforeNavigate?.(); router.push(expertProfilePath(expert) as never) }}
+      scaleTo={0.97}
       accessibilityRole="button"
       accessibilityLabel={expert.display_name}
     >
@@ -172,7 +175,7 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
           </Text>
         </View>
       </View>
-    </Pressable>
+    </PressableScale>
     <FavouriteHeart type="expert" id={expert.id} />
     </View>
   )
@@ -216,7 +219,7 @@ export function ExpertServiceCard({
 
   return (
     <View style={[styles.svcHit, { width: catalogCardWidth(columns) }, style]}>
-      <PressableScale onPress={openDetail} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcCard}>
+      <PressableScale prefetch={expertServicePath(service.id)} onPress={openDetail} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcCard}>
         <View style={[styles.svcMedia, { backgroundColor: cat.bg }]}>
           <View style={styles.svcGlyph} pointerEvents="none">
             <Icon name={cat.icon} size={64} color={cat.fg} strokeWidth={1.5} />

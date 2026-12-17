@@ -29,6 +29,7 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useLocationCity, useLocationFilter } from "@/lib/location"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
 import { CommunityChips } from "@/components/community-chips"
+import { prefetchRoute } from "@/lib/prefetch-route"
 import { FiltersControl, NO_FILTERS, applyStoreFilters, type CatalogFilters } from "@/components/catalog-filters"
 import { HubCategoryRow, useHubCategoryCounts } from "@/components/hub-categories"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
@@ -125,7 +126,14 @@ export default function HubLineCatalog() {
         <View style={styles.storesBlock}>
           <View style={styles.storesHead}>
             <Text style={styles.storesTitle}>{cityName ? t("hub.storesFor", { city: cityName, defaultValue: "Stores for {{city}}" }) : t("hub.marketplaceStoresHeading", { defaultValue: "Stores" })}</Text>
-            <Pressable onPress={() => router.push(hubMarketplaceStoresPath(line) as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button">
+            <Pressable
+              onHoverIn={() => prefetchRoute(hubMarketplaceStoresPath(line))}
+              onPressIn={() => prefetchRoute(hubMarketplaceStoresPath(line))}
+              onPress={() => router.push(hubMarketplaceStoresPath(line) as never)}
+              hitSlop={8}
+              style={styles.seeAllHit}
+              accessibilityRole="button"
+            >
               <Text style={styles.seeAll}>{t("hub.allStores", { defaultValue: "All Stores" })}</Text>
               <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
             </Pressable>
@@ -140,7 +148,14 @@ export default function HubLineCatalog() {
       {marketplace ? (
         <View style={[styles.storesHead, { marginTop: 8 }]}>
           <Text style={styles.storesTitle}>{t("hub.marketplaceProductsHeading", { defaultValue: "Products" })}</Text>
-          <Pressable onPress={() => router.push(hubMarketplaceProductsPath(line) as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button">
+          <Pressable
+            onHoverIn={() => prefetchRoute(hubMarketplaceProductsPath(line))}
+            onPressIn={() => prefetchRoute(hubMarketplaceProductsPath(line))}
+            onPress={() => router.push(hubMarketplaceProductsPath(line) as never)}
+            hitSlop={8}
+            style={styles.seeAllHit}
+            accessibilityRole="button"
+          >
             <Text style={styles.seeAll}>{t("hub.allProducts", { defaultValue: "All Products" })}</Text>
             <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
           </Pressable>
