@@ -1,6 +1,6 @@
 # Changes
 
-Newest first. Add an entry here in the same commit as any change to the design system, or to a screen that no longer matches its card.
+Hand-written highlights, newest first. The full list of changes on the Changelog page comes from git and needs no upkeep.
 
 ## December 23, 2026
 
@@ -8,6 +8,7 @@ Newest first. Add an entry here in the same commit as any change to the design s
 - **Same colours in the apps.** The token generator now reads this folder's `tokens.json`. The generated app files did not change.
 - **Sidebar** grouped into collapsible sections with sub-groups.
 - **This page:** change history and what is built in the code.
+- **Arranged delivery:** the customer now gets a push when the seller changes the details.
 
 ## December 14 to 23, 2026: Seller
 

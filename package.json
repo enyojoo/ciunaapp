@@ -30,7 +30,7 @@
     "dev:mobile:web": "npm run web -w mobile",
     "export:mobile:web": "npm run export:web -w mobile",
     "sync:rates:debug": "npm run sync:debug -w @ciuna/rate-sync --",
-    "design:viewer": "node design-system/scripts/build-cards.mjs && python3 -m http.server 4871 -d design-system",
+    "design:viewer": "node design-system/scripts/serve.mjs",
     "test:seller": "playwright test --project=seller-375 --project=seller-768 --project=seller-1280",
     "locales:keys": "node scripts/check-missing-keys.mjs",
     "design:hex": "node scripts/check-hex.mjs",

@@ -1,5 +1,6 @@
 {
  "checked": "December 23, 2026",
+ "commit": "a718f99e",
  "cards": [
   {
    "card": "Amount",
@@ -249,9 +250,9 @@
   },
   {
    "card": "MobileOrderDelivery",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/delivery-request-card.tsx",
-   "note": "Updates to arranged delivery send no push: delivery_updated is missing from ORDER_PUSH_KINDS in api/lib/push-events.ts."
+   "note": ""
   },
   {
    "card": "MobileOrderHelp",

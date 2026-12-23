@@ -33,6 +33,7 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 .area{background:var(--plate);border-radius:16px;padding:14px 18px;margin-top:10px}.area summary{cursor:pointer;display:grid;grid-template-columns:160px 1fr 200px;gap:16px;align-items:center}.area summary small{color:var(--ink-2)}.area table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.area td{border-top:1px solid var(--hairline);padding:8px 10px 8px 0;vertical-align:top}.area a{cursor:pointer;font-weight:650;text-decoration:underline}
 .built-line{margin:-10px 0 18px;font-size:13px;color:var(--ink-2)}.built-line code{background:var(--plate-quiet);padding:2px 6px;border-radius:6px}
 @media (max-width:760px){.area summary{grid-template-columns:1fr}}
+.pill.stale{background:var(--plate-quiet);color:var(--ink-2);margin-top:4px}.log{list-style:none;padding:0;margin:0}.log li{padding:8px 0;border-top:1px solid var(--hairline)}.tag{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:var(--plate-quiet);font-size:11px;color:var(--ink-2)}.new{font-size:13px;color:var(--ink-2)}
 </style></head><body>
 <aside id="nav"><header><div id="logo"></div><input id="q" placeholder="Search components" autocomplete="off"></header><div id="navlist"></div></aside>
 <main id="main"><div class="wrap" id="view"></div></main>
@@ -41,8 +42,8 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 <script src="components/bundle.js"></script>
 <script>
 var D, view = document.getElementById('view'), list = document.getElementById('navlist');
-var S = { cards: [] };
-Promise.all([fetch('cards.json').then(function (r) { return r.json(); }), fetch('build-status.json').then(function (r) { return r.ok ? r.json() : S; }).catch(function () { return S; })]).then(function (d) { D = d[0]; S = d[1]; init(); });
+var S = { cards: [] }, H = { entries: [], stale: [] };
+Promise.all([fetch('cards.json').then(function (r) { return r.json(); }), fetch('build-status.json').then(function (r) { return r.ok ? r.json() : S; }).catch(function () { return S; }), fetch('history.json').then(function (r) { return r.ok ? r.json() : H; }).catch(function () { return H; })]).then(function (d) { D = d[0]; S = d[1]; H = d[2]; init(); });
 ReactDOM.createRoot(document.getElementById('logo')).render(React.createElement(Ciuna.Logo, { height: 26 }));
 function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
 // Sidebar: section, then sub-group, then pages. A card listed nowhere shows under "Other" in the section its @dsCard group points to.
@@ -171,11 +172,22 @@ function fit(host, fr, w, hh) { var s = Math.min(1, host.clientWidth / w); fr.st
 var STATUS = { built: 'Built', partial: 'Partly built', 'not-built': 'Not built' };
 function statusOf(n) { return S.cards.filter(function (x) { return x.card === n; })[0]; }
 function pill(s) { return '<span class="pill ' + s + '">' + STATUS[s] + '</span>'; }
+function isStale(n) { return H.stale.indexOf(n) >= 0; }
+function stalePill(n) { return isStale(n) ? ' <span class="pill stale">Changed since checked</span>' : ''; }
+// Commits from git, grouped by day. Everything beyond the first two weeks is folded away.
+function activity() {
+  if (!H.entries.length) return '<p class="sub">Start the viewer with <code>npm run design:viewer</code> to see changes from the codebase.</p>';
+  var days = [];
+  H.entries.forEach(function (e) { var d = days[days.length - 1]; if (!d || d.date !== e.date) days.push(d = { date: e.date, list: [] }); d.list.push(e); });
+  function items(label, list) { return ['card', 'screen'].map(function (k) { var names = list.filter(function (i) { return i.kind === k; }).map(function (i) { return i.name; }); return names.length ? '<div class="new"><b>' + label + ' ' + k + (names.length > 1 ? 's' : '') + ':</b> ' + esc(names.slice(0, 12).join(', ')) + (names.length > 12 ? ' and ' + (names.length - 12) + ' more' : '') + '</div>' : ''; }).join(''); }
+  function day(d) { return '<h3>' + (d.date ? new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Now') + '</h3><ul class="log">' + d.list.map(function (e) { return '<li><div>' + esc(e.title) + ' ' + e.areas.map(function (a) { return '<span class="tag">' + a + '</span>'; }).join('') + '</div>' + items('New', e.added) + items('Removed', e.removed) + '</li>'; }).join('') + '</ul>'; }
+  return days.slice(0, 5).map(day).join('') + (days.length > 5 ? '<details><summary>Earlier</summary>' + days.slice(5).map(day).join('') + '</details>' : '');
+}
 function changelog() {
   var rows = [], total = { built: 0, partial: 0, 'not-built': 0, n: 0 };
   tree().forEach(function (sec) {
     var t = { built: 0, partial: 0, 'not-built': 0, n: 0 }, open = [];
-    sec.subs.forEach(function (x) { x.items.forEach(function (it) { var st = it.r.indexOf('c/') === 0 && statusOf(it.r.slice(2)); if (!st) return; t[st.status]++; t.n++; total[st.status]++; total.n++; if (st.status !== 'built') open.push([it, st]); }); });
+    sec.subs.forEach(function (x) { x.items.forEach(function (it) { var st = it.r.indexOf('c/') === 0 && statusOf(it.r.slice(2)); if (!st) return; t[st.status]++; t.n++; total[st.status]++; total.n++; if (st.status !== 'built' || isStale(st.card)) open.push([it, st]); }); });
     if (t.n) rows.push({ name: sec.name, t: t, open: open });
   });
   function bar(t) { return '<div class="bar"><i class="built" style="flex:' + t.built + '"></i><i class="partial" style="flex:' + t.partial + '"></i><i class="not-built" style="flex:' + t['not-built'] + '"></i></div>'; }
@@ -183,16 +195,16 @@ function changelog() {
   var full = total.n && total.built === total.n;
   view.innerHTML = '<h1 class="t">Changelog</h1><p class="sub">Is the design system built in the codebase, and what has changed.</p>' +
     '<div class="doc" style="margin-top:0"><h2 style="margin-top:0">' + (full ? 'Yes, it is fully built' : 'Not fully built') + '</h2><p>' + (total.n ? '<b>' + total.built + ' of ' + total.n + '</b> cards are built as described. ' + total.partial + ' are partly built and ' + total['not-built'] + ' are not built.' : 'No build status recorded yet.') + '</p>' + bar(total) +
-    '<p class="sub" style="margin:10px 0 0;font-size:13px">Checked ' + esc(S.checked || '') + ' by reading the code. It was not tested by running every screen. Recorded in <code>build-status.json</code>.</p></div>' +
+    '<p class="sub" style="margin:10px 0 0;font-size:13px">Checked ' + esc(S.checked || '') + ' by reading the code. It was not tested by running every screen. Recorded in <code>build-status.json</code>.' + (H.stale.length ? ' <b>' + H.stale.length + ' cards have changed since</b> and need checking again.' : '') + '</p></div>' +
     rows.map(function (r) {
-      return '<details class="area"><summary><b>' + r.name + '</b><small>' + counts(r.t) + '</small>' + bar(r.t) + '</summary>' + (r.open.length ? '<table>' + r.open.map(function (o) { return '<tr><td><a data-r="' + o[0].r + '">' + esc(o[0].label) + '</a></td><td>' + pill(o[1].status) + '</td><td>' + esc(o[1].note) + '</td></tr>'; }).join('') + '</table>' : '<p class="sub" style="margin:8px 0">Everything here is built.</p>') + '</details>';
-    }).join('') + '<h2 style="margin:32px 0 0">What changed</h2><div id="log"></div>';
+      return '<details class="area"><summary><b>' + r.name + '</b><small>' + counts(r.t) + '</small>' + bar(r.t) + '</summary>' + (r.open.length ? '<table>' + r.open.map(function (o) { return '<tr><td><a data-r="' + o[0].r + '">' + esc(o[0].label) + '</a></td><td>' + pill(o[1].status) + stalePill(o[1].card) + '</td><td>' + esc(o[1].note) + '</td></tr>'; }).join('') + '</table>' : '<p class="sub" style="margin:8px 0">Everything here is built.</p>') + '</details>';
+    }).join('') + '<h2 style="margin:32px 0 0">Highlights</h2><div id="log"></div><h2 style="margin:32px 0 0">Every change</h2><p class="sub">Read from the codebase each time this page loads.</p><div class="doc" style="margin-top:0">' + activity() + '</div>';
   [].forEach.call(view.querySelectorAll('a[data-r]'), function (a) { a.onclick = function () { location.hash = a.dataset.r; }; });
   fetch('CHANGELOG.md').then(function (x) { return x.text(); }).then(function (t) { view.querySelector('#log').innerHTML = md(t.replace(/^# .*\n/, '')); });
 }
 function card(n) {
   var c = D.cards.filter(function (x) { return x.name === n; })[0]; if (!c) return;
-  view.innerHTML = '<h1 class="t">' + c.name + '</h1><p class="sub">' + esc(c.group) + ' · ' + esc(c.subtitle) + '</p>' + (statusOf(n) ? '<p class="built-line">' + pill(statusOf(n).status) + (statusOf(n).code ? ' <code>' + esc(statusOf(n).code) + '</code>' : '') + (statusOf(n).note ? ' <span>' + esc(statusOf(n).note) + '</span>' : '') + '</p>' : '') + '<div id="fr"></div><div id="rd"></div>';
+  view.innerHTML = '<h1 class="t">' + c.name + '</h1><p class="sub">' + esc(c.group) + ' · ' + esc(c.subtitle) + '</p>' + (statusOf(n) ? '<p class="built-line">' + pill(statusOf(n).status) + stalePill(n) + (statusOf(n).code ? ' <code>' + esc(statusOf(n).code) + '</code>' : '') + (statusOf(n).note ? ' <span>' + esc(statusOf(n).note) + '</span>' : '') + '</p>' : '') + '<div id="fr"></div><div id="rd"></div>';
   frame(c, view.querySelector('#fr'));
   if (c.readme) fetch('components/' + n + '/README.md').then(function (x) { return x.text(); }).then(function (t) { view.querySelector('#rd').innerHTML = md(t); });
 }

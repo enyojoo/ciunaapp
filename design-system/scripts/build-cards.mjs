@@ -1,5 +1,5 @@
 // Builds what viewer.html reads (tokens.css and cards.json, both gitignored) and fails on a card without a README or @dsCard header.
-//   node design-system/scripts/build-cards.mjs          write
+//   node design-system/scripts/build-cards.mjs          write (serve.mjs runs this on every page load)
 //   node design-system/scripts/build-cards.mjs --check  verify only
 import fs from "node:fs"
 import path from "node:path"
