@@ -13,15 +13,18 @@ function peerIp(headers: Headers): string | null {
 }
 
 /**
- * Visitor IP. The Google load balancer and Finland Caddy stamp `x-easner-client-ip`.
- * Trust that stamp only when Vercel’s peer is the Finland VM or a Google frontend.
+ * Visitor IP. Trust `x-easner-client-ip` only when the Vercel peer is the Finland VM
+ * or a Google frontend *and* the stamp is present. Ciuna’s Caddy does not set that
+ * header, so missing stamp must fall back to Vercel’s forwarded IP — otherwise every
+ * login shares `unknown` and the auth rate limit fires globally.
  */
 export function getClientIp(request: NextRequest | Request): string {
   const headers = request.headers
   const peer = peerIp(headers)
-  if (peer && (peer === FINLAND_PEER || peer.startsWith("34.") || peer.startsWith("35."))) {
-    return firstHop(headers.get(STAMP)) || "unknown"
-  }
+  const stamp = firstHop(headers.get(STAMP))
+  const googleOrFinland =
+    Boolean(peer) && (peer === FINLAND_PEER || peer.startsWith("34.") || peer.startsWith("35."))
+  if (stamp && googleOrFinland) return stamp
   return peer || firstHop(headers.get("x-forwarded-for")) || "unknown"
 }
 
