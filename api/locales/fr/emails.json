@@ -211,6 +211,10 @@
         "title": "Prêt à retirer",
         "body": "La commande {{id}} est prête à être retirée."
       },
+      "delivery_updated": {
+        "title": "Détails de livraison mis à jour",
+        "body": "Le vendeur a modifié la livraison de la commande {{id}}. Ouvrez la commande pour les voir."
+      },
       "delivery_arranged": {
         "title": "Livraison organisée",
         "body": "Le vendeur a organisé la livraison de la commande {{id}}. Voir les détails dans l'app."

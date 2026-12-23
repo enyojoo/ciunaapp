@@ -23,11 +23,28 @@ export async function notifySupportReply(requestId: string): Promise<void> {
 }
 
 /** Order event kinds the customer is told about, and the age after which a late event is not worth a notification. */
-export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "out_for_delivery", "delivery_arranged", "fulfill", "cancel", "refund"] as const
+export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "out_for_delivery", "delivery_arranged", "delivery_updated", "fulfill", "cancel", "refund"] as const
 export const ORDER_PUSH_MAX_AGE_MS = 6 * 3600_000
 
 export function orderPushWanted(kind: string, createdAt: string, now = Date.now()): boolean {
   return (ORDER_PUSH_KINDS as readonly string[]).includes(kind) && now - new Date(createdAt).getTime() <= ORDER_PUSH_MAX_AGE_MS
+}
+
+/**
+ * One notification where a batch would say the same thing twice: accept and start arrive together when a seller accepts ("being prepared" is enough),
+ * and a delivery arranged or corrected several times before the job runs is one message.
+ */
+export function dedupeOrderEvents<T extends { order_id: string; kind: string }>(events: T[]): T[] {
+  const started = new Set(events.filter((e) => e.kind === "start").map((e) => e.order_id))
+  const arranged = new Set(events.filter((e) => e.kind === "delivery_arranged").map((e) => e.order_id))
+  const updated = new Set<string>()
+  return events.filter((e) => {
+    if (e.kind === "accept") return !started.has(e.order_id)
+    if (e.kind !== "delivery_updated") return true
+    if (arranged.has(e.order_id) || updated.has(e.order_id)) return false
+    updated.add(e.order_id)
+    return true
+  })
 }
 
 /** Claims every order event not yet processed, then notifies the customer for the ones that matter. Safe to run often. */
@@ -36,9 +53,7 @@ export async function sendOrderNotifications(): Promise<{ claimed: number; sent:
   const { data, error } = await db.from("marketplace_events").update({ notified_at: new Date().toISOString() }).is("notified_at", null).eq("customer_visible", true).select("id,order_id,kind,created_at").limit(200)
   if (error) throw new Error(error.message)
   const all = (data as any[]) || []
-  // Accept and start arrive together when a seller accepts: one notification ("being prepared") is enough.
-  const started = new Set(all.filter((e) => e.kind === "start").map((e) => e.order_id))
-  const events = all.filter((e) => orderPushWanted(e.kind, e.created_at) && !(e.kind === "accept" && started.has(e.order_id)))
+  const events = dedupeOrderEvents(all.filter((e) => orderPushWanted(e.kind, e.created_at)))
   let sent = 0
   for (const ev of events) {
     try {

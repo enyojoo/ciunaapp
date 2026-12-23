@@ -211,6 +211,10 @@
         "title": "Ready for pickup",
         "body": "Order {{id}} is ready for pickup."
       },
+      "delivery_updated": {
+        "title": "Delivery details updated",
+        "body": "The seller changed the delivery details for order {{id}}. Open the order to see them."
+      },
       "delivery_arranged": {
         "title": "Delivery arranged",
         "body": "The seller arranged delivery for order {{id}}. See the details in the app."
