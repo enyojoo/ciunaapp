@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ciuna Design System</title>
-<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
+<link rel="stylesheet" href="tokens.css?v=2"><link rel="stylesheet" href="components/bundle.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <style>
 body{margin:0;display:flex;height:100vh;overflow:hidden}
@@ -39,8 +39,12 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 <main id="main"><div class="wrap" id="view"></div></main>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="components/bundle.js"></script>
+<script src="components/bundle.js?v=2"></script>
 <script>
+// Always the current files: nothing cached from an earlier visit.
+var V = Date.now(), live = window.fetch.bind(window);
+window.fetch = function (u, o) { return live(u, Object.assign({ cache: 'no-store' }, o)); };
+if (location.protocol === 'file:') document.getElementById('view').innerHTML = '<h1 class="t">Start the viewer</h1><p class="sub">Opened as a file, the pages cannot load. Run <code>npm run design:viewer</code> and open http://localhost:4871/viewer.html.</p>';
 var D, view = document.getElementById('view'), list = document.getElementById('navlist');
 var S = { cards: [] }, H = { entries: [], stale: [] };
 Promise.all([fetch('cards.json').then(function (r) { return r.json(); }), fetch('build-status.json').then(function (r) { return r.ok ? r.json() : S; }).catch(function () { return S; }), fetch('history.json').then(function (r) { return r.ok ? r.json() : H; }).catch(function () { return H; })]).then(function (d) { D = d[0]; S = d[1]; H = d[2]; init(); });
@@ -161,7 +165,7 @@ function home() {
 function frame(c, host) {
   host.className = 'frame'; var w = c.width || 1000; var fr = document.createElement('iframe'); fr.style.width = w + 'px'; fr.style.height = c.height + 'px'; host.appendChild(fr);
   fetch('components/' + c.name + '/preview.html').then(function (x) { return x.text(); }).then(function (t) {
-    var head = '<link rel="stylesheet" href="' + location.origin + '/tokens.css"><link rel="stylesheet" href="' + location.origin + '/components/bundle.css"><script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script><script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script><script src="' + location.origin + '/components/bundle.js"><\/script>';
+    var head = '<link rel="stylesheet" href="' + location.origin + '/tokens.css?v=' + V + '"><link rel="stylesheet" href="' + location.origin + '/components/bundle.css?v=' + V + '"><script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script><script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script><script src="' + location.origin + '/components/bundle.js?v=' + V + '"><\/script>';
     fr.srcdoc = t.replace('<head>', '<head>' + head);
     fr.onload = function () { setTimeout(function () { try { var hh = Math.max(c.height, fr.contentDocument.documentElement.scrollHeight); fr.style.height = hh + 'px'; fit(host, fr, w, hh); } catch (e) { fit(host, fr, w, c.height); } }, 400); };
     fit(host, fr, w, c.height);
