@@ -8,7 +8,11 @@ body{margin:0;display:flex;height:100vh;overflow:hidden}
 #nav header{padding:16px 16px 8px}
 #nav input{width:100%;height:36px;border:1px solid var(--hairline);border-radius:12px;padding:0 12px;font:inherit;font-size:14px;background:var(--canvas);margin-top:12px}
 #navlist{flex:1;overflow:auto;padding:4px 8px 24px}
-#navlist h4{margin:16px 8px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+#navlist .sec{display:flex;width:100%;align-items:center;gap:8px;margin-top:4px;padding:9px 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+#navlist .sec:hover{background:var(--plate-quiet)} #navlist .sec span{flex:1} #navlist .sec small{font-weight:550;color:var(--ink-3)}
+#navlist .sec::before{content:'';width:6px;height:6px;border:solid var(--ink-3);border-width:0 2px 2px 0;transform:rotate(-45deg)} #navlist .sec[aria-expanded=true]::before{transform:rotate(45deg)}
+#navlist .secbody{margin:2px 0 8px 12px;border-left:1px solid var(--hairline);padding-left:6px}
+#navlist h4{margin:12px 10px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 #navlist a{display:block;padding:7px 10px;border-radius:10px;font-size:14px;font-weight:550;color:var(--ink-2);cursor:pointer}
 #navlist a:hover{background:var(--plate-quiet)} #navlist a.on{background:var(--ink);color:#fff}
 #main{flex:1;overflow:auto;padding:32px 40px 80px}
@@ -23,6 +27,7 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 .sw{background:var(--plate);border-radius:16px;overflow:hidden;border:1px solid var(--hairline)} .sw i{display:block;height:64px;border-bottom:1px solid var(--hairline)} .sw div{padding:10px 12px;font-size:13px} .sw b{display:block} .sw small{color:var(--ink-2);display:block;margin-top:2px;line-height:16px}
 .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px} .cardgrid a{background:var(--plate);border-radius:16px;padding:16px;border:1px solid var(--hairline);cursor:pointer} .cardgrid b{display:block} .cardgrid small{color:var(--ink-2)}
 .ty{display:flex;gap:24px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hairline)} .ty small{width:200px;flex:none;color:var(--ink-2);font-size:12px}
+@media (max-width:760px){body{flex-direction:column}#nav{width:100%;max-height:45vh;border-right:0;border-bottom:1px solid var(--hairline)}#main{padding:20px 16px 48px}}
 </style></head><body>
 <aside id="nav"><header><div id="logo"></div><input id="q" placeholder="Search components" autocomplete="off"></header><div id="navlist"></div></aside>
 <main id="main"><div class="wrap" id="view"></div></main>
@@ -31,21 +36,106 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 <script src="components/bundle.js"></script>
 <script>
 var D, view = document.getElementById('view'), list = document.getElementById('navlist');
-var ORDER = ['Overview', 'Foundations', 'Actions', 'Controls', 'Forms', 'Lists', 'Layout', 'Data', 'Feedback', 'Overlays', 'Money', 'Home', 'Cards', 'Mobile', 'Seller', 'Office'];
 fetch('cards.json').then(function (r) { return r.json(); }).then(function (d) { D = d; init(); });
 ReactDOM.createRoot(document.getElementById('logo')).render(React.createElement(Ciuna.Logo, { height: 26 }));
 function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+// Sidebar: section, then sub-group, then pages. A card listed nowhere shows under "Other" in the section its @dsCard group points to.
+var NAV = [
+  ['Foundations', { 'Tokens': ['colour', 'type', 'space'], 'Brand': 'Logo BrandAssets Icon Flag Media Avatar', 'Regions': 'Regions' }],
+  ['Components', {
+    'Actions and controls': 'Button SocialButton Chip Segmented Stepper Keypad CurrencyPill LocationPill',
+    'Forms': 'Field',
+    'Lists and data': 'ListRow Group SectionHeader Table StatTile Cards ServiceTile',
+    'Money': 'Amount RateLine PaymentMethodRow',
+    'Navigation and layout': 'Header TabBar StickyBar HeroCard Sheet Phone',
+    'Feedback': 'StatusBadge OrderTimeline Toast EmptyState Skeleton'
+  }],
+  ['Customer app', {
+    'Sign in and account': 'MobileAuth MobileAuthWide MobileSignup MobileVerify MobileSecurity MobileAccount MobileRewards MobileLocation',
+    'Home and discovery': 'MobileHome MobileBrowse MobileSearch MobileMarket MobileCatalog',
+    'Ordering': 'MobileCart MobileCheckout MobileFulfilment MobilePayOnline MobileMartOrder MobileOrderDelivery MobileOrderHelp MobileReview',
+    'Send and money': 'MobileSend MobilePay MobileMoney',
+    'Experts': 'MobileExperts MobileExpertService',
+    'Activity and help': 'MobileActivity MobileInbox MobileSupport',
+    'Web, languages and states': 'AppResponsive AppResponsiveMore MobileRussian MobileLongText MobileLargeText MobileStates'
+  }],
+  ['Seller', {
+    'Overview': 'SellerMobile SellerDesktop SellerStates',
+    'Getting started': 'SellerAuth SellerOnboarding SellerSetup SellerPartnerAccount SellerPartnerProfile SellerPartnerVerification',
+    'Orders and bookings': 'SellerOrderActions SellerResponsiveOrders SellerResponsiveBookings SellerFulfilment SellerMessages',
+    'Catalog and experts': 'SellerCatalog SellerDesktopCatalog SellerResponsiveCatalog SellerExperts',
+    'Money': 'SellerMoney SellerDesktopEarnings SellerStatement',
+    'Settings': 'SellerSettings SellerProfile SellerTeam'
+  }],
+  ['Office', {
+    'Overview and access': 'OfficeDashboard OfficeAuth OfficeRoles OfficeUsers OfficeAudit',
+    'Reviews and compliance': 'OfficeReview OfficeKyc OfficeCompliance OfficeModeration OfficeSupport',
+    'Marketplace': 'OfficeMarketplace OfficeMerchants OfficeOrders OfficeExperts OfficeHubServices OfficeReferrals',
+    'Money': 'OfficeTransactions OfficeTransfer OfficePayouts OfficePaymentMethods OfficeRatesFees OfficeLimits'
+  }],
+  ['Documents', { 'Receipts and email': 'Documents' }],
+  ['Guides', {}]
+];
+var TOKENS = { colour: 'Colour', type: 'Typography', space: 'Spacing, shape, motion' };
+var GUIDES = { '10-platforms': 'Platforms', '20-mobile-app': 'Customer app', '30-seller': 'Seller', '40-office': 'Office', '50-regions': 'Regions', '60-implementation-plan': 'Implementation plan', '70-coverage': 'Screen coverage', '80-locations': 'Locations', '90-gaps-and-next': 'Gaps and next', '95-decisions': 'Design decisions', '95-localisation': 'Localisation', '96-accessibility': 'Accessibility' };
+var open = {};
+function sectionFor(c) { return c.group === 'Mobile' ? 'Customer app' : c.group === 'Seller' || c.group === 'Office' || c.group === 'Documents' ? c.group : c.group === 'Foundations' ? 'Foundations' : 'Components'; }
+function tree() {
+  var byName = {}; D.cards.forEach(function (c) { byName[c.name] = c; });
+  var listed = {};
+  var out = NAV.map(function (s) {
+    var subs = Object.keys(s[1]).map(function (k) {
+      var v = s[1][k];
+      return { name: k, items: (Array.isArray(v) ? v : v.split(' ')).map(function (n) {
+        if (TOKENS[n]) return { r: n, label: TOKENS[n], find: TOKENS[n] };
+        var c = byName[n]; if (!c) return null; listed[n] = 1;
+        return { r: 'c/' + n, label: label(n, s[0]), find: n + ' ' + c.subtitle };
+      }).filter(Boolean) };
+    });
+    if (s[0] === 'Guides') subs = [{ name: '', items: D.guides.map(function (g) { var t = GUIDES[g.replace('.md', '')] || g.replace(/^\d+-/, '').replace('.md', '').replace(/-/g, ' '); return { r: 'g/' + g, label: t, find: t }; }) }];
+    return { name: s[0], subs: subs };
+  });
+  D.cards.forEach(function (c) {
+    if (listed[c.name] || c.name === 'Cover') return;
+    var sec = out.filter(function (s) { return s.name === sectionFor(c); })[0];
+    var other = sec.subs.filter(function (x) { return x.name === 'Other'; })[0] || sec.subs[sec.subs.push({ name: 'Other', items: [] }) - 1];
+    other.items.push({ r: 'c/' + c.name, label: label(c.name, sec.name), find: c.name + ' ' + c.subtitle });
+  });
+  return out;
+}
+// Inside its own section the prefix is noise: "MobileHome" reads "Home". PascalCase becomes words.
+function label(n, section) {
+  var pre = { 'Customer app': /^Mobile/, 'Seller': /^Seller/, 'Office': /^Office/ }[section];
+  var t = (pre ? n.replace(pre, '') : n) || n;
+  t = t.replace(/^App(?=Responsive)/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  return t.charAt(0) + t.slice(1).toLowerCase().replace(/\brussian\b/, 'Russian').replace(/^Kyc$/, 'KYC').replace(/^Rates fees$/, 'Rates and fees').replace(/^Signup$/, 'Sign up');
+}
+var query = '';
 function nav(filter) {
-  var h = '<a data-r="home">Overview</a><h4>Tokens</h4><a data-r="colour">Colour</a><a data-r="type">Typography</a><a data-r="space">Spacing, shape, motion</a>';
-  var groups = {}; D.cards.forEach(function (c) { if (filter && c.name.toLowerCase().indexOf(filter) < 0 && c.subtitle.toLowerCase().indexOf(filter) < 0) return; if (c.group === 'Overview') return; (groups[c.group] = groups[c.group] || []).push(c); });
-  ORDER.concat(Object.keys(groups)).filter(function (g, i, a) { return a.indexOf(g) === i && groups[g]; }).forEach(function (g) { h += '<h4>' + g + '</h4>' + groups[g].map(function (c) { return '<a data-r="c/' + c.name + '">' + c.name + '</a>'; }).join(''); });
-  if (!filter) h += '<h4>Guides</h4>' + D.guides.map(function (g) { return '<a data-r="g/' + g + '">' + g.replace(/^\d+-/, '').replace('.md', '').replace(/-/g, ' ') + '</a>'; }).join('');
+  query = filter;
+  var cur = location.hash.slice(1) || 'home';
+  var h = '<a data-r="home">Overview</a>';
+  tree().forEach(function (s) {
+    var subs = s.subs.map(function (x) { return { name: x.name, items: x.items.filter(function (it) { return !filter || it.find.toLowerCase().indexOf(filter) >= 0 || it.label.toLowerCase().indexOf(filter) >= 0; }) }; }).filter(function (x) { return x.items.length; });
+    if (!subs.length) return;
+    var count = subs.reduce(function (n, x) { return n + x.items.length; }, 0);
+    var has = subs.some(function (x) { return x.items.some(function (it) { return it.r === cur; }); });
+    if (has && open[s.name] === undefined) open[s.name] = true;
+    var isOpen = filter ? true : !!open[s.name];
+    h += '<button class="sec" data-s="' + s.name + '" aria-expanded="' + isOpen + '"><span>' + s.name + '</span><small>' + count + '</small></button>';
+    if (isOpen) h += '<div class="secbody">' + subs.map(function (x) { return (x.name && subs.length > 1 ? '<h4>' + x.name + '</h4>' : '') + x.items.map(function (it) { return '<a data-r="' + it.r + '">' + esc(it.label) + '</a>'; }).join(''); }).join('') + '</div>';
+  });
   list.innerHTML = h; mark();
 }
 function mark() { var cur = location.hash.slice(1) || 'home'; [].forEach.call(list.querySelectorAll('a'), function (a) { a.classList.toggle('on', a.dataset.r === cur); }); }
-list.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) location.hash = a.dataset.r; });
+// Following a link from the page (not the sidebar) opens the section it lives in.
+function reveal() { var cur = location.hash.slice(1) || 'home'; tree().forEach(function (s) { if (s.subs.some(function (x) { return x.items.some(function (it) { return it.r === cur; }); })) open[s.name] = true; }); nav(query); }
+list.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-s]'); if (b) { open[b.dataset.s] = b.getAttribute('aria-expanded') !== 'true'; return nav(query); }
+  var a = e.target.closest('a'); if (a) location.hash = a.dataset.r;
+});
 document.getElementById('q').addEventListener('input', function (e) { nav(e.target.value.trim().toLowerCase()); });
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', function () { reveal(); route(); });
 function init() { nav(''); route(); }
 function md(t) { return '<div class="doc">' + marked.parse(t) + '</div>'; }
 function route() {
