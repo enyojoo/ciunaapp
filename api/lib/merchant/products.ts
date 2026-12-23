@@ -13,7 +13,7 @@ const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max)
 
 export const SELLER_PRODUCT_FIELDS = [
   "title", "short_description", "long_description", "category", "list_price", "sale_price", "fixed_currency",
-  "stock_quantity", "sold_out", "fulfillment_mode", "sla_text", "image_url", "gallery", "translations", "status",
+  "stock_quantity", "sold_out", "pricing_type", "funded_min", "funded_max", "fulfillment_mode", "sla_text", "image_url", "gallery", "translations", "status",
 ] as const
 
 /** Build the DB row from seller input, merged over `existing` for partial updates. */
@@ -27,12 +27,27 @@ export function buildSellerProduct(body: Record<string, any>, merchant: Merchant
   assert((CATEGORIES[line] as readonly string[]).includes(category), "CATEGORY_OUTSIDE_LINE")
   const mode = String(pick("fulfillment_mode", "delivery")) as keyof typeof MODE_TO_TYPE
   assert(mode in MODE_TO_TYPE, "FULFILLMENT_REQUIRED")
-  const currency = String(pick("fixed_currency", merchant.default_currency)).toUpperCase()
+  const currencyFallback = existing?.pricing_type === "user_input" ? existing.default_input_currency : merchant.default_currency
+  const currency = String(pick("fixed_currency", currencyFallback)).toUpperCase()
   assert((SUPPORTED_CURRENCIES as readonly string[]).includes(currency), "CURRENCY_INVALID")
 
-  const pricing = resolveAdminHubFixedPricing("fixed", { list_price: pick("list_price", null), sale_price: "sale_price" in body ? body.sale_price : existing?.sale_price }, existing as any)
-  if (pricing.error) throw new MerchantError("PRICE_REQUIRED", 400)
-  assert(pricing.sale_price == null || pricing.sale_price < (pricing.list_price as number), "SALE_PRICE_TOO_HIGH")
+  // "user_input": the customer enters the amount, between the seller's limits (never in the cart).
+  const pricingType = String(pick("pricing_type", "fixed"))
+  assert(pricingType === "fixed" || pricingType === "user_input", "PRICING_TYPE_INVALID")
+  let price: Record<string, any>
+  if (pricingType === "fixed") {
+    const pricing = resolveAdminHubFixedPricing("fixed", { list_price: pick("list_price", null), sale_price: "sale_price" in body ? body.sale_price : existing?.sale_price }, existing as any)
+    if (pricing.error) throw new MerchantError("PRICE_REQUIRED", 400)
+    assert(pricing.sale_price == null || pricing.sale_price < (pricing.list_price as number), "SALE_PRICE_TOO_HIGH")
+    // funded limits are only touched when the item stops being "customer enters amount"
+    const leaving = existing?.pricing_type === "user_input" ? { funded_min: null, funded_max: null } : {}
+    price = { pricing_type: "fixed", list_price: pricing.list_price, sale_price: pricing.sale_price, fixed_amount: pricing.sale_price ?? pricing.list_price, default_input_currency: "USD", ...leaving }
+  } else {
+    const min = Number(pick("funded_min", null))
+    const max = Number(pick("funded_max", null))
+    assert(Number.isFinite(min) && min > 0 && Number.isFinite(max) && max >= min && max < 1e12, "AMOUNT_LIMITS_REQUIRED")
+    price = { pricing_type: "user_input", list_price: null, sale_price: null, fixed_amount: null, funded_min: min, funded_max: max, default_input_currency: currency }
+  }
 
   const stockRaw = pick("stock_quantity", null)
   const stock = stockRaw === null || stockRaw === "" ? null : Number(stockRaw)
@@ -67,12 +82,8 @@ export function buildSellerProduct(body: Record<string, any>, merchant: Merchant
     long_description: str(pick("long_description", ""), 4000) || null,
     category,
     status,
-    pricing_type: "fixed",
-    list_price: pricing.list_price,
-    sale_price: pricing.sale_price,
-    fixed_amount: pricing.sale_price ?? pricing.list_price,
+    ...price,
     fixed_currency: currency,
-    default_input_currency: "USD",
     stock_quantity: stock,
     sold_out: Boolean(pick("sold_out", false)),
     fulfillment_mode: mode,

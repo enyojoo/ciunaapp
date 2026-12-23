@@ -1,3 +1,4 @@
+import { isListingVisible } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAuth, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -18,7 +19,7 @@ export const GET = withErrorHandling(async (request: NextRequest, { params }: { 
     return createErrorResponse("Product not found", 404)
   }
 
-  if (!(await filterToPublishedVendors(server, [data])).length) {
+  if (!(await filterToPublishedVendors(server, [data])).length || !(await isListingVisible(server, "hub_products", data))) {
     return createErrorResponse("Product not found", 404)
   }
   const [enriched] = await enrichHubProductsWithVendors(server, [data])

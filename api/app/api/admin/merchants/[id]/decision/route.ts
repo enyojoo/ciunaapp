@@ -37,6 +37,8 @@ export const POST = adminRoute("merchants.review", async (req, admin, params) =>
     await syncPublication(m.data)
     // first-listing review state: approve everything submitted so far
     await db.from("hub_products").update({ review_status: "approved" }).eq("merchant_id", merchant.id).eq("review_status", "pending")
+    const profile = await db.from("expert_profiles").select("id").eq("merchant_id", merchant.id).maybeSingle()
+    if (profile.data) await db.from("expert_services").update({ review_status: "approved" }).eq("expert_profile_id", (profile.data as any).id).eq("review_status", "pending")
     status = "live"
   } else if (action === "reject" || action === "request_changes") {
     assert(merchant.status === "in_review", "MERCHANT_STATUS_NOT_ALLOWED", 409, { status: merchant.status })

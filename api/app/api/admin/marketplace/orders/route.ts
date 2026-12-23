@@ -22,7 +22,11 @@ export const GET = marketplaceRoute(async (request) => {
     query = query.eq("payment_state", "paid").eq("fulfillment_state", "awaiting_acceptance")
   if (queue === "fulfillment") query = query.in("fulfillment_state", ["accepted", "in_progress"])
   if (queue === "exceptions") query = query.or("exception_reason.not.is.null,payment_state.eq.expired")
-  if (queue === "refunds") query = query.eq("payment_state", "refund_pending")
+  // Also orders with a pending partial refund, whose payment state stays "paid".
+  if (queue === "refunds") {
+    const pending = (await db().from("marketplace_refunds").select("order_id").eq("state", "pending")).data?.map((r) => r.order_id) || []
+    query = pending.length ? query.or(`payment_state.eq.refund_pending,id.in.(${[...new Set(pending)].join(",")})`) : query.eq("payment_state", "refund_pending")
+  }
   if (queue === "overdue") query = query.not("overdue_at", "is", null)
   // Way of receiving, and the day of the pickup slot (UTC), for the Office logistics view.
   const mode = request.nextUrl.searchParams.get("mode")

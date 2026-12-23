@@ -114,6 +114,21 @@ with checks as (
   union all
   select 'bitbanker-payment-window.sql', 'column ' || c, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = split_part(c, '.', 1) and column_name = split_part(c, '.', 2))
     from unnest(array['transactions.rate_locked_until']) as c
+  union all
+  select 'listing-review-gate.sql', 'column expert_services.reviewed_at', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'expert_services' and column_name = 'reviewed_at')
+  union all
+  select 'listing-review-gate.sql', 'trigger marketplace_listing_review_guard', exists (select 1 from pg_trigger where tgname = 'marketplace_listing_review_guard')
+  union all
+  select 'office-order-actions.sql', 'table order_disputes', to_regclass('public.order_disputes') is not null
+  union all
+  select 'office-order-actions.sql', 'column marketplace_refunds.request_key', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'marketplace_refunds' and column_name = 'request_key')
+  union all
+  select 'office-order-actions.sql', 'function ' || f, exists (select 1 from pg_proc where proname = f)
+    from unnest(array['marketplace_office_refund', 'marketplace_office_reschedule', 'earning_apply_refund']) as f
+  union all
+  select 'office-approvals.sql', 'table office_change_requests', to_regclass('public.office_change_requests') is not null
+  union all
+  select 'kyb-service-lines.sql', 'table kyb_line_requirements', to_regclass('public.kyb_line_requirements') is not null
 )
 select file, what, ok from checks order by ok, file, what;
 

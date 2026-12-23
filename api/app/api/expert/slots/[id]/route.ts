@@ -1,3 +1,4 @@
+import { isListingVisible } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAuth, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -38,7 +39,7 @@ export const GET = withErrorHandling(
       )
       .eq("id", slot.expert_service_id)
       .maybeSingle()
-    if (ve || !svc?.is_published) return createErrorResponse("Not found", 404)
+    if (ve || !svc?.is_published || !(await isListingVisible(server, "expert_services", svc))) return createErrorResponse("Not found", 404)
 
     if (startMs <= Date.now() + Number(svc.booking_lead_minutes ?? 120) * 60000)
       return createErrorResponse("Slot not available", 404)

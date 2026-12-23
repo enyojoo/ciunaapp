@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -52,7 +53,7 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
   }
 
   const vendorSummary = hubVendorDbRowToProductSummary(vendor as Record<string, unknown>)
-  const withVendor: HubProductRow[] = (products || []).map((p) => ({
+  const withVendor: HubProductRow[] = (await visibleListings(server, "hub_products", products || [])).map((p) => ({
     ...(p as HubProductRow),
     vendor: vendorSummary,
   }))

@@ -195,6 +195,22 @@
       "body": "New reply on “{{subject}}”."
     },
     "order": {
+      "refund_approved": {
+        "title": "Refund approved",
+        "body": "A refund for order {{id}} was approved. We will send it soon."
+      },
+      "reschedule": {
+        "title": "Booking moved",
+        "body": "Your booking {{id}} has a new time. Open it to check."
+      },
+      "dispute_resolved": {
+        "title": "Dispute resolved",
+        "body": "Your dispute on order {{id}} was resolved. Open the order for details."
+      },
+      "dispute_rejected": {
+        "title": "Dispute closed",
+        "body": "We reviewed your dispute on order {{id}}. Open the order for details."
+      },
       "paid": {
         "title": "Payment received",
         "body": "Order {{id}} is paid. The seller will confirm it soon."

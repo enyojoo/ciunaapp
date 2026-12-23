@@ -62,8 +62,13 @@ test("admin write routes that change people or money write an audit entry", () =
     "users/[id]/status", "users/[id]/verification", "kyc", "admin-users", "admin-users/[id]",
     "transactions/[id]/status", "transactions/[id]/retry", "transactions/[id]/refund", "expert/profiles/[id]/credentials", "referral-payouts/[id]/complete", "referral-payouts/[id]/cancel", "exchange-rates",
     "hub/vendors", "hub/vendors/[id]", "hub/products", "hub/products/[id]",
+    "currencies", "currencies/[id]", "payment-methods", "payment-methods/[id]", "payment-methods/qr", "system-settings", "home-slides",
+    "fee-rules", "fee-rules/[id]", "fee-plans", "marketplace-settings", "send-limits",
+    "listings/services/[serviceId]/decision", "marketplace/orders/[id]/actions", "marketplace/orders/[id]/refund", "marketplace/orders/[id]/booking",
+    "marketplace/orders/[id]/messages", "marketplace/disputes/[id]", "approvals/[id]", "approvals/settings", "kyb-profiles/lines",
   ]
-  const missing = WRITES.filter((r) => !readFileSync(join(ROOT, r, "route.ts"), "utf8").includes("audit("))
+  // submitChange (lib/office/changes) audits every change it applies or parks
+  const missing = WRITES.filter((r) => !/audit\(|submitChange\(/.test(readFileSync(join(ROOT, r, "route.ts"), "utf8")))
   assert.deepEqual(missing, [])
 })
 

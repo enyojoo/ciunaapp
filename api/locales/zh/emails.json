@@ -195,6 +195,22 @@
       "body": "“{{subject}}”有新回复。"
     },
     "order": {
+      "refund_approved": {
+        "title": "退款已批准",
+        "body": "订单 {{id}} 的退款已批准，我们将尽快发出。"
+      },
+      "reschedule": {
+        "title": "预约时间已更改",
+        "body": "预约 {{id}} 有新的时间，请打开查看。"
+      },
+      "dispute_resolved": {
+        "title": "争议已解决",
+        "body": "您对订单 {{id}} 的争议已解决，请打开订单查看详情。"
+      },
+      "dispute_rejected": {
+        "title": "争议已关闭",
+        "body": "我们已审核您对订单 {{id}} 的争议，请打开订单查看详情。"
+      },
       "paid": {
         "title": "已收到付款",
         "body": "订单 {{id}} 已付款，卖家将很快确认。"

@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { limitOrResponse, LIMITS } from "@/lib/rate-limit"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
@@ -38,7 +39,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     keys: (data || []).map((f) => `${f.target_type}:${f.target_id}`),
     vendors: (vendors.data || []).filter((v: any) => v.is_published),
     experts: (experts.data || []).filter((e: any) => e.is_published),
-    products: (products.data || []).filter((p: any) => p.status === "live"),
+    products: await visibleListings(db, "hub_products", (products.data || []).filter((p: any) => p.status === "live")),
   })
   res.headers.set("Cache-Control", "no-store")
   return res

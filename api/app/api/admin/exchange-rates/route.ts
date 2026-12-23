@@ -1,4 +1,5 @@
-import { audit } from "@/lib/merchant/audit"
+import { submitChange } from "@/lib/office/changes"
+import { MerchantError } from "@/lib/merchant/errors"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
@@ -23,33 +24,15 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/** PUT { rates: [{ from_currency, to_currency, rate?, fee_type?, fee_amount?, min_amount?, max_amount?, ...limits, status?, metadata? }] } -> { success, rates } or { pendingApproval, requestId } */
 export async function PUT(request: NextRequest) {
   try {
     const admin = await requireAdmin(request)
-
     const { rates } = await request.json()
-
-    const serverClient = createServerClient()
-    
-    // Update exchange rates
-    const updates = rates.map((rate: any) => ({
-      from_currency: rate.from_currency,
-      to_currency: rate.to_currency,
-      rate: rate.rate,
-      ...(rate.metadata != null ? { metadata: rate.metadata } : {}),
-      updated_at: new Date().toISOString(),
-    }))
-
-    const { data, error } = await serverClient
-      .from("exchange_rates")
-      .upsert(updates, { onConflict: "from_currency,to_currency" })
-
-    if (error) throw error
-    await audit({ actorKind: "admin", actorId: admin.id, actorRole: admin.role, action: "exchange_rates.updated", entityType: "exchange_rates", details: { pairs: updates.map((u: any) => `${u.from_currency}>${u.to_currency}=${u.rate}`).slice(0, 50) } })
-
-    return NextResponse.json({ success: true, rates: data })
+    return NextResponse.json(await submitChange(admin, "exchange_rates.upsert", { rates }))
   } catch (error) {
     if (error instanceof AdminForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    if (error instanceof MerchantError && error.status < 500) return NextResponse.json({ error: error.code, errorCode: error.code }, { status: error.status })
     console.error("Error updating exchange rates:", error)
     return NextResponse.json({ error: "Failed to update exchange rates" }, { status: 500 })
   }

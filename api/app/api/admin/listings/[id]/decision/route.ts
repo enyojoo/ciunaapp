@@ -6,7 +6,7 @@ import { buildReviewNote, isMissingSchema, isUuid } from "@/lib/merchant/office"
 import { loadReasons } from "@/lib/merchant/office-data"
 
 /**
- * Approve or reject a listing in review.
+ * Approve or reject a listing (in review, or a live one being taken down).
  * approve: { action: "approve" }. reject: { action: "reject", template_key, message? } (message required for "other").
  * The seller sees the chosen template text plus the message verbatim in `review_note` and gets an alert.
  */
@@ -21,7 +21,9 @@ export const POST = adminRoute("listings.review", async (req, admin, params) => 
   check(found.error)
   const listing: any = found.data
   assert(listing, "LISTING_NOT_FOUND", 404)
-  assert(listing.review_status === "pending", "LISTING_NOT_IN_REVIEW", 409, { review_status: listing.review_status })
+  // Reject also takes down an approved listing; approve also restores one rejected by mistake.
+  const from: string[] = action === "approve" ? ["pending", "rejected"] : ["pending", "approved"]
+  assert(from.includes(listing.review_status), "LISTING_NOT_IN_REVIEW", 409, { review_status: listing.review_status })
 
   // someone else holds it: only a super admin may decide over their claim
   const claim = await db.from("hub_products").select("review_assigned_to").eq("id", params.id).maybeSingle()
@@ -41,9 +43,11 @@ export const POST = adminRoute("listings.review", async (req, admin, params) => 
   }
   const reviewStatus = action === "approve" ? "approved" : "rejected"
   const patch: Record<string, unknown> = { review_status: reviewStatus, review_note: note, reviewed_by: admin.id, reviewed_at: now, review_reason_key: reasonKey, updated_at: now }
-  let upd: any = await db.from("hub_products").update(patch).eq("id", params.id).eq("review_status", "pending").select("id").maybeSingle()
+  // A rejected listing is taken off sale; the seller publishes it again after fixing it.
+  if (action === "reject" && listing.status === "live") patch.status = "draft"
+  let upd: any = await db.from("hub_products").update(patch).eq("id", params.id).eq("review_status", listing.review_status).select("id").maybeSingle()
   if (upd.error && isMissingSchema(upd.error)) {
-    upd = await db.from("hub_products").update({ review_status: reviewStatus, review_note: note, updated_at: now }).eq("id", params.id).eq("review_status", "pending").select("id").maybeSingle()
+    upd = await db.from("hub_products").update({ review_status: reviewStatus, review_note: note, updated_at: now, ...(patch.status ? { status: patch.status } : {}) }).eq("id", params.id).eq("review_status", listing.review_status).select("id").maybeSingle()
   }
   check(upd.error)
   assert(upd.data, "LISTING_NOT_IN_REVIEW", 409)

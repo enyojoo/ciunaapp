@@ -1,3 +1,4 @@
+import { isListingVisible, visibleListings } from "@/lib/listing-gate"
 import { modesOverlap } from "@/lib/marketplace/service"
 import { createServerClient } from "@/lib/supabase"
 import { storefrontFields } from "@/lib/merchant/storefront"
@@ -31,6 +32,7 @@ async function hydrateCart(server: HubServer, cart: Record<string, unknown>): Pr
   const productIds = [...new Set(rows.map((r) => String(r.hub_product_id)))]
 
   let productsById = new Map<string, HubProductRow>()
+  const approved = new Set<string>()
   if (productIds.length) {
     const { data: products, error: pErr } = await server.from("hub_products").select("*").in("id", productIds)
     if (pErr) {
@@ -38,6 +40,7 @@ async function hydrateCart(server: HubServer, cart: Record<string, unknown>): Pr
       throw new Error("Failed to load cart products")
     }
     const enriched = await enrichHubProductsWithVendors(server, (products || []) as HubProductRow[])
+    for (const p of await visibleListings(server, "hub_products", (products || []) as HubProductRow[])) approved.add(String(p.id))
     productsById = new Map(enriched.map((p) => [String(p.id), p]))
   }
 
@@ -49,7 +52,7 @@ async function hydrateCart(server: HubServer, cart: Record<string, unknown>): Pr
       hub_product_id: String(r.hub_product_id),
       quantity: Number(r.quantity) || 1,
       product,
-      unavailable: isProductUnavailable(product),
+      unavailable: isProductUnavailable(product) || !approved.has(String(r.hub_product_id)),
       created_at: String(r.created_at),
       updated_at: String(r.updated_at),
     }
@@ -269,7 +272,7 @@ export async function addCartItem(
     .eq("id", params.hubProductId)
     .single()
   if (pErr || !product) throw new Error("Product not found")
-  if (product.status !== "live") throw new Error("Product is not available")
+  if (product.status !== "live" || !(await isListingVisible(server, "hub_products", product))) throw new Error("Product is not available")
   if (product.pricing_type !== "fixed") throw new Error("Only fixed-price products can be added to a cart")
   if (String(product.vendor_id || "") !== params.vendorId)
     throw new Error("Product does not belong to this vendor")

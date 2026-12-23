@@ -9,6 +9,8 @@ const messages: Record<string, string> = {
   ru: "Ваш заказ Ciuna обновлён. Откройте заказ, чтобы увидеть статус и дальнейшие действия.",
   fr: "Votre commande Ciuna a été mise à jour. Consultez son statut et les prochaines étapes.",
   es: "Tu pedido de Ciuna se ha actualizado. Consulta su estado y los próximos pasos.",
+  zh: "您的 Ciuna 订单有更新。请打开订单查看当前状态和后续步骤。",
+  pt: "Seu pedido na Ciuna foi atualizado. Abra o pedido para ver o status atual e os próximos passos.",
 }
 async function notify(payload: any) {
   const order = await getOrder(payload.orderId, undefined, true)

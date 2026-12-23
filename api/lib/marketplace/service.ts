@@ -1,3 +1,4 @@
+import { isListingVisible, visibleListings } from "@/lib/listing-gate"
 import { createHash } from "node:crypto"
 import { storeClosedState } from "@/lib/merchant/storefront"
 import {
@@ -187,6 +188,7 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     service = await row("expert_services", slot.expert_service_id)
     profile = await row("expert_profiles", service.expert_profile_id)
     assert(service.is_published && profile.is_published, "CATALOG_UNAVAILABLE")
+    assert(await isListingVisible(db(), "expert_services", service), "CATALOG_UNAVAILABLE")
     assert(
       slot.status === "available" &&
         Date.parse(slot.slot_start) > Date.now() + service.booking_lead_minutes * 60000,
@@ -253,6 +255,7 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
       if (products[0].vendor_id) vendor = await row("hub_vendors", products[0].vendor_id)
     }
     if (vendor) assert(vendor.is_published, "CATALOG_UNAVAILABLE")
+    assert((await visibleListings(db(), "hub_products", products)).length === products.length, "CATALOG_UNAVAILABLE")
     for (const p of products) {
       assert(
         p.status === "live" && !p.sold_out && (p.stock_quantity == null || p.stock_quantity >= p.quantity),

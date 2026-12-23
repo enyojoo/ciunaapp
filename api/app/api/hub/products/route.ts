@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAuth, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -46,6 +47,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
   }
 
   rows = await filterToPublishedVendors(server, rows)
+  rows = await visibleListings(server, "hub_products", rows)
   const enriched = await enrichHubProductsWithVendors(server, rows)
 
   const res = NextResponse.json({ products: sortHubProductRows(enriched) })

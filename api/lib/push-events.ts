@@ -23,7 +23,7 @@ export async function notifySupportReply(requestId: string): Promise<void> {
 }
 
 /** Order event kinds the customer is told about, and the age after which a late event is not worth a notification. */
-export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "out_for_delivery", "delivery_arranged", "delivery_updated", "fulfill", "cancel", "refund"] as const
+export const ORDER_PUSH_KINDS = ["paid", "accept", "start", "ready", "out_for_delivery", "delivery_arranged", "delivery_updated", "fulfill", "cancel", "refund", "refund_approved", "reschedule", "dispute_resolved", "dispute_rejected"] as const
 export const ORDER_PUSH_MAX_AGE_MS = 6 * 3600_000
 
 export function orderPushWanted(kind: string, createdAt: string, now = Date.now()): boolean {

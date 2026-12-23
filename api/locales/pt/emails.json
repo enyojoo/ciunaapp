@@ -195,6 +195,22 @@
       "body": "Nova resposta em “{{subject}}”."
     },
     "order": {
+      "refund_approved": {
+        "title": "Reembolso aprovado",
+        "body": "Um reembolso do pedido {{id}} foi aprovado. Enviaremos em breve."
+      },
+      "reschedule": {
+        "title": "Reserva remarcada",
+        "body": "Sua reserva {{id}} tem um novo horário. Abra para conferir."
+      },
+      "dispute_resolved": {
+        "title": "Disputa resolvida",
+        "body": "Sua disputa do pedido {{id}} foi resolvida. Abra o pedido para ver os detalhes."
+      },
+      "dispute_rejected": {
+        "title": "Disputa encerrada",
+        "body": "Analisamos sua disputa do pedido {{id}}. Abra o pedido para ver os detalhes."
+      },
       "paid": {
         "title": "Pagamento recebido",
         "body": "O pedido {{id}} está pago. O vendedor vai confirmá-lo em breve."

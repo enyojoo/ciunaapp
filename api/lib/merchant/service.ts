@@ -1,3 +1,4 @@
+import { withLineRequirements } from "./kyb-lines"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check, MerchantError } from "./errors"
 import { slugify, withSuffix } from "./slug"
@@ -199,6 +200,11 @@ export async function resolveKybProfile(country: string, type: string, tier: num
   return rows.sort((a: any, b: any) => score(b) - score(a))[0] || null
 }
 
+/** The country/type profile plus any Food or Mart extras that apply to this merchant. */
+export async function resolveMerchantKyb(merchant: MerchantRow, tier: number) {
+  return withLineRequirements(await resolveKybProfile(merchant.country, merchant.type, tier), merchant, tier)
+}
+
 export async function applicationChecklist(merchant: MerchantRow, answers: Record<string, any> | null) {
   const items: Array<{ key: string; done: boolean; detail?: string; optional?: boolean }> = []
   const desc = merchant.description?.[merchant.default_language]
@@ -206,7 +212,7 @@ export async function applicationChecklist(merchant: MerchantRow, answers: Recor
   items.push({ key: "logo", done: Boolean(merchant.logo_url) })
 
   const tier = Number(answers?.tier) || 0
-  const profile = tier ? await resolveKybProfile(merchant.country, merchant.type, tier) : null
+  const profile = tier ? await resolveMerchantKyb(merchant, tier) : null
   items.push({ key: "tier", done: Boolean(profile) })
   const docs = (await db().from("merchant_documents").select("kind,status,expires_at").eq("merchant_id", merchant.id)).data || []
   const today = new Date().toISOString().slice(0, 10)

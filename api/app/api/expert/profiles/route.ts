@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { safeSelect } from "@/lib/safe-select"
@@ -33,13 +34,14 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
   let nextByProfile = new Map<string, string>()
 
   if (profileIds.length > 0) {
-    const { data: svcRows, error: svcErr } = await server
+    const { data: allRows, error: svcErr } = await server
       .from("expert_services")
       .select("id, expert_profile_id, booking_lead_minutes, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency")
       .in("expert_profile_id", profileIds)
       .eq("is_published", true)
 
-    if (!svcErr && svcRows) {
+    if (!svcErr && allRows) {
+      const svcRows = await visibleListings(server, "expert_services", allRows)
       for (const pid of profileIds) {
         const rows = svcRows.filter((r) => r.expert_profile_id === pid)
         fromPrices.set(pid, fromPrice(rows))

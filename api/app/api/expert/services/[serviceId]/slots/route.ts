@@ -1,3 +1,4 @@
+import { isListingVisible } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { safeSelect } from "@/lib/safe-select"
@@ -24,7 +25,7 @@ export const GET = withErrorHandling(
       .maybeSingle()
 
     if (se || !svc) return createErrorResponse("Not found", 404)
-    if (!svc.is_published) return createErrorResponse("Not found", 404)
+    if (!svc.is_published || !(await isListingVisible(server, "expert_services", svc))) return createErrorResponse("Not found", 404)
 
     const { data: prof, error: pe } = await safeSelect("expert_profiles", "is_published, time_zone", (cols) =>
       server.from("expert_profiles").select(cols).eq("id", svc.expert_profile_id).maybeSingle(),

@@ -1,3 +1,4 @@
+import { isListingVisible } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireUser, withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -61,7 +62,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
       .select("id, expert_profile_id, pricing_type, is_published")
       .eq("id", slot.expert_service_id)
       .maybeSingle()
-    if (sErr || !svc?.is_published) return createErrorResponse("Service not found", 404)
+    if (sErr || !svc?.is_published || !(await isListingVisible(server, "expert_services", svc))) return createErrorResponse("Service not found", 404)
 
     const { data: prof, error: pErr } = await server
       .from("expert_profiles")

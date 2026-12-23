@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { createServerClient } from "@/lib/supabase"
 import { nextAvailable } from "@/lib/expert-availability"
 import { isUuidLike, normalizePublicSlug } from "@ciuna/shared"
@@ -17,7 +18,7 @@ export async function nextAvailableFor(profileIds: string[]): Promise<Map<string
   if (!profileIds.length) return new Map()
   const db = createServerClient()
   const { data: services } = await db.from("expert_services").select("id, expert_profile_id, booking_lead_minutes").in("expert_profile_id", profileIds).eq("is_published", true)
-  const svc = (services as any[]) || []
+  const svc = await visibleListings(db, "expert_services", (services as any[]) || [])
   if (!svc.length) return new Map()
   const { data: slots } = await db.from("expert_service_slots").select("expert_service_id, slot_start").in("expert_service_id", svc.map((s) => s.id)).eq("status", "available").gt("slot_start", new Date().toISOString()).order("slot_start", { ascending: true }).limit(3000)
   return nextAvailable((slots as any[]) || [], svc)

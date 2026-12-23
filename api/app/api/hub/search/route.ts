@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { createErrorResponse, withErrorHandling } from "@/lib/auth-utils"
@@ -30,7 +31,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     wantsProducts
       ? safeSelect(
           "hub_products",
-          "id,title,short_description,image_url,list_price,sale_price,fixed_amount,fixed_currency,service_line_slug,category,vendor_id,sold_out,stock_quantity,translations",
+          "id,title,short_description,image_url,list_price,sale_price,fixed_amount,fixed_currency,service_line_slug,category,vendor_id,sold_out,stock_quantity,translations,review_status",
           (cols) => {
             let pq = db.from("hub_products").select(cols).eq("status", "live").or(`title.ilike.${pattern},short_description.ilike.${pattern}`).limit(limit)
             if (line !== "all") pq = pq.eq("service_line_slug", line)
@@ -57,7 +58,8 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
     console.error("search products", products.error)
     return createErrorResponse("Search is unavailable.", 503)
   }
-  const sellable = await filterToPublishedVendors(db, (products.data || []) as any[])
+  const sellable = (await visibleListings(db, "hub_products", await filterToPublishedVendors(db, (products.data || []) as any[])))
+    .map(({ review_status: _, ...p }: any) => p)
   const res = NextResponse.json({ query: q, products: sellable, vendors: vendorRows || [], experts: expertRows || [] })
   res.headers.set("Cache-Control", "no-store")
   return res

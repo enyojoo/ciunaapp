@@ -18,7 +18,7 @@ class ProviderError extends Error {
     super(`Provider HTTP ${status}`)
   }
 }
-async function provider(path: string, init: RequestInit = {}) {
+export async function provider(path: string, init: RequestInit = {}) {
   const shop = process.env.YOOKASSA_SHOP_ID,
     key = process.env.YOOKASSA_SECRET_KEY
   assert(shop && key, "PAYMENT_PROVIDER_UNAVAILABLE", 503)

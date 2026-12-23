@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { isUuidLike, normalizePublicSlug } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
@@ -75,7 +76,7 @@ export const GET = withErrorHandling(async (_request: NextRequest, context?: { p
     return createErrorResponse("Failed to load expert", 500)
   }
 
-  const res = NextResponse.json({ profile, services: services || [] })
+  const res = NextResponse.json({ profile, services: await visibleListings(server, "expert_services", (services || []) as unknown as object[]) })
   res.headers.set("Cache-Control", EXPERT_CATALOG_JSON_CACHE_CONTROL)
   return res
 })

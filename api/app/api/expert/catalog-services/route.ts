@@ -1,3 +1,4 @@
+import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
@@ -97,7 +98,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
   }
 
   const services: CatalogServiceRow[] = []
-  for (const raw of svcRows || []) {
+  for (const raw of await visibleListings(server, "expert_services", (svcRows || []) as object[])) {
     const r = raw as Record<string, unknown>
     const pid = r.expert_profile_id != null ? String(r.expert_profile_id) : ""
     const prof = pid ? profileById.get(pid) : undefined
