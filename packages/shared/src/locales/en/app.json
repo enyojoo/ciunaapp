@@ -2090,7 +2090,6 @@
     "verifyYourIdentity": "Verify your identity",
     "verifyYourAddress": "Verify your address",
     "verifyShort": "Verify",
-    "subtitle": "Limits for sending money",
     "daily": "Daily limit",
     "remaining": "{{amount}} remaining",
     "resetsMinutes": "Resets in {{n}} min",
@@ -2098,7 +2097,6 @@
     "resetsDays": "Resets in {{n}} days",
     "requestHigher": "Request a higher limit",
     "requestSubject": "Higher sending limit",
-    "receiveNote": "There are no limits on receiving. Your bank may apply its own limits to each payment.",
     "err_DAILY_LIMIT_EXCEEDED": "This transfer is more than you have left today ({{remaining}}). Your daily limit resets at midnight Moscow time."
   },
   "deleteAccount": {

@@ -2090,7 +2090,6 @@
     "verifyYourIdentity": "Verifique sua identidade",
     "verifyYourAddress": "Verifique seu endereço",
     "verifyShort": "Verificar",
-    "subtitle": "Limites para enviar dinheiro",
     "daily": "Limite diário",
     "remaining": "Restam {{amount}}",
     "resetsMinutes": "Reinicia em {{n}} min",
@@ -2098,7 +2097,6 @@
     "resetsDays": "Reinicia em {{n}} dias",
     "requestHigher": "Pedir um limite maior",
     "requestSubject": "Limite de envio maior",
-    "receiveNote": "Não há limites para receber. Seu banco pode aplicar limites próprios a cada pagamento.",
     "err_DAILY_LIMIT_EXCEEDED": "Esta transferência é maior do que o que resta hoje ({{remaining}}). O limite diário reinicia à meia-noite, horário de Moscou."
   },
   "deleteAccount": {

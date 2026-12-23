@@ -2090,7 +2090,6 @@
     "verifyYourIdentity": "验证你的身份",
     "verifyYourAddress": "验证你的地址",
     "verifyShort": "验证",
-    "subtitle": "汇款限额",
     "daily": "每日限额",
     "remaining": "剩余 {{amount}}",
     "resetsMinutes": "{{n}} 分钟后重置",
@@ -2098,7 +2097,6 @@
     "resetsDays": "{{n}} 天后重置",
     "requestHigher": "申请更高限额",
     "requestSubject": "提高汇款限额",
-    "receiveNote": "收款没有限额。您的银行可能对每笔付款设有自己的限额。",
     "err_DAILY_LIMIT_EXCEEDED": "此笔转账超过今日剩余额度（{{remaining}}）。每日限额将在莫斯科时间午夜重置。"
   },
   "deleteAccount": {

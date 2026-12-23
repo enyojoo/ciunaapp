@@ -63,7 +63,6 @@ export default function LimitsScreen() {
 
   return (
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
-      <Text style={styles.subtitle}>{t("limits.subtitle")}</Text>
       {!canSend && !sendChecking ? (
         <View style={styles.alert}>
           <Icon name="shield" size={24} color={colors.primaryText} />
@@ -100,8 +99,6 @@ export default function LimitsScreen() {
           <Text style={styles.meta}>{t("limits.notSet", { defaultValue: "Your monthly send limit will show here when it's set." })}</Text>
         </View>
       )}
-
-      <Text style={styles.note}>{t("limits.receiveNote")}</Text>
     </ScreenScroll>
   )
 }
@@ -113,7 +110,6 @@ const styles = StyleSheet.create({
   skeleton: { margin: 16, height: 240, borderRadius: radius.card, backgroundColor: colors.paper },
   banner: { marginBottom: 12, padding: 12, borderRadius: radius.row, backgroundColor: colors.warningSurface },
   bannerText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.warningText },
-  subtitle: { marginBottom: 16, fontSize: typeSize.meta, color: colors.muted },
   plate: { padding: 20, gap: 24, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   meter: { gap: 10 },
   meterFoot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
@@ -123,5 +119,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: typeSize.meta, color: colors.muted },
   request: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
   requestText: { fontSize: typeSize.body, fontWeight: "700", color: colors.primaryText },
-  note: { marginTop: 8, fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
 })

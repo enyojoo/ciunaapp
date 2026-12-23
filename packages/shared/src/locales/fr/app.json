@@ -2090,7 +2090,6 @@
     "verifyYourIdentity": "Vérifiez votre identité",
     "verifyYourAddress": "Vérifiez votre adresse",
     "verifyShort": "Vérifier",
-    "subtitle": "Plafonds pour envoyer de l’argent",
     "daily": "Plafond quotidien",
     "remaining": "{{amount}} restants",
     "resetsMinutes": "Réinitialisation dans {{n}} min",
@@ -2098,7 +2097,6 @@
     "resetsDays": "Réinitialisation dans {{n}} jours",
     "requestHigher": "Demander un plafond plus élevé",
     "requestSubject": "Plafond d’envoi plus élevé",
-    "receiveNote": "Aucun plafond sur les réceptions. Votre banque peut appliquer ses propres plafonds à chaque paiement.",
     "err_DAILY_LIMIT_EXCEEDED": "Ce transfert dépasse ce qu’il vous reste aujourd’hui ({{remaining}}). Le plafond quotidien se réinitialise à minuit, heure de Moscou."
   },
   "deleteAccount": {

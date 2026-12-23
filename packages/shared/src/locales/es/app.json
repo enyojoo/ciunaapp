@@ -2090,7 +2090,6 @@
     "verifyYourIdentity": "Verifica tu identidad",
     "verifyYourAddress": "Verifica tu dirección",
     "verifyShort": "Verificar",
-    "subtitle": "Límites para enviar dinero",
     "daily": "Límite diario",
     "remaining": "Quedan {{amount}}",
     "resetsMinutes": "Se restablece en {{n}} min",
@@ -2098,7 +2097,6 @@
     "resetsDays": "Se restablece en {{n}} días",
     "requestHigher": "Solicitar un límite mayor",
     "requestSubject": "Límite de envío más alto",
-    "receiveNote": "No hay límites para recibir. Tu banco puede aplicar sus propios límites a cada pago.",
     "err_DAILY_LIMIT_EXCEEDED": "Esta transferencia supera lo que te queda hoy ({{remaining}}). El límite diario se restablece a medianoche, hora de Moscú."
   },
   "deleteAccount": {
