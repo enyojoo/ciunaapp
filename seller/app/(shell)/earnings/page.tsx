@@ -16,6 +16,10 @@ import { monthKey, summarize, useMonthItems, type Payout } from "@/components/ea
 interface Earnings { balances: Balance[]; minPayout: Record<string, number>; holdDays: number }
 
 export default function EarningsPage() {
+  return <React.Suspense fallback={null}><EarningsContent /></React.Suspense>
+}
+
+function EarningsContent() {
   const { merchant, can } = useSeller()
   const { t } = useT()
   const errText = useErrorText()
@@ -72,7 +76,7 @@ export default function EarningsPage() {
 
         {can("payouts") && earnings.data && main && !canWithdraw ? <p className="px-1 text-sm text-ink-2">{t("earnings.withdraw.nothing")}</p> : null}
 
-        {earnings.data && main ? <Activity key={activityKey} payouts={payouts.data?.payouts ?? []} canSeePayouts={can("payouts")} /> : null}
+        {earnings.data && main ? <Activity key={activityKey} payouts={payouts.data?.payouts ?? []} canSeePayouts={can("payouts")} onChanged={() => { void earnings.reload(); void payouts.reload() }} /> : null}
 
         {earnings.data && main ? (
           <Group>

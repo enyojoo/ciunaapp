@@ -201,5 +201,7 @@
   "serve.footer.none": "ваши города",
   "orders.action.out": "Передать в доставку",
   "orders.toast.out_for_delivery": "Заказ {id} передан в доставку",
-  "orders.outForDelivery": "В пути"
+  "orders.outForDelivery": "В пути",
+  "pickup.col.point": "Пункт выдачи",
+  "pickup.col.hours": "Часы работы"
 }

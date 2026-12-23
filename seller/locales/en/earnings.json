@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "Request {amount}",
   "earnings.methods.addPayout": "Add payout method",
   "earnings.methods.addShort": "Add",
-  "earnings.methods.inReview": "In review"
+  "earnings.methods.inReview": "In review",
+  "earnings.detail.full": "Open full page",
+  "earnings.payout.amount": "Amount",
+  "earnings.payout.statusCol": "Status",
+  "earnings.methods.col.type": "Type"
 }

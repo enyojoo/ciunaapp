@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "Solicitar {amount}",
   "earnings.methods.addPayout": "Adicionar método de saque",
   "earnings.methods.addShort": "Adicionar",
-  "earnings.methods.inReview": "Em análise"
+  "earnings.methods.inReview": "Em análise",
+  "earnings.detail.full": "Abrir página completa",
+  "earnings.payout.amount": "Valor",
+  "earnings.payout.statusCol": "Status",
+  "earnings.methods.col.type": "Tipo"
 }

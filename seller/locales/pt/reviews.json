@@ -31,5 +31,12 @@
   "errors.REPLY_TOO_LONG": "A resposta deve ter no máximo 600 caracteres.",
   "errors.REPLY_LOCKED": "Esta resposta não pode mais ser editada.",
   "errors.REVIEW_NOT_FOUND": "Não encontramos essa avaliação.",
-  "reviews.needReply": "{count} aguardam resposta"
+  "reviews.needReply": "{count} aguardam resposta",
+  "reviews.sheet.title": "Avaliação",
+  "reviews.replied": "Respondida",
+  "reviews.col.customer": "Cliente",
+  "reviews.col.rating": "Nota",
+  "reviews.col.review": "Avaliação",
+  "reviews.col.date": "Data",
+  "reviews.col.reply": "Resposta"
 }

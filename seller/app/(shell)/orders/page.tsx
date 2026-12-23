@@ -1,6 +1,5 @@
 "use client"
 import * as React from "react"
-import Link from "next/link"
 import { Inbox, Search } from "@ciuna/ui-web"
 import { Button, EmptyState, PageHeader, SidePanel, Skeleton, Banner, cn, useToast } from "@ciuna/ui-web"
 import { SellerNoAccess } from "@/components/no-access"
@@ -11,6 +10,8 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { OrderCard } from "@/components/orders/order-card"
 import { OrderDetail } from "@/components/orders/order-detail"
 import { useMedia } from "@/hooks/use-media"
+import { useRecordSheet } from "@/hooks/use-record-sheet"
+import { FullPageLink, TableShell, th } from "@/components/record-table"
 import { ladderOf, type OrderTab, type SellerOrder } from "@/components/orders/format"
 
 interface ListResponse { orders: SellerOrder[]; total: number; counts: { new: number; active: number } }
@@ -23,7 +24,7 @@ export default function OrdersPage() {
       <SellerNoAccess pageTitle={t("orders.title")} titleKey="orders.noAccess.title" bodyKey="orders.noAccess.body" />
     )
   }
-  return <OrdersList />
+  return <React.Suspense fallback={null}><OrdersList /></React.Suspense>
 }
 
 function OrdersList() {
@@ -31,15 +32,15 @@ function OrdersList() {
   const { merchant } = useSeller()
   const errText = useErrorText()
   const toast = useToast()
-  // Phone under 768 (one pane), tablet 768 to 1023 (list and detail side by side), desktop 1024 and up (three board columns), panel inline from 1280.
+  // Rows under 768, a table from 768, and from 1024 the live orders as three board columns. An order always opens in the right-hand sheet.
   const tablet = useMedia("(min-width: 768px)")
   const wide = useMedia("(min-width: 1024px)")
-  const xwide = useMedia("(min-width: 1280px)")
+  const sheet = useRecordSheet()
+  const selected = sheet.id
   const [q, setQ] = React.useState("")
   const [mode, setMode] = React.useState<"all" | "delivery" | "pickup">("all")
   const [today, setToday] = React.useState(false)
   const [tab, setTab] = React.useState<OrderTab>("new")
-  const [selected, setSelected] = React.useState<string | null>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
   // The board fills the screen from its own top edge down to a 24px margin; only the columns scroll.
   const boardRef = React.useRef<HTMLDivElement>(null)
@@ -95,15 +96,6 @@ function OrdersList() {
     ]
   }, [keep, data, active.data, t])
 
-  const shown = board ? cols.flatMap((c) => c.orders ?? []) : keep(data?.orders) ?? []
-  // The design always shows an order in the panel: open the first one until the seller picks another.
-  const panelOn = tablet && !wide
-  React.useEffect(() => {
-    if (!panelOn) return
-    if (!selected || !shown.some((o) => o.id === selected)) setSelected(shown[0]?.id ?? null)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panelOn, shown.map((o) => o.id).join(",")])
-
   React.useLayoutEffect(() => {
     const fit = () => { const el = boardRef.current; if (el) setBoardH(Math.max(420, Math.round(window.innerHeight - el.getBoundingClientRect().top - 24))) }
     fit()
@@ -125,12 +117,6 @@ function OrdersList() {
   const onChanged = () => { void reload(); void active.reload() }
   const retry = <Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>
 
-  const panel = selected ? (
-    <aside aria-label={t("orders.title")} className={cn("flex flex-col overflow-y-auto rounded-[20px] border border-hairline bg-white p-5", xwide ? "sticky top-6 h-[calc(100dvh-10rem)] min-h-[480px] w-[340px] flex-none" : "sticky top-6 h-[calc(100dvh-10rem)] min-h-[480px] min-w-0 flex-1")}>
-      <OrderDetail id={selected} embedded onChanged={onChanged} />
-    </aside>
-  ) : null
-
   const list = loading && !data ? (
     <div className="grid gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}</div>
   ) : error && !data ? (
@@ -140,11 +126,26 @@ function OrdersList() {
   ) : (
     <>
       {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={retry} /></div> : null}
-      <ul className={cn("flex flex-col gap-3", !tablet && "gap-3", tablet && !wide && "w-full max-w-[300px] gap-2.5", wide && "grid grid-cols-2 items-start")}>
-        {(keep(data?.orders) ?? []).map((o) => (
-          <li key={o.id} className="contents"><OrderCard variant={tablet && !wide && (tab === "new" || tab === "active") ? "board" : "row"} selected={(panelOn || wide) && o.id === selected} order={o} onChanged={onChanged} onOpen={panelOn || wide ? setSelected : undefined} /></li>
-        ))}
-      </ul>
+      {tablet ? (
+        <TableShell label={t("orders.title")}>
+          <thead>
+            <tr>
+              <th scope="col" className={th}>{t("orders.col.order")}</th>
+              <th scope="col" className={cn(th, "hidden xl:table-cell")}>{t("orders.col.items")}</th>
+              <th scope="col" className={th}>{t("orders.col.status")}</th>
+              <th scope="col" className={cn(th, "text-right")}>{t("orders.col.total")}</th>
+              <th scope="col" className={th}><span className="sr-only">{t("orders.col.actions")}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {(keep(data?.orders) ?? []).map((o) => <OrderCard key={o.id} variant="table" selected={o.id === selected} order={o} onChanged={onChanged} onOpen={sheet.open} />)}
+          </tbody>
+        </TableShell>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {(keep(data?.orders) ?? []).map((o) => <li key={o.id} className="contents"><OrderCard order={o} onChanged={onChanged} onOpen={sheet.open} /></li>)}
+        </ul>
+      )}
     </>
   )
 
@@ -188,26 +189,19 @@ function OrdersList() {
                   </h2>
                   {c.orders === undefined && active.loading ? <Skeleton className="h-32" /> : c.orders && c.orders.length > 0 ? (
                     <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain pb-1 [scrollbar-width:thin]">
-                      {c.orders.map((o) => <li key={o.id} className="contents"><OrderCard variant="board" selected={o.id === selected} order={o} onChanged={onChanged} onOpen={setSelected} /></li>)}
+                      {c.orders.map((o) => <li key={o.id} className="contents"><OrderCard variant="board" selected={o.id === selected} order={o} onChanged={onChanged} onOpen={sheet.open} /></li>)}
                     </ul>
                   ) : <p className="px-1 py-6 text-center text-sm text-muted">{t("orders.board.empty")}</p>}
                 </section>
               ))}
             </div>
           </div>
-        ) : tablet && !wide ? (
-          <div className="flex items-start gap-3.5">
-            <div className="w-[300px] flex-none">{list}</div>
-            {panel}
-          </div>
         ) : list}
       </div>
-      {wide ? (
-        <SidePanel open={!!selected} onOpenChange={(o) => { if (!o) { setSelected(null); onChanged() } }} title={selectedOrder ? t("orders.number", { id: selectedOrder.publicId }) : t("orders.title")} className="sm:max-w-[440px]"
-          headerAction={selected ? <Link href={`/orders/${encodeURIComponent(selected)}`} className="rounded-lg px-2 py-2 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">{t("orders.openFull")}</Link> : undefined}>
-          {selected ? <OrderDetail id={selected} embedded sheet onChanged={onChanged} /> : null}
-        </SidePanel>
-      ) : null}
+      <SidePanel open={!!selected} onOpenChange={(o) => { if (!o) { sheet.close(); onChanged() } }} title={selectedOrder ? t("orders.number", { id: selectedOrder.publicId }) : t("orders.title")} className="sm:max-w-[480px]"
+        headerAction={selected ? <FullPageLink href={`/orders/${encodeURIComponent(selected)}`}>{t("orders.openFull")}</FullPageLink> : undefined}>
+        {selected ? <OrderDetail id={selected} embedded sheet onChanged={onChanged} /> : null}
+      </SidePanel>
     </>
   )
 }

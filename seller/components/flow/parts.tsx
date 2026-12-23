@@ -18,7 +18,7 @@ export function StickyBar({ note, shell, stack, children, className }: { note?: 
       )}
     >
       {note ? <p className={cn("mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2", !stack && "md:mb-0 md:text-left")}>{note}</p> : null}
-      <div className={cn("flex items-center gap-3 [&>*]:flex-1", !stack && "md:ml-auto md:[&>*]:flex-none")}>{children}</div>
+      <div className={cn("flex flex-wrap items-center gap-3 [&>*]:grow", !stack && "md:ml-auto md:[&>*]:grow-0")}>{children}</div>
     </div>
   )
 }

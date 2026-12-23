@@ -31,5 +31,12 @@
   "errors.REPLY_TOO_LONG": "Ответ не должен быть длиннее 600 символов.",
   "errors.REPLY_LOCKED": "Этот ответ больше нельзя изменить.",
   "errors.REVIEW_NOT_FOUND": "Мы не нашли этот отзыв.",
-  "reviews.needReply": "{count} ждут ответа"
+  "reviews.needReply": "{count} ждут ответа",
+  "reviews.sheet.title": "Отзыв",
+  "reviews.replied": "Отвечен",
+  "reviews.col.customer": "Клиент",
+  "reviews.col.rating": "Оценка",
+  "reviews.col.review": "Отзыв",
+  "reviews.col.date": "Дата",
+  "reviews.col.reply": "Ответ"
 }

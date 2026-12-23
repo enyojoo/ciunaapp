@@ -141,5 +141,10 @@
   "legal.terms": "Conditions d’utilisation",
   "legal.privacy": "Politique de confidentialité",
   "support.pick.title": "Choisissez une demande",
-  "support.pick.body": "Ouvrez une demande de la liste pour lire la conversation, ou créez-en une."
+  "support.pick.body": "Ouvrez une demande de la liste pour lire la conversation, ou créez-en une.",
+  "team.col.person": "Personne",
+  "team.col.status": "Statut",
+  "team.activeBadge": "Actif",
+  "team.invited": "Invité",
+  "team.expiresOn": "Expire le"
 }

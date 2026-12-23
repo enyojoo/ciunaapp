@@ -141,5 +141,10 @@
   "legal.terms": "服务条款",
   "legal.privacy": "隐私政策",
   "support.pick.title": "选择一个请求",
-  "support.pick.body": "从列表中打开一个请求查看对话，或新建一个。"
+  "support.pick.body": "从列表中打开一个请求查看对话，或新建一个。",
+  "team.col.person": "成员",
+  "team.col.status": "状态",
+  "team.activeBadge": "正常",
+  "team.invited": "已邀请",
+  "team.expiresOn": "到期时间"
 }

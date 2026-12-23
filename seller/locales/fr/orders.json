@@ -120,5 +120,9 @@
   "orders.action.sendContent": "Envoyer le contenu",
   "orders.action.completeSession": "Terminer la séance",
   "orders.fulfill.titleDigital": "Envoyer le contenu à l’acheteur ?",
-  "orders.fulfill.titleBooking": "Marquer cette séance comme terminée ?"
+  "orders.fulfill.titleBooking": "Marquer cette séance comme terminée ?",
+  "orders.col.order": "Commande",
+  "orders.col.items": "Articles",
+  "orders.col.status": "Statut",
+  "orders.col.actions": "Actions"
 }

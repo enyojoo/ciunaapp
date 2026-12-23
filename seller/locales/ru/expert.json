@@ -262,5 +262,8 @@
   "expert.services.col.slots": "Доступность",
   "expert.services.col.published": "Опубликовано",
   "expert.services.col.status": "Статус",
-  "expert.form.duration.other": "Другое"
+  "expert.form.duration.other": "Другое",
+  "expert.bookings.col.when": "Когда",
+  "expert.services.full": "Открыть на всю страницу",
+  "expert.form.discard.body": "Изменения в этой услуге не сохранены."
 }

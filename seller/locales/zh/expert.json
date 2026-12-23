@@ -262,5 +262,8 @@
   "expert.services.col.slots": "可预约时段",
   "expert.services.col.published": "已发布",
   "expert.services.col.status": "状态",
-  "expert.form.duration.other": "其他"
+  "expert.form.duration.other": "其他",
+  "expert.bookings.col.when": "时间",
+  "expert.services.full": "打开完整页面",
+  "expert.form.discard.body": "你对此服务所做的更改尚未保存。"
 }

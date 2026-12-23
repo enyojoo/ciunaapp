@@ -31,5 +31,12 @@
   "errors.REPLY_TOO_LONG": "La réponse ne doit pas dépasser 600 caractères.",
   "errors.REPLY_LOCKED": "Cette réponse ne peut plus être modifiée.",
   "errors.REVIEW_NOT_FOUND": "Nous n'avons pas trouvé cet avis.",
-  "reviews.needReply": "{count} attendent une réponse"
+  "reviews.needReply": "{count} attendent une réponse",
+  "reviews.sheet.title": "Avis",
+  "reviews.replied": "Répondu",
+  "reviews.col.customer": "Client",
+  "reviews.col.rating": "Note",
+  "reviews.col.review": "Avis",
+  "reviews.col.date": "Date",
+  "reviews.col.reply": "Réponse"
 }

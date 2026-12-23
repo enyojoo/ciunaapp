@@ -141,5 +141,10 @@
   "legal.terms": "Terms of Service",
   "legal.privacy": "Privacy Policy",
   "support.pick.title": "Pick a request",
-  "support.pick.body": "Open a request from the list to read the conversation, or start a new one."
+  "support.pick.body": "Open a request from the list to read the conversation, or start a new one.",
+  "team.col.person": "Person",
+  "team.col.status": "Status",
+  "team.activeBadge": "Active",
+  "team.invited": "Invited",
+  "team.expiresOn": "Expires"
 }

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Seller" height=760 width=1280 subtitle="Seller at 1280px: orders board with the order panel open, sidebar from 768px" -->
+<!-- @dsCard group="Seller" height=760 width=1280 subtitle="Seller at 1280px: orders board across the page, an order open in the sheet from the right" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>SellerDesktop — preview</title></head><body>
 <div id="root"></div>
@@ -16,14 +16,14 @@ var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2
 
 var ocard = function (n, t, it, a, sla, act) { return D('cn-panel', { padding: 14, gap: 6, boxShadow: 'var(--shadow-raised)', border: 'none' }, D(null, { display: 'flex', justifyContent: 'space-between' }, h('b', null, '#' + n), sla && h(C.StatusBadge, { tone: sla[1], plain: true }, sla[0])), D('cn-row-meta', null, t + ' · ' + it), D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }, h(C.Amount, { value: a, currency: 'RUB', size: 'md' }), act && h(C.Button, { size: 'sm' }, act))); };
 var col = function (t, n) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--plate-quiet)', borderRadius: 20, padding: 10 } }, D(null, { display: 'flex', justifyContent: 'space-between', padding: '4px 6px', fontWeight: 650, fontSize: 14 }, h('span', null, t), h('span', { className: 'cn-row-meta' }, n))].concat(a)); };
-mount(D('cn-web', { height: 760, width: 1280 },
+mount(D('cn-web', { height: 760, width: 1280, position: 'relative', overflow: 'hidden' },
  D('cn-side', null, D(null, { padding: '4px 12px 14px' }, h(C.Logo, { height: 24 })), [['home', 'Home'], ['receipt', 'Orders'], ['box', 'Catalog'], ['calendar', 'Bookings'], ['chat', 'Messages'], ['wallet', 'Earnings'], ['star', 'Reviews'], ['user', 'Team']].map(function (x, i) { return h('a', { key: i, href: '#', className: i === 1 ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); }), D(null, { flex: 1 }), h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 36 }), title: 'Samarkand Kitchen', meta: 'Switch store', chevron: false }))),
  D('cn-main', { padding: '20px 28px' }, D('cn-topbar', null, h('h1', { style: { fontSize: 24, fontWeight: 700, flex: 'none' } }, 'Orders'), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Search orders', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, h(C.Chip, { selected: true }, 'Today'), h(C.Chip, null, 'Delivery'), h(C.Chip, null, 'Pickup'), h('button', { className: 'cn-iconbtn' }, h(C.Icon, { name: 'bell', size: 20 })))),
   D(null, { display: 'flex', gap: 14, flex: 1, minHeight: 0 },
-   D(null, { flex: 1, display: 'flex', gap: 10, minWidth: 0 }, col('New', 3, ocard('58644', 'Ada O.', 'Delivery', 1340, ['Accept in 3:20', 'warning'], 'Accept'), ocard('58642', 'Chidi E.', 'Pickup', 420, ['8:05', 'warning'], 'Accept')), col('Preparing', 2, ocard('58639', 'Mei L.', 'Delivery', 1770, ['Ready by 18:35', 'neutral'])), col('Ready', 1, ocard('58636', 'Tom B.', 'Pickup', 540, ['Waiting 4 min', 'neutral']))),
-   D('cn-panel', { width: 340, flex: 'none', gap: 14 }, D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, 'Order 58644'), h(C.StatusBadge, { tone: 'warning' }, 'New')), D('cn-row-meta', null, 'Ada O. · Moscow · Delivery by 19:00'),
+   D(null, { flex: 1, display: 'flex', gap: 10, minWidth: 0 }, col('New', 3, ocard('58644', 'Ada O.', 'Delivery', 1340, ['Accept in 3:20', 'warning'], 'Accept'), ocard('58642', 'Chidi E.', 'Pickup', 420, ['8:05', 'warning'], 'Accept')), col('Preparing', 2, ocard('58639', 'Mei L.', 'Delivery', 1770, ['Ready by 18:35', 'neutral'])), col('Ready', 1, ocard('58636', 'Tom B.', 'Pickup', 540, ['Waiting 4 min', 'neutral']))))),
+ h(C.Drawer, { label: 'Order 58644' }, D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, 'Order 58644'), h(C.StatusBadge, { tone: 'warning' }, 'New')), D('cn-row-meta', null, 'Ada O. · Moscow · Delivery by 19:00'),
     h(C.Group, null, h(C.ListRow, { title: 'Plov with lamb ×2', value: '₽1,080', chevron: false }), h(C.ListRow, { title: 'Samsa ×1', value: '₽260', chevron: false }), h(C.ListRow, { title: 'You earn after fee', value: '₽1,233', chevron: false })),
-    D(null, { flex: 1 }), D(null, { display: 'flex', gap: 8 }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Accept')))))));
+    D(null, { flex: 1 }), D(null, { display: 'flex', gap: 8 }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Accept')))));
 
 </script>
 </body></html>

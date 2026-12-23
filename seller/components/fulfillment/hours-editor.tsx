@@ -26,10 +26,10 @@ export function HoursEditor({ value, onChange }: { value: Sched; onChange: (next
           {value[d].length > 0 ? (
             <div className="space-y-2 px-4 pb-3">
               {value[d].map((r, j) => (
-                <div key={j} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                <div key={j} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:gap-3">
                   <Field label={t("catalog.fulfilment.openFrom")}><Input className={ctl} type="time" value={r.open} onChange={(e) => patch(d, j, { open: e.target.value })} /></Field>
                   <Field label={t("catalog.fulfilment.openTo")}><Input className={ctl} type="time" value={r.close} onChange={(e) => patch(d, j, { close: e.target.value })} /></Field>
-                  <Button type="button" variant="ghost" className="h-12 text-destructive-text md:h-11" aria-label={t("action.remove")} onClick={() => set(d, value[d].filter((_, k) => k !== j))}><Trash2 /></Button>
+                  <Button type="button" variant="ghost" className="h-12 px-2 text-destructive-text md:h-11" aria-label={t("action.remove")} onClick={() => set(d, value[d].filter((_, k) => k !== j))}><Trash2 /></Button>
                 </div>
               ))}
               <div className="flex flex-wrap gap-2">

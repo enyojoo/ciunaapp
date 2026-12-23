@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "申请 {amount}",
   "earnings.methods.addPayout": "添加提现方式",
   "earnings.methods.addShort": "添加",
-  "earnings.methods.inReview": "审核中"
+  "earnings.methods.inReview": "审核中",
+  "earnings.detail.full": "打开完整页面",
+  "earnings.payout.amount": "金额",
+  "earnings.payout.statusCol": "状态",
+  "earnings.methods.col.type": "类型"
 }

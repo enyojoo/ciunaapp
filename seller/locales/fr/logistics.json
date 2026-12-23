@@ -201,5 +201,7 @@
   "serve.footer.none": "vos villes",
   "orders.action.out": "En livraison",
   "orders.toast.out_for_delivery": "La commande {id} est en livraison",
-  "orders.outForDelivery": "En livraison"
+  "orders.outForDelivery": "En livraison",
+  "pickup.col.point": "Point de retrait",
+  "pickup.col.hours": "Horaires"
 }

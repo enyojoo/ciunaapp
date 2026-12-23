@@ -45,7 +45,7 @@
   "orders.col.item": "Позиция",
   "orders.col.qty": "Кол-во",
   "orders.col.unit": "Цена за шт.",
-  "orders.col.total": "Сумма",
+  "orders.col.total": "Итого",
   "orders.subtotal": "Подытог",
   "orders.deliveryFee": "Доставка",
   "orders.total": "Итого",
@@ -120,5 +120,9 @@
   "orders.action.sendContent": "Отправить содержимое",
   "orders.action.completeSession": "Завершить сессию",
   "orders.fulfill.titleDigital": "Отправить содержимое покупателю?",
-  "orders.fulfill.titleBooking": "Отметить сессию завершённой?"
+  "orders.fulfill.titleBooking": "Отметить сессию завершённой?",
+  "orders.col.order": "Заказ",
+  "orders.col.items": "Позиции",
+  "orders.col.status": "Статус",
+  "orders.col.actions": "Действия"
 }

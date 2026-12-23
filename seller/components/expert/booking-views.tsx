@@ -4,6 +4,7 @@ import Link from "next/link"
 import { formatMoneyDisplay } from "@ciuna/shared"
 import { ArrowLeft, ArrowRight, Button, Chip as FilterChip, StatusBadge, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
+import { RecordLink, TableRow, TableShell, td, th } from "@/components/record-table"
 import { BookingTime } from "./booking-time"
 import { Group, Row, shortName } from "./ds"
 import { addDaysISO, browserTimeZone, dateKeyInZone, formatDateInZone, formatDayShort, formatInZone, groupByDate, sessionEnded, zoneAbbr } from "./logic"
@@ -17,7 +18,6 @@ function hm(iso: string, zone: string, loc: string) {
 }
 const slotZone = (b: Booking) => b.slot?.timezone || browserTimeZone()
 const price = (b: Booking) => (b.totals ? formatMoneyDisplay(b.totals.subtotal, b.totals.currency) : null)
-const net = (b: Booking) => (b.earnings && b.status !== "cancelled" ? formatMoneyDisplay(b.earnings.net, b.earnings.currency ?? b.totals?.currency ?? "RUB") : null)
 
 /** Overdue, respond-by and needs-attention notes under a request. */
 function Notes({ b, loc }: { b: Booking; loc: string }) {
@@ -31,12 +31,11 @@ function Notes({ b, loc }: { b: Booking; loc: string }) {
   )
 }
 
-/** Phone agenda. Requests sit under "Needs reply" with Accept and Decline on the row; the other tabs group by day. */
-export function Agenda({ scope, items, busyId, now, onAccept }: { scope: AgendaScope; items: Booking[]; busyId: string | null; now: Date; onAccept: (b: Booking) => void }) {
+/** Phone agenda (rows open the sheet). Requests sit under "Needs reply" with Accept and Decline on the row; the other tabs group by day. */
+export function Agenda({ scope, items, busyId, now, onAccept, onOpen, onDecline }: { scope: AgendaScope; items: Booking[]; busyId: string | null; now: Date; onAccept: (b: Booking) => void; onOpen: (id: string) => void; onDecline: (id: string) => void }) {
   const { t, locale } = useT()
   const loc = intlLocale(locale)
   const mine = browserTimeZone()
-  const link = (b: Booking) => `/bookings/${b.id}`
   const name = (b: Booking) => shortName(b.customerName, t("expert.bookings.customer"))
   const service = (b: Booking) => [b.serviceTitle ?? t("expert.bookings.session"), price(b)].filter(Boolean).join(" · ")
 
@@ -51,7 +50,7 @@ export function Agenda({ scope, items, busyId, now, onAccept }: { scope: AgendaS
             <Row
               key={b.id}
               stack
-              href={link(b)}
+              onClick={() => onOpen(b.id)}
               title={b.slot ? `${formatDayShort(b.slot.start, z, loc)} · ${hm(b.slot.start, z, loc)} · ${name(b)}` : name(b)}
               meta={<>{service(b)}<BookingTime slot={b.slot} timeOnly /></>}
             >
@@ -59,9 +58,9 @@ export function Agenda({ scope, items, busyId, now, onAccept }: { scope: AgendaS
               {canAccept ? (
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => onAccept(b)} busy={busyId === b.id}>{t("expert.bookings.accept")}</Button>
-                  <Button size="sm" variant="danger-quiet" asChild><Link href={`/bookings/${b.id}?decline=1`}>{t("expert.detail.reject")}</Link></Button>
+                  <Button size="sm" variant="danger-quiet" onClick={() => onDecline(b.id)}>{t("expert.detail.reject")}</Button>
                 </div>
-              ) : canComplete ? <div className="flex gap-2"><Button size="sm" asChild><Link href={link(b)}>{t("expert.bookings.complete")}</Link></Button></div> : null}
+              ) : canComplete ? <div className="flex gap-2"><Button size="sm" onClick={() => onOpen(b.id)}>{t("expert.bookings.complete")}</Button></div> : null}
             </Row>
           )
         })}
@@ -79,7 +78,7 @@ export function Agenda({ scope, items, busyId, now, onAccept }: { scope: AgendaS
     return (
       <Row
         key={b.id}
-        href={link(b)}
+        onClick={() => onOpen(b.id)}
         title={b.slot ? `${hm(b.slot.start, z, loc)} · ${name(b)}` : name(b)}
         meta={<>{service(b)}<BookingTime slot={b.slot} timeOnly /></>}
         badge={canComplete ? <span className="text-[13px] font-semibold text-primary-text">{t("expert.bookings.complete")}</span> : b.status !== "accepted" ? <StatusBadge status={b.status} label={bookingStatusLabel(t, b)} /> : undefined}
@@ -174,35 +173,37 @@ export function Calendar({ events, view, dayKey, onDay, selectedId, onSelect, zo
   )
 }
 
-/** The selected request or session beside the calendar: who, when, price, what you earn, and the actions. */
-export function RequestPanel({ b, busy, now, onAccept }: { b: Booking; busy: boolean; now: Date; onAccept: (b: Booking) => void }) {
+/** Past sessions from 768px: a full-width table; a row opens the session in the sheet. */
+export function PastTable({ items, now, onOpen }: { items: Booking[]; now: Date; onOpen: (id: string) => void }) {
   const { t, locale } = useT()
   const loc = intlLocale(locale)
-  const zone = slotZone(b)
-  const canAccept = b.actions.includes("accept")
-  const canComplete = b.actions.includes("fulfill") && sessionEnded(b.slot?.end, now)
-  const when = b.slot ? `${formatDayShort(b.slot.start, zone, loc)}, ${hm(b.slot.start, zone, loc)}` : ""
-  const name = b.customerName ?? t("expert.bookings.customer")
-  const earn = net(b)
+  const sorted = [...items].sort((a, b) => (b.slot?.start ?? "").localeCompare(a.slot?.start ?? ""))
   return (
-    <aside aria-label={t("expert.cal.panel")} className="sticky top-6 flex w-[280px] flex-none flex-col gap-3 self-start rounded-[20px] border border-hairline bg-white p-5 lg:w-[320px]">
-      <h3 className="text-base font-[650] leading-[22px] text-ink">{t(b.status === "new" ? "expert.cal.request" : "expert.cal.session", { when })}</h3>
-      <div>
-        <p className="text-[13px] font-medium leading-[18px] text-ink-2">{name} · #{b.publicId}</p>
-        <BookingTime slot={b.slot} timeOnly />
-      </div>
-      <Group>
-        <Row title={b.serviceTitle ?? t("expert.bookings.session")} value={price(b) ?? undefined} />
-        {earn ? <Row title={t("orders.earn")} value={earn} /> : null}
-      </Group>
-      <Notes b={b} loc={loc} />
-      {canAccept ? (
-        <div className="mt-auto flex gap-2 pt-1">
-          <Button variant="danger-quiet" className="flex-1" asChild><Link href={`/bookings/${b.id}?decline=1`}>{t("expert.detail.reject")}</Link></Button>
-          <Button className="flex-1" onClick={() => onAccept(b)} busy={busy}>{t("expert.bookings.accept")}</Button>
-        </div>
-      ) : canComplete ? <Button className="mt-auto" asChild><Link href={`/bookings/${b.id}`}>{t("expert.bookings.complete")}</Link></Button> : null}
-      <Button variant={canAccept || canComplete ? "ghost" : "secondary"} size={canAccept || canComplete ? "sm" : "default"} className={cn(!(canAccept || canComplete) && "mt-auto")} asChild><Link href={`/bookings/${b.id}`}>{t("expert.bookings.view")}</Link></Button>
-    </aside>
+    <TableShell label={t("expert.bookings.tab.past")}>
+      <thead>
+        <tr>
+          <th scope="col" className={th}>{t("expert.bookings.col.when")}</th>
+          <th scope="col" className={th}>{t("expert.bookings.customer")}</th>
+          <th scope="col" className={cn(th, "hidden lg:table-cell")}>{t("expert.services.col.service")}</th>
+          <th scope="col" className={cn(th, "text-right")}>{t("expert.services.col.price")}</th>
+          <th scope="col" className={th}>{t("expert.services.col.status")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sorted.map((b) => {
+          const z = slotZone(b)
+          const canComplete = b.actions.includes("fulfill") && sessionEnded(b.slot?.end, now)
+          return (
+            <TableRow key={b.id} onOpen={() => onOpen(b.id)}>
+              <td className={cn(td, "whitespace-nowrap tabular-nums")}>{b.slot ? `${formatDayShort(b.slot.start, z, loc)} · ${hm(b.slot.start, z, loc)}` : t("expert.bookings.no_slot")}</td>
+              <td className={cn(td, "w-full")}><RecordLink href={`/bookings/${b.id}`} onOpen={() => onOpen(b.id)}>{b.customerName ?? t("expert.bookings.customer")}</RecordLink></td>
+              <td className={cn(td, "hidden min-w-40 text-ink-2 xl:whitespace-nowrap lg:table-cell")}>{b.serviceTitle ?? t("expert.bookings.session")}</td>
+              <td className={cn(td, "whitespace-nowrap text-right tabular-nums")}>{price(b)}</td>
+              <td className={cn(td, "whitespace-nowrap")}>{canComplete ? <span className="font-semibold text-primary-text">{t("expert.bookings.complete")}</span> : <StatusBadge status={b.status} label={bookingStatusLabel(t, b)} />}</td>
+            </TableRow>
+          )
+        })}
+      </tbody>
+    </TableShell>
   )
 }

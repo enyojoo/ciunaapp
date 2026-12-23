@@ -1,21 +1,19 @@
 "use client"
 import * as React from "react"
 import { AlertCircle, Trash2 } from "@ciuna/ui-web"
-import { Banner, Button, Chip, ConfirmDialog, Field, Input, Select, Sheet, SidePanel, Switch, Textarea, useToast } from "@ciuna/ui-web"
+import { Banner, Button, Chip, ConfirmDialog, Field, Input, Select, SidePanel, Switch, Textarea, useToast } from "@ciuna/ui-web"
 import { BoxedInput } from "@/components/flow/parts"
 import { ApiError } from "@/lib/api"
 import { invalidate } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
-import { useMedia } from "@/hooks/use-media"
 import { HoursEditor } from "./hours-editor"
 import { bodyOf, createPickupPoint, deletePickupPoint, draftOf, errorField, newDraft, POINTS_KEY, previewSlots, updatePickupPoint, validateDraft, type PickupPoint, type PointDraft, type PointField } from "./shared"
 
-/** Sheet on phones, side panel on desktop. `point` null creates one. `tz` is the zone the hours are read in (the point's, or the store's for a new point). */
+/** The right-hand sheet (full screen on phones). `point` null creates one. `tz` is the zone the hours are read in (the point's, or the store's for a new point). */
 export function PickupPointEditor({ open, point, tz, onClose }: { open: boolean; point: PickupPoint | null; tz: string; onClose: () => void }) {
   const { t, locale } = useT()
   const errText = useErrorText()
   const toast = useToast()
-  const wide = useMedia("(min-width: 1024px)")
   const [draft, setDraft] = React.useState<PointDraft>(newDraft)
   const [saved, setSaved] = React.useState<string>("")
   const [touched, setTouched] = React.useState<Set<PointField>>(new Set())
@@ -141,7 +139,5 @@ export function PickupPointEditor({ open, point, tz, onClose }: { open: boolean;
       <ConfirmDialog open={confirm === "delete"} onOpenChange={(o) => !o && setConfirm(null)} title={t("pickup.delete.title", { name: point?.name ?? "" })} description={`${t("pickup.delete.body")}${point?.openOrders ? ` ${t("pickup.openOrders", { count: String(point.openOrders) })}` : ""}`} confirmLabel={t("pickup.delete.confirm")} cancelLabel={t("pickup.delete.keep")} destructive busy={busy} onConfirm={remove} />
     </div>
   )
-  return wide
-    ? <SidePanel open={open} onOpenChange={(o) => !o && requestClose()} title={title} footer={footer} className="sm:max-w-[470px]">{body}</SidePanel>
-    : <Sheet open={open} onOpenChange={(o) => !o && requestClose()} title={title} footer={footer}>{body}</Sheet>
+  return <SidePanel open={open} onOpenChange={(o) => !o && requestClose()} title={title} footer={footer} className="sm:max-w-[470px]">{body}</SidePanel>
 }

@@ -45,7 +45,7 @@
   "orders.col.item": "商品",
   "orders.col.qty": "数量",
   "orders.col.unit": "单价",
-  "orders.col.total": "小计",
+  "orders.col.total": "合计",
   "orders.subtotal": "商品小计",
   "orders.deliveryFee": "配送费",
   "orders.total": "合计",
@@ -120,5 +120,9 @@
   "orders.action.sendContent": "发送内容",
   "orders.action.completeSession": "完成会话",
   "orders.fulfill.titleDigital": "向买家发送内容？",
-  "orders.fulfill.titleBooking": "将此会话标记为已完成？"
+  "orders.fulfill.titleBooking": "将此会话标记为已完成？",
+  "orders.col.order": "订单",
+  "orders.col.items": "商品",
+  "orders.col.status": "状态",
+  "orders.col.actions": "操作"
 }

@@ -2,15 +2,18 @@
 import * as React from "react"
 import Link from "next/link"
 import { CalendarCheck, Clock } from "@ciuna/ui-web"
-import { Banner, Button, Card, Chip as FilterChip, EmptyState, PageHeader, Skeleton, Tabs, useToast } from "@ciuna/ui-web"
+import { Banner, Button, Card, Chip as FilterChip, EmptyState, PageHeader, SidePanel, Skeleton, Tabs, useToast } from "@ciuna/ui-web"
 import { RequirePermission } from "@/components/no-access"
 import { api } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useT } from "@/lib/i18n"
 import { useMedia } from "@/hooks/use-media"
-import { Agenda, Calendar, RequestPanel, weekStart, type CalView } from "@/components/expert/booking-views"
+import { Agenda, Calendar, PastTable, type CalView } from "@/components/expert/booking-views"
+import { BookingDetail } from "@/components/expert/booking-detail"
+import { useRecordSheet } from "@/hooks/use-record-sheet"
+import { FullPageLink } from "@/components/record-table"
 import { ExpertOnly, useExpertError, type Booking } from "@/components/expert/shared"
-import { addDaysISO, browserTimeZone, dateKeyInZone } from "@/components/expert/logic"
+import { browserTimeZone, dateKeyInZone } from "@/components/expert/logic"
 
 type Scope = "requests" | "upcoming" | "past"
 const POLL_MS = 30_000
@@ -20,14 +23,14 @@ export default function BookingsPage() {
 }
 
 function BookingsPageContent() {
-  return <ExpertOnly><Bookings /></ExpertOnly>
+  return <ExpertOnly><React.Suspense fallback={null}><Bookings /></React.Suspense></ExpertOnly>
 }
 
 function Bookings() {
   const { t } = useT()
   const errText = useExpertError()
   const toast = useToast()
-  // Phones: Requests, Upcoming and Past as an agenda. From 768px: a Day or Week calendar with the selected request beside it (Past stays a list).
+  // Phones: Requests, Upcoming and Past as an agenda. From 768px: a full-width Day or Week calendar, and Past as a table. A booking opens in the right-hand sheet.
   const wide = useMedia("(min-width: 768px)")
   const [tab, setTab] = React.useState<Scope>("requests")
   const [view, setView] = React.useState<CalView | "past">("day")
@@ -42,7 +45,11 @@ function Bookings() {
   const [now, setNow] = React.useState(() => new Date())
   React.useEffect(() => { const id = setInterval(() => setNow(new Date()), POLL_MS); return () => clearInterval(id) }, [])
   const [dayKey, setDayKey] = React.useState<string | null>(null)
-  const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const sheet = useRecordSheet()
+  const selectedId = sheet.id
+  const [declining, setDeclining] = React.useState(false)
+  const openBooking = (id: string) => { setDeclining(false); sheet.open(id) }
+  const decline = (id: string) => { setDeclining(true); sheet.open(id) }
 
   async function accept(b: Booking) {
     setBusyId(b.id)
@@ -74,14 +81,7 @@ function Bookings() {
   const firstRequest = requestList.find((b) => b.slot) ?? null
   const firstEvent = events.filter((b) => b.slot).sort((a, b) => a.slot!.start.localeCompare(b.slot!.start))[0]
   const day = dayKey ?? dateKeyInZone(firstRequest?.slot?.start ?? firstEvent?.slot?.start ?? new Date(), zone)
-  const week = view === "week"
-  const inRange = (b: Booking) => {
-    if (!b.slot) return false
-    const k = dateKeyInZone(b.slot.start, zone)
-    if (!week) return k === day
-    return k >= weekStart(day) && k <= addDaysISO(weekStart(day), 6)
-  }
-  const selected = events.find((b) => b.id === selectedId) ?? firstRequest ?? events.find(inRange) ?? null
+  const selected = [...events, ...items].find((b) => b.id === selectedId) ?? null
   const reload = () => { void requests.reload(); if (scope !== "requests") void other.reload() }
 
   const stateView = active.loading ? <div className="space-y-3"><Skeleton className="h-32" /><Skeleton className="h-32" /></div>
@@ -120,21 +120,21 @@ function Bookings() {
           <>
             {requestList.length > 0 ? (
               <div>
-                <FilterChip className="border-transparent bg-warning-surface text-warning-text hover:bg-warning-surface" onClick={() => { if (firstRequest?.slot) { setDayKey(dateKeyInZone(firstRequest.slot.start, zone)); setSelectedId(firstRequest.id) } }}>{t("expert.cal.toAnswer", { count })}</FilterChip>
+                <FilterChip className="border-transparent bg-warning-surface text-warning-text hover:bg-warning-surface" onClick={() => { if (firstRequest?.slot) { setDayKey(dateKeyInZone(firstRequest.slot.start, zone)); openBooking(firstRequest.id) } }}>{t("expert.cal.toAnswer", { count })}</FilterChip>
               </div>
             ) : null}
             {events.length === 0 ? empty("upcoming") : (
-              <div className="flex items-start gap-3.5">
-                <div className="min-w-0 flex-1">
-                  <Calendar events={events} view={view as CalView} dayKey={day} onDay={setDayKey} selectedId={selected?.id ?? null} onSelect={(b) => setSelectedId(b.id)} zone={zone} />
-                </div>
-                {selected ? <RequestPanel key={selected.id} b={selected} busy={busyId === selected.id} now={now} onAccept={accept} /> : null}
-              </div>
+              <Calendar events={events} view={view as CalView} dayKey={day} onDay={setDayKey} selectedId={selectedId} onSelect={(b) => openBooking(b.id)} zone={zone} />
             )}
           </>
         ) : items.length === 0 ? empty(scope)
-          : <Agenda scope={scope} items={items} busyId={busyId} now={now} onAccept={accept} />)}
+          : wide ? <PastTable items={items} now={now} onOpen={openBooking} />
+          : <Agenda scope={scope} items={items} busyId={busyId} now={now} onAccept={accept} onOpen={openBooking} onDecline={decline} />)}
       </div>
+      <SidePanel open={!!selectedId} onOpenChange={(o) => { if (!o) { sheet.close(); setDeclining(false) } }} title={t(selected?.status === "new" ? "expert.detail.request" : "expert.detail.title")} className="sm:max-w-[520px]"
+        headerAction={selectedId ? <FullPageLink href={`/bookings/${selectedId}`}>{t("expert.bookings.view")}</FullPageLink> : undefined}>
+        {selectedId ? <BookingDetail key={selectedId} id={selectedId} decline={declining} embedded onChanged={reload} /> : null}
+      </SidePanel>
     </div>
   )
 }

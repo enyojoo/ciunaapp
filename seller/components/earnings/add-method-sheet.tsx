@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { Banner, Button, Field, Input, Select, Sheet, useToast } from "@ciuna/ui-web"
+import { Banner, Button, Field, Input, Select, SidePanel, useToast } from "@ciuna/ui-web"
 import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
@@ -57,7 +57,7 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
   }
 
   return (
-    <Sheet
+    <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       title={t("earnings.methods.add")}
@@ -92,6 +92,6 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
         <p className="text-sm text-muted">{t("earnings.methods.privacy")}</p>
         {error ? <Banner tone="destructive" title={error} /> : null}
       </form>
-    </Sheet>
+    </SidePanel>
   )
 }

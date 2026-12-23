@@ -31,5 +31,12 @@
   "errors.REPLY_TOO_LONG": "Keep the reply to 600 characters.",
   "errors.REPLY_LOCKED": "This reply can no longer be edited.",
   "errors.REVIEW_NOT_FOUND": "We couldn't find that review.",
-  "reviews.needReply": "{count} need a reply"
+  "reviews.needReply": "{count} need a reply",
+  "reviews.sheet.title": "Review",
+  "reviews.replied": "Replied",
+  "reviews.col.customer": "Customer",
+  "reviews.col.rating": "Rating",
+  "reviews.col.review": "Review",
+  "reviews.col.date": "Date",
+  "reviews.col.reply": "Reply"
 }

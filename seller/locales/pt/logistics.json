@@ -201,5 +201,7 @@
   "serve.footer.none": "suas cidades",
   "orders.action.out": "A caminho",
   "orders.toast.out_for_delivery": "O pedido {id} está a caminho",
-  "orders.outForDelivery": "A caminho"
+  "orders.outForDelivery": "A caminho",
+  "pickup.col.point": "Ponto de retirada",
+  "pickup.col.hours": "Horário"
 }

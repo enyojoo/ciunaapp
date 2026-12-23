@@ -262,5 +262,8 @@
   "expert.services.col.slots": "Availability",
   "expert.services.col.published": "Published",
   "expert.services.col.status": "Status",
-  "expert.form.duration.other": "Other"
+  "expert.form.duration.other": "Other",
+  "expert.bookings.col.when": "When",
+  "expert.services.full": "Open full page",
+  "expert.form.discard.body": "What you changed on this service has not been saved."
 }

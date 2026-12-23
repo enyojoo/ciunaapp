@@ -262,5 +262,8 @@
   "expert.services.col.slots": "Disponibilidad",
   "expert.services.col.published": "Publicado",
   "expert.services.col.status": "Estado",
-  "expert.form.duration.other": "Otro"
+  "expert.form.duration.other": "Otro",
+  "expert.bookings.col.when": "Cuándo",
+  "expert.services.full": "Abrir página completa",
+  "expert.form.discard.body": "Los cambios en este servicio no se han guardado."
 }

@@ -5,6 +5,8 @@ import { LOCALES, LOCALE_LIST, type Locale } from "@/locales"
 import { supabase } from "@/lib/supabase"
 
 const KEY = "ciuna.seller.locale"
+// Demo mode has a made-up session: never read or write the account language on the real database with it.
+const MOCK = process.env.NEXT_PUBLIC_SELLER_MOCK === "1"
 type Dict = Record<string, string>
 const dicts = LOCALES as unknown as Record<Locale, Dict>
 
@@ -43,7 +45,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     let live = true
     const hydrate = async (uid?: string) => {
-      if (!uid || stored()) return
+      if (MOCK || !uid || stored()) return
       const { data } = await supabase.from("users").select("preferred_language").eq("id", uid).maybeSingle()
       const l = data?.preferred_language as Locale | undefined
       if (live && l && LOCALE_LIST.includes(l) && !stored()) setLocaleState(l)
@@ -58,6 +60,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     setLocale: (l) => {
       setLocaleState(l)
       try { localStorage.setItem(KEY, l) } catch {}
+      if (MOCK) return
       // Saved on the account too, so alerts and emails come in the same language and other browsers follow.
       void supabase.auth.getSession().then(({ data }) => { const uid = data.session?.user.id; if (uid) return supabase.from("users").update({ preferred_language: l }).eq("id", uid) }).catch(() => null)
     },

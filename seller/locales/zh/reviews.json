@@ -31,5 +31,12 @@
   "errors.REPLY_TOO_LONG": "回复不能超过 600 个字符。",
   "errors.REPLY_LOCKED": "此回复已无法修改。",
   "errors.REVIEW_NOT_FOUND": "找不到该评价。",
-  "reviews.needReply": "{count} 条待回复"
+  "reviews.needReply": "{count} 条待回复",
+  "reviews.sheet.title": "评价",
+  "reviews.replied": "已回复",
+  "reviews.col.customer": "顾客",
+  "reviews.col.rating": "评分",
+  "reviews.col.review": "评价内容",
+  "reviews.col.date": "日期",
+  "reviews.col.reply": "回复"
 }

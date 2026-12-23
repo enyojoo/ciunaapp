@@ -129,7 +129,7 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
         <div className="flex flex-wrap gap-2 pt-1">
           <Button type="button" variant="secondary" size="lg" onClick={() => setGuideOpen(true)}>{t("arrange.guide")}</Button>
           {editing ? <Button type="button" variant="secondary" size="lg" disabled={busy !== null} onClick={() => { setEditing(false); setErrors({}); setForm(formOf(arrangement, currency, ownLabels)) }}>{t("action.cancel")}</Button> : null}
-          <Button type="button" size="lg" className="min-w-0 flex-1" busy={busy === `${order.id}:arrange_delivery`} onClick={send}>{editing ? t("arrange.update") : t("arrange.send")}</Button>
+          <Button type="button" size="lg" className="grow" busy={busy === `${order.id}:arrange_delivery`} onClick={send}>{editing ? t("arrange.update") : t("arrange.send")}</Button>
         </div>
         <CarrierGuideSheet open={guideOpen} onOpenChange={setGuideOpen} />
       </section>

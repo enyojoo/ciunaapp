@@ -47,6 +47,7 @@ function CatalogPageContent() {
   const [dirty, setDirty] = React.useState(false)
   const [discard, setDiscard] = React.useState(false)
 
+  const pushed = React.useRef(false)
   // The view lives in the URL: filter, sort, search and the open editor are all linkable.
   const filter = (FILTERS.includes(params.get("filter") as Filter) ? params.get("filter") : "all") as Filter
   const sort: Sort = params.get("sort") ? { id: params.get("sort")!, dir: params.get("dir") === "desc" ? "desc" : "asc" } : null
@@ -57,7 +58,11 @@ function CatalogPageContent() {
     const next = new URLSearchParams(params.toString())
     for (const [k, v] of Object.entries(change)) (v === null || v === "" ? next.delete(k) : next.set(k, v))
     const s = next.toString()
-    router.replace(s ? `/catalog?${s}` : "/catalog", { scroll: false })
+    const href = s ? `/catalog?${s}` : "/catalog"
+    // Opening the sheet adds a history entry, so Back closes it (it is the whole screen on phones).
+    const opening = ["edit", "dup", "new"].some((k) => change[k]) && !["edit", "dup", "new"].some((k) => params.get(k))
+    if (opening) { pushed.current = true; router.push(href, { scroll: false }) }
+    else router.replace(href, { scroll: false })
   }, [params, router])
   React.useEffect(() => {
     const id = setTimeout(() => { if ((params.get("q") ?? "") !== text.trim()) setUrl({ q: text.trim() || null }) }, 250)
@@ -175,8 +180,12 @@ function CatalogPageContent() {
 
   const editing = editId ? all.find((p) => p.id === editId) ?? null : null
   const seed = dupId ? all.find((p) => p.id === dupId) ?? null : null
-  const editorOpen = wide && ((Boolean(editId) && Boolean(editing)) || isNew || (Boolean(dupId) && Boolean(seed)))
-  const closeEditor = () => { setDirty(false); setUrl({ edit: null, new: null, dup: null }) }
+  const editorOpen = (Boolean(editId) && Boolean(editing)) || isNew || (Boolean(dupId) && Boolean(seed))
+  const closeEditor = () => {
+    setDirty(false)
+    if (pushed.current) { pushed.current = false; router.back() }
+    else setUrl({ edit: null, new: null, dup: null })
+  }
   const requestClose = () => (dirty ? setDiscard(true) : closeEditor())
   const afterSave = () => { void q.reload(); closeEditor() }
 
@@ -192,7 +201,7 @@ function CatalogPageContent() {
           action={
             <div className="flex items-center gap-2">
               <button type="button" aria-label={t("catalog.search")} aria-pressed={searchOpen} onClick={() => setSearchOpen((v) => !v)} className="flex size-10 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-ring"><Search className="size-5" aria-hidden /></button>
-              <Button asChild size="sm"><Link href="/catalog/new"><Plus />{t("catalog.action.addShort")}</Link></Button>
+              <Button size="sm" onClick={() => setUrl({ new: "1", edit: null, dup: null })}><Plus />{t("catalog.action.addShort")}</Button>
             </div>
           }
         />
@@ -205,7 +214,7 @@ function CatalogPageContent() {
       </div>
       <div className="mb-5 hidden items-center gap-3 md:flex md:pr-14">
         <h1 className="flex-none text-2xl font-bold tracking-tight text-ink">{t("catalog.title")}</h1>
-        <label className="ml-4 flex h-10 max-w-[420px] flex-1 items-center gap-2 rounded-xl border border-hairline bg-white px-3 text-sm text-ink-2 focus-within:ring-[3px] focus-within:ring-ring/50">
+        <label className="ml-4 flex h-10 min-w-0 max-w-[420px] flex-1 items-center gap-2 rounded-xl border border-hairline bg-white px-3 text-sm text-ink-2 focus-within:ring-[3px] focus-within:ring-ring/50">
           <Search className="size-4 shrink-0" aria-hidden />
           <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("catalog.searchShort")} aria-label={t("catalog.search")} className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-subtle" />
         </label>
@@ -218,8 +227,8 @@ function CatalogPageContent() {
 
       {!canPublish && merchant ? <div className="mb-4"><Banner tone="neutral" title={t("catalog.form.publishLater")} /></div> : null}
 
-      <div className="mb-3 flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={t("catalog.filter")}>
+      <div className="mb-3 flex flex-col items-start gap-2 lg:flex-row lg:items-center">
+        <div className="flex w-full min-w-0 gap-2 lg:w-auto lg:flex-1 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={t("catalog.filter")}>
           {FILTERS.filter((f) => f !== "archived" || counts.archived > 0 || filter === "archived").map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setUrl({ filter: f === "all" ? null : f }); setSelected(new Set()) }} className={cn("inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", filter === f ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-plate-quiet")}>
               {chipLabel[f]}
@@ -257,7 +266,7 @@ function CatalogPageContent() {
             icon={<Package />}
             title={nothingAtAll ? t("catalog.empty.title") : t("catalog.empty.noMatch")}
             description={nothingAtAll ? t("catalog.empty.body") : undefined}
-            action={nothingAtAll ? <Button asChild size="lg"><Link href="/catalog/new"><Plus />{addLabel}</Link></Button> : undefined}
+            action={nothingAtAll ? <Button size="lg" onClick={() => setUrl({ new: "1", edit: null, dup: null })}><Plus />{addLabel}</Button> : undefined}
           />
         </Card>
       ) : (
@@ -304,7 +313,7 @@ function PhoneRow({ p, ctx, onAction }: { p: Product; ctx: CatalogCtx; onAction:
   const st = rowStatus(p)
   return (
     <li className="relative flex min-h-14 items-center gap-2 py-2.5 pl-4 pr-2 [&+&]:before:absolute [&+&]:before:inset-x-4 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-hairline">
-      <Link href={`/catalog/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href={`/catalog/${p.id}`} scroll={false} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); ctx.edit(p) }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Thumb src={p.image_url} className="size-12" />
         <div className="min-w-0">
           <p className="truncate text-base font-semibold leading-[22px] text-ink">{p.title}</p>
@@ -316,7 +325,7 @@ function PhoneRow({ p, ctx, onAction }: { p: Product; ctx: CatalogCtx; onAction:
       </Link>
       <StatusBadge status={st.status} label={t(st.key)} />
       {p.status !== "archived" ? <Switch checked={!p.sold_out} onCheckedChange={(v) => ctx.setStock(p, v)} disabled={ctx.busy(p.id)} label={t("catalog.stock.inStockToggle", { title: p.title })} /> : null}
-      <Menu label={t("catalog.row.menu", { title: p.title })} items={ACTIONS.filter((a) => a.id !== "edit" && a.id !== "duplicate" && a.show(p, ctx)).map((a) => ({ id: a.id, label: a.label(t), icon: a.icon, tone: a.tone, onSelect: () => onAction(a.id, p) }))} />
+      <Menu label={t("catalog.row.menu", { title: p.title })} items={ACTIONS.filter((a) => a.show(p, ctx)).map((a) => ({ id: a.id, label: a.label(t), icon: a.icon, tone: a.tone, onSelect: () => onAction(a.id, p) }))} />
     </li>
   )
 }

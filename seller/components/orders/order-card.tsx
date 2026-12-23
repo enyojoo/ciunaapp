@@ -11,6 +11,7 @@ import { RejectSheet } from "./reject-sheet"
 import { EarningsLine } from "./earnings-line"
 import { fulfilmentKind, isNotCollected, itemsLine, orderTotal, primaryCardAction, slotRange, type CardAction, type SellerOrder } from "./format"
 import { useOrderAction } from "./use-order-action"
+import { TableRow, td } from "@/components/record-table"
 
 const ACTION_LABEL: Record<CardAction, string> = {
   accept: "orders.action.accept", start: "orders.action.start", ready: "orders.action.ready", handover: "orders.action.handover", arrange: "orders.action.arrange", deliver: "orders.action.delivered", out: "orders.action.out", deliverOwn: "orders.action.delivered",
@@ -19,9 +20,10 @@ const ACTION_LABEL: Record<CardAction, string> = {
 /**
  * Order card, from the SellerDesktop and SellerResponsiveOrders cards.
  * `board` (desktop columns and the tablet list): raised plate; "#58644" and the status text on the first row, "Ada O. · Delivery" as meta, amount and one small action.
- * `row` (phone list, Completed and Cancelled): "#58644 · Ada O." and the status text, items and fulfilment as meta, then Accept and Reject side by side.
+ * `row` (phone list): "#58644 · Ada O." and the status text, items and fulfilment as meta, then Accept and Reject side by side.
+ * `table` (from 768px): one table row with the same words and actions.
  */
-export function OrderCard({ order, onChanged, variant = "row", onOpen, selected }: { order: SellerOrder; onChanged: () => void; variant?: "board" | "row"; selected?: boolean; /** Desktop and tablet: open the order in the side panel instead of navigating. */ onOpen?: (id: string) => void }) {
+export function OrderCard({ order, onChanged, variant = "row", onOpen, selected }: { order: SellerOrder; onChanged: () => void; variant?: "board" | "row" | "table"; selected?: boolean; /** Open the order in the right-hand sheet instead of navigating. */ onOpen?: (id: string) => void }) {
   const { t, locale } = useT()
   const { run, busy } = useOrderAction()
   const [handover, setHandover] = React.useState(false)
@@ -55,14 +57,16 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   }
   const btn = "relative z-10"
   const size = "sm" as const
+  const openInSheet = onOpen ? (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined
+  const table = variant === "table"
   const link = (
-    <Link href={`/orders/${encodeURIComponent(order.id)}`} onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined} className="min-w-0 truncate whitespace-nowrap rounded-md text-base font-bold text-ink outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:ring-[3px] focus-visible:ring-ring/50">
-      {board ? t("orders.numberShort", { id: order.publicId }) : t("orders.numberCustomer", { id: order.publicId, name: customer ?? t("orders.customer.unknown") })}
+    <Link href={`/orders/${encodeURIComponent(order.id)}`} scroll={false} onClick={openInSheet} className={cn("min-w-0 rounded-md text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", table ? "whitespace-nowrap font-semibold hover:underline" : "truncate whitespace-nowrap text-base font-bold after:absolute after:inset-0 after:rounded-[20px]")}>
+      {board || table ? t("orders.numberShort", { id: order.publicId }) : t("orders.numberCustomer", { id: order.publicId, name: customer ?? t("orders.customer.unknown") })}
     </Link>
   )
   const actionLabel = primary ? t(primary === "accept" && booking ? "orders.action.acceptBooking" : ACTION_LABEL[primary]) : null
   const action = primary === "arrange" ? (
-    <Link href={`/orders/${encodeURIComponent(order.id)}#arrange-delivery`} className={cn(buttonVariants({ size }), btn)}>{actionLabel}</Link>
+    <Link href={`/orders/${encodeURIComponent(order.id)}#arrange-delivery`} scroll={false} onClick={openInSheet} className={cn(buttonVariants({ size }), btn)}>{actionLabel}</Link>
   ) : primary ? (
     <Button size={size} className={btn} busy={busy === `${order.id}:${primary}`} onClick={go}>{actionLabel}</Button>
   ) : null
@@ -91,6 +95,33 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   )
   const bookingLine = booking && order.slot ? <BookingTime slot={{ start: order.slot.start, end: order.slot.end ?? order.slot.start, timezone: order.slot.timezone ?? null }} compact /> : null
 
+  if (table) {
+    return (
+      <TableRow onOpen={() => onOpen?.(order.id)} className={cn(selected && "bg-primary-tint")}>
+        <td className={cn(td, "align-top")}>
+          {link}
+          <p className="text-ink-2">{customer ?? t("orders.customer.unknown")}</p>
+          <p className="text-ink-2 xl:hidden">{mode}</p>
+        </td>
+        <td className={cn(td, "hidden align-top xl:table-cell")}>
+          <p className="max-w-64 text-ink">{booking && order.items[0]?.title ? order.items[0].title : itemsLine(order.items, t)}</p>
+          <p className="text-ink-2">{mode}</p>
+        </td>
+        <td className={cn(td, "w-full min-w-40 align-top")}>
+          <PlainStatus order={order} />
+          <div className="mt-1 flex flex-col items-start gap-1">{bookingLine}{extra}</div>
+        </td>
+        <td className={cn(td, "whitespace-nowrap text-right align-top tabular-nums")}>
+          <Amount value={orderTotal(order)} currency={order.totals?.currency} className="!text-[13px] font-semibold" />
+          <EarningsLine order={order} className="hidden !text-[12px] 2xl:block" />
+        </td>
+        <td className={cn(td, "align-top")}>
+          <div className="flex flex-col items-stretch justify-end gap-2 lg:flex-row">{action}{rejectBtn}</div>
+          {dialogs}
+        </td>
+      </TableRow>
+    )
+  }
   if (board) {
     return (
       <div className={cn("relative flex flex-col gap-1.5 rounded-[20px] p-3.5 shadow-raised", selected ? "bg-primary-tint ring-1 ring-primary-border" : "bg-white", !live && "opacity-80")}>

@@ -110,9 +110,12 @@ test("Messages: split view on desktop keeps the list while a thread is open", as
 })
 
 test("Reviews: edit window and locked note", async ({ page }) => {
-  await open(page, "/reviews")
-  await expect(page.getByText(/You can edit this reply for \d+ more hours/)).toBeVisible()
-  await expect(page.getByText("This reply can no longer be edited.")).toBeVisible()
+  await open(page, "/reviews?open=r2")
+  const first = await page.getByRole("dialog").innerText()
+  await open(page, "/reviews?open=r3")
+  const second = await page.getByRole("dialog").innerText()
+  expect(`${first}\n${second}`).toMatch(/You can edit this reply for \d+ more hours/)
+  expect(`${first}\n${second}`).toContain("This reply can no longer be edited.")
 })
 
 test("Settings: tabs for business, payouts, team, alerts and account; Messages and Reviews reachable on phones", async ({ page }, info) => {
@@ -166,7 +169,9 @@ test("Delivery and pickup: points, Delivery requests and Own delivery collapsed"
 
 test("Pickup point editor: live preview line, error under the field, Save disabled after a failed try", async ({ page }) => {
   await open(page, "/settings?tab=business&section=fulfilment")
-  await page.getByRole("button", { name: "Edit", exact: true }).first().click()
+  // a table with an Edit button from 768px, rows that open the editor on phones
+  const edit = page.viewportSize()!.width >= 768 ? page.getByRole("button", { name: "Edit", exact: true }) : page.getByRole("button", { name: /Tverskaya/ })
+  await edit.first().click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByText("Customers will see:")).toBeVisible()
   await dialog.getByLabel("Name").fill("")

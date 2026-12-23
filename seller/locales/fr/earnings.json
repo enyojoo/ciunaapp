@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "Demander {amount}",
   "earnings.methods.addPayout": "Ajouter un moyen de paiement",
   "earnings.methods.addShort": "Ajouter",
-  "earnings.methods.inReview": "En vérification"
+  "earnings.methods.inReview": "En vérification",
+  "earnings.detail.full": "Ouvrir en pleine page",
+  "earnings.payout.amount": "Montant",
+  "earnings.payout.statusCol": "Statut",
+  "earnings.methods.col.type": "Type"
 }

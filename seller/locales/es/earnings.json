@@ -110,7 +110,7 @@
   "earnings.methods.default": "predeterminado",
   "earnings.methods.verified": "Verificado",
   "earnings.methods.waiting": "En espera de verificación",
-  "earnings.methods.makeDefault": "Hacer predeterminado",
+  "earnings.methods.makeDefault": "Usar como predeterminado",
   "earnings.methods.defaultSet": "Método predeterminado actualizado.",
   "earnings.methods.removed": "Método eliminado.",
   "earnings.methods.added": "Método añadido. Ciuna lo verificará antes de tu primer pago.",
@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "Solicitar {amount}",
   "earnings.methods.addPayout": "Añadir método de pago",
   "earnings.methods.addShort": "Añadir",
-  "earnings.methods.inReview": "En revisión"
+  "earnings.methods.inReview": "En revisión",
+  "earnings.detail.full": "Abrir página completa",
+  "earnings.payout.amount": "Importe",
+  "earnings.payout.statusCol": "Estado",
+  "earnings.methods.col.type": "Tipo"
 }

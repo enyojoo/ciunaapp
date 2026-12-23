@@ -201,5 +201,7 @@
   "serve.footer.none": "your cities",
   "orders.action.out": "Out for delivery",
   "orders.toast.out_for_delivery": "Order {id} is out for delivery",
-  "orders.outForDelivery": "Out for delivery"
+  "orders.outForDelivery": "Out for delivery",
+  "pickup.col.point": "Pickup point",
+  "pickup.col.hours": "Hours"
 }

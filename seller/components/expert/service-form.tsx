@@ -49,7 +49,8 @@ function initial(s: ExpertService | null, defaultCurrency: string): FormState {
   }
 }
 
-export function ServiceForm({ service }: { service: ExpertService | null }) {
+/** `embedded`: inside the right-hand sheet, with no page header; the sheet keeps it open after saving. */
+export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { service: ExpertService | null; embedded?: boolean; onDirtyChange?: (dirty: boolean) => void; onSaved?: (id: string) => void }) {
   const { t } = useT()
   const router = useRouter()
   const toast = useToast()
@@ -69,6 +70,7 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
   const [savedId, setSavedId] = React.useState<string | null>(service?.id ?? null)
 
   const dirty = JSON.stringify(f) !== JSON.stringify(startRef.current)
+  React.useEffect(() => { onDirtyChange?.(dirty) }, [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => {
     if (!dirty) return
     const h = (e: BeforeUnloadEvent) => { e.preventDefault() }
@@ -146,11 +148,13 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
       toast.show(publish ? t("expert.form.toast.published") : t("expert.form.toast.saved"))
       if (!savedId) {
         setSavedId(res.service.id)
-        router.replace(`/services/${res.service.id}`)
+        if (!embedded) router.replace(`/services/${res.service.id}`)
       } else setF((c) => ({ ...c }))
+      onDirtyChange?.(false)
+      onSaved?.(res.service.id)
     } catch (e) {
       setError(errText(e))
-      window.scrollTo({ top: 0, behavior: "smooth" })
+      if (!embedded) window.scrollTo({ top: 0, behavior: "smooth" })
     } finally {
       setBusy(null)
     }
@@ -169,21 +173,32 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
     } catch (e) {
       setConfirm(false)
       setError(errText(e))
-      window.scrollTo({ top: 0, behavior: "smooth" })
+      if (!embedded) window.scrollTo({ top: 0, behavior: "smooth" })
     } finally {
       setBusy(null)
     }
   }
 
-  return (
-    <div className="mx-auto w-full max-w-2xl">
-      <PageHeader
-        back={<BackButton href="/services" label={t("expert.services.title")} />}
-        title={service || savedId ? t("expert.form.edit") : t("expert.form.new")}
-        action={savedId ? <StatusBadge status={published ? "live" : "draft"} label={published ? t("status.live") : t("status.draft")} /> : undefined}
-      />
+  const actions = (
+    <>
+      <Button variant="secondary" size="lg" onClick={() => save(published)} busy={busy === "draft"} disabled={busy !== null || (!dirty && Boolean(savedId))}>
+        {published ? t("action.save") : t("expert.form.save_draft")}
+      </Button>
+      {!published ? <Button size="lg" onClick={() => save(true)} busy={busy === "publish"} disabled={busy !== null || !live}>{t("expert.form.publish")}</Button> : null}
+    </>
+  )
 
-      <div className="flex flex-col gap-3.5 pb-4">
+  return (
+    <div className={embedded ? "flex min-h-full flex-col" : "mx-auto w-full max-w-2xl"}>
+      {embedded ? (savedId ? <div className="mb-3 flex justify-end"><StatusBadge status={published ? "live" : "draft"} label={published ? t("status.live") : t("status.draft")} /></div> : null) : (
+        <PageHeader
+          back={<BackButton href="/services" label={t("expert.services.title")} />}
+          title={service || savedId ? t("expert.form.edit") : t("expert.form.new")}
+          action={savedId ? <StatusBadge status={published ? "live" : "draft"} label={published ? t("status.live") : t("status.draft")} /> : undefined}
+        />
+      )}
+
+      <div className={embedded ? "flex flex-1 flex-col gap-3.5" : "flex flex-col gap-3.5 pb-4"}>
         {error ? <Banner tone="destructive" title={error} /> : null}
         {!live ? <Banner tone="warning" title={t("expert.form.notlive.title")}>{t("errors.MERCHANT_NOT_LIVE")}</Banner> : null}
         {service?.review_status === "rejected" ? <Banner tone="destructive" title={t("expert.form.rejected")} /> : service?.review_status === "pending" ? <Banner tone="neutral" title={t("expert.form.review")} /> : null}
@@ -197,7 +212,7 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
         </Field>
 
         <Tabs value={f.pricing} onChange={(v) => set("pricing", v as "hourly" | "fixed")} items={[{ value: "fixed", label: t("expert.pricing.fixed") }, { value: "hourly", label: t("expert.pricing.hourly") }]} />
-        <div className="grid grid-cols-[1fr_7rem] gap-2.5">
+        <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-2.5">
           <Field label={f.pricing === "hourly" ? t("expert.form.rate") : t("expert.form.price")} required error={show("amount")}>
             <BoxedInput prefix={symbol} inputMode="decimal" value={f.amount} onChange={(e) => set("amount", e.target.value)} />
           </Field>
@@ -254,12 +269,14 @@ export function ServiceForm({ service }: { service: ExpertService | null }) {
           </Group>
         ) : null}
 
-        <StickyBar shell note={dirty ? t("expert.form.unsaved") : undefined}>
-          <Button variant="secondary" size="lg" onClick={() => save(published)} busy={busy === "draft"} disabled={busy !== null || (!dirty && Boolean(savedId))}>
-            {published ? t("action.save") : t("expert.form.save_draft")}
-          </Button>
-          {!published ? <Button size="lg" onClick={() => save(true)} busy={busy === "publish"} disabled={busy !== null || !live}>{t("expert.form.publish")}</Button> : null}
-        </StickyBar>
+        {embedded ? (
+          <div className="sticky -bottom-4 z-10 -mx-5 -mb-4 mt-auto border-t border-hairline bg-white px-5 py-3">
+            {dirty ? <p className="mb-2 text-center text-[13px] font-medium text-ink-2">{t("expert.form.unsaved")}</p> : null}
+            <div className="flex gap-2 [&>*]:flex-1">{actions}</div>
+          </div>
+        ) : (
+          <StickyBar shell note={dirty ? t("expert.form.unsaved") : undefined}>{actions}</StickyBar>
+        )}
       </div>
 
       <ConfirmDialog open={confirm} onOpenChange={setConfirm} title={t("expert.form.unpublish.confirm")} description={t("expert.form.unpublish.confirm.body")} confirmLabel={t("expert.form.unpublish.action")} cancelLabel={t("action.cancel")} destructive busy={busy === "unpublish"} onConfirm={unpublish} />

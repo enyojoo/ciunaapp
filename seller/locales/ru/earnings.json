@@ -186,5 +186,9 @@
   "earnings.withdraw.request": "Запросить {amount}",
   "earnings.methods.addPayout": "Добавить способ выплаты",
   "earnings.methods.addShort": "Добавить",
-  "earnings.methods.inReview": "На проверке"
+  "earnings.methods.inReview": "На проверке",
+  "earnings.detail.full": "Открыть на всю страницу",
+  "earnings.payout.amount": "Сумма",
+  "earnings.payout.statusCol": "Статус",
+  "earnings.methods.col.type": "Тип"
 }

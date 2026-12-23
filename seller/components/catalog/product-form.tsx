@@ -362,11 +362,11 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
       {/* Sticky bar: a note, then Save draft and Publish side by side. */}
       <div className={cn("sticky z-30 bg-white py-3", embedded ? "-bottom-4 -mx-5 -mb-4 px-5 shadow-[0_-1px_0_var(--hairline)]" : "bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 px-4 shadow-[0_-1px_0_var(--hairline)] md:bottom-4 md:mx-0 md:rounded-[20px] md:border md:border-hairline md:shadow-none")}>
         {!canPublish ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.publishLater")}</p> : dirty ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.unsaved")}</p> : null}
-        <div className="flex gap-3 md:justify-end">
-          <Button type="button" size="lg" variant="secondary" className="flex-1 md:flex-none" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
+        <div className="flex flex-wrap gap-3 md:justify-end">
+          <Button type="button" size="lg" variant="secondary" className="grow md:grow-0" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
             {live ? t("catalog.action.moveToDraft") : t("catalog.action.saveDraft")}
           </Button>
-          <Button type="button" size="lg" className="flex-1 md:flex-none" busy={busy === "live"} disabled={busy !== null || !canPublish} onClick={() => void save("live")}>
+          <Button type="button" size="lg" className="grow md:grow-0" busy={busy === "live"} disabled={busy !== null || !canPublish} onClick={() => void save("live")}>
             {live ? t("catalog.action.saveChanges") : t("catalog.action.publish")}
           </Button>
         </div>

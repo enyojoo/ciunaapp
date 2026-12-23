@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n"
 import { ACTIONS, COLUMNS, type CatalogCtx } from "./registry"
 import { Menu } from "@/components/menu"
 import { num, type Product } from "./shared"
+import { TableRow } from "@/components/record-table"
 
 export type Sort = { id: string; dir: "asc" | "desc" } | null
 
@@ -56,17 +57,17 @@ export function ProductTable({ products, ctx, sort, onSort, selected, onSelect, 
           {products.map((p) => {
             const on = selected.has(p.id)
             return (
-              <tr key={p.id} className={cn("[&:last-child>td]:border-b-0", on && "bg-primary-tint")}>
+              <TableRow key={p.id} onOpen={() => ctx.edit(p)} className={cn(on && "bg-primary-tint")}>
                 <td className={cn(td, "pr-0")}>
                   <input type="checkbox" className={box} checked={on} onChange={(e) => onSelect([p.id], e.target.checked)} aria-label={t("catalog.select.row", { title: p.title })} />
                 </td>
                 {COLUMNS.map((col) => (
-                  <td key={col.id} className={cn(td, col.hide && HIDE[col.hide], col.align === "right" && "whitespace-nowrap text-right tabular-nums", col.id === "title" && "w-full max-w-0 min-w-56")}>{col.cell(p, c)}</td>
+                  <td key={col.id} className={cn(td, col.hide && HIDE[col.hide], col.align === "right" && "whitespace-nowrap text-right tabular-nums", col.id === "title" && "w-full max-w-0 min-w-40 xl:min-w-56")}>{col.cell(p, c)}</td>
                 ))}
                 <td className={cn(td, "pl-0")}>
                   <Menu label={t("catalog.row.menu", { title: p.title })} items={ACTIONS.filter((a) => a.show(p, c)).map((a) => ({ id: a.id, label: a.label(t), icon: a.icon, tone: a.tone, onSelect: () => onAction(a.id, p) }))} />
                 </td>
-              </tr>
+              </TableRow>
             )
           })}
         </tbody>
