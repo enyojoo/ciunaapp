@@ -224,7 +224,7 @@ export default function SendScreen() {
 
   // Verification is a step of the flow, not an error: go straight to it and come back to Send afterwards.
   const requireVerification = () => {
-    router.push("/verification/check?returnTo=send" as never)
+    router.push("/verification?returnTo=send" as never)
   }
 
   const createBitbankerTransfer = async (acknowledgeLastChance = false) => {
@@ -402,7 +402,7 @@ export default function SendScreen() {
             <Text style={styles.verifyBannerTitle}>{t("send.maintenance", { defaultValue: "Sending is paused for maintenance. Try again shortly." })}</Text>
           ) : null}
           {bitbankerGateActive ? (
-            <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/check" as never)}>
+            <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification?returnTo=send" as never)}>
               <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
               <Text style={styles.verifyBannerTitle} numberOfLines={2}>{t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}</Text>
               <Text style={styles.verifyBannerAction}>{t("send.mobile.verifyBannerAction", { defaultValue: "Begin" })}</Text>
@@ -517,7 +517,7 @@ export default function SendScreen() {
         </Text>
       ) : null}
       {bitbankerGateActive ? (
-        <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification/check" as never)}>
+        <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification?returnTo=send" as never)}>
           <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
           <Text style={styles.verifyBannerTitle} numberOfLines={2}>
             {t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}

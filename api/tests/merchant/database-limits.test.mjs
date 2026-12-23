@@ -43,10 +43,12 @@ test("usage counts this month's Send transfers in the currency and skips failed,
   assert.equal(await usage(db, user, "NGN"), 0)
 })
 
-test("limits need compliance to set them: empty by default, with sane rules once set", async () => {
+test("the three plans are seeded with daily and monthly caps, with sane rules on changes", async () => {
   const db = await setup()
-  assert.equal((await db.query("select count(*)::int as n from send_limits")).rows[0].n, 0)
-  await db.query("insert into send_limits(level,currency,monthly_amount,min_per_transfer,max_per_transfer) values (1,'RUB',50000,1000,50000)")
+  const seeded = (await db.query("select level,daily_amount::int as d,monthly_amount::int as m from send_limits order by level")).rows
+  assert.deepEqual(seeded, [{ level: 1, d: 20000, m: 50000 }, { level: 2, d: 100000, m: 300000 }, { level: 3, d: 500000, m: 2000000 }])
+  await assert.rejects(db.query("update send_limits set daily_amount = 0 where level = 1"), /check/i)
+  await db.query("delete from send_limits")
   await assert.rejects(db.query("insert into send_limits(level,currency,monthly_amount) values (4,'RUB',1)"), /check/i)
   await assert.rejects(db.query("insert into send_limits(level,currency,monthly_amount) values (2,'rub',1)"), /check/i)
   await assert.rejects(db.query("insert into send_limits(level,currency,monthly_amount) values (2,'RUB',0)"), /check/i)

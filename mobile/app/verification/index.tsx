@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -68,10 +69,13 @@ export default function VerificationHubScreen() {
   const { t } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
-  const { data: eligibility, revalidate } = useBitbankerEligibility(user?.id)
+  const { data: eligibility, revalidate, revalidateFromPartner } = useBitbankerEligibility(user?.id)
 
   const { data: subs, revalidate: revalidateSubs } = useKycSubmissions(user?.id)
   const { data: limitState } = useCachedQuery<{ current: (CurrentLimit & { level: number }) | null }>(user ? `ciuna_limits_${user.id}` : null, () => authJson("/api/limits"), { ttlMs: 60_000 })
+  useEffect(() => {
+    void revalidateFromPartner()
+  }, [revalidateFromPartner])
   useFocusRevalidate(() => {
     void revalidate()
     void revalidateSubs()
@@ -98,15 +102,9 @@ export default function VerificationHubScreen() {
       <StatusHero status={status} t={t} />
 
       {status === "needed" || status === "checking" ? (
-        <BitbankerKycBridge
-          ui="minimal"
-          onVerified={() => void revalidate()}
-          renderTrigger={({ onPress, loading, label }) => (
-            <View style={styles.primaryAction}>
-              <PrimaryButton label={label} onPress={onPress} busy={loading} />
-            </View>
-          )}
-        />
+        <View style={styles.primaryAction}>
+          <BitbankerKycBridge onVerified={() => void revalidate()} />
+        </View>
       ) : null}
 
       {status === "verified" ? (

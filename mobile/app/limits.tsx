@@ -1,98 +1,107 @@
-import { StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { LoadError } from "@/components/load-error"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
+import type { CurrentLimit } from "@/lib/limit-check"
 import { formatCardPrice } from "@/lib/money"
 import { authJson } from "@/lib/social-api"
+import { useBitbankerEligibility } from "@/lib/use-bitbanker-eligibility"
 import { useCachedQuery } from "@/lib/use-cached-query"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
-type Level = { level: number; currency: string; monthly_amount: number; min_per_transfer: number | null; max_per_transfer: number | null }
-type LimitState = {
-  configured: boolean
-  level: 1 | 2 | 3
-  inReview: boolean
-  levels: Level[]
-  current: (Level & { used: number; remaining: number; resetsAt: string }) | null
-}
+type LimitState = { current: CurrentLimit | null }
 
-/** What the customer can send this month, what is left, when it resets, and how to raise it. Amounts come from Office. */
+/** Ciuna daily and monthly send usage. Identity for Send is Bitbanker KYC on /verification, not a limit ladder. */
 export default function LimitsScreen() {
-  const { t, i18n } = useTranslation("app")
+  const { t } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
-  const { data, loading, error, revalidate } = useCachedQuery<LimitState>(user ? `ciuna_limits_${user.id}` : null, () => authJson<LimitState>("/api/limits"), { ttlMs: 60_000 })
-  useFocusRevalidate(revalidate)
+  const { data, loading, revalidate } = useCachedQuery<LimitState>(user ? `ciuna_limits_${user.id}` : null, () => authJson<LimitState>("/api/limits"), { ttlMs: 60_000 })
+  const { data: eligibility, revalidate: revalidateElig } = useBitbankerEligibility(user?.id)
+  useFocusRevalidate(() => {
+    void revalidate()
+    void revalidateElig()
+  })
 
   if (loading && !data) return <View style={styles.skeleton} />
   if (!data) return <LoadError onRetry={() => void revalidate()} />
 
   const c = data.current
-  const money = (n: number, cur: string) => formatCardPrice(n, cur)
-  const pct = c ? Math.min(100, Math.round((c.used / c.monthly_amount) * 100)) : 0
-  const reached = Boolean(c && c.remaining <= 0)
-  const close = Boolean(c && !reached && pct >= 80)
-  const tone = reached ? colors.danger : close ? colors.warningText : colors.primary
-  const date = c ? new Date(c.resetsAt).toLocaleDateString(i18n.language, { dateStyle: "medium" }) : ""
-  const next = data.level < 3 ? (data.level === 1 ? "identity" : "address") : null
-  const nextRow = data.levels.find((l) => l.level === data.level + 1)
+  const canSend = Boolean(eligibility?.isVerifiedForSbp)
+  const sendChecking = eligibility?.status === "checking" && !canSend
+
+  const resetsIn = (iso: string) => {
+    const minutes = Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 60_000))
+    if (minutes < 60) return t("limits.resetsMinutes", { n: minutes })
+    if (minutes <= 48 * 60) return t("limits.resetsHours", { n: Math.ceil(minutes / 60) })
+    return t("limits.resetsDays", { n: Math.ceil(minutes / 1440) })
+  }
+
+  const meter = (label: string, cap: number, remaining: number, resetsAt: string, currency: string) => {
+    const pct = Math.min(100, Math.max(0, ((cap - remaining) / cap) * 100))
+    const tone = remaining <= 0 ? colors.danger : pct >= 80 ? colors.warningText : colors.primary
+    return (
+      <View style={styles.meter}>
+        <Text style={styles.label}>{`${label} · ${formatCardPrice(cap, currency)}`}</Text>
+        <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}>
+          {/* A used limit always shows at least a dot. */}
+          {pct > 0 ? <View style={[styles.fill, { width: `${pct}%`, backgroundColor: tone }]} /> : null}
+        </View>
+        <View style={styles.meterFoot}>
+          <Text style={styles.meta}>{t("limits.remaining", { amount: formatCardPrice(remaining, currency) })}</Text>
+          <Text style={styles.meta}>{resetsIn(resetsAt)}</Text>
+        </View>
+      </View>
+    )
+  }
 
   return (
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
-      {data.inReview ? (
-        <View style={styles.banner}>
-          <Text style={styles.bannerText}>{t("limits.inReview", { defaultValue: "Your verification is in review. Your current limit still applies." })}</Text>
-        </View>
-      ) : null}
-
-      <View style={styles.plate}>
-        <Text style={styles.label}>{t("limits.sentThisMonth", { defaultValue: "Sent this month" })}</Text>
-        {c ? (
-          <>
-            <Text style={[styles.big, reached && { color: colors.danger }]}>{money(c.used, c.currency)}</Text>
-            <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: pct }}>
-              <View style={[styles.fill, { width: `${pct}%`, backgroundColor: tone }]} />
-            </View>
-            <Text style={styles.meta}>
-              {t("limits.leftOf", { left: money(Math.max(0, c.remaining), c.currency), limit: money(c.monthly_amount, c.currency), date, defaultValue: "{{left}} left of {{limit}}. Resets {{date}}." })}
-            </Text>
-            {reached ? <Text style={[styles.note, { color: colors.danger }]}>{t("limits.reached", { defaultValue: "You have reached this month's limit." })}</Text> : null}
-            {close ? <Text style={[styles.note, { color: colors.warningText }]}>{t("limits.close", { defaultValue: "You are close to this month's limit." })}</Text> : null}
-            <Text style={styles.hint}>{t("limits.currencyNote", { currency: c.currency, defaultValue: "Limits apply to transfers sent in {{currency}}." })}</Text>
-          </>
-        ) : (
-          <Text style={styles.meta}>{t("limits.notSet", { defaultValue: "No sending limit is set for your level right now." })}</Text>
-        )}
-      </View>
-
-      {next && !data.inReview ? (
+      <Text style={styles.subtitle}>{t("limits.subtitle")}</Text>
+      {!canSend && !sendChecking ? (
         <View style={styles.alert}>
           <Icon name="shield" size={24} color={colors.primaryText} />
           <View style={styles.alertBody}>
-            <Text style={styles.alertTitle}>
-              {nextRow ? t("limits.raiseTo", { amount: money(nextRow.monthly_amount, nextRow.currency), defaultValue: "Raise to {{amount}}" }) : t("limits.raise", { defaultValue: "Raise your limit" })}
-            </Text>
-            <Text style={styles.meta}>{next === "identity" ? t("limits.verifyYourIdentity", { defaultValue: "Verify your identity" }) : t("limits.verifyYourAddress", { defaultValue: "Verify your address" })}</Text>
+            <Text style={styles.alertTitle}>{t("limits.verifyToSendTitle", { defaultValue: "Verify to send money" })}</Text>
+            <Text style={styles.meta}>{t("limits.verifyToSendBody", { defaultValue: "A one-time identity check is required before you can send." })}</Text>
           </View>
-          <Button size="sm" fullWidth={false} label={t("limits.verifyShort", { defaultValue: "Verify" })} onPress={() => router.push((next === "identity" ? "/verification/identity" : "/verification/address") as never)} />
+          <Button size="sm" fullWidth={false} label={t("limits.verifyToSendCta", { defaultValue: "Verify" })} onPress={() => router.push("/verification" as never)} />
         </View>
-      ) : !next ? (
-        <Text style={styles.hint}>{t("limits.highest", { defaultValue: "You are at the highest level. Contact support to change your limit." })}</Text>
       ) : null}
 
-      {c && (c.min_per_transfer != null || c.max_per_transfer != null) ? (
-        <ListGroup title={t("limits.perTransfer", { defaultValue: "Per transfer" })}>
-          {c.min_per_transfer != null ? <ListRow title={t("limits.minimum", { defaultValue: "Minimum" })} value={money(c.min_per_transfer, c.currency)} chevron={false} /> : null}
-          {c.max_per_transfer != null ? <ListRow title={t("limits.maximum", { defaultValue: "Maximum" })} value={money(c.max_per_transfer, c.currency)} chevron={false} /> : null}
-        </ListGroup>
+      {sendChecking ? (
+        <View style={styles.banner}>
+          <Text style={styles.bannerText}>{t("limits.verifyPending", { defaultValue: "We're checking your identity. You can send as soon as it's confirmed." })}</Text>
+        </View>
       ) : null}
+
+      {c ? (
+        <>
+          <View style={styles.plate}>
+            {c.daily ? meter(t("limits.daily"), c.daily.amount, c.daily.remaining, c.daily.resetsAt, c.currency) : null}
+            {meter(t("limits.monthly"), c.monthly_amount, c.remaining, c.resetsAt, c.currency)}
+          </View>
+          <Pressable
+            accessibilityRole="link"
+            style={styles.request}
+            onPress={() => router.push({ pathname: "/support/new", params: { topic: "account", subject: t("limits.requestSubject") } } as never)}
+          >
+            <Text style={styles.requestText}>{t("limits.requestHigher")}</Text>
+          </Pressable>
+        </>
+      ) : (
+        <View style={styles.plate}>
+          <Text style={styles.meta}>{t("limits.notSet", { defaultValue: "Your monthly send limit will show here when it's set." })}</Text>
+        </View>
+      )}
+
+      <Text style={styles.note}>{t("limits.receiveNote")}</Text>
     </ScreenScroll>
   )
 }
@@ -104,18 +113,15 @@ const styles = StyleSheet.create({
   skeleton: { margin: 16, height: 240, borderRadius: radius.card, backgroundColor: colors.paper },
   banner: { marginBottom: 12, padding: 12, borderRadius: radius.row, backgroundColor: colors.warningSurface },
   bannerText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.warningText },
-  plate: { marginBottom: 16, padding: 16, gap: 8, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  label: { fontSize: typeSize.caption, fontWeight: "700", color: colors.muted },
-  big: { fontSize: typeSize.largeTitle, fontWeight: "800", letterSpacing: -0.5, color: colors.text, fontVariant: ["tabular-nums"] },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" },
-  fill: { height: 8, borderRadius: 4 },
+  subtitle: { marginBottom: 16, fontSize: typeSize.meta, color: colors.muted },
+  plate: { padding: 20, gap: 24, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  meter: { gap: 10 },
+  meterFoot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
+  label: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.paper, overflow: "hidden" },
+  fill: { height: 8, minWidth: 8, borderRadius: 4 },
   meta: { fontSize: typeSize.meta, color: colors.muted },
-  note: { fontSize: typeSize.meta, fontWeight: "700" },
-  perTransfer: { marginTop: 8, paddingTop: 12, gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  hint: { marginTop: 4, fontSize: typeSize.caption, color: colors.muted },
-  level: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: radius.row },
-  levelMine: { backgroundColor: colors.primaryTint },
-  levelBody: { flex: 1, gap: 2 },
-  levelName: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
-  you: { fontSize: typeSize.caption, fontWeight: "700", color: colors.primaryText },
+  request: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
+  requestText: { fontSize: typeSize.body, fontWeight: "700", color: colors.primaryText },
+  note: { marginTop: 8, fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
 })

@@ -1,5 +1,5 @@
-export type CurrentLimit = { currency: string; monthly_amount: number; min_per_transfer: number | null; max_per_transfer: number | null; used: number; remaining: number; resetsAt: string }
-export type LimitIssue = { errorCode: "BELOW_MIN_TRANSFER" | "ABOVE_MAX_TRANSFER" | "LIMIT_EXCEEDED"; details: { currency: string; min?: number; max?: number; remaining?: number; resetsAt: string } }
+export type CurrentLimit = { currency: string; monthly_amount: number; min_per_transfer: number | null; max_per_transfer: number | null; used: number; remaining: number; resetsAt: string; daily?: { amount: number; used: number; remaining: number; resetsAt: string } | null }
+export type LimitIssue = { errorCode: "BELOW_MIN_TRANSFER" | "ABOVE_MAX_TRANSFER" | "LIMIT_EXCEEDED" | "DAILY_LIMIT_EXCEEDED"; details: { currency: string; min?: number; max?: number; remaining?: number; resetsAt: string } }
 
 /** The same rule the server applies, so the amount step can say so before the last tap. Only the limit's own currency is compared. */
 export function checkAmount(current: CurrentLimit | null | undefined, currency: string, amount: number): LimitIssue | null {
@@ -9,6 +9,8 @@ export function checkAmount(current: CurrentLimit | null | undefined, currency: 
   if (current.max_per_transfer != null && amount > current.max_per_transfer) return { errorCode: "ABOVE_MAX_TRANSFER", details: { ...base, max: current.max_per_transfer } }
   const remaining = Math.max(0, Math.round((current.monthly_amount - current.used) * 100) / 100)
   if (amount > remaining) return { errorCode: "LIMIT_EXCEEDED", details: { ...base, remaining } }
+  const day = current.daily
+  if (day && amount > day.remaining) return { errorCode: "DAILY_LIMIT_EXCEEDED", details: { ...base, remaining: day.remaining, resetsAt: day.resetsAt } }
   return null
 }
 

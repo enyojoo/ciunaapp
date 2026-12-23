@@ -38,6 +38,9 @@ with checks as (
   select 'support-requests.sql', 'function ' || f, exists (select 1 from pg_proc where proname = f)
     from unnest(array['support_create','support_send','support_resolve','support_mark_read']) as f
   union all
+  -- send-limit-plans.sql
+  select 'send-limit-plans.sql', 'column send_limits.daily_amount', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'send_limits' and column_name = 'daily_amount')
+  union all
   -- 7. send-limits.sql
   select 'send-limits.sql', 'table send_limits', to_regclass('public.send_limits') is not null
   union all

@@ -13,6 +13,8 @@ export function limitMessage(body: Body, t: T, locale: string): string | null {
         remaining: formatMoney(Number(d.remaining) || 0, cur),
         date: d.resetsAt ? new Date(String(d.resetsAt)).toLocaleDateString(locale, { dateStyle: "medium" }) : "",
       })
+    case "DAILY_LIMIT_EXCEEDED":
+      return t("limits.err_DAILY_LIMIT_EXCEEDED", { remaining: formatMoney(Number(d.remaining) || 0, cur) })
     case "ABOVE_MAX_TRANSFER":
       return t("limits.err_ABOVE_MAX_TRANSFER", { max: formatMoney(Number(d.max) || 0, cur) })
     case "BELOW_MIN_TRANSFER":

@@ -105,9 +105,9 @@ export default function AccountScreen() {
         <View style={styles.verify}>
           <Icon name="shield" size={24} color={colors.primaryText} />
           <View style={styles.verifyBody}>
-            <AppText variant="bodyStrong">{tApp("account.nudgeTitle", { defaultValue: "Verify to raise your limit" })}</AppText>
+            <AppText variant="bodyStrong">{tApp("account.nudgeTitle", { defaultValue: "Verify to send money" })}</AppText>
             <AppText variant="meta" tone="muted">
-              {tApp("account.nudgeBody", { defaultValue: "Takes about 3 minutes" })}
+              {tApp("account.nudgeBody", { defaultValue: "Needed once for bank transfers. About 3 minutes." })}
             </AppText>
           </View>
           <Button size="sm" fullWidth={false} label={tApp("account.start", { defaultValue: "Start" })} onPress={() => router.push("/verification")} />

@@ -12,15 +12,15 @@ import { Label } from "@/components/ui/label"
 import { api, formatDateTime, jsonBody } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
 
-interface Limit { level: number; currency: string; monthly_amount: number; min_per_transfer: number | null; max_per_transfer: number | null; updated_at: string }
-interface Draft { currency: string; monthly: string; min: string; max: string }
+interface Limit { level: number; currency: string; monthly_amount: number; daily_amount: number | null; min_per_transfer: number | null; max_per_transfer: number | null; updated_at: string }
+interface Draft { currency: string; monthly: string; daily: string; min: string; max: string }
 
 const LEVELS = [
-  { level: 1, name: "Level 1", note: "New accounts, ID not yet checked" },
-  { level: 2, name: "Level 2", note: "ID checked" },
-  { level: 3, name: "Level 3", note: "Fully verified" },
+  { level: 1, name: "Standard", note: "Everyone who can send" },
+  { level: 2, name: "Plus", note: "Paid plan, not sold yet: applies to no one" },
+  { level: 3, name: "Max", note: "Paid plan, not sold yet: applies to no one" },
 ]
-const blank: Draft = { currency: "", monthly: "", min: "", max: "" }
+const blank: Draft = { currency: "", monthly: "", daily: "", min: "", max: "" }
 
 export default function SendLimitsPage() {
   const { can } = usePermissions()
@@ -39,7 +39,7 @@ export default function SendLimitsPage() {
       const d: Record<number, Draft> = {}
       for (const l of LEVELS) {
         const row = res.data.limits.find((x) => x.level === l.level)
-        d[l.level] = row ? { currency: row.currency, monthly: String(row.monthly_amount), min: row.min_per_transfer == null ? "" : String(row.min_per_transfer), max: row.max_per_transfer == null ? "" : String(row.max_per_transfer) } : blank
+        d[l.level] = row ? { currency: row.currency, monthly: String(row.monthly_amount), daily: row.daily_amount == null ? "" : String(row.daily_amount), min: row.min_per_transfer == null ? "" : String(row.min_per_transfer), max: row.max_per_transfer == null ? "" : String(row.max_per_transfer) } : blank
       }
       setDrafts(d)
       setError(null)
@@ -53,7 +53,7 @@ export default function SendLimitsPage() {
   const save = async (level: number) => {
     const d = drafts[level] || blank
     setBusy(level); setError(null)
-    const res = await api("/api/admin/send-limits", jsonBody("PUT", { level, currency: d.currency.trim(), monthlyAmount: d.monthly.trim(), minPerTransfer: d.min.trim(), maxPerTransfer: d.max.trim() }))
+    const res = await api("/api/admin/send-limits", jsonBody("PUT", { level, currency: d.currency.trim(), monthlyAmount: d.monthly.trim(), dailyAmount: d.daily.trim(), minPerTransfer: d.min.trim(), maxPerTransfer: d.max.trim() }))
     setBusy(null)
     if (res.ok) { setSaved(level); await load() } else setError(res.error)
   }
@@ -70,7 +70,7 @@ export default function SendLimitsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <PageHeader title="Send limits" description="How much a customer can send in a calendar month (UTC), by verification level. A limit applies to transfers sent in its own currency. A level with no limit is not capped." />
+        <PageHeader title="Send limits" description="How much a customer can send per day and per calendar month (Moscow time), by plan. A limit applies to transfers sent in its own currency. A plan with no limit is not capped." />
         {!loading && !anySet && !error ? <p role="status" className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">No limits are set, so sending is not capped. Enter the amounts compliance has approved below.</p> : null}
         {error ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
@@ -91,8 +91,9 @@ export default function SendLimitsPage() {
                 <div><h2 className="font-semibold">{name}</h2><p className="text-sm text-muted-foreground">{note}</p></div>
                 <span className="text-xs text-muted-foreground">{row ? `Updated ${formatDateTime(row.updated_at)}` : "No limit set"}</span>
               </div>
-              <div className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-5">
                 <div className="space-y-1.5"><Label htmlFor={`cur-${level}`} className="text-xs text-muted-foreground">Currency</Label><Input id={`cur-${level}`} className={field} value={d.currency} maxLength={3} placeholder="RUB" disabled={!canEdit} onChange={(e) => set(level, "currency", e.target.value.toUpperCase())} /></div>
+                <div className="space-y-1.5"><Label htmlFor={`day-${level}`} className="text-xs text-muted-foreground">Per day</Label><Input id={`day-${level}`} className={`${field} tabular-nums`} value={d.daily} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(level, "daily", e.target.value)} /></div>
                 <div className="space-y-1.5"><Label htmlFor={`mon-${level}`} className="text-xs text-muted-foreground">Per month</Label><Input id={`mon-${level}`} className={`${field} tabular-nums`} value={d.monthly} inputMode="decimal" placeholder="50000" disabled={!canEdit} onChange={(e) => set(level, "monthly", e.target.value)} /></div>
                 <div className="space-y-1.5"><Label htmlFor={`min-${level}`} className="text-xs text-muted-foreground">Min per transfer</Label><Input id={`min-${level}`} className={`${field} tabular-nums`} value={d.min} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(level, "min", e.target.value)} /></div>
                 <div className="space-y-1.5"><Label htmlFor={`max-${level}`} className="text-xs text-muted-foreground">Max per transfer</Label><Input id={`max-${level}`} className={`${field} tabular-nums`} value={d.max} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(level, "max", e.target.value)} /></div>
