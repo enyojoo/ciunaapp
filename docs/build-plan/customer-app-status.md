@@ -75,6 +75,6 @@ The Next app has its own copies of checkout, order view, timeline, cart bar and 
 2. Run the earlier files in `RUN-ORDER.md` if not done: `seller-portal-all.sql`, `rate-limits.sql`, `office-queues.sql`, `seller-screens.sql`.
 3. Confirm tab labels (Home, Orders, Account), the hero copy, and the inline payment frame.
 
-## Decisions made so far (also in `design-system/guides/80-decisions.md`)
+## Decisions made so far (also in `docs/product-decisions.md`)
 
 Payment frame inline; support link stays "Contact support"; chat quick replies customer-visible; closed stores block checkout; minimum order applies to delivery only and in one currency; stores with no hours are never closed.

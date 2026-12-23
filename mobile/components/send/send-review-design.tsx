@@ -13,7 +13,7 @@ import { shortName } from "@/lib/short-name"
 import { colors, radius, space } from "@/lib/theme"
 
 /**
- * MobileSend screen 4: ink hero + Pay with payment rails (`PaymentMethodRow`), matching design-system-v2 MobileSend.
+ * MobileSend screen 4: ink hero + Pay with payment rails (`PaymentMethodRow`), matching design-system MobileSend.
  */
 export function SendReviewDesign({
   sendCurrency,

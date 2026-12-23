@@ -1,6 +1,6 @@
 # Design reconciliation: customer (Expo native and Expo web)
 
-Rule: the shipped product wins over a weaker card (`design-system/guides/80-decisions.md`). Entries below are where the current app is better than, or deliberately differs from, a card. Update the cards from this log.
+Rule: the shipped product wins over a weaker card (`docs/product-decisions.md`). Entries below are where the current app is better than, or deliberately differs from, a card. Update the cards from this log.
 
 ## Search (`SearchResults`)
 - Entry: Home keeps the existing hero and tile grid; the search field is a tappable pill under the header (same paper/white surface as the header). Food, Mart and Experts use the existing translucent round chip in the orange hero (same as the back and cart chips) instead of a field, so the hero keeps its height. Card draws a full field in every header: keep the chip on phones.

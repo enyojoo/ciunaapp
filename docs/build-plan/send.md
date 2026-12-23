@@ -1,6 +1,6 @@
 # Send money build plan
 
-Cards: `CustomerSend`, `CustomerSendWeb`, `CustomerTransferDetail`, `CustomerRecipients`, `CustomerKyc`, `CustomerLimits`, `SendAmountField`, `RateLine`, `ReceiptTransfer`, `EmailTransfer`, `PushTransfer`, `OfficeTransferDetail`, `OfficeRatesApproval` (simplified: no approval step), `OfficeLimits`, `OfficeSendOps`, `OfficeRecipientsAndBlocks`, `OfficeTransactions`, `OfficeRates`, `OfficeKyc`. Decisions: `design-system/guides/80-decisions.md` (Send money section). All rates, fees, limits, deadlines and provider ids on cards are samples.
+Cards: `CustomerSend`, `CustomerSendWeb`, `CustomerTransferDetail`, `CustomerRecipients`, `CustomerKyc`, `CustomerLimits`, `SendAmountField`, `RateLine`, `ReceiptTransfer`, `EmailTransfer`, `PushTransfer`, `OfficeTransferDetail`, `OfficeRatesApproval` (simplified: no approval step), `OfficeLimits`, `OfficeSendOps`, `OfficeRecipientsAndBlocks`, `OfficeTransactions`, `OfficeRates`, `OfficeKyc`. Decisions: `docs/product-decisions.md` (Send money section). All rates, fees, limits, deadlines and provider ids on cards are samples.
 
 Principles: Send is money movement. Ship in small steps behind flags, keep the checkout and payment contracts frozen for installed apps, no provider names on customer screens, every money mutation idempotent and audited.
 

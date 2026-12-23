@@ -13,7 +13,7 @@
   "scripts": {
     "design:sync": "node design-system/scripts/sync-tokens.mjs",
     "design:check": "node design-system/scripts/sync-tokens.mjs --check",
-    "design:cards": "node design-system/scripts/check-cards.mjs",
+    "design:cards": "node design-system/scripts/build-cards.mjs --check",
     "locales:check": "node scripts/check-locales.mjs",
     "dev": "turbo run dev --filter=api",
     "dev:api": "turbo run dev --filter=api",
@@ -30,8 +30,7 @@
     "dev:mobile:web": "npm run web -w mobile",
     "export:mobile:web": "npm run export:web -w mobile",
     "sync:rates:debug": "npm run sync:debug -w @ciuna/rate-sync --",
-    "design:cards-build": "node design-system/scripts/build-cards.mjs",
-    "design:audit": "node design-system/scripts/audit-cards.mjs",
+    "design:viewer": "node design-system/scripts/build-cards.mjs && python3 -m http.server 4871 -d design-system",
     "test:seller": "playwright test --project=seller-375 --project=seller-768 --project=seller-1280",
     "locales:keys": "node scripts/check-missing-keys.mjs",
     "design:hex": "node scripts/check-hex.mjs",

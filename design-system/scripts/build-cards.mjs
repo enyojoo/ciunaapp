@@ -1,30 +1,32 @@
-// Scans components/*/preview.html for `<!-- @dsCard group="" height= width= subtitle="" [page] -->` and writes cards.json for the viewer.
+// Builds what viewer.html reads (tokens.css and cards.json, both gitignored) and fails on a card without a README or @dsCard header.
+//   node design-system/scripts/build-cards.mjs          write
+//   node design-system/scripts/build-cards.mjs --check  verify only
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const check = process.argv.includes("--check")
+const tokens = JSON.parse(fs.readFileSync(path.join(root, "tokens.json"), "utf8"))
 const dir = path.join(root, "components")
-const ORDER = ["Foundations", "Actions", "Forms", "Feedback", "Data display", "Navigation", "Marketplace", "Money", "Customer app · Screens", "Seller · Screens", "Office · Screens", "Documents and email"]
 const cards = []
+let bad = 0
 for (const name of fs.readdirSync(dir).sort()) {
-  const f = path.join(dir, name, "preview.html")
-  if (!fs.existsSync(f)) continue
-  const head = fs.readFileSync(f, "utf8").split("\n", 1)[0]
-  const m = head.match(/<!--\s*@dsCard\s+([\s\S]*?)-->/)
-  if (!m) { console.warn(`${name}: no @dsCard header`); continue }
-  const attr = (k) => (m[1].match(new RegExp(`${k}="([^"]*)"`)) || m[1].match(new RegExp(`${k}=(\\S+)`)) || [])[1]
-  cards.push({
-    name,
-    group: attr("group") || "Other",
-    subtitle: attr("subtitle") || "",
-    height: Number(attr("height")) || 400,
-    width: attr("width") ? Number(attr("width")) : null,
-    page: /\bpage\b/.test(m[1].replace(/subtitle="[^"]*"/, "")),
-    readme: fs.existsSync(path.join(dir, name, "README.md")),
-  })
+  if (!fs.statSync(path.join(dir, name)).isDirectory()) continue
+  const preview = path.join(dir, name, "preview.html")
+  const readme = fs.existsSync(path.join(dir, name, "README.md"))
+  if (!readme) { console.error(`${name}: missing README.md`); bad++ }
+  if (!fs.existsSync(preview)) continue
+  const head = fs.readFileSync(preview, "utf8").split("\n", 1)[0]
+  if (!head.includes("@dsCard")) { console.error(`${name}: first line of preview.html must be the @dsCard header`); bad++; continue }
+  const attr = (k) => (head.match(new RegExp(`${k}="([^"]*)"`)) || head.match(new RegExp(`${k}=(\\d+)`)) || [])[1]
+  cards.push({ name, group: attr("group") || "Other", subtitle: attr("subtitle") || "", height: Number(attr("height")) || 200, width: Number(attr("width")) || 0, readme })
 }
-cards.sort((a, b) => (ORDER.indexOf(a.group) - ORDER.indexOf(b.group)) || a.name.localeCompare(b.name))
-const unknown = [...new Set(cards.map((c) => c.group).filter((g) => !ORDER.includes(g)))]
-if (unknown.length) console.warn("unknown groups:", unknown.join(", "))
-fs.writeFileSync(path.join(root, "cards.json"), JSON.stringify({ groups: ORDER, cards }, null, 1) + "\n")
+if (bad) process.exit(1)
+if (!check) {
+  const vars = [...tokens.color.tokens, ...["spacing", "radius", "shadow", "size", "duration", "easing", "zIndex"].flatMap((f) => tokens[f].tokens)].map((t) => `--${t.name}:${t.value};`)
+  vars.push(`--font-sans:${tokens.type.families.sans};`, `--font-mono:${tokens.type.families.mono};`)
+  fs.writeFileSync(path.join(root, "tokens.css"), `:root{\n${vars.join("\n")}\n}\n`)
+  const guides = fs.readdirSync(path.join(root, "guides")).filter((f) => f.endsWith(".md")).sort()
+  fs.writeFileSync(path.join(root, "cards.json"), JSON.stringify({ cards, guides, tokens }) + "\n")
+}
 console.log(`cards: ${cards.length}`)

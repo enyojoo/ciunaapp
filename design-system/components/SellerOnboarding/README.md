@@ -1,19 +1,9 @@
 # SellerOnboarding
+**Partner flow:** the first screen is step 2 (what you offer); the checklist screens are step 4. Step 3 (the account form) is `SellerPartnerAccount`, step 5 is `SellerPartnerVerification`. See `guides/30-seller.md`.
+Every partner joins through Ciuna Seller. The first screen asks **Where you are** (country with its flag and name, and language), as sign-in does in the customer app; the country sets the store's currency, payout methods, document requirements and time zone. They choose what they offer (Restaurant or café, Shop or supplier, Expert or service provider), and the type sets the checklist, the documents, and which tools they see afterwards. Each step shows Done, In review, To do or Fix; a rejected step shows the reviewer's words verbatim with one action. Submitting sends the application to the Office merchant queue (`OfficeReview`).
 
-## Purpose
-First screen after sign up for anyone with no business: create one (a store or an expert practice) or join one they were invited to.
-
-## Anatomy
-Logo, title and subtitle, optional invite banner (business name, role, Join), "What do you want to do on Ciuna?" with two big choice cards (Sell products, Offer my expertise), then a form card that appears after a choice: name, marketplace section (stores only: Food or Mart), base country, operating country, language chips. Continue button at the bottom.
-
-## States
-No type chosen (form hidden, Continue disabled); type chosen; filled; invite pending; field errors (name length, no language); server error banner (for example business limit reached); busy; expert variant (no section field, other label).
-
-## Rules
-Continue stays disabled until a type is chosen and the name has 2 or more characters. Hints under country fields say why we ask ("This decides which verification documents we ask for"). The last language chip cannot be turned off. One task per screen on phones: the page scrolls, the layout never splits. Required is written as text.
-
-## Upgrade
-Built in `seller/app/onboarding/page.tsx`. Differs from the built portal: the selected choice card gets a check mark and radio (built uses only a tint), the language error shows as text under the chips when none is chosen (built silently refuses to turn off the last one), and the invite banner shows the role on its own line. Layout, copy and fields are as built.
-
-## Code
-`seller/app/onboarding/page.tsx`
+| Type | Checklist | Documents | Tools after approval |
+| --- | --- | --- | --- |
+| Food vendor | Business details, Documents, Menu (5 dishes), Delivery and hours, Payout, Submit | Registration, food-safety certificate, owner ID | Orders, Catalog (dishes), Earnings, Reviews |
+| Mart vendor | Same, with Products and Stock instead of Menu | Registration, owner ID, product list | Orders, Catalog, CSV import, Earnings |
+| Expert | Profile, Identity, Credentials, First service, Availability, Payout | Passport or ID, licence or certificates | Bookings, Services, Availability, Earnings |

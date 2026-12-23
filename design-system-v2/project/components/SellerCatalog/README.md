@@ -1,2 +1,0 @@
-# SellerCatalog
-Tools for Food and Mart vendors. The catalog list has status filters and a **stock toggle on every row**, so out of stock is one tap. The editor puts photos first, then language tabs (the default language is required), price, category, options, and a stock toggle; Save draft and Publish sit in a sticky bar with autosave. CSV import does a dry run: what will be created, what needs a fix, nothing live until published.

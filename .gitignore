@@ -128,7 +128,8 @@ yarn-error.*
 *.tsbuildinfo
 next-env.d.ts
 # design card audit screenshots
-design-system/.audit/
+design-system/cards.json
+design-system/tokens.css
 test-results/
 playwright-report/
 .audit/

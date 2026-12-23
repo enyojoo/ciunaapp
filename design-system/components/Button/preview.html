@@ -1,15 +1,17 @@
-<!-- @dsCard group="Actions" height=864 subtitle="White label on the primary orange: default, secondary, ghost, destructive, link, sizes, icon, busy and disabled" -->
+<!-- @dsCard group="Actions" height=230 subtitle="One orange primary per screen, ink and outline for the rest, sizes, disabled with a reason" -->
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Button</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script></head>
-<body><div class="cz-page"><div class="cz-stack">
-  <div class="cz-section"><p class="cz-h">Variants</p><div class="cz-row">
-    <a class="btn">Accept order</a><a class="btn btn-secondary">Save as draft</a><a class="btn btn-ghost">Cancel</a><a class="btn btn-destructive">Reject order</a><a class="btn btn-link">View details</a></div></div>
-  <div class="cz-section"><p class="cz-h">Sizes</p><div class="cz-row">
-    <a class="btn btn-sm">Small</a><a class="btn">Default 44</a><a class="btn btn-lg">Large 52</a><a class="btn btn-icon" aria-label="Add"><i data-i="plus"></i></a><a class="btn btn-secondary btn-icon btn-sm" aria-label="More"><i data-i="ellipsis"></i></a></div></div>
-  <div class="cz-section"><p class="cz-h">With icon</p><div class="cz-row">
-    <a class="btn"><i data-i="plus"></i>Add product</a><a class="btn btn-secondary"><i data-i="upload"></i>Import from CSV</a><a class="btn btn-secondary"><i data-i="download"></i>Download statement</a></div></div>
-  <div class="cz-section"><p class="cz-h">States</p><div class="cz-row">
-    <a class="btn is-hover">Hover</a><a class="btn is-focus">Focus</a><a class="btn is-busy"><span class="spinner"></span>Saving</a><a class="btn is-disabled">Disabled</a><a class="btn btn-secondary is-disabled">Disabled</a></div>
-    <p class="hint">A busy button keeps its full colour. Only a truly disabled button fades. The primary fill gives the white label 4.56:1 (hover 5.7:1).</p></div>
-  <div class="cz-section" style="max-width:390px"><p class="cz-h">Full width on phones</p><a class="btn btn-lg btn-block">Continue</a><a class="btn btn-secondary btn-lg btn-block">Back</a></div>
-</div></div></body></html>
+<html><head><meta charset="utf-8"><title>Button — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+mount(D('cn-stack', null,
+ D('cn-row-flex', null, h(C.Button,{},'Pay ₽6,700'), h(C.Button,{variant:'ink'},'Continue'), h(C.Button,{variant:'secondary'},'Add recipient'), h(C.Button,{variant:'quiet',icon:'filter'},'Filters'), h(C.Button,{variant:'ghost'},'View all')),
+ D('cn-row-flex', null, h(C.Button,{size:'lg',icon:'bolt'},'Send ₽50,000'), h(C.Button,{size:'sm',variant:'secondary'},'Try again'), h(C.Button,{variant:'danger-quiet'},'Reject order'), h(C.Button,{variant:'danger'},'Delete account')),
+ D('cn-row-flex', null, h(C.Button,{disabled:true},'Continue'), D('cn-row-meta',null,'Disabled is neutral, with the reason beside it: Enter an amount')),
+ D('cn-row-flex', null, h('button',{className:'cn-iconbtn','aria-label':'Search'},h(C.Icon,{name:'search',size:20})), h('button',{className:'cn-iconbtn'},h(C.Icon,{name:'heart',size:20})), h('button',{className:'cn-iconbtn'},h(C.Icon,{name:'cart',size:20})))));
+
+</script>
+</body></html>

@@ -1,16 +1,4 @@
 # Field
+Label above the box, never inside as a placeholder. The box is 48px, `plate` with an `input-edge` border (3.7:1); focus adds a `primary` edge and a `primary-tint` halo. Errors sit under the field in `destructive-text` with an icon and say what to fix ("Enter all 16 digits"), not "Invalid input".
 
-## Purpose
-Label, hint and error wrapper around any control, plus a full store-profile form with validation
-
-## Anatomy
-See `preview.html` for the parts of Field and every variant, labelled.
-
-## States
-Default, focus, disabled and error states where they apply are shown side by side in `preview.html`.
-
-## Rules
-Use tokens from `tokens.json` through `bundle.css`; no hardcoded colours or sizes. Targets are at least 44px. Never convey meaning by colour alone.
-
-## Upgrade
-Built in the shared UI; this card documents existing behaviour.
+Region-aware inputs: phone, address, tax id and ID-document fields come from the Region pack (see Regions), so the same `Field` shows +7 and a 10-digit mask in Russia and +998 in Uzbekistan.

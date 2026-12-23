@@ -1,19 +1,2 @@
 # EmptyState
-
-## Purpose
-Tells the user what to do when a list is empty.
-
-## Anatomy
-Icon, title, one sentence, one action.
-
-## States
-first-use, filtered-empty, error.
-
-## Rules
-Title says what's missing; action says how to fix it.
-
-## Upgrade
-Expo `EmptyState` exists; add web version.
-
-## Code
-`packages/ui-web/src/empty-state.tsx`
+A 72px glyph well, a title, one sentence saying what is missing and why, one action. Design a distinct one for empty, error (with retry) and offline (with cached data and a quiet banner). Tone: calm and specific.

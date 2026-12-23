@@ -1,6 +1,6 @@
 # UX wiring plan (2026-11-27)
 
-Goal: close the open UI and UX items across the customer app, Seller and Office on the foundation already built, ship to `main` and the live database (no staging). Decisions are recorded in `design-system/guides/80-decisions.md`, section "Decisions of 2026-11-27".
+Goal: close the open UI and UX items across the customer app, Seller and Office on the foundation already built, ship to `main` and the live database (no staging). Decisions are recorded in `docs/product-decisions.md`, section "Decisions of 2026-11-27".
 
 ## What the audit found
 - Built already, but the older status pages said otherwise: chat quick replies (customer `mobile/app/orders/[id]/chat.tsx`, seller `seller/components/messages`).

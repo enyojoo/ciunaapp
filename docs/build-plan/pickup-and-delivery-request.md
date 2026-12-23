@@ -201,7 +201,7 @@ Built and tested (`npm run test:marketplace`, `test:merchant`, `test:contract` i
 - Customer API: `GET /api/hub/vendors/[slug]/pickup-slots?service_line=&point=`; the vendor route returns `pickup_points`; the order returns `pickup_code`, slot and the delivery arrangement to the buyer and Office; store delivery info carries `delivery_requests` and `pickup_point_count`.
 - Push: new customer-visible events `ready` and `delivery_arranged` in all six languages; the pickup code is not in any push text.
 
-Decisions made while building (also in `design-system/guides/80-decisions.md`):
+Decisions made while building (also in `docs/product-decisions.md`):
 
 - **Product fulfilment modes.** A product's `fulfillment_mode` stays one value. `pickup` means pickup only; `delivery` means any physical way the store offers (pickup, delivery request, own zones), so the buyer chooses at checkout; `digital` stands alone. A cart can still not mix digital with physical products. Existing stores keep working: zones only gives zone delivery. A store that already had a pickup location now also offers pickup to its `delivery` products.
 - **Minimum order** applies to zone delivery and to delivery requests, not to pickup.

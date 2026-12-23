@@ -1,10 +1,12 @@
 # Kickoff: build the design into the apps
 
+> Historical. The design system was since consolidated into one `design-system/` folder; card names and scripts below that no longer exist are in git history.
+
 Use this to start a new session. Paste the prompt at the bottom.
 
 ## Read in this order
 1. `docs/design-to-build-plan.md`: the five stages (A to E) and the order of work.
-2. `design-system/guides/80-decisions.md`: every product decision is made; do not reopen them.
+2. `docs/product-decisions.md`: every product decision is made; do not reopen them.
 3. The surface plan for the package you pick:
    - `docs/build-plan/api-and-data.md` (WP0 to WP13)
    - `docs/build-plan/office.md` (O0 to O12)
@@ -29,7 +31,7 @@ Follow-ups found while doing it:
 Remaining in Stage A: A1, A2, A4, A5 harness, A6 (apply to the other routes), A7 (customer emails), V1, V2, V4.
 
 ## Correction to apply with D0: marketplace payment is the YooKassa frame
-Marketplace checkout does not show a Ciuna-drawn list of payment methods. The customer pays inside YooKassa's frame (web embedded widget, native SDK) where the methods appear. Our last step is summary plus "Pay ₽X", then the frame inline below the order details on the same screen (this is how the app works today: not a new screen, not a sheet) and the states (opening, waiting, paid, failed, cancelled). See "Marketplace payment (corrected)" in `design-system/guides/80-decisions.md`. Rebuild `MarketCheckout`, `OrderSummary`, `ExpertBooking` (pay step), and remove method lists elsewhere in customer marketplace cards. Send keeps its own Ciuna-drawn methods.
+Marketplace checkout does not show a Ciuna-drawn list of payment methods. The customer pays inside YooKassa's frame (web embedded widget, native SDK) where the methods appear. Our last step is summary plus "Pay ₽X", then the frame inline below the order details on the same screen (this is how the app works today: not a new screen, not a sheet) and the states (opening, waiting, paid, failed, cancelled). See "Marketplace payment (corrected)" in `docs/product-decisions.md`. Rebuild `MarketCheckout`, `OrderSummary`, `ExpertBooking` (pay step), and remove method lists elsewhere in customer marketplace cards. Send keeps its own Ciuna-drawn methods.
 
 ### Open fix for D0: payment frame placement (do first, verify in the running app)
 The `MarketCheckout`, `OrderSummary` and `ExpertBooking` cards currently draw the provider frame as a separate full screen. That is wrong. The current app opens the provider frame inline, under the order details, on the same screen. Task: run the Expo app (native and web build) through marketplace checkout, screenshot it, and redraw those frames to match: summary on top, frame beneath it, then the states (opening, waiting, paid, failed, cancelled). Check whether the frame mounts automatically or after a button press and whether native uses the same inline layout, and draw exactly that. Then look for improvements (sticky total, clearer failed state) as "Improved" frames. Do not re-decide this from code search alone.
@@ -38,10 +40,10 @@ The `MarketCheckout`, `OrderSummary` and `ExpertBooking` cards currently draw th
 Whenever a task adds a migration, also add a paste-ready file in `supabase/deploy/` and a row in `supabase/deploy/RUN-ORDER.md` (order, what it adds, how to check it) in the same change. The owner runs those files in the Supabase SQL Editor in that order.
 
 ## Rule: build the API with every screen
-See "Rule: a screen is not done until its API and data exist" in `design-system/guides/80-decisions.md`. Gaps listed as "needs the API" in agent reports (Office queue counts, claim and SLA, search for Cmd-K, saved views, audit names, KYC and listing-review queues) are work items, not blockers.
+See "Rule: a screen is not done until its API and data exist" in `docs/product-decisions.md`. Gaps listed as "needs the API" in agent reports (Office queue counts, claim and SLA, search for Cmd-K, saved views, audit names, KYC and listing-review queues) are work items, not blockers.
 
 ## Rule for all surfaces: the current product wins over a weaker card
-See "Rule: the current product wins over a weaker card" in `design-system/guides/80-decisions.md`. D0 below is written for the customer app, but the same method applies to Seller and Office: capture the running screen, extract real styles, rebuild the card as Current plus Improved. Build agents log where the product beats a card in `docs/build-plan/design-reconciliation-seller.md`, `-office.md` and `-customer.md`; the design-system update pass reads those logs and rewrites the cards.
+See "Rule: the current product wins over a weaker card" in `docs/product-decisions.md`. D0 below is written for the customer app, but the same method applies to Seller and Office: capture the running screen, extract real styles, rebuild the card as Current plus Improved. Build agents log where the product beats a card in `docs/build-plan/design-reconciliation-seller.md`, `-office.md` and `-customer.md`; the design-system update pass reads those logs and rewrites the cards.
 
 ## Priority design task: start customer cards from the current Expo UI (do this before Stage B customer work)
 Decision: the current customer app in `mobile/` (Expo) looks better than the customer cards in the design system. The cards are not the contract for the customer app's visual style until they are reconciled. Rule: **current product first, then improve.**
@@ -86,7 +88,7 @@ The API code in the repo already reads columns that only the Seller migrations c
 3. Create provider credentials when ready: Azure Translator, Expo push. Do not block on them; code uses fakes in tests.
 
 ## Settled (do not ask)
-Numbers are Office-editable seeds, translation is Azure AI Translator, Telegram is built but off until a bot token exists, account-deletion wording is final. See the end of `design-system/guides/80-decisions.md`. There is one Supabase project (production): apply SQL with a backup first (`supabase/deploy/seller-portal-all.sql`), never assume a staging copy.
+Numbers are Office-editable seeds, translation is Azure AI Translator, Telegram is built but off until a bot token exists, account-deletion wording is final. See the end of `docs/product-decisions.md`. There is one Supabase project (production): apply SQL with a backup first (`supabase/deploy/seller-portal-all.sql`), never assume a staging copy.
 
 ## Working rules
 - The card is the contract. If the card is wrong, fix the card first, then the code.
@@ -99,5 +101,5 @@ Numbers are Office-editable seeds, translation is Azure AI Translator, Telegram 
 
 ## Prompt to paste into the new session
 ```
-Work in /Users/a1/Projects/ciunaapp. Read docs/build-plan/00-kickoff.md, then docs/design-to-build-plan.md and design-system/guides/80-decisions.md. Do task D0 (customer cards start from the current Expo UI) first, in a separate session if possible, then execute Stage A of the plan: tasks A1 to A7 and verification tasks V1 to V4 (V1 right after A1), using the surface plans in docs/build-plan/ for detail. Decisions are already made; do not ask about them. Follow the working rules in the kickoff file. Start with A1 and A2 (API and data), run A3 to A7 as parallel work where files do not overlap, verify each with its exit test, commit per task, and report what is done, what failed, and anything that needs an outside input (only provider keys: Azure Translator, Expo push; Telegram is deferred).
+Work in /Users/a1/Projects/ciunaapp. Read docs/build-plan/00-kickoff.md, then docs/design-to-build-plan.md and docs/product-decisions.md. Do task D0 (customer cards start from the current Expo UI) first, in a separate session if possible, then execute Stage A of the plan: tasks A1 to A7 and verification tasks V1 to V4 (V1 right after A1), using the surface plans in docs/build-plan/ for detail. Decisions are already made; do not ask about them. Follow the working rules in the kickoff file. Start with A1 and A2 (API and data), run A3 to A7 as parallel work where files do not overlap, verify each with its exit test, commit per task, and report what is done, what failed, and anything that needs an outside input (only provider keys: Azure Translator, Expo push; Telegram is deferred).
 ```

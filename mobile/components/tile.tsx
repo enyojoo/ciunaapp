@@ -9,7 +9,7 @@ import { onestFor } from "@/lib/fonts"
 import { colors, elevation, illustration, radius, space, type as typeSize } from "@/lib/theme"
 
 /**
- * Service-line tile (Home grid), as in design-system/components/CustomerHome: 4:3 gradient artwork with a white
+ * Service-line tile (Home grid), as in design-system/components/MobileHome: 4:3 gradient artwork with a white
  * line icon, then title and one short line. Home always uses these drawn icons; Office image uploads are not shown.
  */
 export type TileArt = { from: string; to: string; icon: LucideIcon }

@@ -1,105 +1,42 @@
-<!-- @dsCard group="Seller · Screens" width=1200 height=2810 subtitle="Customer chat: thread list with unread badges, order number and status, thread view with bubbles, quick replies and a 2000-character composer, and the closed notice" page -->
+<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Messages with customers: list with order context, thread, quick replies and templates" -->
 <!doctype html>
-<html><head><meta charset="utf-8"><title>SellerMessages</title><link rel="stylesheet" href="../bundle.css"><script src="../icons.js"></script><script src="../kit.js" defer></script>
-<style>
-.pg{padding:18px 16px 16px}
-.pg h1{margin:0;font:700 24px/30px var(--font-web);letter-spacing:-.3px}
-.sub{margin:4px 0 14px;color:var(--muted);font-size:14px;line-height:20px}
-.stk{display:grid;gap:12px}
-.rw{display:flex;align-items:center;gap:10px}
-.rw.top{align-items:flex-start}
-.sp{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.gr{flex:1;min-width:0}
-.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card)}
-.pad{padding:16px}
-.sec{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:18px 20px;display:grid;gap:14px;align-content:start}
-.sec h2{margin:0;font:600 16px/22px var(--font-web)}
-.sec .hp{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--muted)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.phone .two,.phone .three,.sf .two{grid-template-columns:1fr}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.sf{width:390px;border-radius:var(--radius-sheet);overflow:hidden;padding-top:44px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:var(--shadow-md)}
-.sf .sheet{border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:none;padding:0 20px 24px;display:grid;gap:14px}
-.df{width:390px;border-radius:var(--radius-sheet);padding:28px 18px;box-shadow:var(--shadow-md)}
-.dialog.dg{padding:22px;display:grid;gap:12px}
-.dg h3{margin:0;font:600 18px/24px var(--font-web)}
-.dg p{margin:0;color:var(--muted);font-size:14px;line-height:20px}
-.dg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
-.sh-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:16px}
-.sh-h h3{margin:0;font:600 18px/24px var(--font-web)}
-.sh-h p{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
-.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--neutral-surface);flex-shrink:0}
-.ovl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
-.ovl>.scrim{position:absolute;inset:0}
-.ovl>.sheet{position:relative;padding:0 20px 28px;display:grid;gap:14px}
-.ovl.mid{justify-content:center;align-items:center;padding:24px}
-.ovl.mid>.dialog{position:relative;width:100%;max-width:440px}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;min-height:56px}
-.sw .t{font:600 15px/20px var(--font-web)}
-.sw .s{font-size:13px;line-height:18px;color:var(--muted)}
-.opt{border:1px solid var(--input-edge);border-radius:var(--radius-control);padding:12px 14px;display:flex;gap:10px;align-items:center;background:var(--surface);font:600 14px/20px var(--font-web)}
-.opt.on{border-color:var(--primary-border);background:var(--primary-tint)}
-.opt small{display:block;font:400 12px/16px var(--font-web);color:var(--muted)}
-.ctr{font-size:12px;line-height:16px;color:var(--muted);text-align:right}
-.ctr.bad{color:var(--destructive-text)}
-.unit{display:grid;grid-template-columns:1fr 112px;gap:8px}
-.dbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 36px;background:var(--surface);border-top:1px solid var(--hairline)}
-.s-col{flex:1;min-width:0;display:flex;flex-direction:column}
-.wm{font:700 22px/1 var(--font-web);letter-spacing:-.5px;display:inline-flex;align-items:center;gap:6px}
-.wm i{width:10px;height:10px;border-radius:50%;background:var(--brand-primary);display:block}
-.side-sp{flex:1}
-.bdg-n{margin-left:auto}
-.mini.ok{background:var(--success-surface);color:var(--success-text)}
-.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:8px}
-.pill-row{display:flex;gap:8px;flex-wrap:wrap}
-.hs{height:1px;background:var(--hairline)}
-.line{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:20px}
-.line.tot{font-weight:600;border-top:1px solid var(--hairline);padding-top:10px}
-.line .m{color:var(--muted)}
-.sf-wrap{display:grid;gap:12px;justify-items:center}
-.bubble.out small{color:#fff;opacity:1}.bubble.in small{color:var(--muted);opacity:1}
-</style></head>
-<body><div class="cz-page">
-<div class="cz-grid"><div class="cz-col"><div class="cz-cap">Desktop: split view</div><div class="desk"><div class="desk-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">seller.ciuna.com/messages/CIU-1001</span></div>
-<div class="desk-body" style="position:relative">
-<aside class="s-side"><div class="rw" style="padding:4px 12px 0"><span class="wm"><i></i>ciuna</span><span class="badge badge-neutral">Seller</span></div>
-<nav class="s-nav"><span class="s-link"><i data-i="house"></i>Home</span><span class="s-link"><i data-i="clipboard-list"></i>Orders</span><span class="s-link on"><i data-i="message-square"></i>Messages</span><span class="s-link"><i data-i="package"></i>Catalog</span><span class="s-link"><i data-i="wallet"></i>Earnings</span><span class="s-link"><i data-i="star"></i>Reviews</span><span class="s-link"><i data-i="menu"></i>More</span></nav>
-<div class="s-biz"><span class="logo">M</span><span class="gr"><b style="font-size:14px">Mama T's Kitchen</b><br><span class="t-meta">Store · Owner</span></span><i data-i="chevron-down" style="--s:16px"></i></div></aside>
-<div class="s-col"><div class="s-top" style="height:64px;padding:0 36px"><div class="input-wrap" style="width:320px"><i data-i="search" style="--s:18px"></i><input class="input" style="height:40px" placeholder="Search"></div><div class="rw"><i data-i="bell" style="--s:20px"></i><span class="avatar sm">M</span></div></div>
-<main class="s-main gr"><div class="page-h"><div><h1>Messages</h1><p>Chat with customers about their orders. Reply quickly to keep orders moving.</p></div></div>
-<div class="plate" style="display:grid;grid-template-columns:340px 1fr;overflow:hidden;height:560px"><div style="border-right:1px solid var(--hairline);overflow:hidden" class="list"><div class="item" style="align-items:flex-start;padding:14px 16px;background:var(--primary-tint)"><span class="avatar">AO</span><div class="grow"><div class="sp"><b class="trunc">Amara Okafor</b><span class="t-meta num" style="white-space:nowrap">10:42</span></div>
-<div class="t-meta num">Order CIU-1001</div><div class="trunc" style="font-size:14px;font-weight:600">Could you add less pepper to the jollof?</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-warning">Preparing</span></div></div><span class="count" aria-label="2 unread">2</span></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">SR</span><div class="grow"><div class="sp"><b class="trunc">Sofia Ramirez</b><span class="t-meta num" style="white-space:nowrap">9:05</span></div>
-<div class="t-meta num">Order CIU-1012</div><div class="trunc" style="font-size:14px;font-weight:600">Is delivery possible to Khimki?</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-warning">New</span></div></div><span class="count" aria-label="1 unread">1</span></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">CH</span><div class="grow"><div class="sp"><b class="trunc">Chen Hui</b><span class="t-meta num" style="white-space:nowrap">Yesterday</span></div>
-<div class="t-meta num">Order CIU-1007</div><div class="trunc" style="font-size:14px;color:var(--muted)">Thank you, it arrived warm.</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-success">Completed</span></div></div></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">KM</span><div class="grow"><div class="sp"><b class="trunc">Kwame Mensah</b><span class="t-meta num" style="white-space:nowrap">4 Oct</span></div>
-<div class="t-meta num">Order CIU-0994</div><div class="trunc" style="font-size:14px;color:var(--muted)">You: Your order is being prepared.</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-success">Completed</span><span class="badge badge-neutral"><i data-i="lock"></i>Chat closed</span></div></div></div></div>
-<div style="display:flex;flex-direction:column;min-height:0"><div class="sp" style="padding:12px 16px;border-bottom:1px solid var(--hairline)"><div class="rw"><span class="avatar">AO</span><div><b>Amara Okafor</b><div class="t-meta num">Order CIU-1001 · <span style="color:var(--warning-text)">Preparing</span></div></div></div><a class="btn btn-secondary btn-sm"><i data-i="external-link"></i>View order</a></div><div style="flex:1;padding:16px 20px;overflow:hidden"><div class="t-eyebrow" style="text-align:center;margin-bottom:8px">Today</div><div class="stk" style="padding:4px 0"><div class="bubble in" style="font-family:var(--font-web)">Hello, I ordered 2 portions of jollof rice for 14:00.<small>10:31</small></div><div class="bubble out" style="font-family:var(--font-web)">Hello Amara, your order is being prepared.<small>10:34 · Seen</small></div><div class="bubble in" style="font-family:var(--font-web)">Could you add less pepper to the jollof?<small>10:42</small></div></div></div><div style="padding:12px 20px 16px;border-top:1px solid var(--hairline)"><div class="stk" style="gap:8px"><div style="display:flex;gap:8px;overflow:hidden;white-space:nowrap" aria-label="Quick replies"><span class="chip" style="height:40px;flex-shrink:0">Your order is being prepared.</span><span class="chip" style="height:40px;flex-shrink:0">We will deliver within the hour.</span><span class="chip" style="height:40px;flex-shrink:0">Thank you for your order!</span><span class="chip" style="height:40px;flex-shrink:0">Could you confirm your address, please?</span></div><div class="rw top"><textarea class="textarea gr" style="min-height:48px;height:48px" placeholder="Write a message">We can reduce the pepper. Is a mild level fine?</textarea><a class="btn btn-icon" aria-label="Send"><i data-i="send"></i></a></div><div class="ctr num">47 / 2000</div></div></div></div></div></main></div></div></div><div class="cz-note">List on the left, thread on the right. The open thread is tinted.</div></div>
-<div class="cz-col"><div class="cz-cap">Phone: list</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
-  <div class="s-top"><div class="s-biz" style="padding:0"><span class="logo">M</span><span><b style="font-size:14px">Mama T's Kitchen</b><br><span class="t-meta">Store · Owner</span></span></div><i data-i="menu" style="--s:22px"></i></div>
-  <div class="screen"><div class="scroll pg"><h1>Messages</h1><p class="sub">Chat with customers about their orders. Reply quickly to keep orders moving.</p><div class="plate list" style="overflow:hidden"><div class="item" style="align-items:flex-start;padding:14px 16px;background:var(--primary-tint)"><span class="avatar">AO</span><div class="grow"><div class="sp"><b class="trunc">Amara Okafor</b><span class="t-meta num" style="white-space:nowrap">10:42</span></div>
-<div class="t-meta num">Order CIU-1001</div><div class="trunc" style="font-size:14px;font-weight:600">Could you add less pepper to the jollof?</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-warning">Preparing</span></div></div><span class="count" aria-label="2 unread">2</span></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">SR</span><div class="grow"><div class="sp"><b class="trunc">Sofia Ramirez</b><span class="t-meta num" style="white-space:nowrap">9:05</span></div>
-<div class="t-meta num">Order CIU-1012</div><div class="trunc" style="font-size:14px;font-weight:600">Is delivery possible to Khimki?</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-warning">New</span></div></div><span class="count" aria-label="1 unread">1</span></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">CH</span><div class="grow"><div class="sp"><b class="trunc">Chen Hui</b><span class="t-meta num" style="white-space:nowrap">Yesterday</span></div>
-<div class="t-meta num">Order CIU-1007</div><div class="trunc" style="font-size:14px;color:var(--muted)">Thank you, it arrived warm.</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-success">Completed</span></div></div></div><div class="item" style="align-items:flex-start;padding:14px 16px;"><span class="avatar">KM</span><div class="grow"><div class="sp"><b class="trunc">Kwame Mensah</b><span class="t-meta num" style="white-space:nowrap">4 Oct</span></div>
-<div class="t-meta num">Order CIU-0994</div><div class="trunc" style="font-size:14px;color:var(--muted)">You: Your order is being prepared.</div>
-<div class="rw" style="margin-top:6px;gap:6px"><span class="badge badge-success">Completed</span><span class="badge badge-neutral"><i data-i="lock"></i>Chat closed</span></div></div></div></div></div></div>
-  <div class="s-bottom" style="grid-template-columns:repeat(5,1fr)"><span class="s-bi"><i data-i="house"></i>Home</span><span class="s-bi"><i data-i="clipboard-list"></i>Orders</span><span class="s-bi on"><i data-i="message-square"></i>Messages</span><span class="s-bi"><i data-i="package"></i>Catalog</span><span class="s-bi"><i data-i="menu"></i>More</span></div>
-  <div class="homebar"></div></div></div>
-<div class="cz-col"><div class="cz-cap">Phone: thread</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
-  <div class="s-top"><div class="rw"><i data-i="arrow-left" style="--s:22px"></i><b style="font-size:16px">Amara Okafor</b></div></div>
-  <div class="screen"><div class="scroll pg"><div class="rw" style="margin-bottom:10px;flex-wrap:wrap"><span class="mini">Order CIU-1001</span><span class="mini warn">Preparing</span><a class="btn-link" style="font-size:13px">View order</a></div><div class="stk" style="padding:4px 0"><div class="bubble in" style="font-family:var(--font-web)">Hello, I ordered 2 portions of jollof rice for 14:00.<small>10:31</small></div><div class="bubble out" style="font-family:var(--font-web)">Hello Amara, your order is being prepared.<small>10:34 · Seen</small></div><div class="bubble in" style="font-family:var(--font-web)">Could you add less pepper to the jollof?<small>10:42</small></div></div></div><div style="padding:12px 16px 14px;background:var(--surface);border-top:1px solid var(--hairline)"><div class="stk" style="gap:8px"><div style="display:flex;gap:8px;overflow:hidden;white-space:nowrap" aria-label="Quick replies"><span class="chip" style="height:40px;flex-shrink:0">Your order is being prepared.</span><span class="chip" style="height:40px;flex-shrink:0">We will deliver within the hour.</span><span class="chip" style="height:40px;flex-shrink:0">Thank you for your order!</span><span class="chip" style="height:40px;flex-shrink:0">Could you confirm your address, please?</span></div><div class="rw top"><textarea class="textarea gr" style="min-height:48px;height:48px" placeholder="Write a message">We can reduce the pepper. Is a mild level fine?</textarea><a class="btn btn-icon" aria-label="Send"><i data-i="send"></i></a></div><div class="ctr num">47 / 2000</div></div></div></div>
-  <div class="homebar"></div></div><div class="cz-note">Quick replies scroll sideways above the composer.</div></div>
-<div class="cz-col"><div class="cz-cap">Phone: closed chat</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
-  <div class="s-top"><div class="rw"><i data-i="arrow-left" style="--s:22px"></i><b style="font-size:16px">Kwame Mensah</b></div></div>
-  <div class="screen"><div class="scroll pg"><div class="rw" style="margin-bottom:10px;flex-wrap:wrap"><span class="mini">Order CIU-0994</span><span class="mini"><i data-i="lock"></i>Chat closed</span><a class="btn-link" style="font-size:13px">View order</a></div><div class="stk" style="padding:4px 0"><div class="bubble in" style="font-family:var(--font-web)">Hello, I ordered 2 portions of jollof rice for 14:00.<small>10:31</small></div><div class="bubble out" style="font-family:var(--font-web)">Hello Amara, your order is being prepared.<small>10:34 · Seen</small></div><div class="bubble in" style="font-family:var(--font-web)">Could you add less pepper to the jollof?<small>10:42</small></div></div></div><div style="padding:12px 16px 14px;background:var(--surface);border-top:1px solid var(--hairline)"><div class="banner banner-neutral" style="align-items:flex-start"><i data-i="lock" style="--s:18px"></i><span class="gr"><b>This chat is closed</b>Chats close 14 days after an order is completed or cancelled. You can still see the history.</span></div></div></div>
-  <div class="homebar"></div></div><div class="cz-note">Closed after 14 days; history stays readable.</div></div>
-<div class="cz-col"><div class="cz-cap">Phone: message too long</div><div class="phone"><div class="statusbar"><span>9:41</span><span class="r"><i data-i="signal"></i><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
-  <div class="s-top"><div class="rw"><i data-i="arrow-left" style="--s:22px"></i><b style="font-size:16px">Amara Okafor</b></div></div>
-  <div class="screen"><div class="scroll pg"><div class="rw" style="margin-bottom:10px;flex-wrap:wrap"><span class="mini">Order CIU-1001</span><span class="mini warn">Preparing</span><a class="btn-link" style="font-size:13px">View order</a></div><div class="stk" style="padding:4px 0"><div class="bubble in" style="font-family:var(--font-web)">Hello, I ordered 2 portions of jollof rice for 14:00.<small>10:31</small></div><div class="bubble out" style="font-family:var(--font-web)">Hello Amara, your order is being prepared.<small>10:34 · Seen</small></div><div class="bubble in" style="font-family:var(--font-web)">Could you add less pepper to the jollof?<small>10:42</small></div></div></div><div style="padding:12px 16px 14px;background:var(--surface);border-top:1px solid var(--hairline)"><div class="stk" style="gap:8px"><div style="display:flex;gap:8px;overflow:hidden;white-space:nowrap" aria-label="Quick replies"><span class="chip" style="height:40px;flex-shrink:0">Your order is being prepared.</span><span class="chip" style="height:40px;flex-shrink:0">We will deliver within the hour.</span><span class="chip" style="height:40px;flex-shrink:0">Thank you for your order!</span><span class="chip" style="height:40px;flex-shrink:0">Could you confirm your address, please?</span></div><div class="rw top"><textarea class="textarea gr is-error" style="min-height:48px;height:48px" placeholder="Write a message"></textarea><a class="btn btn-icon" aria-label="Send"><i data-i="send"></i></a></div><div class="ctr bad num">2,014 / 2000 · Keep it under 2000 characters.</div></div></div></div>
-  <div class="homebar"></div></div><div class="cz-note">Counter turns into an error sentence; Send stays available only under 2,000.</div></div></div>
-</div></body></html>
+<html><head><meta charset="utf-8"><title>SellerMessages — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var mount = function (el) { ReactDOM.createRoot(document.getElementById('root')).render(el); };
+
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Sc = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-scroll', style: s }].concat(a)); };
+var Pad = function (s) { var a = [].slice.call(arguments, 1); return h.apply(null, ['div', { className: 'cn-pad', style: Object.assign({ display: 'flex', flexDirection: 'column', gap: 12 }, s) }].concat(a)); };
+var Refer = function (t) { return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px', borderRadius: 99, background: 'var(--refer-surface)', color: 'var(--refer)', fontWeight: 700, fontSize: 13 } }, h(C.Icon, { name: 'gift', size: 16 }), t); };
+var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-label': 'Search' }, h(C.Icon, { name: 'search', size: 20 })); };
+var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
+
+var SearchBar = function (v, ph) { return D('cn-pad', null, h(C.Field, { icon: 'search', placeholder: ph || 'Search food, products, experts', value: v })); };
+var Title = function (t, end) { return h(C.Header, { large: true, title: t, end: end }); };
+var Bar = function (n, t) { return D(null, { height: 3, background: 'var(--plate-quiet)', margin: '0 16px 16px', borderRadius: 2 }, D(null, { width: (n / t * 100) + '%', height: 3, background: 'var(--ink)', borderRadius: 2 })); };
+var H1 = function (t, s) { return D(null, { padding: '4px 16px 0' }, h('h1', { style: { fontSize: 28, lineHeight: '34px', fontWeight: 700 } }, t), s && D('cn-row-meta', { fontSize: 15, marginTop: 6 }, s)); };
+var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, tm)); };
+var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
+var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
+
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var SN = [['home', 'Home'], ['receipt', 'Orders', 3], ['box', 'Catalog'], ['wallet', 'Earnings'], ['dots', 'More']];
+var Step = function (t, m, st) { return h(C.ListRow, { title: t, meta: m, badge: h(C.StatusBadge, { tone: { Done: 'success', 'In review': 'warning', 'To do': 'neutral', Fix: 'destructive' }[st] }, st) }); };
+var DAY = function (d, t, on) { return D('cn-row', { padding: '8px 16px' }, D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, d)), D('cn-row-meta', { color: on ? 'var(--ink)' : 'var(--ink-2)' }, t), Toggle(on)); };
+var DShell = function (active, title, end) { var kids = [].slice.call(arguments, 3); var nav = [['home', 'Home'], ['receipt', 'Orders'], ['box', 'Catalog'], ['calendar', 'Bookings'], ['chat', 'Messages'], ['wallet', 'Earnings'], ['star', 'Reviews'], ['user', 'Team'], ['filter', 'Settings']];
+ return D('cn-web', { height: 760, width: 1280 }, D('cn-side', null, D(null, { padding: '4px 12px 14px' }, h(C.Logo, { height: 24 })), nav.map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); }), D(null, { flex: 1 }), h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Samarkand Kitchen', square: true, size: 36 }), title: 'Samarkand Kitchen', meta: 'Switch store', chevron: false }))),
+  h.apply(null, ['div', { className: 'cn-main', style: { padding: '20px 28px' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 24, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Search', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h('button', { className: 'cn-iconbtn' }, h(C.Icon, { name: 'bell', size: 20 }))))].concat(kids))); };
+
+var P1 = h(C.Phone, { web: true, caption: 'Messages. Unread first, order or booking context under each name, response-time nudge.' }, Title('Messages'), Sc({ gap: 12 }, D('cn-pad', null, h(C.Segmented, { items: ['All', 'Unread', 'Orders', 'Bookings'], value: 'Unread' })),
+  h(C.Group, null, h(C.ListRow, { lead: h(C.Avatar, { name: 'Ada Obi', size: 48 }), title: 'Ada O.', meta: 'Order 58644 · Can you skip garlic?', badge: h('b', { style: { color: 'var(--primary-text)', fontSize: 12 } }, '2 min'), chevron: false }), h(C.ListRow, { lead: h(C.Avatar, { name: 'Chidi Eze', size: 48 }), title: 'Chidi E.', meta: 'Booking Tue 9 · Where do we meet?', badge: h('span', { style: { fontSize: 12, color: 'var(--ink-2)' } }, '1 h'), chevron: false })), D('cn-banner', { margin: '0 16px', borderRadius: 14, background: 'var(--warning-surface)', color: 'var(--warning-text)' }, h(C.Icon, { name: 'clock', size: 16 }), 'Reply within 5 minutes to keep your response badge.')), h(C.TabBar, { items: [['home', 'Home'], ['receipt', 'Orders', 3], ['chat', 'Messages', 2], ['wallet', 'Earnings'], ['dots', 'More']], active: 2 }));
+var P2 = h(C.Phone, { web: true, caption: 'Thread. Order summary pinned, customer language shown, quick replies and saved templates.' }, h(C.Header, { back: true, title: 'Ada O.' }), D('cn-row', { background: 'var(--plate)', minHeight: 56, margin: '0 16px', borderRadius: 16 }, h(C.Icon, { name: 'bag', size: 18 }), D('cn-row-main', null, D('cn-row-title', { fontSize: 14 }, 'Order 58644'), D('cn-row-meta', null, 'Plov ×2, Samsa ×1 · Delivery')), h(C.StatusBadge, null, 'Preparing')),
+  Sc({ gap: 8, padding: '12px 16px', justifyContent: 'flex-end' }, D('cn-bub is-them', null, 'Can you skip garlic please?', h('small', null, '18:05 · English')), D('cn-bub is-me', null, 'Of course. Ready by 18:35.', h('small', null, '18:06'))),
+  D('cn-hscroll', { padding: '0 16px 8px' }, h(C.Chip, null, 'Ready in 20 min'), h(C.Chip, null, 'Out of stock'), h(C.Chip, null, 'Running late')), D(null, { display: 'flex', gap: 8, padding: '0 16px 32px' }, D(null, { flex: 1 }, h(C.Field, { placeholder: 'Message' })), h('button', { className: 'cn-iconbtn', style: { background: 'var(--primary)', color: '#fff' } }, h(C.Icon, { name: 'send', size: 18 }))));
+var P3 = h(C.Phone, { web: true, caption: 'Templates. Saved replies per language; the seller writes once, the app picks the customer language.' }, h(C.Header, { back: true, title: 'Saved replies', end: [h(C.Button, { key: 'a', size: 'sm', icon: 'plus' }, 'Add')] }), Sc({ gap: 12 }, h(C.Group, null, h(C.ListRow, { title: 'Ready in 20 min', meta: 'RU, EN, UZ' }), h(C.ListRow, { title: 'Out of stock', meta: 'RU, EN, UZ' }), h(C.ListRow, { title: 'Running late', meta: 'RU, EN' }))));
+mount(Row3(P1, P2, P3));
+
+</script>
+</body></html>

@@ -6,7 +6,7 @@ What exists, how to run it, and what must be set before it can take real money. 
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Design system | `design-system/` | `tokens.json` is the source. `npm run design:sync` regenerates web/office/seller CSS, the Expo theme and Tailwind config. `npm run design:check` and `npm run design:cards` gate drift, contrast and specs. |
+| Design system | `design-system/` | `tokens.json` is the source. `npm run design:sync` regenerates web/office/seller CSS, the Expo theme and Tailwind config. `npm run design:check` and `npm run design:cards` gate drift, contrast and cards. |
 | Shared UI | `packages/ui-web` | Used by Seller. Web and Office still use their own copies; migrate screen by screen. |
 | Seller portal | `seller/` | Next.js, responsive web, installable (manifest). Port 3003. |
 | Merchant API | `api/app/api/merchant/**` | Membership-checked on the server (`api/lib/merchant/auth.ts`). |
@@ -51,7 +51,7 @@ npm run dev -w seller               # port 3003 (needs seller/.env)
 ```bash
 npx playwright install chromium     # once per machine (set PW_CHROMIUM_PATH to use an existing Chromium)
 npm run test:seller                  # Playwright smoke at 375/768/1280 against Seller in mock mode (starts it on :3003)
-npm run design:audit                 # renders every design card, screenshots in design-system/.audit/
+npm run design:viewer                # browse the design system on :4871
 npm run design:check && npm run design:cards
 npm run test -w @ciuna/shared                       # money formatting
 npm run test:merchant -w api                        # rules, fees, products, expert helpers, and SQL ledger/payout integration
