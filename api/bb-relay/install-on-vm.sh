@@ -81,8 +81,21 @@ bb-relay.ciuna.com {
 }
 
 """
-    p.write_text(text.rstrip() + "\n" + block)
+    text = text.rstrip() + "\n" + block
     print("appended bb-relay.ciuna.com to Caddyfile")
+
+stamp = "header_up x-easner-client-ip {http.request.remote.host}"
+if "api.ciuna.com" in text and stamp not in text:
+    needle = "api.ciuna.com {"
+    i = text.find(needle)
+    j = text.find("reverse_proxy", i)
+    k = text.find("{", j)
+    if i >= 0 and j > i and k > j:
+        text = text[: k + 1] + "\n        " + stamp + text[k + 1 :]
+        print("stamped x-easner-client-ip on api.ciuna.com")
+    else:
+        print("could not find api.ciuna.com reverse_proxy to stamp")
+p.write_text(text)
 PY
 
 sudo caddy validate --config /etc/caddy/Caddyfile

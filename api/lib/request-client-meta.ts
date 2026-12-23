@@ -12,20 +12,28 @@ function peerIp(headers: Headers): string | null {
   return firstHop(headers.get("x-vercel-forwarded-for")) || firstHop(headers.get("x-real-ip"))
 }
 
+/** The Finland VM is a proxy, never a login location. */
+function visitor(ip: string | null): string | null {
+  if (!ip || ip === FINLAND_PEER) return null
+  return ip
+}
+
 /**
- * Visitor IP. Trust `x-easner-client-ip` only when the Vercel peer is the Finland VM
- * or a Google frontend *and* the stamp is present. Ciuna’s Caddy does not set that
- * header, so missing stamp must fall back to Vercel’s forwarded IP — otherwise every
- * login shares `unknown` and the auth rate limit fires globally.
+ * Visitor IP for login attempts and rate limits — the phone/network, not the proxy.
+ * Direct Vercel: `x-vercel-forwarded-for`.
+ * Via Finland Caddy: Vercel sees 35.228.130.12; use `x-easner-client-ip` or Caddy’s
+ * `X-Forwarded-For` first hop so USA/UK logins stay USA/UK.
  */
 export function getClientIp(request: NextRequest | Request): string {
   const headers = request.headers
   const peer = peerIp(headers)
+  const forwarded = firstHop(headers.get("x-forwarded-for"))
   const stamp = firstHop(headers.get(STAMP))
-  const googleOrFinland =
-    Boolean(peer) && (peer === FINLAND_PEER || peer.startsWith("34.") || peer.startsWith("35."))
-  if (stamp && googleOrFinland) return stamp
-  return peer || firstHop(headers.get("x-forwarded-for")) || "unknown"
+  if (peer === FINLAND_PEER) return visitor(stamp) || visitor(forwarded) || "unknown"
+  if (peer && stamp && (peer.startsWith("34.") || peer.startsWith("35."))) {
+    return visitor(stamp) || "unknown"
+  }
+  return visitor(peer) || visitor(forwarded) || "unknown"
 }
 
 export function getClientUserAgent(request: NextRequest): string {
