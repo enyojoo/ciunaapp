@@ -4,6 +4,9 @@ import { officeFetch } from "@/lib/api-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { EmptyState } from "@/components/office/empty-state"
@@ -55,9 +58,9 @@ export function MarketplaceCatalog() {
   const emptyZone = { city: "", district: "", fee: 0, currency: "RUB", active: true }
   const unreviewed = data.products.filter((p: any) => !p.fulfillment_mode)
   const saved = message === "Saved"
-  return (
-    <div className="space-y-6">
-      {message ? (
+  const shownVendor = useLastValue<any>(vendor)
+  const shownService = useLastValue<any>(service)
+  const banner = message ? (
         <p
           role={saved ? "status" : "alert"}
           className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", saved ? "bg-success-surface text-success-text" : "bg-destructive-surface text-destructive-text")}
@@ -65,38 +68,93 @@ export function MarketplaceCatalog() {
           {saved ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : null}
           {message}
         </p>
-      ) : null}
+      ) : null
+  return (
+    <div className="space-y-6">
+      {!vendor && !service ? banner : null}
       <p className="text-sm text-muted-foreground">
         Products are managed in{" "}
         <a className="text-primary-text underline" href="/food/products">Food</a> and{" "}
         <a className="text-primary-text underline" href="/mart/products">Mart</a>. Configure fulfilment before publishing.
       </p>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card className="gap-4 p-5">
-          <div>
-            <h2 className="text-base font-semibold">Vendor fulfilment</h2>
-            <p className="text-sm text-muted-foreground">Pickup details and delivery zones for one vendor.</p>
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="mc-vendor" className="block text-sm font-medium">Vendor</label>
-            <Select
-              value={vendor?.id || ""}
-              onValueChange={(id) => {
-                setVendor(data.vendors.find((v: any) => v.id === id))
-                setZone(emptyZone)
-              }}
-            >
-              <SelectTrigger id="mc-vendor"><SelectValue placeholder="Choose a vendor" /></SelectTrigger>
-              <SelectContent>
-                {data.vendors.map((v: any) => (
-                  <SelectItem key={v.id} value={v.id}>{v.name} · {v.service_line_slug}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {!vendor ? (
-            <EmptyState icon={Store} title="Choose a vendor" hint="Its pickup details and delivery zones show here." className="py-6" />
-          ) : (
+      <Card className="gap-3 p-5">
+        <div>
+          <h2 className="text-base font-semibold">Vendor fulfilment</h2>
+          <p className="text-sm text-muted-foreground">Pickup details and delivery zones for each vendor.</p>
+        </div>
+        {data.vendors.length === 0 ? (
+          <EmptyState icon={Store} title="No vendors yet" hint="Vendors added under Food and Mart show here." className="py-6" />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Vendor</TableHead>
+                <TableHead>Line</TableHead>
+                <TableHead>Pickup location</TableHead>
+                <TableHead className="text-right">Delivery zones</TableHead>
+                <TableHead className="text-right">Products</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.vendors.map((v: any) => (
+                <RecordRow key={v.id} onOpen={() => { setMessage(""); setVendor(v); setZone(emptyZone) }}>
+                  <TableCell className="font-medium">{v.name}</TableCell>
+                  <TableCell className="capitalize">{v.service_line_slug}</TableCell>
+                  <TableCell className="max-w-[16rem] truncate text-muted-foreground">{v.pickup_location || "Not set"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{data.zones.filter((z: any) => z.vendor_id === v.id).length}</TableCell>
+                  <TableCell className="text-right tabular-nums">{data.products.filter((p: any) => p.vendor_id === v.id).length}</TableCell>
+                </RecordRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
+
+      <Card className="gap-3 p-5">
+        <div>
+          <h2 className="text-base font-semibold">Expert booking configuration</h2>
+          <p className="text-sm text-muted-foreground">Profile is the discovery identity, service is the paid offering, slots are the appointment times.</p>
+        </div>
+        {data.services.length === 0 ? (
+          <EmptyState icon={Store} title="No expert services yet" hint="Services added under Experts show here." className="py-6" />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Expert service</TableHead>
+                <TableHead>Meeting mode</TableHead>
+                <TableHead>Timezone</TableHead>
+                <TableHead className="text-right">Upcoming slots</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.services.map((sv: any) => (
+                <RecordRow key={sv.id} onOpen={() => { setMessage(""); setService(sv) }}>
+                  <TableCell className="font-medium">{sv.title}</TableCell>
+                  <TableCell className="capitalize">{String(sv.fulfillment_type || "online").replace("_", " ")}</TableCell>
+                  <TableCell className="text-muted-foreground">{sv.timezone || "Not set"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{sv.upcomingSlots}</TableCell>
+                </RecordRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
+
+      <Sheet
+        open={!!vendor}
+        onOpenChange={(o) => { if (!o) { setVendor(null); setMessage("") } }}
+        title={shownVendor?.name ?? "Vendor"}
+        description="Pickup details and delivery zones for one vendor."
+        bodyClassName="space-y-4"
+        footer={
+          <Button disabled={busy} onClick={() => void save({ ...vendor, kind: "vendor" })}>Save vendor instructions</Button>
+        }
+      >
+        {banner}
+        {shownVendor ? (() => {
+          const vendor = shownVendor
+          return (
             <>
               <p className="text-sm text-muted-foreground">
                 {data.products.filter((p: any) => p.vendor_id === vendor.id).length} products ·{" "}
@@ -113,9 +171,6 @@ export function MarketplaceCatalog() {
               {input("Pickup hours", "pickup_hours", vendor, setVendor)}
               {input("Fulfilment instructions", "fulfillment_notes", vendor, setVendor)}
               {input("Responsible team", "owner_team", vendor, setVendor)}
-              <div className="flex justify-end">
-                <Button disabled={busy} onClick={() => void save({ ...vendor, kind: "vendor" })}>Save vendor instructions</Button>
-              </div>
 
               <div className="space-y-3 border-t pt-4">
                 <h3 className="text-sm font-semibold">Delivery zones</h3>
@@ -158,28 +213,24 @@ export function MarketplaceCatalog() {
                 </div>
               </div>
             </>
-          )}
-        </Card>
+          )
+        })() : null}
+      </Sheet>
 
-        <Card className="gap-4 p-5">
-          <div>
-            <h2 className="text-base font-semibold">Expert booking configuration</h2>
-            <p className="text-sm text-muted-foreground">Profile is the discovery identity, service is the paid offering, slots are the appointment times.</p>
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="mc-service" className="block text-sm font-medium">Expert service</label>
-            <Select value={service?.id || ""} onValueChange={(id) => setService(data.services.find((sv: any) => sv.id === id))}>
-              <SelectTrigger id="mc-service"><SelectValue placeholder="Choose a service" /></SelectTrigger>
-              <SelectContent>
-                {data.services.map((sv: any) => (
-                  <SelectItem key={sv.id} value={sv.id}>{sv.title} · {sv.upcomingSlots} upcoming slots</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {!service ? (
-            <EmptyState icon={Store} title="Choose a service" hint="Its meeting mode, timing and cut-offs show here." className="py-6" />
-          ) : (
+      <Sheet
+        open={!!service}
+        onOpenChange={(o) => { if (!o) { setService(null); setMessage("") } }}
+        title={shownService?.title ?? "Expert service"}
+        description="Meeting mode, timing and cut-offs."
+        bodyClassName="space-y-4"
+        footer={
+          <Button disabled={busy} onClick={() => void save({ ...service, kind: "service" })}>Save booking configuration</Button>
+        }
+      >
+        {banner}
+        {shownService ? (() => {
+          const service = shownService
+          return (
             <>
               {!service.upcomingSlots && (
                 <p role="status" className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">No upcoming slots. Customers cannot book this service.</p>
@@ -202,13 +253,10 @@ export function MarketplaceCatalog() {
               {input("Timezone (IANA)", "timezone", service, setService, "text", "For example Europe/Moscow.")}
               {input("Minimum booking lead (minutes)", "booking_lead_minutes", service, setService, "number")}
               {input("Payment cut-off before start (minutes)", "payment_cutoff_minutes", service, setService, "number")}
-              <div className="flex justify-end">
-                <Button disabled={busy} onClick={() => void save({ ...service, kind: "service" })}>Save booking configuration</Button>
-              </div>
             </>
-          )}
-        </Card>
-      </div>
+          )
+        })() : null}
+      </Sheet>
 
       <Card className="gap-3 p-5">
         <div>

@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { ErrorBanner, NoticeBanner } from "@/components/finance/finance-ui"
@@ -100,7 +101,7 @@ export function PickupPointsCard({ merchantId, canManage }: { merchantId: string
               ) : points.length === 0 ? (
                 <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">No pickup points.</TableCell></TableRow>
               ) : points.map((p) => (
-                <TableRow key={p.id} className={p.active ? "" : "opacity-60"}>
+                <PointRow key={p.id} className={p.active ? "" : "opacity-60"} onOpen={canManage ? () => { setDialogError(null); setAction({ kind: "edit", point: p }) } : undefined}>
                   <TableCell><span className="font-medium">{p.name}</span><span className="block text-xs text-muted-foreground">{p.address}</span></TableCell>
                   <TableCell className="max-w-xs text-xs">{hoursLine(p)}<span className="block text-muted-foreground">{zoneLabel(p.timeZone)}</span></TableCell>
                   <TableCell className="text-xs tabular-nums">{p.slotsEnabled ? `${p.slotMinutes} min · ${p.capacity} per slot` : "No slots"}</TableCell>
@@ -111,7 +112,7 @@ export function PickupPointsCard({ merchantId, canManage }: { merchantId: string
                       {p.active && <Button size="sm" variant="ghost" onClick={() => { setDialogError(null); setAction({ kind: "off", point: p }) }}>Switch off</Button>}
                     </TableCell>
                   )}
-                </TableRow>
+                </PointRow>
               ))}
             </TableBody>
           </Table>
@@ -168,6 +169,11 @@ export function PickupPointsCard({ merchantId, canManage }: { merchantId: string
   )
 }
 
+/** A clickable row for those who may override a point; a plain row for everyone else. */
+function PointRow({ onOpen, ...props }: React.HTMLAttributes<HTMLTableRowElement> & { onOpen?: () => void }) {
+  return onOpen ? <RecordRow {...props} onOpen={onOpen} /> : <TableRow {...props} />
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Side panel for adding or overriding a point. Only changed fields are sent. */
@@ -202,15 +208,19 @@ function PointPanel({ point, busy, error, onClose, onSave }: { point: Point | nu
   })()
 
   return (
-    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent
-        className="left-auto right-0 top-0 h-full max-w-md translate-x-0 translate-y-0 content-start overflow-y-auto sm:rounded-none"
-        onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && valid && !busy) save() }}
-      >
-        <DialogHeader>
-          <DialogTitle>{point ? `Edit ${point.name}` : "Add pickup point"} <span className="ml-1 rounded-full bg-warning-surface px-2 py-0.5 text-xs font-normal text-warning-text">Office override</span></DialogTitle>
-          <DialogDescription>This overrides what the seller set. The seller will see your change. It is audited with the values before and after.</DialogDescription>
-        </DialogHeader>
+    <Sheet
+      open
+      onOpenChange={(o) => { if (!o) onClose() }}
+      onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && valid && !busy) save() }}
+      title={<>{point ? `Edit ${point.name}` : "Add pickup point"} <span className="ml-1 rounded-full bg-warning-surface px-2 py-0.5 text-xs font-normal text-warning-text">Office override</span></>}
+      description="This overrides what the seller set. The seller will see your change. It is audited with the values before and after."
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button className="bg-primary text-primary-foreground" disabled={!valid || busy} onClick={save}>{busy ? "Saving..." : point ? "Save override" : "Add point"}</Button>
+        </>
+      }
+    >
         <div className="space-y-3 text-sm">
           <div><Label htmlFor="pp-name">Name</Label><Input id="pp-name" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
           <div><Label htmlFor="pp-address">Address</Label><Input id="pp-address" value={f.address} maxLength={300} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
@@ -253,12 +263,7 @@ function PointPanel({ point, busy, error, onClose, onSave }: { point: Point | nu
             <Textarea id="pp-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
           {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
-            <Button className="bg-primary text-primary-foreground" disabled={!valid || busy} onClick={save}>{busy ? "Saving..." : point ? "Save override" : "Add point"}</Button>
-          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </Sheet>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
-import { Fragment, useCallback, useEffect, useState } from "react"
-import { ChevronRight, Download, ScrollText, X } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { Download, ScrollText, X } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -14,7 +14,9 @@ import { api, formatDateTime } from "@/components/merchants/merchant-lib"
 import { EntityPicker, type Option } from "@/components/office/entity-picker"
 import { SavedViews, type ViewFilters } from "@/components/office/saved-views"
 import { officeFetch } from "@/lib/api-client"
-import { cn } from "@/lib/utils"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 import { ROLE_LABELS } from "@/lib/office-nav"
 
 const PAGE = 50
@@ -55,7 +57,8 @@ export default function AuditPage() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [open, setOpen] = useState<number | null>(null)
+  const [open, setOpen] = useState<Entry | null>(null)
+  const shown = useLastValue(open)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -164,7 +167,6 @@ export default function AuditPage() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
-                  <TableHead className="w-10"><span className="sr-only">Details</span></TableHead>
                   <TableHead>When</TableHead>
                   <TableHead>Actor</TableHead>
                   <TableHead>Action</TableHead>
@@ -173,39 +175,21 @@ export default function AuditPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && entries.length === 0 && [0, 1, 2, 3, 4].map((i) => <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell></TableRow>)}
-                {!loading && entries.length === 0 && !error && <TableRow className="hover:bg-transparent"><TableCell colSpan={6}><EmptyState icon={ScrollText} title={Object.keys(applied).length ? "No entries match these filters" : "Nothing has been recorded yet"} hint={Object.keys(applied).length ? "Change or clear the filters to see more." : "Actions by admins, merchants and the system appear here."} /></TableCell></TableRow>}
+                {loading && entries.length === 0 && [0, 1, 2, 3, 4].map((i) => <TableRow key={i}><TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell></TableRow>)}
+                {!loading && entries.length === 0 && !error && <TableRow className="hover:bg-transparent"><TableCell colSpan={5}><EmptyState icon={ScrollText} title={Object.keys(applied).length ? "No entries match these filters" : "Nothing has been recorded yet"} hint={Object.keys(applied).length ? "Change or clear the filters to see more." : "Actions by admins, merchants and the system appear here."} /></TableCell></TableRow>}
                 {entries.map((e) => (
-                  <Fragment key={e.id}>
-                    <TableRow className="cursor-pointer" onClick={() => setOpen(open === e.id ? null : e.id)}>
-                      <TableCell>
-                        <button type="button" aria-expanded={open === e.id} aria-label={open === e.id ? "Hide details" : "Show details"} onClick={(ev) => { ev.stopPropagation(); setOpen(open === e.id ? null : e.id) }} className="flex size-8 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                          <ChevronRight className={cn("h-4 w-4 transition-transform", open === e.id && "rotate-90")} aria-hidden />
-                        </button>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-sm">{formatDateTime(e.created_at)}</TableCell>
-                      <TableCell className="text-sm">
-                        <span className="capitalize">{e.actor_kind}</span>{e.actor_role ? <span className="ml-1.5 inline-flex items-center rounded-full bg-primary-tint px-2 py-0.5 text-xs font-medium text-primary-text">{ROLE_LABELS[e.actor_role] ?? e.actor_role}</span> : null}
-                        {e.actor_name || e.actor_email ? (
-                          <div className="font-medium">{e.actor_name || e.actor_email}{e.actor_name && e.actor_email ? <span className="block text-xs font-normal text-muted-foreground">{e.actor_email}</span> : null}</div>
-                        ) : e.actor_id ? <div className="font-mono text-xs text-muted-foreground">{e.actor_id.slice(0, 8)}</div> : null}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs" title={e.action}>{e.action}</TableCell>
-                      <TableCell className="text-sm">{e.entity_type}{e.entity_id && <div className="font-mono text-xs text-muted-foreground">{e.entity_id.slice(0, 8)}</div>}</TableCell>
-                      <TableCell className="text-sm">{e.merchant_name ?? (e.merchant_id ? <span className="font-mono text-xs">{e.merchant_id.slice(0, 8)}</span> : "-")}</TableCell>
-                    </TableRow>
-                    {open === e.id && (
-                      <TableRow>
-                        <TableCell />
-                        <TableCell colSpan={5}>
-                          <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 text-xs" tabIndex={0} aria-label="Entry details">{JSON.stringify(e.details, null, 2)}</pre>
-                          <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-                            entry {e.id}{e.merchant_id ? ` • merchant ${e.merchant_id}` : ""}{e.actor_id ? ` • actor ${e.actor_id}` : ""}{e.entity_id ? ` • entity ${e.entity_id}` : ""}
-                          </p>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </Fragment>
+                  <RecordRow key={e.id} onOpen={() => setOpen(e)}>
+                    <TableCell className="whitespace-nowrap text-sm">{formatDateTime(e.created_at)}</TableCell>
+                    <TableCell className="text-sm">
+                      <span className="capitalize">{e.actor_kind}</span>{e.actor_role ? <span className="ml-1.5 inline-flex items-center rounded-full bg-primary-tint px-2 py-0.5 text-xs font-medium text-primary-text">{ROLE_LABELS[e.actor_role] ?? e.actor_role}</span> : null}
+                      {e.actor_name || e.actor_email ? (
+                        <div className="font-medium">{e.actor_name || e.actor_email}{e.actor_name && e.actor_email ? <span className="block text-xs font-normal text-muted-foreground">{e.actor_email}</span> : null}</div>
+                      ) : e.actor_id ? <div className="font-mono text-xs text-muted-foreground">{e.actor_id.slice(0, 8)}</div> : null}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs" title={e.action}>{e.action}</TableCell>
+                    <TableCell className="text-sm">{e.entity_type}{e.entity_id && <div className="font-mono text-xs text-muted-foreground">{e.entity_id.slice(0, 8)}</div>}</TableCell>
+                    <TableCell className="text-sm">{e.merchant_name ?? (e.merchant_id ? <span className="font-mono text-xs">{e.merchant_id.slice(0, 8)}</span> : "-")}</TableCell>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -219,6 +203,37 @@ export default function AuditPage() {
           </div>
         </Card>
       </div>
+      <Sheet
+        open={Boolean(open)}
+        onOpenChange={(o) => { if (!o) setOpen(null) }}
+        title={<span className="font-mono text-base">{shown?.action}</span>}
+        description={shown ? formatDateTime(shown.created_at) : undefined}
+      >
+        {shown && (
+          <div className="space-y-4">
+            <dl className="divide-y">
+              <DetailRow label="Actor">
+                <span className="capitalize">{shown.actor_kind}</span>{shown.actor_role ? ` · ${ROLE_LABELS[shown.actor_role] ?? shown.actor_role}` : ""}
+                {shown.actor_name || shown.actor_email ? <div>{[shown.actor_name, shown.actor_email].filter(Boolean).join(" · ")}</div> : null}
+                {shown.actor_id ? <div className="font-mono text-xs text-muted-foreground">{shown.actor_id}</div> : null}
+              </DetailRow>
+              <DetailRow label="Entity">
+                {shown.entity_type}
+                {shown.entity_id ? <div className="font-mono text-xs text-muted-foreground">{shown.entity_id}</div> : null}
+              </DetailRow>
+              <DetailRow label="Merchant">
+                {shown.merchant_name ?? (shown.merchant_id ? null : "-")}
+                {shown.merchant_id ? <div className="font-mono text-xs text-muted-foreground">{shown.merchant_id}</div> : null}
+              </DetailRow>
+              <DetailRow label="Entry">{shown.id}</DetailRow>
+            </dl>
+            <div className="space-y-1">
+              <h3 className="text-sm font-medium text-muted-foreground">What changed</h3>
+              <pre className="overflow-auto rounded-md bg-muted p-3 text-xs" tabIndex={0} aria-label="Entry details">{JSON.stringify(shown.details, null, 2)}</pre>
+            </div>
+          </div>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

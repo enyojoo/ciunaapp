@@ -6,7 +6,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
@@ -15,7 +16,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, Pencil, Loader2, ImagePlus, Package, Search, X, ExternalLink } from "lucide-react"
+import { Plus, Loader2, ImagePlus, Package, Search, X, ExternalLink } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { categoryMatchesSlug, hubProductBelongsToServiceLine } from "@/lib/hub-slug"
 import { type HubMarketplaceLineSlug } from "@/lib/hub-office-paths"
@@ -547,14 +548,26 @@ export function OfficeHubProductsView({
           }
         />
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="flex max-h-[92dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0 [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-            <DialogHeader className="border-b px-6 py-4 pr-12">
-              <DialogTitle>{editingId ? `Edit ${lineTitle} product` : `New ${lineTitle} product`}</DialogTitle>
-              <DialogDescription>Fill in the basics first. You can change anything later.</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-6 py-5">
+        <Sheet
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          size="lg"
+          title={editingId ? `Edit ${lineTitle} product` : `New ${lineTitle} product`}
+          description="Fill in the basics first. You can change anything later."
+          bodyClassName="[&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none"
+          footer={
+            <>
+              <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
+                Cancel
+              </Button>
+              <Button type="submit" form="product-form" className="h-10" disabled={saving || uploadingImage}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                {editingId ? "Save changes" : "Create product"}
+              </Button>
+            </>
+          }
+        >
+            <form id="product-form" onSubmit={handleSubmit} className="space-y-8">
                 {formError ? (
                   <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
                     {formError}
@@ -861,19 +874,8 @@ export function OfficeHubProductsView({
                     <Textarea id="form-schema" rows={5} className="font-mono text-xs" value={form.form_schema_text} onChange={(e) => setForm({ ...form, form_schema_text: e.target.value })} />
                   </Field>
                 </FormSection>
-              </div>
-              <div className="flex shrink-0 justify-end gap-2 border-t bg-background px-6 py-3">
-                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="h-10" disabled={saving || uploadingImage}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  {editingId ? "Save changes" : "Create product"}
-                </Button>
-              </div>
             </form>
-          </DialogContent>
-        </Dialog>
+        </Sheet>
 
         {loading && products.length === 0 ? (
           <Card>
@@ -959,7 +961,7 @@ export function OfficeHubProductsView({
                   </TableHeader>
                   <TableBody>
                     {shownProducts.map((p) => (
-                      <TableRow key={p.id}>
+                      <RecordRow key={p.id} onOpen={() => void openEdit(p.id)}>
                         <TableCell className="pl-4">
                           <div className="h-10 w-10 overflow-hidden rounded bg-neutral-surface">
                             {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-cover" /> : null}
@@ -1014,12 +1016,9 @@ export function OfficeHubProductsView({
                                 <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                               </a>
                             </Button>
-                            <Button variant="outline" size="icon" className="size-10" aria-label={`Edit ${p.title}`} onClick={() => void openEdit(p.id)}>
-                              <Pencil className="h-4 w-4" aria-hidden />
-                            </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
+                      </RecordRow>
                     ))}
                   </TableBody>
                 </Table>

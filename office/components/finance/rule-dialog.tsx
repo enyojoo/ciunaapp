@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
 import { ErrorBanner, MerchantSearch, type MerchantHit } from "./finance-ui"
 import { CATEGORIES, CURRENCIES, FEE_NOT_RETROACTIVE, SERVICE_LINES, fapi, jsonBody } from "./finance-lib"
 import type { RuleRow } from "./fee-types"
@@ -104,13 +104,20 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
   )
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{rule ? "Edit" : "New"} {kind === "payout" ? "payout fee rule" : "commission rule"}</DialogTitle>
-          <DialogDescription>{FEE_NOT_RETROACTIVE}</DialogDescription>
-        </DialogHeader>
-
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`${rule ? "Edit" : "New"} ${kind === "payout" ? "payout fee rule" : "commission rule"}`}
+      description={FEE_NOT_RETROACTIVE}
+      bodyClassName="space-y-4"
+      footer={
+        <>
+          {problem && <p className="mr-auto text-sm text-muted-foreground" role="status">{problem}</p>}
+          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save rule"}</Button>
+        </>
+      }
+    >
         <div className="space-y-4">
           {field("Applies to", (
             <Select value={f.scope} onValueChange={(v) => set({ scope: v, category: "" })}>
@@ -160,12 +167,6 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
         </div>
 
         <ErrorBanner message={error} />
-        <DialogFooter>
-          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save rule"}</Button>
-        </DialogFooter>
-        {problem && <p className="-mt-2 text-right text-sm text-muted-foreground" role="status">{problem}</p>}
-      </DialogContent>
-    </Dialog>
+    </Sheet>
   )
 }

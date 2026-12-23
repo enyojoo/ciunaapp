@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Plus, FileCheck2, ChevronRight } from "lucide-react"
+import { Plus, FileCheck2 } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { RequirementsEditor, validateRequirements, type KybRequirements } from "@/components/merchants/requirements-editor"
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
@@ -125,41 +127,57 @@ export default function KybPage() {
           <Card className="py-0"><EmptyState icon={FileCheck2} title="No KYB profiles yet" hint="A profile sets which fields and documents a merchant must provide." /></Card>
         )}
 
-        {!loading && groups.map(([country, list]) => (
-          <Card key={country} className="gap-0 overflow-hidden py-0">
-            <h2 className="border-b bg-muted/40 px-4 py-2.5 text-sm font-semibold">{country === "*" ? "All other countries (*)" : country}</h2>
-            <ul className="divide-y">
-              {list.map((p) => (
-                <li key={p.id}>
-                  <button type="button" onClick={() => openEdit(p)} className="flex min-h-14 w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50">
-                    <div className="min-w-0 flex-1 basis-48">
-                      <div className="truncate text-sm font-medium" title={p.label}>{p.label}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {p.requirements?.fields?.length || 0} fields {"•"} {p.requirements?.documents?.length || 0} documents
-                        {p.sanctions_check ? " • sanctions check" : ""}
-                      </div>
-                    </div>
-                    <span className="text-xs capitalize text-muted-foreground">{p.merchant_type === "*" ? "All types" : p.merchant_type}</span>
-                    <span className="text-xs tabular-nums text-muted-foreground">Tier {p.tier}</span>
-                    <MerchantStatusBadge status={p.active ? "live" : "paused"} className="min-w-14 justify-center" />
-                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
+        {!loading && groups.length > 0 && (
+          <Card className="gap-0 overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Profile</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Tier</TableHead>
+                  <TableHead className="text-right">Fields</TableHead>
+                  <TableHead className="text-right">Documents</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {groups.flatMap(([country, list]) => list.map((p) => (
+                  <RecordRow key={p.id} onOpen={() => openEdit(p)}>
+                    <TableCell className="whitespace-nowrap">{country === "*" ? "All other countries (*)" : country}</TableCell>
+                    <TableCell>
+                      <div className="font-medium">{p.label}</div>
+                      {p.sanctions_check ? <div className="text-xs text-muted-foreground">Sanctions check</div> : null}
+                    </TableCell>
+                    <TableCell className="capitalize">{p.merchant_type === "*" ? "All types" : p.merchant_type}</TableCell>
+                    <TableCell className="tabular-nums">Tier {p.tier}</TableCell>
+                    <TableCell className="text-right tabular-nums">{p.requirements?.fields?.length || 0}</TableCell>
+                    <TableCell className="text-right tabular-nums">{p.requirements?.documents?.length || 0}</TableCell>
+                    <TableCell><MerchantStatusBadge status={p.active ? "live" : "paused"} /></TableCell>
+                  </RecordRow>
+                )))}
+              </TableBody>
+            </Table>
           </Card>
-        ))}
+        )}
       </div>
 
-      <Dialog open={!!draft} onOpenChange={(o) => { if (!o) setDraft(null) }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{isNew ? "New KYB profile" : editable ? "Edit KYB profile" : "KYB profile"}</DialogTitle>
-            <DialogDescription>Saving replaces the profile for this country, type and tier.</DialogDescription>
-          </DialogHeader>
+      <Sheet
+        open={!!draft}
+        onOpenChange={(o) => { if (!o) setDraft(null) }}
+        size="lg"
+        title={isNew ? "New KYB profile" : editable ? "Edit KYB profile" : "KYB profile"}
+        description="Saving replaces the profile for this country, type and tier."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDraft(null)}>{editable ? "Cancel" : "Close"}</Button>
+            {editable && <Button disabled={saving} onClick={save}>{saving ? "Saving..." : "Save profile"}</Button>}
+          </>
+        }
+      >
           {draft && (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor="kyb-country" className="text-xs text-muted-foreground">Country</Label>
                   <Input id="kyb-country" className="h-10" value={draft.country} maxLength={2} placeholder="* or RU" disabled={!editable || !isNew} onChange={(e) => setDraft({ ...draft, country: e.target.value.toUpperCase() })} />
@@ -198,12 +216,7 @@ export default function KybPage() {
               {formError && <p className="text-sm text-destructive-text" role="alert">{formError}</p>}
             </div>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDraft(null)}>{editable ? "Cancel" : "Close"}</Button>
-            {editable && <Button disabled={saving} onClick={save}>{saving ? "Saving..." : "Save profile"}</Button>}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

@@ -1,13 +1,15 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -314,6 +316,7 @@ export default function AdminTransactionsPage() {
   >("all")
   const [currencyFilter, setCurrencyFilter] = useState("all")
   const [selectedTransaction, setSelectedTransaction] = useState<CombinedTransaction | null>(null)
+  const lastTransaction = useRef<CombinedTransaction | null>(null)
   const [currentTime, setCurrentTime] = useState(Date.now())
   const [timerDuration, setTimerDuration] = useState(3600)
 
@@ -670,6 +673,11 @@ export default function AdminTransactionsPage() {
     setTypeFilter("all")
   }
 
+  // the open record follows live updates, and stays on screen while the sheet slides out
+  const openRecord = selectedTransaction ? transactions.find((t) => t.id === selectedTransaction.id) ?? selectedTransaction : null
+  if (openRecord) lastTransaction.current = openRecord
+  const transaction = openRecord ?? lastTransaction.current
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
@@ -783,12 +791,11 @@ export default function AdminTransactionsPage() {
                   <TableHead>User</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredTransactions.map((transaction: any) => (
-                  <TableRow key={transaction.id}>
+                  <RecordRow key={transaction.id} onOpen={() => setSelectedTransaction(transaction)}>
                     <TableCell className="font-mono text-sm">{transaction.transaction_id}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatTimestamp(transaction.created_at)}</TableCell>
                     <TableCell className="max-w-[220px]">
@@ -837,33 +844,130 @@ export default function AdminTransactionsPage() {
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(transaction.status)}{getGatewayFlag(transaction)}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button variant="outline" size="icon" aria-label={`View transaction ${transaction.transaction_id}`} onClick={() => setSelectedTransaction(transaction)}>
-                              <Eye className="size-4" aria-hidden />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-4xl w-[min(100vw-2rem,56rem)] max-h-[90vh] flex flex-col">
-                            <DialogHeader>
-                              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                                <DialogTitle>
-                                  {transaction.type === "referral_payout"
-                                    ? "Referral payout"
-                                    : transaction.type === "hub"
-                                      ? "Order summary"
-                                      : "Transaction Details"}
-                                </DialogTitle>
-                                {getTimerDisplay(transaction) && (
-                                  <div className="flex items-center text-warning-text">
-                                    <Clock className="h-4 w-4 mr-1" />
-                                    <span className="font-mono text-sm">{getTimerDisplay(transaction)}</span>
-                                  </div>
-                                )}
-                              </div>
-                            </DialogHeader>
-                              <div className="overflow-y-auto flex-1 min-h-0 pr-2 -mr-2 space-y-4">
+                  </RecordRow>
+                ))}
+              </TableBody>
+            </Table>
+
+            {filteredTransactions.length === 0 && (
+              <EmptyState
+                icon={Receipt}
+                title={filtersActive ? "No transactions match" : "No transactions yet"}
+                hint={filtersActive ? "Try other filters or clear them." : "Transactions appear here as customers pay."}
+                action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
+              />
+            )}
+          </div>
+          <div className="border-t px-4 py-3 text-sm text-muted-foreground" aria-live="polite">
+            {filteredTransactions.length} {filteredTransactions.length === 1 ? "transaction" : "transactions"}
+            {filtersActive ? ` of ${transactions.length}` : ""}
+          </div>
+        </Card>
+      </div>
+      <Sheet
+        open={!!selectedTransaction}
+        onOpenChange={(o) => { if (!o) setSelectedTransaction(null) }}
+        size="lg"
+        title={
+          <span className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            {transaction?.type === "referral_payout" ? "Referral payout" : transaction?.type === "hub" ? "Order summary" : "Transaction Details"}
+            {transaction && getTimerDisplay(transaction) && (
+              <span className="flex items-center font-normal text-warning-text">
+                <Clock className="h-4 w-4 mr-1" aria-hidden />
+                <span className="font-mono text-sm">{getTimerDisplay(transaction)}</span>
+              </span>
+            )}
+          </span>
+        }
+        bodyClassName="space-y-4"
+        footer={transaction && (
+          <>
+            <span className="mr-auto text-xs font-medium text-muted-foreground">Update status</span>
+                                  {transaction.type === "referral_payout" ? (
+                                    <div className="flex flex-wrap justify-end gap-2">
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                          void handleReferralPayoutStatusUpdate(transaction, "cancelled")
+                                        }
+                                        disabled={!canMove(transaction.status, "cancelled")}
+                                        className="text-muted-foreground hover:text-foreground"
+                                      >
+                                        Cancel Transfer
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                          void handleReferralPayoutStatusUpdate(transaction, "completed")
+                                        }
+                                        disabled={transaction.status === "completed"}
+                                        className="text-success-text hover:text-success-text"
+                                      >
+                                        Transfer Complete
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <div className="flex flex-wrap justify-end gap-2">
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                          handleStatusUpdate(transaction.transaction_id, "processing")
+                                        }
+                                        disabled={!canMove(transaction.status, "processing")}
+                                      >
+                                        Payment Received
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                          handleStatusUpdate(transaction.transaction_id, "completed")
+                                        }
+                                        disabled={!canMove(transaction.status, "completed")}
+                                        className="text-success-text hover:text-success-text"
+                                      >
+                                        {isHubTransaction(transaction) ? "Transaction Complete" : "Transfer Complete"}
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => handleStatusUpdate(transaction.transaction_id, "failed")}
+                                        disabled={!canMove(transaction.status, "failed")}
+                                        className="text-destructive-text hover:text-destructive-text"
+                                      >
+                                        Mark Failed
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                          handleStatusUpdate(transaction.transaction_id, "cancelled")
+                                        }
+                                        disabled={transaction.status === "cancelled"}
+                                        className="text-muted-foreground hover:text-foreground"
+                                      >
+                                        {isHubTransaction(transaction) ? "Cancel Transaction" : "Cancel Transfer"}
+                                      </Button>
+                                      {perms.can("transactions.manage") && transaction.status === "failed" ? (
+                                        <Button type="button" variant="outline" onClick={() => setReasonAction({ kind: "retry", id: transaction.transaction_id })}>
+                                          Retry
+                                        </Button>
+                                      ) : null}
+                                      {perms.can("finance.manage") && ["processing", "completed", "failed"].includes(transaction.status) ? (
+                                        <Button type="button" variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
+                                          Refund
+                                        </Button>
+                                      ) : null}
+                                    </div>
+                                  )}
+          </>
+        )}
+      >
+        {transaction && (
+          <>
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                   <div>
                                     <p className="text-xs font-medium text-muted-foreground">Transaction ID</p>
@@ -1186,7 +1290,7 @@ export default function AdminTransactionsPage() {
                                         {JSON.stringify(transaction.bitbanker_conversion_snapshot, null, 2)}
                                       </pre>
                                     ) : null}
-                                    <BitbankerSettlementForm transaction={transaction} />
+                                    <BitbankerSettlementForm key={transaction.transaction_id} transaction={transaction} />
                                   </div>
                                 ) : null}
 
@@ -1249,114 +1353,9 @@ export default function AdminTransactionsPage() {
                                 </div>
                                 )}
 
-                                <div className="border-t pt-4">
-                                  <p className="text-xs font-medium text-muted-foreground">Update status</p>
-                                  {transaction.type === "referral_payout" ? (
-                                    <div className="flex flex-wrap gap-2 mt-2">
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                          void handleReferralPayoutStatusUpdate(transaction, "cancelled")
-                                        }
-                                        disabled={!canMove(transaction.status, "cancelled")}
-                                        className="text-muted-foreground hover:text-foreground"
-                                      >
-                                        Cancel Transfer
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                          void handleReferralPayoutStatusUpdate(transaction, "completed")
-                                        }
-                                        disabled={transaction.status === "completed"}
-                                        className="text-success-text hover:text-success-text"
-                                      >
-                                        Transfer Complete
-                                      </Button>
-                                    </div>
-                                  ) : (
-                                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                          handleStatusUpdate(transaction.transaction_id, "processing")
-                                        }
-                                        disabled={!canMove(transaction.status, "processing")}
-                                      >
-                                        Payment Received
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                          handleStatusUpdate(transaction.transaction_id, "completed")
-                                        }
-                                        disabled={!canMove(transaction.status, "completed")}
-                                        className="text-success-text hover:text-success-text"
-                                      >
-                                        {isHubTransaction(transaction) ? "Transaction Complete" : "Transfer Complete"}
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => handleStatusUpdate(transaction.transaction_id, "failed")}
-                                        disabled={!canMove(transaction.status, "failed")}
-                                        className="text-destructive-text hover:text-destructive-text"
-                                      >
-                                        Mark Failed
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                          handleStatusUpdate(transaction.transaction_id, "cancelled")
-                                        }
-                                        disabled={transaction.status === "cancelled"}
-                                        className="text-muted-foreground hover:text-foreground"
-                                      >
-                                        {isHubTransaction(transaction) ? "Cancel Transaction" : "Cancel Transfer"}
-                                      </Button>
-                                      {perms.can("transactions.manage") && transaction.status === "failed" ? (
-                                        <Button type="button" variant="outline" onClick={() => setReasonAction({ kind: "retry", id: transaction.transaction_id })}>
-                                          Retry
-                                        </Button>
-                                      ) : null}
-                                      {perms.can("finance.manage") && ["processing", "completed", "failed"].includes(transaction.status) ? (
-                                        <Button type="button" variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => setReasonAction({ kind: "refund", id: transaction.transaction_id })}>
-                                          Refund
-                                        </Button>
-                                      ) : null}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                          </DialogContent>
-                        </Dialog>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-
-            {filteredTransactions.length === 0 && (
-              <EmptyState
-                icon={Receipt}
-                title={filtersActive ? "No transactions match" : "No transactions yet"}
-                hint={filtersActive ? "Try other filters or clear them." : "Transactions appear here as customers pay."}
-                action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
-              />
-            )}
-          </div>
-          <div className="border-t px-4 py-3 text-sm text-muted-foreground" aria-live="polite">
-            {filteredTransactions.length} {filteredTransactions.length === 1 ? "transaction" : "transactions"}
-            {filtersActive ? ` of ${transactions.length}` : ""}
-          </div>
-        </Card>
-      </div>
+          </>
+        )}
+      </Sheet>
       <Dialog open={!!reasonAction} onOpenChange={(o) => { if (!o) { setReasonAction(null); setReasonText(""); setReasonError("") } }}>
         <DialogContent>
           <DialogHeader>

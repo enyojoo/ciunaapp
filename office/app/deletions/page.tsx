@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { UserX, RotateCcw } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
@@ -20,6 +24,9 @@ export default function DeletionsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const current = rows.find((r) => r.user_id === openId) ?? null
+  const shown = useLastValue(current)
 
   const load = useCallback(async () => {
     const res = await api<{ deletions: Row[] }>("/api/admin/account-deletions")
@@ -37,7 +44,7 @@ export default function DeletionsPage() {
 
   return (
     <OfficeDashboardLayout>
-      <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="space-y-6">
         <PageHeader title="Account deletions" description="Accounts closed by the customer. Personal data is removed on the date shown. Restore one before then if the customer changed their mind." />
         {error ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
@@ -47,27 +54,58 @@ export default function DeletionsPage() {
         ) : null}
         {loading ? (
           <div className="space-y-3" aria-busy="true" aria-label="Loading account deletions">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
         ) : rows.length === 0 ? (
           <Card className="py-0"><EmptyState icon={UserX} title="No accounts are waiting to be deleted" hint="When a customer closes their account it appears here until its data is removed." /></Card>
         ) : (
-          <ul className="space-y-3">
-            {rows.map((r) => (
-              <li key={r.user_id}>
-                <Card className="flex-row flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="min-w-0 space-y-1">
-                    <p className="truncate font-medium" title={`${r.customer.name || "No name"} ${r.customer.email || ""}`}>{r.customer.name || "No name"} <span className="font-normal text-muted-foreground">{r.customer.email}</span></p>
-                    <p className="text-xs text-muted-foreground">Asked {formatDateTime(r.requested_at)}. Data removed {formatDateTime(r.purge_after)}.</p>
-                    {r.reason ? <p className="text-sm">Reason: {r.reason}</p> : null}
-                  </div>
-                  {canManage ? <Button size="sm" variant="outline" className="min-h-10" disabled={busy === r.user_id} onClick={() => void restore(r.user_id)}><RotateCcw aria-hidden />{busy === r.user_id ? "Restoring…" : "Restore"}</Button> : null}
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <Card className="gap-0 overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Asked</TableHead>
+                  <TableHead>Data removed</TableHead>
+                  <TableHead>Reason</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <RecordRow key={r.user_id} onOpen={() => { setError(null); setOpenId(r.user_id) }}>
+                    <TableCell className="max-w-[18rem]">
+                      <div className="truncate font-medium">{r.customer.name || "No name"}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={r.customer.email ?? undefined}>{r.customer.email}</div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(r.requested_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(r.purge_after)}</TableCell>
+                    <TableCell className="max-w-xs truncate text-muted-foreground" title={r.reason ?? undefined}>{r.reason || "-"}</TableCell>
+                  </RecordRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </div>
+      <Sheet
+        open={Boolean(current)}
+        onOpenChange={(o) => { if (!o) setOpenId(null) }}
+        title={shown?.customer.name || "No name"}
+        description={shown?.customer.email ?? undefined}
+        footer={shown && canManage ? (
+          <Button variant="outline" disabled={busy === shown.user_id} onClick={() => void restore(shown.user_id)}><RotateCcw aria-hidden />{busy === shown.user_id ? "Restoring…" : "Restore"}</Button>
+        ) : null}
+      >
+        {shown && (
+          <div className="space-y-4">
+            {error ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{error}</p> : null}
+            <dl className="divide-y">
+              <DetailRow label="Asked">{formatDateTime(shown.requested_at)}</DetailRow>
+              <DetailRow label="Data removed">{formatDateTime(shown.purge_after)}</DetailRow>
+              <DetailRow label="Reason">{shown.reason || "-"}</DetailRow>
+            </dl>
+          </div>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

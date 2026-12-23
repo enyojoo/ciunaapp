@@ -13,8 +13,9 @@ import { EmptyState } from "@/components/office/empty-state"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { RecordRow } from "@/components/office/record-row"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
 import { RelativeAge } from "@/components/merchants/relative-age"
 import { api, jsonBody, type ApiResult } from "@/components/merchants/merchant-lib"
@@ -193,7 +194,7 @@ export default function CatalogReviewPage() {
                   <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-10 w-full" /></TableCell></TableRow>
                 ))}
                 {rows.map((l) => (
-                  <TableRow key={l.id} tabIndex={0} className="cursor-pointer focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => setReviewId(l.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) setReviewId(l.id) }}>
+                  <RecordRow key={l.id} onOpen={() => setReviewId(l.id)}>
                     <TableCell>
                       {l.image_url ? <img src={l.image_url} alt="" className="size-10 rounded-md object-cover" /> : <div className="size-10 rounded-md bg-neutral-surface" aria-hidden />}
                     </TableCell>
@@ -217,7 +218,7 @@ export default function CatalogReviewPage() {
                         {l.review_status === "pending" ? "Review" : "Open"}
                       </Button>
                     </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -285,12 +286,20 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
   const photos = listing ? [listing.image_url, ...(Array.isArray(listing.gallery) ? listing.gallery : [])].filter((x): x is string => !!x) : []
 
   return (
-    <Dialog open={!!id} onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>{listing?.title ?? "Listing"}</DialogTitle>
-          <DialogDescription>{listing ? `${sellerOf(listing)} · ${listing.service_line_slug}` : "Loading the listing."}</DialogDescription>
-        </DialogHeader>
+    <Sheet
+      open={!!id}
+      onOpenChange={(o) => { if (!o) onClose() }}
+      size="xl"
+      title={listing?.title ?? "Listing"}
+      description={listing ? `${sellerOf(listing)} · ${listing.service_line_slug}` : "Loading the listing."}
+      footer={listing && pending && canReview ? (
+        <>
+          <Button variant="outline" className="mr-auto" onClick={onClose} disabled={busy}>Close</Button>
+          <Button variant="destructive" disabled={busy || !rejectReady} onClick={() => decide("reject")}>{busy ? "Saving..." : "Reject"}</Button>
+          <Button disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : "Approve"}</Button>
+        </>
+      ) : null}
+    >
 
         {loadError ? (
           <div className="flex items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
@@ -353,16 +362,6 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
           </div>
         )}
 
-        {listing && pending && canReview ? (
-          <DialogFooter className="gap-2 sm:justify-between">
-            <Button variant="outline" onClick={onClose} disabled={busy}>Close</Button>
-            <div className="flex gap-2">
-              <Button variant="destructive" disabled={busy || !rejectReady} onClick={() => decide("reject")}>{busy ? "Saving..." : "Reject"}</Button>
-              <Button disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : "Approve"}</Button>
-            </div>
-          </DialogFooter>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    </Sheet>
   )
 }

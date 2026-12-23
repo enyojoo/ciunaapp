@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import Link from "next/link"
 import { Plus, RefreshCw, UserRound } from "lucide-react"
 import { normalizePublicSlug, EXPERT_MAIN_CATEGORIES } from "@ciuna/shared"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
@@ -10,14 +9,9 @@ import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { ExpertProfileRecord } from "@/components/experts/expert-profile-record"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -56,6 +50,10 @@ export default function OfficeExpertProfilesPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  // the profile in the sheet; lastId keeps it on screen while the sheet slides out
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [lastId, setLastId] = useState<string | null>(null)
+  const [openCount, setOpenCount] = useState(0) // remounts the record on each open, so it never shows stale data
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [slugTouched, setSlugTouched] = useState(false)
@@ -72,8 +70,8 @@ export default function OfficeExpertProfilesPage() {
     is_published: false,
   })
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  const load = useCallback(async (quiet?: boolean) => {
+    if (!quiet) setLoading(true)
     setLoadError(null)
     try {
       const res = await officeFetch("/api/admin/expert/profiles")
@@ -170,17 +168,33 @@ export default function OfficeExpertProfilesPage() {
               <Button variant="outline" className="h-10" onClick={() => void load()} disabled={loading}>
                 <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />Refresh
               </Button>
-              <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger asChild>
-                  <Button className="h-10" onClick={() => { resetForm() }}>
-                    <Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile
-                  </Button>
-                </DialogTrigger>
-              <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>New expert profile</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-2">
+              <Button className="h-10" onClick={() => { resetForm(); setOpen(true) }}>
+                <Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile
+              </Button>
+            </>
+          }
+        />
+
+        <Sheet
+          open={open}
+          onOpenChange={setOpen}
+          title="New expert profile"
+          footer={
+            <>
+              <Button variant="outline" className="h-10" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                className="h-10"
+                onClick={() => void handleCreate()}
+                disabled={saving || !form.display_name.trim() || !normalizePublicSlug(form.slug)}
+              >
+                {saving ? "Saving..." : "Create profile"}
+              </Button>
+            </>
+          }
+        >
+                <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="ex-display">Display name</Label>
                     <Input
@@ -330,23 +344,18 @@ export default function OfficeExpertProfilesPage() {
                   </div>
                 </div>
                 {formError ? <p className="text-sm text-destructive-text" role="alert">{formError}</p> : null}
-                <DialogFooter>
-                  <Button variant="outline" className="h-10" onClick={() => setOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button
-                    className="h-10"
-                    onClick={() => void handleCreate()}
-                    disabled={saving || !form.display_name.trim() || !normalizePublicSlug(form.slug)}
-                  >
-                    {saving ? "Saving..." : "Create profile"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-              </Dialog>
-            </>
-          }
-        />
+        </Sheet>
+
+        {lastId ? (
+          <ExpertProfileRecord
+            key={openCount}
+            id={lastId}
+            variant="sheet"
+            open={openId === lastId}
+            onClose={() => setOpenId(null)}
+            onChanged={() => void load(true)}
+          />
+        ) : null}
 
         {loadError ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
@@ -377,12 +386,11 @@ export default function OfficeExpertProfilesPage() {
                   <TableHead>Slug</TableHead>
                   <TableHead>Main category</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <TableRow key={r.id}>
+                  <RecordRow key={r.id} onOpen={() => { setLastId(r.id); setOpenId(r.id); setOpenCount((n) => n + 1) }}>
                     <TableCell className="font-medium" title={r.display_name}>{r.display_name}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{r.slug || "-"}</TableCell>
                     <TableCell className="text-sm">
@@ -396,12 +404,7 @@ export default function OfficeExpertProfilesPage() {
                         <span className="inline-flex items-center rounded-full bg-neutral-surface px-2.5 py-0.5 text-xs font-medium text-neutral-text">Draft</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" className="h-10" asChild>
-                        <Link href={`/experts/profiles/${r.id}`} aria-label={`Edit ${r.display_name}`}>Edit</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>

@@ -27,8 +27,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Label } from "@/components/ui/label"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Textarea } from "@/components/ui/textarea"
-import { Search, Eye, User, Mail, Phone, Download, Check, X, ShieldCheck } from "lucide-react"
+import { Search, User, Mail, Phone, Download, Check, X, ShieldCheck } from "lucide-react"
 import { KYCSubmission } from "@/lib/kyc-service"
 import { getIdTypeLabel } from "@/lib/country-id-types"
 import { countryService, getCountryFlag } from "@/lib/country-service"
@@ -119,6 +121,7 @@ export default function OfficeCompliancePage() {
 
   const rowsRef = useRef(rows)
   rowsRef.current = rows
+  const shownRow = useLastValue(selectedRow)
   const selectedUserIdRef = useRef<string | null>(null)
   selectedUserIdRef.current = selectedRow?.userId ?? null
 
@@ -391,13 +394,12 @@ export default function OfficeCompliancePage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Overall</TableHead>
-                <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
+                              </TableRow>
             </TableHeader>
             <TableBody>
               {filteredRows.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={4}>
+                  <TableCell colSpan={3}>
                     <EmptyState
                       icon={ShieldCheck}
                       title={rows.length === 0 ? "No KYC submissions yet" : "No submissions match"}
@@ -409,7 +411,7 @@ export default function OfficeCompliancePage() {
                 filteredRows.map((row) => {
                   const o = getOverallRowSummary(row)
                   return (
-                    <TableRow key={row.userId}>
+                    <RecordRow key={row.userId} onOpen={() => { setDocError(null); setSelectedRow(row); setUserDetailsDialogOpen(true) }}>
                       <TableCell className="max-w-[16rem] truncate font-medium" title={displayName(row)}>{displayName(row)}</TableCell>
                       <TableCell className="max-w-[16rem] truncate text-sm text-muted-foreground" title={row.email || undefined}>
                         {row.email || "—"}
@@ -417,20 +419,7 @@ export default function OfficeCompliancePage() {
                       <TableCell>
                         <Pill className={o.badgeClass}>{o.label}</Pill>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={`Open KYC for ${displayName(row)}`}
-                          onClick={() => {
-                            setSelectedRow(row)
-                            setUserDetailsDialogOpen(true)
-                          }}
-                        >
-                          <Eye aria-hidden />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                    </RecordRow>
                   )
                 })
               )}
@@ -443,18 +432,16 @@ export default function OfficeCompliancePage() {
           )}
         </Card>
 
-        <Dialog open={userDetailsDialogOpen} onOpenChange={setUserDetailsDialogOpen}>
-          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl" key={selectedRow?.userId}>
-            <DialogHeader>
-              <DialogTitle>
-                KYC: {selectedRow ? displayName(selectedRow) : ""}
-              </DialogTitle>
-              <DialogDescription className="text-left">
-                User ID: {selectedRow?.userId}
-                {selectedRow?.email ? ` · ${selectedRow.email}` : ""}
-              </DialogDescription>
-            </DialogHeader>
-            {selectedRow && (
+        <Sheet
+          open={userDetailsDialogOpen}
+          onOpenChange={setUserDetailsDialogOpen}
+          size="lg"
+          title={`KYC: ${shownRow ? displayName(shownRow) : ""}`}
+          description={shownRow ? `User ID: ${shownRow.userId}${shownRow.email ? ` · ${shownRow.email}` : ""}` : undefined}
+        >
+          {shownRow && (
+            <>
+              {docError && <p role="alert" className="mb-4 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -462,58 +449,58 @@ export default function OfficeCompliancePage() {
                       <User className="h-4 w-4" aria-hidden />
                       <span>Name</span>
                     </div>
-                    <p className="text-base font-medium">{displayName(selectedRow)}</p>
+                    <p className="text-base font-medium">{displayName(shownRow)}</p>
                   </div>
-                  {selectedRow.email && (
+                  {shownRow.email && (
                     <div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                         <Mail className="h-4 w-4" aria-hidden />
                         <span>Email</span>
                       </div>
-                      <p className="text-base">{selectedRow.email}</p>
+                      <p className="text-base">{shownRow.email}</p>
                     </div>
                   )}
-                  {selectedRow.phone && (
+                  {shownRow.phone && (
                     <div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                         <Phone className="h-4 w-4" aria-hidden />
                         <span>Phone</span>
                       </div>
-                      <p className="text-base">{selectedRow.phone}</p>
+                      <p className="text-base">{shownRow.phone}</p>
                     </div>
                   )}
                 </div>
 
                 <div className="border-t pt-6">
                   <h3 className="text-base font-semibold mb-3">Send identity (Bitbanker)</h3>
-                  {selectedRow.bitbanker?.formSnapshot ? (
+                  {shownRow.bitbanker?.formSnapshot ? (
                     <div className="bg-warning-surface/40 border border-warning/30 rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Pill
                           className={
-                            selectedRow.bitbanker.isVerifiedForSbp
+                            shownRow.bitbanker.isVerifiedForSbp
                               ? "bg-success-surface text-success-text"
                               : "bg-warning-surface text-warning-text"
                           }
                         >
-                          {selectedRow.bitbanker.isVerifiedForSbp ? "Verified for Send" : "Not verified for Send"}
+                          {shownRow.bitbanker.isVerifiedForSbp ? "Verified for Send" : "Not verified for Send"}
                         </Pill>
-                        {selectedRow.bitbanker.submittedAt ? (
+                        {shownRow.bitbanker.submittedAt ? (
                           <span className="text-xs text-muted-foreground">
-                            Submitted {new Date(selectedRow.bitbanker.submittedAt).toLocaleString()}
+                            Submitted {new Date(shownRow.bitbanker.submittedAt).toLocaleString()}
                           </span>
                         ) : null}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        {Object.entries(selectedRow.bitbanker.formSnapshot).map(([key, value]) => (
+                        {Object.entries(shownRow.bitbanker.formSnapshot).map(([key, value]) => (
                           <div key={key}>
                             <span className="text-muted-foreground text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}:</span>{" "}
                             <span className="font-medium break-all">{value}</span>
                           </div>
                         ))}
                       </div>
-                      {selectedRow.bitbanker.clientId ? (
-                        <p className="text-xs text-muted-foreground">Client ID: {selectedRow.bitbanker.clientId}</p>
+                      {shownRow.bitbanker.clientId ? (
+                        <p className="text-xs text-muted-foreground">Client ID: {shownRow.bitbanker.clientId}</p>
                       ) : null}
                     </div>
                   ) : (
@@ -525,58 +512,58 @@ export default function OfficeCompliancePage() {
 
                 <div className="border-t pt-6">
                   <h3 className="text-base font-semibold mb-3">Identity</h3>
-                  {selectedRow.identity ? (
+                  {shownRow.identity ? (
                     <div className="bg-paper border border-border rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
-                          {getSubmissionStatusBadge(selectedRow.identity.status)}
+                          {getSubmissionStatusBadge(shownRow.identity.status)}
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {selectedRow.identity.id_document_url && (
+                          {shownRow.identity.id_document_url && (
                             <Button
                               variant="outline"
-                              onClick={() => handleViewFile(selectedRow.identity!.id_document_url)}
+                              onClick={() => handleViewFile(shownRow.identity!.id_document_url)}
                             >
                               <Download aria-hidden />
                               ID document
                             </Button>
                           )}
-                          {selectedRow.identity.status !== "approved" &&
-                            selectedRow.identity.status !== "rejected" && (
-                              <Button variant="default" onClick={() => openReview(selectedRow.identity!)}>
+                          {shownRow.identity.status !== "approved" &&
+                            shownRow.identity.status !== "rejected" && (
+                              <Button variant="default" onClick={() => openReview(shownRow.identity!)}>
                                 Review
                               </Button>
                             )}
                         </div>
                       </div>
                       <div className="space-y-1.5 text-sm">
-                        {selectedRow.identity.full_name && (
+                        {shownRow.identity.full_name && (
                           <div>
                             <span className="text-muted-foreground text-xs">Submitted name:</span>{" "}
-                            <span className="font-medium">{selectedRow.identity.full_name}</span>
+                            <span className="font-medium">{shownRow.identity.full_name}</span>
                           </div>
                         )}
-                        {selectedRow.identity.date_of_birth && (
+                        {shownRow.identity.date_of_birth && (
                           <div>
                             <span className="text-muted-foreground text-xs">DOB:</span>{" "}
-                            {new Date(selectedRow.identity.date_of_birth).toLocaleDateString()}
+                            {new Date(shownRow.identity.date_of_birth).toLocaleDateString()}
                           </div>
                         )}
-                        {selectedRow.identity.country_code && (
+                        {shownRow.identity.country_code && (
                           <div>
                             <span className="text-muted-foreground text-xs">Country:</span>{" "}
-                            {getCountryName(selectedRow.identity.country_code)}
+                            {getCountryName(shownRow.identity.country_code)}
                           </div>
                         )}
-                        {selectedRow.identity.id_type && (
+                        {shownRow.identity.id_type && (
                           <div>
                             <span className="text-muted-foreground text-xs">ID type:</span>{" "}
-                            {getIdTypeLabel(selectedRow.identity.id_type)}
+                            {getIdTypeLabel(shownRow.identity.id_type)}
                           </div>
                         )}
-                        {selectedRow.identity.rejection_reason && (
+                        {shownRow.identity.rejection_reason && (
                           <div className="text-destructive-text text-xs">
-                            Rejection: {selectedRow.identity.rejection_reason}
+                            Rejection: {shownRow.identity.rejection_reason}
                           </div>
                         )}
                       </div>
@@ -590,52 +577,52 @@ export default function OfficeCompliancePage() {
 
                 <div className="border-t pt-6">
                   <h3 className="text-base font-semibold mb-3">Address</h3>
-                  {selectedRow.address ? (
+                  {shownRow.address ? (
                     <div className="bg-paper border border-border rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
-                          {getSubmissionStatusBadge(selectedRow.address.status)}
+                          {getSubmissionStatusBadge(shownRow.address.status)}
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {selectedRow.address.address_document_url && (
+                          {shownRow.address.address_document_url && (
                             <Button
                               variant="outline"
-                              onClick={() => handleViewFile(selectedRow.address!.address_document_url)}
+                              onClick={() => handleViewFile(shownRow.address!.address_document_url)}
                             >
                               <Download aria-hidden />
                               Address document
                             </Button>
                           )}
-                          {selectedRow.address.status !== "approved" &&
-                            selectedRow.address.status !== "rejected" && (
-                              <Button variant="default" onClick={() => openReview(selectedRow.address!)}>
+                          {shownRow.address.status !== "approved" &&
+                            shownRow.address.status !== "rejected" && (
+                              <Button variant="default" onClick={() => openReview(shownRow.address!)}>
                                 Review
                               </Button>
                             )}
                         </div>
                       </div>
                       <div className="space-y-1.5 text-sm">
-                        {selectedRow.address.country_code && (
+                        {shownRow.address.country_code && (
                           <div>
                             <span className="text-muted-foreground text-xs">Country:</span>{" "}
-                            {getCountryName(selectedRow.address.country_code)}
+                            {getCountryName(shownRow.address.country_code)}
                           </div>
                         )}
-                        {selectedRow.address.address && (
+                        {shownRow.address.address && (
                           <div>
                             <span className="text-muted-foreground text-xs">Address:</span>{" "}
-                            {selectedRow.address.address}
+                            {shownRow.address.address}
                           </div>
                         )}
-                        {selectedRow.address.document_type && (
+                        {shownRow.address.document_type && (
                           <div>
                             <span className="text-muted-foreground text-xs">Proof type:</span>{" "}
-                            {selectedRow.address.document_type.replace(/_/g, " ")}
+                            {shownRow.address.document_type.replace(/_/g, " ")}
                           </div>
                         )}
-                        {selectedRow.address.rejection_reason && (
+                        {shownRow.address.rejection_reason && (
                           <div className="text-destructive-text text-xs">
-                            Rejection: {selectedRow.address.rejection_reason}
+                            Rejection: {shownRow.address.rejection_reason}
                           </div>
                         )}
                       </div>
@@ -647,9 +634,9 @@ export default function OfficeCompliancePage() {
                   )}
                 </div>
               </div>
-            )}
-          </DialogContent>
-        </Dialog>
+            </>
+          )}
+        </Sheet>
 
         <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
           <DialogContent className="sm:max-w-md">

@@ -10,12 +10,13 @@ import { EmptyState } from "@/components/office/empty-state"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, Pencil, Loader2, Trash2, Store } from "lucide-react"
+import { Plus, Loader2, Trash2, Store } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { uploadHubVendorPhoto } from "@/lib/upload-hub-assets"
 import { COMMUNITY_IDS, MAX_STORE_COMMUNITIES } from "@ciuna/shared"
@@ -300,14 +301,24 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
           }
         />
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="flex max-h-[92dvh] max-w-lg flex-col gap-0 overflow-hidden p-0">
-            <DialogHeader className="border-b px-6 py-4 pr-12">
-              <DialogTitle>{editingId ? `Edit ${lineTitle} vendor` : `New ${lineTitle} vendor`}</DialogTitle>
-              <DialogDescription>Name, storefront details and visibility in the app.</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <Sheet
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          title={editingId ? `Edit ${lineTitle} vendor` : `New ${lineTitle} vendor`}
+          description="Name, storefront details and visibility in the app."
+          footer={
+            <>
+              <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
+                Cancel
+              </Button>
+              <Button type="submit" form="vendor-form" className="h-10" disabled={saving || uploadingPhoto}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                Save
+              </Button>
+            </>
+          }
+        >
+            <form id="vendor-form" onSubmit={submit} className="space-y-6">
                 {formError ? (
                   <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
                     {formError}
@@ -452,19 +463,8 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                     <Label htmlFor="verified" className="cursor-pointer font-normal">Verified (badge in the app)</Label>
                   </div>
                 </section>
-              </div>
-              <div className="flex shrink-0 justify-end gap-2 border-t bg-background px-6 py-3">
-                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="h-10" disabled={saving || uploadingPhoto}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  Save
-                </Button>
-              </div>
             </form>
-          </DialogContent>
-        </Dialog>
+        </Sheet>
 
         <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null) }}>
           <AlertDialogContent>
@@ -533,7 +533,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                   {visibleVendors.map((v) => {
                     const communities = (v.communities || []).map(communityName).join(", ")
                     return (
-                      <TableRow key={v.id}>
+                      <RecordRow key={v.id} onOpen={() => openEdit(v)}>
                         <TableCell className="max-w-[14rem] truncate font-medium" title={v.name}>{v.name}</TableCell>
                         <TableCell className="max-w-[10rem] truncate text-sm text-muted-foreground" title={(v.location || "").trim()}>
                           {(v.location || "").trim() || "—"}
@@ -552,15 +552,12 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-2">
-                            <Button type="button" variant="outline" size="icon" className="size-10" aria-label={`Edit ${v.name}`} onClick={() => openEdit(v)}>
-                              <Pencil className="h-4 w-4" aria-hidden />
-                            </Button>
                             <Button type="button" variant="outline" size="icon" className="size-10 text-destructive-text hover:text-destructive-text" aria-label={`Delete ${v.name}`} onClick={() => setDeleteTarget(v)}>
                               <Trash2 className="h-4 w-4" aria-hidden />
                             </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
+                      </RecordRow>
                     )
                   })}
                 </TableBody>

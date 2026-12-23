@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { CheckCircle2 } from "lucide-react"
 import { EmptyState } from "@/components/office/empty-state"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
@@ -46,6 +48,7 @@ export function ExceptionsView({ onOpenOrder }: { onOpenOrder: (id: string) => v
   }, [])
   useEffect(() => { void load() }, [load])
 
+  const shown = useLastValue(sel)
   const rows = (data?.exceptions || []).filter((e) => chip === "all" || e.kind === chip)
   const count = (k: ExceptionKind) => (data?.exceptions || []).filter((e) => e.kind === k).length
 
@@ -71,8 +74,7 @@ export function ExceptionsView({ onOpenOrder }: { onOpenOrder: (id: string) => v
           <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className={`gap-0 overflow-hidden py-0 ${sel ? "lg:col-span-2" : "lg:col-span-3"}`}>
+      <Card className="gap-0 overflow-hidden py-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -91,31 +93,27 @@ export function ExceptionsView({ onOpenOrder }: { onOpenOrder: (id: string) => v
                 <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="p-0"><EmptyState icon={CheckCircle2} title={error ? "Could not load exceptions" : chip === "all" ? "No delivery or pickup exceptions" : "No exceptions of this type"} hint={error ? "Retry to load them again." : "Orders with a delivery or pickup problem appear here."} /></TableCell></TableRow>
               ) : (
                 rows.map((e) => (
-                  <TableRow
+                  <RecordRow
                     key={`${e.orderId}-${e.kind}`}
-                    tabIndex={0}
-                    aria-selected={sel?.orderId === e.orderId && sel.kind === e.kind}
-                    className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${sel?.orderId === e.orderId && sel.kind === e.kind ? "bg-muted" : ""}`}
-                    onClick={() => setSel(e)}
-                    onKeyDown={(ev) => { if (ev.key === "Enter") setSel(e) }}
+                    data-state={sel?.orderId === e.orderId && sel.kind === e.kind ? "selected" : undefined}
+                    onOpen={() => setSel(e)}
                   >
                     <TableCell><span className="font-medium">{e.publicId}</span><span className="block max-w-xs truncate text-xs text-muted-foreground">{e.title}</span></TableCell>
                     <TableCell><span className="inline-flex whitespace-nowrap rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning-text">{EXCEPTION_LABEL[e.kind] || e.kind}</span></TableCell>
-                    <TableCell><Link href={`/merchants/${e.merchantId}`} className="rounded-sm text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(ev) => ev.stopPropagation()}>Merchant</Link></TableCell>
+                    <TableCell><Link href={`/merchants/${e.merchantId}`} className="rounded-sm text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Merchant</Link></TableCell>
                     <TableCell className="text-right tabular-nums">{ageText(e.since)}</TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))
               )}
             </TableBody>
           </Table>
-        </Card>
-        {sel && data && <ExceptionPanel key={`${sel.orderId}-${sel.kind}`} item={sel} data={data} onClose={() => setSel(null)} onOpenOrder={onOpenOrder} onChanged={() => void load()} />}
-      </div>
+      </Card>
+      {shown && data && <ExceptionPanel key={`${shown.orderId}-${shown.kind}`} open={!!sel} item={shown} data={data} onClose={() => setSel(null)} onOpenOrder={onOpenOrder} onChanged={() => void load()} />}
     </div>
   )
 }
 
-function ExceptionPanel({ item, data, onClose, onOpenOrder, onChanged }: { item: LogisticsException; data: LogisticsData; onClose: () => void; onOpenOrder: (id: string) => void; onChanged: () => void }) {
+function ExceptionPanel({ open, item, data, onClose, onOpenOrder, onChanged }: { open: boolean; item: LogisticsException; data: LogisticsData; onClose: () => void; onOpenOrder: (id: string) => void; onChanged: () => void }) {
   const [detail, setDetail] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState(false)
@@ -144,23 +142,24 @@ function ExceptionPanel({ item, data, onClose, onOpenOrder, onChanged }: { item:
   }
 
   return (
-    <Card className="gap-3 p-4 text-sm lg:sticky lg:top-4 lg:self-start">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="font-mono text-base font-semibold">{item.publicId}</h2>
-          <p className="text-muted-foreground">{item.title}</p>
-        </div>
-        <Button size="sm" variant="ghost" onClick={onClose}>Close</Button>
-      </div>
+    <Sheet
+      open={open}
+      onOpenChange={(o) => { if (!o) onClose() }}
+      title={<span className="font-mono text-base">{item.publicId}</span>}
+      description={item.title}
+      bodyClassName="space-y-3 text-sm"
+      footer={
+        <>
+          {o?.canCancel && <Button size="sm" variant="destructive" className="mr-auto" onClick={() => setCancelling(true)}>Cancel order</Button>}
+          <Button size="sm" variant="outline" asChild><Link href={`/merchants/${item.merchantId}`}>Open merchant</Link></Button>
+          <Button size="sm" onClick={() => { onClose(); onOpenOrder(item.orderId) }}>Open order</Button>
+        </>
+      }
+    >
       <p className="rounded-md bg-warning-surface px-3 py-2 text-warning-text" role="status">
         <strong>{EXCEPTION_LABEL[item.kind]}</strong> · waiting {ageText(item.since)}. {NEXT_STEP(item.kind, data)}
       </p>
       {error && <ErrorBanner message={error} />}
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => onOpenOrder(item.orderId)}>Open order</Button>
-        <Button size="sm" variant="outline" asChild><Link href={`/merchants/${item.merchantId}`}>Open merchant</Link></Button>
-        {o?.canCancel && <Button size="sm" variant="destructive" onClick={() => setCancelling(true)}>Cancel order</Button>}
-      </div>
       {!o ? (
         !error && <div className="space-y-2" aria-busy="true" aria-label="Loading the order"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
       ) : o.canCancel ? (
@@ -185,6 +184,6 @@ function ExceptionPanel({ item, data, onClose, onOpenOrder, onChanged }: { item:
         error={error}
         onConfirm={cancel}
       />
-    </Card>
+    </Sheet>
   )
 }

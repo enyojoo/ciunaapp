@@ -15,6 +15,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import { officeFetch } from "@/lib/api-client"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 
 type ExpertProfileEmbed = { id: string; display_name: string; category: string } | null
 type ExpertServiceEmbed = { id: string; title: string; pricing_type: string } | null
@@ -56,6 +59,10 @@ export default function OfficeBookingsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [draft, setDraft] = useState("")
+  const current = rows.find((r) => r.id === openId) ?? null
+  const shown = useLastValue(current)
 
   const loadProfiles = useCallback(async () => {
     try {
@@ -124,6 +131,14 @@ export default function OfficeBookingsPage() {
     return m
   }, [profiles])
 
+  const expertNameOf = (r: BookingRow) => r.expert_profiles?.display_name ?? profileNameById.get(r.expert_profile_id) ?? r.expert_profile_id
+  const serviceOf = (r: BookingRow) => r.expert_services?.title ?? (r.expert_service_id ? r.expert_service_id.slice(0, 8) : "—")
+  const statusPill = (status: string) => (
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_STYLE[status] ?? "bg-neutral-surface text-neutral-text")}>
+      {cap(status.replace(/_/g, " "))}
+    </span>
+  )
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
@@ -163,7 +178,7 @@ export default function OfficeBookingsPage() {
         <Card className="gap-0 overflow-hidden py-0">
           <div className="border-b px-4 py-3">
             <h2 className="text-base font-semibold">Bookings</h2>
-            <p className="text-sm text-muted-foreground">A message edited in a row is saved together with the next status change.</p>
+            <p className="text-sm text-muted-foreground">Open a booking to change its status. An edited message is saved together with that change.</p>
           </div>
           {loading ? (
             <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading bookings">
@@ -188,64 +203,61 @@ export default function OfficeBookingsPage() {
                   <TableHead>Pricing</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Message</TableHead>
-                  <TableHead className="text-right">Change status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((r) => {
-                  const expertName = r.expert_profiles?.display_name ?? profileNameById.get(r.expert_profile_id) ?? r.expert_profile_id
-                  const svcTitle = r.expert_services?.title ?? (r.expert_service_id ? r.expert_service_id.slice(0, 8) : "—")
-                  const busy = updatingId === r.id
-                  return (
-                    <TableRow key={r.id}>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
-                      <TableCell className="max-w-[120px] truncate font-mono text-xs" title={r.user_id}>{r.user_id}</TableCell>
-                      <TableCell className="max-w-[160px] truncate" title={expertName}>{expertName}</TableCell>
-                      <TableCell className="max-w-[160px] truncate" title={svcTitle}>{svcTitle}</TableCell>
-                      <TableCell className="min-w-[220px] text-xs text-muted-foreground">{displaySlot(r)}</TableCell>
-                      <TableCell className="capitalize">{r.pricing_type_snapshot || r.expert_services?.pricing_type || "—"}</TableCell>
-                      <TableCell>
-                        <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_STYLE[r.status] ?? "bg-neutral-surface text-neutral-text")}>
-                          {cap(r.status.replace(/_/g, " "))}
-                        </span>
-                      </TableCell>
-                      <TableCell className="min-w-[200px] max-w-[240px]">
-                        <Textarea
-                          className="min-h-[60px] text-sm"
-                          defaultValue={r.message ?? ""}
-                          id={`msg-${r.id}`}
-                          aria-label={`Message for the booking with ${expertName}`}
-                          disabled={busy}
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Select
-                          value={r.status}
-                          disabled={busy}
-                          onValueChange={(v) => {
-                            const msgEl = document.getElementById(`msg-${r.id}`) as HTMLTextAreaElement | null
-                            const msg = msgEl?.value
-                            void patchStatus(r.id, v, msg)
-                          }}
-                        >
-                          <SelectTrigger className="ml-auto w-[140px]" aria-label={`Status for the booking with ${expertName}`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {STATUS_OPTIONS.map((st) => (
-                              <SelectItem key={st} value={st}>{cap(st)}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
+                {rows.map((r) => (
+                  <RecordRow key={r.id} onOpen={() => { setDraft(r.message ?? ""); setOpenId(r.id) }}>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
+                    <TableCell className="max-w-[120px] truncate font-mono text-xs" title={r.user_id}>{r.user_id}</TableCell>
+                    <TableCell className="max-w-[160px] truncate" title={expertNameOf(r)}>{expertNameOf(r)}</TableCell>
+                    <TableCell className="max-w-[160px] truncate" title={serviceOf(r)}>{serviceOf(r)}</TableCell>
+                    <TableCell className="min-w-[220px] text-xs text-muted-foreground">{displaySlot(r)}</TableCell>
+                    <TableCell className="capitalize">{r.pricing_type_snapshot || r.expert_services?.pricing_type || "—"}</TableCell>
+                    <TableCell>{statusPill(r.status)}</TableCell>
+                    <TableCell className="max-w-[200px] truncate text-muted-foreground" title={r.message ?? undefined}>{r.message || "—"}</TableCell>
+                  </RecordRow>
+                ))}
               </TableBody>
             </Table>
           )}
         </Card>
       </div>
+      <Sheet
+        open={Boolean(current)}
+        onOpenChange={(o) => { if (!o) setOpenId(null) }}
+        title={shown ? `Booking with ${expertNameOf(shown)}` : "Booking"}
+        description={shown ? formatDateTime(shown.created_at) : undefined}
+        footer={shown ? (
+          <>
+            <Label htmlFor="booking-status" className="mr-auto text-sm text-muted-foreground">Change status</Label>
+            <Select value={shown.status} disabled={updatingId === shown.id} onValueChange={(v) => void patchStatus(shown.id, v, draft)}>
+              <SelectTrigger id="booking-status" className="w-[160px]" aria-label={`Status for the booking with ${expertNameOf(shown)}`}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((st) => <SelectItem key={st} value={st}>{cap(st)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </>
+        ) : null}
+      >
+        {shown && (
+          <div className="space-y-4">
+            <dl className="divide-y">
+              <DetailRow label="Status">{statusPill(shown.status)}</DetailRow>
+              <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id}</span></DetailRow>
+              <DetailRow label="Expert">{expertNameOf(shown)}</DetailRow>
+              <DetailRow label="Service">{serviceOf(shown)}</DetailRow>
+              <DetailRow label="Slot">{displaySlot(shown)}</DetailRow>
+              <DetailRow label="Pricing"><span className="capitalize">{shown.pricing_type_snapshot || shown.expert_services?.pricing_type || "—"}</span></DetailRow>
+            </dl>
+            <div className="space-y-1.5">
+              <Label htmlFor="booking-message">Message</Label>
+              <Textarea id="booking-message" rows={4} value={draft} disabled={updatingId === shown.id} onChange={(e) => setDraft(e.target.value)} />
+              <p className="text-xs text-muted-foreground">Saved together with the next status change.</p>
+            </div>
+          </div>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

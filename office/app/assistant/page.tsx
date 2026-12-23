@@ -15,6 +15,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { officeFetch } from "@/lib/api-client"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 
 type AssistantRequest = {
   id: string
@@ -50,6 +53,9 @@ export default function OfficeAssistantQueuePage() {
   const [quoteAmount, setQuoteAmount] = useState("")
   const [quoteCurrency, setQuoteCurrency] = useState("USD")
   const [quoting, setQuoting] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const current = rows.find((r) => r.id === openId) ?? null
+  const shown = useLastValue(current)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -118,7 +124,7 @@ export default function OfficeAssistantQueuePage() {
             <CardDescription>{loading ? "Loading requests" : `${rows.length} ${rows.length === 1 ? "request" : "requests"}`}</CardDescription>
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {loading && rows.length === 0 ? (
               <div className="space-y-3" aria-busy="true" aria-label="Loading Assistant requests">
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
               </div>
@@ -138,12 +144,12 @@ export default function OfficeAssistantQueuePage() {
                     <TableHead>Status</TableHead>
                     <TableHead>Payload</TableHead>
                     <TableHead className="text-right">Quote</TableHead>
-                    <TableHead className="min-w-[280px]">Actions</TableHead>
+                    <TableHead>Admin notes</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((r) => (
-                    <TableRow key={r.id}>
+                    <RecordRow key={r.id} onOpen={() => { setActionError(null); setOpenId(r.id) }}>
                       <TableCell className="whitespace-nowrap text-xs text-muted-foreground align-top">
                         {new Date(r.created_at).toLocaleString()}
                       </TableCell>
@@ -157,42 +163,8 @@ export default function OfficeAssistantQueuePage() {
                       <TableCell className="whitespace-nowrap text-right align-top text-sm tabular-nums">
                         {r.quote_amount != null ? `${r.quote_amount} ${r.quote_currency || ""}` : "—"}
                       </TableCell>
-                      <TableCell className="space-y-3 align-top">
-                        <div className="flex flex-wrap gap-2">
-                          <Select
-                            value={r.status}
-                            onValueChange={(v) => void patchRow(r.id, { status: v })}
-                          >
-                            <SelectTrigger className="h-10 w-[150px]" aria-label="Status">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {STATUSES.map((s) => (
-                                <SelectItem key={s} value={s}>
-                                  {label(s)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Button variant="outline" className="h-10" onClick={() => openQuote(r)}>
-                            Set quote
-                          </Button>
-                        </div>
-                        <div className="space-y-1">
-                          <Label htmlFor={`notes-${r.id}`} className="text-xs text-muted-foreground">Admin notes</Label>
-                          <Textarea
-                            id={`notes-${r.id}`}
-                            className="min-h-[52px] text-xs"
-                            defaultValue={r.admin_notes || ""}
-                            onBlur={(e) => {
-                              const v = e.target.value
-                              if (v === (r.admin_notes || "")) return
-                              void patchRow(r.id, { admin_notes: v })
-                            }}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                      <TableCell className="max-w-[240px] truncate align-top text-sm text-muted-foreground" title={r.admin_notes ?? undefined}>{r.admin_notes || "—"}</TableCell>
+                    </RecordRow>
                   ))}
                 </TableBody>
               </Table>
@@ -225,6 +197,58 @@ export default function OfficeAssistantQueuePage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Sheet
+        open={Boolean(current)}
+        onOpenChange={(o) => {
+          if (o) return
+          // notes save on blur, which Escape would otherwise skip
+          ;(document.activeElement as HTMLElement | null)?.blur?.()
+          setOpenId(null)
+        }}
+        title={shown ? label(shown.request_type) : "Request"}
+        description={shown ? new Date(shown.created_at).toLocaleString() : undefined}
+        footer={shown ? (
+          <>
+            <Select value={shown.status} onValueChange={(v) => void patchRow(shown.id, { status: v })}>
+              <SelectTrigger className="mr-auto h-10 w-[160px]" aria-label="Status"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {STATUSES.map((s) => <SelectItem key={s} value={s}>{label(s)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Button variant="outline" className="h-10" onClick={() => openQuote(shown)}>Set quote</Button>
+          </>
+        ) : null}
+      >
+        {shown && (
+          <div className="space-y-4">
+            {actionError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p> : null}
+            <dl className="divide-y">
+              <DetailRow label="Status"><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[shown.status] || "bg-neutral-surface text-neutral-text"}`}>{label(shown.status)}</span></DetailRow>
+              <DetailRow label="Quote"><span className="tabular-nums">{shown.quote_amount != null ? `${shown.quote_amount} ${shown.quote_currency || ""}` : "—"}</span></DetailRow>
+              <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id}</span></DetailRow>
+            </dl>
+            <div className="space-y-1">
+              <h3 className="text-sm font-medium text-muted-foreground">Payload</h3>
+              <pre className="overflow-auto rounded-md bg-muted p-3 text-xs" tabIndex={0} aria-label="Payload">{JSON.stringify(shown.payload, null, 2)}</pre>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="assistant-notes">Admin notes</Label>
+              <Textarea
+                key={shown.id}
+                id="assistant-notes"
+                rows={4}
+                defaultValue={shown.admin_notes || ""}
+                onBlur={(e) => {
+                  const v = e.target.value
+                  if (v === (shown.admin_notes || "")) return
+                  void patchRow(shown.id, { admin_notes: v })
+                }}
+              />
+              <p className="text-xs text-muted-foreground">Saved when you leave the field.</p>
+            </div>
+          </div>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

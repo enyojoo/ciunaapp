@@ -22,6 +22,9 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Textarea } from "@/components/ui/textarea"
 
 interface UserKYCData {
@@ -95,6 +98,10 @@ function SubmissionBlock({ title, empty, submission, facts, documentUrl, onOpenD
   )
 }
 
+function StatusCell({ submission }: { submission: KYCSubmission | null }) {
+  return submission ? <StatusBadge status={submission.status} /> : <span className="text-muted-foreground">Not submitted</span>
+}
+
 export default function OfficeKYCPage() {
   const [submissions, setSubmissions] = useState<KYCSubmission[]>([])
   const [userKycData, setUserKycData] = useState<Map<string, UserKYCData>>(new Map())
@@ -106,6 +113,9 @@ export default function OfficeKYCPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [selectedSubmission, setSelectedSubmission] = useState<KYCSubmission | null>(null)
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false)
+  const [openUserId, setOpenUserId] = useState<string | null>(null)
+  const openRecord = openUserId ? userKycData.get(openUserId) ?? null : null
+  const shownRecord = useLastValue(openRecord)
   const [reviewStatus, setReviewStatus] = useState<"approved" | "rejected">("approved")
   const [rejectionReason, setRejectionReason] = useState("")
   const [updating, setUpdating] = useState(false)
@@ -323,35 +333,34 @@ export default function OfficeKYCPage() {
             />
           </Card>
         ) : (
-          <ul className="space-y-4">
-            {groupedByUser.map((userData) => {
-              const id = userData.identitySubmission
-              const ad = userData.addressSubmission
-              const idFacts: Array<[string, string]> = []
-              if (id?.country_code) idFacts.push(["Country", id.country_code])
-              if (id?.id_type) idFacts.push(["ID type", getIdTypeLabel(id.id_type)])
-              if (id) idFacts.push(["Submitted", new Date(id.created_at).toLocaleString()])
-              if (id?.reviewed_at) idFacts.push(["Reviewed", new Date(id.reviewed_at).toLocaleString()])
-              const adFacts: Array<[string, string]> = []
-              if (ad?.document_type) adFacts.push(["Document", ad.document_type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())])
-              if (ad) adFacts.push(["Submitted", new Date(ad.created_at).toLocaleString()])
-              if (ad?.reviewed_at) adFacts.push(["Reviewed", new Date(ad.reviewed_at).toLocaleString()])
-              return (
-                <li key={userData.userId}>
-                  <Card className="gap-4 py-5">
-                    <div className="border-b px-5 pb-4">
-                      <h2 className="truncate text-base font-semibold text-foreground" title={userData.email || userData.userId}>{userData.email || userData.userId}</h2>
-                      <p className="truncate text-sm text-muted-foreground">User ID {userData.userId}</p>
-                    </div>
-                    <div className="space-y-5 px-5">
-                      <SubmissionBlock title="Identity" empty="No identity verification submitted" submission={id} facts={idFacts} documentUrl={id?.id_document_url} onOpenDocument={openDocument} onReview={startReview} />
-                      <SubmissionBlock title="Address" empty="No address verification submitted" submission={ad} facts={adFacts} documentUrl={ad?.address_document_url} onOpenDocument={openDocument} onReview={startReview} />
-                    </div>
-                  </Card>
-                </li>
-              )
-            })}
-          </ul>
+          <Card className="gap-0 overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Identity</TableHead>
+                  <TableHead>Address</TableHead>
+                  <TableHead>Last submitted</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {groupedByUser.map((userData) => {
+                  const submitted = [userData.identitySubmission, userData.addressSubmission].map((s) => (s ? new Date(s.created_at).getTime() : 0))
+                  return (
+                    <RecordRow key={userData.userId} onOpen={() => { setDocError(null); setOpenUserId(userData.userId) }}>
+                      <TableCell className="max-w-[18rem]">
+                        <div className="truncate font-medium" title={userData.email || userData.userId}>{userData.email || userData.userId}</div>
+                        <div className="truncate text-xs text-muted-foreground">User ID {userData.userId}</div>
+                      </TableCell>
+                      <TableCell><StatusCell submission={userData.identitySubmission} /></TableCell>
+                      <TableCell><StatusCell submission={userData.addressSubmission} /></TableCell>
+                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(Math.max(...submitted)).toLocaleString()}</TableCell>
+                    </RecordRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </div>
 
@@ -412,6 +421,34 @@ export default function OfficeKYCPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Sheet
+        open={Boolean(openUserId && openRecord)}
+        onOpenChange={(o) => { if (!o) setOpenUserId(null) }}
+        size="lg"
+        title={shownRecord?.email || shownRecord?.userId || "KYC"}
+        description={shownRecord ? `User ID ${shownRecord.userId}` : undefined}
+      >
+        {shownRecord && (() => {
+              const id = shownRecord.identitySubmission
+              const ad = shownRecord.addressSubmission
+              const idFacts: Array<[string, string]> = []
+              if (id?.country_code) idFacts.push(["Country", id.country_code])
+              if (id?.id_type) idFacts.push(["ID type", getIdTypeLabel(id.id_type)])
+              if (id) idFacts.push(["Submitted", new Date(id.created_at).toLocaleString()])
+              if (id?.reviewed_at) idFacts.push(["Reviewed", new Date(id.reviewed_at).toLocaleString()])
+              const adFacts: Array<[string, string]> = []
+              if (ad?.document_type) adFacts.push(["Document", ad.document_type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())])
+              if (ad) adFacts.push(["Submitted", new Date(ad.created_at).toLocaleString()])
+              if (ad?.reviewed_at) adFacts.push(["Reviewed", new Date(ad.reviewed_at).toLocaleString()])
+              return (
+                <div className="space-y-5">
+                  {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
+                  <SubmissionBlock title="Identity" empty="No identity verification submitted" submission={id} facts={idFacts} documentUrl={id?.id_document_url} onOpenDocument={openDocument} onReview={startReview} />
+                  <SubmissionBlock title="Address" empty="No address verification submitted" submission={ad} facts={adFacts} documentUrl={ad?.address_document_url} onOpenDocument={openDocument} onReview={startReview} />
+                </div>
+              )
+        })()}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

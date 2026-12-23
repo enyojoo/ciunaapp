@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { EmptyState } from "@/components/office/empty-state"
 import { ErrorBanner } from "./finance-ui"
 import { FEE_NOT_RETROACTIVE, SERVICE_LINES, fapi, formatDate, formatMoney, jsonBody } from "./finance-lib"
+import { RecordRow } from "@/components/office/record-row"
 import { RuleDialog } from "./rule-dialog"
 import { SCOPE_LABEL, SCOPE_ORDER, ruleToBody, type RuleRow } from "./fee-types"
 
@@ -100,7 +101,7 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
                     {group.map((r) => {
                       const cur = r.currency || undefined
                       return (
-                        <TableRow key={r.id} className={r.active ? undefined : "opacity-60"}>
+                        <RecordRow key={r.id} className={r.active ? undefined : "opacity-60"} onOpen={() => { setEditing(r); setDialogOpen(true) }}>
                           <TableCell>
                             <div className="font-medium" title={appliesTo(r)}>{appliesTo(r)}</div>
                             {r.note && <div className="text-xs text-muted-foreground">{r.note}</div>}
@@ -121,7 +122,7 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
                             <Button variant="ghost" size="icon" className="size-10" aria-label={`Edit rule: ${appliesTo(r)}`} onClick={() => { setEditing(r); setDialogOpen(true) }}><Pencil className="h-4 w-4" aria-hidden /></Button>
                             <Button variant="ghost" size="icon" className="size-10" aria-label={`Delete rule: ${appliesTo(r)}`} onClick={() => { setDelError(null); setDeleting(r) }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
                           </TableCell>
-                        </TableRow>
+                        </RecordRow>
                       )
                     })}
                   </Fragment>

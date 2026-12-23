@@ -26,7 +26,8 @@ import {
   Smartphone,
 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Textarea } from "@/components/ui/textarea"
 import { PageHeader } from "@/components/office/page-header"
@@ -924,19 +925,74 @@ export default function AdminSettingsPage() {
                     <CardTitle>Payment methods</CardTitle>
                     <CardDescription>Where customers pay in each currency. The default is shown first.</CardDescription>
                   </div>
-                  <Dialog open={isAddPaymentMethodOpen} onOpenChange={setIsAddPaymentMethodOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="h-10">
-                        <Plus className="h-4 w-4" aria-hidden />
-                        Add payment method
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-                      <DialogHeader>
-                        <DialogTitle>Add payment method</DialogTitle>
-                        <DialogDescription>Choose a currency and type, then fill in the details customers need to pay.</DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4 overflow-y-auto flex-1 pr-2">
+                  <Button className="h-10" onClick={() => setIsAddPaymentMethodOpen(true)}>
+                    <Plus className="h-4 w-4" aria-hidden />
+                    Add payment method
+                  </Button>
+                  <Sheet
+                    open={isAddPaymentMethodOpen}
+                    onOpenChange={setIsAddPaymentMethodOpen}
+                    size="lg"
+                    title="Add payment method"
+                    description="Choose a currency and type, then fill in the details customers need to pay."
+                    bodyClassName="space-y-4"
+                    footer={
+                      <>
+                        <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="h-10">
+                          Cancel
+                        </Button>
+                        <Button
+                          onClick={handleAddPaymentMethod}
+                          disabled={(() => {
+                            if (saving || uploadingQrCode || !newPaymentMethod.currency || !newPaymentMethod.name) {
+                              return true
+                            }
+
+                            if (newPaymentMethod.type === "qr_code") {
+                              return !qrCodeFile && !newPaymentMethod.qr_code_data
+                            }
+
+                            if (newPaymentMethod.type === "bank_account") {
+                              const accountConfig = getAccountTypeConfigFromCurrency(newPaymentMethod.currency)
+                              const requiredFields = accountConfig.requiredFields
+
+                              for (const field of requiredFields) {
+                                const fieldValue = newPaymentMethod[field as keyof typeof newPaymentMethod]
+                                if (!fieldValue || (typeof fieldValue === "string" && !fieldValue.trim())) {
+                                  return true
+                                }
+                              }
+                            }
+
+                            if (newPaymentMethod.type === "stablecoin") {
+                              if (
+                                !newPaymentMethod.crypto_asset?.trim() ||
+                                !newPaymentMethod.crypto_network?.trim() ||
+                                !newPaymentMethod.wallet_address?.trim()
+                              ) {
+                                return true
+                              }
+                            }
+
+                            if (newPaymentMethod.type === "mobile_money") {
+                              if (
+                                !newPaymentMethod.account_name?.trim() ||
+                                !newPaymentMethod.account_number?.trim()
+                              ) {
+                                return true
+                              }
+                            }
+
+                            return false
+                          })()}
+                          className="h-10"
+                        >
+                          {saving ? "Adding…" : "Add payment method"}
+                        </Button>
+                      </>
+                    }
+                  >
+                      <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label htmlFor="currency">Currency *</Label>
@@ -1401,71 +1457,82 @@ export default function AdminSettingsPage() {
                         </div>
 
                       </div>
-                      <div className="mt-4 flex justify-end gap-2 border-t pt-4">
-                        <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="h-10">
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={handleAddPaymentMethod}
-                          disabled={(() => {
-                            if (saving || uploadingQrCode || !newPaymentMethod.currency || !newPaymentMethod.name) {
-                              return true
-                            }
+                  </Sheet>
 
-                            if (newPaymentMethod.type === "qr_code") {
-                              return !qrCodeFile && !newPaymentMethod.qr_code_data
-                            }
-
-                            if (newPaymentMethod.type === "bank_account") {
-                              const accountConfig = getAccountTypeConfigFromCurrency(newPaymentMethod.currency)
-                              const requiredFields = accountConfig.requiredFields
-
-                              for (const field of requiredFields) {
-                                const fieldValue = newPaymentMethod[field as keyof typeof newPaymentMethod]
-                                if (!fieldValue || (typeof fieldValue === "string" && !fieldValue.trim())) {
+                  <Sheet
+                    open={isEditPaymentMethodOpen}
+                    onOpenChange={setIsEditPaymentMethodOpen}
+                    size="lg"
+                    title="Edit payment method"
+                    footer={editingPaymentMethod && (
+                      <>
+                            <Button
+                              variant="outline"
+                              onClick={() => setIsEditPaymentMethodOpen(false)}
+                              className="h-10"
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              onClick={handleEditPaymentMethod}
+                              disabled={(() => {
+                                if (
+                                  saving ||
+                                  uploadingQrCode ||
+                                  !editingPaymentMethod.currency ||
+                                  !editingPaymentMethod.name
+                                ) {
                                   return true
                                 }
-                              }
-                            }
 
-                            if (newPaymentMethod.type === "stablecoin") {
-                              if (
-                                !newPaymentMethod.crypto_asset?.trim() ||
-                                !newPaymentMethod.crypto_network?.trim() ||
-                                !newPaymentMethod.wallet_address?.trim()
-                              ) {
-                                return true
-                              }
-                            }
+                                if (editingPaymentMethod.type === "qr_code") {
+                                  return !editingQrCodeFile && !editingPaymentMethod.qr_code_data
+                                }
 
-                            if (newPaymentMethod.type === "mobile_money") {
-                              if (
-                                !newPaymentMethod.account_name?.trim() ||
-                                !newPaymentMethod.account_number?.trim()
-                              ) {
-                                return true
-                              }
-                            }
+                                if (editingPaymentMethod.type === "bank_account") {
+                                  const accountConfig = getAccountTypeConfigFromCurrency(
+                                    editingPaymentMethod.currency
+                                  )
+                                  const requiredFields = accountConfig.requiredFields
 
-                            return false
-                          })()}
-                          className="h-10"
-                        >
-                          {saving ? "Adding…" : "Add payment method"}
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                                  for (const field of requiredFields) {
+                                    const fieldValue = editingPaymentMethod[field as keyof typeof editingPaymentMethod]
+                                    if (!fieldValue || (typeof fieldValue === "string" && !fieldValue.trim())) {
+                                      return true
+                                    }
+                                  }
+                                }
 
-                  {/* Edit Payment Method Dialog */}
-                  <Dialog open={isEditPaymentMethodOpen} onOpenChange={setIsEditPaymentMethodOpen}>
-                    <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-                      <DialogHeader>
-                        <DialogTitle>Edit payment method</DialogTitle>
-                      </DialogHeader>
+                                if (editingPaymentMethod.type === "stablecoin") {
+                                  if (
+                                    !(editingPaymentMethod.crypto_asset || "").trim() ||
+                                    !(editingPaymentMethod.crypto_network || "").trim() ||
+                                    !(editingPaymentMethod.wallet_address || "").trim()
+                                  ) {
+                                    return true
+                                  }
+                                }
+
+                                if (editingPaymentMethod.type === "mobile_money") {
+                                  if (
+                                    !(editingPaymentMethod.account_name || "").trim() ||
+                                    !(editingPaymentMethod.account_number || "").trim()
+                                  ) {
+                                    return true
+                                  }
+                                }
+
+                                return false
+                              })()}
+                              className="h-10"
+                            >
+                              {saving ? "Saving..." : "Save Changes"}
+                            </Button>
+                      </>
+                    )}
+                  >
                       {editingPaymentMethod && (
-                        <>
-                          <div className="space-y-4 overflow-y-auto flex-1 pr-2">
+                          <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                               <Label htmlFor="editCurrency">Currency *</Label>
@@ -1973,74 +2040,8 @@ export default function AdminSettingsPage() {
                           </div>
 
                           </div>
-                          <div className="flex gap-4 pt-4 border-t mt-4">
-                            <Button
-                              variant="outline"
-                              onClick={() => setIsEditPaymentMethodOpen(false)}
-                              className="flex-1"
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              onClick={handleEditPaymentMethod}
-                              disabled={(() => {
-                                if (
-                                  saving ||
-                                  uploadingQrCode ||
-                                  !editingPaymentMethod.currency ||
-                                  !editingPaymentMethod.name
-                                ) {
-                                  return true
-                                }
-
-                                if (editingPaymentMethod.type === "qr_code") {
-                                  return !editingQrCodeFile && !editingPaymentMethod.qr_code_data
-                                }
-
-                                if (editingPaymentMethod.type === "bank_account") {
-                                  const accountConfig = getAccountTypeConfigFromCurrency(
-                                    editingPaymentMethod.currency
-                                  )
-                                  const requiredFields = accountConfig.requiredFields
-
-                                  for (const field of requiredFields) {
-                                    const fieldValue = editingPaymentMethod[field as keyof typeof editingPaymentMethod]
-                                    if (!fieldValue || (typeof fieldValue === "string" && !fieldValue.trim())) {
-                                      return true
-                                    }
-                                  }
-                                }
-
-                                if (editingPaymentMethod.type === "stablecoin") {
-                                  if (
-                                    !(editingPaymentMethod.crypto_asset || "").trim() ||
-                                    !(editingPaymentMethod.crypto_network || "").trim() ||
-                                    !(editingPaymentMethod.wallet_address || "").trim()
-                                  ) {
-                                    return true
-                                  }
-                                }
-
-                                if (editingPaymentMethod.type === "mobile_money") {
-                                  if (
-                                    !(editingPaymentMethod.account_name || "").trim() ||
-                                    !(editingPaymentMethod.account_number || "").trim()
-                                  ) {
-                                    return true
-                                  }
-                                }
-
-                                return false
-                              })()}
-                              className="flex-1 bg-primary hover:bg-primary/90"
-                            >
-                              {saving ? "Saving..." : "Save Changes"}
-                            </Button>
-                          </div>
-                        </>
                       )}
-                    </DialogContent>
-                  </Dialog>
+                  </Sheet>
                 </div>
               </CardHeader>
               <CardContent className="px-0">
@@ -2072,7 +2073,7 @@ export default function AdminSettingsPage() {
                   </TableHeader>
                   <TableBody>
                     {paymentMethods.map((method) => (
-                      <TableRow key={method.id}>
+                      <RecordRow key={method.id} onOpen={() => handleEditClick(method)}>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             {getCurrencyFlag(method.currency)}
@@ -2192,7 +2193,7 @@ export default function AdminSettingsPage() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
-                      </TableRow>
+                      </RecordRow>
                     ))}
                   </TableBody>
                 </Table>

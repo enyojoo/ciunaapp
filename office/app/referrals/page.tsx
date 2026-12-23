@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, Fragment } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -9,9 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Eye, User, Mail, ChevronDown, ChevronRight, Gift, X } from "lucide-react"
+import { Search, User, Mail, ArrowLeft, ChevronRight, Gift, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { formatCurrency } from "@/utils/currency"
 import { useOfficeData } from "@/hooks/use-office-data"
@@ -71,6 +72,7 @@ export default function OfficeReferralsPage() {
   const [expandedRefereeId, setExpandedRefereeId] = useState<string | null>(null)
   const [policyCurrency, setPolicyCurrency] = useState("USD")
   const [referrerDialogOpen, setReferrerDialogOpen] = useState(false)
+  const shownReferrer = useLastValue(selectedReferrer)
 
   useEffect(() => {
     const loadRewards = async () => {
@@ -212,6 +214,8 @@ export default function OfficeReferralsPage() {
     }
   }
 
+  const ref = refereeDetails.find((r) => r.id === expandedRefereeId) ?? null
+
   // Match `/transactions`: only block the page when admin data is missing — not when `users` is legitimately empty.
   if (loading && !data) {
     return (
@@ -253,13 +257,12 @@ export default function OfficeReferralsPage() {
                 <TableHead>Link slug</TableHead>
                 <TableHead className="text-right">Referees</TableHead>
                 <TableHead className="text-right whitespace-nowrap">Total rewards ({policyCurrency})</TableHead>
-                <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={6} className="p-0">
+                  <TableCell colSpan={5} className="p-0">
                     <EmptyState
                       icon={Gift}
                       title={searchTerm ? "No referrers match your search" : "No referrers yet"}
@@ -269,7 +272,7 @@ export default function OfficeReferralsPage() {
                 </TableRow>
               ) : (
                 filtered.map((r) => (
-                  <TableRow key={r.id}>
+                  <RecordRow key={r.id} onOpen={() => { void loadReferrerDetail(r); setReferrerDialogOpen(true) }}>
                     <TableCell className="font-medium">
                       {r.first_name} {r.last_name}
                     </TableCell>
@@ -285,21 +288,7 @@ export default function OfficeReferralsPage() {
                     <TableCell className="text-right font-medium tabular-nums">
                       {formatCurrency(r.totalEarnedPolicy, r.policyCurrency)}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="size-10"
-                        aria-label={`View referees of ${r.first_name} ${r.last_name}`.trim()}
-                        onClick={() => {
-                          loadReferrerDetail(r)
-                          setReferrerDialogOpen(true)
-                        }}
-                      >
-                        <Eye className="h-4 w-4" aria-hidden />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))
               )}
             </TableBody>
@@ -309,93 +298,19 @@ export default function OfficeReferralsPage() {
           )}
         </Card>
 
-        <Dialog open={referrerDialogOpen} onOpenChange={setReferrerDialogOpen}>
-          <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                Referrer: {selectedReferrer?.first_name} {selectedReferrer?.last_name}
-              </DialogTitle>
-            </DialogHeader>
-            {selectedReferrer && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Contact</h3>
-                    <div className="flex items-center gap-2 text-sm">
-                      <User className="h-4 w-4 text-muted-foreground" />
-                      {selectedReferrer.first_name} {selectedReferrer.last_name}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      {selectedReferrer.email}
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Referral link</h3>
-                    <p className="text-sm">
-                      Slug:{" "}
-                      {selectedReferrer.referral_slug ? (
-                        <code className="rounded bg-refer-surface px-2 py-0.5 text-xs text-foreground">{selectedReferrer.referral_slug}</code>
-                      ) : (
-                        "-"
-                      )}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Total credited (policy): {formatCurrency(selectedReferrer.totalEarnedPolicy, selectedReferrer.policyCurrency)}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-medium text-muted-foreground">Invited users and activity</h3>
-                  <p className="text-xs text-muted-foreground mb-2">
-                    Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee&apos;s send
-                    volume.
-                  </p>
-                  {loadingDetail ? (
-                    <div className="space-y-2 py-2" aria-busy="true" aria-label="Loading referees"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div>
-                  ) : refereeDetails.length === 0 ? (
-                    <EmptyState icon={User} title="No invited users yet" />
-                  ) : (
-                    <div className="overflow-hidden rounded-lg border">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-8" />
-                            <TableHead>Name</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead className="text-right">Completed sends</TableHead>
-                            <TableHead className="text-right">Rewards ({policyCurrency})</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {refereeDetails.map((ref) => (
-                            <Fragment key={ref.id}>
-                              <TableRow
-                                className="cursor-pointer"
-                                tabIndex={0}
-                                aria-expanded={expandedRefereeId === ref.id}
-                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setExpandedRefereeId((id) => (id === ref.id ? null : ref.id)) } }}
-                                onClick={() => setExpandedRefereeId((id) => (id === ref.id ? null : ref.id))}
-                              >
-                                <TableCell>
-                                  {expandedRefereeId === ref.id ? (
-                                    <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
-                                  ) : (
-                                    <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
-                                  )}
-                                </TableCell>
-                                <TableCell className="font-medium">
-                                  {ref.first_name} {ref.last_name}
-                                </TableCell>
-                                <TableCell className="text-sm text-muted-foreground">{ref.email}</TableCell>
-                                <TableCell className="text-right tabular-nums">{ref.completedSendCount}</TableCell>
-                                <TableCell className="text-right tabular-nums">{formatCurrency(ref.earnedPolicy, policyCurrency)}</TableCell>
-                              </TableRow>
-                              {expandedRefereeId === ref.id && (
-                                <TableRow>
-                                  <TableCell colSpan={5} className="bg-neutral-surface p-4">
-                                    <div className="grid md:grid-cols-2 gap-4">
+        <Sheet
+          open={referrerDialogOpen}
+          onOpenChange={(o) => { setReferrerDialogOpen(o); if (!o) setExpandedRefereeId(null) }}
+          size="lg"
+          title={ref ? `${ref.first_name} ${ref.last_name}` : `Referrer: ${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}`}
+          description={ref ? `${ref.email} · invited by ${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}` : undefined}
+        >
+          {shownReferrer && (ref ? (
+            <div className="space-y-4">
+              <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setExpandedRefereeId(null)}>
+                <ArrowLeft className="h-4 w-4" aria-hidden />All invited users
+              </Button>
+                                    <div className="space-y-6">
                                       <div>
                                         <p className="text-xs font-medium text-muted-foreground mb-2">Their completed sends</p>
                                         {ref.sends.length === 0 ? (
@@ -455,10 +370,68 @@ export default function OfficeReferralsPage() {
                                         )}
                                       </div>
                                     </div>
-                                  </TableCell>
-                                </TableRow>
-                              )}
-                            </Fragment>
+            </div>
+          ) : (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Contact</h3>
+                    <div className="flex items-center gap-2 text-sm">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      {shownReferrer.first_name} {shownReferrer.last_name}
+                    </div>
+                    <div className="flex items-center gap-2 text-sm">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      {shownReferrer.email}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Referral link</h3>
+                    <p className="text-sm">
+                      Slug:{" "}
+                      {shownReferrer.referral_slug ? (
+                        <code className="rounded bg-refer-surface px-2 py-0.5 text-xs text-foreground">{shownReferrer.referral_slug}</code>
+                      ) : (
+                        "-"
+                      )}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Total credited (policy): {formatCurrency(shownReferrer.totalEarnedPolicy, shownReferrer.policyCurrency)}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground">Invited users and activity</h3>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee&apos;s send
+                    volume. Open one to see the detail.
+                  </p>
+                  {loadingDetail ? (
+                    <div className="space-y-2 py-2" aria-busy="true" aria-label="Loading referees"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div>
+                  ) : refereeDetails.length === 0 ? (
+                    <EmptyState icon={User} title="No invited users yet" />
+                  ) : (
+                    <div className="overflow-hidden rounded-lg border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead className="text-right">Completed sends</TableHead>
+                            <TableHead className="text-right">Rewards ({policyCurrency})</TableHead>
+                            <TableHead className="w-8" />
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {refereeDetails.map((invitee) => (
+                            <RecordRow key={invitee.id} onOpen={() => setExpandedRefereeId(invitee.id)}>
+                              <TableCell className="font-medium">{invitee.first_name} {invitee.last_name}</TableCell>
+                              <TableCell className="text-sm text-muted-foreground">{invitee.email}</TableCell>
+                              <TableCell className="text-right tabular-nums">{invitee.completedSendCount}</TableCell>
+                              <TableCell className="text-right tabular-nums">{formatCurrency(invitee.earnedPolicy, policyCurrency)}</TableCell>
+                              <TableCell><ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden /></TableCell>
+                            </RecordRow>
                           ))}
                         </TableBody>
                       </Table>
@@ -466,9 +439,8 @@ export default function OfficeReferralsPage() {
                   )}
                 </div>
               </div>
-            )}
-          </DialogContent>
-        </Dialog>
+          ))}
+        </Sheet>
       </div>
     </OfficeDashboardLayout>
   )

@@ -12,6 +12,9 @@ import { EmptyState } from "@/components/office/empty-state"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { api, formatDate, jsonBody } from "@/components/merchants/merchant-lib"
 import { RatingStars } from "@/components/reviews/rating-stars"
@@ -41,6 +44,8 @@ export default function ReviewsPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [hiding, setHiding] = useState<OfficeReview | null>(null)
   const [busy, setBusy] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [openRow, setOpenRow] = useState<OfficeReview | null>(null)
   const [dialogError, setDialogError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -74,9 +79,14 @@ export default function ReviewsPage() {
       return
     }
     setHiding(null)
+    setOpenRow({ ...review, status: action === "hide" ? "hidden" : "published", hidden_reason: action === "hide" ? reason ?? null : null })
     setNotice(action === "hide" ? "Review hidden. It no longer counts toward the rating." : "Review is published again.")
     load()
   }
+
+  // after a change the list may no longer hold the review (another tab), so keep the opened copy
+  const current = openId ? rows.find((r) => r.id === openId) ?? openRow : null
+  const shown = useLastValue(current)
 
   const filtersActive = rating !== "all" || !!search
   const clearFilters = () => { setRating("all"); setSearch(""); setQ(""); setOffset(0) }
@@ -152,7 +162,7 @@ export default function ReviewsPage() {
                   <TableRow key={i}><TableCell colSpan={cols}><Skeleton className="h-8 w-full" /></TableCell></TableRow>
                 ))}
                 {rows.map((r) => (
-                  <TableRow key={r.id}>
+                  <RecordRow key={r.id} onOpen={() => { setError(null); setNotice(null); setOpenRow(r); setOpenId(r.id) }}>
                     <TableCell>
                       <div className="font-medium">{r.merchant?.name ?? "-"}</div>
                       <div className="text-xs text-muted-foreground">{r.target_type === "expert" ? "Expert" : "Store"}</div>
@@ -175,7 +185,7 @@ export default function ReviewsPage() {
                         )}
                       </TableCell>
                     )}
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -190,6 +200,35 @@ export default function ReviewsPage() {
           </div>
         </Card>
       </div>
+
+      <Sheet
+        open={Boolean(openId)}
+        onOpenChange={(o) => { if (!o) setOpenId(null) }}
+        title={shown?.merchant?.name ?? "Review"}
+        description={shown ? `${shown.target_type === "expert" ? "Expert" : "Store"} · ${formatDate(shown.created_at)}` : undefined}
+        footer={shown && canModerate ? (
+          shown.status === "published" ? (
+            <Button variant="outline" onClick={() => { setDialogError(null); setHiding(shown) }}>Hide</Button>
+          ) : (
+            <Button variant="outline" disabled={busy} onClick={() => moderate(shown, "unhide")}>Unhide</Button>
+          )
+        ) : null}
+      >
+        {shown && (
+          <div className="space-y-4">
+            {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
+            {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
+            <dl className="divide-y">
+              <DetailRow label="Rating"><RatingStars value={shown.rating} /></DetailRow>
+              <DetailRow label="Status"><ReviewStatusBadge status={shown.status} /></DetailRow>
+              <DetailRow label="Customer">{shown.customer ?? "-"}</DetailRow>
+              <DetailRow label="Review"><span className="whitespace-pre-wrap">{shown.body || "No text"}</span></DetailRow>
+              <DetailRow label="Reply"><span className="whitespace-pre-wrap">{shown.reply || (shown.has_reply ? "Replied" : "No reply")}</span></DetailRow>
+              {shown.status === "hidden" && shown.hidden_reason ? <DetailRow label="Hidden because">{shown.hidden_reason}</DetailRow> : null}
+            </dl>
+          </div>
+        )}
+      </Sheet>
 
       <DecisionDialog
         open={Boolean(hiding)}

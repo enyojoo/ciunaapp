@@ -9,13 +9,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Search,
   Download,
-  Eye,
   MoreHorizontal,
   CheckCircle,
   Clock,
@@ -88,6 +88,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null)
   const [userTransactions, setUserTransactions] = useState<TransactionData[]>([])
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const shownUser = useLastValue(selectedUser)
   const [txLoading, setTxLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [completedVolumesByUserId, setCompletedVolumesByUserId] = useState<Record<string, number>>({})
@@ -611,7 +612,7 @@ export default function AdminUsersPage() {
             </TableHeader>
             <TableBody>
               {filteredUsers.map((user: UserData) => (
-                <TableRow key={user.id} data-state={selectedUsers.includes(user.id) ? "selected" : undefined}>
+                <RecordRow key={user.id} data-state={selectedUsers.includes(user.id) ? "selected" : undefined} onOpen={() => handleUserSelect(user)}>
                   <TableCell>
                     <Checkbox
                       aria-label={`Select ${user.first_name} ${user.last_name}`}
@@ -631,9 +632,6 @@ export default function AdminUsersPage() {
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{formatCurrencyFromDB(user.totalVolume, user.base_currency)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Button variant="outline" size="icon" aria-label={`View ${user.first_name} ${user.last_name}`} onClick={() => handleUserSelect(user)}>
-                        <Eye aria-hidden />
-                      </Button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="outline" size="icon" aria-label={`More actions for ${user.first_name} ${user.last_name}`}>
@@ -651,7 +649,7 @@ export default function AdminUsersPage() {
                       </DropdownMenu>
                     </div>
                   </TableCell>
-                </TableRow>
+                </RecordRow>
               ))}
               {filteredUsers.length === 0 && (
                 <TableRow className="hover:bg-transparent">
@@ -677,16 +675,34 @@ export default function AdminUsersPage() {
         </Card>
       </div>
 
-      {/* User details (one dialog for the whole table) */}
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>
-              {selectedUser?.first_name} {selectedUser?.last_name}
-            </DialogTitle>
-            <DialogDescription>{selectedUser?.email}</DialogDescription>
-          </DialogHeader>
-          {selectedUser && (
+      <Sheet
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        size="lg"
+        title={`${shownUser?.first_name ?? ""} ${shownUser?.last_name ?? ""}`}
+        description={shownUser?.email}
+        footer={shownUser && (
+          <>
+            {actionError && <p role="alert" className="mr-auto text-sm text-destructive-text">{actionError}</p>}
+            <Button
+              variant="outline"
+              className="text-destructive-text hover:text-destructive-text"
+              onClick={() => handleStatusUpdate(shownUser.id, "suspended")}
+              disabled={shownUser.status === "suspended"}
+            >
+              Suspend account
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => handleStatusUpdate(shownUser.id, "active")}
+              disabled={shownUser.status === "active"}
+            >
+              Activate account
+            </Button>
+          </>
+        )}
+      >
+        {shownUser && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-5">
@@ -695,16 +711,16 @@ export default function AdminUsersPage() {
                     <div className="space-y-2 text-sm">
                       <div className="flex items-center gap-2">
                         <User className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span>{selectedUser.first_name} {selectedUser.last_name}</span>
+                        <span>{shownUser.first_name} {shownUser.last_name}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span className="min-w-0 break-all">{selectedUser.email}</span>
+                        <span className="min-w-0 break-all">{shownUser.email}</span>
                       </div>
-                      {selectedUser.phone && (
+                      {shownUser.phone && (
                         <div className="flex items-center gap-2">
                           <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />
-                          <span>{selectedUser.phone}</span>
+                          <span>{shownUser.phone}</span>
                         </div>
                       )}
                     </div>
@@ -712,8 +728,8 @@ export default function AdminUsersPage() {
                   <section className="space-y-2">
                     <h3 className="text-sm font-medium text-muted-foreground">Account status</h3>
                     <dl className="space-y-2">
-                      <Row k="Status">{getStatusBadge(selectedUser.status)}</Row>
-                      <Row k="Verification">{getVerificationBadge(selectedUser)}</Row>
+                      <Row k="Status">{getStatusBadge(shownUser.status)}</Row>
+                      <Row k="Verification">{getVerificationBadge(shownUser)}</Row>
                     </dl>
                   </section>
                 </div>
@@ -721,16 +737,16 @@ export default function AdminUsersPage() {
                   <section className="space-y-2">
                     <h3 className="text-sm font-medium text-muted-foreground">Account details</h3>
                     <dl className="space-y-2">
-                      <Row k="Registered">{formatDate(selectedUser.created_at)}</Row>
-                      {selectedUser.last_login && <Row k="Last login">{formatTimestamp(selectedUser.last_login)}</Row>}
-                      <Row k="Base currency"><span className="font-medium">{selectedUser.base_currency}</span></Row>
+                      <Row k="Registered">{formatDate(shownUser.created_at)}</Row>
+                      {shownUser.last_login && <Row k="Last login">{formatTimestamp(shownUser.last_login)}</Row>}
+                      <Row k="Base currency"><span className="font-medium">{shownUser.base_currency}</span></Row>
                     </dl>
                   </section>
                   <section className="space-y-2">
                     <h3 className="text-sm font-medium text-muted-foreground">Transaction summary</h3>
                     <dl className="space-y-2">
-                      <Row k="Transactions"><span className="font-medium tabular-nums">{selectedUser.totalTransactions}</span></Row>
-                      <Row k="Total volume"><span className="font-medium tabular-nums">{formatCurrencyFromDB(selectedUser.totalVolume, selectedUser.base_currency)}</span></Row>
+                      <Row k="Transactions"><span className="font-medium tabular-nums">{shownUser.totalTransactions}</span></Row>
+                      <Row k="Total volume"><span className="font-medium tabular-nums">{formatCurrencyFromDB(shownUser.totalVolume, shownUser.base_currency)}</span></Row>
                     </dl>
                   </section>
                 </div>
@@ -738,7 +754,7 @@ export default function AdminUsersPage() {
 
               <section className="space-y-2">
                 <h3 className="text-sm font-medium text-muted-foreground">Recent transactions</h3>
-                <div className="max-h-64 overflow-y-auto rounded-md border">
+                <div className="overflow-x-auto rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -791,29 +807,8 @@ export default function AdminUsersPage() {
                 </div>
               </section>
             </div>
-          )}
-          {actionError && <p role="alert" className="text-sm text-destructive-text">{actionError}</p>}
-          {selectedUser && (
-            <DialogFooter>
-              <Button
-                variant="outline"
-                className="text-destructive-text hover:text-destructive-text"
-                onClick={() => handleStatusUpdate(selectedUser.id, "suspended")}
-                disabled={selectedUser.status === "suspended"}
-              >
-                Suspend account
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => handleStatusUpdate(selectedUser.id, "active")}
-                disabled={selectedUser.status === "active"}
-              >
-                Activate account
-              </Button>
-            </DialogFooter>
-          )}
-        </DialogContent>
-      </Dialog>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

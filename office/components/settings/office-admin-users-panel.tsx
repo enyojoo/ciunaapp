@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/office/empty-state"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Plus, Trash2, Loader2, Users } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
@@ -121,6 +123,9 @@ export function OfficeAdminUsersPanel({
   const [formError, setFormError] = useState("")
   const [panelError, setPanelError] = useState("")
   const [deactivating, setDeactivating] = useState<AdminUserRow | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const openRow = adminUsers.find((u) => u.id === openId) ?? null
+  const shown = useLastValue(openRow)
 
   const showSkeleton = !settingsBootComplete
   const showEmpty = settingsBootComplete && adminUsers.length === 0
@@ -262,34 +267,17 @@ export function OfficeAdminUsersPanel({
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="w-[100px] text-right"><span className="sr-only">Actions</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {adminUsers.map((r) => {
                   const displayName = r.name?.trim() || "—"
                   return (
-                  <TableRow key={r.id}>
+                  <RecordRow key={r.id} onOpen={() => { setPanelError(""); setOpenId(r.id) }}>
                     <TableCell className="font-medium">{displayName}</TableCell>
                     <TableCell className="text-muted-foreground">{r.email}</TableCell>
                     <TableCell>
-                      {r.status === "active" && r.id !== user?.id ? (
-                        <select
-                          aria-label={`Role for ${r.email}`}
-                          value={ASSIGNABLE_ROLES.includes(r.role) ? r.role : "ops"}
-                          disabled={actionSaving}
-                          onChange={(e) => void handleRole(r.id, e.target.value)}
-                          className="h-10 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {ASSIGNABLE_ROLES.map((x) => (
-                            <option key={x} value={x}>
-                              {formatAdminRole(x)}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <Badge variant={r.role === SUPER_ADMIN_ROLE ? "default" : "secondary"}>{formatAdminRole(r.role)}</Badge>
-                      )}
+                      <Badge variant={r.role === SUPER_ADMIN_ROLE ? "default" : "secondary"}>{formatAdminRole(r.role)}</Badge>
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -302,22 +290,7 @@ export function OfficeAdminUsersPanel({
                         {formatAdminStatus(r.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      {r.status === "active" ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-10 text-destructive-text hover:text-destructive-text"
-                          disabled={actionSaving || r.id === user?.id}
-                          onClick={() => setDeactivating(r)}
-                          aria-label={`Deactivate ${r.email}`}
-                          title={r.id === user?.id ? "Cannot deactivate yourself" : "Deactivate"}
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden />
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
+                  </RecordRow>
                   )
                 })}
               </TableBody>
@@ -329,6 +302,54 @@ export function OfficeAdminUsersPanel({
           <EmptyState icon={Users} title="No admin users yet" hint="Invite someone to give them Office access." />
         ) : null}
       </CardContent>
+      <Sheet
+        open={!!openRow}
+        onOpenChange={(o) => { if (!o) setOpenId(null) }}
+        title={shown?.name?.trim() || shown?.email || "Administrator"}
+        description={shown?.email}
+        bodyClassName="space-y-4"
+        footer={shown?.status === "active" ? (
+          <Button
+            variant="destructive"
+            className="h-10"
+            disabled={actionSaving || shown.id === user?.id}
+            onClick={() => setDeactivating(shown)}
+            title={shown.id === user?.id ? "Cannot deactivate yourself" : undefined}
+          >
+            <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />Deactivate
+          </Button>
+        ) : undefined}
+      >
+        {panelError ? (
+          <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{panelError}</p>
+        ) : null}
+        {shown ? (
+          <dl className="grid grid-cols-[8rem_1fr] items-center gap-x-4 gap-y-3 text-sm">
+            <dt className="text-muted-foreground">Status</dt>
+            <dd>{formatAdminStatus(shown.status)}</dd>
+            <dt className="text-muted-foreground">Role</dt>
+            <dd>
+              {shown.status === "active" && shown.id !== user?.id ? (
+                <select
+                  aria-label={`Role for ${shown.email}`}
+                  value={ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"}
+                  disabled={actionSaving}
+                  onChange={(e) => void handleRole(shown.id, e.target.value)}
+                  className="h-10 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {ASSIGNABLE_ROLES.map((x) => (
+                    <option key={x} value={x}>
+                      {formatAdminRole(x)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                formatAdminRole(shown.role)
+              )}
+            </dd>
+          </dl>
+        ) : null}
+      </Sheet>
       <AlertDialog open={!!deactivating} onOpenChange={(o) => { if (!o) setDeactivating(null) }}>
         <AlertDialogContent>
           <AlertDialogHeader>

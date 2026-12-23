@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { usePermissions } from "@/lib/permissions"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { DetailRow, ErrorBanner, FinanceStatusBadge, NoticeBanner, VerifiedBadge } from "./finance-ui"
 import { fapi, formatDateTime, formatMoney, jsonBody, kindLabel, type PayoutRow } from "./finance-lib"
@@ -58,7 +59,7 @@ function ReferenceDialog({ open, onOpenChange, busy, error, onConfirm }: {
   )
 }
 
-/** Payout detail dialog: amounts, audited reveal of the destination, method verification, decisions. */
+/** Payout record sheet: amounts, audited reveal of the destination, method verification, decisions. */
 export function PayoutPanel({ payout, role, onClose, onChanged }: {
   payout: PayoutRow | null; role?: string | null; onClose: () => void; onChanged: () => void
 }) {
@@ -73,8 +74,8 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
 
   useEffect(() => { setReveal(null); setError(null); setNotice(null); setDialog(null) }, [payout?.id])
 
-  if (!payout) return null
-  const p = payout
+  const p = useLastValue(payout)
+  if (!p) return null
   const open = p.status === "requested" || p.status === "approved"
 
   const showDetails = async () => {
@@ -107,14 +108,22 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
 
   return (
     <>
-      <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle className="flex flex-wrap items-center gap-3">
-              Payout <FinanceStatusBadge status={p.status} />
-            </DialogTitle>
-            <DialogDescription>Requested {formatDateTime(p.requested_at)}</DialogDescription>
-          </DialogHeader>
+      <Sheet
+        open={Boolean(payout)}
+        onOpenChange={(o) => { if (!o) onClose() }}
+        title={<span className="flex flex-wrap items-center gap-3">Payout <FinanceStatusBadge status={p.status} /></span>}
+        description={`Requested ${formatDateTime(p.requested_at)}`}
+        footer={act && open ? (
+          <>
+            <Button variant="destructive" className="h-10" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
+            {p.status === "requested" && (
+              <Button variant="outline" className="h-10" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
+            )}
+            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
+          </>
+        ) : null}
+      >
+        <div className="space-y-4">
 
           <NoticeBanner message={notice} />
           <ErrorBanner message={dialog ? null : error} />
@@ -178,20 +187,9 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
             </div>
           )}
 
-          {act && open && (
-            <DialogFooter className="gap-2 sm:justify-end">
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button variant="destructive" className="h-10" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
-                {p.status === "requested" && (
-                  <Button variant="outline" className="h-10" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
-                )}
-                <Button className="h-10 bg-primary text-primary-foreground" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
-              </div>
-            </DialogFooter>
-          )}
           {!act && <p className="text-xs text-muted-foreground">Your role can view payouts but not act on them.</p>}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </Sheet>
 
       <ReferenceDialog
         open={dialog === "paid"}

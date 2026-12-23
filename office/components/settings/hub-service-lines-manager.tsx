@@ -16,17 +16,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Skeleton } from "@/components/ui/skeleton"
 import { officeFetch } from "@/lib/api-client"
 import { uploadHubServiceLineIcon } from "@/lib/upload-hub-assets"
-import { Pencil, Plus, Loader2, Store } from "lucide-react"
+import { Plus, Loader2, Store } from "lucide-react"
 
 export type HubServiceLine = {
   id: string
@@ -397,12 +392,11 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                   <TableHead>Title</TableHead>
                   <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">Description</TableHead>
                   <TableHead className="w-[56px]">Icon</TableHead>
-                  <TableHead className="w-[88px] text-right">Edit</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {lines.map((row) => (
-                  <TableRow key={row.id}>
+                  <RecordRow key={row.id} onOpen={() => { if (!listRefreshing) openEdit(row) }}>
                     <TableCell>
                       <Switch
                         checked={row.is_enabled}
@@ -422,20 +416,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="size-10"
-                        aria-label={`Edit ${row.title}`}
-                        disabled={listRefreshing}
-                        onClick={() => openEdit(row)}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -446,41 +427,31 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           <EmptyState icon={Store} title="No hub service lines yet" hint="Add a line to show a tile on the customer Home screen." />
         ) : null}
 
-        <Dialog open={editOpen} onOpenChange={(o) => !o && closeDialogs()}>
-          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Edit hub service line</DialogTitle>
-            </DialogHeader>
-            {formFields}
-            {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
-            <DialogFooter className="gap-2 sm:space-x-0">
+        <Sheet
+          open={editOpen || addOpen}
+          onOpenChange={(o) => !o && closeDialogs()}
+          title={addOpen ? "Add hub service line" : "Edit hub service line"}
+          bodyClassName="space-y-4"
+          footer={
+            <>
               <Button type="button" variant="outline" className="h-10" onClick={closeDialogs}>
                 Cancel
               </Button>
-              <Button type="button" className="h-10" onClick={() => void saveEdit()} disabled={saving}>
-                {saving ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={addOpen} onOpenChange={(o) => !o && closeDialogs()}>
-          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Add hub service line</DialogTitle>
-            </DialogHeader>
-            {formFields}
-            {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
-            <DialogFooter className="gap-2 sm:space-x-0">
-              <Button type="button" variant="outline" className="h-10" onClick={closeDialogs}>
-                Cancel
-              </Button>
-              <Button type="button" className="h-10" onClick={() => void saveAdd()} disabled={saving}>
-                {saving ? "Creating…" : "Create"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              {addOpen ? (
+                <Button type="button" className="h-10" onClick={() => void saveAdd()} disabled={saving}>
+                  {saving ? "Creating…" : "Create"}
+                </Button>
+              ) : (
+                <Button type="button" className="h-10" onClick={() => void saveEdit()} disabled={saving}>
+                  {saving ? "Saving…" : "Save"}
+                </Button>
+              )}
+            </>
+          }
+        >
+          {formFields}
+          {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
+        </Sheet>
       </CardContent>
     </Card>
   )

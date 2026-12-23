@@ -21,6 +21,8 @@ import { SlaChip } from "@/components/office/sla-chip"
 import { SavedViews, type ViewFilters } from "@/components/office/saved-views"
 import { usePermissions } from "@/lib/permissions"
 import { refreshQueues } from "@/lib/office-queues"
+import { RecordRow } from "@/components/office/record-row"
+import { MerchantRecord } from "@/components/merchants/merchant-record"
 
 const PAGE = 50
 const TABS = [
@@ -48,6 +50,9 @@ export default function MerchantsPage() {
   const canClaim = can("merchants.review")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  // applications in review need documents beside the decision, so they open the review page; the rest open in a sheet
+  const open = (m: MerchantRow) => (m.status === "in_review" ? router.push(`/merchants/${m.id}`) : setOpenId(m.id))
 
   useEffect(() => {
     const t = setTimeout(() => { setQ(search.trim()); setOffset(0) }, 300)
@@ -156,13 +161,7 @@ export default function MerchantsPage() {
                   </TableRow>
                 ))}
                 {rows.map((m) => (
-                  <TableRow
-                    key={m.id}
-                    tabIndex={0}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/merchants/${m.id}`)}
-                    onKeyDown={(e) => { if (e.key === "Enter") router.push(`/merchants/${m.id}`) }}
-                  >
+                  <RecordRow key={m.id} onOpen={() => open(m)}>
                     <TableCell>
                       <div className="font-medium" title={m.display_name}>{m.display_name}</div>
                       <div className="text-xs capitalize text-muted-foreground">{m.type}</div>
@@ -177,7 +176,7 @@ export default function MerchantsPage() {
                         ? <OwnerCell owner={m.owner ?? null} claimUrl={`/api/admin/merchants/${m.id}/claim`} canClaim={canClaim} onChanged={changed} onError={setError} />
                         : m.office_managed ? <span className="rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">Office-managed</span> : m.owner_team ? <span className="text-xs capitalize text-muted-foreground">{m.owner_team}</span> : <span className="text-muted-foreground">-</span>}
                     </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -199,6 +198,7 @@ export default function MerchantsPage() {
           </div>
         </div>
       </div>
+      <MerchantRecord variant="sheet" id={openId} onClose={() => setOpenId(null)} onChanged={changed} />
     </OfficeDashboardLayout>
   )
 }

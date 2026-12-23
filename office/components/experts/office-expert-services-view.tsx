@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -307,12 +308,11 @@ export function OfficeExpertServicesView() {
                   <TableHead>Pricing</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Availability</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {services.map((s) => (
-                  <TableRow key={s.id}>
+                  <RecordRow key={s.id} onOpen={() => openEdit(s)}>
                     <TableCell className="font-medium">
                       {s.expert_profile?.display_name ?? "-"}
                       {s.expert_profile?.slug ? (
@@ -339,30 +339,37 @@ export function OfficeExpertServicesView() {
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" className="h-10" aria-label={`Edit ${s.title}`} onClick={() => openEdit(s)}>
-                        Edit
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
           )}
         </Card>
 
-        <Dialog
+        <Sheet
           open={dialogOpen}
           onOpenChange={(o) => {
             setDialogOpen(o)
             if (!o) resetForm()
           }}
+          size="lg"
+          title={activeServiceId ? "Edit expert service" : "New expert service"}
+          footer={
+            <>
+              {activeServiceId && activeProfileId ? (
+                <Button type="button" variant="destructive" className="mr-auto h-10" onClick={() => setConfirmDelete(true)}>
+                  Delete service
+                </Button>
+              ) : null}
+              <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)}>
+                Close
+              </Button>
+              <Button type="button" className="h-10" onClick={() => void submitDetails()} disabled={saving}>
+                {saving ? "Saving..." : activeServiceId ? "Save details" : "Create service"}
+              </Button>
+            </>
+          }
         >
-          <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{activeServiceId ? "Edit expert service" : "New expert service"}</DialogTitle>
-            </DialogHeader>
-
             <Tabs defaultValue="details" className="w-full">
               <TabsList className="grid h-auto w-full grid-cols-2">
                 <TabsTrigger value="details">Details &amp; pricing</TabsTrigger>
@@ -556,25 +563,7 @@ export function OfficeExpertServicesView() {
             </Tabs>
 
             {formError ? <p className="text-sm text-destructive-text" role="alert">{formError}</p> : null}
-            <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-              <div>
-                {activeServiceId && activeProfileId ? (
-                  <Button type="button" variant="destructive" className="h-10" onClick={() => setConfirmDelete(true)}>
-                    Delete service
-                  </Button>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)}>
-                  Close
-                </Button>
-                <Button type="button" className="h-10" onClick={() => void submitDetails()} disabled={saving}>
-                  {saving ? "Saving..." : activeServiceId ? "Save details" : "Create service"}
-                </Button>
-              </div>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        </Sheet>
 
         <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <AlertDialogContent>

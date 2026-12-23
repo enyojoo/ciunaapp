@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { EmptyState } from "@/components/office/empty-state"
 import { ErrorBanner, MerchantSearch, Pill, type MerchantHit } from "./finance-ui"
 import { CURRENCIES, fapi, formatMoney, jsonBody } from "./finance-lib"
@@ -47,12 +48,19 @@ function PlanDialog({ open, plan, onOpenChange, onSaved }: { open: boolean; plan
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{plan ? "Edit plan" : "New plan"}</DialogTitle>
-          <DialogDescription>A plan sets a commission percent for the merchants assigned to it. A merchant-specific rule still overrides it.</DialogDescription>
-        </DialogHeader>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={plan ? "Edit plan" : "New plan"}
+      description="A plan sets a commission percent for the merchants assigned to it. A merchant-specific rule still overrides it."
+      bodyClassName="space-y-4"
+      footer={
+        <>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button className="bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save plan"}</Button>
+        </>
+      }
+    >
         <div className="space-y-4">
           <div className="space-y-1.5"><Label htmlFor="plan-name">Name</Label><Input id="plan-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -70,12 +78,7 @@ function PlanDialog({ open, plan, onOpenChange, onSaved }: { open: boolean; plan
           <label className="flex items-center gap-2 text-sm"><Switch checked={active} onCheckedChange={setActive} aria-label="Active" /> Active (inactive plans are ignored when computing fees)</label>
         </div>
         <ErrorBanner message={error} />
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button className="bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save plan"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </Sheet>
   )
 }
 
@@ -158,14 +161,14 @@ export function PlansTab({ plans, onChanged, onError, onNotice }: { plans: PlanR
           <TableBody>
             {plans.length === 0 && <TableRow className="hover:bg-transparent"><TableCell colSpan={6} className="p-0"><EmptyState icon={Layers} title="No plans yet" hint="Create a plan to give a group of merchants the same commission." /></TableCell></TableRow>}
             {plans.map((p) => (
-              <TableRow key={p.id} className={p.active ? undefined : "opacity-60"}>
+              <RecordRow key={p.id} className={p.active ? undefined : "opacity-60"} onOpen={() => { setEditing(p); setOpen(true) }}>
                 <TableCell className="font-medium" title={p.name}>{p.name}</TableCell>
                 <TableCell className="text-right tabular-nums">{p.commission_percent !== null ? `${Number(p.commission_percent)}%` : "-"}</TableCell>
                 <TableCell className="text-right tabular-nums">{Number(p.monthly_fee) > 0 ? formatMoney(p.monthly_fee, p.currency) : "-"}</TableCell>
                 <TableCell><Pill className="whitespace-nowrap bg-neutral-surface text-neutral-text">Not billed yet</Pill></TableCell>
                 <TableCell>{p.active ? <Pill className="bg-success-surface text-success-text">Active</Pill> : <Pill className="bg-neutral-surface text-neutral-text">Inactive</Pill>}</TableCell>
                 <TableCell className="text-right"><Button variant="ghost" size="icon" className="size-10" aria-label={`Edit plan: ${p.name}`} onClick={() => { setEditing(p); setOpen(true) }}><Pencil className="h-4 w-4" aria-hidden /></Button></TableCell>
-              </TableRow>
+              </RecordRow>
             ))}
           </TableBody>
         </Table>

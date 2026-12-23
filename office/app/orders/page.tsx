@@ -13,6 +13,10 @@ import { EmptyState } from "@/components/office/empty-state"
 import { formatDateTime } from "@/components/merchants/merchant-lib"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { officeFetch } from "@/lib/api-client"
+import Link from "next/link"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { DetailRow } from "@/components/finance/finance-ui"
 
 type AssistantRequest = {
   id: string
@@ -41,6 +45,8 @@ export default function OfficeOrdersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<"all" | "assistant" | "experts">("all")
+  const [openRow, setOpenRow] = useState<InboundRow | null>(null)
+  const shown = useLastValue(openRow)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -154,7 +160,7 @@ export default function OfficeOrdersPage() {
               </TableHeader>
               <TableBody>
                 {filtered.map((r) => (
-                  <TableRow key={`${r.kind}-${r.id}`}>
+                  <RecordRow key={`${r.kind}-${r.id}`} onOpen={() => setOpenRow(r)}>
                     <TableCell>
                       <Badge variant="secondary" className="capitalize">{r.service_line}</Badge>
                     </TableCell>
@@ -162,13 +168,34 @@ export default function OfficeOrdersPage() {
                     <TableCell className="max-w-md truncate" title={r.title}>{r.title}</TableCell>
                     <TableCell className="capitalize">{r.status.replace(/_/g, " ")}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
           )}
         </Card>
       </div>
+      <Sheet
+        open={Boolean(openRow)}
+        onOpenChange={(o) => { if (!o) setOpenRow(null) }}
+        title={shown?.kind === "assistant" ? "Assistant request" : "Expert booking"}
+        description={shown ? formatDateTime(shown.created_at) : undefined}
+        footer={shown ? (
+          <Button asChild variant="outline">
+            <Link href={shown.kind === "assistant" ? "/assistant" : "/bookings"}>{shown.kind === "assistant" ? "Open in Assistant" : "Open in Bookings"}</Link>
+          </Button>
+        ) : null}
+      >
+        {shown && (
+          <dl className="divide-y">
+            <DetailRow label="Status"><span className="capitalize">{shown.status.replace(/_/g, " ")}</span></DetailRow>
+            <DetailRow label="Service line"><span className="capitalize">{shown.service_line}</span></DetailRow>
+            <DetailRow label="Summary"><span className="whitespace-pre-wrap">{shown.title}</span></DetailRow>
+            <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id || "-"}</span></DetailRow>
+            <DetailRow label="ID"><span className="break-all font-mono text-xs">{shown.id}</span></DetailRow>
+          </dl>
+        )}
+      </Sheet>
     </OfficeDashboardLayout>
   )
 }

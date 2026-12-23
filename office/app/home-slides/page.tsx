@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Images, Plus, Trash2 } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { PageHeader } from "@/components/office/page-header"
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Card } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Sheet, useLastValue } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
+import { EmptyState } from "@/components/office/empty-state"
 import { supabase } from "@/lib/supabase"
 import { usePermissions } from "@/lib/permissions"
 
@@ -33,6 +38,9 @@ export default function HomeSlidesPage() {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
+  const [openId, setOpenId] = useState<string | null>(null)
+  const openIndex = (slides || []).findIndex((s) => s.id === openId)
+  const shown = useLastValue(openIndex >= 0 ? (slides as Slide[])[openIndex] : null)
   const load = useCallback(async () => {
     const { data } = await supabase.from("system_settings").select("value").eq("key", KEY).maybeSingle()
     try {
@@ -55,6 +63,12 @@ export default function HomeSlidesPage() {
       ;[list[i], list[j]] = [list[j], list[i]]
       return list
     })
+
+  const add = () => {
+    const slide = blank()
+    setSlides((cur) => [...(cur || []), slide])
+    setOpenId(slide.id)
+  }
 
   const save = async () => {
     const list = slides || []
@@ -85,39 +99,74 @@ export default function HomeSlidesPage() {
           <Skeleton className="h-40 w-full" />
         ) : (
           <div className="space-y-4">
-            {slides.map((s, i) => (
-              <div key={s.id} className="space-y-3 rounded-lg border bg-card p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Switch checked={s.active} onCheckedChange={(v) => edit(i, { active: v })} aria-label="Active" />
-                    <span className="text-sm font-medium">Slide {i + 1}</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <Button variant="outline" size="icon" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
-                    <Button variant="outline" size="icon" aria-label="Move down" disabled={i === slides.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
-                    <Button variant="outline" size="icon" aria-label="Delete slide" onClick={() => setSlides(slides.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                </div>
-                <div className="grid gap-3 md:grid-cols-2">
+            <Card className="gap-0 overflow-hidden py-0">
+              {slides.length === 0 ? (
+                <EmptyState icon={Images} title="No slides" hint="The app shows its built-in three until you add one." />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-16">Order</TableHead>
+                      <TableHead>Headline</TableHead>
+                      <TableHead>Opens</TableHead>
+                      <TableHead className="w-20">Active</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {slides.map((s, i) => (
+                      <RecordRow key={s.id} onOpen={() => setOpenId(s.id)}>
+                        <TableCell className="tabular-nums">{i + 1}</TableCell>
+                        <TableCell className="max-w-[24rem] truncate font-medium">{s.title.en || <span className="text-muted-foreground">No headline yet</span>}</TableCell>
+                        <TableCell className="text-muted-foreground">{s.href || "Nothing"}</TableCell>
+                        <TableCell>
+                          <Switch checked={s.active} onCheckedChange={(v) => edit(i, { active: v })} aria-label={`Slide ${i + 1} active`} />
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end gap-1">
+                            <Button variant="outline" size="icon" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
+                            <Button variant="outline" size="icon" aria-label="Move down" disabled={i === slides.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
+                            <Button variant="outline" size="icon" aria-label="Delete slide" onClick={() => setSlides(slides.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                          </div>
+                        </TableCell>
+                      </RecordRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </Card>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" disabled={slides.length >= 6} onClick={add}><Plus className="mr-1.5 h-4 w-4" />Add slide</Button>
+              <Button disabled={saving} onClick={() => void save()}>{saving ? "Saving…" : "Save"}</Button>
+              {msg ? <span className={msg.ok ? "text-sm text-success-text" : "text-sm text-destructive-text"} role="status">{msg.text}</span> : null}
+            </div>
+            <Sheet
+              open={openIndex >= 0}
+              onOpenChange={(o) => { if (!o) setOpenId(null) }}
+              size="lg"
+              title={openIndex >= 0 ? `Slide ${openIndex + 1}` : "Slide"}
+              description="Changes are kept when you close this. Press Save on the page to publish them."
+              bodyClassName="space-y-3"
+              footer={<Button onClick={() => setOpenId(null)}>Done</Button>}
+            >
+              {shown ? (
+                <>
+                <div className="grid gap-3 sm:grid-cols-2">
                   {LANGS.map(([code, name]) => (
                     <div key={code} className="space-y-1.5 rounded-md border p-3">
                       <Label>{name}{code === "en" ? " (required)" : ""}</Label>
-                      <Input placeholder="Headline" value={s.title[code] || ""} onChange={(e) => edit(i, { title: { ...s.title, [code]: e.target.value } })} maxLength={60} />
-                      <Input placeholder="One line" value={s.body[code] || ""} onChange={(e) => edit(i, { body: { ...s.body, [code]: e.target.value } })} maxLength={90} />
+                      <Input aria-label={`${name} headline`} placeholder="Headline" value={shown.title[code] || ""} onChange={(e) => edit(openIndex, { title: { ...shown.title, [code]: e.target.value } })} maxLength={60} />
+                      <Input aria-label={`${name} line`} placeholder="One line" value={shown.body[code] || ""} onChange={(e) => edit(openIndex, { body: { ...shown.body, [code]: e.target.value } })} maxLength={90} />
                     </div>
                   ))}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Opens (optional app path, e.g. /referrals or /hub/food)</Label>
-                  <Input value={s.href || ""} onChange={(e) => edit(i, { href: e.target.value })} />
+                  <Label htmlFor="slide-href">Opens (optional app path, e.g. /referrals or /hub/food)</Label>
+                  <Input id="slide-href" value={shown.href || ""} onChange={(e) => edit(openIndex, { href: e.target.value })} />
                 </div>
-              </div>
-            ))}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="outline" disabled={slides.length >= 6} onClick={() => setSlides([...slides, blank()])}><Plus className="mr-1.5 h-4 w-4" />Add slide</Button>
-              <Button disabled={saving} onClick={() => void save()}>{saving ? "Saving…" : "Save"}</Button>
-              {msg ? <span className={msg.ok ? "text-sm text-green-700" : "text-sm text-red-700"} role="status">{msg.text}</span> : null}
-            </div>
+                </>
+              ) : null}
+            </Sheet>
           </div>
         )}
       </div>

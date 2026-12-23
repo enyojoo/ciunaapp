@@ -1,5 +1,7 @@
 "use client"
 
+import { Sheet } from "@/components/ui/sheet"
+import { RecordRow } from "@/components/office/record-row"
 import { useMemo, useState } from "react"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,11 +10,11 @@ import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/office/empty-state"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
-import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, MoreHorizontal, Edit, Pause, Trash2, Loader2, X, TrendingUp } from "lucide-react"
+import { Plus, MoreHorizontal, Edit, Pause, Trash2, Loader2, TrendingUp } from "lucide-react"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { officeDataStore } from "@/lib/office-data-store"
 import { OfficeRatesTabSkeleton } from "@/components/office-rates-skeleton"
@@ -401,7 +403,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </TableHeader>
               <TableBody>
                 {currencies.map((currency: any) => (
-                  <TableRow key={currency.id}>
+                  <RecordRow key={currency.id} onOpen={() => handleEditRates(currency)}>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <div dangerouslySetInnerHTML={{ __html: currency.flag_svg }} />
@@ -442,7 +444,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
-                  </TableRow>
+                  </RecordRow>
                 ))}
               </TableBody>
             </Table>
@@ -476,16 +478,37 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </AlertDialogContent>
             </AlertDialog>
 
-            {/* Edit Rates Dialog */}
-            <Dialog open={isEditingRates} onOpenChange={setIsEditingRates}>
-          <DialogContent
-            hideClose
-            className="max-w-4xl max-h-[92dvh] overflow-y-auto [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
-          >
-            <DialogHeader className="flex flex-row flex-nowrap items-center gap-3 space-y-0 overflow-x-auto border-b pb-4 text-left [scrollbar-width:thin]">
-              <DialogTitle className="m-0 min-w-0 flex-1 truncate text-base font-semibold leading-tight">
-                Edit exchange rates: {selectedCurrency?.name} ({selectedCurrency?.code})
-              </DialogTitle>
+            <Sheet
+              open={isEditingRates}
+              onOpenChange={setIsEditingRates}
+              size="xl"
+              title={`Edit exchange rates: ${selectedCurrency?.name ?? ""} (${selectedCurrency?.code ?? ""})`}
+              bodyClassName="space-y-6 [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
+              footer={
+                <>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditingRates(false)
+                    setReceiveCompletionTimer({ hours: 1, minutes: 0, seconds: 0 })
+                  }}
+                  disabled={saving}
+                  className="h-10"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSaveRates}
+                  className="h-10"
+                  disabled={saving}
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  Save changes
+                </Button>
+                </>
+              }
+            >
+              <div className="flex flex-wrap items-end gap-4 border-b pb-4">
               <div className="flex shrink-0 items-center gap-2">
                 <Checkbox
                   id="editCanSend"
@@ -568,13 +591,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   />
                 </div>
               </div>
-              <DialogClose className="shrink-0 rounded-sm p-1.5 text-muted-foreground opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-neutral-surface focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                <X className="h-4 w-4" />
-                <span className="sr-only">Close</span>
-              </DialogClose>
-            </DialogHeader>
-            <div className="space-y-6">
-              <div className="max-h-[400px] overflow-y-auto space-y-4 pr-2">
+              </div>
+              <div className="space-y-4">
                 {getCurrencyRates(selectedCurrency?.code || "").map((rate: any) => (
                   <div key={rate.to_currency} className="office-panel-card">
                     <div className="flex items-center gap-2 text-lg font-medium">
@@ -735,30 +753,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 ))}
               </div>
 
-              <div className="flex justify-end gap-2 pt-4 border-t">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setIsEditingRates(false)
-                    setReceiveCompletionTimer({ hours: 1, minutes: 0, seconds: 0 })
-                  }}
-                  disabled={saving}
-                  className="h-10"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleSaveRates}
-                  className="h-10"
-                  disabled={saving}
-                >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  Save changes
-                </Button>
-              </div>
-            </div>
-            </DialogContent>
-            </Dialog>
+            </Sheet>
           </>
         )}
       </CardContent>
