@@ -1,4 +1,4 @@
-<!-- @dsCard group="Office" height=820 width=1300 subtitle="Roles and permissions with region scope; hidden, not disabled, when not allowed" -->
+<!-- @dsCard group="Office" height=1680 width=1300 subtitle="Roles and permissions with region scope; hidden, not disabled, when not allowed" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OfficeRoles — preview</title></head><body>
 <div id="root"></div>
@@ -42,10 +42,14 @@ var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return 
 var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
 
 var Y = h(C.Icon, { name: 'check', size: 16, stroke: 2.5, style: { color: 'var(--success)' } }), N = h('span', { style: { color: 'var(--ink-3)' } }, '–');
-mount(OShell('Roles', 'Roles', [h(C.Button, { key: 'i', size: 'sm', icon: 'plus' }, 'Invite staff')],
+mount(D(null, { display: 'flex', flexDirection: 'column', gap: 24 },
+ OShell('Roles', 'Roles', [h(C.Button, { key: 'i', size: 'sm', icon: 'plus' }, 'Invite staff')],
  D(null, { display: 'flex', gap: 8 }, Tabs(['Staff', 'Permissions'], 'Staff')),
  Split(D(null, { flex: 1.3, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'n', label: 'Staff' }, { key: 'r', label: 'Role' }, { key: 'g', label: 'Region scope' }, { key: 'a', label: 'Last active' }, { key: 's', label: 'Status' }], rows: [{ n: 'Anna K.', r: 'Compliance', g: 'Russia', a: '4 min ago', s: h(C.StatusBadge, null, 'Live') }, { n: 'Ivan S.', r: 'Finance', g: 'All regions', a: '1 h ago', s: h(C.StatusBadge, null, 'Live') }, { n: 'Olga P.', r: 'Support', g: 'Russia', a: '3 h ago', s: h(C.StatusBadge, null, 'Live') }, { n: 'Daniel O.', r: 'Ops', g: 'Kazakhstan', a: 'Never', s: h(C.StatusBadge, null, 'Pending') }] })),
-  D('cn-panel', { flex: 1, gap: 12 }, PanelH('Anna K.', h(C.StatusBadge, null, 'Live')), D('cn-row-meta', null, 'anna@ciuna.com · last active 4 min ago'), h(C.Group, null, h(C.ListRow, { title: 'Role', value: 'Compliance', chevron: false }), h(C.ListRow, { title: 'Region scope', value: 'Russia only', chevron: false }), h(C.ListRow, { title: 'Two-step code', badge: h(C.StatusBadge, null, 'Verified'), chevron: false })), h(C.Group, { title: 'Regions' }, h(C.ListRow, { flag: 'RU', title: 'Russia', trail: Toggle(true), chevron: false }), h(C.ListRow, { flag: 'KZ', title: 'Kazakhstan', trail: Toggle(false), chevron: false }), h(C.ListRow, { flag: 'UZ', title: 'Uzbekistan', trail: Toggle(false), chevron: false }))))));
+  D('cn-panel', { flex: 1, gap: 12 }, PanelH('Anna K.', h(C.StatusBadge, null, 'Live')), D('cn-row-meta', null, 'anna@ciuna.com · last active 4 min ago'), h(C.Group, null, h(C.ListRow, { title: 'Role', value: 'Compliance', chevron: false }), h(C.ListRow, { title: 'Region scope', value: 'Russia only', chevron: false }), h(C.ListRow, { title: 'Two-step code', badge: h(C.StatusBadge, null, 'Verified'), chevron: false })), h(C.Group, { title: 'Regions' }, h(C.ListRow, { flag: 'RU', title: 'Russia', trail: Toggle(true), chevron: false }), h(C.ListRow, { flag: 'KZ', title: 'Kazakhstan', trail: Toggle(false), chevron: false }), h(C.ListRow, { flag: 'UZ', title: 'Uzbekistan', trail: Toggle(false), chevron: false }))))),
+ OShell('Roles', 'Roles', [],
+ D(null, { display: 'flex', gap: 8 }, Tabs(['Staff', 'Permissions'], 'Permissions')),
+ D(null, { minWidth: 0 }, h(C.Table, { cols: [{ key: 'p', label: 'Permission' }, { key: 'a', label: 'Ops' }, { key: 'b', label: 'Support' }, { key: 'c', label: 'Finance' }, { key: 'd', label: 'Compliance' }, { key: 'e', label: 'Super admin' }], rows: [{ p: 'View queues', a: Y, b: Y, c: Y, d: Y, e: Y }, { p: 'Approve merchants', a: Y, b: N, c: N, d: Y, e: Y }, { p: 'Refund orders', a: N, b: Y, c: Y, d: N, e: Y }, { p: 'Approve rates', a: N, b: N, c: Y, d: N, e: Y }, { p: 'Release held transfers', a: N, b: N, c: N, d: Y, e: Y }, { p: 'Edit settings', a: N, b: N, c: N, d: N, e: Y }] })))));
 
 </script>
 </body></html>
