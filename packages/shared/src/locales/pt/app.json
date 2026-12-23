@@ -1618,7 +1618,10 @@
       "PICKUP_UNAVAILABLE": "Este ponto de retirada não está disponível. Escolha outra forma de receber seu pedido.",
       "PICKUP_POINT_INACTIVE": "Este ponto de retirada não está disponível. Escolha outra forma de receber seu pedido.",
       "ADDRESS_REQUIRED": "Informe a rua, o número e o apartamento para o vendedor organizar a entrega.",
-      "RATE_LIMITED": "Muitas tentativas. Espere um minuto e tente de novo."
+      "RATE_LIMITED": "Muitas tentativas. Espere um minuto e tente de novo.",
+      "OPTION_REQUIRED": "Primeiro escolha as opções obrigatórias.",
+      "OPTION_UNAVAILABLE": "Uma das opções escolhidas não está mais disponível. Escolha novamente.",
+      "OPTIONS_INVALID": "Essas opções não podem ser pedidas juntas. Escolha novamente."
     },
     "events": {
       "created": "Aguardando pagamento",
@@ -2150,7 +2153,9 @@
     "quietFrom": "De",
     "quietUntil": "Até",
     "earlier": "Mais cedo",
-    "later": "Mais tarde"
+    "later": "Mais tarde",
+    "announcements": "Comunicados",
+    "announcementsHint": "Novidades da Ciuna sobre o serviço"
   },
   "share": {
     "aria": "Compartilhar",
@@ -2335,5 +2340,106 @@
   },
   "picker": {
     "search": "Pesquisar"
+  },
+  "options": {
+    "required": "Obrigatório",
+    "optional": "Opcional",
+    "chooseOne": "Escolha 1",
+    "chooseUpTo": "Escolha até {{count}}",
+    "pickOne": "Escolha: {{name}}",
+    "unavailable": "Indisponível",
+    "choose": "Escolher opções"
+  },
+  "dispute": {
+    "title": "Contestação",
+    "open": "Contestar este pedido",
+    "hint": "Se algo deu errado, nossa equipe vai analisar",
+    "until": "Possível até {{date}}",
+    "lead": "A Ciuna analisa cada contestação e responde aqui. Só pode haver uma contestação aberta por pedido.",
+    "what": "O que aconteceu",
+    "submit": "Enviar contestação",
+    "sent": "Contestação enviada",
+    "raisedOn": "Aberta em {{date}}",
+    "answer": "Resposta da Ciuna",
+    "waiting": "Vamos responder aqui.",
+    "status": {
+      "open": "Enviada",
+      "under_review": "Em análise",
+      "resolved": "Resolvida",
+      "rejected": "Recusada"
+    },
+    "reasons": {
+      "not_received": "Não recebi",
+      "not_as_described": "Diferente da descrição",
+      "damaged": "Chegou danificado",
+      "wrong_item": "Item errado",
+      "service_not_provided": "O serviço não foi prestado",
+      "other": "Outro motivo"
+    },
+    "errors": {
+      "DISPUTE_REASON_REQUIRED": "Escolha um motivo.",
+      "DISPUTE_MESSAGE_REQUIRED": "Descreva o que aconteceu (pelo menos 5 caracteres).",
+      "DISPUTE_WINDOW_CLOSED": "O prazo para contestar este pedido já passou.",
+      "DISPUTE_NOT_ALLOWED": "Este pedido não pode ser contestado.",
+      "DISPUTE_ALREADY_OPEN": "Já existe uma contestação aberta neste pedido.",
+      "FEATURE_NOT_ENABLED": "Contestações ainda não estão disponíveis. Fale com o suporte.",
+      "RATE_LIMITED": "Muitas tentativas. Espere alguns minutos.",
+      "generic": "Não foi possível enviar. Tente novamente."
+    }
+  },
+  "addresses": {
+    "title": "Endereços de entrega",
+    "saved": "Endereços salvos",
+    "empty": "Nenhum endereço salvo",
+    "emptyBody": "Salve um endereço e escolha-o na hora de pagar.",
+    "add": "Adicionar endereço",
+    "edit": "Editar endereço",
+    "save": "Salvar endereço",
+    "delete": "Excluir endereço",
+    "deleteTitle": "Excluir este endereço?",
+    "cancel": "Cancelar",
+    "label": "Nome do endereço",
+    "labelHint": "Casa, Trabalho",
+    "addressLine": "Rua, número, apartamento",
+    "city": "Cidade",
+    "district": "Bairro",
+    "recipientName": "Nome do destinatário",
+    "phone": "Telefone",
+    "note": "Observação para a entrega",
+    "makeDefault": "Usar como padrão",
+    "default": "Padrão",
+    "savedToast": "Endereço salvo",
+    "deletedToast": "Endereço excluído",
+    "errors": {
+      "ADDRESS_REQUIRED": "Informe a rua, o número e o apartamento.",
+      "PHONE_REQUIRED": "Informe um número de telefone.",
+      "ADDRESS_FIELD_TOO_LONG": "Um dos campos está longo demais.",
+      "TOO_MANY_ADDRESSES": "Você atingiu o limite de endereços. Exclua um para adicionar outro.",
+      "ADDRESS_IN_USE": "Este endereço está em um pedido e ainda não pode ser excluído.",
+      "ADDRESS_NOT_FOUND": "Este endereço não existe mais.",
+      "RATE_LIMITED": "Muitas tentativas. Espere um minuto.",
+      "generic": "Não foi possível salvar. Tente novamente."
+    }
+  },
+  "emailChange": {
+    "title": "Alterar e-mail",
+    "lead": "Você entra com {{email}}. Enviamos uma confirmação para o novo endereço; nada muda até você confirmar.",
+    "newEmail": "Novo e-mail",
+    "submit": "Enviar confirmação",
+    "sent": "Confira seu e-mail para confirmar",
+    "pendingTitle": "Aguardando confirmação",
+    "pendingBody": "Confirme a troca para {{email}} pelo e-mail enviado. Até lá, entre com o endereço atual.",
+    "formHint": "Enviamos os recibos aqui. Para alterar, salve ou cancele e toque no e-mail.",
+    "errors": {
+      "EMAIL_INVALID": "Informe um e-mail válido.",
+      "EMAIL_UNCHANGED": "Este já é o seu e-mail.",
+      "EMAIL_IN_USE": "Esse endereço pertence a outra conta.",
+      "EMAIL_CHANGE_FAILED": "Não foi possível iniciar a troca. Tente mais tarde.",
+      "EMAIL_CHANGE_UNAVAILABLE": "A troca de e-mail não está disponível. Fale com o suporte.",
+      "RATE_LIMITED": "Muitas tentativas. Tente daqui a uma hora.",
+      "NOT_ALLOWED": "Esta conta não pode alterar o e-mail aqui.",
+      "NETWORK": "Sem conexão. Tente novamente.",
+      "generic": "Não foi possível iniciar a troca. Tente novamente."
+    }
   }
 }

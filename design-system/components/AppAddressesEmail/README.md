@@ -1,0 +1,2 @@
+# AppAddressesEmail
+Account additions. Profile links to Delivery addresses (add, edit, delete, default; a new screen at /addresses) and checkout offers them as chips above the address field, filling the default into an empty one. Tapping the email starts a change: a confirmation goes to the new address and the profile says it is waiting. Notifications gains an Announcements switch. Each entry stays hidden when the API cannot serve it.

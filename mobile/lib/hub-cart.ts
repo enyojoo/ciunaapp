@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react"
+import type { OptionSelection } from "@ciuna/shared"
 import { fetchWithAuth } from "@/lib/api"
+import { cartLineId, productOptions, selectedOptions, selectionKey } from "@/lib/product-options"
 import type { HubCart, HubCartItem, HubProduct } from "@/lib/types"
 
 export interface HubCartClientState {
@@ -97,11 +99,11 @@ function mergeServerCart(server: HubCart, local: HubCart | null): HubCart {
   if (!local || local.vendor_id !== server.vendor_id) {
     return local ? local : { ...server, items: [] }
   }
-  const serverByProduct = new Map(server.items.map((i) => [i.hub_product_id, i]))
+  const serverByLine = new Map(server.items.map((i) => [cartLineId(i), i]))
   const items = local.items
     .filter((i) => i.quantity > 0)
     .map((i) => {
-      const s = serverByProduct.get(i.hub_product_id)
+      const s = serverByLine.get(cartLineId(i))
       if (!s) return i
       return { ...s, quantity: i.quantity, product: i.product ?? s.product }
     })
@@ -133,20 +135,26 @@ function cartWithQuantity(cart: HubCart, itemId: string, quantity: number): HubC
 
 function cartWithAddedProduct(
   cart: HubCart | null,
-  params: { vendorId: string; serviceLineSlug: "food" | "mart"; hubProductId: string; quantity: number; product?: HubProduct | null },
+  params: { vendorId: string; serviceLineSlug: "food" | "mart"; hubProductId: string; quantity: number; product?: HubProduct | null; options?: OptionSelection[] },
 ): HubCart {
+  // The same product with other picks is its own line.
+  const picks = params.options?.length
+    ? { option_selection: params.options, options: selectedOptions(productOptions(params.product), params.options) }
+    : {}
+  const line = cartLineId({ hub_product_id: params.hubProductId, option_selection: params.options })
   if (cart && cart.vendor_id === params.vendorId) {
-    const existing = cart.items.find((i) => i.hub_product_id === params.hubProductId)
+    const existing = cart.items.find((i) => cartLineId(i) === line)
     if (existing) {
       return {
         ...cart,
         items: cart.items.map((i) =>
-          i.hub_product_id === params.hubProductId ? { ...i, quantity: i.quantity + params.quantity } : i,
+          cartLineId(i) === line ? { ...i, quantity: i.quantity + params.quantity } : i,
         ),
       }
     }
     const item: HubCartItem = {
-      id: `optimistic:${params.hubProductId}`,
+      ...picks,
+      id: `optimistic:${line}`,
       cart_id: cart.id,
       hub_product_id: params.hubProductId,
       quantity: params.quantity,
@@ -163,7 +171,8 @@ function cartWithAddedProduct(
     status: "active",
     items: [
       {
-        id: `optimistic:${params.hubProductId}`,
+        ...picks,
+        id: `optimistic:${line}`,
         cart_id: `optimistic:cart:${params.vendorId}`,
         hub_product_id: params.hubProductId,
         quantity: params.quantity,
@@ -208,21 +217,21 @@ async function patchServerItem(itemId: string, quantity: number): Promise<HubCar
   return data.cart as HubCart
 }
 
-async function resolveServerItemId(vendorId: string, productId: string | undefined, knownId: string | null): Promise<string | null> {
+async function resolveServerItemId(vendorId: string, line: string | undefined, knownId: string | null): Promise<string | null> {
   if (knownId && !isOptimisticId(knownId)) return knownId
-  if (!productId) return null
+  if (!line) return null
   const live = getState(vendorId).cart
-  const fromLive = live?.items.find((i) => i.hub_product_id === productId)
+  const fromLive = live?.items.find((i) => cartLineId(i) === line)
   if (fromLive && !isOptimisticId(fromLive.id)) return fromLive.id
   const remote = await fetchVendorCart(vendorId)
-  return remote?.items.find((i) => i.hub_product_id === productId)?.id || null
+  return remote?.items.find((i) => cartLineId(i) === line)?.id || null
 }
 
 /** After a POST, make the server match whatever the user has done since (qty change or delete). */
 async function reconcilePostedCart(vendorId: string, lineSlug: "food" | "mart", server: HubCart) {
   const local = getState(vendorId).cart
   for (const serverItem of server.items) {
-    const localItem = local?.items.find((i) => i.hub_product_id === serverItem.hub_product_id)
+    const localItem = local?.items.find((i) => i.id === serverItem.id) ?? local?.items.find((i) => cartLineId(i) === cartLineId(serverItem))
     if (!localItem || localItem.quantity <= 0) {
       await deleteServerItem(serverItem.id)
     } else if (localItem.quantity !== serverItem.quantity) {
@@ -287,6 +296,7 @@ export async function addToHubCart(params: {
   hubProductId: string
   quantity?: number
   product?: HubProduct | null
+  options?: OptionSelection[]
 }): Promise<{ cart: HubCart; clearedVendorName?: string }> {
   const quantity = params.quantity ?? 1
   const snap = snapshotCarts(params.vendorId, params.serviceLineSlug)
@@ -304,6 +314,7 @@ export async function addToHubCart(params: {
           serviceLineSlug: params.serviceLineSlug,
           hubProductId: params.hubProductId,
           quantity,
+          ...(selectionKey(params.options) ? { options: params.options } : {}),
         }),
       })
       const data = await parseJson(res)
@@ -328,7 +339,8 @@ export async function updateHubCartItemQuantity(vendorId: string, itemId: string
   const lineSlug = current.service_line_slug
   const snap = snapshotCarts(vendorId, lineSlug)
   const optimistic = cartWithQuantity(current, itemId, quantity)
-  const productId = current.items.find((i) => i.id === itemId)?.hub_product_id
+  const target = current.items.find((i) => i.id === itemId)
+  const line = target ? cartLineId(target) : undefined
   const knownId = itemId && !isOptimisticId(itemId) ? itemId : null
   let staleCart = false
   beginWrite()
@@ -337,9 +349,9 @@ export async function updateHubCartItemQuantity(vendorId: string, itemId: string
   try {
     await enqueueWrite(vendorId, async () => {
       const live = getState(vendorId).cart
-      const liveItem = live?.items.find((i) => i.id === itemId) || live?.items.find((i) => i.hub_product_id === productId)
+      const liveItem = live?.items.find((i) => i.id === itemId) || live?.items.find((i) => cartLineId(i) === line)
       const want = liveItem ? liveItem.quantity : quantity
-      const id = await resolveServerItemId(vendorId, productId, knownId)
+      const id = await resolveServerItemId(vendorId, line, knownId)
       if (!id) return
       if (want <= 0) {
         await deleteServerItem(id)

@@ -148,6 +148,7 @@ export default function RootLayout() {
                       <Stack.Screen name="recipients/index" options={{ headerShown: true, title: t("recipients.title") }} />
                       <Stack.Screen name="recipients/form" options={{ headerShown: true, title: "" }} />
                       <Stack.Screen name="profile" options={{ headerShown: true, title: t("profile.title") }} />
+                      <Stack.Screen name="addresses" options={{ headerShown: true, title: t("addresses.title") }} />
                       <Stack.Screen name="verification/index" options={{ headerShown: true, title: t("verification.hubTitle") }} />
                       <Stack.Screen name="verification/check" options={{ headerShown: false }} />
                       <Stack.Screen name="verification/bitbanker" options={{ headerShown: false }} />

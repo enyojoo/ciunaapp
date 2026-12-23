@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import { ShoppingCart } from "lucide-react-native"
 import { hubCartItemCount, useHubCart, useHubCartByLine } from "@/lib/hub-cart"
-import { hubProductEffectivePrice } from "@/lib/money"
+import { cartUnitPrice } from "@/lib/product-options"
 import { hubCartPath } from "@/lib/hub"
 import { formatMoney } from "@/lib/money"
 import { colors, radius, shadows, type as typeSize } from "@/lib/theme"
@@ -31,7 +31,7 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
   const currency = cart.items.find((i) => i.product?.fixed_currency)?.product?.fixed_currency || ""
   const subtotal = cart.items.reduce((sum, i) => {
     if (!i.product || i.unavailable) return sum
-    return sum + hubProductEffectivePrice(i.product) * i.quantity
+    return sum + cartUnitPrice(i) * i.quantity
   }, 0)
 
   return (

@@ -1,0 +1,46 @@
+<!-- @dsCard group="Mobile" height=900 width=1800 subtitle="Customer app: saved addresses, checkout picker, email change and announcements" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AppAddressesEmail — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var Sc = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-scroll' }].concat(a)); };
+var Pad = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-pad', style: { display: 'flex', flexDirection: 'column', gap: 12 } }].concat(a)); };
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Mark = function (on, round) { return h('span', { 'aria-hidden': true, style: { width: 22, height: 22, flex: 'none', borderRadius: round ? 11 : 6, border: '1.5px solid ' + (on ? 'var(--ink)' : 'var(--ink-2)'), background: on ? 'var(--ink)' : 'transparent', color: 'var(--plate)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, on && h(C.Icon, { name: 'check', size: 13 })); };
+var Title = function (t, s) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }, h('b', { style: { fontSize: 17 } }, t), h('span', { className: 'cn-row-meta' }, s)); };
+
+var list = h(C.Phone, { label: 'Delivery addresses' },
+  h(C.Header, { title: 'Delivery addresses' }),
+  Sc(Pad(
+    h(C.Group, null,
+      h(C.ListRow, { icon: 'home', title: 'Home', meta: 'Tverskaya 10, apartment 4 · Moscow', badge: h(C.StatusBadge, { tone: 'neutral' }, 'Default') }),
+      h(C.ListRow, { icon: 'home', title: 'Work', meta: 'Leninsky Prospekt 30, office 512' })),
+    h(C.Button, { block: true, size: 'lg' }, 'Add address')
+  )));
+var checkout = h(C.Phone, { label: 'Checkout · pick a saved address' },
+  h(C.Header, { title: 'Checkout' }),
+  Sc(Pad(
+    h('b', null, 'Saved addresses'),
+    D(null, { display: 'flex', gap: 8 }, h(C.Chip, { selected: true }, 'Home'), h(C.Chip, null, 'Work')),
+    h(C.Field, { label: 'Delivery address', value: 'Tverskaya 10, apartment 4' }),
+    h(C.Field, { label: 'Phone', value: '+7 900 000 00 00' })
+  )),
+  h(C.StickyBar, null, h(C.Button, { block: true, size: 'lg' }, 'Continue to review')));
+var profile = h(C.Phone, { label: 'Profile · email change pending' },
+  h(C.Header, { title: 'Your profile' }),
+  Sc(Pad(
+    h(C.Group, null, h(C.ListRow, { title: 'Email', value: 'you@example.com' })),
+    D('cn-banner', null, h('div', null, h('b', null, 'Waiting for confirmation'), h('div', null, 'Confirm the change to new@example.com from the email we sent.'))),
+    h(C.Group, null, h(C.ListRow, { title: 'Delivery addresses', value: '2' }))
+  )));
+var Toggle = function (on) { return h('span', { className: 'cn-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': !!on }); };
+var notif = h(C.Phone, { label: 'Notifications · announcements' },
+  h(C.Header, { title: 'Notifications' }),
+  Sc(Pad(h(C.Group, null,
+    h(C.ListRow, { title: 'Orders', trail: Toggle(true), chevron: false }),
+    h(C.ListRow, { title: 'Announcements', meta: 'News from Ciuna about the service', trail: Toggle(true), chevron: false })))));
+ReactDOM.createRoot(document.getElementById('root')).render(Row3(list, checkout, profile, notif));
+</script>
+</body></html>

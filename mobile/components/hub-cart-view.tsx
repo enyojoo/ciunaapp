@@ -20,7 +20,8 @@ import { fetchWithAuth } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { hubCartCheckoutPath, hubLineHomePath, hubMarketplaceVendorPath } from "@/lib/hub"
 import { addToHubCart, refreshHubCartByLine, removeHubCartItem, updateHubCartItemQuantity, useHubCartByLine } from "@/lib/hub-cart"
-import { hubProductEffectivePrice, formatMoney } from "@/lib/money"
+import { formatMoney } from "@/lib/money"
+import { cartLineId, cartUnitPrice, optionsLabel } from "@/lib/product-options"
 import { SwipeRow } from "@/components/ui/swipe-row"
 import { colors, radius } from "@/lib/theme"
 import { Skeleton } from "@/components/ui"
@@ -37,7 +38,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
   const fingerprint = useMemo(() => {
     if (!cart) return ""
     return cart.items
-      .map((i) => `${i.hub_product_id}:${i.quantity}`)
+      .map((i) => `${cartLineId(i)}:${i.quantity}`)
       .sort()
       .join("|")
   }, [cart])
@@ -51,7 +52,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
   const minCurrency = cart?.vendor?.min_order_currency ?? null
   const unavailableItems = items.filter((i) => i.unavailable || !i.product)
   const currency = availableItems[0]?.product?.fixed_currency || ""
-  const subtotal = availableItems.reduce((sum, i) => sum + hubProductEffectivePrice(i.product!) * i.quantity, 0)
+  const subtotal = availableItems.reduce((sum, i) => sum + cartUnitPrice(i) * i.quantity, 0)
 
   // Informational only: pickup has no minimum, so checkout stays available; delivery is checked at checkout.
   const belowMin = minAmount != null && minCurrency === currency && subtotal < minAmount
@@ -87,7 +88,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
         showToast(t("hub.cart.removedItem", { defaultValue: "Removed from cart" }), "info", 5000, {
           label: t("hub.cart.undo", { defaultValue: "Undo" }),
           onPress: () => {
-            void addToHubCart({ vendorId: cart.vendor_id, serviceLineSlug: line, hubProductId: gone.hub_product_id, quantity: gone.quantity, product: gone.product }).catch(() => undefined)
+            void addToHubCart({ vendorId: cart.vendor_id, serviceLineSlug: line, hubProductId: gone.hub_product_id, quantity: gone.quantity, product: gone.product, options: gone.option_selection }).catch(() => undefined)
           },
         })
       })
@@ -205,7 +206,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
         ))}
         {availableItems.map((item) => {
           const product = item.product!
-          const unitPrice = hubProductEffectivePrice(product)
+          const unitPrice = cartUnitPrice(item)
           return (
             <SwipeRow key={item.id} rounded={radius.card} actions={[{ label: t("hub.cart.removeShort", { defaultValue: "Remove" }), icon: "trash", onPress: () => onRemove(item.id) }]}>
               <View style={styles.line}>
@@ -213,6 +214,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
                 {panel ? null : <View style={styles.thumb}>{product.image_url ? <Image source={{ uri: product.image_url }} style={styles.thumbImg} resizeMode="cover" /> : null}</View>}
                 <View style={styles.lineBody}>
                   <AppText variant="bodyStrong" numberOfLines={2}>{product.title}</AppText>
+                  {item.options?.length ? <AppText variant="meta" tone="muted" numberOfLines={2}>{optionsLabel(item.options)}</AppText> : null}
                   <AppText variant="meta" tone="muted" numeric>{formatMoney(unitPrice, product.fixed_currency)}</AppText>
                   <View style={styles.stepper}>
                     <Pressable

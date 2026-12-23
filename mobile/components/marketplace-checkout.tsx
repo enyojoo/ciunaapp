@@ -46,6 +46,10 @@ import { prefetchYooKassaWidgetScript } from "@/components/yookassa-checkout-wid
 import { startYooKassaPayment, resumeYooKassaPayment, isYooKassaNativeAvailable } from "@/lib/yookassa-native"
 import { hubCartPath } from "@/lib/hub"
 import { addToHubCart, refreshHubCartByLine } from "@/lib/hub-cart"
+import type { SavedAddress } from "@/lib/addresses"
+import { toSelection } from "@/lib/product-options"
+import { SavedAddressPicker } from "@/components/address-picker"
+import { OrderDisputeCard } from "@/components/order-dispute"
 import { formatMoney } from "@/lib/money"
 import { colors, radius, space, type as typeSize, ui } from "@/lib/theme"
 
@@ -456,6 +460,13 @@ export function MarketplaceCheckout({
   }
 
 
+  /** A saved address fills the address, and the name and phone it was saved with. */
+  function pickAddress(a: SavedAddress, chosenByPerson: boolean) {
+    c.setAddress(a.addressLine)
+    if (a.phone && (chosenByPerson || !c.contactPhone.trim())) c.setContactPhone(a.phone)
+    if (a.recipientName && chosenByPerson) c.setContactName(a.recipientName)
+  }
+
   /** Cancels the open order (and, for a cart, returns to the cart so the person can start again). */
   async function cancelOrder() {
     const slug = (c.order?.line || "mart") as "food" | "mart"
@@ -693,6 +704,7 @@ export function MarketplaceCheckout({
                         </Text>
                       </View>
                     ) : null}
+                    <SavedAddressPicker value={c.address} onPick={pickAddress} />
                     <DeliveryRequestForm
                       address={c.address}
                       onAddress={c.setAddress}
@@ -753,6 +765,7 @@ export function MarketplaceCheckout({
                     )}
                     {q.zones.length > 0 ? (
                       <>
+                        <SavedAddressPicker value={c.address} onPick={pickAddress} />
                         <Field
                           label={label("address", "Delivery address")}
                           accessibilityLabel={label("address", "Delivery address")}
@@ -1059,7 +1072,7 @@ export function MarketplaceOrderView({
       const res = await fetchWithAuth(`/api/hub/vendors/${encodeURIComponent(slug)}?service_line=${line}`)
       const vendorId = res.ok ? ((await res.json()) as { vendor?: { id?: string } | null }).vendor?.id : null
       if (!vendorId) throw new Error("store")
-      for (const l of items) await addToHubCart({ vendorId, serviceLineSlug: line, hubProductId: String(l.productId), quantity: l.quantity })
+      for (const l of items) await addToHubCart({ vendorId, serviceLineSlug: line, hubProductId: String(l.productId), quantity: l.quantity, options: toSelection(l.options) })
       router.push(hubCartPath(line) as never)
     } catch {
       showError(label("buyAgainFailed", "Some items are not available right now."))
@@ -1308,6 +1321,7 @@ export function MarketplaceOrderView({
               : label("cancelUnpaidBody", "You have not paid, so you will not be charged.")}
           </Text>
         </Sheet>
+        <OrderDisputeCard orderId={order.id} line={order.line} state={`${order.payment_state}:${order.fulfillment_state}`} />
         <ReferenceLine kind={t("detail.order", { defaultValue: "Order" })} value={order.public_id} />
       </View>
     </ScreenScroll>

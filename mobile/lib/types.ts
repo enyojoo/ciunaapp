@@ -1,4 +1,6 @@
 export type HubProduct = {
+  /** Size, extras and so on; absent until the API sends them. */
+  options?: import("@ciuna/shared").ProductOptionGroup[] | null
   /** Food meal type or Mart aisle (hub_products.main_category); null until set. */
   main_category?: string | null
   long_description?: string | null
@@ -64,6 +66,10 @@ export type HubCartItem = {
   quantity: number
   product?: HubProduct | null
   unavailable?: boolean
+  /** The picks with their names, the raw picks, and the unit price including them (product currency). */
+  options?: import("@ciuna/shared").SelectedOption[]
+  option_selection?: import("@ciuna/shared").OptionSelection[]
+  unit_price?: number | null
 }
 
 export type HubCart = {

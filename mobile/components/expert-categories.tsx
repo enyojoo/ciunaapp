@@ -3,9 +3,10 @@ import { StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Icon, PressableScale } from "@/components/ui"
-import { MAIN_CATEGORIES, expertMainCategory, serviceMainCategory, type MainCategory, type MainCategoryId } from "@/lib/expert-category"
+import { mainCategories, mainCategoryTitle, expertMainCategory, serviceMainCategory, type MainCategory, type MainCategoryId } from "@/lib/expert-category"
 import type { ExpertCatalogService, ExpertProfile } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
+import { usePlatformCategories } from "@/lib/platform-lists"
 
 export function expertCategoryPath(id: MainCategoryId): string {
   return `/experts/c/${id}`
@@ -15,6 +16,7 @@ export type CategoryCounts = Map<MainCategoryId, { experts: number; services: nu
 
 /** How many experts and services sit in each main category. */
 export function useCategoryCounts(profiles: ExpertProfile[], services: ExpertCatalogService[]): CategoryCounts {
+  const lists = usePlatformCategories()
   return useMemo(() => {
     const m: CategoryCounts = new Map()
     const bump = (id: MainCategoryId, k: "experts" | "services") => {
@@ -25,7 +27,7 @@ export function useCategoryCounts(profiles: ExpertProfile[], services: ExpertCat
     for (const p of profiles) bump(expertMainCategory(p), "experts")
     for (const s of services) bump(serviceMainCategory(s), "services")
     return m
-  }, [profiles, services])
+  }, [profiles, services, lists])
 }
 
 /** Needs shown even before anyone offers them, so the grid always says what Ciuna covers. */
@@ -36,7 +38,8 @@ const ALWAYS_SHOWN = new Set<MainCategoryId>(["errands"])
  * last. Each tile opens that category's page of experts and services.
  */
 export function ExpertCategoryGrid({ counts }: { counts: CategoryCounts }) {
-  const shown = MAIN_CATEGORIES.filter((c) => {
+  usePlatformCategories()
+  const shown = mainCategories().filter((c) => {
     const n = counts.get(c.id)
     return ALWAYS_SHOWN.has(c.id) || (n && (n.experts > 0 || n.services > 0))
   })
@@ -52,9 +55,9 @@ export function ExpertCategoryGrid({ counts }: { counts: CategoryCounts }) {
 
 /** Compact tile: the glyph on the need's colour, a short name and how many experts or services it has. */
 function CategoryTile({ category, count }: { category: MainCategory; count: { experts: number; services: number } }) {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const router = useRouter()
-  const title = t(`experts.cat.${category.id}.title`)
+  const title = mainCategoryTitle(t, category.id, i18n.language)
   const line =
     count.experts > 0
       ? t("experts.cat.expertCount", { count: count.experts })

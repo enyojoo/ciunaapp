@@ -1618,7 +1618,10 @@
       "PICKUP_UNAVAILABLE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
       "PICKUP_POINT_INACTIVE": "Ce point de retrait n’est pas disponible. Choisissez un autre mode de réception.",
       "ADDRESS_REQUIRED": "Indiquez la rue, le numéro et l’appartement pour que le vendeur organise la livraison.",
-      "RATE_LIMITED": "Trop de tentatives. Attendez une minute, puis réessayez."
+      "RATE_LIMITED": "Trop de tentatives. Attendez une minute, puis réessayez.",
+      "OPTION_REQUIRED": "Choisissez d’abord les options obligatoires.",
+      "OPTION_UNAVAILABLE": "Une option choisie n’est plus disponible. Choisissez à nouveau.",
+      "OPTIONS_INVALID": "Ces options ne peuvent pas être commandées ensemble. Choisissez à nouveau."
     },
     "events": {
       "created": "En attente de paiement",
@@ -2150,7 +2153,9 @@
     "quietFrom": "De",
     "quietUntil": "Jusqu'à",
     "earlier": "Plus tôt",
-    "later": "Plus tard"
+    "later": "Plus tard",
+    "announcements": "Annonces",
+    "announcementsHint": "Les nouvelles de Ciuna sur le service"
   },
   "share": {
     "aria": "Partager",
@@ -2335,5 +2340,106 @@
   },
   "picker": {
     "search": "Rechercher"
+  },
+  "options": {
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "chooseOne": "Choisissez-en 1",
+    "chooseUpTo": "Jusqu’à {{count}}",
+    "pickOne": "Choisissez : {{name}}",
+    "unavailable": "Indisponible",
+    "choose": "Choisir les options"
+  },
+  "dispute": {
+    "title": "Litige",
+    "open": "Contester cette commande",
+    "hint": "En cas de problème, notre équipe s’en occupe",
+    "until": "Possible jusqu’au {{date}}",
+    "lead": "Ciuna examine chaque litige et vous répond ici. Un seul litige ouvert par commande.",
+    "what": "Que s’est-il passé",
+    "submit": "Envoyer le litige",
+    "sent": "Litige envoyé",
+    "raisedOn": "Ouvert le {{date}}",
+    "answer": "Réponse de Ciuna",
+    "waiting": "Nous répondrons ici.",
+    "status": {
+      "open": "Envoyé",
+      "under_review": "En cours d’examen",
+      "resolved": "Résolu",
+      "rejected": "Non retenu"
+    },
+    "reasons": {
+      "not_received": "Je ne l’ai pas reçu",
+      "not_as_described": "Non conforme à la description",
+      "damaged": "Arrivé endommagé",
+      "wrong_item": "Mauvais article",
+      "service_not_provided": "Le service n’a pas été fourni",
+      "other": "Autre"
+    },
+    "errors": {
+      "DISPUTE_REASON_REQUIRED": "Choisissez un motif.",
+      "DISPUTE_MESSAGE_REQUIRED": "Décrivez ce qui s’est passé (au moins 5 caractères).",
+      "DISPUTE_WINDOW_CLOSED": "Le délai pour contester cette commande est dépassé.",
+      "DISPUTE_NOT_ALLOWED": "Cette commande ne peut pas être contestée.",
+      "DISPUTE_ALREADY_OPEN": "Un litige est déjà ouvert sur cette commande.",
+      "FEATURE_NOT_ENABLED": "Les litiges ne sont pas encore disponibles. Contactez l’assistance.",
+      "RATE_LIMITED": "Trop d’essais. Patientez quelques minutes.",
+      "generic": "Envoi impossible. Réessayez."
+    }
+  },
+  "addresses": {
+    "title": "Adresses de livraison",
+    "saved": "Adresses enregistrées",
+    "empty": "Aucune adresse enregistrée",
+    "emptyBody": "Enregistrez une adresse et choisissez-la au paiement.",
+    "add": "Ajouter une adresse",
+    "edit": "Modifier l’adresse",
+    "save": "Enregistrer l’adresse",
+    "delete": "Supprimer l’adresse",
+    "deleteTitle": "Supprimer cette adresse ?",
+    "cancel": "Annuler",
+    "label": "Nom de l’adresse",
+    "labelHint": "Maison, Travail",
+    "addressLine": "Rue, numéro, appartement",
+    "city": "Ville",
+    "district": "Quartier",
+    "recipientName": "Nom du destinataire",
+    "phone": "Téléphone",
+    "note": "Note pour la livraison",
+    "makeDefault": "Utiliser par défaut",
+    "default": "Par défaut",
+    "savedToast": "Adresse enregistrée",
+    "deletedToast": "Adresse supprimée",
+    "errors": {
+      "ADDRESS_REQUIRED": "Saisissez la rue, le numéro et l’appartement.",
+      "PHONE_REQUIRED": "Saisissez un numéro de téléphone.",
+      "ADDRESS_FIELD_TOO_LONG": "L’un des champs est trop long.",
+      "TOO_MANY_ADDRESSES": "Limite d’adresses atteinte. Supprimez-en une pour en ajouter.",
+      "ADDRESS_IN_USE": "Cette adresse est liée à une commande et ne peut pas encore être supprimée.",
+      "ADDRESS_NOT_FOUND": "Cette adresse n’existe plus.",
+      "RATE_LIMITED": "Trop d’essais. Patientez une minute.",
+      "generic": "Enregistrement impossible. Réessayez."
+    }
+  },
+  "emailChange": {
+    "title": "Changer d’e-mail",
+    "lead": "Vous vous connectez avec {{email}}. Nous envoyons une confirmation à la nouvelle adresse ; rien ne change avant confirmation.",
+    "newEmail": "Nouvel e-mail",
+    "submit": "Envoyer la confirmation",
+    "sent": "Consultez vos e-mails pour confirmer",
+    "pendingTitle": "En attente de confirmation",
+    "pendingBody": "Confirmez le passage à {{email}} depuis l’e-mail envoyé. D’ici là, connectez-vous avec l’adresse actuelle.",
+    "formHint": "Les reçus arrivent ici. Pour le changer, enregistrez ou annulez, puis touchez l’e-mail.",
+    "errors": {
+      "EMAIL_INVALID": "Saisissez une adresse e-mail valide.",
+      "EMAIL_UNCHANGED": "C’est déjà votre adresse.",
+      "EMAIL_IN_USE": "Cette adresse appartient à un autre compte.",
+      "EMAIL_CHANGE_FAILED": "Impossible de lancer le changement. Réessayez plus tard.",
+      "EMAIL_CHANGE_UNAVAILABLE": "Le changement d’e-mail est indisponible. Contactez l’assistance.",
+      "RATE_LIMITED": "Trop d’essais. Réessayez dans une heure.",
+      "NOT_ALLOWED": "Ce compte ne peut pas changer d’e-mail ici.",
+      "NETWORK": "Pas de connexion. Réessayez.",
+      "generic": "Impossible de lancer le changement. Réessayez."
+    }
   }
 }

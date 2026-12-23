@@ -12,7 +12,8 @@ import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { ChipRow } from "@/components/ui"
 import { hubLineHomePath, hubMarketplaceVendorPath, hubProductDetailPath } from "@/lib/hub"
 import { attachVendorsToProducts } from "@/lib/hub-catalog"
-import { hubCategory, productMainCategory, type HubLine } from "@/lib/hub-category"
+import { hubCategory, hubCategoryName, productMainCategory, type HubLine } from "@/lib/hub-category"
+import { usePlatformCategories } from "@/lib/platform-lists"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useLocationFilter } from "@/lib/location"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
@@ -24,8 +25,9 @@ export default function HubCategoryScreen() {
   const { slug, category } = useLocalSearchParams<{ slug: string; category: string }>()
   const line: HubLine = String(slug || "").toLowerCase() === "mart" ? "mart" : "food"
   const id = String(category || "")
+  const lists = usePlatformCategories()
   const cat = hubCategory(line, id)
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const router = useRouter()
   const { data, loading, error, revalidate } = useHubCatalog(line, true)
   const [store, setStore] = useState(ALL)
@@ -35,7 +37,7 @@ export default function HubCategoryScreen() {
   const products = useMemo(() => {
     const all = attachVendorsToProducts(located.products, located.vendors, line)
     return all.filter((p) => productMainCategory(p, line) === id)
-  }, [located, line, id])
+  }, [located, line, id, lists])
 
   // Stores that sell something in this category, for the chips.
   const stores = useMemo(() => {
@@ -44,7 +46,7 @@ export default function HubCategoryScreen() {
     return [...m.entries()].map(([sid, name]) => ({ id: sid, label: name }))
   }, [products])
   const shown = store === ALL ? products : products.filter((p) => p.vendor?.id === store)
-  const title = cat ? t(`hub.cat.${line}.${id}`) : t("hub.cat.allProducts", { defaultValue: "All products" })
+  const title = cat ? hubCategoryName(t, line, id, i18n.language) : t("hub.cat.allProducts", { defaultValue: "All products" })
 
   return (
     <StoreLayout line={line}>

@@ -8,7 +8,8 @@ import { LoadError } from "@/components/load-error"
 import { FilterChips } from "@/components/filter-chips"
 import { ExpertServiceCard, ExpertServiceSkeleton } from "@/components/expert-catalog"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
-import { MAIN_CATEGORIES, serviceMainCategory } from "@/lib/expert-category"
+import { mainCategories, mainCategoryTitle, serviceMainCategory } from "@/lib/expert-category"
+import { usePlatformCategories } from "@/lib/platform-lists"
 import { useExpertAreaFilter } from "@/lib/location"
 import { useExpertProfiles } from "@/lib/use-expert-profiles"
 import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
@@ -16,17 +17,18 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 
 export default function ExpertsServicesScreen() {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const { data, loading, error, revalidate } = useExpertCatalogServices()
   const { data: profilesData } = useExpertProfiles()
   const { services } = useExpertAreaFilter(profilesData || [], data || [])
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("")
   const [mode, setMode] = useState("")
+  const lists = usePlatformCategories()
   const categories = useMemo(() => {
     const present = new Set(services.map((s) => serviceMainCategory(s)))
-    return MAIN_CATEGORIES.filter((c) => present.has(c.id))
-  }, [services])
+    return mainCategories().filter((c) => present.has(c.id))
+  }, [services, lists])
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return services
@@ -56,7 +58,7 @@ export default function ExpertsServicesScreen() {
           {categories.length > 1 ? (
             <View style={directoryStyles.chips}>
               <FilterChips
-                options={[{ id: "", label: t("hub.filterAll", { defaultValue: "All" }) }, ...categories.map((c) => ({ id: c.id as string, label: t(`experts.cat.${c.id}.title`) }))]}
+                options={[{ id: "", label: t("hub.filterAll", { defaultValue: "All" }) }, ...categories.map((c) => ({ id: c.id as string, label: mainCategoryTitle(t, c.id, i18n.language) }))]}
                 value={category}
                 onChange={setCategory}
               />

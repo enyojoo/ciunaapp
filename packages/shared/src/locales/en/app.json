@@ -1618,7 +1618,10 @@
       "PICKUP_UNAVAILABLE": "This pickup point is not available. Choose another way to get your order.",
       "PICKUP_POINT_INACTIVE": "This pickup point is not available. Choose another way to get your order.",
       "ADDRESS_REQUIRED": "Enter the street, house and apartment so the seller can arrange delivery.",
-      "RATE_LIMITED": "Too many tries. Wait a minute, then try again."
+      "RATE_LIMITED": "Too many tries. Wait a minute, then try again.",
+      "OPTION_REQUIRED": "Choose the required options first.",
+      "OPTION_UNAVAILABLE": "One of the chosen options is no longer available. Choose again.",
+      "OPTIONS_INVALID": "These options cannot be ordered together. Choose again."
     },
     "events": {
       "created": "Awaiting payment",
@@ -2150,7 +2153,9 @@
     "quietFrom": "From",
     "quietUntil": "Until",
     "earlier": "Earlier",
-    "later": "Later"
+    "later": "Later",
+    "announcements": "Announcements",
+    "announcementsHint": "News from Ciuna about the service"
   },
   "share": {
     "aria": "Share",
@@ -2335,5 +2340,106 @@
   },
   "picker": {
     "search": "Search"
+  },
+  "options": {
+    "required": "Required",
+    "optional": "Optional",
+    "chooseOne": "Choose 1",
+    "chooseUpTo": "Choose up to {{count}}",
+    "pickOne": "Choose: {{name}}",
+    "unavailable": "Not available",
+    "choose": "Choose options"
+  },
+  "dispute": {
+    "title": "Dispute",
+    "open": "Dispute this order",
+    "hint": "If something went wrong, our team will look into it",
+    "until": "Possible until {{date}}",
+    "lead": "Ciuna reviews every dispute and answers you here. You can have one open dispute per order.",
+    "what": "What happened",
+    "submit": "Send dispute",
+    "sent": "Dispute sent",
+    "raisedOn": "Raised on {{date}}",
+    "answer": "Answer from Ciuna",
+    "waiting": "We will answer here.",
+    "status": {
+      "open": "Sent",
+      "under_review": "Under review",
+      "resolved": "Resolved",
+      "rejected": "Not upheld"
+    },
+    "reasons": {
+      "not_received": "I did not receive it",
+      "not_as_described": "Not as described",
+      "damaged": "Arrived damaged",
+      "wrong_item": "Wrong item",
+      "service_not_provided": "The service was not provided",
+      "other": "Something else"
+    },
+    "errors": {
+      "DISPUTE_REASON_REQUIRED": "Choose a reason.",
+      "DISPUTE_MESSAGE_REQUIRED": "Describe what happened in a few words (at least 5 characters).",
+      "DISPUTE_WINDOW_CLOSED": "The time to dispute this order has passed.",
+      "DISPUTE_NOT_ALLOWED": "This order cannot be disputed.",
+      "DISPUTE_ALREADY_OPEN": "There is already an open dispute on this order.",
+      "FEATURE_NOT_ENABLED": "Disputes are not available yet. Contact support.",
+      "RATE_LIMITED": "Too many tries. Wait a few minutes.",
+      "generic": "Could not send. Try again."
+    }
+  },
+  "addresses": {
+    "title": "Delivery addresses",
+    "saved": "Saved addresses",
+    "empty": "No saved addresses",
+    "emptyBody": "Save an address once and pick it at checkout.",
+    "add": "Add address",
+    "edit": "Edit address",
+    "save": "Save address",
+    "delete": "Delete address",
+    "deleteTitle": "Delete this address?",
+    "cancel": "Cancel",
+    "label": "Name for this address",
+    "labelHint": "Home, Work",
+    "addressLine": "Street, house, apartment",
+    "city": "City",
+    "district": "District",
+    "recipientName": "Recipient name",
+    "phone": "Phone",
+    "note": "Note for delivery",
+    "makeDefault": "Use as default",
+    "default": "Default",
+    "savedToast": "Address saved",
+    "deletedToast": "Address deleted",
+    "errors": {
+      "ADDRESS_REQUIRED": "Enter the street, house and apartment.",
+      "PHONE_REQUIRED": "Enter a phone number.",
+      "ADDRESS_FIELD_TOO_LONG": "One of the fields is too long.",
+      "TOO_MANY_ADDRESSES": "You have reached the limit of saved addresses. Delete one to add another.",
+      "ADDRESS_IN_USE": "This address is used by an order and cannot be deleted yet.",
+      "ADDRESS_NOT_FOUND": "This address no longer exists.",
+      "RATE_LIMITED": "Too many tries. Wait a minute.",
+      "generic": "Could not save. Try again."
+    }
+  },
+  "emailChange": {
+    "title": "Change email",
+    "lead": "You sign in with {{email}}. We send a confirmation to the new address; nothing changes until you confirm it.",
+    "newEmail": "New email",
+    "submit": "Send confirmation",
+    "sent": "Check your email to confirm",
+    "pendingTitle": "Waiting for confirmation",
+    "pendingBody": "Confirm the change to {{email}} from the email we sent. Until then, sign in with your current address.",
+    "formHint": "We email receipts here. To change it, save or cancel, then tap the email.",
+    "errors": {
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "EMAIL_UNCHANGED": "This is already your email.",
+      "EMAIL_IN_USE": "That address belongs to another account.",
+      "EMAIL_CHANGE_FAILED": "Could not start the change. Try again later.",
+      "EMAIL_CHANGE_UNAVAILABLE": "Changing email is not available right now. Contact support.",
+      "RATE_LIMITED": "Too many tries. Try again in an hour.",
+      "NOT_ALLOWED": "This account cannot change its email here.",
+      "NETWORK": "No connection. Try again.",
+      "generic": "Could not start the change. Try again."
+    }
   }
 }

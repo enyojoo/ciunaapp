@@ -9,7 +9,8 @@ import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { EmptyState } from "@/components/empty-state"
 import { ExpertFeaturedChip, ExpertServiceCard } from "@/components/expert-catalog"
 import { useCategoryCounts } from "@/components/expert-categories"
-import { MAIN_CATEGORIES, expertMainCategory, serviceMainCategory, type MainCategoryId } from "@/lib/expert-category"
+import { mainCategories, mainCategoryTitle, expertMainCategory, serviceMainCategory, type MainCategoryId } from "@/lib/expert-category"
+import { usePlatformCategories } from "@/lib/platform-lists"
 import { ChipRow } from "@/components/ui/chip"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { Skeleton } from "@/components/ui"
@@ -53,13 +54,14 @@ export default function ExpertsDirectory() {
   )
   const loading = (loadingProfiles && profiles.length === 0) || (loadingServices && services.length === 0)
 
+  const lists = usePlatformCategories()
   const [cat, setCat] = useState<MainCategoryId | "all">("all")
   const chips = useMemo(
     () => [
       { id: "all" as const, label: t("experts.discover.all", { defaultValue: "All" }) },
-      ...MAIN_CATEGORIES.filter((c) => { const n = counts.get(c.id); return n && (n.experts > 0 || n.services > 0) }).map((c) => ({ id: c.id, label: t(`experts.cat.${c.id}.title`, { defaultValue: c.id }) })),
+      ...mainCategories().filter((c) => { const n = counts.get(c.id); return n && (n.experts > 0 || n.services > 0) }).map((c) => ({ id: c.id, label: mainCategoryTitle(t, c.id, i18n.language) })),
     ],
-    [counts, t],
+    [counts, t, i18n.language, lists],
   )
   const shownFeatured = cat === "all" ? featured : featured.filter((p) => expertMainCategory(p) === cat)
   const shownServices = (cat === "all" ? services : services.filter((s) => serviceMainCategory(s) === cat)).slice(0, SERVICES_PREVIEW)

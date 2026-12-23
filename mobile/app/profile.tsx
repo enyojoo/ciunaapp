@@ -13,6 +13,8 @@ import { ScreenScroll } from "@/components/screen"
 import { SheetPicker } from "@/components/sheet-picker"
 import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
+import { ChangeEmailSheet, PendingEmailBanner, useEmailChange } from "@/components/email-change"
+import { useSavedAddresses } from "@/lib/addresses"
 import { removeProfileAvatar, uploadProfileAvatar } from "@/lib/profile-avatar-upload"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui"
@@ -27,6 +29,9 @@ export default function ProfileScreen() {
   const [leaveAction, setLeaveAction] = useState<unknown>(null)
   const { profile, refreshProfile } = useAuth()
   const { showError, showSuccess } = useToast()
+  const emailChange = useEmailChange()
+  const savedAddresses = useSavedAddresses()
+  const [emailOpen, setEmailOpen] = useState(false)
 
   const [saving, setSaving] = useState(false)
   // The profile opens as a read-only preview; Edit switches to the form, with Save and Cancel.
@@ -202,8 +207,26 @@ export default function ProfileScreen() {
         <ListGroup>
           <ListRow title={t("profile.firstName")} value={profile?.first_name || t("profile.notSet")} chevron={false} />
           <ListRow title={t("profile.lastName")} value={profile?.last_name || t("profile.notSet")} chevron={false} />
-          <ListRow title={t("profile.email")} value={profile?.email || t("profile.notSet")} chevron={false} />
+          <ListRow
+            title={t("profile.email")}
+            value={profile?.email || t("profile.notSet")}
+            chevron={emailChange.available}
+            onPress={emailChange.available ? () => setEmailOpen(true) : undefined}
+            accessibilityLabel={emailChange.available ? `${t("emailChange.title")}, ${profile?.email || ""}` : undefined}
+          />
           <ListRow title={t("profile.phone")} value={profile?.phone || t("profile.notSet")} chevron={false} />
+        </ListGroup>
+      ) : null}
+
+      {!editing && emailChange.pending ? (
+        <View style={styles.pending}>
+          <PendingEmailBanner email={emailChange.pending.newEmail} />
+        </View>
+      ) : null}
+
+      {!editing && savedAddresses.available ? (
+        <ListGroup>
+          <ListRow title={t("addresses.title")} value={savedAddresses.addresses.length ? String(savedAddresses.addresses.length) : undefined} prefetch="/addresses" onPress={() => router.push("/addresses" as never)} />
         </ListGroup>
       ) : null}
 
@@ -211,7 +234,7 @@ export default function ProfileScreen() {
       <View style={styles.form}>
         <Field label={t("profile.firstName")} value={firstName} onChangeText={setFirstName} editable={!saving} />
         <Field label={t("profile.lastName")} value={lastName} onChangeText={setLastName} editable={!saving} />
-        <Field label={t("profile.email")} value={profile?.email || ""} editable={false} hint={t("profile.emailHint", { defaultValue: "We email receipts here. To change it, contact support." })} />
+        <Field label={t("profile.email")} value={profile?.email || ""} editable={false} hint={emailChange.available ? t("emailChange.formHint") : t("profile.emailHint", { defaultValue: "We email receipts here. To change it, contact support." })} />
         <Field
           label={t("profile.phone")}
           value={phone}
@@ -231,6 +254,7 @@ export default function ProfileScreen() {
       </View>
       ) : null}
 
+      <ChangeEmailSheet open={emailOpen} current={profile?.email || ""} onClose={() => setEmailOpen(false)} onStarted={emailChange.started} />
       <SheetPicker<PhotoAction>
         open={photoSheetOpen}
         title={t("profile.changePhoto", { defaultValue: "Change photo" })}
@@ -314,6 +338,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   dangerZone: { marginTop: 24 },
+  pending: { marginTop: -8, marginBottom: 24 },
   viewName: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
   identity: { alignItems: "center", gap: 8, paddingTop: 8, marginBottom: 24 },
   avatarWrap: { position: "relative" },

@@ -19,6 +19,7 @@ import { Icon } from "@/components/ui/icon"
 import { colors, radius, shadow, shadowNone, type as typeSize } from "@/lib/theme"
 import { updateHubCartItemQuantity, useHubCart } from "@/lib/hub-cart"
 import { useGuardedAdd } from "@/lib/use-guarded-add"
+import { productOptions } from "@/lib/product-options"
 import { useToast } from "@/components/toast-provider"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import { prefetchRoute } from "@/lib/prefetch-route"
@@ -71,7 +72,9 @@ export function ProductCard({
 
   const { cart } = useHubCart(cartMode ? product.vendor_id : null)
   const cartItem = cart?.items.find((i) => i.hub_product_id === product.id) || null
-  const cartQuantity = cartItem?.quantity ?? 0
+  const hasOptions = productOptions(product).length > 0
+  // With options there can be several lines of one product: the card shows the total, and changes happen on the product page.
+  const cartQuantity = hasOptions ? (cart?.items.reduce((n, i) => (i.hub_product_id === product.id ? n + i.quantity : n), 0) ?? 0) : (cartItem?.quantity ?? 0)
 
   // The round button scales with the card: full size at about 200px wide, down to 70% on the narrow cards of a "More from" row.
   const [cardW, setCardW] = useState(0)
@@ -174,7 +177,11 @@ export function ProductCard({
 
   // MobileCatalog product card: round fab on the picture (+N once in the cart), then price first, name, store as plain text.
   const fab =
-    cartMode && !soldOut ? (
+    cartMode && !soldOut && hasOptions ? (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("options.choose")} style={[styles.fab, fabBox, cartQuantity > 0 && styles.fabOn]}>
+        {cartQuantity > 0 ? <Text style={[styles.fabQty, { fontSize: 12 * k }]}>{cartQuantity}</Text> : <Plus size={ic} color={colors.text} strokeWidth={2.4} />}
+      </Pressable>
+    ) : cartMode && !soldOut ? (
       cartQuantity > 0 ? (
         // In the cart: a small stepper right on the picture, so it can be changed or removed without opening the product.
         <View style={[styles.fab, styles.fabOn, styles.fabStepper, fabBox, { paddingHorizontal: 2 * k }]}>

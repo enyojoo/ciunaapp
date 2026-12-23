@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/ui/icon"
 import type { ExpertCatalogService, ExpertProfile } from "@/lib/types"
+import { platformCategories, platformCategoryName } from "@/lib/platform-lists"
 
 /**
  * The main Experts categories: what people living in Russia most often need help with. Each has its own colour and
@@ -9,7 +10,7 @@ import type { ExpertCatalogService, ExpertProfile } from "@/lib/types"
  * EXPERT_MAIN_CATEGORIES). For an expert without one yet, we guess by matching keywords (in all six app languages)
  * against their free-text category and headline; anything unmatched lands in `errands`.
  */
-export type MainCategoryId = "documents" | "translation" | "education" | "work" | "housing" | "health" | "beauty" | "errands"
+export type MainCategoryId = "documents" | "translation" | "education" | "work" | "housing" | "health" | "beauty" | "errands" | (string & {})
 
 export interface MainCategory {
   id: MainCategoryId
@@ -82,12 +83,34 @@ export const MAIN_CATEGORIES: MainCategory[] = [
 
 const BY_ID = new Map(MAIN_CATEGORIES.map((c) => [c.id, c]))
 
+const added = (id: string) => Boolean(platformCategories("expert_main")?.some((c) => c.id === id))
+
+/** A category Office added borrows the neutral Errands look. */
 export function mainCategory(id: MainCategoryId): MainCategory {
-  return BY_ID.get(id) ?? BY_ID.get("errands")!
+  const known = BY_ID.get(id)
+  if (known) return known
+  const errands = BY_ID.get("errands")!
+  return added(id) ? { ...errands, id, words: [] } : errands
 }
 
 export function isMainCategoryId(id: string): id is MainCategoryId {
-  return BY_ID.has(id as MainCategoryId)
+  return BY_ID.has(id as MainCategoryId) || added(id)
+}
+
+/** The categories in Office's order, or the built-in ones. */
+export function mainCategories(): MainCategory[] {
+  return platformCategories("expert_main")?.map((c) => mainCategory(c.id as MainCategoryId)) ?? MAIN_CATEGORIES
+}
+
+type Translate = (key: string, opts?: Record<string, unknown>) => string
+
+export function mainCategoryTitle(t: Translate, id: string, lang: string): string {
+  return platformCategoryName("expert_main", id, lang) ?? t(`experts.cat.${id}.title`, { defaultValue: id })
+}
+
+/** Added categories have no blurb. */
+export function mainCategoryBlurb(t: Translate, id: string): string | undefined {
+  return BY_ID.has(id as MainCategoryId) ? t(`experts.cat.${id}.blurb`) : undefined
 }
 
 /** The main category for some free text (Office category first, then headline or title). */

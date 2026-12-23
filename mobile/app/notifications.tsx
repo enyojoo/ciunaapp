@@ -9,10 +9,10 @@ import { authJson } from "@/lib/social-api"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { colors, type as typeSize, ui } from "@/lib/theme"
 
-const KEYS = ["transfers", "orders", "messages", "support"] as const
+const KEYS = ["transfers", "orders", "messages", "support", "announcements"] as const
 type Key = (typeof KEYS)[number]
 type Quiet = { enabled: boolean; start: number; end: number }
-type Prefs = Record<Key, boolean> & { quiet?: Quiet }
+type Prefs = Partial<Record<Key, boolean>> & { quiet?: Quiet }
 const hour = (h: number) => `${String(h).padStart(2, "0")}:00`
 const deviceZone = () => {
   try {
@@ -33,6 +33,8 @@ export default function NotificationsScreen() {
       .catch(() => setPrefs({ transfers: true, orders: true, messages: true, support: true }))
   }, [])
 
+  // Announcements arrived later: an API without them does not send the key, and the switch stays hidden.
+  const keys = KEYS.filter((k) => k !== "announcements" || typeof prefs?.announcements === "boolean")
   const quiet: Quiet = prefs?.quiet ?? { enabled: false, start: 22, end: 7 }
   const saveQuiet = async (next: Quiet) => {
     const before = prefs
@@ -65,8 +67,8 @@ export default function NotificationsScreen() {
     <ScreenScroll edges={["left", "right", "bottom"]} contentStyle={NARROW_COLUMN}>
       <Text style={[ui.subtitle, styles.lead]}>{t("notifications.lead")}</Text>
       <GroupCard>
-        {KEYS.map((k, i) => (
-          <View key={k} style={[styles.row, i < KEYS.length - 1 && styles.rowLine]}>
+        {keys.map((k, i) => (
+          <View key={k} style={[styles.row, i < keys.length - 1 && styles.rowLine]}>
             <View style={styles.text}>
               <Text style={styles.label}>{t(`notifications.${k}`)}</Text>
               <Text style={styles.hint}>{t(`notifications.${k}Hint`)}</Text>

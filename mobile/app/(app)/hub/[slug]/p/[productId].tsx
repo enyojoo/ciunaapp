@@ -29,6 +29,10 @@ import {
   hubProductDetailPath,
   isHubMarketplaceSlug,
 } from "@/lib/hub"
+import { useState } from "react"
+import type { OptionSelection } from "@ciuna/shared"
+import { ProductOptionsPicker } from "@/components/product-options"
+import { cartLineId, cleanSelection, missingRequired, optionsPrice, productOptions } from "@/lib/product-options"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useHubProduct } from "@/lib/use-hub-product"
 import { useHubVendorProducts } from "@/lib/use-hub-vendor"
@@ -75,7 +79,12 @@ export default function HubProductDetailScreen() {
 
   const cartMode = Boolean(product) && product!.pricing_type === "fixed" && Boolean(product!.vendor_id)
   const { cart } = useHubCart(cartMode ? product!.vendor_id : null)
-  const cartItem = cart?.items.find((i) => i.hub_product_id === product?.id) || null
+  const groups = productOptions(product)
+  const [picked, setPicked] = useState<{ id: string; selection: OptionSelection[] }>({ id: "", selection: [] })
+  const [askFor, setAskFor] = useState<string[]>([])
+  const selection = picked.id === product?.id ? cleanSelection(groups, picked.selection) : []
+  const missing = missingRequired(groups, selection)
+  const cartItem = product ? cart?.items.find((i) => cartLineId(i) === cartLineId({ hub_product_id: product.id, option_selection: selection })) || null : null
   const cartQuantity = cartItem?.quantity ?? 0
 
   // "More from {vendor}" — recommendations are scoped to the same vendor since a cart can only
@@ -84,7 +93,7 @@ export default function HubProductDetailScreen() {
   const moreFromVendor = vendorProducts.filter((p) => p.id !== product?.id)
 
   const userInput = product?.pricing_type === "user_input"
-  const price = product ? hubProductEffectivePrice(product) : 0
+  const price = product ? optionsPrice(hubProductEffectivePrice(product), groups, selection) : 0
   const list = product ? hubProductListPrice(product) : null
   const strike = product ? hubProductShowListStrike(product) : false
   const currency = product?.fixed_currency || product?.default_input_currency || ""
@@ -111,7 +120,23 @@ export default function HubProductDetailScreen() {
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
     if (!product?.vendor_id) return
-    guard.add({ vendorId: product.vendor_id, serviceLineSlug: line as "food" | "mart", hubProductId: product.id, product })
+    if (missing.length) {
+      setAskFor(missing)
+      showError(t("marketplace.errors.OPTION_REQUIRED"))
+      return
+    }
+    guard.add({ vendorId: product.vendor_id, serviceLineSlug: line as "food" | "mart", hubProductId: product.id, product, ...(selection.length ? { options: selection } : {}) })
+  }
+
+  const order = () => {
+    if (!product) return
+    if (missing.length) {
+      setAskFor(missing)
+      showError(t("marketplace.errors.OPTION_REQUIRED"))
+      return
+    }
+    const path = hubMarketplaceCheckoutPath(line, product.id)
+    router.push((selection.length ? `${path}?options=${encodeURIComponent(JSON.stringify(selection))}` : path) as never)
   }
 
   const handleQuantityChange = (quantity: number) => {
@@ -172,7 +197,7 @@ export default function HubProductDetailScreen() {
                   : t("hub.setAmount", { defaultValue: "Set amount" })
                 : undefined
             }
-            strike={!userInput && strike && list != null ? list : null}
+            strike={!userInput && strike && list != null ? optionsPrice(list, groups, selection) : null}
             amount={userInput ? (product.funded_min ? product.funded_min : null) : price}
             currency={currency}
           />
@@ -186,6 +211,16 @@ export default function HubProductDetailScreen() {
               </View>
             ))}
           </View>
+        ) : null}
+
+        {groups.length ? (
+          <ProductOptionsPicker
+            groups={groups}
+            value={selection}
+            currency={currency}
+            missing={askFor.filter((id) => missing.includes(id))}
+            onChange={(next) => setPicked({ id: product.id, selection: next })}
+          />
         ) : null}
 
         {product.vendor ? (
@@ -230,7 +265,7 @@ export default function HubProductDetailScreen() {
       {/* One action, always in the same place: Add to cart, a stepper with View cart once it is in, or Order for pay-any-amount items. */}
       <StickyActionBar>
         {userInput || !cartMode ? (
-          <Button size="lg" label={t("hub.order", { defaultValue: "Order" })} disabled={soldOut} onPress={() => router.push(hubMarketplaceCheckoutPath(line, product.id) as never)} />
+          <Button size="lg" label={t("hub.order", { defaultValue: "Order" })} disabled={soldOut} onPress={order} />
         ) : cartQuantity > 0 ? (
           <View style={styles.actionRow}>
             <View style={styles.stepper}>

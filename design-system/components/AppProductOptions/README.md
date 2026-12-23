@@ -1,0 +1,2 @@
+# AppProductOptions
+Product options (size, extras) in the customer app. Each group is one block: a radio for a single choice, a checkbox when up to N may be picked, price differences on the right, unavailable choices greyed. Adding without a required choice names the group in red. The same product with other picks is its own cart line, with the picks under the name; order lines carry them in the title. A card in a list with options opens the product page instead of adding in one tap.

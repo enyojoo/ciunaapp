@@ -6,7 +6,7 @@ import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { refreshHubCartByLine, useHubCartByLine } from "@/lib/hub-cart"
 import { MarketplaceCheckout } from "@/components/marketplace-checkout"
-import { hubProductEffectivePrice } from "@/lib/money"
+import { cartUnitPrice, optionsLabel } from "@/lib/product-options"
 import type { HubCart } from "@/lib/types"
 import { colors, type as typeSize } from "@/lib/theme"
 import { HubTopBar } from "@/components/hub-top-bar"
@@ -27,8 +27,8 @@ function cartSeed(cart: HubCart): CheckoutSeed {
     .map((i) => ({
       id: i.id,
       quantity: i.quantity,
-      title: i.product!.title,
-      unitPrice: hubProductEffectivePrice(i.product!),
+      title: i.options?.length ? `${i.product!.title} (${optionsLabel(i.options)})` : i.product!.title,
+      unitPrice: cartUnitPrice(i),
     }))
   const currency =
     cart.items.find((i) => i.product)?.product?.fixed_currency ||

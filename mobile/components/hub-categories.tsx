@@ -3,7 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Icon, PressableScale } from "@/components/ui"
-import { HIDDEN_WHEN_EMPTY, hubCategories, productMainCategory, type HubCategory, type HubLine } from "@/lib/hub-category"
+import { HIDDEN_WHEN_EMPTY, hubCategories, hubCategory, hubCategoryName, productMainCategory, type HubCategory, type HubLine } from "@/lib/hub-category"
+import { usePlatformCategories } from "@/lib/platform-lists"
 import type { HubProduct } from "@/lib/types"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
 
@@ -13,6 +14,7 @@ export function hubCategoryPath(line: HubLine, id: string): string {
 
 /** How many products sit in each category of the line. */
 export function useHubCategoryCounts(products: HubProduct[], line: HubLine): Map<string, number> {
+  const lists = usePlatformCategories()
   return useMemo(() => {
     const m = new Map<string, number>()
     for (const p of products) {
@@ -20,11 +22,17 @@ export function useHubCategoryCounts(products: HubProduct[], line: HubLine): Map
       m.set(id, (m.get(id) || 0) + 1)
     }
     return m
-  }, [products, line])
+  }, [products, line, lists])
 }
 
 function visible(line: HubLine, counts: Map<string, number>): HubCategory[] {
-  return hubCategories(line).filter((c) => !HIDDEN_WHEN_EMPTY[line].has(c.id) || (counts.get(c.id) || 0) > 0)
+  const list = hubCategories(line)
+  // A category Office switched off stays reachable while products still sit in it.
+  for (const [id, n] of counts) {
+    const extra = n > 0 && !list.some((c) => c.id === id) ? hubCategory(line, id) : null
+    if (extra) list.push(extra)
+  }
+  return list.filter((c) => !HIDDEN_WHEN_EMPTY[line].has(c.id) || (counts.get(c.id) || 0) > 0)
 }
 
 /**
@@ -32,12 +40,13 @@ function visible(line: HubLine, counts: Map<string, number>): HubCategory[] {
  * once without sideways scrolling. Each opens that category across all stores.
  */
 export function HubCategoryGrid({ line, counts }: { line: HubLine; counts: Map<string, number> }) {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
+  usePlatformCategories()
   const router = useRouter()
   return (
     <View style={styles.grid}>
       {visible(line, counts).map((c) => {
-        const name = t(`hub.cat.${line}.${c.id}`)
+        const name = hubCategoryName(t, line, c.id, i18n.language)
         const n = counts.get(c.id) || 0
         const sub = n > 0 ? t("hub.cat.productCount", { count: n }) : t("experts.cat.soon", { defaultValue: "Coming soon" })
         return (
@@ -71,12 +80,13 @@ const styles = StyleSheet.create({
 
 /** Mart: categories as a single sideways row of round icons above the product grid (`cn-catrow`). */
 export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<string, number> }) {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
+  usePlatformCategories()
   const router = useRouter()
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={rowStyles.row}>
       {visible(line, counts).map((c) => {
-        const name = t(`hub.cat.${line}.${c.id}`)
+        const name = hubCategoryName(t, line, c.id, i18n.language)
         return (
           <PressableScale key={c.id} prefetch={hubCategoryPath(line, c.id)} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.96} accessibilityRole="button" accessibilityLabel={name} style={rowStyles.item}>
             <View style={[rowStyles.circle, { backgroundColor: c.bg }]}>

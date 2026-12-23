@@ -8,7 +8,8 @@ import { LoadError } from "@/components/load-error"
 import { ExpertFeaturedChip, ExpertFeaturedSkeleton, ExpertServiceCard, ExpertServiceSkeleton } from "@/components/expert-catalog"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { Icon } from "@/components/ui"
-import { expertMainCategory, isMainCategoryId, mainCategory, serviceMainCategory } from "@/lib/expert-category"
+import { expertMainCategory, isMainCategoryId, mainCategory, mainCategoryBlurb, mainCategoryTitle, serviceMainCategory } from "@/lib/expert-category"
+import { usePlatformCategories } from "@/lib/platform-lists"
 import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
 import { useExpertProfiles } from "@/lib/use-expert-profiles"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
@@ -16,7 +17,8 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 
 /** One need, everything in it: who can help (experts) and what you can book (services). */
 export default function ExpertCategoryScreen() {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
+  const lists = usePlatformCategories()
   const params = useLocalSearchParams<{ category: string }>()
   const id = isMainCategoryId(String(params.category)) ? (String(params.category) as Parameters<typeof mainCategory>[0]) : "errands"
   const cat = mainCategory(id)
@@ -28,13 +30,13 @@ export default function ExpertCategoryScreen() {
     revalidateServices()
   })
 
-  const experts = useMemo(() => (profilesData || []).filter((p) => expertMainCategory(p) === id), [profilesData, id])
-  const services = useMemo(() => (servicesData || []).filter((s) => serviceMainCategory(s) === id), [servicesData, id])
+  const experts = useMemo(() => (profilesData || []).filter((p) => expertMainCategory(p) === id), [profilesData, id, lists])
+  const services = useMemo(() => (servicesData || []).filter((s) => serviceMainCategory(s) === id), [servicesData, id, lists])
 
   const loading = (loadingProfiles && !profilesData) || (loadingServices && !servicesData)
 
   return (
-    <HubLinePageShell title={t(`experts.cat.${id}.title`)} subtitle={t(`experts.cat.${id}.blurb`)} backAriaLabel={t("common.back", { defaultValue: "Back" })} backHref="/experts" searchLine="experts">
+    <HubLinePageShell title={mainCategoryTitle(t, id, i18n.language)} subtitle={mainCategoryBlurb(t, id)} backAriaLabel={t("common.back", { defaultValue: "Back" })} backHref="/experts" searchLine="experts">
       <View style={[styles.band, { backgroundColor: cat.bg }]}>
         <View style={styles.bandIcon}>
           <Icon name={cat.icon} size={22} color={cat.fg} />

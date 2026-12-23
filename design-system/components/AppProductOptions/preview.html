@@ -1,0 +1,36 @@
+<!-- @dsCard group="Mobile" height=900 width=900 subtitle="Customer app: product options on the product page and in the cart" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AppProductOptions — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var Sc = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-scroll' }].concat(a)); };
+var Pad = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-pad', style: { display: 'flex', flexDirection: 'column', gap: 12 } }].concat(a)); };
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Mark = function (on, round) { return h('span', { 'aria-hidden': true, style: { width: 22, height: 22, flex: 'none', borderRadius: round ? 11 : 6, border: '1.5px solid ' + (on ? 'var(--ink)' : 'var(--ink-2)'), background: on ? 'var(--ink)' : 'transparent', color: 'var(--plate)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, on && h(C.Icon, { name: 'check', size: 13 })); };
+var Title = function (t, s) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }, h('b', { style: { fontSize: 17 } }, t), h('span', { className: 'cn-row-meta' }, s)); };
+
+var Choice = function (on, round, name, price) { return h(C.ListRow, { lead: Mark(on, round), title: name, value: price, chevron: false }); };
+var product = h(C.Phone, { label: 'Product · options' },
+  h(C.Header, { title: '' }),
+  Sc(Pad(
+    h(C.Media, { icon: 'food', ratio: '4 / 3' }),
+    h('b', { style: { fontSize: 20 } }, 'Plov with lamb'),
+    h('b', { style: { fontSize: 22 } }, '₽760'),
+    Title('Size', 'Required · Choose 1'),
+    h(C.Group, null, Choice(false, true, 'Regular'), Choice(true, true, 'Large', '+₽220')),
+    Title('Extras', 'Optional · Choose up to 2'),
+    h(C.Group, null, Choice(false, false, 'Extra lamb', '+₽180'), Choice(false, false, 'No onion'))
+  )),
+  h(C.StickyBar, null, h(C.Button, { block: true, size: 'lg' }, 'Add to cart · ₽760')));
+var cart = h(C.Phone, { label: 'Cart · the picks under the name' },
+  h(C.Header, { title: 'Cart' }),
+  Sc(Pad(h(C.Group, null,
+    h(C.ListRow, { title: 'Plov with lamb', meta: 'Large, Extra lamb · ₽940', value: '₽940', chevron: false }),
+    h(C.ListRow, { title: 'Plov with lamb', meta: 'Regular · ₽540', value: '₽1 080', chevron: false })
+  ))),
+  h(C.StickyBar, null, h(C.Button, { block: true, size: 'lg' }, 'Go to checkout · ₽2 020')));
+ReactDOM.createRoot(document.getElementById('root')).render(Row3(product, cart));
+</script>
+</body></html>

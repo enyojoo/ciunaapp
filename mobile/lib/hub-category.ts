@@ -1,6 +1,7 @@
-import { HUB_PRODUCT_MAIN_CATEGORIES, isHubProductMainCategory } from "@ciuna/shared"
+import { HUB_PRODUCT_MAIN_CATEGORIES } from "@ciuna/shared"
 import type { IconName } from "@/components/ui/icon"
 import type { HubProduct } from "@/lib/types"
+import { platformCategories, platformCategoryName } from "@/lib/platform-lists"
 
 /**
  * Food meal types and Mart aisles: the fixed categories customers browse by. Ids and Office labels come from
@@ -37,13 +38,22 @@ const LOOK: Record<HubLine, Record<string, Omit<HubCategory, "id">>> = {
   },
 }
 
+/** A category Office added has no look of its own yet. */
+const PLAIN: Omit<HubCategory, "id"> = { icon: "mart", bg: "#F3F4F6", fg: "#374151" }
+const builtInIds = (line: HubLine): string[] => HUB_PRODUCT_MAIN_CATEGORIES[line].map((c) => c.id)
+const ids = (line: HubLine): string[] => platformCategories(`${line}_main`)?.map((c) => c.id) ?? builtInIds(line)
+
 export function hubCategories(line: HubLine): HubCategory[] {
-  return HUB_PRODUCT_MAIN_CATEGORIES[line].map((c) => ({ id: c.id, ...LOOK[line][c.id]! }))
+  return ids(line).map((id) => ({ id, ...(LOOK[line][id] ?? PLAIN) }))
 }
 
 export function hubCategory(line: HubLine, id: string): HubCategory | null {
-  const look = LOOK[line][id]
+  const look = LOOK[line][id] ?? (ids(line).includes(id) ? PLAIN : null)
   return look ? { id, ...look } : null
+}
+
+export function hubCategoryName(t: (key: string, opts?: Record<string, unknown>) => string, line: HubLine, id: string, lang: string): string {
+  return platformCategoryName(`${line}_main`, id, lang) ?? t(`hub.cat.${line}.${id}`, { defaultValue: id })
 }
 
 /** Mart's catch-all aisle only shows when something is in it. */
@@ -76,7 +86,7 @@ function match(rules: [string, RegExp][], text: string | null | undefined): stri
 
 /** Where a product appears: the category set in Office or by the seller, or a keyword guess. */
 export function productMainCategory(p: Pick<HubProduct, "title" | "category"> & { main_category?: string | null }, line: HubLine): string {
-  if (p.main_category && isHubProductMainCategory(line, p.main_category)) return p.main_category
+  if (p.main_category && (ids(line).includes(p.main_category) || builtInIds(line).includes(p.main_category))) return p.main_category
   if (line === "food") return match(FOOD_RULES, p.title) ?? match(FOOD_RULES, p.category) ?? "mains"
   return match(MART_RULES, p.category) ?? match(MART_RULES, p.title) ?? "other"
 }

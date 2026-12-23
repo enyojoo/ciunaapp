@@ -1,0 +1,37 @@
+<!-- @dsCard group="Mobile" height=900 width=900 subtitle="Customer app: raising a dispute on an order or booking, and its status" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AppDisputes — preview</title></head><body>
+<div id="root"></div>
+<script>
+var C = window.Ciuna, h = React.createElement;
+var D = function (c, s) { var a = [].slice.call(arguments, 2); return h.apply(null, ['div', { className: c, style: s }].concat(a)); };
+var Sc = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-scroll' }].concat(a)); };
+var Pad = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { className: 'cn-pad', style: { display: 'flex', flexDirection: 'column', gap: 12 } }].concat(a)); };
+var Row3 = function () { var a = [].slice.call(arguments); return h.apply(null, ['div', { style: { display: 'flex', gap: 44, justifyContent: 'center', padding: '28px 24px 36px', width: 'max-content', margin: '0 auto' } }].concat(a)); };
+var Mark = function (on, round) { return h('span', { 'aria-hidden': true, style: { width: 22, height: 22, flex: 'none', borderRadius: round ? 11 : 6, border: '1.5px solid ' + (on ? 'var(--ink)' : 'var(--ink-2)'), background: on ? 'var(--ink)' : 'transparent', color: 'var(--plate)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, on && h(C.Icon, { name: 'check', size: 13 })); };
+var Title = function (t, s) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }, h('b', { style: { fontSize: 17 } }, t), h('span', { className: 'cn-row-meta' }, s)); };
+
+var row = h(C.Phone, { label: 'Order · dispute open to raise' },
+  h(C.Header, { title: 'Order' }),
+  Sc(Pad(
+    h(C.Group, null, h(C.ListRow, { icon: 'receipt', title: 'View receipt' }), h(C.ListRow, { icon: 'chat', title: 'Report a problem' })),
+    h(C.Group, null, h(C.ListRow, { icon: 'shield', title: 'Dispute this order', meta: 'Possible until 2 Jan 2027' }))
+  )));
+var Reason = function (t, on) { return h(C.Button, { block: true, variant: on ? 'ink' : 'secondary' }, t); };
+var sheet = h(C.Phone, { label: 'Sheet · reason and what happened' },
+  h(C.Header, { title: 'Dispute this order' }),
+  Sc(Pad(
+    h('span', { className: 'cn-row-meta' }, 'Ciuna reviews every dispute and answers you here.'),
+    Reason('I did not receive it'), Reason('Not as described'), Reason('Arrived damaged', true), Reason('Wrong item'), Reason('Something else'),
+    h(C.Field, { label: 'What happened', value: 'The box was crushed' })
+  )),
+  h(C.StickyBar, null, h(C.Button, { block: true, size: 'lg' }, 'Send dispute')));
+var done = h(C.Phone, { label: 'Order · answered' },
+  h(C.Header, { title: 'Order' }),
+  Sc(Pad(h(C.Group, null,
+    h(C.ListRow, { title: 'Dispute', meta: 'Arrived damaged · raised 23 Dec', badge: h(C.StatusBadge, { tone: 'success' }, 'Resolved'), chevron: false }),
+    h(C.ListRow, { title: 'Answer from Ciuna', meta: 'We refunded the dish to your card.', chevron: false })
+  ))));
+ReactDOM.createRoot(document.getElementById('root')).render(Row3(row, sheet, done));
+</script>
+</body></html>

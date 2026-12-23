@@ -733,6 +733,24 @@
    "status": "partial",
    "code": "mobile/components/toast.tsx",
    "note": "App toast drops from the top, not above the tab bar; Office has no toast."
+  },
+  {
+   "card": "AppProductOptions",
+   "status": "built",
+   "code": "mobile/components/product-options.tsx",
+   "note": "Checked on Expo web with stub data. Not checked against a live database or on a device."
+  },
+  {
+   "card": "AppDisputes",
+   "status": "built",
+   "code": "mobile/components/order-dispute.tsx",
+   "note": "Checked on Expo web with stub data. Not checked against a live database or on a device."
+  },
+  {
+   "card": "AppAddressesEmail",
+   "status": "built",
+   "code": "mobile/app/addresses.tsx",
+   "note": "Checked on Expo web with stub data. Not checked against a live database or on a device."
   }
  ]
 }

@@ -1,4 +1,8 @@
 import { useState } from "react"
+import { useRouter } from "expo-router"
+import type { OptionSelection } from "@ciuna/shared"
+import { hubProductDetailPath } from "@/lib/hub"
+import { OPTION_ERRORS } from "@/lib/product-options"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useToast } from "@/components/toast-provider"
@@ -10,6 +14,7 @@ type AddParams = {
   serviceLineSlug: "food" | "mart"
   hubProductId: string
   product?: HubProduct | null
+  options?: OptionSelection[]
 }
 
 /**
@@ -19,11 +24,19 @@ type AddParams = {
 export function useGuardedAdd() {
   const { t } = useTranslation("app")
   const { showError } = useToast()
+  const router = useRouter()
   const [pending, setPending] = useState<{ params: AddParams; vendor: string } | null>(null)
 
   const run = (params: AddParams) => {
     void addToHubCart(params).catch((e) => {
-      showError(e instanceof Error ? e.message : t("hub.cart.addFailed", { defaultValue: "Couldn't add to cart" }))
+      const code = e instanceof Error ? e.message : ""
+      if (OPTION_ERRORS.includes(code)) {
+        showError(t(`marketplace.errors.${code}`))
+        // A quick add from a list that did not carry the options: the product page has them.
+        router.push(hubProductDetailPath(params.serviceLineSlug, params.hubProductId) as never)
+        return
+      }
+      showError(code || t("hub.cart.addFailed", { defaultValue: "Couldn't add to cart" }))
     })
   }
 

@@ -1618,7 +1618,10 @@
       "PICKUP_UNAVAILABLE": "该自提点暂不可用，请选择其他取货方式。",
       "PICKUP_POINT_INACTIVE": "该自提点暂不可用，请选择其他取货方式。",
       "ADDRESS_REQUIRED": "请填写街道、门牌号和房间号，以便卖家安排配送。",
-      "RATE_LIMITED": "尝试次数过多。请稍等一分钟后再试。"
+      "RATE_LIMITED": "尝试次数过多。请稍等一分钟后再试。",
+      "OPTION_REQUIRED": "请先选择必选项。",
+      "OPTION_UNAVAILABLE": "所选的某个选项已不可用，请重新选择。",
+      "OPTIONS_INVALID": "这些选项无法一起下单，请重新选择。"
     },
     "events": {
       "created": "待付款",
@@ -2150,7 +2153,9 @@
     "quietFrom": "从",
     "quietUntil": "到",
     "earlier": "提前",
-    "later": "推后"
+    "later": "推后",
+    "announcements": "公告",
+    "announcementsHint": "Ciuna 发布的服务消息"
   },
   "share": {
     "aria": "分享",
@@ -2335,5 +2340,106 @@
   },
   "picker": {
     "search": "搜索"
+  },
+  "options": {
+    "required": "必选",
+    "optional": "可选",
+    "chooseOne": "选 1 项",
+    "chooseUpTo": "最多选 {{count}} 项",
+    "pickOne": "请选择：{{name}}",
+    "unavailable": "暂无",
+    "choose": "选择规格"
+  },
+  "dispute": {
+    "title": "争议",
+    "open": "对此订单提出争议",
+    "hint": "如果出了问题，我们的团队会处理",
+    "until": "可在 {{date}} 前提出",
+    "lead": "Ciuna 会审核每个争议并在此答复。每个订单同时只能有一个处理中的争议。",
+    "what": "发生了什么",
+    "submit": "提交争议",
+    "sent": "争议已提交",
+    "raisedOn": "提出于 {{date}}",
+    "answer": "Ciuna 的答复",
+    "waiting": "我们会在此答复。",
+    "status": {
+      "open": "已提交",
+      "under_review": "审核中",
+      "resolved": "已解决",
+      "rejected": "未受理"
+    },
+    "reasons": {
+      "not_received": "我没有收到",
+      "not_as_described": "与描述不符",
+      "damaged": "收到时已损坏",
+      "wrong_item": "发错商品",
+      "service_not_provided": "未提供服务",
+      "other": "其他"
+    },
+    "errors": {
+      "DISPUTE_REASON_REQUIRED": "请选择原因。",
+      "DISPUTE_MESSAGE_REQUIRED": "请简要描述情况（至少 5 个字符）。",
+      "DISPUTE_WINDOW_CLOSED": "此订单的争议期限已过。",
+      "DISPUTE_NOT_ALLOWED": "此订单无法提出争议。",
+      "DISPUTE_ALREADY_OPEN": "此订单已有处理中的争议。",
+      "FEATURE_NOT_ENABLED": "争议功能尚未开放，请联系客服。",
+      "RATE_LIMITED": "尝试次数过多，请稍等几分钟。",
+      "generic": "发送失败，请重试。"
+    }
+  },
+  "addresses": {
+    "title": "收货地址",
+    "saved": "已保存的地址",
+    "empty": "暂无保存的地址",
+    "emptyBody": "保存一次地址，结账时直接选择。",
+    "add": "添加地址",
+    "edit": "编辑地址",
+    "save": "保存地址",
+    "delete": "删除地址",
+    "deleteTitle": "删除此地址？",
+    "cancel": "取消",
+    "label": "地址名称",
+    "labelHint": "家、公司",
+    "addressLine": "街道、楼号、门牌号",
+    "city": "城市",
+    "district": "区",
+    "recipientName": "收件人姓名",
+    "phone": "电话",
+    "note": "配送备注",
+    "makeDefault": "设为默认",
+    "default": "默认",
+    "savedToast": "地址已保存",
+    "deletedToast": "地址已删除",
+    "errors": {
+      "ADDRESS_REQUIRED": "请填写街道、楼号和门牌号。",
+      "PHONE_REQUIRED": "请填写电话号码。",
+      "ADDRESS_FIELD_TOO_LONG": "某一项内容过长。",
+      "TOO_MANY_ADDRESSES": "保存的地址已达上限，请删除一个后再添加。",
+      "ADDRESS_IN_USE": "该地址已用于订单，暂时无法删除。",
+      "ADDRESS_NOT_FOUND": "该地址已不存在。",
+      "RATE_LIMITED": "尝试次数过多，请稍等一分钟。",
+      "generic": "保存失败，请重试。"
+    }
+  },
+  "emailChange": {
+    "title": "更换邮箱",
+    "lead": "您使用 {{email}} 登录。我们会向新邮箱发送确认邮件，确认前不会有任何变化。",
+    "newEmail": "新邮箱",
+    "submit": "发送确认邮件",
+    "sent": "请查收邮件并确认",
+    "pendingTitle": "等待确认",
+    "pendingBody": "请通过我们发送的邮件确认更换为 {{email}}。在此之前请继续使用当前邮箱登录。",
+    "formHint": "收据会发送到此邮箱。如需更换，请先保存或取消，然后点按邮箱。",
+    "errors": {
+      "EMAIL_INVALID": "请输入有效的邮箱地址。",
+      "EMAIL_UNCHANGED": "这已经是您当前的邮箱。",
+      "EMAIL_IN_USE": "该邮箱已被其他账户使用。",
+      "EMAIL_CHANGE_FAILED": "无法开始更换，请稍后重试。",
+      "EMAIL_CHANGE_UNAVAILABLE": "暂时无法更换邮箱，请联系客服。",
+      "RATE_LIMITED": "尝试次数过多，请一小时后再试。",
+      "NOT_ALLOWED": "此账户无法在这里更换邮箱。",
+      "NETWORK": "无网络连接，请重试。",
+      "generic": "无法开始更换，请重试。"
+    }
   }
 }

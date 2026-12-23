@@ -12,7 +12,7 @@ const NAV = [
   { id: "home", href: "/(app)/hub" as Href, match: ["/hub", "/food", "/mart", "/experts", "/send"] },
   { id: "activities", href: "/activities" as Href, match: ["/activities", "/orders"] },
   { id: "inbox", href: "/inbox" as Href, match: ["/inbox", "/support", "/notifications"] },
-  { id: "more", href: "/more" as Href, match: ["/more", "/profile", "/verification", "/referrals", "/recipients"] },
+  { id: "more", href: "/more" as Href, match: ["/more", "/profile", "/addresses", "/verification", "/referrals", "/recipients"] },
 ] as const
 
 function pathActive(pathname: string, prefixes: readonly string[]) {
