@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { currencyService } from "@/lib/database"
 import { computeLogisticsFee, resolveFulfillment } from "@/lib/send-fulfillment"
 import { MIN_RUB_SEND_AMOUNT, SEND_QUOTE_ERROR_CODE } from "@ciuna/shared"
+import { BitbankerApiError } from "./client"
 import { SendQuoteError } from "./send-quote-errors"
 import { roundMoney } from "@/utils/currency"
 import { isBitbankerConfigured } from "./config"
@@ -142,7 +143,8 @@ export async function computeSendQuoteBreakdown(
   let solved
   try {
     solved = await solveInvoiceBaseForUsdtTarget(nominalInvoiceBaseB, usdtTarget)
-  } catch {
+  } catch (e) {
+    if (e instanceof BitbankerApiError) throw e
     throw new SendQuoteError(
       SEND_QUOTE_ERROR_CODE.MIN_CONTRIBUTION,
       "Quote does not meet minimum contribution for this corridor",

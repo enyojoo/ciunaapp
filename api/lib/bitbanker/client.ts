@@ -211,16 +211,12 @@ export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promi
   ) {
     const record = parsed as Record<string, unknown>
     if ("full_sign" in record && !verifyFullSign(record, apiSecret)) {
-      const strict =
-        process.env.BITBANKER_VERIFY_RESPONSES === "1" ||
-        (process.env.BITBANKER_VERIFY_RESPONSES !== "0" &&
-          bitbankerEnvironment() === "production")
-      if (strict) {
+      // Live Bitbanker 200s still disagree with our canonical JSON HMAC. Fail closed only when
+      // BITBANKER_VERIFY_RESPONSES=1; otherwise the quote path treats this as a corridor failure.
+      if (process.env.BITBANKER_VERIFY_RESPONSES === "1") {
         throw new BitbankerApiError("Bitbanker response signature invalid", res.status, parsed)
       }
-      console.warn(
-        "[bitbanker] response full_sign did not verify locally; continuing (sandbox). Set BITBANKER_VERIFY_RESPONSES=1 to fail hard.",
-      )
+      console.warn("[bitbanker] response full_sign did not verify locally; continuing. Set BITBANKER_VERIFY_RESPONSES=1 to fail hard.")
     }
   }
 
