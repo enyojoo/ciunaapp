@@ -93,6 +93,10 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   toast: {
+    // A message, not a banner: it stays readable and centred on wide screens.
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "flex-start",
     backgroundColor: colors.text,

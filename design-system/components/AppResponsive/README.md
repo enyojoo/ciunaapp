@@ -1,2 +1,2 @@
 # AppResponsive
-The customer app on Expo web. At 768px and up the tab bar becomes a rail, Home tiles go to three columns and sheets become centred dialogs. At 1024px and up there is a sidebar, a store grid capped at 1120px and the cart as a persistent right panel.
+The customer app on Expo web. From 768px (web rail from 600px) the tab bar becomes a narrow rail and Home tiles go to three columns; sheets become centred dialogs. At 1024px and up there is a sidebar, store pages capped at 1120px and the cart as a persistent right panel (320px, 280px below 1280px). Store, product and expert grids take 2, 3 or 4 columns from their own width (500px and 720px), so a grid beside the cart panel never gets cramped cards.

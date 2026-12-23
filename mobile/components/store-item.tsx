@@ -1,3 +1,4 @@
+import { useGridCellWidth } from "@/components/catalog-grid"
 import { Highlighted } from "@/components/highlight"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { hubMarketplaceVendorPath } from "@/lib/hub"
@@ -46,8 +47,9 @@ export function StoreGridCard({
 }) {
   const { t } = useTranslation("app")
   const href = hubMarketplaceVendorPath(vendor.service_line_slug || "food", vendor.slug)
+  const cell = useGridCellWidth()
   return (
-    <View style={rail ? styles.railHit : styles.gridHit}>
+    <View style={rail ? styles.railHit : [styles.gridHit, cell ? { width: cell } : null]}>
       <PressableScale prefetch={href} onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={vendor.name}>
         <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} showLocation />
       </PressableScale>
@@ -61,7 +63,8 @@ export function StoreChipSkeleton() {
 }
 
 export function StoreGridSkeleton() {
-  return <View style={[styles.gridHit, styles.gridSkeleton]} />
+  const cell = useGridCellWidth()
+  return <View style={[styles.gridHit, styles.gridSkeleton, cell ? { width: cell } : null]} />
 }
 
 function StoreFace({

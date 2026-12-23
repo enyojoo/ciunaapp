@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { FilterChips } from "@/components/filter-chips"
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
@@ -84,12 +85,12 @@ export function CatalogProducts({
     return (
       <View>
         {toolbar}
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           <ProductCardSkeleton />
           <ProductCardSkeleton />
           <ProductCardSkeleton />
           <ProductCardSkeleton />
-        </View>
+        </CatalogGrid>
       </View>
     )
   }
@@ -108,7 +109,7 @@ export function CatalogProducts({
           onAction={() => setCategory("")}
         />
       ) : (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {visible.slice(0, shown).map((p) => (
             <ProductCard
               key={p.id}
@@ -126,7 +127,7 @@ export function CatalogProducts({
               <Text style={styles.moreText}>{t("hub.showMore", { defaultValue: "Show more" })}</Text>
             </Pressable>
           ) : null}
-        </View>
+        </CatalogGrid>
       )}
     </View>
   )

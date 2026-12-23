@@ -1,5 +1,6 @@
+import { StoreLayout } from "@/components/store-layout"
 import { useMemo, useState } from "react"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { DirectorySearch } from "@/components/directory-filters"
@@ -37,7 +38,7 @@ export default function ProductsScreen() {
   useFocusRevalidate(revalidate)
 
   return (
-    <View style={styles.flex}>
+    <StoreLayout line={line}>
       <HubLinePageShell
         title={t("hub.marketplaceSeeAllProducts", { defaultValue: "All Products" })}
         backAriaLabel={t("hub.backToLine", { defaultValue: "Back to line" })}
@@ -62,10 +63,6 @@ export default function ProductsScreen() {
         />
       </HubLinePageShell>
       {marketplace ? <HubCartBar lineSlug={line as "food" | "mart"} /> : null}
-    </View>
+    </StoreLayout>
   )
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-})

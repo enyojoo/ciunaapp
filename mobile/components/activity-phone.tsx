@@ -86,6 +86,7 @@ export function ActivityPhone({
   onOpen,
   unread,
   bottomPadding,
+  selectedId,
 }: {
   chips: { id: FilterChip; label: string }[]
   chip: FilterChip
@@ -104,6 +105,8 @@ export function ActivityPhone({
   onOpen: (tx: CombinedTransaction) => void
   unread: (tx: CombinedTransaction) => boolean
   bottomPadding: number
+  /** Tablet: the row whose detail is open in the pane. */
+  selectedId?: string
 }) {
   const { t } = useTranslation("app")
   const [searching, setSearching] = useState(false)
@@ -235,6 +238,7 @@ export function ActivityPhone({
                 trailing={trail(tx)}
                 onPress={() => onOpen(tx)}
                 chevron={false}
+                selected={Boolean(selectedId) && String(tx.transaction_id).toLowerCase() === selectedId}
               />
             ))}
           </ListGroup>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { ChevronRight, Search } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
@@ -36,11 +36,14 @@ type Props = {
   lineOf: (tx: CombinedTransaction) => string
   icon: (tx: CombinedTransaction) => ReactNode
   unread: (tx: CombinedTransaction) => boolean
+  /** The row whose detail is open in the sheet. */
+  selectedId?: string
 }
 
 /** Desktop Orders (design card CustomerActivityWeb): title and search, filter chips, a table grouped by day, and a totals aside. */
 export function OrdersDesktop(p: Props) {
   const { t } = useTranslation("app")
+  const roomy = useWindowDimensions().width >= 1360
   const time = (iso: string) => new Date(iso).toLocaleTimeString(p.locale, { hour: "numeric", minute: "2-digit" })
   const first = p.total === 0
   return (
@@ -60,8 +63,8 @@ export function OrdersDesktop(p: Props) {
           />
         </View>
       </View>
-      <View style={styles.cols}>
-        <View style={styles.main}>
+      <View style={[styles.cols, !roomy && styles.colsStacked]}>
+        <View style={[styles.main, !roomy && styles.mainStacked]}>
           <View style={styles.chips}>
             {p.chips.map((c) => {
               const active = p.chip === c.id
@@ -104,7 +107,7 @@ export function OrdersDesktop(p: Props) {
                 {g.rows.map((tx) => {
                   const amount = isReferralPayout(tx) ? tx.send_amount : (tx.send_amount ?? tx.total_amount)
                   return (
-                    <Pressable key={tx.transaction_id || tx.id} onPress={() => p.onOpen(tx)} style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover]} accessibilityRole="link">
+                    <Pressable key={tx.transaction_id || tx.id} onPress={() => p.onOpen(tx)} style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover, String(tx.transaction_id).toLowerCase() === p.selectedId && styles.rowSelected]} accessibilityRole="link">
                       <View style={styles.icon}>{p.icon(tx)}</View>
                       <View style={styles.cName}>
                         <Text style={styles.name} numberOfLines={1}>{p.nameOf(tx)}</Text>
@@ -130,16 +133,16 @@ export function OrdersDesktop(p: Props) {
           ))}
         </View>
 
-        <View style={styles.aside}>
-          <View style={styles.plate}>
+        <View style={[styles.aside, !roomy && styles.asideStacked]}>
+          <View style={[styles.plate, !roomy && styles.plateStacked]}>
             <Text style={styles.plateLabel}>{t("orders.totalVolume")}</Text>
             <Text style={styles.plateValue} numberOfLines={1}>{p.volume}</Text>
           </View>
-          <View style={styles.plate}>
+          <View style={[styles.plate, !roomy && styles.plateStacked]}>
             <Text style={styles.plateLabel}>{t("orders.totalTransactions")}</Text>
             <Text style={styles.plateValue}>{p.completed}</Text>
           </View>
-          <View style={styles.plate}>
+          <View style={[styles.plate, !roomy && styles.plateStacked]}>
             <Text style={styles.helpTitle}>{t("orders.helpTitle", { defaultValue: "Need help with an order?" })}</Text>
             <Text style={styles.plateLabel}>{t("orders.helpBody", { defaultValue: "Message the seller from the order, or ask Ciuna support." })}</Text>
             <View style={styles.helpBtn}>
@@ -161,7 +164,10 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: typeSize.body, color: colors.text, paddingVertical: 10 },
   cols: { flexDirection: "row", alignItems: "flex-start", gap: 24 },
   main: { flex: 1, minWidth: 0 },
+  colsStacked: { flexDirection: "column", alignItems: "stretch" },
   aside: { width: 280, gap: 14 },
+  asideStacked: { width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start" },
+  mainStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   chip: { minHeight: 34, justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14 },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -173,12 +179,13 @@ const styles = StyleSheet.create({
   table: { backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   row: { minHeight: 68, flexDirection: "row", alignItems: "center", columnGap: 14, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowHover: { backgroundColor: colors.paper },
+  rowSelected: { backgroundColor: colors.primaryTint },
   skeleton: { backgroundColor: colors.paper, borderColor: colors.paper },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.paper },
   cName: { flex: 1, minWidth: 0 },
   cDate: { width: 80 },
   cStatus: { width: 116 },
-  cAmount: { width: 100, textAlign: "right" },
+  cAmount: { width: 132, textAlign: "right" },
   cChev: { width: 20, alignItems: "flex-end" },
   name: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
   sub: { marginTop: 2, fontSize: typeSize.meta, color: colors.muted },
@@ -190,6 +197,7 @@ const styles = StyleSheet.create({
   offline: { fontSize: typeSize.caption, color: colors.muted, marginBottom: 8 },
   clear: { alignItems: "center", paddingBottom: 24 },
   plate: { padding: 16, gap: 4, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  plateStacked: { flexGrow: 1, flexBasis: 200 },
   plateLabel: { fontSize: typeSize.meta, color: colors.muted },
   plateValue: { fontSize: typeSize.title, lineHeight: 30, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   helpTitle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },

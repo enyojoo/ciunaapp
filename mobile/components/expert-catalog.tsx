@@ -12,6 +12,7 @@ import { PressableScale } from "@/components/ui/pressable-scale"
 import { mainCategory, serviceMainCategory } from "@/lib/expert-category"
 import type { ExpertCatalogService, ExpertProfile, ExpertService } from "@/lib/types"
 import { seedExpertCatalogService } from "@/lib/use-expert-catalog-services"
+import { useGridCellWidth } from "@/components/catalog-grid"
 import { catalogCardWidth, useCatalogGridColumns } from "@/lib/responsive-layout"
 import { RatingStars } from "@/components/rating-stars"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
@@ -61,6 +62,7 @@ export function ExpertFeaturedChip({ expert, grid }: { expert: ExpertProfile; gr
   const tone = monogramColors(expert.display_name)
   const what = (expert.headline || expert.category || "").trim()
   const rated = Number(expert.rating_count) > 0 && Number(expert.rating_avg) > 0
+  const cell = useGridCellWidth()
   const fp = expert.from_price
   const price =
     fp && "quote" in fp
@@ -69,7 +71,7 @@ export function ExpertFeaturedChip({ expert, grid }: { expert: ExpertProfile; gr
         ? t(fp.per === "hour" ? "experts.directory.fromPerHour" : "experts.directory.from", { price: formatCardPrice(fp.amount, fp.currency), defaultValue: fp.per === "hour" ? "From {{price}}/hr" : "From {{price}}" })
         : null
   return (
-    <View style={grid ? styles.featGrid : styles.featHit}>
+    <View style={grid ? [styles.featGrid, cell ? { width: cell } : null] : styles.featHit}>
       <PressableScale
         prefetch={expertProfilePath(expert)}
         onPress={() => router.push(expertProfilePath(expert) as never)}
@@ -122,6 +124,7 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
   const router = useRouter()
   const { t, i18n } = useTranslation("app")
   const directoryColumns = useCatalogGridColumns()
+  const cell = useGridCellWidth()
   const fp = expert.from_price
   const priceLine =
     fp && "quote" in fp
@@ -133,7 +136,7 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
     ? t("experts.directory.nextAvailable", { when: new Date(expert.next_available_at).toLocaleString(i18n.language, { weekday: "short", hour: "numeric", minute: "2-digit" }), defaultValue: "Next: {{when}}" })
     : null
   return (
-    <View style={[styles.gridHit, { width: catalogCardWidth(directoryColumns) }]}>
+    <View style={[styles.gridHit, { width: cell ?? catalogCardWidth(directoryColumns) }]}>
     <PressableScale
       prefetch={expertProfilePath(expert)}
       onPress={() => { onBeforeNavigate?.(); router.push(expertProfilePath(expert) as never) }}
@@ -201,6 +204,7 @@ export function ExpertServiceCard({
   const { t } = useTranslation("app")
   const router = useRouter()
   const columns = useCatalogGridColumns()
+  const cell = useGridCellWidth()
   const expert = service.expert
   const cat = mainCategory(serviceMainCategory(service))
   const minutes = Number(service.default_duration_minutes) || 0
@@ -218,7 +222,7 @@ export function ExpertServiceCard({
   }
 
   return (
-    <View style={[styles.svcHit, { width: catalogCardWidth(columns) }, style]}>
+    <View style={[styles.svcHit, { width: cell ?? catalogCardWidth(columns) }, style]}>
       <PressableScale prefetch={expertServicePath(service.id)} onPress={openDetail} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcCard}>
         <View style={[styles.svcMedia, { backgroundColor: cat.bg }]}>
           <View style={styles.svcGlyph} pointerEvents="none">
@@ -260,7 +264,8 @@ export function ExpertServiceCard({
 
 export function ExpertServiceSkeleton() {
   const columns = useCatalogGridColumns()
-  return <View style={[styles.svcHit, { width: catalogCardWidth(columns) }, styles.svcSkeleton]} />
+  const cell = useGridCellWidth()
+  return <View style={[styles.svcHit, { width: cell ?? catalogCardWidth(columns) }, styles.svcSkeleton]} />
 }
 
 export function ServicePriceRow({ service: s }: { service: ExpertCatalogService }) {

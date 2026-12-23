@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
@@ -76,11 +77,11 @@ export default function ExpertsServicesScreen() {
         </>
       ) : null}
       {loading && services.length === 0 ? (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {Array.from({ length: 6 }).map((_, i) => (
             <ExpertServiceSkeleton key={i} />
           ))}
-        </View>
+        </CatalogGrid>
       ) : services.length === 0 && error && !data ? (
         <LoadError onRetry={() => void revalidate()} />
       ) : services.length === 0 ? (
@@ -93,11 +94,11 @@ export default function ExpertsServicesScreen() {
           onAction={clear}
         />
       ) : (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {filtered.map((s) => (
             <ExpertServiceCard key={s.id} service={s} />
           ))}
-        </View>
+        </CatalogGrid>
       )}
     </HubLinePageShell>
   )

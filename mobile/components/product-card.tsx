@@ -13,6 +13,7 @@ import {
   hubProductShowListStrike,
 } from "@/lib/money"
 import type { HubProduct } from "@/lib/types"
+import { useGridCellWidth } from "@/components/catalog-grid"
 import { catalogCardWidth, useCatalogGridColumns } from "@/lib/responsive-layout"
 import { Icon } from "@/components/ui/icon"
 import { colors, radius, shadow, shadowNone, type as typeSize } from "@/lib/theme"
@@ -53,6 +54,7 @@ export function ProductCard({
   const { t } = useTranslation("app")
   const { showError } = useToast()
   const columns = useCatalogGridColumns()
+  const cell = useGridCellWidth()
   const price = hubProductEffectivePrice(product)
   const list = hubProductListPrice(product)
   const strike = hubProductShowListStrike(product)
@@ -220,7 +222,7 @@ export function ProductCard({
     : formatCardPrice(price, currency)
 
   return (
-    <View style={[styles.hit, { width: catalogCardWidth(columns) }, style]}>
+    <View style={[styles.hit, { width: cell ?? catalogCardWidth(columns) }, style]}>
       <View style={styles.mediaBox} onLayout={(e) => setCardW(e.nativeEvent.layout.width)}>
         <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title}>
           {media}
@@ -282,8 +284,9 @@ export function VendorChip({ vendor, detail }: { vendor: NonNullable<HubProduct[
 
 export function ProductCardSkeleton() {
   const columns = useCatalogGridColumns()
+  const cell = useGridCellWidth()
   return (
-    <View style={[styles.hit, { width: catalogCardWidth(columns) }]}>
+    <View style={[styles.hit, { width: cell ?? catalogCardWidth(columns) }]}>
       <View style={[styles.card, styles.skeleton]}>
         <View style={styles.imageFallback} />
         <View style={styles.body}>

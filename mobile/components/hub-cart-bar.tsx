@@ -1,3 +1,4 @@
+import { useCartPanelShown } from "@/components/store-layout"
 import { StyleSheet, Text, View } from "react-native"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { useRouter } from "expo-router"
@@ -23,8 +24,9 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
   const byLine = useHubCartByLine(lineSlug)
   const cart = vendorId ? byVendor.cart : byLine.cart
   const count = hubCartItemCount(cart)
+  const panel = useCartPanelShown()
 
-  if (!cart || count <= 0) return null
+  if (panel || !cart || count <= 0) return null
 
   const currency = cart.items.find((i) => i.product?.fixed_currency)?.product?.fixed_currency || ""
   const subtotal = cart.items.reduce((sum, i) => {

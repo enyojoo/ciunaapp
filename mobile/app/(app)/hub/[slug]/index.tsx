@@ -1,3 +1,5 @@
+import { StoreLayout } from "@/components/store-layout"
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
@@ -82,11 +84,11 @@ export default function HubLineCatalog() {
   const cityName = city ? ruCityLabel(city, i18nx.language || "en") : ""
 
   const storesGrid = storesLoading ? (
-    <View style={styles.storesGrid}>
+    <CatalogGrid style={styles.storesGrid}>
       {Array.from({ length: 4 }).map((_, i) => (
         <StoreGridSkeleton key={i} />
       ))}
-    </View>
+    </CatalogGrid>
   ) : vendors.length === 0 && error ? (
     <LoadError onRetry={() => void revalidate()} />
   ) : vendors.length === 0 ? (
@@ -95,11 +97,11 @@ export default function HubLineCatalog() {
     </Text>
   ) : (
     // Two-column cards (MobileCatalog): each says how the store gets orders to you.
-    <View style={styles.storesGrid}>
+    <CatalogGrid style={styles.storesGrid}>
       {vendors.map((v) => (
         <StoreGridCard key={v.id} vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />
       ))}
-    </View>
+    </CatalogGrid>
   )
 
   // Food home is the stores (MobileCatalog); Mart home is the product grid under a row of categories.
@@ -195,7 +197,7 @@ export default function HubLineCatalog() {
   }
 
   return (
-    <View style={styles.flex}>
+    <StoreLayout line={line}>
       <HubLinePageShell
         title={labels.title}
         backAriaLabel={backAria}
@@ -208,7 +210,7 @@ export default function HubLineCatalog() {
         {catalog}
       </HubLinePageShell>
       {marketplace ? <HubCartBar lineSlug={line as "food" | "mart"} /> : null}
-    </View>
+    </StoreLayout>
   )
 }
 
@@ -217,7 +219,6 @@ const styles = StyleSheet.create({
   noDelivery: { marginBottom: 16, padding: 14, gap: 4, borderRadius: 16, borderWidth: 1, borderColor: colors.warningBorder, backgroundColor: colors.warningSurface },
   noDeliveryTitle: { fontSize: typeSize.label, fontWeight: "700", color: colors.warningText },
   noDeliveryBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.warningText },
-  flex: { flex: 1 },
   filtersRow: { marginBottom: 12 },
   storesBlock: {
     marginTop: 8, marginBottom: 16 },

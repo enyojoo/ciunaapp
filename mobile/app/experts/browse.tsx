@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { FilterChips } from "@/components/filter-chips"
 import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
@@ -114,11 +115,11 @@ export default function ExpertsBrowseScreen() {
       ) : null}
 
       {loading && profiles.length === 0 ? (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {Array.from({ length: 6 }).map((_, i) => (
             <View key={i} style={styles.skel} />
           ))}
-        </View>
+        </CatalogGrid>
       ) : error && profiles.length === 0 ? (
         <LoadError onRetry={() => void revalidate()} />
       ) : profiles.length === 0 ? (
@@ -131,11 +132,11 @@ export default function ExpertsBrowseScreen() {
           onAction={clear}
         />
       ) : (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {filtered.map((ex) => (
             <ExpertDirectoryCard key={ex.id} expert={ex} />
           ))}
-        </View>
+        </CatalogGrid>
       )}
     </HubLinePageShell>
   )

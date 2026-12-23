@@ -1,3 +1,4 @@
+import { StoreLayout } from "@/components/store-layout"
 import { LinearGradient } from "expo-linear-gradient"
 import { tileArtFor } from "@/components/tile"
 import { Image, StyleSheet, Text, View } from "react-native"
@@ -25,6 +26,7 @@ import { StoreHeader } from "@/components/store-header"
 import { formatCardPrice } from "@/lib/money"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import type { HubVendor } from "@/lib/types"
+import { STORE_COLUMN } from "@/lib/layout-metrics"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 /**
@@ -71,7 +73,7 @@ export default function VendorScreen() {
       <View style={{ flex: 1 }}>
         <StatusBar style="dark" />
         {topBar}
-        <ScreenScroll edges={["left", "right"]}>
+        <ScreenScroll edges={["left", "right"]} contentStyle={STORE_COLUMN}>
           <StoreHeader vendor={null} line={line} summary={null} productCount={0} skeleton />
         </ScreenScroll>
       </View>
@@ -110,10 +112,11 @@ export default function VendorScreen() {
       : ""
 
   return (
-    <View style={{ flex: 1 }}>
+    <StoreLayout line={line}>
+      <View style={styles.page}>
       <StatusBar style="dark" />
       {topBar}
-      <ScreenScroll edges={["left", "right"]} contentStyle={cartMode ? styles.contentWithCartBar : undefined}>
+      <ScreenScroll edges={["left", "right"]} contentStyle={cartMode ? { ...STORE_COLUMN, ...styles.contentWithCartBar } : STORE_COLUMN}>
         <StoreHeader vendor={vendor} line={line} summary={reviews.summary} productCount={products.length} />
 
         {bio ? (
@@ -183,12 +186,14 @@ export default function VendorScreen() {
         {vendor ? <ReviewsSection state={reviews} /> : null}
       </ScreenScroll>
       {cartMode ? <HubCartBar lineSlug={line as "food" | "mart"} vendorId={vendorId} /> : null}
-    </View>
+      </View>
+    </StoreLayout>
   )
 }
 
 
 const styles = StyleSheet.create({
+  page: { flex: 1, ...STORE_COLUMN },
   infoPlate: { marginTop: 16, marginBottom: 20, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 14 },
   infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },

@@ -1,3 +1,6 @@
+import { ActivityDetailSheet } from "@/components/activity-detail-sheet"
+import { OrderDetail } from "@/components/order-detail"
+import { WIDE_MIN_WIDTH } from "@/lib/layout-metrics"
 import { useMemo, useState } from "react"
 import {
   Pressable,
@@ -9,7 +12,7 @@ import {
 } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
-import { useRouter } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   ArrowDownLeft,
@@ -97,8 +100,12 @@ export default function TransactionsScreen() {
   const { t, i18n } = useTranslation("app")
   const locale = i18n.resolvedLanguage || i18n.language || "en"
   const router = useRouter()
-  const { isWeb, mode } = useResponsiveLayout()
+  const { isWeb, mode, width } = useResponsiveLayout()
   const desktop = isWeb && mode === "desktop"
+  // Tablets and desktops keep the list on screen and open a record beside it; a phone opens it full width.
+  const split = width >= WIDE_MIN_WIDTH
+  const { open } = useLocalSearchParams<{ open?: string }>()
+  const openId = split && open ? String(open).toLowerCase() : undefined
   const { user } = useAuth()
   const chat = useChatUnread(null, Boolean(user))
   const [chip, setChip] = useState<FilterChip>("all")
@@ -140,6 +147,12 @@ export default function TransactionsScreen() {
   )
   const groups = useMemo(() => groupByDay(filtered, t, locale), [filtered, t, locale])
 
+  const openRow = (x: CombinedTransaction) => {
+    const id = String(x.transaction_id).toLowerCase()
+    if (split) router.setParams({ open: id })
+    else router.push(`/orders/${id}` as never)
+  }
+
   if (desktop) {
     const kindLabel = (x: CombinedTransaction) => t(activityKindLabelKey(activityKind(x)))
     return (
@@ -159,7 +172,8 @@ export default function TransactionsScreen() {
           completed={completedCount}
           locale={locale}
           onRetry={revalidateAll}
-          onOpen={(x) => router.push(`/orders/${String(x.transaction_id).toLowerCase()}` as never)}
+          onOpen={openRow}
+          selectedId={openId}
           onSupport={() => router.push("/support" as never)}
           onClear={() => {
             setQuery("")
@@ -170,6 +184,7 @@ export default function TransactionsScreen() {
           icon={(x) => <RowIcon tx={x} />}
           unread={(x) => Boolean(x.marketplace_order && chat.byOrder[x.marketplace_order.id] > 0)}
         />
+        {openId ? <ActivityDetailSheet id={openId} onClose={() => router.setParams({ open: undefined })} /> : null}
       </Screen>
     )
   }
@@ -178,32 +193,50 @@ export default function TransactionsScreen() {
   const phoneGroups = groupByDay(filtered.filter((x) => !needsAction(x)), t, locale)
   const phoneChips = rows.some((r) => isReferralPayout(r)) ? [...PHONE_CHIPS, { id: "referral" as FilterChip, label: "orders.chipPayout" }] : PHONE_CHIPS
 
+  // The pane is never empty: until a row is picked it shows the first one.
+  const first = needs[0] ?? phoneGroups[0]?.rows[0]
+  const shownId = split ? (openId ?? (first ? String(first.transaction_id).toLowerCase() : undefined)) : undefined
+  const list = (
+    <ActivityPhone
+      chips={phoneChips}
+      chip={chip}
+      onChip={setChip}
+      query={query}
+      onQuery={setQuery}
+      needs={needs}
+      groups={phoneGroups}
+      total={rows.length}
+      loading={loading}
+      error={Boolean(tx.error)}
+      refreshing={refreshing}
+      onRefresh={refreshAll}
+      onRetry={revalidateAll}
+      locale={locale}
+      onOpen={openRow}
+      unread={(x) => Boolean(x.marketplace_order && chat.byOrder[x.marketplace_order.id] > 0)}
+      bottomPadding={tabContentPadding}
+      selectedId={shownId}
+    />
+  )
+
   return (
     <Screen>
-      <ActivityPhone
-        chips={phoneChips}
-        chip={chip}
-        onChip={setChip}
-        query={query}
-        onQuery={setQuery}
-        needs={needs}
-        groups={phoneGroups}
-        total={rows.length}
-        loading={loading}
-        error={Boolean(tx.error)}
-        refreshing={refreshing}
-        onRefresh={refreshAll}
-        onRetry={revalidateAll}
-        locale={locale}
-        onOpen={(x) => router.push(`/orders/${String(x.transaction_id).toLowerCase()}` as never)}
-        unread={(x) => Boolean(x.marketplace_order && chat.byOrder[x.marketplace_order.id] > 0)}
-        bottomPadding={tabContentPadding}
-      />
+      {split && rows.length > 0 ? (
+        <View style={styles.split}>
+          <View style={[styles.splitList, { width: width >= 1024 ? 360 : 320 }]}>{list}</View>
+          <View style={styles.splitPane}>{shownId ? <OrderDetail key={shownId} id={shownId} embedded /> : null}</View>
+        </View>
+      ) : (
+        list
+      )}
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
+  split: { flex: 1, flexDirection: "row" },
+  splitList: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
+  splitPane: { flex: 1, minWidth: 0 },
   orderTrail: { flexDirection: "row", alignItems: "center", gap: 6 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
   title: {

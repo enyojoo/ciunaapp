@@ -1,3 +1,5 @@
+import { StoreLayout } from "@/components/store-layout"
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
@@ -45,7 +47,7 @@ export default function StoresScreen() {
   useFocusRevalidate(revalidate)
 
   return (
-    <View style={styles.flex}>
+    <StoreLayout line={line}>
       <HubLinePageShell
         title={title}
         subtitle={t("hub.storesDirectorySubtitle", { defaultValue: "Choose a store to see its products." })}
@@ -73,11 +75,11 @@ export default function StoresScreen() {
           </>
         ) : null}
         {loading && vendors.length === 0 ? (
-          <View style={styles.grid}>
+          <CatalogGrid style={styles.grid}>
             {Array.from({ length: 6 }).map((_, i) => (
               <StoreGridSkeleton key={i} />
             ))}
-          </View>
+          </CatalogGrid>
         ) : null}
         {!loading && vendors.length === 0 && error && allVendors.length === 0 ? <LoadError onRetry={() => void revalidate()} /> : null}
         {!loading && vendors.length === 0 && !(error && allVendors.length === 0) ? (
@@ -92,7 +94,7 @@ export default function StoresScreen() {
           />
         ) : null}
         {filtered.length > 0 ? (
-          <View style={styles.grid}>
+          <CatalogGrid style={styles.grid}>
             {filtered.map((v) => (
               <StoreGridCard
                 key={v.id}
@@ -100,15 +102,14 @@ export default function StoresScreen() {
                 onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)}
               />
             ))}
-          </View>
+          </CatalogGrid>
         ) : null}
       </HubLinePageShell>
       {marketplace ? <HubCartBar lineSlug={line as "food" | "mart"} /> : null}
-    </View>
+    </StoreLayout>
   )
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
 })

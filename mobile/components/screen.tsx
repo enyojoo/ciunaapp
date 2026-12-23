@@ -1,3 +1,4 @@
+import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { type ReactNode, type Ref } from "react"
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, type ViewStyle } from "react-native"
 import { SafeAreaView, type Edge } from "react-native-safe-area-context"
@@ -57,7 +58,8 @@ export function ScreenScroll({
         ref={scrollRef}
         style={styles.flex}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: tabContentPadding }, contentStyle]}
+        // Forms and lists keep a readable column on wide screens; a store page passes its own wider one.
+        contentContainerStyle={[styles.content, NARROW_COLUMN, { paddingBottom: tabContentPadding }, contentStyle]}
         showsVerticalScrollIndicator={false}
       >
         {children}

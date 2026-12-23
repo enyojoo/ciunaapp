@@ -1,3 +1,4 @@
+import { StoreLayout } from "@/components/store-layout"
 import { useMemo, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
@@ -46,7 +47,7 @@ export default function HubCategoryScreen() {
   const title = cat ? t(`hub.cat.${line}.${id}`) : t("hub.cat.allProducts", { defaultValue: "All products" })
 
   return (
-    <View style={styles.flex}>
+    <StoreLayout line={line}>
       <HubLinePageShell
         title={title}
         backAriaLabel={t("common.back", { defaultValue: "Back" })}
@@ -85,11 +86,10 @@ export default function HubCategoryScreen() {
         )}
       </HubLinePageShell>
       <HubCartBar lineSlug={line} />
-    </View>
+    </StoreLayout>
   )
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   chips: { marginHorizontal: -20, marginBottom: 16 },
 })

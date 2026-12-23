@@ -1,3 +1,4 @@
+import { useCartPanelShown } from "@/components/store-layout"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Icon } from "@/components/ui/icon"
@@ -15,6 +16,8 @@ export function HubCartHeaderButton({ lineSlug }: { lineSlug: "food" | "mart"; /
   const router = useRouter()
   const { cart } = useHubCartByLine(lineSlug)
   const count = hubCartItemCount(cart)
+  const panel = useCartPanelShown()
+  if (panel) return null
   return (
     <NavAction
       label={`${t("hub.cart.viewCart", { defaultValue: "View cart" })}${count > 0 ? ` (${count})` : ""}`}

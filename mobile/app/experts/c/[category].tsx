@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo } from "react"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { useLocalSearchParams } from "expo-router"
@@ -60,20 +61,20 @@ export default function ExpertCategoryScreen() {
       <View style={styles.block}>
         <Text style={styles.heading}>{t("experts.cat.whatToBook", { defaultValue: "What you can book" })}</Text>
         {loading ? (
-          <View style={styles.grid}>
+          <CatalogGrid style={styles.grid}>
             <ExpertServiceSkeleton />
             <ExpertServiceSkeleton />
-          </View>
+          </CatalogGrid>
         ) : services.length === 0 && servicesError && !servicesData ? (
           <LoadError onRetry={() => void revalidateServices()} />
         ) : services.length === 0 ? (
           <EmptyState title={t("experts.cat.empty", { defaultValue: "Nothing to book here yet." })} body={t("experts.cat.emptyBody", { defaultValue: "We're adding experts. Check back soon or ask support for help." })} />
         ) : (
-          <View style={styles.grid}>
+          <CatalogGrid style={styles.grid}>
             {services.map((s) => (
               <ExpertServiceCard key={s.id} service={s} />
             ))}
-          </View>
+          </CatalogGrid>
         )}
       </View>
     </HubLinePageShell>

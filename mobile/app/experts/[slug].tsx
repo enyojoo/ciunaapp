@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useRef } from "react"
 import { ScrollView } from "react-native"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
@@ -199,16 +200,16 @@ function ExpertProfileBody() {
 
       <Text style={styles.heading} onLayout={(e) => { servicesY.current = e.nativeEvent.layout.y }}>{t("experts.profile.servicesHeading", { defaultValue: "Services" })}</Text>
       {loading && services.length === 0 ? (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           <ExpertServiceSkeleton />
           <ExpertServiceSkeleton />
           <ExpertServiceSkeleton />
           <ExpertServiceSkeleton />
-        </View>
+        </CatalogGrid>
       ) : services.length === 0 ? (
         <EmptyState title={t("experts.profile.noServices", { defaultValue: "No bookable services yet." })} />
       ) : (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {services.map((s) => (
             <ExpertServiceCard
               key={s.id}
@@ -217,7 +218,7 @@ function ExpertProfileBody() {
               showTypicalSession
             />
           ))}
-        </View>
+        </CatalogGrid>
       )}
       <ReviewsSection state={reviews} />
     </ScreenScroll>

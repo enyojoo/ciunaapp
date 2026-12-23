@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
     ...elevation.floating,
     shadowOpacity: 0.08,
   },
-  inner: { gap: space.sm },
+  // The bar spans the screen; its action stays with the content column on wide screens.
+  inner: { gap: space.sm, width: "100%", maxWidth: 672, alignSelf: "center" },
   hint: { textAlign: "center" },
 })

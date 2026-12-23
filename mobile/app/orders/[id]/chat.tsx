@@ -1,3 +1,4 @@
+import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
@@ -334,7 +335,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
   })()
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
+    <KeyboardAvoidingView style={[styles.flex, NARROW_COLUMN]} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
       {embedded ? null : <StatusBar style="dark" />}
       {order ? (
         <Pressable

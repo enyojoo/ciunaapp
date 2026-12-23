@@ -6,6 +6,7 @@ import {
   HEADER_HEIGHT,
   SIDEBAR_WIDTH,
   TABLET_SIDEBAR_WIDTH,
+  WIDE_MIN_WIDTH,
   getLayoutMode,
   type LayoutMode,
 } from "@/lib/layout-metrics"
@@ -102,11 +103,12 @@ export function useOptionalResponsiveLayout(): ResponsiveLayoutValue | null {
   return useContext(ResponsiveLayoutContext)
 }
 
-/** Catalog: 4-up desktop web, 3-up tablet web, 2-up native and phone-width web. */
+/** Catalog: 4-up desktop web, 3-up tablet web and native tablets, 2-up phones. `CatalogGrid` refines it by its own width. */
 export function useCatalogGridColumns(): 2 | 3 | 4 {
   const layout = useOptionalResponsiveLayout()
   if (layout?.isWeb && layout.mode === "desktop") return 4
   if (layout?.isWeb && layout.mode === "tablet") return 3
+  if (layout && layout.width >= WIDE_MIN_WIDTH) return 3
   return 2
 }
 

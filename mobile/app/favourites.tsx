@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useCallback, useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { Pressable, StyleSheet, Text, View } from "react-native"
@@ -83,7 +84,7 @@ export default function FavouritesScreen() {
     }
     if (loading) {
       return (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           <StoreGridSkeleton />
           <StoreGridSkeleton />
           {tab === "products" ? (
@@ -92,7 +93,7 @@ export default function FavouritesScreen() {
               <ProductCardSkeleton />
             </>
           ) : null}
-        </View>
+        </CatalogGrid>
       )
     }
     if (failed) return <LoadError onRetry={() => void reload()} />
@@ -113,7 +114,7 @@ export default function FavouritesScreen() {
     }
     if (tab === "stores") {
       return (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {stores.map((v) => (
             <StoreGridCard
               key={v.id}
@@ -121,12 +122,12 @@ export default function FavouritesScreen() {
               onPress={() => router.push(hubMarketplaceVendorPath(String(v.service_line_slug || "food"), v.slug) as never)}
             />
           ))}
-        </View>
+        </CatalogGrid>
       )
     }
     if (tab === "products") {
       return (
-        <View style={styles.grid}>
+        <CatalogGrid style={styles.grid}>
           {products.map((p) => {
             const lineSlug = (p.service_line_slug === "mart" ? "mart" : "food") as "food" | "mart"
             return (
@@ -140,15 +141,15 @@ export default function FavouritesScreen() {
               />
             )
           })}
-        </View>
+        </CatalogGrid>
       )
     }
     return (
-      <View style={styles.grid}>
+      <CatalogGrid style={styles.grid}>
         {experts.map((e) => (
           <ExpertDirectoryCard key={e.id} expert={e} />
         ))}
-      </View>
+      </CatalogGrid>
     )
   })()
 

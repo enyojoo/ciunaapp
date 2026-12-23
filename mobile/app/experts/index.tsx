@@ -1,3 +1,4 @@
+import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
@@ -93,11 +94,11 @@ export default function ExpertsDirectory() {
                   <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </Pressable>
               </View>
-              <View style={styles.grid}>
+              <CatalogGrid style={styles.grid}>
                 {shownFeatured.slice(0, 4).map((ex) => (
                   <ExpertFeaturedChip key={ex.id} expert={ex} grid />
                 ))}
-              </View>
+              </CatalogGrid>
             </View>
           ) : null}
           {shownServices.length > 0 ? (
@@ -109,11 +110,11 @@ export default function ExpertsDirectory() {
                   <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </Pressable>
               </View>
-              <View style={styles.grid}>
+              <CatalogGrid style={styles.grid}>
                 {shownServices.map((s) => (
                   <ExpertServiceCard key={s.id} service={s} />
                 ))}
-              </View>
+              </CatalogGrid>
             </View>
           ) : null}
         </>

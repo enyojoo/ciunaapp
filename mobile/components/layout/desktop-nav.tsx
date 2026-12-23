@@ -24,7 +24,9 @@ export function DesktopNav() {
   const pathname = usePathname()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { sidebarWidth } = useResponsiveLayout()
+  const { sidebarWidth, mode } = useResponsiveLayout()
+  // Tablet widths get the narrow rail (design card AppResponsive): icon over label, so the content keeps the room.
+  const rail = mode === "tablet"
 
   const items = [
     { ...NAV[0], label: t("nav.home", { defaultValue: "Home" }), icon: Home },
@@ -35,10 +37,10 @@ export function DesktopNav() {
 
   return (
     <View style={[styles.sidebar, { width: sidebarWidth, paddingBottom: insets.bottom }]}>
-      <SidebarBrandHeader />
+      <SidebarBrandHeader rail={rail} />
       <ScrollView
         style={styles.navScroll}
-        contentContainerStyle={styles.navScrollContent}
+        contentContainerStyle={[styles.navScrollContent, rail && styles.railContent]}
         showsVerticalScrollIndicator={false}
       >
         {items.map((item) => {
@@ -47,7 +49,7 @@ export function DesktopNav() {
           return (
             <Pressable
               key={item.id}
-              style={[styles.navItem, active && styles.navItemActive]}
+              style={[styles.navItem, rail && styles.railItem, active && styles.navItemActive]}
               onHoverIn={() => prefetchRoute(item.href)}
               onPressIn={() => prefetchRoute(item.href)}
               onPress={() => {
@@ -58,8 +60,8 @@ export function DesktopNav() {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <Icon size={18} color={active ? colors.primary : colors.muted} strokeWidth={active ? 2.25 : 1.75} />
-              <Text style={[styles.navLabel, active && styles.navLabelActive]}>{item.label}</Text>
+              <Icon size={rail ? 20 : 18} color={active ? colors.primary : colors.muted} strokeWidth={active ? 2.25 : 1.75} />
+              <Text style={[styles.navLabel, rail && styles.railLabel, active && styles.navLabelActive]} numberOfLines={rail ? 2 : 1}>{item.label}</Text>
             </Pressable>
           )
         })}
@@ -95,6 +97,9 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "transparent",
   },
+  railContent: { paddingHorizontal: 6 },
+  railItem: { flexDirection: "column", justifyContent: "center", gap: 4, minHeight: 60, paddingHorizontal: 2 },
+  railLabel: { fontSize: typeSize.caption, textAlign: "center" },
   navItemActive: {
     backgroundColor: colors.surface,
     borderColor: colors.border,

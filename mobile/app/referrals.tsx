@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import * as Clipboard from "expo-clipboard"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
 import { useShareText } from "@/lib/use-share-text"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Trans, useTranslation } from "react-i18next"
@@ -75,6 +75,7 @@ async function fetchReferralsMe(): Promise<MeResponse> {
 
 export default function ReferralsScreen() {
   const shareOut = useShareText()
+  const windowWidth = useWindowDimensions().width
   const { t } = useTranslation("app")
   const { user } = useAuth()
   const { showError, showSuccess } = useToast()
@@ -224,7 +225,7 @@ export default function ReferralsScreen() {
         </View>
         <View style={styles.statTile}>
           <Text style={styles.statLabel}>{t("referrals.earned", { defaultValue: "Earned" })}</Text>
-          <Text style={styles.statValue}>{data?.balances.lifetimeDisplay ?? "—"}</Text>
+          <Text style={[styles.statValue, windowWidth < 360 && styles.statValueSmall]}>{data?.balances.lifetimeDisplay ?? "—"}</Text>
         </View>
       </View>
 
@@ -398,6 +399,7 @@ const styles = StyleSheet.create({
   statTile: { flex: 1, padding: 16, gap: 4, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   statLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   statValue: { fontSize: typeSize.title, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
+  statValueSmall: { fontSize: typeSize.body },
   center: { paddingVertical: 80, alignItems: "center" },
   heroCard: {
     marginBottom: 16,

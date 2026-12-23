@@ -3,10 +3,10 @@ import { BrandLogo } from "@/components/brand-logo"
 import { HEADER_HEIGHT } from "@/lib/layout-metrics"
 import { colors } from "@/lib/theme"
 
-export function SidebarBrandHeader() {
+export function SidebarBrandHeader({ rail = false }: { rail?: boolean }) {
   return (
-    <View style={styles.header}>
-      <BrandLogo height={32} />
+    <View style={[styles.header, rail && styles.rail]}>
+      <BrandLogo height={rail ? 18 : 32} />
     </View>
   )
 }
@@ -21,4 +21,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
+  rail: { paddingHorizontal: 0, justifyContent: "center" },
 })

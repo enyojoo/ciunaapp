@@ -38,6 +38,7 @@ export function ListRow({
   chevron,
   accessibilityLabel,
   wrap,
+  selected,
 }: {
   title: string
   subtitle?: string
@@ -53,6 +54,8 @@ export function ListRow({
   accessibilityLabel?: string
   /** Show the whole title and subtitle (explanatory rows) instead of cutting them at two lines. */
   wrap?: boolean
+  /** The row whose detail is open beside the list. */
+  selected?: boolean
 }) {
   const showChevron = chevron ?? Boolean(onPress)
   // At large text sizes the value and trailing badge drop under the title so the title keeps the full width.
@@ -87,7 +90,7 @@ export function ListRow({
   )
   if (!onPress) return <View style={styles.row}>{content}</View>
   return (
-    <PressableScale prefetch={prefetch} onPress={onPress} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} style={styles.row}>
+    <PressableScale prefetch={prefetch} onPress={onPress} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={selected ? { selected } : undefined} style={selected ? [styles.row, styles.rowSelected] : styles.row}>
       {content}
     </PressableScale>
   )
@@ -125,6 +128,7 @@ const styles = StyleSheet.create({
   asideStacked: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: space.xs },
   well: { alignItems: "center", justifyContent: "center" },
   row: { minHeight: space.tap + 8, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
+  rowSelected: { backgroundColor: colors.primaryTint },
   leading: { flexShrink: 0 },
   title: { fontSize: 16, lineHeight: 22, fontWeight: "normal", fontFamily: onestFor("600") },
   sub: { fontSize: 13, lineHeight: 18, fontWeight: "normal", fontFamily: onestFor("500") },

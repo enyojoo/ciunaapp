@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { useTranslation } from "react-i18next"
 import { designColors } from "@ciuna/shared/design"
@@ -29,10 +29,12 @@ export function DetailHero({
   sub?: string
   action?: { label: string; onPress: () => void }
 }) {
+  const { width } = useWindowDimensions()
   return (
     <HeroCard eyebrow={eyebrow}>
       {title ? <Text style={styles.heroTitle}>{title}</Text> : null}
-      {big ? <Text style={styles.heroBig}>{big}</Text> : null}
+      {/* A long amount on a small phone steps down a size instead of breaking mid-number. */}
+      {big ? <Text style={[styles.heroBig, width < 360 && big.length > 10 && styles.heroBigSmall]}>{big}</Text> : null}
       {sub ? <Text style={styles.heroSub}>{sub}</Text> : null}
       {action ? (
         <View style={styles.heroAction}>
@@ -127,6 +129,7 @@ export function DetailStack({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: designColors.onHero },
   heroBig: { fontSize: 34, lineHeight: 40, fontWeight: "700", color: designColors.onHero, fontVariant: ["tabular-nums"] },
+  heroBigSmall: { fontSize: 28, lineHeight: 34 },
   heroSub: { fontSize: 14, lineHeight: 20, color: designColors.onHeroMuted, marginTop: 6 },
   heroAction: { marginTop: 16, alignItems: "flex-start" },
   groupWrap: { gap: 8 },

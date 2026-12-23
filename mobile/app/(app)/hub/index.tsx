@@ -1,3 +1,4 @@
+import { STORE_COLUMN } from "@/lib/layout-metrics"
 import { useMemo } from "react"
 import { HOME_WARM_ROUTES, useWarmRoutes } from "@/lib/use-warm-routes"
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
@@ -35,17 +36,6 @@ export default function HomeScreen() {
     return remote.map((r) => ({ id: r.id, title: pick(r.title), body: pick(r.body), href: r.href, ad: r.ad }))
   }, [remote, i18n.language])
   const lines = data || []
-  // Phones show two tiles per row and fill the screen. Wide web screens show them all in one row,
-  // with a height cap so the tiles stay a sensible size instead of stretching across a big window.
-  const wide = useCatalogGridColumns() > 2
-  // Lines the design shows as "Soon" until Office switches them on: they appear dashed after the live ones.
-  const soonSlugs = (loading || (lines.length === 0)) ? [] : ((["move", "home"] as const).filter((slug) => !lines.some((l) => l.slug === slug)))
-  const perRow = wide ? Math.max(2, lines.length || 4) : 2
-
-  useFocusRevalidate(revalidate)
-  useRevalidateOnForeground(revalidate)
-  useWarmRoutes(HOME_WARM_ROUTES)
-
   const open = (line: HubServiceLineRow) => {
     const href = lineHref(line)
     if (!href) return
@@ -57,13 +47,32 @@ export default function HomeScreen() {
     router.push(href as never)
   }
 
+  // Phones show two tiles per row; tablets and wider show three, live and "Soon" tiles flowing together.
+  const wide = useCatalogGridColumns() > 2
+  // Lines the design shows as "Soon" until Office switches them on: they appear dashed after the live ones.
+  const soonSlugs = (loading || (lines.length === 0)) ? [] : ((["move", "home"] as const).filter((slug) => !lines.some((l) => l.slug === slug)))
+  const perRow = wide ? 3 : 2
+  const tiles = [
+    ...lines.map((line) => {
+      const { title, shortDescription } = hubServiceLineTileCopy(line, t, i18n.language)
+      return <Tile key={line.id} title={title} description={shortDescription} slug={line.slug} prefetch={lineHref(line)} onPress={() => open(line)} />
+    }),
+    ...soonSlugs.map((slug) => <Tile key={slug} slug={slug} title={t(`home.soon.${slug}.title`)} description={t(`home.soon.${slug}.sub`)} soon={t("home.soon.badge")} />),
+  ]
+  // On a phone the "Soon" tiles keep their own row, as before.
+  const groups = wide ? [tiles] : [tiles.slice(0, lines.length), tiles.slice(lines.length)]
+
+  useFocusRevalidate(revalidate)
+  useRevalidateOnForeground(revalidate)
+  useWarmRoutes(HOME_WARM_ROUTES)
+
   return (
     <Screen edges={["top", "left", "right"]}>
       {/* Header stays fixed; search, slider and tiles scroll under it. */}
       <AppHeader />
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={[styles.scroll, { paddingBottom: tabContentPadding }]}
+        contentContainerStyle={[styles.scroll, STORE_COLUMN, { paddingBottom: tabContentPadding }]}
         // Tiles keep their own height and sit right under the slider. Stretching rows to fill the screen left
         // a dead gap between rows when Office has only four lines switched on.
         refreshControl={
@@ -93,32 +102,22 @@ export default function HomeScreen() {
           />
         ) : (
           <View style={styles.grid}>
-            {Array.from({ length: Math.ceil(lines.length / perRow) }).map((_, r) => (
-              <View key={r} style={[styles.row, wide && styles.rowWide]}>
-                {lines.slice(r * perRow, r * perRow + perRow).map((line) => {
-                  const { title, shortDescription } = hubServiceLineTileCopy(line, t, i18n.language)
-                  return (
-                    <View key={line.id} style={styles.cell}>
-                      <Tile title={title} description={shortDescription} slug={line.slug} prefetch={lineHref(line)} onPress={() => open(line)} />
-                    </View>
-                  )
-                })}
-              </View>
-            ))}
-            {soonSlugs.length > 0 ? (
-              <View style={styles.row}>
-                {soonSlugs.map((slug) => (
-                  <View key={slug} style={styles.cell}>
-                    <Tile
-                      slug={slug}
-                      title={t(`home.soon.${slug}.title`)}
-                      description={t(`home.soon.${slug}.sub`)}
-                      soon={t("home.soon.badge")}
-                    />
+            {groups.flatMap((group, g) =>
+              Array.from({ length: Math.ceil(group.length / perRow) }, (_, r) => {
+                const cells = group.slice(r * perRow, r * perRow + perRow)
+                return (
+                  <View key={`${g}-${r}`} style={styles.row}>
+                    {cells.map((tile) => (
+                      <View key={tile.key} style={styles.cell}>
+                        {tile}
+                      </View>
+                    ))}
+                    {/* A short last row keeps the column width instead of stretching its tiles. */}
+                    {wide ? Array.from({ length: perRow - cells.length }, (_, i) => <View key={i} style={styles.cell} />) : null}
                   </View>
-                ))}
-              </View>
-            ) : null}
+                )
+              }),
+            )}
           </View>
         )}
       </ScrollView>
@@ -134,6 +133,5 @@ const styles = StyleSheet.create({
   attentionText: { fontWeight: "600", color: colors.primary },
   grid: { paddingHorizontal: space.page, gap: 12, paddingBottom: 10 },
   row: { flexDirection: "row", gap: 12 },
-  rowWide: { flexGrow: 0, flexShrink: 0, flexBasis: 320, height: 320 },
   cell: { flex: 1 },
 })

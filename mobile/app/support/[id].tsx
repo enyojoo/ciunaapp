@@ -1,3 +1,4 @@
+import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useFocusEffect, useLocalSearchParams } from "expo-router"
@@ -107,7 +108,7 @@ export default function SupportThreadScreen() {
   const over = [...draft].length > MAX
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
+    <KeyboardAvoidingView style={[styles.flex, NARROW_COLUMN]} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
       <View style={styles.head}>
         <View style={styles.headRow}>
           <Text style={[styles.subject, styles.flex1]} numberOfLines={2}>

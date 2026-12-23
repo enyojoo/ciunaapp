@@ -1,3 +1,4 @@
+import { STORE_COLUMN } from "@/lib/layout-metrics"
 import { useState, type ReactElement, type ReactNode } from "react"
 import {
   KeyboardAvoidingView,
@@ -314,7 +315,7 @@ export function HubLinePageShell({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.paper, ...STORE_COLUMN },
   flex: { flex: 1 },
   // Same canvas as the page, no hairline: the header reads as part of the screen, like a native nav bar.
   hero: {

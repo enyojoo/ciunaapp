@@ -1,3 +1,5 @@
+import { NARROW_COLUMN } from "@/lib/layout-metrics"
+import { CatalogGrid } from "@/components/catalog-grid"
 import { BackButton } from "@/components/ui/back-button"
 import { HighlightProvider } from "@/components/highlight"
 import { FilterChips } from "@/components/filter-chips"
@@ -143,11 +145,11 @@ export default function SearchScreen() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(app)/hub" as never))
 
-  const grid = (children: React.ReactNode) => <View style={styles.grid}>{children}</View>
+  const grid = (children: React.ReactNode) => <CatalogGrid style={styles.grid}>{children}</CatalogGrid>
 
   return (
     <HighlightProvider query={text}>
-    <Screen edges={["top", "left", "right"]}>
+    <Screen edges={["top", "left", "right"]} style={NARROW_COLUMN}>
       <View style={styles.header}>
         <BackButton onPress={goBack} label={t("search.back", { defaultValue: "Back" })} />
         <View style={styles.field}>
