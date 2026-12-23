@@ -32,6 +32,7 @@ import { roundMoney } from "@/utils/currency"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { officeFetch } from "@/lib/api-client"
 import { usePermissions } from "@/lib/permissions"
+import { EmailChanges } from "@/components/users/email-changes"
 import { officeDataStore, calculateUserVolume } from "@/lib/office-data-store"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
 import { Label } from "@/components/ui/label"
@@ -754,6 +755,8 @@ export default function AdminUsersPage() {
                   </section>
                 </div>
               </div>
+
+              {detailsOpen && <EmailChanges userId={shownUser.id} />}
 
               <section className="space-y-2">
                 <h3 className="text-sm font-medium text-muted-foreground">Recent transactions</h3>

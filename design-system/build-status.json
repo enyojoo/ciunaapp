@@ -3,6 +3,24 @@
  "commit": "a718f99e",
  "cards": [
   {
+   "card": "OfficeAnnouncements",
+   "status": "built",
+   "code": "office/app/announcements/page.tsx",
+   "note": "Matches the card. Not checked against a live database."
+  },
+  {
+   "card": "OfficeCategories",
+   "status": "built",
+   "code": "office/app/categories/page.tsx",
+   "note": "Matches the card. Not checked against a live database."
+  },
+  {
+   "card": "OfficeCities",
+   "status": "built",
+   "code": "office/app/cities/page.tsx",
+   "note": "Matches the card. Not checked against a live database."
+  },
+  {
    "card": "Amount",
    "status": "partial",
    "code": "mobile/components/ui/amount.tsx",

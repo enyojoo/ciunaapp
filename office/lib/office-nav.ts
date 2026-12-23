@@ -1,7 +1,7 @@
 import {
   MessageSquare, Gauge, UserX,
   Briefcase, Building2, Calendar, CheckCheck, Gift, HandHelping, ListChecks, Package, Percent, ScrollText, Settings, Settings2,
-  ShieldCheck, ClipboardCheck, Star, Store, TrendingUp, Users, UserCircle, Wallet, CreditCard, ClipboardList, BarChart3,
+  ShieldCheck, ClipboardCheck, MapPin, Tags, Megaphone, Star, Store, TrendingUp, Users, UserCircle, Wallet, CreditCard, ClipboardList, BarChart3,
   type LucideIcon,
 } from "lucide-react"
 
@@ -23,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { name: "Assistant", href: "/assistant", icon: HandHelping, permission: "support.read", queue: "support" },
       { name: "Support requests", href: "/support", icon: MessageSquare, permission: "support.read" },
       { name: "Account deletions", href: "/deletions", icon: UserX, permission: "users.read" },
+      { name: "Announcements", href: "/announcements", icon: Megaphone, permission: "notifications.broadcast" },
     ],
   },
   {
@@ -36,6 +37,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { name: "Food vendors", href: "/food/vendors", icon: Store, permission: "catalog.manage" },
       { name: "Mart products", href: "/mart/products", icon: Package, permission: "catalog.manage" },
       { name: "Mart vendors", href: "/mart/vendors", icon: Store, permission: "catalog.manage" },
+      { name: "Categories", href: "/categories", icon: Tags, permission: "catalog.manage" },
+      { name: "Cities", href: "/cities", icon: MapPin, permission: "catalog.manage" },
     ],
   },
   {
@@ -75,7 +78,7 @@ const ROUTE_PERMISSIONS: Array<[string, string]> = [
   ["/users", "users.read"], ["/deletions", "users.read"], ["/kyc", "users.read"], ["/compliance", "users.read"],
   ["/transactions", "support.read"], ["/assistant", "support.read"], ["/support", "support.read"], ["/orders", "support.read"],
   ["/marketplace", "orders.manage"], ["/bookings", "support.read"], ["/reviews", "merchants.read"], ["/catalog-review", "listings.review"],
-  ["/food", "catalog.manage"], ["/mart", "catalog.manage"], ["/products", "catalog.manage"],
+  ["/food", "catalog.manage"], ["/mart", "catalog.manage"], ["/products", "catalog.manage"], ["/categories", "catalog.manage"], ["/cities", "catalog.manage"], ["/announcements", "notifications.broadcast"],
   ["/merchants", "merchants.read"], ["/kyb", "kyb.manage"], ["/experts", "experts.manage"], ["/audit", "audit.read"],
   ["/finance", "finance.manage"], ["/fees", "finance.manage"], ["/referrals", "finance.manage"], ["/analytics", "finance.manage"],
   ["/rates", "rates.manage"], ["/approvals", "merchants.read"], ["/settings", "settings.manage"], ["/home-slides", "settings.manage"], ["/limits", "settings.manage"],

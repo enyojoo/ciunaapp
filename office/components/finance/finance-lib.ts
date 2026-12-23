@@ -5,6 +5,7 @@ export { formatDateTime, formatDate, jsonBody } from "@/components/merchants/mer
 
 export const FINANCE_ERROR_TEXT: Record<string, string> = {
   ...MERCHANT_ERROR_TEXT,
+  DISPUTE_HOLD: "Held for a customer dispute: this seller has an open dispute and their available balance does not cover this payout. It cannot be approved or marked as paid until the dispute is resolved (Orders, Disputes). You can still reject it.",
   INSUFFICIENT_BALANCE: "The merchant's available balance no longer covers this payout.",
   BELOW_MINIMUM_PAYOUT: "This amount is below the minimum payout.",
   PAYOUT_METHOD_NOT_FOUND: "Payout method not found.",

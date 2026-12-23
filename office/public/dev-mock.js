@@ -9,7 +9,7 @@
   var jwt = [b64({ alg: "HS256", typ: "JWT" }), b64({ sub: "a1", aud: "authenticated", role: "authenticated", exp: exp, email: "admin@example.com" }), "sig"].join(".")
   var session = { access_token: jwt, refresh_token: "r", expires_at: exp, expires_in: 86400, token_type: "bearer", user: { id: "a1", email: "admin@example.com", aud: "authenticated", app_metadata: {}, user_metadata: { isAdmin: true, role: "super_admin", name: "Mock Admin" } } }
   try { localStorage.setItem(key, JSON.stringify(session)) } catch (e) {}
-  var ALL = ["merchants.read", "merchants.review", "merchants.manage", "listings.review", "orders.manage", "finance.manage", "fees.manage", "kyb.manage", "roles.manage", "audit.read", "support.read", "support.manage", "users.read", "users.manage", "rates.manage", "settings.manage", "transactions.manage", "catalog.manage", "experts.manage"]
+  var ALL = ["merchants.read", "merchants.review", "merchants.manage", "listings.review", "orders.manage", "finance.manage", "fees.manage", "kyb.manage", "roles.manage", "audit.read", "support.read", "support.manage", "users.read", "users.manage", "rates.manage", "settings.manage", "transactions.manage", "catalog.manage", "experts.manage", "notifications.broadcast"]
   // Pages read fields the real API fills in. A missing field answers as an empty list so a page renders its empty state.
   function lenient(v) {
     if (v === null || typeof v !== "object") return v
