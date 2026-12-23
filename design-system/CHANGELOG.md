@@ -1,0 +1,33 @@
+# Changes
+
+Newest first. Add an entry here in the same commit as any change to the design system, or to a screen that no longer matches its card.
+
+## December 23, 2026
+
+- **One design system.** The two folders became one `design-system/`. The older version was removed (it is in git history), and product decisions moved to `docs/product-decisions.md`.
+- **Same colours in the apps.** The token generator now reads this folder's `tokens.json`. The generated app files did not change.
+- **Sidebar** grouped into collapsible sections with sub-groups.
+- **This page:** change history and what is built in the code.
+
+## December 14 to 23, 2026: Seller
+
+The Seller app moved ahead of several Seller cards. Where they differ, the app is the newer design and the card needs redrawing.
+
+- **Orders:** steady countdown timers; wording by kind (Packing for mart, Send content for digital, Complete session for bookings).
+- **Catalog:** a full-width table with sorting, row and bulk actions, export, and one create and edit panel.
+- **Messages:** list and conversation side by side from tablet width, full-screen chat on phones, order status and needs-reply on rows, quick replies.
+- **Settings:** one page with tabs for Business, Team and Alerts. Payouts and Security are sections of Business.
+- **Support:** its own split page, like Messages.
+- **Account menu:** opens from the business name (region and language, legal pages, sign out).
+
+## December 16 and 17, 2026: Customer app
+
+- **Paying:** the SBP page and QR code, expired payments shown as timed out, retry when the payment frame fails to load.
+- **Speed:** faster first open and prefetching of the next screen.
+
+## December 13, 2026: Version 2
+
+- **Foundations:** warmer canvas, ink for selected states, per-service tints, Onest everywhere, money formatted by language.
+- **Customer app:** rebuilt to the new design: sign in, Home, Food and Mart, product page, checkout, Send, Experts, Activity, Inbox, Account, Support, Legal.
+- **Added along the way:** support photos, home slides managed in Office, notifications feed, service cities.
+- **Seller:** new navigation for phone, tablet and desktop, with permission guards.

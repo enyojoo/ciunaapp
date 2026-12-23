@@ -105,4 +105,4 @@ npm run design:cards   # every card has a README and a @dsCard header
 npm run design:viewer  # browse it at http://localhost:4871/viewer.html
 ```
 
-The names the apps use for tokens (for example `paper` for `canvas`), code-only values and the contrast pairs are in `scripts/code-map.json`. Product decisions are in [`docs/product-decisions.md`](../docs/product-decisions.md).
+The names the apps use for tokens (for example `paper` for `canvas`), code-only values and the contrast pairs are in `scripts/code-map.json`. Whether each card is built is recorded in `build-status.json`, and changes are logged in `CHANGELOG.md`; both show on the viewer's Changelog page. Product decisions are in [`docs/product-decisions.md`](../docs/product-decisions.md).

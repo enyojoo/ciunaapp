@@ -28,6 +28,11 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px} .cardgrid a{background:var(--plate);border-radius:16px;padding:16px;border:1px solid var(--hairline);cursor:pointer} .cardgrid b{display:block} .cardgrid small{color:var(--ink-2)}
 .ty{display:flex;gap:24px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hairline)} .ty small{width:200px;flex:none;color:var(--ink-2);font-size:12px}
 @media (max-width:760px){body{flex-direction:column}#nav{width:100%;max-height:45vh;border-right:0;border-bottom:1px solid var(--hairline)}#main{padding:20px 16px 48px}}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}.pill.built{background:var(--success-surface);color:var(--success-text)}.pill.partial{background:var(--warning-surface);color:var(--warning-text)}.pill.not-built{background:var(--destructive-surface);color:var(--destructive-text)}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--plate-quiet);gap:2px}.bar i.built{background:var(--success)}.bar i.partial{background:var(--warning)}.bar i.not-built{background:var(--destructive)}
+.area{background:var(--plate);border-radius:16px;padding:14px 18px;margin-top:10px}.area summary{cursor:pointer;display:grid;grid-template-columns:160px 1fr 200px;gap:16px;align-items:center}.area summary small{color:var(--ink-2)}.area table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.area td{border-top:1px solid var(--hairline);padding:8px 10px 8px 0;vertical-align:top}.area a{cursor:pointer;font-weight:650;text-decoration:underline}
+.built-line{margin:-10px 0 18px;font-size:13px;color:var(--ink-2)}.built-line code{background:var(--plate-quiet);padding:2px 6px;border-radius:6px}
+@media (max-width:760px){.area summary{grid-template-columns:1fr}}
 </style></head><body>
 <aside id="nav"><header><div id="logo"></div><input id="q" placeholder="Search components" autocomplete="off"></header><div id="navlist"></div></aside>
 <main id="main"><div class="wrap" id="view"></div></main>
@@ -36,7 +41,8 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 <script src="components/bundle.js"></script>
 <script>
 var D, view = document.getElementById('view'), list = document.getElementById('navlist');
-fetch('cards.json').then(function (r) { return r.json(); }).then(function (d) { D = d; init(); });
+var S = { cards: [] };
+Promise.all([fetch('cards.json').then(function (r) { return r.json(); }), fetch('build-status.json').then(function (r) { return r.ok ? r.json() : S; }).catch(function () { return S; })]).then(function (d) { D = d[0]; S = d[1]; init(); });
 ReactDOM.createRoot(document.getElementById('logo')).render(React.createElement(Ciuna.Logo, { height: 26 }));
 function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
 // Sidebar: section, then sub-group, then pages. A card listed nowhere shows under "Other" in the section its @dsCard group points to.
@@ -114,7 +120,7 @@ var query = '';
 function nav(filter) {
   query = filter;
   var cur = location.hash.slice(1) || 'home';
-  var h = '<a data-r="home">Overview</a>';
+  var h = '<a data-r="home">Overview</a>' + (filter ? '' : '<a data-r="changelog">Changelog</a>');
   tree().forEach(function (s) {
     var subs = s.subs.map(function (x) { return { name: x.name, items: x.items.filter(function (it) { return !filter || it.find.toLowerCase().indexOf(filter) >= 0 || it.label.toLowerCase().indexOf(filter) >= 0; }) }; }).filter(function (x) { return x.items.length; });
     if (!subs.length) return;
@@ -140,7 +146,7 @@ function init() { nav(''); route(); }
 function md(t) { return '<div class="doc">' + marked.parse(t) + '</div>'; }
 function route() {
   mark(); var r = location.hash.slice(1) || 'home'; document.getElementById('main').scrollTop = 0;
-  if (r === 'home') return home(); if (r === 'colour') return colour(); if (r === 'type') return type(); if (r === 'space') return space();
+  if (r === 'home') return home(); if (r === 'changelog') return changelog(); if (r === 'colour') return colour(); if (r === 'type') return type(); if (r === 'space') return space();
   if (r.indexOf('g/') === 0) return fetch('guides/' + r.slice(2)).then(function (x) { return x.text(); }).then(function (t) { view.innerHTML = md(t); });
   if (r.indexOf('c/') === 0) return card(r.slice(2));
 }
@@ -162,9 +168,31 @@ function frame(c, host) {
   window.addEventListener('resize', function () { fit(host, fr, w, parseInt(fr.style.height)); });
 }
 function fit(host, fr, w, hh) { var s = Math.min(1, host.clientWidth / w); fr.style.transform = 'scale(' + s + ')'; host.style.height = (hh * s) + 'px'; }
+var STATUS = { built: 'Built', partial: 'Partly built', 'not-built': 'Not built' };
+function statusOf(n) { return S.cards.filter(function (x) { return x.card === n; })[0]; }
+function pill(s) { return '<span class="pill ' + s + '">' + STATUS[s] + '</span>'; }
+function changelog() {
+  var rows = [], total = { built: 0, partial: 0, 'not-built': 0, n: 0 };
+  tree().forEach(function (sec) {
+    var t = { built: 0, partial: 0, 'not-built': 0, n: 0 }, open = [];
+    sec.subs.forEach(function (x) { x.items.forEach(function (it) { var st = it.r.indexOf('c/') === 0 && statusOf(it.r.slice(2)); if (!st) return; t[st.status]++; t.n++; total[st.status]++; total.n++; if (st.status !== 'built') open.push([it, st]); }); });
+    if (t.n) rows.push({ name: sec.name, t: t, open: open });
+  });
+  function bar(t) { return '<div class="bar"><i class="built" style="flex:' + t.built + '"></i><i class="partial" style="flex:' + t.partial + '"></i><i class="not-built" style="flex:' + t['not-built'] + '"></i></div>'; }
+  function counts(t) { return t.built + ' built · ' + t.partial + ' partly · ' + t['not-built'] + ' not built'; }
+  var full = total.n && total.built === total.n;
+  view.innerHTML = '<h1 class="t">Changelog</h1><p class="sub">Is the design system built in the codebase, and what has changed.</p>' +
+    '<div class="doc" style="margin-top:0"><h2 style="margin-top:0">' + (full ? 'Yes, it is fully built' : 'Not fully built') + '</h2><p>' + (total.n ? '<b>' + total.built + ' of ' + total.n + '</b> cards are built as described. ' + total.partial + ' are partly built and ' + total['not-built'] + ' are not built.' : 'No build status recorded yet.') + '</p>' + bar(total) +
+    '<p class="sub" style="margin:10px 0 0;font-size:13px">Checked ' + esc(S.checked || '') + ' by reading the code. It was not tested by running every screen. Recorded in <code>build-status.json</code>.</p></div>' +
+    rows.map(function (r) {
+      return '<details class="area"><summary><b>' + r.name + '</b><small>' + counts(r.t) + '</small>' + bar(r.t) + '</summary>' + (r.open.length ? '<table>' + r.open.map(function (o) { return '<tr><td><a data-r="' + o[0].r + '">' + esc(o[0].label) + '</a></td><td>' + pill(o[1].status) + '</td><td>' + esc(o[1].note) + '</td></tr>'; }).join('') + '</table>' : '<p class="sub" style="margin:8px 0">Everything here is built.</p>') + '</details>';
+    }).join('') + '<h2 style="margin:32px 0 0">What changed</h2><div id="log"></div>';
+  [].forEach.call(view.querySelectorAll('a[data-r]'), function (a) { a.onclick = function () { location.hash = a.dataset.r; }; });
+  fetch('CHANGELOG.md').then(function (x) { return x.text(); }).then(function (t) { view.querySelector('#log').innerHTML = md(t.replace(/^# .*\n/, '')); });
+}
 function card(n) {
   var c = D.cards.filter(function (x) { return x.name === n; })[0]; if (!c) return;
-  view.innerHTML = '<h1 class="t">' + c.name + '</h1><p class="sub">' + esc(c.group) + ' · ' + esc(c.subtitle) + '</p><div id="fr"></div><div id="rd"></div>';
+  view.innerHTML = '<h1 class="t">' + c.name + '</h1><p class="sub">' + esc(c.group) + ' · ' + esc(c.subtitle) + '</p>' + (statusOf(n) ? '<p class="built-line">' + pill(statusOf(n).status) + (statusOf(n).code ? ' <code>' + esc(statusOf(n).code) + '</code>' : '') + (statusOf(n).note ? ' <span>' + esc(statusOf(n).note) + '</span>' : '') + '</p>' : '') + '<div id="fr"></div><div id="rd"></div>';
   frame(c, view.querySelector('#fr'));
   if (c.readme) fetch('components/' + n + '/README.md').then(function (x) { return x.text(); }).then(function (t) { view.querySelector('#rd').innerHTML = md(t); });
 }
