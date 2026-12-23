@@ -291,5 +291,19 @@
         "body": "{{name}} a des créneaux disponibles. Réservez maintenant."
       }
     }
+  },
+  "office": {
+    "disputeOpened": {
+      "subject": "Litige sur la commande {{id}}",
+      "body": "Un client a ouvert un litige sur la commande {{id}} : {{reason}}. Examinez-le dans Ciuna Office. Les gains du vendeur sont retenus jusqu'à sa clôture.",
+      "reasons": {
+        "not_received": "Non reçue",
+        "not_as_described": "Non conforme à la description",
+        "damaged": "Endommagée",
+        "wrong_item": "Mauvais article",
+        "service_not_provided": "Service non fourni",
+        "other": "Autre"
+      }
+    }
   }
 }

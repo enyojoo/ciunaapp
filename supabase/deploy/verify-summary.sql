@@ -122,6 +122,34 @@ with checks as (
   select 'office-approvals.sql', 'table office_change_requests', to_regclass('public.office_change_requests') is not null
   union all
   select 'kyb-service-lines.sql', 'table kyb_line_requirements', to_regclass('public.kyb_line_requirements') is not null
+  union all
+  select 'office-roles.sql', 'constraint admin_users_role_check', to_regclass('public.admin_users') is null or exists (select 1 from pg_constraint where conname = 'admin_users_role_check')
+  union all
+  select 'dispute-holds.sql', 'function earning_hold_for_dispute', exists (select 1 from pg_proc where proname = 'earning_hold_for_dispute')
+  union all
+  select 'dispute-holds.sql', 'trigger order_disputes_hold', exists (select 1 from pg_trigger where tgname = 'order_disputes_hold')
+  union all
+  select 'dispute-holds.sql', 'trigger payouts_dispute_hold', exists (select 1 from pg_trigger where tgname = 'payouts_dispute_hold')
+  union all
+  select 'saved-addresses.sql', 'column delivery_addresses.archived_at', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'delivery_addresses' and column_name = 'archived_at')
+  union all
+  select 'email-changes.sql', 'table email_changes', to_regclass('public.email_changes') is not null
+  union all
+  select 'product-options.sql', 'column hub_products.options', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_products' and column_name = 'options')
+  union all
+  select 'product-options.sql', 'column hub_cart_items.options_key', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_cart_items' and column_name = 'options_key')
+  union all
+  select 'cities-categories.sql', 'table platform_cities', to_regclass('public.platform_cities') is not null
+  union all
+  select 'cities-categories.sql', 'table platform_categories', to_regclass('public.platform_categories') is not null
+  union all
+  select 'broadcasts.sql', 'table broadcasts', to_regclass('public.broadcasts') is not null
+  union all
+  select 'broadcasts.sql', 'column push_preferences.announcements', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'push_preferences' and column_name = 'announcements')
+  union all
+  select 'broadcasts.sql', 'function broadcast_next_batch', exists (select 1 from pg_proc where proname = 'broadcast_next_batch')
+  union all
+  select 'yookassa-refunds.sql', 'column marketplace_refunds.provider_cancel_reason', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'marketplace_refunds' and column_name = 'provider_cancel_reason')
 )
 select * from (
  select file, what, ok from checks where not ok

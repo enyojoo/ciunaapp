@@ -57,6 +57,8 @@ export interface HubProductVendorSummary {
 }
 
 export interface HubProductRow {
+  /** Size, extras and so on; absent before product-options.sql has run. */
+  options?: import("@ciuna/shared").ProductOptionGroup[]
   long_description?: string | null
   fulfillment_mode?: "digital" | "delivery" | "pickup" | null
   require_phone?: boolean | null
@@ -102,6 +104,10 @@ export interface HubCartItemRow {
   cart_id: string
   hub_product_id: string
   quantity: number
+  /** Picked options with names and price differences, the raw picks, and the resulting unit price (product currency). */
+  options?: import("@ciuna/shared").SelectedOption[]
+  option_selection?: import("@ciuna/shared").OptionSelection[]
+  unit_price?: number | null
   /** Joined live from `hub_products`; absent/null when the product was deleted. */
   product?: HubProductRow | null
   /** True when `product` is missing, archived, or `sold_out` — surfaced so the UI can flag it instead of silently changing the total. */

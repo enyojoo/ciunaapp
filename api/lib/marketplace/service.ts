@@ -15,6 +15,8 @@ import {
 import { createServerClient } from "@/lib/supabase"
 import { generateTransactionId } from "@/lib/transaction-id"
 import { isYooKassaConfigured } from "@/lib/yookassa"
+import { cityPaused, loadCities } from "@/lib/platform-lists"
+import { optionsLabel, OptionError, pickOptions } from "@/lib/product-options"
 import { loadActivePoints, toPointInfo, toSlotSettings, type PickupPointRow } from "./pickup-points"
 import { findSlot, hasSlots } from "./pickup-slots"
 
@@ -23,6 +25,7 @@ export class MarketplaceError extends Error {
   constructor(
     public code: string,
     public status = 409,
+    public details?: Record<string, unknown>,
   ) {
     super(code)
   }
@@ -243,15 +246,16 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
         .select("*")
         .eq("cart_id", cart.id)
         .order("hub_product_id")
+        .order("id")
       check(error)
       assert(items?.length, "EMPTY_ORDER")
       const results = await Promise.all(
-        items.map(async (i) => ({ ...(await row("hub_products", i.hub_product_id)), quantity: i.quantity })),
+        items.map(async (i) => ({ ...(await row("hub_products", i.hub_product_id)), quantity: i.quantity, picks: i.options, picksKey: i.options_key || "" })),
       )
       products = results
       vendor = await row("hub_vendors", cart.vendor_id)
     } else {
-      products = [{ ...(await row("hub_products", input.source.hubProductId)), quantity: 1 }]
+      products = [{ ...(await row("hub_products", input.source.hubProductId)), quantity: 1, picks: input.source.options }]
       if (products[0].vendor_id) vendor = await row("hub_vendors", products[0].vendor_id)
     }
     if (vendor) assert(vendor.is_published, "CATALOG_UNAVAILABLE")
@@ -294,14 +298,26 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
       assert(allowed.length > 0, "MIXED_FULFILLMENT")
       requirePhone ||= p.require_phone ?? p.fulfillment_mode !== "digital"
       productVersions[p.id] = p.updated_at
+      let picked: ReturnType<typeof pickOptions>
+      try {
+        picked = pickOptions(p.pricing_type === "fixed" ? p.options : [], p.picks)
+      } catch (e) {
+        if (e instanceof OptionError) throw new MarketplaceError(e.code, 409)
+        throw e
+      }
+      // An item picked before the seller changed the options no longer means the same thing.
+      assert(!cart || picked.key === p.picksKey, "OPTION_UNAVAILABLE")
+      amount = Math.round((amount + picked.delta) * 100) / 100
+      assert(amount > 0, "OPTION_UNAVAILABLE")
       lines.push({
-        id: p.id,
+        id: picked.key ? `${p.id}:${picked.key}` : p.id,
         productId: p.id,
-        title: p.title,
+        title: picked.key ? `${p.title} (${optionsLabel(picked.selected)})` : p.title,
         quantity: p.quantity,
         unitPrice: amount,
         feePercent: Number(p.fee_percent || 0),
         fields: p.form_schema || [],
+        ...(picked.key ? { options: picked.selected } : {}),
       })
     }
     const { data: holds, error: holdError } = await db()
@@ -318,7 +334,8 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
       const reserved = (holds || [])
         .filter((h) => h.product_id === p.id)
         .reduce((n, h) => n + Number(h.quantity), 0)
-      assert(p.stock_quantity == null || p.stock_quantity - reserved >= p.quantity, "OUT_OF_STOCK")
+      const wanted = products.filter((x) => x.id === p.id).reduce((n, x) => n + Number(x.quantity), 0)
+      assert(p.stock_quantity == null || p.stock_quantity - reserved >= wanted, "OUT_OF_STOCK")
     }
     line = products[0].service_line_slug
     instructions = vendor?.fulfillment_notes || ""
@@ -332,7 +349,13 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
         .eq("active", true)
         .eq("currency", currency)
       check(zoneCountError)
-      modes = storeModes(allowed!, { pickupPoints: points.length, deliveryRequests: vendor.delivery_requests_enabled === true, zones: zoneCount ?? 0 })
+      // A store whose every delivery city Office has paused takes no delivery requests.
+      let deliveryRequests = vendor.delivery_requests_enabled === true
+      if (deliveryRequests && vendor.delivery_request_cities?.length) {
+        const { cities: list } = await loadCities(db())
+        deliveryRequests = vendor.delivery_request_cities.some((c: unknown) => !cityPaused(String(c), list))
+      }
+      modes = storeModes(allowed!, { pickupPoints: points.length, deliveryRequests, zones: zoneCount ?? 0 })
     } else modes = allowed || []
   }
   const fulfillmentMode = input.fulfillmentMode || modes[0]
@@ -359,7 +382,8 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     ? await db().from("marketplace_zones").select("*").eq("vendor_id", vendor.id).eq("active", true)
     : { data: [], error: null }
   check(zoneError)
-  const zones = (zoneRows || []).filter((z) => z.currency === currency)
+  const { cities } = zoneRows?.length || vendor?.delivery_request_cities?.length ? await loadCities(db()) : { cities: [] }
+  const zones = (zoneRows || []).filter((z) => z.currency === currency && !cityPaused(z.city, cities))
   const zone = zones.find((z) => z.id === input.deliveryZoneId)
   if (input.deliveryZoneId) assert(zone, "DELIVERY_UNAVAILABLE")
   // Items priced in another currency are paid online in rubles at the active RUB rate, when YooKassa is on and that rate exists.
@@ -469,7 +493,7 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
         return m ? Math.ceil(Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 60) : 60
       }),
     ),
-    ...(Array.isArray(vendor?.delivery_request_cities) && vendor.delivery_request_cities.length ? { serviceCities: vendor.delivery_request_cities.map(String) } : {}),
+    ...(Array.isArray(vendor?.delivery_request_cities) && vendor.delivery_request_cities.length ? { serviceCities: vendor.delivery_request_cities.map(String).filter((c: string) => !cityPaused(c, cities)) } : {}),
     ...(profile?.city ? { meetingCity: String(profile.city) } : {}),
     ...(minOrder ? { minOrder } : {}),
     ...(storeClosed ? { storeClosed } : {}),
@@ -490,8 +514,9 @@ export async function buildQuote(userId: string, input: MarketplacePreviewInput)
     vendorVersion: vendor?.updated_at,
     cartId: cart?.id,
     cartItems: products
-      .map((p) => ({ id: p.id, quantity: p.quantity }))
-      .sort((a, b) => a.id.localeCompare(b.id)),
+      // Same order as marketplace_create_order compares them: product, then options.
+      .map((p) => ({ id: p.id as string, quantity: p.quantity, ...(p.picksKey ? { options: p.picksKey as string } : {}) }))
+      .sort((a, b) => a.id.localeCompare(b.id) || (a.options || "").localeCompare(b.options || "")),
     slotId: slot?.id,
     profileId: profile?.id,
     serviceVersion: service?.updated_at,
@@ -566,7 +591,7 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
     assert(zone, "DELIVERY_UNAVAILABLE")
     if (body.deliveryAddressId) {
       const saved = await row("delivery_addresses", body.deliveryAddressId)
-      assert(saved.user_id === user.id, "NOT_FOUND", 404)
+      assert(saved.user_id === user.id && !saved.archived_at, "NOT_FOUND", 404)
       // Explicit selection in preview supplies the structured zone for old free-text addresses.
       address = saved.address_line
       const { error } = await db()
@@ -580,7 +605,8 @@ export async function submit(user: { id: string; email: string }, body: Marketpl
   } else if (snapshot.fulfillmentMode === "delivery_request") {
     if (body.deliveryAddressId) {
       const saved = await row("delivery_addresses", body.deliveryAddressId)
-      assert(saved.user_id === user.id, "NOT_FOUND", 404)
+      assert(saved.user_id === user.id && !saved.archived_at, "NOT_FOUND", 404)
+      assert(!saved.city || !cityPaused(saved.city, (await loadCities(db())).cities), "DELIVERY_UNAVAILABLE")
       address = saved.address_line
     }
     assert(address.length >= 5 && address.length <= 2000, "ADDRESS_REQUIRED", 400)

@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { toSellerOrder, loadOwnedOrder, attachLogistics, attachEarnings } from "@/lib/merchant/orders"
 import { rejectReasonOf } from "@/lib/merchant/home"
+import { disputeSummary } from "@/lib/marketplace/disputes"
 
 export const GET = merchantRoute("orders", async (_req, { merchant }, params) => {
   const order = await loadOwnedOrder(merchant.id, params.id)
@@ -17,5 +18,6 @@ export const GET = merchantRoute("orders", async (_req, { merchant }, params) =>
       sellerOrder.rejectReason = rejectReasonOf(a.data?.[0]?.details)
     } catch (e) { console.error("order detail: reject reason unavailable", e instanceof Error ? e.message : e) }
   }
+  sellerOrder.dispute = await disputeSummary(order.id)
   return { order: sellerOrder, events: (events || []).filter((e: any) => e.customer_visible).map(({ customer_visible, ...e }: any) => e) }
 })

@@ -25,7 +25,7 @@ export async function marketplaceCall<T>(promise: Promise<T>): Promise<T> {
   try {
     return await promise
   } catch (e) {
-    if (e instanceof MarketplaceError) throw new MerchantError(e.code, e.status)
+    if (e instanceof MarketplaceError) throw new MerchantError(e.code, e.status, e.details)
     throw e
   }
 }
@@ -40,8 +40,8 @@ export async function officeOrder(id: string, db: any = createServerClient()) {
   return data as { id: string; public_id: string; line: string; merchant_id: string | null; user_id: string; payment_state: string; fulfillment_state: string; snapshot: any }
 }
 
-/** Tell the seller Office changed their order. A failure never undoes the change. */
-export async function tellSeller(order: { id: string; public_id: string; line: string; merchant_id: string | null }, change: "cancelled" | "refunded" | "rescheduled", dedupe: string) {
+/** Tell the seller Office changed their order, or that the customer disputed it. A failure never undoes the change. */
+export async function tellSeller(order: { id: string; public_id: string; line: string; merchant_id: string | null }, change: "cancelled" | "refunded" | "rescheduled" | "disputed", dedupe: string) {
   if (!order.merchant_id) return
   const n = await createServerClient().rpc("seller_notify", {
     p_merchant: order.merchant_id,

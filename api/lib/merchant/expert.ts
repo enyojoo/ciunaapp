@@ -5,12 +5,12 @@ import { buildExpertServiceRow } from "@/lib/expert-admin-validation"
 import { computeMaterializedSlots, type WeeklyRuleInput } from "@/lib/expert-schedule-materialize"
 import { assert, check, MerchantError } from "./errors"
 import type { MerchantRow } from "./auth"
+export { SERVICE_CONTENT_FIELDS, serviceContentChanged } from "./listing-content"
 
 export const TRANSLATION_LANGS = ["en", "ru", "fr", "es", "zh", "pt"] as const
 export const MAX_WINDOW_DAYS = 120
 export const MAX_SLOT_RANGE_DAYS = 60
 export const MAX_TIME_OFF_DAYS = 366
-export const SERVICE_CONTENT_FIELDS = ["title", "short_description", "translations", "meeting_instructions"] as const
 export const SLOT_SELECT = "id, expert_service_id, slot_start, slot_end, status, source, schedule_id, created_at, updated_at"
 export const SCHEDULE_SELECT = "id, expert_service_id, timezone, window_start_date, window_end_date, slot_duration_minutes, created_at, updated_at"
 export const RULE_SELECT = "id, schedule_id, day_of_week, local_start_time, local_end_time, sort_order"
@@ -72,10 +72,6 @@ export function buildSellerService(body: Record<string, any>, profileId: string,
   const out: Record<string, any> = { ...row, expert_profile_id: profileId }
   out.translations = body.translations !== undefined ? sanitizeTranslations(body.translations) : existing?.translations ?? {}
   return out
-}
-
-export function serviceContentChanged(next: Record<string, any>, existing: Record<string, any>) {
-  return SERVICE_CONTENT_FIELDS.some((f) => JSON.stringify(next[f] ?? (f === "translations" ? {} : null)) !== JSON.stringify(existing[f] ?? (f === "translations" ? {} : null)))
 }
 
 /* ---------- dates ---------- */

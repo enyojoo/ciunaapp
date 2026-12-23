@@ -77,7 +77,7 @@ export function toSellerOrder(o: any) {
     dueAt: o.attention_due_at,
     overdue: Boolean(o.attention_due_at && new Date(o.attention_due_at).getTime() < Date.now() && (status === "new" || status === "accepted" || status === "preparing")),
     title: snap.title,
-    items: (snap.lines || []).map((l: any) => ({ id: l.id, title: l.title, quantity: l.quantity, unitPrice: l.unitPrice })),
+    items: (snap.lines || []).map((l: any) => ({ id: l.id, title: l.title, quantity: l.quantity, unitPrice: l.unitPrice, ...(l.options ? { options: l.options } : {}) })),
     totals: snap.totals
       ? {
           currency: snap.totals.productCurrency,

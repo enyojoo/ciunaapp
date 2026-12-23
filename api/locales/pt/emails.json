@@ -291,5 +291,19 @@
         "body": "{{name}} tem horários livres. Reserve agora."
       }
     }
+  },
+  "office": {
+    "disputeOpened": {
+      "subject": "Contestação no pedido {{id}}",
+      "body": "Um cliente abriu uma contestação no pedido {{id}}: {{reason}}. Analise no Ciuna Office. Os ganhos do vendedor ficam retidos até o encerramento.",
+      "reasons": {
+        "not_received": "Não recebido",
+        "not_as_described": "Diferente do descrito",
+        "damaged": "Danificado",
+        "wrong_item": "Item errado",
+        "service_not_provided": "Serviço não prestado",
+        "other": "Outro"
+      }
+    }
   }
 }

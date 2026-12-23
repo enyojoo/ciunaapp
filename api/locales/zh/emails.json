@@ -291,5 +291,19 @@
         "body": "{{name}} 有空闲时间，立即预约。"
       }
     }
+  },
+  "office": {
+    "disputeOpened": {
+      "subject": "订单 {{id}} 有争议",
+      "body": "买家对订单 {{id}} 发起了争议：{{reason}}。请在 Ciuna Office 处理。争议结束前，卖家该订单的收入暂缓结算。",
+      "reasons": {
+        "not_received": "未收到",
+        "not_as_described": "与描述不符",
+        "damaged": "已损坏",
+        "wrong_item": "发错商品",
+        "service_not_provided": "未提供服务",
+        "other": "其他"
+      }
+    }
   }
 }

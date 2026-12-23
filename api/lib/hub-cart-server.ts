@@ -1,5 +1,7 @@
 import { isListingVisible, visibleListings } from "@/lib/listing-gate"
 import { modesOverlap } from "@/lib/marketplace/service"
+import { pickOptions } from "@/lib/product-options"
+import type { OptionSelection, SelectedOption } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
 import { storefrontFields } from "@/lib/merchant/storefront"
 import { enrichHubProductsWithVendors } from "@/lib/hub-product-vendors"
@@ -46,13 +48,27 @@ async function hydrateCart(server: HubServer, cart: Record<string, unknown>): Pr
 
   const items: HubCartItemRow[] = rows.map((r) => {
     const product = productsById.get(String(r.hub_product_id)) || null
+    // Price the picks against the product as it is now; picks that no longer exist make the item unavailable.
+    let picks: { delta: number; selected: SelectedOption[]; selection: OptionSelection[]; ok: boolean } = { delta: 0, selected: [], selection: [], ok: true }
+    if (product) {
+      try {
+        const p = pickOptions((product as any).options, r.options)
+        picks = { delta: p.delta, selected: p.selected, selection: p.selection, ok: p.key === String(r.options_key || "") }
+      } catch {
+        picks = { ...picks, ok: false }
+      }
+    }
+    const base = product ? Number((product as any).sale_price ?? (product as any).list_price ?? (product as any).fixed_amount ?? 0) : 0
     return {
+      options: picks.selected,
+      option_selection: picks.selection,
+      unit_price: product ? Math.round((base + picks.delta) * 100) / 100 : null,
       id: String(r.id),
       cart_id: String(r.cart_id),
       hub_product_id: String(r.hub_product_id),
       quantity: Number(r.quantity) || 1,
       product,
-      unavailable: isProductUnavailable(product) || !approved.has(String(r.hub_product_id)),
+      unavailable: isProductUnavailable(product) || !picks.ok || !approved.has(String(r.hub_product_id)),
       created_at: String(r.created_at),
       updated_at: String(r.updated_at),
     }
@@ -260,7 +276,7 @@ export async function clearActiveCart(userId: string, vendorId: string): Promise
 /** Adds a product to a cart (or increments quantity if already present). Only fixed-price, live products may be carted. */
 export async function addCartItem(
   userId: string,
-  params: { vendorId: string; serviceLineSlug: "food" | "mart"; hubProductId: string; quantity?: number },
+  params: { vendorId: string; serviceLineSlug: "food" | "mart"; hubProductId: string; quantity?: number; options?: unknown },
 ): Promise<{ cart: HubCartRow; clearedVendorName?: string }> {
   const server = createServerClient()
   const quantity = params.quantity ?? 1
@@ -282,6 +298,9 @@ export async function addCartItem(
     throw new Error("Product is sold out")
   }
 
+  // Throws OPTION_REQUIRED / OPTION_UNAVAILABLE before anything is written.
+  const picked = pickOptions((product as any).options, params.options)
+
   const { cart, clearedVendorName } = await createOrGetActiveCart(
     userId,
     params.vendorId,
@@ -299,12 +318,13 @@ export async function addCartItem(
   )
     throw new Error("Cart items must share currency and a way to receive them")
 
-  const { data: existingItem } = await server
+  // The same product with other picks is a separate line. (options_key exists once product-options.sql has run.)
+  const { data: sameProduct } = await server
     .from("hub_cart_items")
     .select("*")
     .eq("cart_id", cart.id)
     .eq("hub_product_id", params.hubProductId)
-    .maybeSingle()
+  const existingItem = ((sameProduct || []) as Record<string, any>[]).find((i) => String(i.options_key || "") === picked.key)
 
   if (existingItem) {
     const { error: updErr } = await server
@@ -318,7 +338,7 @@ export async function addCartItem(
   } else {
     const { error: insErr } = await server
       .from("hub_cart_items")
-      .insert({ cart_id: cart.id, hub_product_id: params.hubProductId, quantity })
+      .insert({ cart_id: cart.id, hub_product_id: params.hubProductId, quantity, ...(picked.key ? { options: picked.selection, options_key: picked.key } : {}) })
     if (insErr) {
       console.error("addCartItem insert", insErr)
       throw new Error("Failed to add item to cart")

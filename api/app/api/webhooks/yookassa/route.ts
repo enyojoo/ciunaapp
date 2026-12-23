@@ -1,4 +1,6 @@
 import { providerWebhook } from "@/lib/marketplace/payments"
+import { createRefundService } from "@/lib/marketplace/refunds"
+import { audit } from "@/lib/merchant/audit"
 import { NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { getYooKassaPayment, type YooKassaPaymentStatus } from "@/lib/yookassa"
@@ -33,6 +35,15 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
+    // Refund notifications carry a refund id, not a payment id. Enable `refund.succeeded` in the YooKassa account.
+    if (String(body?.event || "").startsWith("refund.")) {
+      const refundId = String(body?.object?.id || "").trim()
+      if (body.event === "refund.succeeded" && refundId) {
+        const done = await createRefundService().confirmRefund(refundId)
+        if (done) await audit({ actorKind: "system", action: "order.refund_confirmed", entityType: "marketplace_order", entityId: done.orderId, details: { refundId: done.refundId, providerRefundId: refundId } })
+      }
+      return NextResponse.json({ ok: true })
+    }
     const paymentId = String(body?.object?.id || "").trim()
     if (!paymentId) {
       // Nothing we can verify without a payment id — ack so YooKassa doesn't keep retrying garbage.

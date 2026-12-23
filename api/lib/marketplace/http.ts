@@ -22,7 +22,7 @@ export function marketplaceRoute(
       if (e instanceof MaintenanceError)
         return NextResponse.json({ error: "MAINTENANCE", errorCode: "MAINTENANCE" }, { status: 503, headers: { "Retry-After": "120" } })
       if (e instanceof MarketplaceError)
-        return NextResponse.json({ error: e.code, errorCode: e.code }, { status: e.status })
+        return NextResponse.json({ error: e.code, errorCode: e.code, ...(e.details ? { details: e.details } : {}) }, { status: e.status })
       const message = e instanceof Error ? e.message : ""
       if (message === "Authentication required" || message === "Admin access required")
         return NextResponse.json({ error: message }, { status: 401 })

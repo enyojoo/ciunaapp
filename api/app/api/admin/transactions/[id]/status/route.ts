@@ -1,5 +1,6 @@
 import { audit } from "@/lib/merchant/audit"
 import { canMoveStatus } from "@/lib/transaction-transitions"
+import { adminCanLegacy } from "@/lib/admin-roles"
 // Admin transaction status update API endpoint
 
 import { NextRequest, NextResponse } from "next/server"
@@ -33,6 +34,9 @@ export async function PATCH(
         error: "Status or settlement_metadata is required",
       }, { status: 400 })
     }
+
+    // Marking money as refunded is a finance decision, whichever route is used.
+    if (status === "refunded" && !adminCanLegacy(adminUser.role, "finance.manage")) throw new AdminForbiddenError("finance.manage")
 
     // Use service role client for admin operations
     const supabase = createServerClient()

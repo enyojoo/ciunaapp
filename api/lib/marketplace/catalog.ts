@@ -1,4 +1,5 @@
 import { db, assert, check, methods } from "./service"
+import { categoryIds } from "@/lib/platform-lists"
 export const CATEGORIES = {
   food: ["Meals", "Snacks", "Drinks", "Other"],
   mart: ["Groceries", "Household", "Electronics", "Other"],
@@ -6,11 +7,9 @@ export const CATEGORIES = {
 export async function validateProduct(row: Record<string, any>) {
   const line = row.service_line_slug
   if (line !== "food" && line !== "mart") return
-  assert(
-    (CATEGORIES[line as keyof typeof CATEGORIES] as readonly string[]).includes(row.category),
-    "CATEGORY_OUTSIDE_LINE",
-    400,
-  )
+  // The built-in names need no lookup; anything else must be one Office added. Which may be newly chosen is checked on write.
+  if (!(CATEGORIES[line as keyof typeof CATEGORIES] as readonly string[]).includes(row.category))
+    assert((await categoryIds(`${line as "food" | "mart"}_menu`, db())).all.includes(row.category), "CATEGORY_OUTSIDE_LINE", 400)
   assert(["delivery", "pickup", "digital"].includes(row.fulfillment_mode), "FULFILLMENT_REQUIRED", 400)
   assert(
     row.stock_quantity == null || (Number.isInteger(row.stock_quantity) && row.stock_quantity >= 0),

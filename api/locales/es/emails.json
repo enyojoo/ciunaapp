@@ -291,5 +291,19 @@
         "body": "{{name}} tiene horarios disponibles. Reserva ahora."
       }
     }
+  },
+  "office": {
+    "disputeOpened": {
+      "subject": "Disputa en el pedido {{id}}",
+      "body": "Un cliente abrió una disputa en el pedido {{id}}: {{reason}}. Revísala en Ciuna Office. Las ganancias del vendedor quedan retenidas hasta que se cierre.",
+      "reasons": {
+        "not_received": "No recibido",
+        "not_as_described": "No coincide con la descripción",
+        "damaged": "Dañado",
+        "wrong_item": "Artículo equivocado",
+        "service_not_provided": "Servicio no prestado",
+        "other": "Otro"
+      }
+    }
   }
 }

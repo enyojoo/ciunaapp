@@ -291,5 +291,19 @@
         "body": "{{name}} has open times. Book one now."
       }
     }
+  },
+  "office": {
+    "disputeOpened": {
+      "subject": "Dispute on order {{id}}",
+      "body": "A customer opened a dispute on order {{id}}: {{reason}}. Review it in Ciuna Office. The seller's earnings for this order are held until it is closed.",
+      "reasons": {
+        "not_received": "Not received",
+        "not_as_described": "Not as described",
+        "damaged": "Damaged",
+        "wrong_item": "Wrong item",
+        "service_not_provided": "Service not provided",
+        "other": "Other"
+      }
+    }
   }
 }

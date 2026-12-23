@@ -42,6 +42,11 @@ test("role matrix: who may do what", () => {
   assert.equal(can("admin", "roles.manage"), false)
   for (const p of ["rates.manage", "settings.manage", "finance.manage"] as const) assert.equal(can("admin", p), true)
   assert.equal(can("support", "finance.manage"), false)
+  // refunds of every kind go through finance.manage
+  for (const [role, allowed] of [["finance", true], ["admin", true], ["super_admin", true], ["ops", false], ["support", false], ["compliance", false]] as const)
+    assert.equal(can(role, "finance.manage"), allowed, `refunds: ${role}`)
+  for (const [role, allowed] of [["ops", true], ["admin", true], ["super_admin", true], ["support", false], ["finance", false], ["compliance", false]] as const)
+    assert.equal(can(role, "notifications.broadcast"), allowed, `announcements: ${role}`)
   assert.equal(can("support", "settings.manage"), false)
   for (const p of ADMIN_ROLE_PERMISSIONS.super_admin) assert.equal(can("super_admin", p), true)
 })
@@ -70,6 +75,7 @@ test("admin write routes that change people or money write an audit entry", () =
     "fee-rules", "fee-rules/[id]", "fee-plans", "marketplace-settings", "send-limits",
     "listings/services/[serviceId]/decision", "marketplace/orders/[id]/actions", "marketplace/orders/[id]/refund", "marketplace/orders/[id]/booking",
     "marketplace/orders/[id]/messages", "marketplace/disputes/[id]", "approvals/[id]", "approvals/settings", "kyb-profiles/lines",
+    "cities", "cities/[id]", "categories", "broadcasts", "broadcasts/[id]/cancel",
   ]
   // submitChange (lib/office/changes) audits every change it applies or parks
   const missing = WRITES.filter((r) => !/audit\(|submitChange\(/.test(readFileSync(join(ROOT, r, "route.ts"), "utf8")))

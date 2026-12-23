@@ -163,3 +163,8 @@ Plan: `docs/build-plan/pickup-and-delivery-request.md`. Nothing here is applied 
 **If something goes wrong.** Sellers can switch delivery requests off themselves and Office can do it per merchant, which stops new delivery requests at once. A seller can deactivate a pickup point. The new SQL is additive (new tables and columns, plus replaced functions); rolling back means deploying the previous API, which ignores the new columns. Do not drop the tables: orders refer to them. `marketplace_create_order` and `seller_roles_for` were replaced; the previous bodies are in `20260925090000_marketplace_lifecycle.sql` and `20261016140000_order_messages.sql` if they ever need restoring.
 
 **Not proven on a real database:** the two-buyers-one-last-slot race (step 18). The local test proves the check and the insert are one step; protection against two truly parallel orders rests on an advisory lock, and Office shows a slot conflict if it ever happens.
+
+## 20. Release the gap fixes of 2026-12-24
+1. In the Supabase SQL Editor run the files from row 28 of `supabase/deploy/RUN-ORDER.md` to the last numbered row, in order, then `verify-summary.sql`. The API can be deployed first: a feature whose file has not run stays unavailable.
+2. Supabase, Authentication: keep "Secure email change" on and add the customer app's `/profile` address to the allowed redirect URLs.
+3. YooKassa, before setting `YOOKASSA_REFUNDS_ENABLED=true`: enable the `refund.succeeded` notification to `/api/webhooks/yookassa`, then try a full and a partial refund with test keys (bank card or YooMoney; SBP cannot be tested in the test shop).

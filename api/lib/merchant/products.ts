@@ -7,24 +7,28 @@ import { resolveAdminHubFixedPricing } from "@/lib/hub-product-pricing-server"
 import { hubProductImageUrlPaymentQrBucketError } from "@/lib/hub-product-image-url"
 import type { MerchantRow } from "./auth"
 import { readProductMainCategory } from "@/lib/product-main-category"
+import { OptionError, parseOptions } from "@/lib/product-options"
+import { categoryIds } from "@/lib/platform-lists"
 
 const MODE_TO_TYPE = { delivery: "in_person", pickup: "vendor", digital: "online" } as const
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max)
 
 export const SELLER_PRODUCT_FIELDS = [
   "title", "short_description", "long_description", "category", "list_price", "sale_price", "fixed_currency",
-  "stock_quantity", "sold_out", "pricing_type", "funded_min", "funded_max", "fulfillment_mode", "sla_text", "image_url", "gallery", "translations", "status",
+  "stock_quantity", "sold_out", "pricing_type", "funded_min", "funded_max", "fulfillment_mode", "sla_text", "image_url", "gallery", "translations", "status", "options",
 ] as const
 
 /** Build the DB row from seller input, merged over `existing` for partial updates. */
-export function buildSellerProduct(body: Record<string, any>, merchant: MerchantRow, vendor: { id: string; service_line_slug: string }, existing: Record<string, any> | null) {
+export function buildSellerProduct(body: Record<string, any>, merchant: MerchantRow, vendor: { id: string; service_line_slug: string }, existing: Record<string, any> | null, lists: { menu?: string[]; main?: string[] } = {}) {
   const line = vendor.service_line_slug as "food" | "mart"
   const pick = <T,>(key: string, fallback: T): any => (key in body ? body[key] : existing?.[key] ?? fallback)
 
   const title = str(pick("title", ""), 120)
   assert(title.length >= 2, "TITLE_REQUIRED")
-  const category = String(pick("category", CATEGORIES[line][0]))
-  assert((CATEGORIES[line] as readonly string[]).includes(category), "CATEGORY_OUTSIDE_LINE")
+  const menu: readonly string[] = lists.menu ?? CATEGORIES[line]
+  const category = String(pick("category", menu[0]))
+  // A category Office has since retired stays on the products that already use it.
+  assert(menu.includes(category) || category === existing?.category, "CATEGORY_OUTSIDE_LINE")
   const mode = String(pick("fulfillment_mode", "delivery")) as keyof typeof MODE_TO_TYPE
   assert(mode in MODE_TO_TYPE, "FULFILLMENT_REQUIRED")
   const currencyFallback = existing?.pricing_type === "user_input" ? existing.default_input_currency : merchant.default_currency
@@ -73,10 +77,30 @@ export function buildSellerProduct(body: Record<string, any>, merchant: Merchant
   assert(["draft", "live", "archived"].includes(status), "STATUS_INVALID")
 
   // Where the product appears in the apps (meal type or aisle). Kept as is when the body leaves it out.
-  const mainCategory = readProductMainCategory(line, body)
+  const mainCategory = readProductMainCategory(line, body, lists.main && existing?.main_category ? [...lists.main, existing.main_category] : lists.main)
   assert(mainCategory !== "invalid", "MAIN_CATEGORY_OUTSIDE_LINE")
 
+  // Options (size, extras) change only when the body sends them.
+  let options: unknown
+  if ("options" in body) {
+    try {
+      options = parseOptions(body.options, pricingType === "fixed" ? Number(price.fixed_amount) : null)
+    } catch (e) {
+      if (e instanceof OptionError) throw new MerchantError(e.code, 400)
+      throw e
+    }
+  } else if (Array.isArray(existing?.options) && existing!.options.length) {
+    // A new price must still leave every combination above zero.
+    try {
+      parseOptions(existing!.options, pricingType === "fixed" ? Number(price.fixed_amount) : null)
+    } catch (e) {
+      if (e instanceof OptionError) throw new MerchantError(e.code, 400)
+      throw e
+    }
+  }
+
   return {
+    ...(options !== undefined ? { options } : {}),
     title,
     short_description: str(pick("short_description", ""), 300) || null,
     long_description: str(pick("long_description", ""), 4000) || null,
@@ -104,8 +128,12 @@ export function buildSellerProduct(body: Record<string, any>, merchant: Merchant
   }
 }
 
-/** Fields whose change re-enters Office post-moderation. Price, stock and availability changes are instant. */
-export const CONTENT_FIELDS = ["title", "short_description", "long_description", "image_url", "gallery", "category", "translations"]
+/** The categories Office currently offers this store (the built-in ones until it manages them). */
+export async function sellerCategoryLists(line: string) {
+  const l = line as "food" | "mart"
+  const [menu, main] = await Promise.all([categoryIds(`${l}_menu`), categoryIds(`${l}_main`)])
+  return { menu: menu.active, main: main.active }
+}
 
 export async function validateLive(row: Record<string, any>) {
   try {

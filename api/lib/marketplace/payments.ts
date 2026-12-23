@@ -13,8 +13,8 @@ import {
   hash,
 } from "./service"
 
-class ProviderError extends Error {
-  constructor(public status: number) {
+export class ProviderError extends Error {
+  constructor(public status: number, public providerCode?: string, public description?: string) {
     super(`Provider HTTP ${status}`)
   }
 }
@@ -31,7 +31,10 @@ export async function provider(path: string, init: RequestInit = {}) {
       ...init.headers,
     },
   })
-  if (!r.ok) throw new ProviderError(r.status)
+  if (!r.ok) {
+    const body = await r.json().catch(() => null)
+    throw new ProviderError(r.status, body?.code, body?.description)
+  }
   return r.json()
 }
 const defaultDependencies = { db, getOrder, transition, provider }

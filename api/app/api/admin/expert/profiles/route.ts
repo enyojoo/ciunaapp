@@ -1,3 +1,4 @@
+import { categoryIds } from "@/lib/platform-lists"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
@@ -8,12 +9,11 @@ const PROFILE_SELECT_BASE =
   "id, slug, display_name, headline, bio, is_published, category, image_url, capabilities, fulfillment_type, service_area, meeting_hint, created_at, updated_at"
 const PROFILE_SELECT = `${PROFILE_SELECT_BASE}, main_category`
 
-/** The eight fixed needs the apps group experts by. Must match the check on expert_profiles.main_category. */
-const MAIN_CATEGORIES = new Set(["documents", "translation", "education", "work", "housing", "health", "beauty", "errands"])
-
-function mainCategoryInput(v: unknown): string | null {
+/** One of the Office-managed expert categories (the eight built-in ones until Office changes them), else null. */
+async function mainCategoryInput(v: unknown): Promise<string | null> {
   const s = String(v ?? "").trim().toLowerCase()
-  return MAIN_CATEGORIES.has(s) ? s : null
+  if (!s) return null
+  return (await categoryIds("expert_main")).all.includes(s) ? s : null
 }
 
 export async function GET(request: NextRequest) {
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       bio: body.bio != null ? String(body.bio).trim() || null : null,
       is_published: Boolean(body.is_published),
       category: String(body.category || "Other").trim() || "Other",
-      main_category: mainCategoryInput(body.main_category),
+      main_category: await mainCategoryInput(body.main_category),
       image_url: body.image_url != null ? String(body.image_url).trim() || null : null,
       capabilities: typeof body.capabilities === "object" && body.capabilities !== null ? body.capabilities : {},
       fulfillment_type: "online",

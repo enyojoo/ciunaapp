@@ -5,7 +5,7 @@ import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
 import { audit } from "@/lib/merchant/audit"
 import { assertHubProductCategoryAllowed } from "@/lib/hub-product-category-validation"
-import { readProductMainCategory, withProductMainCategoryFallback } from "@/lib/product-main-category"
+import { allowedMainCategories, readProductMainCategory, withProductMainCategoryFallback } from "@/lib/product-main-category"
 import { hubMarketplaceLineFromCategory } from "@/lib/hub-slug"
 import { sortHubProductRows } from "@/lib/hub-products-sort"
 import { hubProductImageUrlPaymentQrBucketError } from "@/lib/hub-product-image-url"
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       ? body.service_line_slug
       : hubMarketplaceLineFromCategory(row.category)
     ;(row as Record<string, unknown>).service_line_slug = serviceLineSlug
-    const mainCategory = readProductMainCategory(serviceLineSlug, body)
+    const mainCategory = readProductMainCategory(serviceLineSlug, body, await allowedMainCategories(serviceLineSlug, body))
     if (mainCategory === "invalid") return NextResponse.json({ error: "Unknown main category for this line" }, { status: 400 })
     if (mainCategory !== undefined) (row as Record<string, unknown>).main_category = mainCategory
 

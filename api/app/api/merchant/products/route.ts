@@ -1,8 +1,8 @@
 import { merchantRoute, readJson } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
-import { withProductMainCategoryFallback } from "@/lib/product-main-category"
+import { writeProduct } from "@/lib/merchant/product-write"
 import { assert, check } from "@/lib/merchant/errors"
-import { buildSellerProduct, validateLive, vendorOf } from "@/lib/merchant/products"
+import { buildSellerProduct, validateLive, vendorOf, sellerCategoryLists } from "@/lib/merchant/products"
 import { audit } from "@/lib/merchant/audit"
 
 export const GET = merchantRoute("catalog", async (req, { merchant }) => {
@@ -23,12 +23,12 @@ export const POST = merchantRoute("catalog", async (req, { user, merchant }) => 
   assert(merchant.type === "store", "STORE_ONLY", 409)
   assert(merchant.status !== "suspended", "MERCHANT_SUSPENDED", 403)
   const vendor = await vendorOf(merchant.id)
-  const row = { ...buildSellerProduct(await readJson(req), merchant, vendor, null), review_status: "pending" }
+  const row = { ...buildSellerProduct(await readJson(req), merchant, vendor, null, await sellerCategoryLists(vendor.service_line_slug)), review_status: "pending" }
   if (row.status === "live") {
     assert(merchant.status === "live", "MERCHANT_NOT_LIVE", 409)
     await validateLive(row)
   }
-  const { data, error } = await withProductMainCategoryFallback(row, (r) => createServerClient().from("hub_products").insert(r).select("*").single())
+  const { data, error } = await writeProduct(row, (r) => createServerClient().from("hub_products").insert(r).select("*").single())
   check(error)
   await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "product.created", entityType: "hub_product", entityId: data!.id, details: { status: row.status } })
   return { product: data }

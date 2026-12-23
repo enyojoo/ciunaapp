@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { timingSafeEqual } from "node:crypto"
 import { sweepBitbankerPayments } from "@/lib/bitbanker/sweep"
 import { renewRateWindows } from "@/lib/bitbanker/requote"
+import { sendBroadcasts } from "@/lib/broadcasts"
 import { expireStaleTransfers, sendBookingReminders, sendDeliveryNudges, sendOrderNotifications, sendPickupReminders, sendSlotAlerts, sendTransferNotifications } from "@/lib/push-events"
 
 export const maxDuration = 60
@@ -21,8 +22,8 @@ async function handle(request: NextRequest) {
     // Expire next so a transfer that just timed out is cancelled before anything else looks at it.
     const expired = await expireStaleTransfers()
     // allSettled: one failing job must not hide the others' results.
-    const names = ["orders", "transfers", "reminders", "slots", "pickups", "nudges", "bitbanker"] as const
-    const settled = await Promise.allSettled([sendOrderNotifications(), sendTransferNotifications(), sendBookingReminders(), sendSlotAlerts(), sendPickupReminders(), sendDeliveryNudges(), sweepBitbankerPayments()])
+    const names = ["orders", "transfers", "reminders", "slots", "pickups", "nudges", "bitbanker", "broadcasts"] as const
+    const settled = await Promise.allSettled([sendOrderNotifications(), sendTransferNotifications(), sendBookingReminders(), sendSlotAlerts(), sendPickupReminders(), sendDeliveryNudges(), sweepBitbankerPayments(), sendBroadcasts()])
     const failed: string[] = []
     const results: Record<string, unknown> = { expired, renewed }
     settled.forEach((r, i) => {

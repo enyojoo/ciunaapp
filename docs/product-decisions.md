@@ -31,8 +31,8 @@ Defaults chosen for Ciuna's interest: protect money and customers first, launch 
 ### Customer app
 1. **Delivery model:** sellers set pickup details and delivery zones (city, district, fee) in Seller; Office can override per merchant. Minimum order and delivery fee come from the zone. A zone the buyer's address is not in shows "This store does not deliver to your address".
 2. **Opening hours:** a closed store is browsable but checkout is blocked with "Opens 9:00". No pre-orders at launch.
-3. **Gallery and variants:** multi-image gallery (up to 6) yes; variants no, deferred.
-4. **Report a problem:** opens a support request pre-filled with the order. No separate refund flow; refunds are decided by Office (finance) from the order.
+3. **Gallery and options:** multi-image gallery (up to 6). Product options (size, extras, with price differences) are built (2026-12-24); see "Decisions of 2026-12-24".
+4. **Report a problem:** "Contact support" opens a request pre-filled with the order. Contesting an accepted or completed order is a dispute (see "Decisions of 2026-12-24"). Refunds are decided by Office from the order.
 5. **Support:** launch with a request form, email and Telegram, handled in Office. No live in-app chat and no promised reply times unless Office sets support hours. The conversational assistant is deferred; keep the existing errands queue.
 6. **Account deletion:** blocked while there are open orders, pending transfers or a referral balance. Otherwise personal data is erased or anonymised; ledger, transfer and tax records are kept as the law requires and the dialog says so in plain words (legal reviews the text).
 7. **KYC:** three levels (verified email and phone; government ID; ID plus address proof). Limits per level are Office compliance settings; seed values are conservative and compliance must confirm before launch. Rejection uses templated reasons.
@@ -56,11 +56,11 @@ Defaults chosen for Ciuna's interest: protect money and customers first, launch 
 8. **Web push:** build after launch; Seller alerts at launch are email and Telegram only, and the copy says so.
 
 ### Office
-1. **Roles** (11 permissions, five roles). `super_admin`: everything including roles and settings. `ops`: merchants, listings, orders, bookings, experts, catalog, reviews; no money movement. `finance`: payouts, fees, refunds, money settings, rates, export; read merchants. `compliance`: KYB, KYC, compliance cases, audit; read users. `support`: read everything except payout details and provider data; add notes; cancel orders under a cap; no refunds. Every denial hides the control and the API returns 403.
+1. **Roles** (six roles; the matrix is `api/lib/admin-roles.ts`). `admin`: everything except managing the Office team and second approval. `super_admin`: everything including roles and settings. `ops`: merchants, listings, orders, bookings, experts, catalog, reviews; no money movement. `finance`: payouts, fees, refunds, money settings, rates, export; read merchants. `compliance`: KYB, KYC, compliance cases, audit; read users. `support`: read everything except payout details and provider data; add notes; cancel orders under a cap; no refunds. Every denial hides the control and the API returns 403.
 2. **SLA targets (seeds):** merchant application 24 h, listing review 12 h, payout 48 h, KYC 4 business hours, support request 1 business day. Breaches show "Over by". Office can change them.
-3. **Listing review scope:** new listings, and edits to title, images, description or category, send a live listing back to review. Price, stock and sold-out edits do not. Templates: prohibited item, unclear photos, wrong category, missing information, price or description misleading, contact details in listing, duplicate listing, other (free text).
+3. **Listing review scope:** new listings, and edits to title, description, photos, category or what is sold (including option names), send an approved listing back to review and hide it until approved. Price, stock, availability, hours and preparation time changes stay live. Templates: prohibited item, unclear photos, wrong category, missing information, price or description misleading, contact details in listing, duplicate listing, other (free text).
 4. **Compliance cases and sanctions screening:** deferred; launch relies on KYC and KYB review plus the audit log. Choose a screening provider after the pilot.
-5. **Booking disputes:** no separate workflow; use the order exception and support request flow.
+5. **Disputes:** customers can dispute an order or booking; Office resolves it from the order (see "Decisions of 2026-12-24").
 6. **Referral block:** already-paid rewards stay; pending rewards are cancelled.
 7. **Payout reveal and providers:** only finance and super_admin see payout details and provider names; every reveal is logged.
 8. **Dependencies:** add `cmdk` and `@ciuna/ui-web` to Office.
@@ -181,3 +181,19 @@ The customer app (Expo `mobile/` and `web/`) is to match `design-system/` and is
 - **Sentry and heartbeat pings removed (2026-11-27):** errors are scrubbed and logged to Vercel; no vendor, no `SENTRY_DSN`, no `HEARTBEAT_URL_*`.
 - **Supabase keys:** the API reads `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` first and only falls back to `NEXT_PUBLIC_SUPABASE_ANON_KEY`, so Vercel needs the publishable key only.
 - **Web identity verification (2026-12-07):** the partner cannot allow framing, so on web the check opens in a small window from the Start tap, with Ciuna's drop-up showing the status. Native keeps the in-sheet WebView. No iframe.
+
+## Decisions of 2026-12-24 (owner delegated the calls)
+
+- **Disputes:** kept. A customer can open one at any time while the order or booking is accepted or in progress, and until 14 days after it is completed. While one is open (or under review) that order's earnings are held from payout, including earnings already released; a payout asked for earlier cannot be approved or paid if it would take the held money. Office staff who work orders get an email and the seller gets an alert.
+- **Refunds:** `finance`, `admin` and `super_admin` only. A partial refund comes out of the seller's share by default.
+- **Edited listings:** as in Office item 3.
+- **Second approval:** off by default. Turn it on once two super admins exist.
+- **Automatic card refunds:** off (`YOOKASSA_REFUNDS_ENABLED` unset) until tested with YooKassa test keys. Before switching on:
+  - In the YooKassa account enable the `refund.succeeded` notification to the API's `/api/webhooks/yookassa`. There is no notification for a cancelled refund; Office sees the reason when it sends the refund, and can try again.
+  - The test shop can test bank cards and YooMoney only. SBP cannot be tested there.
+  - A partial refund must be at least 1 RUB and leave either nothing or at least 1 RUB. YooKassa accepts refunds for up to 3 years (less for some methods); card banks may refuse after 15 months. Its refusal is shown to Office.
+  - Our payments send no receipt (54-FZ) object, so refunds send none. If YooKassa receipts are ever switched on for payments, partial refunds must send one too.
+- **Saved addresses, email change:** customers can keep up to 20 delivery addresses. A new sign-in email takes effect only after the customer confirms it through the sign-in provider; Office can see the history.
+- **Cities and categories:** Office adds and pauses cities and adds or retires categories; the built-in lists are the seed. A paused city offers no delivery. A retired category stays on the items that use it.
+- **Announcements:** `ops`, `admin` and `super_admin` can send a notification to customers: at most 3 in any 24 hours, only to customers who have announcements on. Use it for service notices; marketing by push needs the customer's explicit opt-in under Apple's rules.
+- **Promo codes:** deferred.

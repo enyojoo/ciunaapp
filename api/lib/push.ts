@@ -8,7 +8,7 @@ const TOKEN = /^Expo(?:nent)?PushToken\[[A-Za-z0-9_-]{8,}\]$/
 export type PushPayload = { title: string; body: string; data?: Record<string, unknown>; /** The buttons the phone shows under it (registered in the app). */ categoryId?: "chat" | "booking" }
 export type PushMessage = { to: string; title: string; body: string; sound: "default"; data: Record<string, unknown>; categoryId?: string }
 
-export type PushCategory = "orders" | "messages" | "support" | "transfers"
+export type PushCategory = "orders" | "messages" | "support" | "transfers" | "announcements"
 
 /** Everything is on until the customer switches it off. */
 export const wants = (prefs: Partial<Record<PushCategory, boolean>> | null | undefined, category: PushCategory): boolean => prefs?.[category] !== false
@@ -38,7 +38,9 @@ export async function sendPushToUser(userId: string, payload: PushPayload, categ
     const db = createServerClient()
     if (category) {
       // `transfers` only exists once transfer-events.sql has run; without it the other switches still work.
-      let { data: prefs, error: pErr } = await db.from("push_preferences").select("orders,messages,support,transfers,quiet_start,quiet_end,quiet_tz").eq("user_id", userId).maybeSingle()
+      // `announcements` (broadcasts.sql) is read only for announcements, which exist only once it has run.
+      const columns = `orders,messages,support,transfers,quiet_start,quiet_end,quiet_tz${category === "announcements" ? ",announcements" : ""}`
+      let { data: prefs, error: pErr } = await db.from("push_preferences").select(columns).eq("user_id", userId).maybeSingle()
       if (pErr) ({ data: prefs } = await db.from("push_preferences").select("orders,messages,support").eq("user_id", userId).maybeSingle())
       if (!wants(prefs as Partial<Record<PushCategory, boolean>> | null, category)) return 0
       // Quiet hours hold the push; the news is still in the app.

@@ -123,7 +123,7 @@ export async function merchantBalances(merchantId: string): Promise<Balance[]> {
 /** Translate database exception text from the money functions into stable API codes. */
 export function moneyError(e: { message?: string } | null): never {
   const m = String(e?.message || "")
-  const codes = ["INSUFFICIENT_BALANCE", "BELOW_MINIMUM_PAYOUT", "PAYOUT_METHOD_NOT_FOUND", "PAYOUT_METHOD_NOT_VERIFIED", "PAYOUT_CURRENCY_MISMATCH", "AMOUNT_INVALID", "TOO_MANY_OPEN_PAYOUTS", "PAYOUT_FEE_INVALID", "INVALID_TRANSITION", "REFERENCE_REQUIRED", "REASON_REQUIRED", "PAYOUT_NOT_FOUND", "INVALID_ACTION"]
+  const codes = ["INSUFFICIENT_BALANCE", "BELOW_MINIMUM_PAYOUT", "PAYOUT_METHOD_NOT_FOUND", "PAYOUT_METHOD_NOT_VERIFIED", "PAYOUT_CURRENCY_MISMATCH", "AMOUNT_INVALID", "TOO_MANY_OPEN_PAYOUTS", "PAYOUT_FEE_INVALID", "INVALID_TRANSITION", "REFERENCE_REQUIRED", "REASON_REQUIRED", "PAYOUT_NOT_FOUND", "INVALID_ACTION", "DISPUTE_HOLD"]
   const hit = codes.find((c) => m.includes(c))
   if (hit) throw new MerchantError(hit, hit === "PAYOUT_NOT_FOUND" ? 404 : 409)
   console.error("money rpc failed", m)

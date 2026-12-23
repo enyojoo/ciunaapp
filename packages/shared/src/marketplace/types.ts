@@ -28,9 +28,28 @@ export interface DeliveryArrangement {
   arrangedAt: string
   updatedAt: string
 }
+/** One group of choices on a product ("Size", "Extras"). `priceDelta` is added to the unit price, in the product currency. */
+export interface ProductOptionGroup {
+  id: string
+  name: string
+  required: boolean
+  /** How many choices may be picked (1 = single choice). */
+  max: number
+  choices: { id: string; name: string; priceDelta: number; available: boolean }[]
+}
+export interface OptionSelection {
+  groupId: string
+  choiceIds: string[]
+}
+/** The picks as they were when priced; kept on the order. */
+export interface SelectedOption {
+  groupId: string
+  groupName: string
+  choices: { id: string; name: string; priceDelta: number }[]
+}
 export type PurchaseSource =
   | { kind: "cart"; cartId: string }
-  | { kind: "product"; hubProductId: string; fundedAmount?: number }
+  | { kind: "product"; hubProductId: string; fundedAmount?: number; options?: OptionSelection[] }
   | { kind: "expert"; expertServiceSlotId: string }
 export type MarketplacePaymentState =
   "awaiting_payment" | "processing" | "paid" | "expired" | "refund_pending" | "refunded"
@@ -67,6 +86,8 @@ export interface MarketplaceLineItem {
   unitPrice: number
   feePercent: number
   fields: MarketplaceField[]
+  /** Present when the customer picked options; `unitPrice` already includes them. */
+  options?: SelectedOption[]
 }
 export interface MarketplaceTotals {
   productCurrency: string
