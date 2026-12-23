@@ -30,7 +30,7 @@
   "expert.form.edit": "Edit service",
   "expert.form.notlive.title": "You can publish once Ciuna approves your business",
   "expert.form.rejected": "This service was rejected. Edit the title, description or instructions and save to send it for review again.",
-  "expert.form.review": "Changes to the title, description or instructions are reviewed by Ciuna before customers see them.",
+  "expert.form.review": "In review. Customers will not see this service until it is approved.",
   "expert.form.basics": "Basics",
   "expert.form.basics.hint": "Write in the language you serve. Other languages are optional.",
   "expert.form.title": "Service title",
@@ -265,5 +265,7 @@
   "expert.form.duration.other": "Other",
   "expert.bookings.col.when": "When",
   "expert.services.full": "Open full page",
-  "expert.form.discard.body": "What you changed on this service has not been saved."
+  "expert.form.discard.body": "What you changed on this service has not been saved.",
+  "expert.form.review.hint": "Changing the title, description, instructions, format, duration or pricing type sends the service back for review, and it is hidden until approved.",
+  "expert.form.review.will": "Saving will send this service back for review. Customers will not see it until it is approved."
 }

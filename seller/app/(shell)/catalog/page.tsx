@@ -10,13 +10,13 @@ import { invalidate, useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { useMedia } from "@/hooks/use-media"
-import { categoriesFor, PRODUCTS_KEY, type Product } from "@/components/catalog/shared"
+import { categoriesFor, isUserAmount, PRODUCTS_KEY, type Product } from "@/components/catalog/shared"
 import { ProductForm } from "@/components/catalog/product-form"
 import { ProductTable, type Sort } from "@/components/catalog/product-table"
 import { ACTIONS, COLUMNS, type CatalogCtx } from "@/components/catalog/registry"
 import { Menu } from "@/components/menu"
 import { exportProducts } from "@/components/catalog/export"
-import { rowStatus, Thumb } from "@/components/catalog/ui"
+import { AmountRange, rowStatus, Thumb } from "@/components/catalog/ui"
 
 type Filter = "all" | "live" | "review" | "out" | "drafts" | "archived"
 type Resp = { products: Product[]; total: number }
@@ -299,7 +299,7 @@ function CatalogPageContent() {
         if (!Number.isFinite(n) || n === 0 || n <= -100 || n > 1000) { toast.show(t("catalog.bulk.priceInvalid"), "error"); return }
         const ids = priceFor ?? []
         setPriceFor(null)
-        void runJob(ids, reprice(n))
+        void runJob(ids.filter((id) => !all.some((p) => p.id === id && isUserAmount(p))), reprice(n))
       }}>
         <Input autoFocus inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} placeholder="-10" aria-label={t("catalog.bulk.priceLabel")} className="mt-3 h-12" />
       </ConfirmDialog>
@@ -318,7 +318,7 @@ function PhoneRow({ p, ctx, onAction }: { p: Product; ctx: CatalogCtx; onAction:
         <div className="min-w-0">
           <p className="truncate text-base font-semibold leading-[22px] text-ink">{p.title}</p>
           <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-medium leading-[18px] text-ink-2">
-            <Amount value={sale ? p.sale_price : p.list_price} currency={p.fixed_currency} className="!text-[13px]" />
+            {isUserAmount(p) ? <AmountRange p={p} /> : <Amount value={sale ? p.sale_price : p.list_price} currency={p.fixed_currency} className="!text-[13px]" />}
             {sale ? <Amount value={p.list_price} currency={p.fixed_currency} className="!text-[13px] line-through" /> : null}
           </p>
         </div>

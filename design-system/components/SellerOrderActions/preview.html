@@ -1,4 +1,4 @@
-<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Accepting and rejecting an order: the reject sheet with a required reason, outcomes and errors" -->
+<!-- @dsCard group="Seller" height=1010 width=1800 subtitle="Accepting and rejecting an order: the reject sheet with a required reason, outcomes and errors" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>SellerOrderActions — preview</title></head><body>
 <div id="root"></div>
@@ -55,7 +55,8 @@ var P2 = h(C.Phone, { web: true, caption: 'Validation and errors. A reason that 
 var P3 = h(C.Phone, { web: true, caption: 'Outcomes. Accepted moves the order to Preparing with a toast; rejected shows the reason the customer sees and a toast; an order the customer cancelled or that expired unpaid is greyed with its reason.' }, Hd('Orders'),
   Sc({ gap: 14 }, Pad({ gap: 12 }, h(C.Group, { title: 'Today' }, h(C.ListRow, { title: '#58644 · Ada O.', meta: 'Preparing · Ready by 18:35', badge: h(C.StatusBadge, null, 'Preparing'), chevron: false }), h(C.ListRow, { title: '#58642 · Chidi E.', meta: 'Rejected: out of stock', badge: h(C.StatusBadge, null, 'Rejected'), chevron: false }), h(C.ListRow, { title: '#58640 · Mei L.', meta: 'Customer cancelled before you accepted', badge: h(C.StatusBadge, null, 'Cancelled'), chevron: false }), h(C.ListRow, { title: '#58637 · Tom B.', meta: 'Not paid in time', badge: h(C.StatusBadge, null, 'Cancelled'), chevron: false })))),
   D(null, { position: 'absolute', left: 16, right: 16, bottom: 40 }, h(C.Toast, null, 'Order 58642 rejected')));
-mount(Row3(P1, P2, P3));
+var P4 = h(C.Phone, { web: true, caption: 'Customer dispute. The order (and a booking) shows the reason and that the earnings are held until it is closed; the held earning says the same.' }, Hd('Order 58631'), Sc({ gap: 14 }, Pad({ gap: 12 }, D('cn-note', { background: 'var(--warning-surface)', color: 'var(--warning-text)' }, h('b', null, 'The customer opened a dispute'), h('span', { style: { color: 'var(--warning-text)' } }, 'Damaged. Your earnings for this order are held until the dispute is closed.')), h(C.Group, null, h(C.ListRow, { title: 'Plov with lamb ×2', value: '₽1,080', chevron: false }), h(C.ListRow, { title: 'You earn after fee', value: '₽994', chevron: false })), h(C.HeroCard, { eyebrow: 'You earned' }, h(C.Amount, { value: 994, currency: 'RUB', size: 'hero' }), D(null, { color: 'var(--on-hero-2)', fontSize: 14, marginTop: 8 }, 'Held while a customer dispute is open')))));
+mount(Row3(P1, P2, P3, P4));
 
 </script>
 </body></html>

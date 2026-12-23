@@ -190,5 +190,6 @@
   "earnings.detail.full": "Открыть на всю страницу",
   "earnings.payout.amount": "Сумма",
   "earnings.payout.statusCol": "Статус",
-  "earnings.methods.col.type": "Тип"
+  "earnings.methods.col.type": "Тип",
+  "earnings.item.held": "Удерживается, пока открыт спор"
 }

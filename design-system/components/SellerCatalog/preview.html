@@ -1,4 +1,4 @@
-<!-- @dsCard group="Seller" height=1010 width=1360 subtitle="Food and Mart vendor tools: catalog list with stock toggles, product or dish editor, CSV import" -->
+<!-- @dsCard group="Seller" height=1010 width=2180 subtitle="Food and Mart vendor tools: catalog list with stock toggles, product editor with price mode, options and review status, CSV import" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>SellerCatalog — preview</title></head><body>
 <div id="root"></div>
@@ -25,16 +25,22 @@ mount(Row3(
  h(C.Phone, { web: true, caption: 'Catalog. Search, status filters, a stock toggle on every row (out of stock is one tap), Add in the header.' }, h(C.Header, { large: true, title: 'Catalog', end: [h(Search, { key: 's' }), h(C.Button, { key: 'a', size: 'sm', icon: 'plus' }, 'Add')] }),
   Sc({ gap: 12 }, D('cn-hscroll', null, h(C.Chip, { selected: true, count: 24 }, 'All'), h(C.Chip, { count: 2 }, 'In review'), h(C.Chip, { count: 3 }, 'Out of stock'), h(C.Chip, null, 'Drafts')),
    h(C.Group, null, prow('Plov with lamb', 540, 'Live', true), prow('Lagman', 420, 'Live', true), prow('Samsa with beef', 260, 'Live', false), prow('Manti, 6 pcs', 380, 'In review', true), prow('Chuchvara soup', 350, 'Draft', false))), h(C.TabBar, { items: SN, active: 2 })),
- h(C.Phone, { web: true, caption: 'Product or dish editor. Photos first, language tabs, price, stock, options; sticky Save draft and Publish.' }, h(C.Header, { back: true, title: 'Plov with lamb' }),
+ h(C.Phone, { web: true, caption: 'Product or dish editor. Photos first, language tabs, how the price is set, price, category and stock; sticky Save draft and Publish.' }, h(C.Header, { back: true, title: 'Plov with lamb' }),
   Sc({ gap: 14 }, Pad({ gap: 14 }, D(null, { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8 }, h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', glyph: 22 }), D('cn-photo', null, h(C.Icon, { name: 'camera', size: 22 })), D('cn-photo', null, h(C.Icon, { name: 'plus', size: 22 })), D('cn-photo', null, h(C.Icon, { name: 'plus', size: 22 }))),
-   h(C.Segmented, { items: ['Русский', 'English', 'Uzbek'], value: 'Русский' }), h(C.Field, { label: 'Name', value: 'Плов с ягнёнком' }), h(C.Field, { label: 'Price', prefix: '₽', value: '540' }),
+   h(C.Segmented, { items: ['Русский', 'English', 'Uzbek'], value: 'Русский' }), h(C.Field, { label: 'Name', value: 'Плов с ягнёнком' }), h(C.Segmented, { items: ['Set price', 'Customer enters amount'], value: 'Set price' }), h(C.Field, { label: 'Price', prefix: '₽', value: '540' }),
    h(C.Group, null, h(C.ListRow, { title: 'Category', value: 'Plov' }), h(C.ListRow, { title: 'In stock', trail: Toggle(true), chevron: false })))),
-  h(C.StickyBar, { note: 'Autosaved 2 seconds ago' }, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Save draft'), h(C.Button, { size: 'lg' }, 'Publish'))),
+  h(C.StickyBar, { note: 'You have unsaved changes.' }, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Save draft'), h(C.Button, { size: 'lg' }, 'Publish'))),
  h(C.Phone, { web: true, caption: 'CSV import with a dry run: see what will be created or fixed before anything goes live.' }, h(C.Header, { back: true, title: 'Import products' }),
   Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-photo', { aspectRatio: 'auto', padding: 20, flexDirection: 'column', gap: 6 }, h(C.Icon, { name: 'upload', size: 26 }), D('cn-row-title', null, 'products.csv'), D('cn-row-meta', null, '51 rows read')),
    h(C.Group, { title: 'Dry run' }, h(C.ListRow, { icon: 'check', title: '48 ready to create', chevron: false }), h(C.ListRow, { icon: 'info', title: '3 need a fix', meta: 'Row 7: price is missing', badge: h(C.StatusBadge, null, 'Failed') })),
    D('cn-row-meta', null, 'New items are saved as drafts. Nothing goes live until you publish.'))),
-  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Download errors'), h(C.Button, { size: 'lg' }, 'Create 48')))
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Download errors'), h(C.Button, { size: 'lg' }, 'Create 48'))),
+ h(C.Phone, { web: true, caption: 'Options (sizes, extras). Each group: name, required, how many can be picked, choices with a price difference and an availability switch. Editing what is sold warns that the listing goes back to review.' }, h(C.Header, { back: true, title: 'Plov with lamb' }),
+  Sc({ gap: 14 }, Pad({ gap: 12 }, h(C.Group, { title: 'Options' }, h(C.ListRow, { title: 'Size', meta: 'Required · pick 1', chevron: false }), h(C.ListRow, { title: 'Regular', value: '₽0', trail: Toggle(true), chevron: false }), h(C.ListRow, { title: 'Large', value: '+₽150', trail: Toggle(true), chevron: false }), h(C.ListRow, { icon: 'plus', title: 'Add choice', chevron: false })), h(C.Button, { variant: 'secondary', icon: 'plus', block: true }, 'Add option group'), D('cn-row-meta', null, 'A price difference is added to the price; use a minus sign to take money off.'), D('cn-banner', { borderRadius: 14, background: 'var(--warning-surface)', color: 'var(--warning-text)', alignItems: 'flex-start' }, h(C.Icon, { name: 'info', size: 16 }), "Saving will send this listing back for review. Customers will not see it until it is approved."))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Move to draft'), h(C.Button, { size: 'lg' }, 'Save changes'))),
+ h(C.Phone, { web: true, caption: 'Customer enters amount: smallest and largest amount instead of a price, no options and no cart. A rejected listing shows the reason and how to resubmit.' }, h(C.Header, { back: true, title: 'Gift card' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-banner', { borderRadius: 14, background: 'var(--destructive-surface)', color: 'var(--destructive-text)', alignItems: 'flex-start' }, h(C.Icon, { name: 'info', size: 16 }), "Rejected: Photo is unclear. Change the title, description, photos or category and save to send it for review again."), h(C.Segmented, { items: ['Set price', 'Customer enters amount'], value: 'Customer enters amount' }), h(C.Field, { label: 'Smallest amount', prefix: '₽', value: '500' }), h(C.Field, { label: 'Largest amount', prefix: '₽', value: '10000' }), D('cn-row-meta', null, 'The customer types how much to pay, within your limits.'))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Save as draft'), h(C.Button, { size: 'lg' }, 'Publish')))
 ));
 
 </script>

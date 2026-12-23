@@ -190,5 +190,6 @@
   "earnings.detail.full": "Ouvrir en pleine page",
   "earnings.payout.amount": "Montant",
   "earnings.payout.statusCol": "Statut",
-  "earnings.methods.col.type": "Type"
+  "earnings.methods.col.type": "Type",
+  "earnings.item.held": "Retenu tant que le litige est ouvert"
 }

@@ -91,7 +91,10 @@ function Services() {
   const toggleOf = (s: ExpertService) => canEdit ? (
     <Switch checked={s.is_published} label={t("expert.services.publish_toggle", { title: s.title })} disabled={busyId === s.id || (!s.is_published && (!live || s.pricing_type === "quote"))} onCheckedChange={(v) => (v ? publish(s) : setConfirm(s))} />
   ) : null
-  const badgeOf = (s: ExpertService) => <StatusBadge status={s.is_published ? "live" : "draft"} label={s.is_published ? t("status.live") : t("status.draft")} />
+  // Review state wins over the publish state, as in the catalog.
+  const badgeOf = (s: ExpertService) => s.review_status === "rejected" ? <span title={s.review_note ?? undefined}><StatusBadge status="rejected" label={t("status.rejected")} /></span>
+    : s.review_status === "pending" ? <StatusBadge status="in review" label={t("status.in_review")} />
+    : <StatusBadge status={s.is_published ? "live" : "draft"} label={s.is_published ? t("status.live") : t("status.draft")} />
   const services = data?.services ?? []
   const isNew = sheet.id === "new"
   const editing = services.find((s) => s.id === sheet.id) ?? null

@@ -3,6 +3,8 @@ import fs from "node:fs"
 import path from "node:path"
 
 // Routes are discovered from seller/app/(shell); dynamic segments get a sample id (mock API returns canned data).
+// Next dev-mode timing bug on pages that redirect (React 18 with Next 16); not in production builds.
+const DEV_NOISE = /Failed to execute 'measure' on 'Performance'/
 const shell = path.resolve(__dirname, "../../seller/app/(shell)")
 function walk(dir: string, rel = ""): string[] {
   const out: string[] = []
@@ -16,8 +18,8 @@ const routes = walk(shell).map((r) => r.replace(/\[[^\]]+\]/g, "o1")).sort()
 
 async function open(page: Page, url: string, as: "store" | "expert") {
   const errors: string[] = []
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
-  page.on("pageerror", (e) => errors.push(String(e)))
+  page.on("console", (m) => { if (m.type() === "error" && !DEV_NOISE.test(m.text())) errors.push(m.text()) })
+  page.on("pageerror", (e) => { if (!DEV_NOISE.test(String(e))) errors.push(String(e)) })
   await page.goto(`${url}${url.includes("?") ? "&" : "?"}as=${as}`, { waitUntil: "domcontentloaded", timeout: 90_000 })
   await page.waitForLoadState("networkidle")
   await page.locator("main").first().waitFor()

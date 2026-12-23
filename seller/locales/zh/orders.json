@@ -124,5 +124,16 @@
   "orders.col.order": "订单",
   "orders.col.items": "商品",
   "orders.col.status": "状态",
-  "orders.col.actions": "操作"
+  "orders.col.actions": "操作",
+  "orders.dispute.title.open": "顾客发起了争议",
+  "orders.dispute.title.under_review": "Ciuna 正在处理争议",
+  "orders.dispute.title.resolved": "争议已结束：已解决",
+  "orders.dispute.title.rejected": "争议已结束：未支持",
+  "orders.dispute.held": "争议结束前，该订单的收入暂时冻结。",
+  "orders.dispute.reason.not_received": "未收到",
+  "orders.dispute.reason.not_as_described": "与描述不符",
+  "orders.dispute.reason.damaged": "已损坏",
+  "orders.dispute.reason.wrong_item": "发错商品",
+  "orders.dispute.reason.service_not_provided": "未提供服务",
+  "orders.dispute.reason.other": "其他"
 }

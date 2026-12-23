@@ -3,7 +3,8 @@ import type { Product } from "./shared"
 
 /** CSV with the same columns as the import template, so an export can be edited and imported back. */
 export function exportProducts(products: Product[], fileName = "ciuna-products.csv") {
-  const rows = products.map((p) => [
+  // The import template has no customer-entered amounts, so those items cannot round-trip.
+  const rows = products.filter((p) => p.pricing_type !== "user_input").map((p) => [
     p.title,
     p.short_description ?? "",
     p.category,

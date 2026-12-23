@@ -28,6 +28,8 @@ export interface ExpertService {
   translations: Record<string, { title?: string; short_description?: string }> | null
   is_published: boolean
   review_status?: string | null
+  review_note?: string | null
+  package_label?: string | null
   upcoming_slots?: number
 }
 

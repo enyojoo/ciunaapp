@@ -190,5 +190,6 @@
   "earnings.detail.full": "Abrir página completa",
   "earnings.payout.amount": "Valor",
   "earnings.payout.statusCol": "Status",
-  "earnings.methods.col.type": "Tipo"
+  "earnings.methods.col.type": "Tipo",
+  "earnings.item.held": "Retido enquanto a reclamação estiver aberta"
 }

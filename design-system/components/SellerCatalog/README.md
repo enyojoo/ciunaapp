@@ -4,3 +4,9 @@ Tools for Food and Mart vendors. The catalog list has status filters and a **sto
 The editor opens in the sheet from the list.
 
 **Layout:** lists of records are a full-width table from 768px and list rows on phones. A row opens the record in a sheet from the right (`Drawer`), the whole screen on phones; the page stays dimmed behind it, and Back, close or Escape returns to the same place.
+
+**Price:** a set price (with optional sale price), or the customer enters the amount between the seller's smallest and largest. Options are not offered for the second.
+
+**Options:** groups such as Size or Extras. Each has a name, required, how many can be picked, and choices with a price difference (may be negative) and an availability switch.
+
+**Review:** an approved listing whose title, description, photos, category or options change goes back to review and is hidden until approved; the editor says so before saving. Price and stock apply straight away. Rejected listings show the reason.

@@ -29,8 +29,8 @@
   "expert.form.new": "新建服务",
   "expert.form.edit": "编辑服务",
   "expert.form.notlive.title": "Ciuna 批准您的业务后即可发布",
-  "expert.form.rejected": "此服务未通过审核。请修改标题、描述或说明并保存，以重新提交审核。",
-  "expert.form.review": "标题、描述或说明的更改将先由 Ciuna 审核，客户才能看到。",
+  "expert.form.rejected": "该服务未通过审核。请修改名称、描述或说明并保存，以重新提交。",
+  "expert.form.review": "审核中，通过前顾客看不到该服务。",
   "expert.form.basics": "基本信息",
   "expert.form.basics.hint": "请使用您提供服务的语言填写，其他语言为选填。",
   "expert.form.title": "服务名称",
@@ -265,5 +265,7 @@
   "expert.form.duration.other": "其他",
   "expert.bookings.col.when": "时间",
   "expert.services.full": "打开完整页面",
-  "expert.form.discard.body": "你对此服务所做的更改尚未保存。"
+  "expert.form.discard.body": "你对此服务所做的更改尚未保存。",
+  "expert.form.review.hint": "修改名称、描述、说明、形式、时长或计价方式后，服务将重新审核，通过前不对顾客显示。",
+  "expert.form.review.will": "保存后该服务将重新审核，通过前顾客看不到。"
 }

@@ -1,3 +1,4 @@
+import type { ProductOptionGroup } from "@ciuna/shared"
 import { CATEGORIES } from "./csv"
 
 export interface Product {
@@ -14,6 +15,13 @@ export interface Product {
   fixed_currency: string
   stock_quantity: number | null
   sold_out: boolean
+  /** "user_input": the customer enters the amount, between funded_min and funded_max. Absent means a set price. */
+  pricing_type?: "fixed" | "user_input" | string | null
+  funded_min?: number | string | null
+  funded_max?: number | string | null
+  default_input_currency?: string | null
+  /** Absent on a database without product options: the editor is hidden then. */
+  options?: ProductOptionGroup[] | null
   fulfillment_mode: "delivery" | "pickup" | "digital"
   image_url: string | null
   gallery: string[] | null
@@ -45,4 +53,5 @@ export const num = (s: string) => {
   const v = s.trim().replace(",", ".")
   return /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN
 }
+export const isUserAmount = (p: Pick<Product, "pricing_type">) => p.pricing_type === "user_input"
 export const PRODUCTS_KEY = "products"

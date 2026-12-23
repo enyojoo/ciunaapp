@@ -124,5 +124,16 @@
   "orders.col.order": "Order",
   "orders.col.items": "Items",
   "orders.col.status": "Status",
-  "orders.col.actions": "Actions"
+  "orders.col.actions": "Actions",
+  "orders.dispute.title.open": "The customer opened a dispute",
+  "orders.dispute.title.under_review": "Ciuna is reviewing a dispute",
+  "orders.dispute.title.resolved": "Dispute closed: resolved",
+  "orders.dispute.title.rejected": "Dispute closed: not upheld",
+  "orders.dispute.held": "Your earnings for this order are held until the dispute is closed.",
+  "orders.dispute.reason.not_received": "Not received",
+  "orders.dispute.reason.not_as_described": "Not as described",
+  "orders.dispute.reason.damaged": "Damaged",
+  "orders.dispute.reason.wrong_item": "Wrong item",
+  "orders.dispute.reason.service_not_provided": "Service not provided",
+  "orders.dispute.reason.other": "Other"
 }

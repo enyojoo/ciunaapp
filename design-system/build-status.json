@@ -534,7 +534,7 @@
    "card": "SellerCatalog",
    "status": "partial",
    "code": "seller/app/(shell)/catalog/page.tsx",
-   "note": "The product form has no options and no autosave."
+   "note": "The product form has no autosave."
   },
   {
    "card": "SellerDesktop",

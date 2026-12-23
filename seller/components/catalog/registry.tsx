@@ -21,7 +21,7 @@ export interface CatalogCtx {
 }
 
 const saleOf = (p: Product) => (p.sale_price !== null && p.sale_price !== undefined && Number(p.sale_price) > 0 ? Number(p.sale_price) : null)
-const effective = (p: Product) => saleOf(p) ?? Number(p.list_price ?? 0)
+const effective = (p: Product) => saleOf(p) ?? Number(p.list_price ?? p.funded_min ?? 0)
 const STATUS_ORDER: Record<string, number> = { live: 0, "in review": 1, draft: 2, rejected: 3, archived: 4 }
 
 /**

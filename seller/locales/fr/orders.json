@@ -124,5 +124,16 @@
   "orders.col.order": "Commande",
   "orders.col.items": "Articles",
   "orders.col.status": "Statut",
-  "orders.col.actions": "Actions"
+  "orders.col.actions": "Actions",
+  "orders.dispute.title.open": "Le client a ouvert un litige",
+  "orders.dispute.title.under_review": "Ciuna examine un litige",
+  "orders.dispute.title.resolved": "Litige clos : résolu",
+  "orders.dispute.title.rejected": "Litige clos : non retenu",
+  "orders.dispute.held": "Vos revenus pour cette commande sont retenus jusqu’à la clôture du litige.",
+  "orders.dispute.reason.not_received": "Non reçu",
+  "orders.dispute.reason.not_as_described": "Non conforme à la description",
+  "orders.dispute.reason.damaged": "Endommagé",
+  "orders.dispute.reason.wrong_item": "Mauvais article",
+  "orders.dispute.reason.service_not_provided": "Service non fourni",
+  "orders.dispute.reason.other": "Autre"
 }

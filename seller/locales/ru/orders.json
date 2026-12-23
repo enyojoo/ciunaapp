@@ -124,5 +124,16 @@
   "orders.col.order": "Заказ",
   "orders.col.items": "Позиции",
   "orders.col.status": "Статус",
-  "orders.col.actions": "Действия"
+  "orders.col.actions": "Действия",
+  "orders.dispute.title.open": "Покупатель открыл спор",
+  "orders.dispute.title.under_review": "Ciuna рассматривает спор",
+  "orders.dispute.title.resolved": "Спор закрыт: урегулирован",
+  "orders.dispute.title.rejected": "Спор закрыт: отклонён",
+  "orders.dispute.held": "Ваш доход по этому заказу удерживается до закрытия спора.",
+  "orders.dispute.reason.not_received": "Не получен",
+  "orders.dispute.reason.not_as_described": "Не соответствует описанию",
+  "orders.dispute.reason.damaged": "Повреждён",
+  "orders.dispute.reason.wrong_item": "Не тот товар",
+  "orders.dispute.reason.service_not_provided": "Услуга не оказана",
+  "orders.dispute.reason.other": "Другое"
 }

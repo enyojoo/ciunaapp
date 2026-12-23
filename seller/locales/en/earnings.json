@@ -190,5 +190,6 @@
   "earnings.detail.full": "Open full page",
   "earnings.payout.amount": "Amount",
   "earnings.payout.statusCol": "Status",
-  "earnings.methods.col.type": "Type"
+  "earnings.methods.col.type": "Type",
+  "earnings.item.held": "Held while a customer dispute is open"
 }

@@ -2,13 +2,15 @@
 import * as React from "react"
 import { Amount, Banner, Button, ConfirmDialog, SidePanel, StatusBadge, useToast } from "@ciuna/ui-web"
 import { api, ApiError } from "@/lib/api"
-import { invalidate } from "@/lib/query"
+import { invalidate, useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import { Group, Hero, ListRow } from "@/components/money/ui"
 import { FullPageLink } from "@/components/record-table"
 import { PAYOUT_STATUS_KEY, PAYOUT_STATUS_TONE_WORD, useDate, useDateTime } from "./format"
 import { grossOf, methodName, orderNo, type EarningItem, type Payout } from "./data"
 import { ruleName } from "./rule-name"
+import { DisputeBanner, disputeOpen } from "@/components/orders/dispute-banner"
+import type { OrderDispute } from "@/components/orders/format"
 
 /** What you earned on one order: gross, the Ciuna fee and its rate, and the net. Used by the sheet and /earnings/[id]. */
 export function EarningBody({ item }: { item: EarningItem }) {
@@ -17,9 +19,14 @@ export function EarningBody({ item }: { item: EarningItem }) {
   const rev = item.status === "reversed"
   const rule = ruleName(item, t)
   const rate = typeof item.fee_rule === "object" && item.fee_rule && item.fee_rule.percent !== null && item.fee_rule.percent !== undefined ? Number(item.fee_rule.percent) : null
-  const sub = rev ? t("earnings.item.reversedNote") : item.status === "pending" && item.release_at ? t("earnings.item.availableOn", { date: date(item.release_at) }) : item.status === "available" ? t("earnings.item.availableSince", { date: date(item.released_at ?? item.release_at) }) : ""
+  // The statement does not carry disputes, so a pending line asks its order. A role that cannot read orders just sees "pending".
+  const order = useQuery<{ order: { dispute?: OrderDispute | null } }>(item.status === "pending" ? `orders:dispute:${item.order_id}` : null, () => api(`/api/merchant/orders/${item.order_id}`))
+  const dispute = item.status === "pending" ? order.data?.order.dispute : null
+  const held = disputeOpen(dispute)
+  const sub = rev ? t("earnings.item.reversedNote") : held ? t("earnings.item.held") : item.status === "pending" && item.release_at ? t("earnings.item.availableOn", { date: date(item.release_at) }) : item.status === "available" ? t("earnings.item.availableSince", { date: date(item.released_at ?? item.release_at) }) : ""
   return (
     <div className="space-y-3.5">
+      {held ? <DisputeBanner dispute={dispute} /> : null}
       <Hero eyebrow={t("earnings.detail.earned")}>
         <Amount value={rev ? 0 : item.net} currency={item.currency} size="display" className="text-[48px] leading-[52px] tracking-[-0.02em]" />
         {sub ? <p className="mt-2 text-sm text-[#C5CAD6]">{sub}</p> : null}

@@ -145,6 +145,7 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
       invalidate("expert/")
       startRef.current = f
       setPublished(res.service.is_published)
+      setReview({ review: res.service.review_status ?? null, note: res.service.review_note ?? null })
       toast.show(publish ? t("expert.form.toast.published") : t("expert.form.toast.saved"))
       if (!savedId) {
         setSavedId(res.service.id)
@@ -179,6 +180,12 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
     }
   }
 
+  // Review state from the last save (a save of new content puts the service back to pending).
+  const [{ review, note }, setReview] = React.useState({ review: service?.review_status ?? null, note: service?.review_note ?? null })
+  // Mirrors serviceContentChanged in the API.
+  const contentOf = (x: FormState) => JSON.stringify([x.title.trim(), x.short.trim(), x.instructions.trim(), x.pricing, x.fulfillment, x.duration, Object.entries(x.translations).filter(([, v]) => v.title.trim() || v.short_description.trim())])
+  const willReview = review === "approved" && contentOf(f) !== contentOf(startRef.current)
+
   const actions = (
     <>
       <Button variant="secondary" size="lg" onClick={() => save(published)} busy={busy === "draft"} disabled={busy !== null || (!dirty && Boolean(savedId))}>
@@ -201,7 +208,9 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
       <div className={embedded ? "flex flex-1 flex-col gap-3.5" : "flex flex-col gap-3.5 pb-4"}>
         {error ? <Banner tone="destructive" title={error} /> : null}
         {!live ? <Banner tone="warning" title={t("expert.form.notlive.title")}>{t("errors.MERCHANT_NOT_LIVE")}</Banner> : null}
-        {service?.review_status === "rejected" ? <Banner tone="destructive" title={t("expert.form.rejected")} /> : service?.review_status === "pending" ? <Banner tone="neutral" title={t("expert.form.review")} /> : null}
+        {review === "rejected" ? (
+          <Banner tone="destructive" title={t("expert.form.rejected")}>{note ? t("catalog.review.rejected", { note }) : null}</Banner>
+        ) : review === "pending" ? <Banner tone="warning" title={t("expert.form.review")} /> : null}
 
         <LanguageTabs languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
         <Field key={`t-${lang}`} label={t("expert.form.title")} required={lang === defaultLang} error={lang === defaultLang ? show("title") : null}>
@@ -259,6 +268,8 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
         <Field label={t("expert.form.instructions")} hint={t("expert.form.instructions.hint")} error={publishTried ? instructionsMissing : null}>
           <Textarea rows={4} value={f.instructions} onChange={(e) => set("instructions", e.target.value)} maxLength={2000} />
         </Field>
+
+        {willReview ? <Banner tone="warning" title={t("expert.form.review.will")} /> : <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t("expert.form.review.hint")}</p>}
 
         {savedId && published ? (
           <Group footer={t("expert.form.unpublish.body")}>

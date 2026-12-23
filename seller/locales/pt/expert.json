@@ -29,8 +29,8 @@
   "expert.form.new": "Novo serviço",
   "expert.form.edit": "Editar serviço",
   "expert.form.notlive.title": "Você poderá publicar quando a Ciuna aprovar seu negócio",
-  "expert.form.rejected": "Este serviço foi rejeitado. Edite o título, a descrição ou as instruções e salve para enviá-lo novamente para análise.",
-  "expert.form.review": "A Ciuna analisa as alterações de título, descrição ou instruções antes que os clientes as vejam.",
+  "expert.form.rejected": "Este serviço foi rejeitado. Altere o título, a descrição ou as instruções e guarde para reenviar para análise.",
+  "expert.form.review": "Em análise. Os clientes não verão este serviço até ser aprovado.",
   "expert.form.basics": "Informações básicas",
   "expert.form.basics.hint": "Escreva no idioma em que você atende. Os outros idiomas são opcionais.",
   "expert.form.title": "Título do serviço",
@@ -265,5 +265,7 @@
   "expert.form.duration.other": "Outro",
   "expert.bookings.col.when": "Quando",
   "expert.services.full": "Abrir página completa",
-  "expert.form.discard.body": "As alterações neste serviço não foram salvas."
+  "expert.form.discard.body": "As alterações neste serviço não foram salvas.",
+  "expert.form.review.hint": "Alterar o título, a descrição, as instruções, o formato, a duração ou o tipo de preço envia o serviço para análise e fica oculto até ser aprovado.",
+  "expert.form.review.will": "Ao guardar, o serviço volta para análise. Os clientes não o verão até ser aprovado."
 }

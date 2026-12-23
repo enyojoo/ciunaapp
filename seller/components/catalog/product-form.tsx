@@ -12,8 +12,9 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { ImageUpload } from "@/components/image-upload"
 import { CURRENCIES } from "./csv"
 import { HUB_PRODUCT_MAIN_CATEGORIES } from "@ciuna/shared"
-import { categoriesFor, num, PRODUCTS_KEY, type FulfillmentData, type Product } from "./shared"
+import { categoriesFor, isUserAmount, num, PRODUCTS_KEY, type FulfillmentData, type Product } from "./shared"
 import { currencySymbol, LangSegmented, PrefixField } from "./ui"
+import { fromDrafts, OptionsEditor, optionsProblem, toDrafts, type GroupDraft } from "./options-editor"
 
 type Tr = { title: string; short: string; long: string }
 interface FormState {
@@ -25,6 +26,10 @@ interface FormState {
   appCategory: string
   image: string | null
   gallery: string[]
+  pricing: "fixed" | "user_input"
+  min: string
+  max: string
+  options: GroupDraft[]
   list: string
   sale: string
   currency: string
@@ -34,7 +39,7 @@ interface FormState {
   mode: "delivery" | "pickup" | "digital"
   tr: Record<string, Tr>
 }
-type Errs = Partial<Record<"title" | "list" | "sale" | "stock", string>>
+type Errs = Partial<Record<"title" | "list" | "sale" | "stock" | "amounts" | "options", string>>
 
 const ctl = "h-12"
 const priceText = (v: number | string | null | undefined) => (v === null || v === undefined || v === "" ? "" : String(Number(v)))
@@ -50,9 +55,13 @@ function initial(p: Product | null, currency: string, category: string, canPubli
     appCategory: p?.main_category ?? "",
     image: p?.image_url ?? null,
     gallery: p?.gallery ?? [],
+    pricing: p && isUserAmount(p) ? "user_input" : "fixed",
+    min: priceText(p?.funded_min),
+    max: priceText(p?.funded_max),
+    options: toDrafts(p?.options),
     list: priceText(p?.list_price),
     sale: priceText(p?.sale_price),
-    currency: p?.fixed_currency ?? currency,
+    currency: (p && isUserAmount(p) ? p.default_input_currency : null) ?? p?.fixed_currency ?? currency,
     unlimited: p ? p.stock_quantity === null : true,
     stock: p?.stock_quantity != null ? String(p.stock_quantity) : "",
     soldOut: p?.sold_out ?? false,
@@ -140,11 +149,18 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
   function validate(): Errs {
     const e: Errs = {}
     if (form.title.trim().length < 2) e.title = t("errors.TITLE_REQUIRED")
-    const list = num(form.list)
-    if (!(list > 0)) e.list = t("errors.PRICE_REQUIRED")
-    if (form.sale.trim()) {
-      const sale = num(form.sale)
-      if (!(sale > 0) || (list > 0 && sale >= list)) e.sale = t("errors.SALE_PRICE_TOO_HIGH")
+    if (form.pricing === "user_input") {
+      const min = num(form.min), max = num(form.max)
+      if (!(min > 0) || !(max >= min)) e.amounts = t("errors.AMOUNT_LIMITS_REQUIRED")
+    } else {
+      const list = num(form.list)
+      if (!(list > 0)) e.list = t("errors.PRICE_REQUIRED")
+      if (form.sale.trim()) {
+        const sale = num(form.sale)
+        if (!(sale > 0) || (list > 0 && sale >= list)) e.sale = t("errors.SALE_PRICE_TOO_HIGH")
+      }
+      const problem = optionsProblem(form.options, form.sale.trim() ? num(form.sale) : list)
+      if (problem) e.options = t(problem)
     }
     if (!form.unlimited) {
       const n = form.stock.trim()
@@ -174,8 +190,11 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
       long_description: form.long.trim(),
       ...(form.category ? { category: form.category } : {}),
       ...(form.appCategory || current?.main_category ? { main_category: form.appCategory || null } : {}),
-      list_price: num(form.list),
-      sale_price: form.sale.trim() ? num(form.sale) : null,
+      ...(form.pricing === "user_input"
+        ? { pricing_type: "user_input", funded_min: num(form.min), funded_max: num(form.max) }
+        : { pricing_type: "fixed", list_price: num(form.list), sale_price: form.sale.trim() ? num(form.sale) : null }),
+      // Sent only when the product has (or had) options, so a database without them is not asked to store any.
+      ...(form.pricing === "user_input" ? (current?.options?.length ? { options: [] } : {}) : form.options.length || current?.options?.length ? { options: fromDrafts(form.options) } : {}),
       fixed_currency: form.currency,
       stock_quantity: form.unlimited ? null : Number(form.stock),
       sold_out: form.soldOut,
@@ -230,6 +249,10 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
     { v: "digital", label: t("catalog.mode.digital"), icon: <Download className="size-4" /> },
   ]
   const status = current?.status ?? "draft"
+  const userAmount = form.pricing === "user_input"
+  // Mirrors productContentChanged in the API: these edits take an approved listing out of the store until it is approved again.
+  const contentOf = (f: FormState) => JSON.stringify([f.title.trim(), f.short.trim(), f.long.trim(), f.image, f.gallery, f.category, f.appCategory, f.pricing, f.mode === "digital", Object.entries(f.tr).filter(([, v]) => v.title.trim() || v.short.trim() || v.long.trim()), f.options.map((g) => [g.id, g.name.trim(), g.required, g.max, g.choices.map((c) => [c.id, c.name.trim()])])])
+  const willReview = current?.review_status === "approved" && contentOf(form) !== contentOf(JSON.parse(saved) as FormState)
   const live = status === "live"
   // The design's inset group: one white plate of rows, hairlines between them.
   const plate = "overflow-hidden rounded-[20px] bg-white"
@@ -239,7 +262,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save(live && canPublish ? "live" : "draft") }} className="space-y-4" noValidate>
       {serverError ? <Banner tone="destructive" title={serverError} /> : null}
-      {current?.review_status === "rejected" ? <Banner tone="destructive" title={t("catalog.review.rejected", { note: current.review_note ?? "" })} /> : current?.review_status === "pending" ? <Banner tone="warning" title={t("catalog.review.pending")} /> : null}
+      {current?.review_status === "rejected" ? <Banner tone="destructive" title={current.review_note ? t("catalog.review.rejected", { note: current.review_note }) : t("catalog.status.rejected")}>{t("catalog.review.resubmit")}</Banner> : current?.review_status === "pending" ? <Banner tone="warning" title={t("catalog.review.pending")} /> : null}
 
       <div className={cn("grid grid-cols-1 gap-4", !embedded && "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start")}>
         <div className="space-y-3.5">
@@ -267,7 +290,28 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
           <Field label={t("catalog.field.title")} required={isDefault} error={isDefault ? errs.title : null}>
             <Input className={ctl} value={view.title} maxLength={120} onChange={(e) => edit("title", e.target.value)} />
           </Field>
-          <PrefixField label={t("catalog.field.listPrice")} prefix={currencySymbol(form.currency)} required error={errs.list} value={form.list} onChange={(v) => set("list", v)} />
+          <div>
+            <p className="mb-1.5 text-[13px] font-semibold leading-[18px] text-ink">{t("catalog.pricing.label")}</p>
+            <div role="radiogroup" aria-label={t("catalog.pricing.label")} className="grid grid-cols-2 gap-0.5 rounded-[14px] bg-plate-quiet p-[3px]">
+              {(["fixed", "user_input"] as const).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={form.pricing === v} onClick={() => set("pricing", v)} className={cn("min-h-[38px] rounded-[11px] px-2 py-1 text-sm font-semibold leading-[18px] outline-none focus-visible:ring-2 focus-visible:ring-ring", form.pricing === v ? "bg-white text-ink shadow-[0_1px_3px_rgba(20,22,28,.12)]" : "text-ink-2 hover:text-ink")}>
+                  {t(v === "fixed" ? "catalog.pricing.fixed" : "catalog.pricing.userInput")}
+                </button>
+              ))}
+            </div>
+            {userAmount ? <p className="mt-1.5 text-[13px] leading-[18px] text-ink-2">{t("catalog.pricing.userInputHint")}</p> : null}
+          </div>
+          {userAmount ? (
+            <div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <PrefixField label={t("catalog.field.minAmount")} prefix={currencySymbol(form.currency)} required value={form.min} onChange={(v) => set("min", v)} />
+                <PrefixField label={t("catalog.field.maxAmount")} prefix={currencySymbol(form.currency)} required value={form.max} onChange={(v) => set("max", v)} />
+              </div>
+              {errs.amounts ? <p role="alert" className="mt-1.5 text-[13px] leading-[18px] text-destructive-text">{errs.amounts}</p> : null}
+            </div>
+          ) : (
+            <PrefixField label={t("catalog.field.listPrice")} prefix={currencySymbol(form.currency)} required error={errs.list} value={form.list} onChange={(v) => set("list", v)} />
+          )}
 
           <section>
             <div className={plate}>
@@ -297,15 +341,19 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
               <Textarea rows={6} value={view.long} maxLength={4000} onChange={(e) => edit("long", e.target.value)} />
             </Field>
           </section>
+
+          {!userAmount && (!current || current.options !== undefined) ? <OptionsEditor value={form.options} onChange={(v) => set("options", v)} symbol={currencySymbol(form.currency)} error={errs.options} /> : null}
         </div>
 
         <div className={cn("space-y-4", !embedded && "lg:sticky lg:top-6")}>
           <section>
-            <h2 className={groupTitle}>{t("catalog.section.priceMore")}</h2>
+            <h2 className={groupTitle}>{t(userAmount ? "catalog.field.currency" : "catalog.section.priceMore")}</h2>
             <div className={cn(plate, "grid gap-4 p-4")}>
-              <Field label={t("catalog.field.salePrice")} hint={t("catalog.field.salePriceHint")} error={errs.sale}>
-                <Input className={ctl} inputMode="decimal" value={form.sale} onChange={(e) => set("sale", e.target.value)} />
-              </Field>
+              {userAmount ? null : (
+                <Field label={t("catalog.field.salePrice")} hint={t("catalog.field.salePriceHint")} error={errs.sale}>
+                  <Input className={ctl} inputMode="decimal" value={form.sale} onChange={(e) => set("sale", e.target.value)} />
+                </Field>
+              )}
               <Field label={t("catalog.field.currency")}>
                 <FlagSelect title={t("catalog.field.currency")} className={ctl} value={form.currency} onChange={(v) => set("currency", v)} options={currencyOpts} />
               </Field>
@@ -348,7 +396,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
             </div>
           </section>
 
-          <p className="px-1 text-[13px] leading-[18px] text-ink-2">{t("catalog.form.moderationHint")}</p>
+          {willReview ? <Banner tone="warning" title={t("catalog.review.willReview")} /> : <p className="px-1 text-[13px] leading-[18px] text-ink-2">{t("catalog.form.moderationHint")}</p>}
 
           {current && status !== "archived" ? (
             <Button type="button" variant="danger-quiet" onClick={() => setArchiveOpen(true)}>

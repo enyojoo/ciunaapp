@@ -3,6 +3,7 @@ import type { Locale as DateLocale } from "date-fns"
 import { NOT_COLLECTED_GRACE_MINUTES, orderLadder, type Ladder } from "@ciuna/shared"
 
 export interface SellerOrderItem { id: string; title: string; quantity: number; unitPrice: number }
+export interface OrderDispute { status: "open" | "under_review" | "resolved" | "rejected" | string; reason: string; createdAt: string }
 export interface SellerOrder {
   id: string
   publicId: string
@@ -31,6 +32,8 @@ export interface SellerOrder {
   /** Delivery-request orders only. */
   deliveryRequest?: DeliveryRequestInfo | null
   exception: string | null
+  /** The latest customer dispute; only on the single-order response. */
+  dispute?: OrderDispute | null
   /** Shown on a rejected card when the list payload carries it; the card degrades to no line when absent. */
   rejectReason?: string | null
 }

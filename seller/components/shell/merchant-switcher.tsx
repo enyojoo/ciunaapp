@@ -53,7 +53,7 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
     <>
       {/* The business block is the account menu: switch business, region and language, the legal pages, sign out. */}
       <Menu
-        label={t("merchant.switch")}
+        label={t("shell.account")}
         align="left"
         items={items}
         className={cn("flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", compact ? "min-w-0 gap-1.5" : "w-full p-2 hover:bg-neutral-surface", rail && "justify-center lg:justify-start")}

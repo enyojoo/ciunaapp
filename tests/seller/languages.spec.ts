@@ -3,6 +3,8 @@ import fs from "node:fs"
 import path from "node:path"
 
 // Every Seller screen in every language: no horizontal overflow, no raw translation key showing, no console errors.
+// Next dev-mode timing bug on pages that redirect (React 18 with Next 16); not in production builds.
+const DEV_NOISE = /Failed to execute 'measure' on 'Performance'/
 const shell = path.resolve(__dirname, "../../seller/app/(shell)")
 function walk(dir: string, rel = ""): string[] {
   const out: string[] = []
@@ -23,8 +25,8 @@ for (const lang of LANGS) {
       test(`${route}`, async ({ page }, info) => {
         test.skip(info.project.name.endsWith("768"), "phone and desktop widths only")
         const errors: string[] = []
-        page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
-        page.on("pageerror", (e) => errors.push(String(e)))
+        page.on("console", (m) => { if (m.type() === "error" && !DEV_NOISE.test(m.text())) errors.push(m.text()) })
+        page.on("pageerror", (e) => { if (!DEV_NOISE.test(String(e))) errors.push(String(e)) })
         await page.addInitScript((l) => { try { localStorage.setItem("ciuna.seller.locale", l) } catch {} }, lang)
         await page.goto(`${route}${route.includes("?") ? "&" : "?"}as=expert`, { waitUntil: "domcontentloaded", timeout: 90_000 })
         await page.waitForLoadState("networkidle")
@@ -46,8 +48,8 @@ for (const lang of LANGS) {
     test(`language ${lang} (store) ${route}`, async ({ page }, info) => {
       test.skip(info.project.name.endsWith("768"), "phone and desktop widths only")
       const errors: string[] = []
-      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
-      page.on("pageerror", (e) => errors.push(String(e)))
+      page.on("console", (m) => { if (m.type() === "error" && !DEV_NOISE.test(m.text())) errors.push(m.text()) })
+      page.on("pageerror", (e) => { if (!DEV_NOISE.test(String(e))) errors.push(String(e)) })
       await page.addInitScript((l) => { try { localStorage.setItem("ciuna.seller.locale", l) } catch {} }, lang)
       await page.goto(`${route}${route.includes("?") ? "&" : "?"}as=store`, { waitUntil: "domcontentloaded", timeout: 90_000 })
       await page.waitForLoadState("networkidle")

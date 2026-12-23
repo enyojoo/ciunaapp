@@ -13,6 +13,7 @@ import { Group, Row } from "@/components/orders/detail-parts"
 import { OrderStatusBadge } from "@/components/orders/order-status-badge"
 import { ArrangeDelivery, RequestCard } from "@/components/orders/arrange-delivery"
 import { PickupCard } from "@/components/orders/pickup-card"
+import { DisputeBanner } from "@/components/orders/dispute-banner"
 import { PlainStatus } from "@/components/orders/due-chip"
 import { dateLocale, fulfilmentKind, isNotCollected, orderTotal, type SellerOrder, type SellerOrderEvent } from "@/components/orders/format"
 
@@ -87,6 +88,7 @@ export function OrderDetail({ id, embedded, sheet, onChanged }: { id: string; em
 
   const banners = (
     <>
+      <DisputeBanner dispute={order.dispute} />
       {notCollected ? <Banner tone="warning" title={t("orders.notCollected")}>{t("orders.notCollected.body")}</Banner> : null}
       {error ? <Banner tone="warning" title={errText(error.code)} action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t("action.retry")}</Button>} /> : null}
       {order.exception ? <Banner tone="warning" title={t("orders.exception.title")}>{t("errors.CONTACT_SUPPORT")}</Banner> : null}

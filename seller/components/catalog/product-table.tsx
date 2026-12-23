@@ -5,7 +5,8 @@ import { Amount } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import { ACTIONS, COLUMNS, type CatalogCtx } from "./registry"
 import { Menu } from "@/components/menu"
-import { num, type Product } from "./shared"
+import { isUserAmount, num, type Product } from "./shared"
+import { AmountRange } from "./ui"
 import { TableRow } from "@/components/record-table"
 
 export type Sort = { id: string; dir: "asc" | "desc" } | null
@@ -82,6 +83,7 @@ function InlinePrice({ p, busy, onSave }: { p: Product; busy: boolean; onSave: (
   const [editing, setEditing] = React.useState(false)
   const [v, setV] = React.useState("")
   const sale = p.sale_price !== null && p.sale_price !== undefined && Number(p.sale_price) > 0
+  if (isUserAmount(p)) return <AmountRange p={p} />
   if (p.status === "archived") return <Amount value={p.list_price} currency={p.fixed_currency} className="!text-[13px]" />
   function commit() {
     setEditing(false)

@@ -9,6 +9,8 @@ import { invalidate, useQuery } from "@/lib/query"
 import { useT } from "@/lib/i18n"
 import { Avatar, Group, HeroCard, Row } from "@/components/expert/ds"
 import { ExpertOnly, bookingStatusLabel, intlLocale, useExpertError, type Booking } from "@/components/expert/shared"
+import { DisputeBanner } from "@/components/orders/dispute-banner"
+import type { OrderDispute } from "@/components/orders/format"
 import { formatDateInZone, formatDayShort, formatDuration, formatInZone, isHttps, sessionEnded, browserTimeZone, zoneAbbr, zonesDiffer } from "@/components/expert/logic"
 
 interface Detail {
@@ -19,6 +21,7 @@ interface Detail {
     earnings?: { currency: string | null; gross: number; fee: number; net: number; percent: number | null; estimated: boolean } | null
     customer: { name: string | null; phone: string | null; email: string | null }
     note: string | null
+    dispute?: OrderDispute | null
   }
   events: Array<{ id: string; kind: string; created_at: string; message: string | null }>
 }
@@ -145,6 +148,7 @@ export function BookingDetail({ id, decline, embedded, onChanged }: { id: string
       {embedded ? null : <PageHeader back={back} title={t(order.status === "new" ? "expert.detail.request" : "expert.detail.title")} />}
       <div className={embedded ? "flex flex-1 flex-col gap-3.5" : "mx-auto max-w-2xl space-y-3.5"}>
         {message ? <Banner tone="destructive" title={message} /> : null}
+        <DisputeBanner dispute={order.dispute} />
         {order.exception ? <Banner tone="warning" title={t("expert.detail.exception")}>{order.exception}</Banner> : null}
 
         <HeroCard eyebrow={order.status === "new" ? t("expert.detail.requested") : bookingStatusLabel(t, order)}>

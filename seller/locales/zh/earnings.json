@@ -190,5 +190,6 @@
   "earnings.detail.full": "打开完整页面",
   "earnings.payout.amount": "金额",
   "earnings.payout.statusCol": "状态",
-  "earnings.methods.col.type": "类型"
+  "earnings.methods.col.type": "类型",
+  "earnings.item.held": "争议未结，暂时冻结"
 }

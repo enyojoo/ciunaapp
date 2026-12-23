@@ -29,8 +29,8 @@
   "expert.form.new": "Nouveau service",
   "expert.form.edit": "Modifier le service",
   "expert.form.notlive.title": "Vous pourrez publier une fois votre activité approuvée",
-  "expert.form.rejected": "Ce service a été refusé. Modifiez le titre, la description ou les instructions, puis enregistrez pour le soumettre à nouveau.",
-  "expert.form.review": "Les modifications du titre, de la description ou des instructions sont vérifiées par Ciuna avant d'être visibles.",
+  "expert.form.rejected": "Ce service a été refusé. Modifiez le titre, la description ou les instructions, puis enregistrez pour relancer la vérification.",
+  "expert.form.review": "En vérification. Les clients ne verront pas ce service avant son approbation.",
   "expert.form.basics": "Informations de base",
   "expert.form.basics.hint": "Rédigez dans la langue que vous utilisez. Les autres langues sont facultatives.",
   "expert.form.title": "Titre du service",
@@ -265,5 +265,7 @@
   "expert.form.duration.other": "Autre",
   "expert.bookings.col.when": "Date et heure",
   "expert.services.full": "Ouvrir en pleine page",
-  "expert.form.discard.body": "Vos modifications de ce service ne sont pas enregistrées."
+  "expert.form.discard.body": "Vos modifications de ce service ne sont pas enregistrées.",
+  "expert.form.review.hint": "Modifier le titre, la description, les instructions, le format, la durée ou le type de tarif renvoie le service en vérification ; il est masqué jusqu’à approbation.",
+  "expert.form.review.will": "L’enregistrement renverra ce service en vérification. Les clients ne le verront pas avant son approbation."
 }

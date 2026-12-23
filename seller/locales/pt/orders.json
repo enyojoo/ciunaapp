@@ -124,5 +124,16 @@
   "orders.col.order": "Pedido",
   "orders.col.items": "Itens",
   "orders.col.status": "Status",
-  "orders.col.actions": "Ações"
+  "orders.col.actions": "Ações",
+  "orders.dispute.title.open": "O cliente abriu uma reclamação",
+  "orders.dispute.title.under_review": "A Ciuna está a analisar uma reclamação",
+  "orders.dispute.title.resolved": "Reclamação encerrada: resolvida",
+  "orders.dispute.title.rejected": "Reclamação encerrada: não procedente",
+  "orders.dispute.held": "O valor que recebe por este pedido fica retido até a reclamação ser encerrada.",
+  "orders.dispute.reason.not_received": "Não recebido",
+  "orders.dispute.reason.not_as_described": "Diferente da descrição",
+  "orders.dispute.reason.damaged": "Danificado",
+  "orders.dispute.reason.wrong_item": "Artigo errado",
+  "orders.dispute.reason.service_not_provided": "Serviço não prestado",
+  "orders.dispute.reason.other": "Outro"
 }

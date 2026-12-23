@@ -190,5 +190,6 @@
   "earnings.detail.full": "Abrir página completa",
   "earnings.payout.amount": "Importe",
   "earnings.payout.statusCol": "Estado",
-  "earnings.methods.col.type": "Tipo"
+  "earnings.methods.col.type": "Tipo",
+  "earnings.item.held": "Retenido mientras la disputa siga abierta"
 }

@@ -4,6 +4,7 @@ import { Package } from "@ciuna/ui-web"
 import { LANGUAGE_LABELS, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
 import type { Product } from "./shared"
+import { formatMoneyDisplay } from "@ciuna/shared"
 
 /** The one status word a row shows: review state wins over the publish state (Live, In review, Draft, Rejected). */
 export function rowStatus(p: Pick<Product, "status" | "review_status">): { status: string; key: string } {
@@ -21,6 +22,13 @@ export function currencySymbol(code: string | null | undefined): string {
   } catch {
     return code
   }
+}
+
+/** "₽100 to ₽5,000" for items where the customer enters the amount. */
+export function AmountRange({ p }: { p: Pick<Product, "funded_min" | "funded_max" | "fixed_currency" | "default_input_currency"> }) {
+  const { t } = useT()
+  const money = (v: number | string | null | undefined) => formatMoneyDisplay(Number(v ?? 0), p.default_input_currency ?? p.fixed_currency)
+  return <span className="whitespace-nowrap tabular-nums">{t("catalog.price.range", { min: money(p.funded_min), max: money(p.funded_max) })}</span>
 }
 
 /** Square product image on a quiet tile; the box icon when there is no photo. */
