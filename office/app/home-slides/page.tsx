@@ -16,6 +16,7 @@ import { RecordRow } from "@/components/office/record-row"
 import { EmptyState } from "@/components/office/empty-state"
 import { supabase } from "@/lib/supabase"
 import { usePermissions } from "@/lib/permissions"
+import { officeWrite } from "@/lib/office-write"
 
 const KEY = "home_slides"
 const LANGS = [
@@ -82,11 +83,14 @@ export default function HomeSlidesPage() {
       body: Object.fromEntries(Object.entries(s.body).filter(([, v]) => v.trim())),
       href: s.href?.trim() || undefined,
     }))
-    const { error } = await supabase
-      .from("system_settings")
-      .upsert({ key: KEY, value: JSON.stringify(clean), data_type: "json", category: "platform", is_active: true, updated_at: new Date().toISOString() }, { onConflict: "key" })
-    setSaving(false)
-    setMsg(error ? { ok: false, text: "Could not save. Try again." } : { ok: true, text: "Saved. The app shows it within a few minutes." })
+    try {
+      await officeWrite("/api/admin/home-slides", "PUT", { slides: clean })
+      setMsg({ ok: true, text: "Saved. The app shows it within a few minutes." })
+    } catch (error) {
+      setMsg({ ok: false, text: error instanceof Error ? error.message : "Could not save. Try again." })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (

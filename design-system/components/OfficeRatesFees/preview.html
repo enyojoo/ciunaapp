@@ -1,4 +1,4 @@
-<!-- @dsCard group="Office" height=820 width=1300 subtitle="Rates with maker-checker approval, and fee rules per corridor" -->
+<!-- @dsCard group="Office" height=1640 width=1300 subtitle="Rates with a second approval, and the Approvals page" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OfficeRatesFees — preview</title></head><body>
 <div id="root"></div>
@@ -41,10 +41,16 @@ var Tabs = function (items, v) { return D(null, { display: 'flex', gap: 8 }, ite
 var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return D(null, { display: 'flex', alignItems: 'flex-end', gap: 10, height: 140 }, vals.map(function (v, i) { return D(null, { key: i, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }, D(null, { width: '100%', height: Math.round(v / m * 110), background: i === vals.length - 1 ? 'var(--ink)' : 'var(--plate-quiet)', borderRadius: 8 }), D('cn-row-meta', { fontSize: 11 }, labels[i])); })); };
 var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
 
-mount(OShell('Rates and fees', 'Rates and fees', [h(C.Button, { key: 'a', size: 'sm' }, 'Approve 2 changes')],
+mount(D(null, { display: 'flex', flexDirection: 'column', gap: 24 },
+OShell('Rates and fees', 'Rates and fees', [h(C.Button, { key: 'a', size: 'sm' }, 'Approve 2 changes')],
  Tabs(['Rates', 'Fees', 'Limits', 'History'], 'Rates'),
  Split(D(null, { flex: 1.3, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'c', label: 'Corridor' }, { key: 'm', label: 'Market', num: true }, { key: 'r', label: 'Our rate', num: true }, { key: 'g', label: 'Margin', num: true }, { key: 's', label: 'Status' }], rows: [{ c: 'RUB → NGN', m: '22.71', r: '22.50', g: '0.9%', s: h(C.StatusBadge, null, 'Pending') }, { c: 'RUB → GHS', m: '0.151', r: '0.148', g: '2.0%', s: h(C.StatusBadge, null, 'Pending') }, { c: 'RUB → KZT', m: '5.62', r: '5.55', g: '1.2%', s: h(C.StatusBadge, null, 'Live') }, { c: 'RUB → UZS', m: '141.2', r: '139.5', g: '1.2%', s: h(C.StatusBadge, null, 'Live') }] })),
-  D('cn-panel', { flex: 1, gap: 12 }, PanelH('RUB → NGN', h(C.StatusBadge, null, 'Pending')), D('cn-row-meta', null, 'Proposed by Ivan S. · 14 min ago. Needs a second approver.'), h(C.Group, null, h(C.ListRow, { title: 'Current', value: '22.40', chevron: false }), h(C.ListRow, { title: 'Proposed', value: '22.50', chevron: false }), h(C.ListRow, { title: 'Change', value: '+0.45%', chevron: false })), h(C.Field, { label: 'Flat fee', prefix: '₽', value: '250' }), h(C.Field, { label: 'Percentage fee', suffix: '%', value: '0' }), D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Approve'))))));
+  D('cn-panel', { flex: 1, gap: 12 }, PanelH('RUB → NGN', h(C.StatusBadge, null, 'Pending')), D('cn-row-meta', null, 'Proposed by Ivan S. · 14 min ago. Needs a second approver.'), h(C.Group, null, h(C.ListRow, { title: 'Current', value: '22.40', chevron: false }), h(C.ListRow, { title: 'Proposed', value: '22.50', chevron: false }), h(C.ListRow, { title: 'Change', value: '+0.45%', chevron: false })), h(C.Field, { label: 'Flat fee', prefix: '₽', value: '250' }), h(C.Field, { label: 'Percentage fee', suffix: '%', value: '0' }), D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Approve'))))),
+OShell('Rates and fees', 'Approvals', [],
+ h(C.Group, null, h(C.ListRow, { title: 'Require a second approval', meta: 'A money change takes effect only after someone else approves it', value: 'On', chevron: false })),
+ Tabs(['Pending', 'Approved', 'Rejected', 'Cancelled'], 'Pending'),
+ Split(D(null, { flex: 1, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'c', label: 'Change' }, { key: 'k', label: 'Kind' }, { key: 'b', label: 'Requested by' }, { key: 't', label: 'Requested' }], rows: [{ c: 'Rates: RUB>NGN=22.5', k: 'Exchange rates', b: 'Someone else', t: '14 min ago' }, { c: 'Send limit level 1', k: 'Send limit', b: 'You', t: '1 h ago' }] })),
+  D('cn-panel', { gap: 12 }, PanelH('Exchange rates', h(C.StatusBadge, { tone: 'warning' }, 'Pending')), D('cn-row-meta', null, 'Rates: RUB>NGN=22.5'), h(C.Field, { label: 'Reason (optional)', value: '' }), D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Approve and apply')))))));
 
 </script>
 </body></html>

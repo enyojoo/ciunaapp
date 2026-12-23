@@ -5,6 +5,7 @@ import {
 } from "@ciuna/shared"
 import { supabase } from "./supabase"
 import { officeFetch } from "./api-client"
+import { officeWrite } from "./office-write"
 import { formatCurrency as formatMoney, roundMoney } from "@/utils/currency"
 
 interface AdminData {
@@ -1218,204 +1219,72 @@ class OfficeDataStore {
     }
   }
 
+  // Writes go through the API, which checks the role and records who changed what. Reads stay here.
   async updateUserStatus(userId: string, newStatus: string) {
-    try {
-      console.log(`OfficeDataStore: Updating user ${userId} status to ${newStatus}`)
-      
-      const { error } = await supabase
-        .from("users")
-        .update({
-          status: newStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", userId)
-
-      if (error) {
-        console.error("Database error:", error)
-        throw error
-      }
-
-      // Update local data
-      if (this.data) {
-        this.data.users = this.data.users.map((user) => 
-          user.id === userId ? { ...user, status: newStatus, updated_at: new Date().toISOString() } : user
-        )
-        this.data.stats = await this.calculateStats(this.data.users, this.data.transactions, this.data.baseCurrency)
-        this.notify()
-        console.log("Local data updated successfully")
-      }
-    } catch (error) {
-      console.error("Error updating user status:", error)
-      throw error
-    }
+    await officeWrite(`/api/admin/users/${userId}/status`, "PATCH", { status: newStatus })
+    await this.patchUser(userId, { status: newStatus })
   }
 
   async updateUserVerification(userId: string, newStatus: string) {
-    try {
-      console.log(`OfficeDataStore: Updating user ${userId} KYC status to ${newStatus}`)
-      
-      // Map UI verification values to kyc_status
-      const statusMap: Record<string, string> = {
-        "verified": "approved",
-        "pending": "not_started",
-        "rejected": "rejected",
-        "unverified": "not_started",
-      }
-      const kycStatus = statusMap[newStatus] || newStatus
-      
-      const { error } = await supabase
-        .from("users")
-        .update({
-          kyc_status: kycStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", userId)
-
-      if (error) {
-        console.error("Database error:", error)
-        throw error
-      }
-
-      // Update local data
-      if (this.data) {
-        this.data.users = this.data.users.map((user) => 
-          user.id === userId ? { ...user, kyc_status: kycStatus, updated_at: new Date().toISOString() } : user
-        )
-        this.data.stats = await this.calculateStats(this.data.users, this.data.transactions, this.data.baseCurrency)
-        this.notify()
-        console.log("Local data updated successfully")
-      }
-    } catch (error) {
-      console.error("Error updating user verification:", error)
-      throw error
-    }
+    const statusMap: Record<string, string> = { verified: "approved", pending: "not_started", rejected: "rejected", unverified: "not_started" }
+    await officeWrite(`/api/admin/users/${userId}/verification`, "PATCH", { verification_status: newStatus })
+    await this.patchUser(userId, { kyc_status: statusMap[newStatus] || newStatus })
   }
 
+  private async patchUser(userId: string, patch: Record<string, string>) {
+    if (!this.data) return
+    this.data.users = this.data.users.map((user) => (user.id === userId ? { ...user, ...patch, updated_at: new Date().toISOString() } : user))
+    this.data.stats = await this.calculateStats(this.data.users, this.data.transactions, this.data.baseCurrency)
+    this.notify()
+  }
+
+  /** `pending` means the change waits for a second approval, so nothing local changes yet. */
   async updateCurrencyStatus(currencyId: string, newStatus: string) {
-    try {
-      // Update database first
-      const { error } = await supabase
-        .from("currencies")
-        .update({
-          status: newStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", currencyId)
-
-      if (error) throw error
-
-      // Update local data immediately after successful database update
-      if (this.data) {
-        this.data.currencies = this.data.currencies.map((currency) =>
-          currency.id === currencyId
-            ? { ...currency, status: newStatus, updated_at: new Date().toISOString() }
-            : currency,
-        )
-        this.notify()
-      }
-    } catch (error) {
-      throw error
-    }
+    // the API knows "active" and "inactive"; the screen calls anything else "Suspended"
+    return this.updateCurrency(currencyId, { status: newStatus === "active" ? "active" : "inactive" })
   }
 
   async updateCurrency(currencyId: string, updates: { can_send?: boolean; can_receive?: boolean; [key: string]: any }) {
-    try {
-      // Update database first
-      const { error } = await supabase
-        .from("currencies")
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", currencyId)
-
-      if (error) throw error
-
-      // Update local data immediately after successful database update
-      if (this.data) {
-        this.data.currencies = this.data.currencies.map((currency) =>
-          currency.id === currencyId
-            ? { ...currency, ...updates, updated_at: new Date().toISOString() }
-            : currency,
-        )
-        this.notify()
-      }
-    } catch (error) {
-      throw error
+    const { pending } = await officeWrite(`/api/admin/currencies/${currencyId}`, "PATCH", updates)
+    if (!pending && this.data) {
+      this.data.currencies = this.data.currencies.map((currency) =>
+        currency.id === currencyId ? { ...currency, ...updates, updated_at: new Date().toISOString() } : currency,
+      )
+      this.notify()
     }
+    return { pending }
   }
 
   async updateExchangeRates(updates: any[]) {
-    try {
-      // Update database first
-      const { error } = await supabase.from("exchange_rates").upsert(updates, {
-        onConflict: "from_currency,to_currency",
-        ignoreDuplicates: false,
-      })
-
-      if (error) throw error
-
-      // Reload exchange rates to get the latest data
-      const freshExchangeRates = await this.loadExchangeRates()
-
-      // Update local data immediately after successful database update
-      if (this.data) {
-        this.data.exchangeRates = freshExchangeRates
-        this.notify()
-      }
-    } catch (error) {
-      throw error
+    const { pending } = await officeWrite("/api/admin/exchange-rates", "PUT", { rates: updates })
+    if (!pending && this.data) {
+      this.data.exchangeRates = await this.loadExchangeRates()
+      this.notify()
     }
+    return { pending }
   }
 
   async addCurrency(currencyData: any) {
-    try {
-      // Insert new currency
-      const { data: newCurrency, error } = await supabase.from("currencies").insert(currencyData).select().single()
-
-      if (error) throw error
-
-      // Update local data immediately
-      if (this.data) {
-        this.data.currencies = [...this.data.currencies, newCurrency]
-        this.notify()
-      }
-
-      return newCurrency
-    } catch (error) {
-      throw error
+    const { pending, data } = await officeWrite<{ currency?: any }>("/api/admin/currencies", "POST", currencyData)
+    if (!pending && data.currency?.id && this.data) {
+      this.data.currencies = [...this.data.currencies, data.currency]
+      this.notify()
     }
+    return { pending }
   }
 
   async deleteCurrency(currencyId: string) {
-    try {
-      const currency = this.data?.currencies.find((c) => c.id === currencyId)
-      if (!currency) return
-
-      // Delete exchange rates first
-      const { error: ratesError } = await supabase
-        .from("exchange_rates")
-        .delete()
-        .or(`from_currency.eq.${currency.code},to_currency.eq.${currency.code}`)
-
-      if (ratesError) throw ratesError
-
-      // Delete currency
-      const { error } = await supabase.from("currencies").delete().eq("id", currencyId)
-
-      if (error) throw error
-
-      // Update local data immediately
-      if (this.data) {
-        this.data.currencies = this.data.currencies.filter((c) => c.id !== currencyId)
-        this.data.exchangeRates = this.data.exchangeRates.filter(
-          (rate) => rate.from_currency !== currency.code && rate.to_currency !== currency.code,
-        )
-        this.notify()
-      }
-    } catch (error) {
-      throw error
+    const currency = this.data?.currencies.find((c) => c.id === currencyId)
+    if (!currency) return { pending: false }
+    const { pending } = await officeWrite(`/api/admin/currencies/${currencyId}`, "DELETE")
+    if (!pending && this.data) {
+      this.data.currencies = this.data.currencies.filter((c) => c.id !== currencyId)
+      this.data.exchangeRates = this.data.exchangeRates.filter(
+        (rate) => rate.from_currency !== currency.code && rate.to_currency !== currency.code,
+      )
+      this.notify()
     }
+    return { pending }
   }
 
   async updateCurrencies() {
@@ -1465,94 +1334,6 @@ class OfficeDataStore {
       return data || []
     } catch (error) {
       console.error("Error loading payment methods:", error)
-      throw error
-    }
-  }
-
-  async createPaymentMethod(paymentMethod: any) {
-    try {
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .insert([paymentMethod])
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
-    } catch (error) {
-      console.error("Error creating payment method:", error)
-      throw error
-    }
-  }
-
-  async updatePaymentMethod(id: string, paymentMethod: any) {
-    try {
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .update(paymentMethod)
-        .eq("id", id)
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
-    } catch (error) {
-      console.error("Error updating payment method:", error)
-      throw error
-    }
-  }
-
-  async deletePaymentMethod(id: string) {
-    try {
-      const { error } = await supabase
-        .from("payment_methods")
-        .delete()
-        .eq("id", id)
-
-      if (error) throw error
-    } catch (error) {
-      console.error("Error deleting payment method:", error)
-      throw error
-    }
-  }
-
-  async updatePaymentMethodStatus(id: string, status: string) {
-    try {
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .update({ status })
-        .eq("id", id)
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
-    } catch (error) {
-      console.error("Error updating payment method status:", error)
-      throw error
-    }
-  }
-
-  async setDefaultPaymentMethod(id: string, currency: string) {
-    try {
-      // First, unset all defaults for this currency
-      await supabase
-        .from("payment_methods")
-        .update({ is_default: false })
-        .eq("currency", currency)
-
-      // Then set the selected payment method as default
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .update({ is_default: true })
-        .eq("id", id)
-        .select()
-        .single()
-
-      if (error) throw error
-      return data
-    } catch (error) {
-      console.error("Error setting default payment method:", error)
       throw error
     }
   }

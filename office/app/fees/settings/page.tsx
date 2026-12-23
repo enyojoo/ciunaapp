@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { PENDING_TEXT, isPendingApproval } from "@/lib/pending-approval"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Label } from "@/components/ui/label"
@@ -55,7 +56,7 @@ export default function MarketplaceSettingsPage() {
     }))
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
-    setNotice("Settings saved.")
+    setNotice(isPendingApproval(res.data) ? PENDING_TEXT : "Settings saved.")
     await load()
   }
 

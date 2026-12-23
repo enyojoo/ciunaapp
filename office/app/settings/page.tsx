@@ -37,9 +37,10 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
-import { PAYMENT_QR_CODES_BUCKET } from "@/lib/hub-assets-bucket"
 import { officeDataStore } from "@/lib/office-data-store"
 import { officeFetch } from "@/lib/api-client"
+import { officeWrite } from "@/lib/office-write"
+import { usePermissions } from "@/lib/permissions"
 import { HubServiceLinesManager, type HubServiceLine } from "@/components/settings/hub-service-lines-manager"
 import { SellerGuidesManager } from "@/components/settings/seller-guides-manager"
 import { OfficeRatesPanel } from "@/components/settings/office-rates-panel"
@@ -178,6 +179,9 @@ export default function AdminSettingsPage() {
   }
 
   const [saving, setSaving] = useState(false)
+  const { can } = usePermissions()
+  const canRates = can("rates.manage")
+  const [pmError, setPmError] = useState<string | null>(null)
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
   const [deletingMethod, setDeletingMethod] = useState<PaymentMethod | null>(null)
   const [isAddPaymentMethodOpen, setIsAddPaymentMethodOpen] = useState(false)
@@ -424,36 +428,15 @@ export default function AdminSettingsPage() {
   }
 
 
-  const updateSystemSetting = async (key: string, value: any, dataType = "string") => {
-    try {
-      const { error } = await supabase.from("system_settings").upsert(
-        {
-          key,
-          value: String(value),
-          data_type: dataType,
-          category: "platform",
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "key",
-        },
-      )
-
-      if (error) throw error
-      console.log(`Setting ${key} updated successfully`)
-    } catch (error) {
-      console.error("Error updating system setting:", error)
-      throw error
-    }
-  }
+  const saveSettings = (settings: { key: string; value: unknown }[]) => officeWrite("/api/admin/system-settings", "PUT", { settings })
+  const failed = (fallback: string, error: unknown) => setNotice({ tone: "error", text: error instanceof Error ? error.message : fallback })
 
   const handlePlatformConfigChange = async (key: string, value: any) => {
+    setNotice(null)
+    setPlatformConfig({ ...platformConfig, [key]: value })
     try {
-      setPlatformConfig({ ...platformConfig, [key]: value })
-
       const settingKey = key === "baseCurrency" ? "base_currency" : key.replace(/([A-Z])/g, "_$1").toLowerCase()
-      await updateSystemSetting(settingKey, value, typeof value === "boolean" ? "boolean" : "string")
+      await saveSettings([{ key: settingKey, value }])
 
       // If base currency changed, refresh data
       if (key === "baseCurrency") {
@@ -461,9 +444,9 @@ export default function AdminSettingsPage() {
         await Promise.all([loadCurrencies(), loadPaymentMethods()])
       }
     } catch (error) {
-      console.error("Error updating platform config:", error)
       // Revert the change if it failed
       setPlatformConfig(platformConfig)
+      failed("Could not save the setting. Try again.", error)
     }
   }
 
@@ -474,23 +457,19 @@ export default function AdminSettingsPage() {
   const handleSaveSecuritySettings = async () => {
     setSaving(true)
     try {
-      const updates = [
-        { key: "session_timeout", value: securitySettings.sessionTimeout, data_type: "number" },
-        { key: "password_min_length", value: securitySettings.passwordMinLength, data_type: "number" },
-        { key: "max_login_attempts", value: securitySettings.maxLoginAttempts, data_type: "number" },
-        { key: "account_lockout_duration", value: securitySettings.accountLockoutDuration, data_type: "number" },
-      ]
-
-      for (const update of updates) {
-        await updateSystemSetting(update.key, update.value, update.data_type)
-      }
+      await saveSettings([
+        { key: "session_timeout", value: securitySettings.sessionTimeout },
+        { key: "password_min_length", value: securitySettings.passwordMinLength },
+        { key: "max_login_attempts", value: securitySettings.maxLoginAttempts },
+        { key: "account_lockout_duration", value: securitySettings.accountLockoutDuration },
+      ])
 
       setOriginalSecuritySettings(securitySettings)
       setIsEditingSecuritySettings(false)
       setNotice({ tone: "ok", text: "Security settings saved." })
     } catch (error) {
       console.error("Error saving security settings:", error)
-      setNotice({ tone: "error", text: "Could not save security settings. Try again." })
+      failed("Could not save security settings. Try again.", error)
     } finally {
       setSaving(false)
     }
@@ -519,23 +498,12 @@ export default function AdminSettingsPage() {
         percent_reward_duration_months: referralProgram.percent_reward_duration_months,
         percent_tiers: normalizedTiers,
       }
-      const { error } = await supabase.from("system_settings").upsert(
-        {
-          key: "referral_program",
-          value: JSON.stringify(payload),
-          data_type: "json",
-          category: "referrals",
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "key" },
-      )
-      if (error) throw error
+      await saveSettings([{ key: "referral_program", value: payload }])
       await loadSystemSettings()
       setNotice({ tone: "ok", text: "Referral program saved." })
     } catch (error) {
       console.error("Error saving referral program:", error)
-      setNotice({ tone: "error", text: "Could not save the referral program. Try again." })
+      failed("Could not save the referral program. Try again.", error)
     } finally {
       setSaving(false)
     }
@@ -561,32 +529,28 @@ export default function AdminSettingsPage() {
   }
 
   const uploadQrCodeFile = async (file: File): Promise<string> => {
-    const fileExt = file.name.split(".").pop()
-    const fileName = `qr_${Date.now()}.${fileExt}`
-    const filePath = `qr-codes/${fileName}`
+    const form = new FormData()
+    form.set("file", file)
+    const { data } = await officeWrite<{ url: string }>("/api/admin/payment-methods/qr", "POST", form)
+    return data.url
+  }
 
-    const { data, error } = await supabase.storage.from(PAYMENT_QR_CODES_BUCKET).upload(filePath, file, {
-      cacheControl: "3600",
-      upsert: false,
-    })
-
-    if (error) throw error
-
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from(PAYMENT_QR_CODES_BUCKET).getPublicUrl(filePath)
-
-    return publicUrl
+  /** After an applied change, read the list again; a change waiting for approval leaves it as it was. */
+  const paymentWrite = async (path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) => {
+    setPmError(null)
+    setNotice(null)
+    const { pending } = await officeWrite(path, method, body)
+    if (!pending) await loadPaymentMethods()
+  }
+  const paymentFailed = (error: unknown) => {
+    const text = error instanceof Error ? error.message : "Could not save the payment method. Try again."
+    setPmError(text)
+    setNotice({ tone: "error", text })
   }
 
   const handleAddPaymentMethod = async () => {
     setSaving(true)
     try {
-      // If setting as default, unset other defaults for the same currency
-      if (newPaymentMethod.is_default) {
-        await supabase.from("payment_methods").update({ is_default: false }).eq("currency", newPaymentMethod.currency)
-      }
-
       let qrCodeData = newPaymentMethod.qr_code_data
 
       // Upload QR code file if provided
@@ -601,9 +565,7 @@ export default function AdminSettingsPage() {
       const stable = pt === "stablecoin"
       const qr = pt === "qr_code"
 
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .insert({
+      await paymentWrite("/api/admin/payment-methods", "POST", {
           currency: newPaymentMethod.currency,
           type: pt,
           name: newPaymentMethod.name,
@@ -623,12 +585,7 @@ export default function AdminSettingsPage() {
           is_default: newPaymentMethod.is_default,
           status: "active",
         })
-        .select()
-        .single()
 
-      if (error) throw error
-
-      setPaymentMethods([...paymentMethods, data])
       setNewPaymentMethod({
         currency: "",
         type: "bank_account",
@@ -650,9 +607,8 @@ export default function AdminSettingsPage() {
       })
       setQrCodeFile(null)
       setIsAddPaymentMethodOpen(false)
-      console.log("Payment method added successfully")
     } catch (error) {
-      console.error("Error adding payment method:", error)
+      paymentFailed(error)
     } finally {
       setSaving(false)
       setUploadingQrCode(false)
@@ -664,15 +620,6 @@ export default function AdminSettingsPage() {
 
     setSaving(true)
     try {
-      // If setting as default, unset other defaults for the same currency
-      if (editingPaymentMethod.is_default) {
-        await supabase
-          .from("payment_methods")
-          .update({ is_default: false })
-          .eq("currency", editingPaymentMethod.currency)
-          .neq("id", editingPaymentMethod.id)
-      }
-
       let qrCodeData = editingPaymentMethod.qr_code_data
 
       // Upload new QR code file if provided
@@ -687,9 +634,7 @@ export default function AdminSettingsPage() {
       const estable = ept === "stablecoin"
       const eqr = ept === "qr_code"
 
-      const { data, error } = await supabase
-        .from("payment_methods")
-        .update({
+      await paymentWrite(`/api/admin/payment-methods/${editingPaymentMethod.id}`, "PATCH", {
           currency: editingPaymentMethod.currency,
           type: ept,
           name: editingPaymentMethod.name,
@@ -707,21 +652,13 @@ export default function AdminSettingsPage() {
           instructions: editingPaymentMethod.instructions || null,
           provider: editingPaymentMethod.provider || "manual",
           is_default: editingPaymentMethod.is_default,
-          updated_at: new Date().toISOString(),
         })
-        .eq("id", editingPaymentMethod.id)
-        .select()
-        .single()
 
-      if (error) throw error
-
-      setPaymentMethods(paymentMethods.map((pm) => (pm.id === editingPaymentMethod.id ? data : pm)))
       setEditingPaymentMethod(null)
       setEditingQrCodeFile(null)
       setIsEditPaymentMethodOpen(false)
-      console.log("Payment method updated successfully")
     } catch (error) {
-      console.error("Error updating payment method:", error)
+      paymentFailed(error)
     } finally {
       setSaving(false)
       setUploadingQrCode(false)
@@ -733,65 +670,32 @@ export default function AdminSettingsPage() {
     if (!method) return
 
     const newStatus = method.status === "active" ? "inactive" : "active"
-
     try {
-      const { error } = await supabase
-        .from("payment_methods")
-        .update({ status: newStatus, updated_at: new Date().toISOString() })
-        .eq("id", id)
-
-      if (error) throw error
-
-      setPaymentMethods(paymentMethods.map((pm) => (pm.id === id ? { ...pm, status: newStatus } : pm)))
-      console.log("Payment method status updated successfully")
+      await paymentWrite(`/api/admin/payment-methods/${id}`, "PATCH", { status: newStatus })
     } catch (error) {
-      console.error("Error updating payment method status:", error)
+      paymentFailed(error)
     }
   }
 
   const handleSetDefaultPaymentMethod = async (id: string) => {
-    const targetMethod = paymentMethods.find((pm) => pm.id === id)
-    if (!targetMethod) return
-
     try {
-      // Unset other defaults for the same currency
-      await supabase.from("payment_methods").update({ is_default: false }).eq("currency", targetMethod.currency)
-
-      // Set this one as default
-      const { error } = await supabase
-        .from("payment_methods")
-        .update({ is_default: true, updated_at: new Date().toISOString() })
-        .eq("id", id)
-
-      if (error) throw error
-
-      setPaymentMethods(
-        paymentMethods.map((pm) => ({
-          ...pm,
-          is_default: pm.currency === targetMethod.currency ? pm.id === id : pm.is_default,
-        })),
-      )
-      console.log("Default payment method updated successfully")
+      await paymentWrite(`/api/admin/payment-methods/${id}`, "PATCH", { is_default: true })
     } catch (error) {
-      console.error("Error setting default payment method:", error)
+      paymentFailed(error)
     }
   }
 
   const handleDeletePaymentMethod = async (id: string) => {
     try {
-      const { error } = await supabase.from("payment_methods").delete().eq("id", id)
-
-      if (error) throw error
-
-      setPaymentMethods(paymentMethods.filter((pm) => pm.id !== id))
-      console.log("Payment method deleted successfully")
+      await paymentWrite(`/api/admin/payment-methods/${id}`, "DELETE")
     } catch (error) {
-      console.error("Error deleting payment method:", error)
+      paymentFailed(error)
     }
   }
 
 
   const handleEditClick = (method: PaymentMethod) => {
+    setPmError(null)
     setEditingPaymentMethod({ ...method })
     setIsEditPaymentMethodOpen(true)
   }
@@ -925,10 +829,12 @@ export default function AdminSettingsPage() {
                     <CardTitle>Payment methods</CardTitle>
                     <CardDescription>Where customers pay in each currency. The default is shown first.</CardDescription>
                   </div>
-                  <Button className="h-10" onClick={() => setIsAddPaymentMethodOpen(true)}>
-                    <Plus className="h-4 w-4" aria-hidden />
-                    Add payment method
-                  </Button>
+                  {canRates ? (
+                    <Button className="h-10" onClick={() => { setPmError(null); setIsAddPaymentMethodOpen(true) }}>
+                      <Plus className="h-4 w-4" aria-hidden />
+                      Add payment method
+                    </Button>
+                  ) : null}
                   <Sheet
                     open={isAddPaymentMethodOpen}
                     onOpenChange={setIsAddPaymentMethodOpen}
@@ -938,6 +844,7 @@ export default function AdminSettingsPage() {
                     bodyClassName="space-y-4"
                     footer={
                       <>
+                        {pmError ? <p role="alert" className="mr-auto text-sm text-destructive-text">{pmError}</p> : null}
                         <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="h-10">
                           Cancel
                         </Button>
@@ -1464,8 +1371,9 @@ export default function AdminSettingsPage() {
                     onOpenChange={setIsEditPaymentMethodOpen}
                     size="lg"
                     title="Edit payment method"
-                    footer={editingPaymentMethod && (
+                    footer={editingPaymentMethod && canRates && (
                       <>
+                            {pmError ? <p role="alert" className="mr-auto text-sm text-destructive-text">{pmError}</p> : null}
                             <Button
                               variant="outline"
                               onClick={() => setIsEditPaymentMethodOpen(false)}
@@ -2050,12 +1958,12 @@ export default function AdminSettingsPage() {
                     icon={CreditCard}
                     title="No payment methods yet"
                     hint="Add a payment method so customers can pay for transfers."
-                    action={
+                    action={canRates ? (
                       <Button className="h-10" onClick={() => setIsAddPaymentMethodOpen(true)}>
                         <Plus className="h-4 w-4" aria-hidden />
                         Add payment method
                       </Button>
-                    }
+                    ) : undefined}
                   />
                 ) : (
                 <Table>
@@ -2164,7 +2072,7 @@ export default function AdminSettingsPage() {
                           {method.is_default && <Badge className="bg-primary-tint text-primary-text">Default</Badge>}
                         </TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
+                          {canRates ? <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${method.name}`}>
                                 <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -2191,7 +2099,7 @@ export default function AdminSettingsPage() {
                                 Delete
                               </DropdownMenuItem>
                             </DropdownMenuContent>
-                          </DropdownMenu>
+                          </DropdownMenu> : null}
                         </TableCell>
                       </RecordRow>
                     ))}

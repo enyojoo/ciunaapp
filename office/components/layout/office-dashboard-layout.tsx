@@ -15,6 +15,7 @@ import { usePermissions } from "@/lib/permissions"
 import { useQueues, type QueueKey } from "@/lib/office-queues"
 import { EmptyState } from "@/components/office/empty-state"
 import { CommandPalette } from "@/components/office/command-palette"
+import { PendingApprovalNotice } from "@/components/office/pending-approval-notice"
 import { NAV_GROUPS, ROLE_LABELS, permissionForPath, type NavGroup, type NavItem } from "@/lib/office-nav"
 
 interface OfficeDashboardLayoutProps {
@@ -325,6 +326,7 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
       <main id="office-main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
         <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">{blocked ? <NoAccessPage role={perms.role} /> : children}</div>
       </main>
+        <PendingApprovalNotice />
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   )

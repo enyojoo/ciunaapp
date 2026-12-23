@@ -31,6 +31,7 @@ import { supabase } from "@/lib/supabase"
 import { roundMoney } from "@/utils/currency"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { officeFetch } from "@/lib/api-client"
+import { usePermissions } from "@/lib/permissions"
 import { officeDataStore, calculateUserVolume } from "@/lib/office-data-store"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
 import { Label } from "@/components/ui/label"
@@ -91,6 +92,8 @@ export default function AdminUsersPage() {
   const shownUser = useLastValue(selectedUser)
   const [txLoading, setTxLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const { can } = usePermissions()
+  const canManage = can("users.manage")
   const [completedVolumesByUserId, setCompletedVolumesByUserId] = useState<Record<string, number>>({})
 
   useEffect(() => {
@@ -382,7 +385,7 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user status:", err)
-      setActionError("Could not update the account. Try again.")
+      setActionError(err instanceof Error ? err.message : "Could not update the account. Try again.")
     }
   }
 
@@ -404,7 +407,7 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user verification:", err)
-      setActionError("Could not update the verification. Try again.")
+      setActionError(err instanceof Error ? err.message : "Could not update the verification. Try again.")
     }
   }
 
@@ -415,7 +418,7 @@ export default function AdminUsersPage() {
       setSelectedUsers([])
     } catch (err) {
       console.error("Error bulk updating user status:", err)
-      setActionError("Could not update the selected accounts. Try again.")
+      setActionError(err instanceof Error ? err.message : "Could not update the selected accounts. Try again.")
     }
   }
 
@@ -578,7 +581,7 @@ export default function AdminUsersPage() {
 
         {/* Users table */}
         <Card className="gap-0 overflow-hidden py-0">
-          {selectedUsers.length > 0 && (
+          {canManage && selectedUsers.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2" role="status">
               <span className="text-sm text-foreground">{selectedUsers.length} selected</span>
               <div className="flex flex-wrap gap-2">
@@ -632,7 +635,7 @@ export default function AdminUsersPage() {
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{formatCurrencyFromDB(user.totalVolume, user.base_currency)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <DropdownMenu>
+                      {canManage ? <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="outline" size="icon" aria-label={`More actions for ${user.first_name} ${user.last_name}`}>
                             <MoreHorizontal aria-hidden />
@@ -646,7 +649,7 @@ export default function AdminUsersPage() {
                             Suspend account
                           </DropdownMenuItem>
                         </DropdownMenuContent>
-                      </DropdownMenu>
+                      </DropdownMenu> : null}
                     </div>
                   </TableCell>
                 </RecordRow>
@@ -681,7 +684,7 @@ export default function AdminUsersPage() {
         size="lg"
         title={`${shownUser?.first_name ?? ""} ${shownUser?.last_name ?? ""}`}
         description={shownUser?.email}
-        footer={shownUser && (
+        footer={shownUser && canManage && (
           <>
             {actionError && <p role="alert" className="mr-auto text-sm text-destructive-text">{actionError}</p>}
             <Button

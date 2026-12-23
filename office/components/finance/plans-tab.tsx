@@ -1,5 +1,6 @@
 "use client"
 
+import { PENDING_TEXT, isPendingApproval } from "@/lib/pending-approval"
 import { useEffect, useState } from "react"
 import { Layers, Pencil, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -44,7 +45,7 @@ function PlanDialog({ open, plan, onOpenChange, onSaved }: { open: boolean; plan
     const res = await fapi("/api/admin/fee-plans", jsonBody("PUT", { id: plan?.id, name: name.trim(), commission_percent: p, monthly_fee: m, currency, active }))
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
-    onOpenChange(false); onSaved(plan ? "Plan updated." : "Plan created.")
+    onOpenChange(false); onSaved(isPendingApproval(res.data) ? PENDING_TEXT : plan ? "Plan updated." : "Plan created.")
   }
 
   return (
@@ -106,6 +107,8 @@ function AssignPlan({ plans, onNotice, onError }: { plans: PlanRow[]; onNotice: 
     const res = await fapi(`/api/admin/merchants/${merchant.id}`, jsonBody("PATCH", { fee_plan_id: planId === "none" ? null : planId }))
     setBusy(false)
     if (!res.ok) { onError(res.error); return }
+    // fee_plan waits for a second person when that setting is on
+    if (isPendingApproval(res.data)) { onNotice(PENDING_TEXT); return }
     setCurrent(planId === "none" ? null : planId)
     onNotice(planId === "none" ? `${merchant.display_name} no longer has a plan.` : `Plan assigned to ${merchant.display_name}.`)
   }

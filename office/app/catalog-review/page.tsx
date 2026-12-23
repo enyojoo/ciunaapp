@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
-import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RecordRow } from "@/components/office/record-row"
@@ -23,6 +22,8 @@ import { formatMoney } from "@/components/finance/finance-lib"
 import { OwnerCell, ownerLabel, type Owner } from "@/components/office/owner-cell"
 import { SlaChip, type Sla } from "@/components/office/sla-chip"
 import { SavedViews, type ViewFilters } from "@/components/office/saved-views"
+import { ServiceReview } from "@/components/catalog/service-review"
+import { DecisionFields, useReasons } from "@/components/catalog/decision-fields"
 import { usePermissions } from "@/lib/permissions"
 import { refreshQueues } from "@/lib/office-queues"
 import { cn } from "@/lib/utils"
@@ -58,7 +59,6 @@ interface Listing {
   sla: Sla | null
   owner: Owner | null
 }
-interface Reason { key: string; label: string; text: string; needs_message?: boolean }
 
 const statusOf = (l: Listing) => (l.review_status === "pending" ? "in_review" : l.review_status === "rejected" ? "rejected" : l.status)
 const sellerOf = (l: Listing) => l.merchants?.display_name || l.hub_vendors?.name || "Seller"
@@ -67,6 +67,7 @@ const priceOf = (l: Listing) => formatMoney(l.sale_price ?? l.fixed_amount ?? l.
 export default function CatalogReviewPage() {
   const { can } = usePermissions()
   const canReview = can("listings.review")
+  const [kind, setKind] = useState("products")
   const [tab, setTab] = useState("pending")
   const [line, setLine] = useState("all")
   const [search, setSearch] = useState("")
@@ -99,6 +100,9 @@ export default function CatalogReviewPage() {
   }, [tab, line, q, offset, mine, overSla])
   useEffect(() => { void load() }, [load])
 
+  // deep link: /catalog-review?kind=services
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("kind") === "services") setKind("services") }, [])
+
   const changed = () => { void load(); void refreshQueues() }
   const filtered = !!q || line !== "all" || mine || overSla
   const current: ViewFilters = { tab, line: line === "all" ? "" : line, q, mine, over_sla: overSla }
@@ -114,8 +118,18 @@ export default function CatalogReviewPage() {
       <div className="space-y-6">
         <PageHeader
           title="Catalog review"
-          description="Approve or reject new and edited listings from Food and Mart sellers. Oldest first."
+          description="Approve or reject new and edited listings from Food and Mart sellers, and expert services. Oldest first."
         />
+
+        <Tabs value={kind} onValueChange={setKind}>
+          <TabsList aria-label="What to review">
+            <TabsTrigger value="products">Products</TabsTrigger>
+            <TabsTrigger value="services">Expert services</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {kind === "services" ? <ServiceReview canReview={canReview} /> : (
+        <>
 
         <div className="space-y-4">
           <div className="overflow-x-auto">
@@ -232,6 +246,8 @@ export default function CatalogReviewPage() {
             </div>
           </div>
         </Card>
+        </>
+        )}
       </div>
 
       <ReviewDialog id={reviewId} canReview={canReview} onClose={() => setReviewId(null)} onChanged={changed} />
@@ -241,10 +257,8 @@ export default function CatalogReviewPage() {
 
 function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null; canReview: boolean; onClose: () => void; onChanged: () => void }) {
   const [listing, setListing] = useState<Listing | null>(null)
-  const [reasons, setReasons] = useState<Reason[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [key, setKey] = useState("")
-  const [message, setMessage] = useState("")
+  const { reasons, key, setKey, message, setMessage, ready: rejectReady, reset } = useReasons(!!id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [photo, setPhoto] = useState(0)
@@ -257,18 +271,13 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
   }, [id])
 
   useEffect(() => {
-    setListing(null); setKey(""); setMessage(""); setError(null); setPhoto(0)
+    setListing(null); reset(); setError(null); setPhoto(0)
     void load()
-  }, [id, load])
-  useEffect(() => {
-    if (!id || reasons.length) return
-    api<{ reasons: Reason[] }>("/api/admin/listings/reasons").then((r) => { if (r.ok) setReasons(r.data.reasons) })
-  }, [id, reasons.length])
+  }, [id, load, reset])
 
-  const reason = reasons.find((r) => r.key === key)
-  const pending = listing?.review_status === "pending"
+  const status = listing?.review_status
+  const pending = status === "pending"
   const heldByOther = !!listing?.owner && !listing.owner.mine
-  const rejectReady = !!reason && (!reason.needs_message || message.trim().length >= 5)
 
   const decide = async (action: "approve" | "reject") => {
     if (!id) return
@@ -292,11 +301,11 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
       size="xl"
       title={listing?.title ?? "Listing"}
       description={listing ? `${sellerOf(listing)} · ${listing.service_line_slug}` : "Loading the listing."}
-      footer={listing && pending && canReview ? (
+      footer={listing && canReview ? (
         <>
           <Button variant="outline" className="mr-auto" onClick={onClose} disabled={busy}>Close</Button>
-          <Button variant="destructive" disabled={busy || !rejectReady} onClick={() => decide("reject")}>{busy ? "Saving..." : "Reject"}</Button>
-          <Button disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : "Approve"}</Button>
+          {status !== "rejected" ? <Button variant="destructive" disabled={busy || !rejectReady} onClick={() => decide("reject")}>{busy ? "Saving..." : status === "approved" ? "Take down" : "Reject"}</Button> : null}
+          {status !== "approved" ? <Button disabled={busy} onClick={() => decide("approve")}>{busy ? "Saving..." : status === "rejected" ? "Approve again" : "Approve"}</Button> : null}
         </>
       ) : null}
     >
@@ -335,26 +344,12 @@ function ReviewDialog({ id, canReview, onClose, onChanged }: { id: string | null
             </div>
 
             <div className="space-y-3">
-              {!pending ? (
-                <p className="text-sm text-muted-foreground">This listing is not in review. Only listings waiting for review can be decided here.</p>
-              ) : !canReview ? (
+              {!canReview ? (
                 <p className="text-sm text-muted-foreground">Your role can view this listing but not decide on it.</p>
               ) : (
                 <>
                   {heldByOther ? <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">Claimed by {ownerLabel(listing.owner)}. Deciding now takes it over only if you are a super admin.</p> : null}
-                  <div>
-                    <p className="mb-2 text-sm font-medium">Reason (needed to reject)</p>
-                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Rejection reason">
-                      {reasons.map((r) => (
-                        <button key={r.key} type="button" role="radio" aria-checked={key === r.key} onClick={() => setKey(r.key)}
-                          className={cn("rounded-full border px-3 py-1 text-left text-xs hover:bg-accent hover:text-accent-foreground", key === r.key ? "border-primary bg-primary-tint text-primary-text" : "text-muted-foreground")}>
-                          {r.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  {reason && !reason.needs_message ? <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">The seller sees: {reason.text}</p> : null}
-                  <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} maxLength={1000} placeholder={reason?.needs_message ? "Message to the seller (required)" : "Optional message, added after the reason"} aria-label="Message to the seller" />
+                  {status !== "rejected" ? <DecisionFields reasons={reasons} selected={key} onSelect={setKey} message={message} onMessage={setMessage} label={status === "approved" ? "Reason (needed to take down)" : "Reason (needed to reject)"} /> : <p className="text-sm text-muted-foreground">This listing was rejected. Approve it again if that was a mistake.</p>}
                   {error ? <p className="text-sm text-destructive-text" role="alert">{error}</p> : null}
                 </>
               )}

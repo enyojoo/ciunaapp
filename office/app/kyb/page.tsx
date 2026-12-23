@@ -19,6 +19,7 @@ import { RequirementsEditor, validateRequirements, type KybRequirements } from "
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
+import { LineRequirements } from "@/components/merchants/line-requirements"
 
 interface Profile {
   id: string
@@ -160,6 +161,8 @@ export default function KybPage() {
             </Table>
           </Card>
         )}
+
+        <LineRequirements editable={editable} />
       </div>
 
       <Sheet

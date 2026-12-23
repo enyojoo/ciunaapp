@@ -1,4 +1,4 @@
-<!-- @dsCard group="Office" height=820 width=1300 subtitle="Orders and bookings: filters, detail with dispute handling and refund" -->
+<!-- @dsCard group="Office" height=1640 width=1300 subtitle="Orders and bookings: disputes, cancel and refund, read-only chat, reschedule" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OfficeOrders — preview</title></head><body>
 <div id="root"></div>
@@ -41,10 +41,19 @@ var Tabs = function (items, v) { return D(null, { display: 'flex', gap: 8 }, ite
 var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return D(null, { display: 'flex', alignItems: 'flex-end', gap: 10, height: 140 }, vals.map(function (v, i) { return D(null, { key: i, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }, D(null, { width: '100%', height: Math.round(v / m * 110), background: i === vals.length - 1 ? 'var(--ink)' : 'var(--plate-quiet)', borderRadius: 8 }), D('cn-row-meta', { fontSize: 11 }, labels[i])); })); };
 var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
 
-mount(OShell('Orders', 'Orders and bookings', [],
+mount(D(null, { display: 'flex', flexDirection: 'column', gap: 24 },
+OShell('Orders', 'Orders and bookings', [],
  D(null, { display: 'flex', gap: 8, alignItems: 'center' }, Tabs(['Orders', 'Bookings', 'Disputes'], 'Orders'), D(null, { marginLeft: 'auto', display: 'flex', gap: 8 }, h(C.Chip, null, 'Food'), h(C.Chip, null, 'Mart'), h(C.Chip, { icon: 'filter' }, 'Filters'))),
  Split(D(null, { flex: 1.2, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'o', label: 'Order' }, { key: 'm', label: 'Merchant' }, { key: 'c', label: 'Customer' }, { key: 't', label: 'Total', num: true }, { key: 's', label: 'Status' }], rows: [{ o: 'CT-58644', m: 'Samarkand Kitchen', c: 'Ada Obi', t: '₽1,340', s: h(C.StatusBadge, null, 'Preparing') }, { o: 'CT-58639', m: 'Zelenyi Dvor', c: 'Mei Li', t: '₽2,950', s: h(C.StatusBadge, null, 'Overdue') }, { o: 'CT-58601', m: 'Afro Market', c: 'Tom B.', t: '₽1,240', s: h(C.StatusBadge, null, 'Refunded') }, { o: 'CT-58588', m: 'Samarkand Kitchen', c: 'Kofi M.', t: '₽870', s: h(C.StatusBadge, null, 'Completed') }] })),
-  D('cn-panel', { flex: 1, gap: 12 }, PanelH('CT-58639', h(C.StatusBadge, null, 'Overdue')), D('cn-row-meta', null, 'Zelenyi Dvor · seller has not accepted in 24 min'), h(C.OrderTimeline, { compact: true, steps: [{ title: 'Placed', meta: '17:40', state: 'done' }, { title: 'Awaiting seller', meta: 'SLA 10 min passed', state: 'now' }, { title: 'Delivered' }] }), h(C.Group, null, h(C.ListRow, { title: 'Paid with', value: 'SBP · YooKassa', chevron: false }), h(C.ListRow, { title: 'Total', value: '₽2,950', chevron: false })), D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'secondary', block: true }, 'Reassign'), h(C.Button, { variant: 'danger-quiet', block: true }, 'Cancel and refund'))))));
+  D('cn-panel', { flex: 1, gap: 12 }, PanelH('CT-58639', h(C.StatusBadge, null, 'Overdue')), D('cn-row-meta', null, 'Zelenyi Dvor · seller has not accepted in 24 min'), h(C.OrderTimeline, { compact: true, steps: [{ title: 'Placed', meta: '17:40', state: 'done' }, { title: 'Awaiting seller', meta: 'SLA 10 min passed', state: 'now' }, { title: 'Delivered' }] }), h(C.Group, null, h(C.ListRow, { title: 'Paid with', value: 'SBP · YooKassa', chevron: false }), h(C.ListRow, { title: 'Total', value: '₽2,950', chevron: false })), D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'secondary', block: true }, 'Reassign'), h(C.Button, { variant: 'danger-quiet', block: true }, 'Cancel and refund'))))),
+OShell('Orders', 'Marketplace operations', [],
+ Tabs(['Orders', 'Exceptions', 'Disputes', 'Fulfilment'], 'Disputes'),
+ Split(D(null, { flex: 1, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'o', label: 'Order' }, { key: 'r', label: 'Reason' }, { key: 't', label: 'Total', num: true }, { key: 's', label: 'Status' }], rows: [{ o: 'MK-58639', r: 'Not received', t: '₽2,950', s: h(C.StatusBadge, { tone: 'warning' }, 'Open') }, { o: 'MK-58512', r: 'Damaged', t: '₽640', s: h(C.StatusBadge, { tone: 'success' }, 'Resolved') }] })),
+  D('cn-panel', { gap: 10 }, PanelH('MK-58639', h(C.StatusBadge, null, 'Preparing')), D('cn-row-meta', null, 'Cancel or refund · finance only'), h(C.Field, { label: 'Refund amount (RUB)', value: '1,000' }), h(C.Field, { label: 'Reason', value: 'Part of the order did not arrive' }),
+   h(C.Group, null, h(C.ListRow, { title: 'Also cancel the order', value: 'No', chevron: false }), h(C.ListRow, { title: 'Take it back from the seller\u2019s earnings', value: 'Yes', chevron: false }), h(C.ListRow, { title: 'Send through YooKassa now', value: 'No', chevron: false })),
+   h(C.Button, { variant: 'danger-quiet', block: true }, 'Create refund'),
+   h(C.Group, { title: 'Order chat (read only, audited)' }, h(C.ListRow, { title: 'One dish is missing', meta: 'Buyer · 18:02', chevron: false })),
+   h(C.Group, { title: 'Booking (experts only)' }, h(C.ListRow, { title: 'Move to another open time', meta: 'Or mark in progress, completed', chevron: true })))))));
 
 </script>
 </body></html>

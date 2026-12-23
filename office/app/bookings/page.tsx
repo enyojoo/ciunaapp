@@ -18,6 +18,9 @@ import { officeFetch } from "@/lib/api-client"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { DetailRow } from "@/components/finance/finance-ui"
+import Link from "next/link"
+import { api, jsonBody } from "@/components/merchants/merchant-lib"
+import { usePermissions } from "@/lib/permissions"
 
 type ExpertProfileEmbed = { id: string; display_name: string; category: string } | null
 type ExpertServiceEmbed = { id: string; title: string; pricing_type: string } | null
@@ -30,6 +33,7 @@ type BookingRow = {
   expert_service_id: string | null
   expert_service_slot_id: string | null
   status: string
+  transaction_id?: string | null
   slot_start: string | null
   slot_end: string | null
   pricing_type_snapshot: string | null
@@ -50,6 +54,8 @@ const STATUS_STYLE: Record<string, string> = {
   completed: "bg-success-surface text-success-text",
   cancelled: "bg-neutral-surface text-neutral-text",
 }
+/** Bookings paid through the marketplace carry the order's public id and are changed on the order. */
+const orderIdOf = (r: { transaction_id?: string | null }) => (/^MK/i.test(r.transaction_id || "") ? (r.transaction_id as string) : null)
 const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
 
 export default function OfficeBookingsPage() {
@@ -61,6 +67,8 @@ export default function OfficeBookingsPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
+  const [actionError, setActionError] = useState<string | null>(null)
+  const { can } = usePermissions()
   const current = rows.find((r) => r.id === openId) ?? null
   const shown = useLastValue(current)
 
@@ -112,18 +120,16 @@ export default function OfficeBookingsPage() {
     return "—"
   }
 
-  const patchStatus = async (id: string, status: string, message?: string) => {
+  const patch = async (id: string, path: string, body: unknown) => {
     setUpdatingId(id)
-    try {
-      const res = await officeFetch(`/api/admin/expert/bookings/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status, ...(message !== undefined ? { message } : {}) }),
-      })
-      if (res.ok) await load()
-    } finally {
-      setUpdatingId(null)
-    }
+    setActionError(null)
+    const res = await api(path, jsonBody("PATCH", body))
+    if (res.ok) await load()
+    else setActionError(res.code ? res.error : "Could not update the booking. It may be a marketplace order: change it there.")
+    setUpdatingId(null)
   }
+  const patchStatus = (id: string, status: string, message?: string) =>
+    patch(id, `/api/admin/expert/bookings/${id}`, { status, ...(message !== undefined ? { message } : {}) })
 
   const profileNameById = useMemo(() => {
     const m = new Map<string, string>()
@@ -207,7 +213,7 @@ export default function OfficeBookingsPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <RecordRow key={r.id} onOpen={() => { setDraft(r.message ?? ""); setOpenId(r.id) }}>
+                  <RecordRow key={r.id} onOpen={() => { setDraft(r.message ?? ""); setActionError(null); setOpenId(r.id) }}>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
                     <TableCell className="max-w-[120px] truncate font-mono text-xs" title={r.user_id}>{r.user_id}</TableCell>
                     <TableCell className="max-w-[160px] truncate" title={expertNameOf(r)}>{expertNameOf(r)}</TableCell>
@@ -229,19 +235,33 @@ export default function OfficeBookingsPage() {
         title={shown ? `Booking with ${expertNameOf(shown)}` : "Booking"}
         description={shown ? formatDateTime(shown.created_at) : undefined}
         footer={shown ? (
-          <>
-            <Label htmlFor="booking-status" className="mr-auto text-sm text-muted-foreground">Change status</Label>
-            <Select value={shown.status} disabled={updatingId === shown.id} onValueChange={(v) => void patchStatus(shown.id, v, draft)}>
-              <SelectTrigger id="booking-status" className="w-[160px]" aria-label={`Status for the booking with ${expertNameOf(shown)}`}><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {STATUS_OPTIONS.map((st) => <SelectItem key={st} value={st}>{cap(st)}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </>
+          orderIdOf(shown) ? (
+            <>
+              <Button asChild variant="outline" className="mr-auto"><Link href={`/marketplace?order=${orderIdOf(shown)}`}>Open order</Link></Button>
+              {can("orders.manage") && shown.status !== "completed" && shown.status !== "cancelled" ? (
+                <>
+                  <Button variant="outline" disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "in_progress" })}>Mark in progress</Button>
+                  <Button disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "completed" })}>Mark completed</Button>
+                </>
+              ) : null}
+            </>
+          ) : can("experts.manage") ? (
+            <>
+              <Label htmlFor="booking-status" className="mr-auto text-sm text-muted-foreground">Change status</Label>
+              <Select value={shown.status} disabled={updatingId === shown.id} onValueChange={(v) => void patchStatus(shown.id, v, draft)}>
+                <SelectTrigger id="booking-status" className="w-[160px]" aria-label={`Status for the booking with ${expertNameOf(shown)}`}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {STATUS_OPTIONS.map((st) => <SelectItem key={st} value={st}>{cap(st)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </>
+          ) : null
         ) : null}
       >
         {shown && (
           <div className="space-y-4">
+            {actionError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p> : null}
+            {orderIdOf(shown) ? <p className="rounded-md bg-neutral-surface px-3 py-2 text-sm text-neutral-text">Paid through the marketplace. Rescheduling, cancelling and refunds are on the order.</p> : null}
             <dl className="divide-y">
               <DetailRow label="Status">{statusPill(shown.status)}</DetailRow>
               <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id}</span></DetailRow>
@@ -250,11 +270,15 @@ export default function OfficeBookingsPage() {
               <DetailRow label="Slot">{displaySlot(shown)}</DetailRow>
               <DetailRow label="Pricing"><span className="capitalize">{shown.pricing_type_snapshot || shown.expert_services?.pricing_type || "—"}</span></DetailRow>
             </dl>
-            <div className="space-y-1.5">
-              <Label htmlFor="booking-message">Message</Label>
-              <Textarea id="booking-message" rows={4} value={draft} disabled={updatingId === shown.id} onChange={(e) => setDraft(e.target.value)} />
-              <p className="text-xs text-muted-foreground">Saved together with the next status change.</p>
-            </div>
+            {orderIdOf(shown) ? (
+              shown.message ? <dl><DetailRow label="Message"><span className="whitespace-pre-wrap">{shown.message}</span></DetailRow></dl> : null
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="booking-message">Message</Label>
+                <Textarea id="booking-message" rows={4} value={draft} disabled={updatingId === shown.id || !can("experts.manage")} onChange={(e) => setDraft(e.target.value)} />
+                <p className="text-xs text-muted-foreground">Saved together with the next status change.</p>
+              </div>
+            )}
           </div>
         )}
       </Sheet>

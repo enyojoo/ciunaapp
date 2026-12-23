@@ -1,5 +1,6 @@
 "use client"
 
+import { PENDING_TEXT, isPendingApproval } from "@/lib/pending-approval"
 import { Fragment, useState } from "react"
 import { Percent, Pencil, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -55,7 +56,7 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
     const res = await fapi(`/api/admin/fee-rules/${deleting.id}`, { method: "DELETE" })
     setBusy(false)
     if (!res.ok) { setDelError(res.error); return }
-    setDeleting(null); onNotice("Rule deleted."); onChanged()
+    setDeleting(null); onNotice(isPendingApproval(res.data) ? PENDING_TEXT : "Rule deleted."); onChanged()
   }
 
   return (

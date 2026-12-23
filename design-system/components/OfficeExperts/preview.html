@@ -1,4 +1,4 @@
-<!-- @dsCard group="Office" height=820 width=1300 subtitle="Experts admin: profiles, services in review and bookings, with credentials checked against documents" -->
+<!-- @dsCard group="Office" height=1640 width=1300 subtitle="Experts admin: profiles and credentials, and the expert service review queue" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OfficeExperts — preview</title></head><body>
 <div id="root"></div>
@@ -42,14 +42,21 @@ var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return 
 var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-quiet)', borderRadius: 14, aspectRatio: '4/3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--ink-2)' }, h(C.Icon, { name: ic || 'card', size: 28 }), D('cn-row-meta', null, t)); };
 
 var rows = [{ n: 'Anna Petrova', c: 'Migration law', cr: h(C.StatusBadge, null, 'Verified'), sv: '3', s: h(C.StatusBadge, null, 'Live') }, { n: 'Li Wei', c: 'Translation', cr: h(C.StatusBadge, null, 'In review'), sv: '1', s: h(C.StatusBadge, null, 'In review') }, { n: 'Dr. K. Mensah', c: 'Health', cr: h(C.StatusBadge, { tone: 'destructive' }, 'Rejected'), sv: '2', s: h(C.StatusBadge, { tone: 'neutral' }, 'Paused') }];
-mount(OShell('Merchants', 'Experts', [],
+mount(D(null, { display: 'flex', flexDirection: 'column', gap: 24 },
+OShell('Merchants', 'Experts', [],
  Tabs(['Profiles', 'Services', 'Bookings'], 'Profiles'),
  Split(D(null, { flex: 1, minWidth: 0 }, h(C.Table, { active: 1, cols: [{ key: 'n', label: 'Expert' }, { key: 'c', label: 'Category' }, { key: 'cr', label: 'Credentials' }, { key: 'sv', label: 'Services', num: true }, { key: 's', label: 'Status' }], rows: rows })),
   D('cn-panel', { width: 420, flex: 'none', gap: 12 }, PanelH('Li Wei', h(C.StatusBadge, null, 'In review')), D('cn-row-meta', null, 'Sworn translator · ZH, RU · Moscow and online'),
    h(C.Group, { title: 'Credentials vs documents' }, h(C.ListRow, { title: 'Diploma, Beijing Language University', meta: 'Matches uploaded document', badge: h(C.StatusBadge, null, 'Verified'), chevron: false }), h(C.ListRow, { title: 'Sworn translator licence', meta: 'No document uploaded', badge: h(C.StatusBadge, null, 'Pending'), chevron: false })),
    h(C.Group, { title: 'Services in review' }, h(C.ListRow, { title: 'Document translation, 1 page', meta: '₽900 · Online', chevron: true })),
    D('cn-eyebrow', null, 'Reason shown to the expert, word for word'), h(C.PaymentMethodRow, { icon: 'info', title: 'Upload your translator licence so we can verify it.', selected: true }),
-   D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Request changes'), h(C.Button, { block: true }, 'Approve'))))));
+   D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Request changes'), h(C.Button, { block: true }, 'Approve'))))),
+OShell('Catalog review', 'Catalog review', [],
+ D(null, { display: 'flex', gap: 8 }, Tabs(['Products', 'Expert services'], 'Expert services'), D(null, { marginLeft: 'auto' }, Tabs(['Needs review', 'Approved', 'Rejected', 'All'], 'Needs review'))),
+ Split(D(null, { flex: 1, minWidth: 0 }, h(C.Table, { active: 0, cols: [{ key: 'n', label: 'Service' }, { key: 'e', label: 'Expert' }, { key: 'p', label: 'Price', num: true }, { key: 's', label: 'Status' }], rows: [{ n: 'Document translation, 1 page', e: 'Li Wei', p: '₽900', s: h(C.StatusBadge, null, 'In review') }, { n: 'Visa consultation', e: 'Anna Petrova', p: '₽5,000', s: h(C.StatusBadge, null, 'In review') }] })),
+  D('cn-panel', { gap: 12 }, PanelH('Document translation, 1 page', h(C.StatusBadge, null, 'In review')), D('cn-row-meta', null, 'Li Wei'), h(C.Group, null, h(C.ListRow, { title: 'Price', value: '₽900', chevron: false }), h(C.ListRow, { title: 'Delivered', value: 'Online', chevron: false }), h(C.ListRow, { title: 'Published', value: 'Yes', chevron: false })),
+   D('cn-eyebrow', null, 'Reason (needed to reject)'), D(null, { display: 'flex', gap: 8, flexWrap: 'wrap' }, h(C.Chip, { selected: true }, 'Missing details'), h(C.Chip, null, 'Not allowed'), h(C.Chip, null, 'Other')), h(C.Field, { placeholder: 'Optional message, added after the reason' }),
+   D(null, { display: 'flex', gap: 8, marginTop: 'auto' }, h(C.Button, { variant: 'danger-quiet', block: true }, 'Reject'), h(C.Button, { block: true }, 'Approve')))))));
 
 </script>
 </body></html>

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase"
+import { PENDING_EVENT, isPendingApproval } from "./pending-approval"
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002"
@@ -33,5 +34,10 @@ export async function officeFetch(
     credentials: "omit",
   }
 
-  return fetch(url, fetchOptions)
+  const res = await fetch(url, fetchOptions)
+  const method = (options.method || "GET").toUpperCase()
+  if (res.ok && method !== "GET" && typeof window !== "undefined") {
+    void res.clone().json().then((d) => { if (isPendingApproval(d)) window.dispatchEvent(new Event(PENDING_EVENT)) }).catch(() => {})
+  }
+  return res
 }

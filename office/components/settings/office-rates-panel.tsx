@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Plus, MoreHorizontal, Edit, Pause, Trash2, Loader2, TrendingUp } from "lucide-react"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { officeDataStore } from "@/lib/office-data-store"
+import { usePermissions } from "@/lib/permissions"
 import { OfficeRatesTabSkeleton } from "@/components/office-rates-skeleton"
 
 export type OfficeRatesPanelProps = {
@@ -26,6 +27,10 @@ export type OfficeRatesPanelProps = {
 
 export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps) {
   const { data, loading } = useOfficeData()
+  const { can } = usePermissions()
+  const canRates = can("rates.manage")
+  const [error, setError] = useState<string | null>(null)
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Could not save. Try again.")
   const [selectedCurrency, setSelectedCurrency] = useState<any>(null)
   const [isEditingRates, setIsEditingRates] = useState(false)
   const [isAddingCurrency, setIsAddingCurrency] = useState(false)
@@ -94,7 +99,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
         can_receive: newCurrencyData.can_receive ?? true,
       }
 
-      const newCurrency = await officeDataStore.addCurrency(currencyData)
+      setError(null)
+      await officeDataStore.addCurrency(currencyData)
 
       // Create default exchange rates for the new currency
       const existingCurrencies = currencies.filter((c: any) => c.code !== newCurrencyData.code.toUpperCase())
@@ -139,7 +145,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
       setNewCurrencyData({ code: "", name: "", symbol: "", flag_svg: "", can_send: true, can_receive: true })
       setIsAddingCurrency(false)
     } catch (error) {
-      console.error("Error adding currency:", error)
+      fail(error)
     } finally {
       setSaving(false)
     }
@@ -178,6 +184,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
   const handleSaveRates = async () => {
     try {
       setSaving(true)
+      setError(null)
       const updates = []
 
       for (const [toCurrency, rateData] of Object.entries(rateUpdates)) {
@@ -233,7 +240,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
       setCurrencySettings({ can_send: true, can_receive: true })
       setReceiveCompletionTimer({ hours: 1, minutes: 0, seconds: 0 })
     } catch (error) {
-      console.error("Error saving rates:", error)
+      fail(error)
     } finally {
       setSaving(false)
     }
@@ -245,9 +252,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
       if (!currency) return
 
       const newStatus = currency.status === "active" ? "suspended" : "active"
+      setError(null)
       await officeDataStore.updateCurrencyStatus(currencyId, newStatus)
     } catch (error) {
-      console.error("Error updating currency status:", error)
+      fail(error)
     }
   }
 
@@ -259,9 +267,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     }
 
     try {
+      setError(null)
       await officeDataStore.deleteCurrency(currencyId)
     } catch (error) {
-      console.error("Error deleting currency:", error)
+      fail(error)
     }
   }
 
@@ -296,7 +305,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
             </span>
           </span>
         </CardDescription>
-        <CardAction>
+        {canRates ? <CardAction>
           <Dialog open={isAddingCurrency} onOpenChange={setIsAddingCurrency}>
             <DialogTrigger asChild>
               <Button className="h-10" disabled={!settingsBootComplete}>
@@ -372,6 +381,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                     </Label>
                   </div>
                 </div>
+                {error ? <p role="alert" className="text-sm text-destructive-text">{error}</p> : null}
                 <Button
                   onClick={handleAddCurrency}
                   disabled={!newCurrencyData.code || !newCurrencyData.name || !newCurrencyData.symbol || saving}
@@ -383,9 +393,10 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </div>
             </DialogContent>
           </Dialog>
-        </CardAction>
+        </CardAction> : null}
       </CardHeader>
       <CardContent className="space-y-6 p-0 px-6 pb-6">
+        {error && !isEditingRates && !isAddingCurrency ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{error}</p> : null}
         {showSkeleton ? (
           <OfficeRatesTabSkeleton />
         ) : (
@@ -422,7 +433,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
+                      {canRates ? <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${currency.name}`}>
                             <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -442,7 +453,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
-                      </DropdownMenu>
+                      </DropdownMenu> : null}
                     </TableCell>
                   </RecordRow>
                 ))}
@@ -497,14 +508,15 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 >
                   Cancel
                 </Button>
-                <Button
+                {error ? <p role="alert" className="order-first mr-auto text-sm text-destructive-text">{error}</p> : null}
+                {canRates ? <Button
                   onClick={handleSaveRates}
                   className="h-10"
                   disabled={saving}
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
                   Save changes
-                </Button>
+                </Button> : null}
                 </>
               }
             >

@@ -6,6 +6,7 @@ import { officeFetch } from "@/lib/api-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -23,6 +24,10 @@ import { ExceptionsView } from "@/components/logistics/exceptions-view"
 import { OrderLogistics } from "@/components/logistics/order-logistics"
 import { InternalNote } from "@/components/logistics/internal-note"
 import { modeLabel, slotText } from "@/components/logistics/logistics-lib"
+import { BookingSection, ChatSection, RefundSection } from "@/components/marketplace/order-office-actions"
+import { DisputesView } from "@/components/marketplace/disputes-view"
+import { errorText, ERROR_TEXT } from "@/components/merchants/merchant-lib"
+import { usePermissions } from "@/lib/permissions"
 const QUEUES = ["all", "review", "acceptance", "fulfillment", "exceptions", "refunds", "overdue"]
 const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
 const words = (v: string) => cap(String(v).replace(/_/g, " "))
@@ -58,11 +63,15 @@ export default function MarketplaceOperations() {
     [assignedTo, setAssignedTo] = useState(""),
     [tab, setTab] = useState("orders"),
     [mode, setMode] = useState(""),
-    [slotDay, setSlotDay] = useState("")
+    [slotDay, setSlotDay] = useState(""),
+    [disputeId, setDisputeId] = useState<string | undefined>(undefined),
+    [viaProvider, setViaProvider] = useState(false)
+  const { can } = usePermissions()
+  const canFinance = can("finance.manage")
   async function api(path: string, body?: unknown) {
     const r = await officeFetch(path, body ? { method: "POST", body: JSON.stringify(body) } : undefined),
       d = await r.json()
-    if (!r.ok) throw Error(d.error || "Request failed")
+    if (!r.ok) throw Error(ERROR_TEXT[d.errorCode] ? errorText(d.errorCode) : d.error || "Request failed")
     return d
   }
   async function load(before?: string) {
@@ -75,11 +84,13 @@ export default function MarketplaceOperations() {
       setError((e as Error).message)
     }
   }
-  async function select(id: string) {
+  async function select(id: string, fromDispute?: string) {
     try {
+      setDisputeId(fromDispute)
       setSelected(await api(`/api/admin/marketplace/orders/${id}`))
-      setTab("orders")
+      setTab((t) => (t === "disputes" ? t : "orders"))
       setNote("")
+      setViaProvider(false)
       setDigital("")
       setReference("")
     } catch (e) {
@@ -91,7 +102,9 @@ export default function MarketplaceOperations() {
   }, [queue, mode, slotDay])
   // deep link from search: /marketplace?order=<order id> opens that order
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("order")
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("tab") === "disputes") setTab("disputes")
+    const id = params.get("order")
     if (id) void select(id)
   }, [])
   async function action(action: string, extra: Record<string, unknown> = {}) {
@@ -105,7 +118,7 @@ export default function MarketplaceOperations() {
         reference,
         ...extra,
       })
-      await select(selected.order.id)
+      await select(selected.order.id, disputeId)
       await load()
     } catch (e) {
       setError((e as Error).message)
@@ -113,6 +126,7 @@ export default function MarketplaceOperations() {
       setBusy(false)
     }
   }
+  const refresh = async () => { await select(selected.order.id, disputeId); await load() }
   const detail = useLastValue<any>(selected)
   const o = detail?.order
   const filtered = data.orders
@@ -139,6 +153,7 @@ export default function MarketplaceOperations() {
           <TabsList aria-label="Marketplace view">
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="exceptions">Exceptions</TabsTrigger>
+            <TabsTrigger value="disputes">Disputes</TabsTrigger>
             <TabsTrigger value="catalog">Fulfilment configuration</TabsTrigger>
           </TabsList>
         </Tabs>
@@ -151,6 +166,8 @@ export default function MarketplaceOperations() {
         )}
         {tab === "catalog" ? (
           <MarketplaceCatalog />
+        ) : tab === "disputes" ? (
+          <DisputesView onOpenOrder={(id, dispute) => void select(id, dispute)} />
         ) : tab === "exceptions" ? (
           <ExceptionsView onOpenOrder={(id) => void select(id)} />
         ) : (
@@ -319,10 +336,10 @@ export default function MarketplaceOperations() {
                       {o.payment_state === "paid" && o.fulfillment_state === "awaiting_acceptance" && (
                         <Button disabled={busy || !!o.exception_reason} onClick={() => void action("accept")}>Accept order</Button>
                       )}
-                      {o.fulfillment_state === "accepted" && (
+                      {o.fulfillment_state === "accepted" && o.line !== "experts" && (
                         <Button disabled={busy} onClick={() => void action("start")}>Start fulfilment</Button>
                       )}
-                      {["accepted", "in_progress"].includes(o.fulfillment_state) && (
+                      {["accepted", "in_progress"].includes(o.fulfillment_state) && o.line !== "experts" && (
                         <Button disabled={busy || !note || (o.fulfillment_mode === "digital" && !digital)} onClick={() => void action("fulfill")}>Mark fulfilled</Button>
                       )}
           </>
@@ -348,7 +365,7 @@ export default function MarketplaceOperations() {
                     </ul>
                   </div>
 
-                  <InternalNote orderId={o.id} onAdded={() => select(o.id)} />
+                  <InternalNote orderId={o.id} onAdded={() => select(o.id, disputeId)} />
 
                   <div className="space-y-4 border-t pt-4">
                     <h3 className="text-sm font-semibold">Actions</h3>
@@ -407,18 +424,30 @@ export default function MarketplaceOperations() {
                           Refund <span className="tabular-nums font-medium">{formatMoney(r.amount, r.currency)}</span>
                           <span className={pill(r.state === "pending" ? "warning" : "neutral")}>{words(r.state)}</span>
                         </p>
-                        {r.state === "pending" && (
-                          <Button
-                            disabled={busy || !reference.trim()}
-                            onClick={() => void action("refund", { refundId: r.id, amount: Number(r.amount), currency: r.currency })}
-                          >
-                            Record external refund completed
-                          </Button>
+                        {r.state === "pending" && canFinance && (
+                          <div className="space-y-2">
+                            <Button
+                              disabled={busy || (!viaProvider && !reference.trim())}
+                              onClick={() => void action("refund", { refundId: r.id, amount: Number(r.amount), currency: r.currency, ...(viaProvider ? { viaProvider: true } : {}) })}
+                            >
+                              {viaProvider ? "Send refund through YooKassa" : "Record external refund completed"}
+                            </Button>
+                            {(o.attempts || []).some((a: any) => a.rail === "yookassa" && a.state === "succeeded") && (
+                              <label className="flex items-center gap-2">
+                                <Checkbox checked={viaProvider} onCheckedChange={(c) => setViaProvider(c === true)} />
+                                Send the money through YooKassa
+                              </label>
+                            )}
+                          </div>
                         )}
                       </div>
                     ))}
 
                   </div>
+
+                  <BookingSection key={`booking-${o.id}`} order={o} onChanged={refresh} />
+                  <RefundSection key={`refund-${o.id}-${disputeId ?? ""}`} order={o} refunds={detail.refunds || []} disputeId={disputeId} onChanged={refresh} />
+                  <ChatSection key={`chat-${o.id}`} orderId={o.id} />
 
                   <div className="space-y-2 border-t pt-4">
                     <h3 className="text-sm font-semibold">Timeline</h3>

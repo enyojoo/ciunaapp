@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { Skeleton } from "@/components/ui/skeleton"
+import { isPendingApproval } from "@/lib/pending-approval"
 import { PageHeader } from "@/components/office/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -60,7 +61,7 @@ export default function SendLimitsPage() {
     setBusy(level); setError(null)
     const res = await api("/api/admin/send-limits", jsonBody("PUT", { level, currency: d.currency.trim(), monthlyAmount: d.monthly.trim(), dailyAmount: d.daily.trim(), minPerTransfer: d.min.trim(), maxPerTransfer: d.max.trim() }))
     setBusy(null)
-    if (res.ok) { setSaved(level); await load() } else setError(res.error)
+    if (res.ok) { setSaved(isPendingApproval(res.data) ? null : level); await load() } else setError(res.error)
   }
   const remove = async (level: number) => {
     setBusy(level); setError(null)

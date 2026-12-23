@@ -1,5 +1,6 @@
 "use client"
 
+import { PENDING_TEXT, isPendingApproval } from "@/lib/pending-approval"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -93,7 +94,7 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
     onOpenChange(false)
-    onSaved(rule ? "Rule updated." : "Rule created.")
+    onSaved(isPendingApproval(res.data) ? PENDING_TEXT : rule ? "Rule updated." : "Rule created.")
   }
 
   const field = (label: string, node: React.ReactNode, hint?: string) => (
