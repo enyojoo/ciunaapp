@@ -1,4 +1,10 @@
-import { bitbankerApiBaseUrl, bitbankerCredentials, bitbankerEnvironment } from "./config"
+import {
+  bitbankerApiBaseUrl,
+  bitbankerCredentials,
+  bitbankerEnvironment,
+  bitbankerRelaySecret,
+  bitbankerRelayUrl,
+} from "./config"
 import { attachFullSign, newNonce, unixTimestampSeconds, verifyFullSign } from "./signing"
 
 export class BitbankerApiError extends Error {
@@ -72,6 +78,53 @@ function canRetry(opts: RequestOptions): boolean {
   return opts.method === "GET" || Boolean(opts.idempotencyKey) || opts.retry === true
 }
 
+/**
+ * Direct fetch, or POST /forward on the Finland VM so Bitbanker sees 35.228.130.12
+ * (same envelope as easner `yc-relay`).
+ */
+async function bitbankerFetch(url: string, init: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal }): Promise<Response> {
+  const relay = bitbankerRelayUrl()
+  if (!relay) {
+    return fetch(url, init)
+  }
+  const secret = bitbankerRelaySecret()
+  if (!secret) {
+    throw new BitbankerApiError("BITBANKER_RELAY_SECRET is required for the Finland Bitbanker relay", 500, null)
+  }
+  const origin = bitbankerApiBaseUrl()
+  const path = url.startsWith(origin) ? url.slice(origin.length) || "/" : new URL(url).pathname + new URL(url).search
+  const res = await fetch(`${relay}/forward`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      method: init.method || "GET",
+      origin,
+      path: path.startsWith("/") ? path : `/${path}`,
+      headers: init.headers || {},
+      body: init.body ?? null,
+    }),
+    signal: init.signal,
+  })
+  const text = await res.text()
+  if (!res.ok) {
+    throw new BitbankerApiError(`Bitbanker relay HTTP ${res.status}`, res.status, text)
+  }
+  let payload: { status?: number; body?: string; error?: string }
+  try {
+    payload = JSON.parse(text) as { status?: number; body?: string; error?: string }
+  } catch {
+    throw new BitbankerApiError("Bitbanker relay returned invalid JSON", 502, text)
+  }
+  if (payload.error) {
+    throw new BitbankerApiError(payload.error, 502, payload)
+  }
+  return new Response(payload.body ?? "", { status: Number(payload.status ?? 502) })
+}
+
 export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promise<T> {
   const { apiKey, apiSecret } = bitbankerCredentials()
   const headers: Record<string, string> = {
@@ -109,7 +162,7 @@ export async function bitbankerRequest<T = unknown>(opts: RequestOptions): Promi
 
     const last = attempt === attempts - 1
     try {
-      res = await fetch(buildUrl(opts.path, query), {
+      res = await bitbankerFetch(buildUrl(opts.path, query), {
         method: opts.method,
         headers,
         body: body ? JSON.stringify(body) : undefined,

@@ -2,6 +2,7 @@ import { limitOrResponse, LIMITS } from "@/lib/rate-limit"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { LoginAttemptService } from "@/lib/login-attempts"
+import { getClientIp } from "@/lib/request-client-meta"
 
 export async function POST(request: NextRequest) {
   const limited = await limitOrResponse(request, "auth", LIMITS.auth)
@@ -14,9 +15,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get client IP and user agent
-    const ipAddress = request.headers.get('x-forwarded-for') || 
-                     request.headers.get('x-real-ip') || 
-                     'unknown'
+    const ipAddress = getClientIp(request)
     const userAgent = request.headers.get('user-agent') || 'unknown'
 
     // Check if account is locked

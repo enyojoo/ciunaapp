@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
+import { getClientIp } from "@/lib/request-client-meta"
 
 /** Fixed-window limiter backed by the `rate_limit_hit` SQL function. Fails open: a database error never blocks a request. */
 export async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
@@ -13,7 +14,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
 }
 
 export function clientIp(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown"
+  return getClientIp(request)
 }
 
 /** Starting limits from the decisions guide. Tune in one place. */

@@ -4,6 +4,7 @@ import { attachFullSign, verifyFullSign, canonicalJson, newNonce } from "../../l
 import { sbpLimitError, mskPeriodStarts, EMPTY_SBP_USAGE, loadSbpUsage, accountsSharingPhone } from "../../lib/bitbanker/sbp-limits"
 import { readInvoiceOutcome, paidAmountMatches, readConversion, usdtShort } from "../../lib/bitbanker/invoice-status"
 import { bitbankerRequest, BitbankerApiError, isTransientBitbankerError } from "../../lib/bitbanker/client"
+import { bitbankerRelayUrl } from "../../lib/bitbanker/config"
 import { reconcileInvoice } from "../../lib/bitbanker/reconcile-payment"
 import { settleOnReceivedUsdt } from "../../lib/bitbanker/settlement"
 
@@ -124,6 +125,44 @@ test("client: a POST with an Idempotency-Key is retried with the same key and a 
     assert.notEqual(m.calls[0].body.nonce, m.calls[1].body.nonce)
     assert.equal(verifyFullSign(m.calls[1].body, "test_api_secret"), true)
   } finally { m.restore() }
+})
+
+test("relay url is bb-relay.ciuna.com in production and unused in sandbox", () => {
+  const env = process.env.BITBANKER_ENVIRONMENT
+  const url = process.env.BITBANKER_RELAY_URL
+  try {
+    delete process.env.BITBANKER_RELAY_URL
+    process.env.BITBANKER_ENVIRONMENT = "sandbox"
+    assert.equal(bitbankerRelayUrl(), "")
+    process.env.BITBANKER_ENVIRONMENT = "production"
+    assert.equal(bitbankerRelayUrl(), "https://bb-relay.ciuna.com")
+    process.env.BITBANKER_RELAY_URL = "off"
+    assert.equal(bitbankerRelayUrl(), "")
+  } finally {
+    if (env === undefined) delete process.env.BITBANKER_ENVIRONMENT
+    else process.env.BITBANKER_ENVIRONMENT = env
+    if (url === undefined) delete process.env.BITBANKER_RELAY_URL
+    else process.env.BITBANKER_RELAY_URL = url
+  }
+})
+
+test("client: BITBANKER_RELAY_URL posts through /forward instead of Bitbanker", async () => {
+  process.env.BITBANKER_RELAY_URL = "https://bb-relay.ciuna.com"
+  process.env.BITBANKER_RELAY_SECRET = "relay-secret"
+  const m = mockFetch([json(200, { status: 200, body: JSON.stringify({ ok: true }) })])
+  try {
+    const r = await bitbankerRequest<{ ok: boolean }>({ method: "GET", path: "/api/v2/prediction-sbp", signQuery: true })
+    assert.equal(r.ok, true)
+    assert.equal(m.calls.length, 1)
+    assert.equal(m.calls[0].url, "https://bb-relay.ciuna.com/forward")
+    assert.equal(m.calls[0].headers.Authorization, "Bearer relay-secret")
+    assert.equal(m.calls[0].body.origin, "https://bitbanker.test")
+    assert.match(String(m.calls[0].body.path), /^\/api\/v2\/prediction-sbp/)
+  } finally {
+    delete process.env.BITBANKER_RELAY_URL
+    delete process.env.BITBANKER_RELAY_SECRET
+    m.restore()
+  }
 })
 
 test("client: a POST without a key is never sent twice", async () => {

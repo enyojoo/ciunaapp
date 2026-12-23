@@ -68,7 +68,7 @@ The Vercel `api` project holds only secrets and the few values that differ betwe
 
 - Public URLs: `https://app.ciuna.com`, `https://bk.ciuna.com` (Office), `https://seller.ciuna.com`, `https://api.ciuna.com` (`packages/shared/src/constants/urls.ts`). No `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_OFFICE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SELLER_URL`, `CORS_ALLOWED_ORIGINS`.
 - Email sender: region `eu-west-2`, from `hello@ciuna.com`, name `Ciuna`, reply-to `support@ciuna.com` (`api/lib/ses-config.ts`). No `SES_*` or `AWS_REGION`.
-- Bitbanker host: chosen from `BITBANKER_ENVIRONMENT` (`api/lib/bitbanker/config.ts`). No `BITBANKER_API_BASE_URL`.
+- Bitbanker host: chosen from `BITBANKER_ENVIRONMENT` (`api/lib/bitbanker/config.ts`). No `BITBANKER_API_BASE_URL`. Production outbound goes through `https://bb-relay.ciuna.com` in code. No `BITBANKER_RELAY_URL`.
 
 Set these in Vercel (Production):
 
@@ -81,6 +81,7 @@ Set these in Vercel (Production):
 | `MARKETPLACE_WORKER_SECRET`, `MARKETPLACE_TOKEN_KEY` | worker secret, and base64 32-byte key (never change the key once replay records exist) |
 | `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY` | sandbox keys until you go live |
 | `BITBANKER_ENVIRONMENT` (`sandbox` or `production`), `BITBANKER_API_KEY`, `BITBANKER_API_SECRET` | the keys must belong to that environment |
+| `BITBANKER_RELAY_SECRET` | shared secret with `bb-relay` on the Finland VM (`/opt/bb-relay/relay.env`). Production only |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | SES sending |
 | `ADMIN_TRANSACTION_NOTIFICATION_EMAIL` | only if it is not `admin@ciuna.com` |
 
