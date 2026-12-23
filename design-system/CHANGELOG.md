@@ -4,6 +4,7 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 
 ## December 23, 2026
 
+- **Office record pages:** the table is full width and a row opens the record in a sheet from the right (15 cards). The Office app does not do this yet.
 - **One design system.** The two folders became one `design-system/`. The older version was removed (it is in git history), and product decisions moved to `docs/product-decisions.md`.
 - **Same colours in the apps.** The token generator now reads this folder's `tokens.json`. The generated app files did not change.
 - **Sidebar** grouped into collapsible sections with sub-groups.

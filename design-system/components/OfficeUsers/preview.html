@@ -1,4 +1,4 @@
-<!-- @dsCard group="Office" height=820 width=1300 subtitle="Users: search and filters, a profile panel with KYC, limits and blocks" -->
+<!-- @dsCard group="Office" height=820 width=1300 subtitle="Users: search and filters, a profile sheet from the right with KYC, limits and blocks" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OfficeUsers — preview</title></head><body>
 <div id="root"></div>
@@ -35,7 +35,7 @@ var OShell = function (active, title, end) { var kids = [].slice.call(arguments,
  return h(C.Browser, { width: 1280, height: 780, url: 'office.ciuna.com' },
   D('cn-side', { width: 232, overflow: 'hidden' }, D(null, { padding: '4px 12px 8px' }, h(C.Logo, { height: 22 }), D('cn-row-meta', { marginTop: 4 }, 'Office')), NAVG.map(function (g, gi) { return h(React.Fragment, { key: gi }, D('cn-side-h', null, g[0]), g[1].map(function (x, i) { return h('a', { key: i, href: '#', className: x[1] === active ? 'is-on' : '' }, h(C.Icon, { name: x[0], size: 18 }), x[1]); })); })),
   h.apply(null, ['div', { className: 'cn-main', style: { padding: '18px 24px', gap: 14, flex: 1, minWidth: 0, overflow: 'hidden' } }, D('cn-topbar', null, h('h1', { style: { fontSize: 22, fontWeight: 700, flex: 'none' } }, title), D('cn-search', { marginLeft: 16 }, h(C.Icon, { name: 'search', size: 16 }), 'Jump to anything', h('span', { className: 'cn-kbd' }, '⌘K')), D(null, { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }, end, h(C.RegionChip, { flag: 'RU' }, 'Russia'), h(C.Avatar, { name: 'Anna K', size: 34 })))].concat(kids))); };
-var Split = function (l, r) { return D(null, { display: 'flex', gap: 14, flex: 1, minHeight: 0 }, l, r); };
+var Split = function (l, r) { return h(React.Fragment, null, D(null, { minWidth: 0 }, l.props.children), h(C.Drawer, null, r.props.children)); };
 var PanelH = function (t, st) { return D(null, { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, h('h3', { style: { fontSize: 18 } }, t), st); };
 var Tabs = function (items, v) { return D(null, { display: 'flex', gap: 8 }, items.map(function (x, i) { return h(C.Chip, { key: i, selected: x === v }, x); })); };
 var Bars = function (vals, labels) { var m = Math.max.apply(null, vals); return D(null, { display: 'flex', alignItems: 'flex-end', gap: 10, height: 140 }, vals.map(function (v, i) { return D(null, { key: i, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }, D(null, { width: '100%', height: Math.round(v / m * 110), background: i === vals.length - 1 ? 'var(--ink)' : 'var(--plate-quiet)', borderRadius: 8 }), D('cn-row-meta', { fontSize: 11 }, labels[i])); })); };

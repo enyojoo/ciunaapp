@@ -259,3 +259,8 @@ h1, h2, h3, p { margin: 0; }
 .cn-xtile-p { font-size: 13px; font-weight: 600; margin-top: 2px; }
 .cn-tags { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
 .cn-tags span { background: var(--plate); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 3px; }
+
+.cn-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 3; width: 440px; max-width: 100%; background: var(--plate); box-shadow: var(--shadow-float); border-radius: var(--radius-lg) 0 0 var(--radius-lg); padding: var(--space-4) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.cn-drawer-head { display: flex; justify-content: flex-end; margin: 0 -8px -6px 0; flex: none; }
+.cn-drawer > * { flex-shrink: 0; }
+.cn-browser-body > .cn-scrim { z-index: 2; }

@@ -15,7 +15,7 @@ Dense, calm, keyboard-first. The only surface that names providers. Card: `Offic
 
 ## Tables
 
-Sticky header, saved views, column chooser, bulk actions, row click opens a side panel, export. Numbers right-aligned and tabular; status as `StatusBadge`; dates relative in lists, absolute in the panel. Empty and error states are designed.
+Sticky header, saved views, column chooser, bulk actions, row click opens the record in a **sheet that slides in from the right** over the table (never a fixed section beside it), export. Side by side is kept only for review work where both halves are needed at once: KYC, listing review, the merchant queue, support threads and a transfer. Numbers right-aligned and tabular; status as `StatusBadge`; dates relative in lists, absolute in the panel. Empty and error states are designed.
 
 ## Queues
 

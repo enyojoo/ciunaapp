@@ -9,6 +9,8 @@ export interface FieldProps { label?: string; value?: string; placeholder?: stri
 export interface ListRowProps { title: string; meta?: string; icon?: string; line?: Line; lead?: unknown; value?: string; badge?: unknown; trail?: unknown; chevron?: boolean; danger?: boolean; }
 export interface ServiceTileProps { line: Line; icon: string; title: string; sub: string; soon?: string; }
 export interface SheetProps { title?: string; }
+/** Office: a record opened from a table row, sliding in from the right over the page. */
+export interface DrawerProps { label?: string; }
 export interface StickyBarProps { note?: string; floating?: boolean; lead?: unknown; }
 export interface PaymentMethodRowProps { title: string; meta?: string; icon?: string; fee?: string; selected?: boolean; }
 export interface ProductCardProps { price: number; was?: number; currency?: string; title: string; vendor?: string; qty?: number; line?: Line; icon?: string; }
