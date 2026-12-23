@@ -1,6 +1,6 @@
 import {
   MessageSquare, Gauge, UserX,
-  Briefcase, Building2, Calendar, Gift, HandHelping, ListChecks, Package, Percent, ScrollText, Settings, Settings2,
+  Briefcase, Building2, Calendar, CheckCheck, Gift, HandHelping, ListChecks, Package, Percent, ScrollText, Settings, Settings2,
   ShieldCheck, ClipboardCheck, Star, Store, TrendingUp, Users, UserCircle, Wallet, CreditCard, ClipboardList, BarChart3,
   type LucideIcon,
 } from "lucide-react"
@@ -62,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "settings", name: "Settings", icon: Settings,
     items: [
       { name: "Rates", href: "/rates", icon: TrendingUp, permission: "rates.manage" },
+      { name: "Approvals", href: "/approvals", icon: CheckCheck, permission: "merchants.read" },
       { name: "Send limits", href: "/limits", icon: Gauge, permission: "settings.manage" },
       { name: "Home slides", href: "/home-slides", icon: Settings, permission: "settings.manage" },
       { name: "Settings", href: "/settings", icon: Settings, permission: "settings.manage" },
@@ -77,7 +78,7 @@ const ROUTE_PERMISSIONS: Array<[string, string]> = [
   ["/food", "catalog.manage"], ["/mart", "catalog.manage"], ["/products", "catalog.manage"],
   ["/merchants", "merchants.read"], ["/kyb", "kyb.manage"], ["/experts", "experts.manage"], ["/audit", "audit.read"],
   ["/finance", "finance.manage"], ["/fees", "finance.manage"], ["/referrals", "finance.manage"], ["/analytics", "finance.manage"],
-  ["/rates", "rates.manage"], ["/settings", "settings.manage"], ["/home-slides", "settings.manage"], ["/limits", "settings.manage"],
+  ["/rates", "rates.manage"], ["/approvals", "merchants.read"], ["/settings", "settings.manage"], ["/home-slides", "settings.manage"], ["/limits", "settings.manage"],
 ]
 
 export function permissionForPath(pathname: string | null): string | null {
@@ -89,4 +90,4 @@ export function permissionForPath(pathname: string | null): string | null {
   return best ? best[1] : null
 }
 
-export const ROLE_LABELS: Record<string, string> = { ops: "Ops", support: "Support", finance: "Finance", compliance: "Compliance", super_admin: "Super admin" }
+export const ROLE_LABELS: Record<string, string> = { admin: "Admin", ops: "Operations", support: "Support", finance: "Finance", compliance: "Compliance", super_admin: "Super admin" }

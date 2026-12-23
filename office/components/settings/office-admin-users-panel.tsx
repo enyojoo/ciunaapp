@@ -25,7 +25,17 @@ import { officeFetch } from "@/lib/api-client"
 import { useAuth } from "@/lib/auth-context"
 import { SUPER_ADMIN_ROLE } from "@/lib/admin-role"
 
-const ASSIGNABLE_ROLES = ["ops", "support", "finance", "compliance", "super_admin"]
+const ASSIGNABLE_ROLES = ["support", "ops", "finance", "compliance", "admin", "super_admin"]
+
+/** What each role is for, shown where a role is chosen. Keep in step with `api/lib/admin-roles.ts`. */
+const ROLE_SUMMARY: Record<string, string> = {
+  support: "Answers requests, follows orders and reads users and merchants. No refunds.",
+  ops: "Runs merchants, listings, orders, experts, catalog and users. No money movement.",
+  finance: "Payouts, refunds, rates and transfers. Reads users and merchants.",
+  compliance: "Merchant and identity checks, verification rules and user blocks.",
+  admin: "Everything except managing the Office team.",
+  super_admin: "Everything, including the Office team and approval settings.",
+}
 
 export type AdminUserRow = {
   id: string
@@ -39,6 +49,7 @@ export type AdminUserRow = {
 function formatAdminRole(role: string): string {
   if (role === SUPER_ADMIN_ROLE) return "Super admin"
   if (role === "admin") return "Admin"
+  if (role === "ops") return "Operations"
   return role
     .split("_")
     .filter(Boolean)
@@ -237,6 +248,7 @@ export function OfficeAdminUsersPanel({
                       </option>
                     ))}
                   </select>
+                  <p className="text-xs text-muted-foreground">{ROLE_SUMMARY[role]}</p>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" className="h-10" onClick={() => setOpen(false)} disabled={actionSaving}>
@@ -330,19 +342,22 @@ export function OfficeAdminUsersPanel({
             <dt className="text-muted-foreground">Role</dt>
             <dd>
               {shown.status === "active" && shown.id !== user?.id ? (
-                <select
-                  aria-label={`Role for ${shown.email}`}
-                  value={ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"}
-                  disabled={actionSaving}
-                  onChange={(e) => void handleRole(shown.id, e.target.value)}
-                  className="h-10 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {ASSIGNABLE_ROLES.map((x) => (
-                    <option key={x} value={x}>
-                      {formatAdminRole(x)}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex max-w-xs flex-col gap-1.5">
+                  <select
+                    aria-label={`Role for ${shown.email}`}
+                    value={ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"}
+                    disabled={actionSaving}
+                    onChange={(e) => void handleRole(shown.id, e.target.value)}
+                    className="h-10 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {ASSIGNABLE_ROLES.map((x) => (
+                      <option key={x} value={x}>
+                        {formatAdminRole(x)}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-muted-foreground">{ROLE_SUMMARY[ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"]}</p>
+                </div>
               ) : (
                 formatAdminRole(shown.role)
               )}

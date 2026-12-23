@@ -31,10 +31,12 @@ test("merchant self transitions", () => {
   assert.ok(!canSelfTransition("suspended", "live"))
 })
 
-test("admin roles: legacy admin acts as ops; finance cannot review merchants", () => {
-  assert.equal(normalizeAdminRole("admin"), "ops")
+test("admin roles: admin has everything but the Office team; finance cannot review merchants", () => {
+  assert.equal(normalizeAdminRole("admin"), "admin")
+  assert.equal(normalizeAdminRole("unknown"), "ops")
   assert.ok(adminCan("admin", "merchants.review"))
-  assert.ok(!adminCan("admin", "finance.manage"))
+  assert.ok(adminCan("admin", "finance.manage"))
+  assert.ok(!adminCan("admin", "roles.manage"))
   assert.ok(adminCan("super_admin", "roles.manage"))
   assert.ok(!adminCan("finance", "merchants.review"))
   assert.ok(adminCan("compliance", "kyb.manage"))

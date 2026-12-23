@@ -60,7 +60,7 @@ export function merchantRoute<T>(
   }
 }
 
-/** Office staff with a permission. Legacy role "admin" is treated as ops. */
+/** Office staff with a permission. Roles and what each may do are in `lib/admin-roles.ts`. */
 export function adminRoute<T>(permission: AdminPermission, fn: (req: NextRequest, admin: AdminUser, params: Params) => Promise<T>) {
   return async (request: NextRequest, context: Ctx = {}) => {
     try {

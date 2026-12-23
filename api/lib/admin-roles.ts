@@ -1,7 +1,8 @@
 /**
- * Office roles. `super_admin` can do everything; legacy `admin` is treated as `ops` until Office assigns roles.
+ * Office roles. `super_admin` can do everything. `admin` can do everything except manage the Office team and the
+ * second-approval setting. The others are scoped to their job: ops, finance, compliance, support.
  */
-export type AdminRole = "ops" | "support" | "finance" | "compliance" | "super_admin"
+export type AdminRole = "admin" | "ops" | "support" | "finance" | "compliance" | "super_admin"
 
 export type AdminPermission =
   | "merchants.read"
@@ -32,21 +33,22 @@ const ALL: AdminPermission[] = [
 
 export const ADMIN_ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
   super_admin: new Set(ALL),
+  admin: new Set(ALL.filter((p) => p !== "roles.manage")),
   ops: new Set<AdminPermission>(["merchants.read", "merchants.review", "merchants.manage", "listings.review", "orders.manage", "audit.read", "support.read", "support.manage", "users.read", "users.manage", "transactions.manage", "catalog.manage", "experts.manage"]),
   support: new Set<AdminPermission>(["merchants.read", "orders.manage", "support.read", "support.manage", "users.read"]),
   finance: new Set<AdminPermission>(["merchants.read", "finance.manage", "orders.manage", "audit.read", "support.read", "users.read", "rates.manage", "transactions.manage"]),
   compliance: new Set<AdminPermission>(["merchants.read", "merchants.review", "kyb.manage", "audit.read", "support.read", "users.read", "users.manage"]),
 }
 
-/** Roles Office can hand out. Legacy `admin` rows still work (treated as ops) but are no longer assigned. */
-export const ADMIN_ASSIGNABLE_ROLES: readonly AdminRole[] = ["ops", "support", "finance", "compliance", "super_admin"]
+/** Roles Office can hand out. */
+export const ADMIN_ASSIGNABLE_ROLES: readonly AdminRole[] = ["support", "ops", "finance", "compliance", "admin", "super_admin"]
 
 export function isAssignableAdminRole(role: string): role is AdminRole {
   return (ADMIN_ASSIGNABLE_ROLES as readonly string[]).includes(role)
 }
 
 export function normalizeAdminRole(role: string | null | undefined): AdminRole {
-  if (role === "super_admin" || role === "ops" || role === "support" || role === "finance" || role === "compliance") return role
+  if (role === "super_admin" || role === "admin" || role === "ops" || role === "support" || role === "finance" || role === "compliance") return role
   return "ops"
 }
 
@@ -81,7 +83,7 @@ export function legacyAdminPermission(pathname: string, method: string): AdminPe
   return null
 }
 
-/** Legacy role `admin` (before Office assigned roles) keeps full access to the legacy routes so nobody is locked out. */
+/** `admin` keeps full access to the legacy routes, as it always had. */
 export function adminCanLegacy(role: string | null | undefined, permission: AdminPermission): boolean {
   if (role === "admin") return true
   return adminCan(role, permission)
