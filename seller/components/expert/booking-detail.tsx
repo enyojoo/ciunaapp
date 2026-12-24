@@ -153,8 +153,8 @@ export function BookingDetail({ id, decline, embedded, onChanged }: { id: string
 
         <HeroCard eyebrow={order.status === "new" ? t("expert.detail.requested") : bookingStatusLabel(t, order)}>
           <p className="text-2xl font-bold leading-[30px]">{order.slot ? `${formatDayShort(order.slot.start, zone, loc, true)}, ${formatDateInZone(order.slot.start, zone, loc, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : t("expert.bookings.no_slot")}</p>
-          {heroMeta ? <p className="mt-1.5 text-sm text-[#C5CAD6]">{heroMeta}</p> : null}
-          {respond ? <p className="text-sm text-[#C5CAD6]">{respond}</p> : null}
+          {heroMeta ? <p className="mt-1.5 text-sm text-on-hero-2">{heroMeta}</p> : null}
+          {respond ? <p className="text-sm text-on-hero-2">{respond}</p> : null}
         </HeroCard>
 
         <Group>

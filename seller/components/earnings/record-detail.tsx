@@ -29,7 +29,7 @@ export function EarningBody({ item }: { item: EarningItem }) {
       {held ? <DisputeBanner dispute={dispute} /> : null}
       <Hero eyebrow={t("earnings.detail.earned")}>
         <Amount value={rev ? 0 : item.net} currency={item.currency} size="display" className="text-[48px] leading-[52px] tracking-[-0.02em]" />
-        {sub ? <p className="mt-2 text-sm text-[#C5CAD6]">{sub}</p> : null}
+        {sub ? <p className="mt-2 text-sm text-on-hero-2">{sub}</p> : null}
       </Hero>
       <Group className="rounded-[20px] border border-hairline">
         <ListRow title={t("earnings.col.items")} value={<Amount value={item.subtotal} currency={item.currency} breakdown />} />

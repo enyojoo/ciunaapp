@@ -58,7 +58,7 @@ function EarningsContent() {
           <div className="flex flex-col gap-3 md:flex-row">
             <Hero eyebrow={t("earnings.availableToPay")} className="md:flex-[1.4]">
               <Amount value={main.available} currency={main.currency} size="display" className="text-[48px] leading-[52px] tracking-[-0.02em]" />
-              <div className="mt-3 flex items-center justify-between gap-3 text-sm text-[#C5CAD6]">
+              <div className="mt-3 flex items-center justify-between gap-3 text-sm text-on-hero-2">
                 <span>{t("earnings.pending")} <Amount value={main.pending} currency={main.currency} className="text-sm" /></span>
                 {can("payouts") ? <Button size="sm" className="md:hidden" onClick={() => setWithdrawing(true)} disabled={!canWithdraw}>{t("earnings.payOut")}</Button> : null}
               </div>

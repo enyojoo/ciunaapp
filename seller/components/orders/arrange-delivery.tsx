@@ -144,11 +144,11 @@ export function ArrangeDelivery({ order, onDone }: { order: SellerOrder; onDone:
   const host = (() => { try { return arrangement.trackingUrl ? new URL(arrangement.trackingUrl).host + "/···" : null } catch { return arrangement.trackingUrl } })()
   return (
     <section id="arrange-delivery" className="space-y-3.5">
-      <div className="rounded-[28px] bg-[#171A22] p-5 text-white">
-        <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-[#C5CAD6]">{t("arrange.arranged")}</p>
+      <div className="rounded-[28px] bg-hero p-5 text-white">
+        <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-on-hero-2">{t("arrange.arranged")}</p>
         <p className="text-2xl font-bold leading-[30px]">{arrangement.carrier}</p>
-        {heroLine ? <p className="mt-1.5 text-sm text-[#C5CAD6]">{heroLine}</p> : null}
-        {arrangement.note ? <p className="mt-1.5 whitespace-pre-wrap text-sm text-[#C5CAD6]">{arrangement.note}</p> : null}
+        {heroLine ? <p className="mt-1.5 text-sm text-on-hero-2">{heroLine}</p> : null}
+        {arrangement.note ? <p className="mt-1.5 whitespace-pre-wrap text-sm text-on-hero-2">{arrangement.note}</p> : null}
       </div>
       {arrangement.trackingUrl || canArrange ? (
         <Group>

@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-const ALLOW = [/nucleo-flags/, /lib\/theme\.ts$/, /hub-category/, /expert-category/, /receipt-html/, /ciuna-logo-svg/, /auth-chrome/, /yookassa/, /app\/dev\//, /\+html/]
+const ALLOW = [/nucleo-flags/, /lib\/theme\.ts$/, /hub-category/, /expert-category/, /receipt-html/, /ciuna-logo-svg/, /sbp-logo/, /auth-chrome/, /yookassa/, /app\/dev\//, /\+html/]
 const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g
 const bad = []
 const walk = (d) => {

@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: typeSize.body, color: colors.text },
   noResult: { padding: 20, alignItems: "center", gap: 4 },
   heroIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
-  heroTitle: { fontSize: 22, lineHeight: 28, fontWeight: "700", color: "#fff" },
+  heroTitle: { fontSize: 22, lineHeight: 28, fontWeight: "700", color: colors.onPrimary },
   border: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   contactRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 12 },
   contactIcon: {

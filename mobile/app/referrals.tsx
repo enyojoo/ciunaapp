@@ -392,7 +392,7 @@ export default function ReferralsScreen() {
 
 const styles = StyleSheet.create({
   codeHero: { marginBottom: 12 },
-  codeBig: { fontSize: 24, fontWeight: "800", letterSpacing: 1, color: "#fff" },
+  codeBig: { fontSize: 24, fontWeight: "800", letterSpacing: 1, color: colors.onPrimary },
   codeSummary: { marginTop: 8, marginBottom: 14, fontSize: typeSize.meta, lineHeight: 19, color: designColors.onHeroMuted },
   codeActions: { flexDirection: "row", gap: 8 },
   statRow: { flexDirection: "row", gap: 12, marginBottom: 12 },

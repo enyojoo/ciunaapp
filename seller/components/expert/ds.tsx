@@ -82,8 +82,8 @@ export function Avatar({ name, size = 40, square }: { name?: string | null; size
 /** The one dark surface (hero, 28px corners, 20px padding) for the state that matters. */
 export function HeroCard({ eyebrow, children }: { eyebrow?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-[#171A22] p-5 text-white">
-      {eyebrow ? <p className="mb-2 text-xs font-semibold uppercase tracking-[.04em] text-[#C5CAD6]">{eyebrow}</p> : null}
+    <div className="relative overflow-hidden rounded-[28px] bg-hero p-5 text-white">
+      {eyebrow ? <p className="mb-2 text-xs font-semibold uppercase tracking-[.04em] text-on-hero-2">{eyebrow}</p> : null}
       {children}
     </div>
   )

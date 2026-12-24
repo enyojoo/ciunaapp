@@ -179,10 +179,10 @@ export function OrderDetail({ id, embedded, sheet, onChanged }: { id: string; em
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-4">
           {heroNew ? (
-            <div className="rounded-[28px] bg-[#171A22] p-5 text-white">
-              <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-[#C5CAD6]">{t("orders.hero.new")}</p>
+            <div className="rounded-[28px] bg-hero p-5 text-white">
+              <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-on-hero-2">{t("orders.hero.new")}</p>
               <PlainStatus order={order} className="block text-[26px] font-bold leading-8 text-white" />
-              <p className="mt-1.5 text-sm text-[#C5CAD6]">{t("orders.hero.released")}</p>
+              <p className="mt-1.5 text-sm text-on-hero-2">{t("orders.hero.released")}</p>
             </div>
           ) : null}
           {request ? <><RequestCard order={order} /><ArrangeDelivery order={order} onDone={done} /></> : null}

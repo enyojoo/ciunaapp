@@ -101,8 +101,8 @@ export function PayRow({ icon, title, meta, selected, onClick, trail, disabled, 
 /** Dark hero surface: caption, the figure, and whatever sits under it. One per screen. */
 export function Hero({ eyebrow, children, className }: { eyebrow: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-[28px] bg-[#171A22] p-5 text-white", className)}>
-      <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[0.04em] text-[#C5CAD6]">{eyebrow}</p>
+    <div className={cn("relative overflow-hidden rounded-[28px] bg-hero p-5 text-white", className)}>
+      <p className="mb-2 text-xs font-semibold uppercase leading-4 tracking-[0.04em] text-on-hero-2">{eyebrow}</p>
       {children}
     </div>
   )
