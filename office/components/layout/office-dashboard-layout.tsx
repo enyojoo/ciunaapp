@@ -1,13 +1,12 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, LogOut, Menu, X, Lock, Search, ChevronDown } from "lucide-react"
+import { LayoutDashboard, LogOut, Menu, X, Lock, Search } from "lucide-react"
 import { BrandLogo } from "@ciuna/shared"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/lib/auth-context"
 import { officeDataStore } from "@/lib/office-data-store"
 import { cn } from "@/lib/utils"
@@ -16,6 +15,8 @@ import { useQueues, type QueueKey } from "@/lib/office-queues"
 import { EmptyState } from "@/components/office/empty-state"
 import { CommandPalette } from "@/components/office/command-palette"
 import { PendingApprovalNotice } from "@/components/office/pending-approval-notice"
+import { TopbarContext } from "@/components/office/topbar"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { NAV_GROUPS, ROLE_LABELS, permissionForPath, type NavGroup, type NavItem } from "@/lib/office-nav"
 
 interface OfficeDashboardLayoutProps {
@@ -28,19 +29,10 @@ function pathMatches(pathname: string | null, href: string, exact?: boolean): bo
 }
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar"
-
-function RoleChip({ role }: { role: string | null }) {
-  if (!role) return null
-  return (
-    <span
-      className="inline-flex items-center whitespace-nowrap rounded-full bg-primary-tint px-3 py-1 text-xs font-semibold text-primary-text"
-      data-testid="role-chip"
-      title="Your role"
-    >
-      {ROLE_LABELS[role] ?? role}
-    </span>
-  )
-}
+const ITEM = "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold transition-colors"
+const BADGE = "inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-5 text-primary-foreground tabular-nums"
+const ON = "bg-ink text-white"
+const OFF = "text-muted-foreground hover:bg-muted hover:text-foreground"
 
 function CountBadge({ queue }: { queue?: QueueKey }) {
   const { queues, ready } = useQueues()
@@ -51,37 +43,9 @@ function CountBadge({ queue }: { queue?: QueueKey }) {
     <span
       data-testid={`count-${queue}`}
       aria-label={`${q.count} waiting${late ? `, ${q.over_sla} over target` : ""}`}
-      className={cn("ml-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums", late ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text")}
+      className={cn(BADGE, "ml-auto", late && "bg-warning-surface text-warning-text")}
     >
       {q.count > 99 ? "99+" : q.count}
-    </span>
-  )
-}
-
-/** Queue counts of every item in a group, added up: the number a person sees on the group tab. */
-function useGroupCount(items: NavItem[]) {
-  const { queues, ready } = useQueues()
-  if (!ready) return { count: 0, late: false }
-  let count = 0
-  let late = false
-  for (const i of items) {
-    const q = i.queue ? queues[i.queue] : undefined
-    if (!q || q.unavailable) continue
-    count += q.count
-    if ((q.over_sla ?? 0) > 0) late = true
-  }
-  return { count, late }
-}
-
-function GroupCount({ items }: { items: NavItem[] }) {
-  const { count, late } = useGroupCount(items)
-  if (count === 0) return null
-  return (
-    <span
-      aria-label={`${count} waiting${late ? ", some over target" : ""}`}
-      className={cn("inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular-nums", late ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text")}
-    >
-      {count > 99 ? "99+" : count}
     </span>
   )
 }
@@ -91,112 +55,15 @@ function activeItem(items: NavItem[], pathname: string | null): NavItem | undefi
   return items.filter((i) => pathMatches(pathname, i.href, i.exact)).sort((a, b) => b.href.length - a.href.length)[0]
 }
 
-const TOP_LINK = "relative flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors " + "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+const HEADING = "px-3 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground"
 
-/** First row: the areas of Office as pills. The active area is filled; its count shows what is waiting inside it. */
-function AreaNav({ groups, activeKey, dashboardActive }: { groups: { group: NavGroup; items: NavItem[] }[]; activeKey: string | null; dashboardActive: boolean }) {
+function NavRow({ href, name, icon: Icon, on, queue, onNavigate }: { href: string; name: string; icon: NavItem["icon"]; on: boolean; queue?: QueueKey; onNavigate: () => void }) {
   return (
-    <nav aria-label="Office areas" className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
-      <Link href="/dashboard" aria-current={dashboardActive ? "page" : undefined} className={cn(TOP_LINK, dashboardActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}>
-        <LayoutDashboard className="h-4 w-4" aria-hidden />
-        Dashboard
-      </Link>
-      {groups.map(({ group, items }) => {
-        const on = activeKey === group.key
-        return (
-          <Link
-            key={group.key}
-            href={items[0].href}
-            data-nav-group={group.key}
-            aria-current={on ? "page" : undefined}
-            className={cn(TOP_LINK, on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}
-          >
-            <group.icon className="h-4 w-4" aria-hidden />
-            {group.name}
-            {on ? null : <GroupCount items={items} />}
-          </Link>
-        )
-      })}
-    </nav>
-  )
-}
-
-/** Second row: the pages of the active area as tabs with an underline. Scrolls sideways when there are many; the active tab is kept in view. */
-function SubNav({ group, items, pathname }: { group: NavGroup; items: NavItem[]; pathname: string | null }) {
-  const active = activeItem(items, pathname)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" })
-  }, [pathname])
-  return (
-    <nav aria-label={`${group.name} pages`} className="border-b bg-card">
-      <div ref={ref} className="mx-auto flex w-full max-w-[1440px] gap-1 overflow-x-auto px-4 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((item) => {
-          const on = active?.href === item.href
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "relative flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                on ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {item.name}
-              <CountBadge queue={item.queue} />
-            </Link>
-          )
-        })}
-      </div>
-    </nav>
-  )
-}
-
-/** Phones and tablets: one full-height panel with every area as a heading and its pages under it. Replaces the area pills. */
-function MenuPanel({ open, onClose, groups, pathname, who, role, onLogout }: { open: boolean; onClose: () => void; groups: { group: NavGroup; items: NavItem[] }[]; pathname: string | null; who: string | null; role: string | null; onLogout: () => void }) {
-  return (
-    <div id="office-menu" className={cn("fixed inset-0 z-50 lg:hidden", open ? "visible" : "invisible")} aria-hidden={!open}>
-      <div className={cn("absolute inset-0 bg-foreground/40 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={onClose} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label="Menu" className={cn("absolute inset-y-0 right-0 flex w-[min(22rem,100%)] flex-col bg-card shadow-xl transition-transform duration-200", open ? "translate-x-0" : "translate-x-full")}>
-        <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
-          <span className="text-sm font-semibold">Menu</span>
-          <Button variant="ghost" size="icon" className="h-10 w-10" onClick={onClose} aria-label="Close menu"><X className="h-5 w-5" aria-hidden /></Button>
-        </div>
-        <nav aria-label="Office" className="flex-1 overflow-y-auto px-4 py-4">
-          <Link href="/dashboard" onClick={onClose} aria-current={pathMatches(pathname, "/dashboard") ? "page" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium", pathMatches(pathname, "/dashboard") ? "bg-primary-tint text-primary-text" : "text-foreground hover:bg-accent")}>
-            <LayoutDashboard className="h-5 w-5" aria-hidden /> Dashboard
-          </Link>
-          {groups.map(({ group, items }) => {
-            const act = activeItem(items, pathname)
-            return (
-              <section key={group.key} className="mt-5" aria-labelledby={`menu-${group.key}`}>
-                <h2 id={`menu-${group.key}`} className="flex items-center gap-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <group.icon className="h-4 w-4" aria-hidden /> {group.name}
-                </h2>
-                <ul className="mt-1">
-                  {items.map((item) => (
-                    <li key={item.href}>
-                      <Link href={item.href} onClick={onClose} aria-current={act?.href === item.href ? "page" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-md px-3 text-sm", act?.href === item.href ? "bg-primary-tint font-medium text-primary-text" : "text-foreground hover:bg-accent")}>
-                        <span className="truncate">{item.name}</span>
-                        <CountBadge queue={item.queue} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
-        </nav>
-        <div className="shrink-0 space-y-2 border-t p-4">
-          {who ? <p className="truncate text-sm text-muted-foreground" title={who}>Signed in as {who}</p> : null}
-          <div className="flex items-center justify-between gap-2">
-            <RoleChip role={role} />
-            <Button variant="outline" className="h-10" onClick={onLogout}><LogOut className="mr-2 h-4 w-4" aria-hidden />Log out</Button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Link href={href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={cn(ITEM, FOCUS, "shrink-0", on ? ON : OFF)}>
+      <Icon className="size-[18px] shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <CountBadge queue={queue} />
+    </Link>
   )
 }
 
@@ -221,7 +88,10 @@ function NoAccessPage({ role }: { role: string | null }) {
 export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [titleSlot, setTitleSlot] = useState<HTMLDivElement | null>(null)
+  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
+  const slots = useMemo(() => ({ title: titleSlot, actions: actionsSlot }), [titleSlot, actionsSlot])
   const { signOut } = useAuth()
   const perms = usePermissions()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -229,12 +99,12 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearchOpen((o) => !o) }
-      if (e.key === "Escape") setMenuOpen(false)
+      if (e.key === "Escape") setSidebarOpen(false)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
-  useEffect(() => setMenuOpen(false), [pathname])
+  useEffect(() => setSidebarOpen(false), [pathname])
 
   // while permissions load show every link (the API still enforces); once loaded, hide what the role cannot use
   const groups = useMemo(
@@ -242,7 +112,7 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
     [perms],
   )
   const dashboardActive = pathMatches(pathname, "/dashboard") || pathname === "/"
-  const current = groups.find((g) => g.items.some((i) => pathMatches(pathname, i.href, i.exact))) ?? null
+  const active = activeItem(groups.flatMap((g) => g.items), pathname)
 
   const needed = permissionForPath(pathname)
   const blocked = perms.ready && needed !== null && !perms.can(needed)
@@ -258,52 +128,81 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
     }
   }
   const who = perms.me ? perms.me.name || perms.me.email : null
+  const close = () => setSidebarOpen(false)
 
   return (
-    <div className="flex h-dvh flex-col bg-background">
-      <a
-        href="#office-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-md"
-      >
-        Skip to content
-      </a>
+    <TopbarContext.Provider value={slots}>
+      <div className="flex h-dvh bg-background">
+        <a
+          href="#office-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-md"
+        >
+          Skip to content
+        </a>
 
-      <header className="shrink-0 border-b bg-card">
-        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 md:px-8">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1" aria-label="Ciuna Office, go to dashboard">
-            <BrandLogo size="sm" />
-            <span className="text-sm font-medium text-primary">Office</span>
-          </Link>
+        {sidebarOpen ? <div className="fixed inset-0 z-40 bg-ink/55 lg:hidden" onClick={close} aria-hidden /> : null}
 
-          <AreaNav groups={groups} activeKey={current?.group.key ?? null} dashboardActive={dashboardActive} />
+        <div
+          id="office-sidebar"
+          className={cn(
+            "fixed inset-y-0 left-0 z-50 flex w-[232px] flex-col border-r bg-sidebar transition-transform duration-300 ease-in-out",
+            sidebarOpen ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0",
+          )}
+        >
+          <div className="flex shrink-0 items-start justify-between px-6 pb-2 pt-4">
+            <Link href="/dashboard" className={cn("rounded-md", FOCUS)} aria-label="Ciuna Office, go to dashboard">
+              <BrandLogo size="md" />
+              <span className="mt-1 block text-xs font-medium text-muted-foreground">Office</span>
+            </Link>
+            <Button variant="ghost" size="icon" className="-mr-3 lg:hidden" onClick={close} aria-label="Close menu">
+              <X className="h-5 w-5" aria-hidden />
+            </Button>
+          </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4" aria-label="Office">
+            {groups.map(({ group, items }, i) => (
+              <section key={group.key} data-nav-group={group.key} aria-labelledby={`nav-${group.key}`} className="flex flex-col gap-0.5">
+                <h2 id={`nav-${group.key}`} className={HEADING}>{group.name}</h2>
+                {i === 0 ? <NavRow href="/dashboard" name="Dashboard" icon={LayoutDashboard} on={dashboardActive} onNavigate={close} /> : null}
+                {items.map((item) => (
+                  <NavRow key={item.href} href={item.href} name={item.name} icon={item.icon} queue={item.queue} on={active?.href === item.href} onNavigate={close} />
+                ))}
+              </section>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden lg:ml-[232px]">
+          <header className="flex shrink-0 items-center gap-3 px-4 pb-1 pt-4 md:px-8 lg:pt-5">
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu" aria-expanded={sidebarOpen} aria-controls="office-sidebar">
+              <Menu className="h-5 w-5" aria-hidden />
+            </Button>
+            <div ref={setTitleSlot} className="hidden max-w-[360px] shrink-0 empty:hidden lg:mr-1 lg:block" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-10 items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+              className="hidden h-10 min-w-0 max-w-[420px] flex-1 items-center gap-2 rounded-xl border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
               aria-label="Search merchants, orders and payouts (Cmd or Ctrl K)"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="hidden xl:inline">Search</span>
-              <kbd className="rounded border bg-card px-1.5 text-xs">⌘K</kbd>
+              <span className="flex-1 truncate text-left">Jump to anything</span>
+              <kbd className="rounded-md border px-1.5 text-[11px]">⌘K</kbd>
             </button>
-            <Button variant="ghost" size="icon" className="h-10 w-10 md:hidden" aria-label="Search" onClick={() => setSearchOpen(true)}>
-              <Search className="h-5 w-5" aria-hidden />
-            </Button>
-
-            <div className="hidden lg:block">
+            <div className="ml-auto flex min-w-0 items-center gap-2">
+              <div ref={setActionsSlot} className="hidden items-center gap-2 lg:flex" />
+              <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Search" onClick={() => setSearchOpen(true)}>
+                <Search className="h-5 w-5" aria-hidden />
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-10 gap-2 px-2" aria-label="Account menu">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold text-primary-text" aria-hidden>{(who || "?").trim().charAt(0).toUpperCase()}</span>
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
-                  </Button>
+                  <button type="button" className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-full bg-refer-surface text-[13px] font-bold text-refer", FOCUS)} aria-label="Account menu">
+                    {(who || "?").trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase()}
+                  </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="space-y-1">
-                    <p className="truncate text-sm font-medium" title={who ?? undefined}>{who ?? "Signed in"}</p>
-                    <RoleChip role={perms.role} />
+                  <DropdownMenuLabel>
+                    <p className="truncate text-sm font-semibold" title={who ?? undefined}>{who ?? "Signed in"}</p>
+                    {perms.role ? <p className="text-xs font-normal text-muted-foreground" data-testid="role-chip">{ROLE_LABELS[perms.role] ?? perms.role}</p> : null}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => void handleLogout()} className="min-h-10 cursor-pointer">
@@ -312,22 +211,15 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+          </header>
 
-            <Button variant="ghost" size="icon" className="h-10 w-10 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} aria-controls="office-menu">
-              <Menu className="h-5 w-5" aria-hidden />
-            </Button>
-          </div>
+          <main id="office-main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
+            <div className="mx-auto w-full max-w-[1440px] px-4 py-4 md:px-8">{blocked ? <NoAccessPage role={perms.role} /> : children}</div>
+          </main>
         </div>
-        {current ? <SubNav group={current.group} items={current.items} pathname={pathname} /> : null}
-      </header>
-
-      <MenuPanel open={menuOpen} onClose={() => setMenuOpen(false)} groups={groups} pathname={pathname} who={who} role={perms.role} onLogout={() => void handleLogout()} />
-
-      <main id="office-main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">{blocked ? <NoAccessPage role={perms.role} /> : children}</div>
-      </main>
         <PendingApprovalNotice />
-      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
-    </div>
+        <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      </div>
+    </TopbarContext.Provider>
   )
 }

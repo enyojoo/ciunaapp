@@ -108,7 +108,7 @@ export default function CategoriesPage() {
         <Card className="overflow-hidden">
           <div className="max-h-[calc(100vh-20rem)] min-h-40 overflow-auto">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
                   <TableHead className="min-w-44">English name</TableHead>
                   <TableHead>Russian name</TableHead>

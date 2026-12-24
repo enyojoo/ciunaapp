@@ -67,7 +67,7 @@ h1, h2, h3, p { margin: 0; }
 .cn-field-msg { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
 .cn-field-msg.is-error { color: var(--destructive-text); }
 .cn-seg { display: flex; padding: 3px; background: var(--plate-quiet); border-radius: var(--radius-md); gap: 2px; }
-.cn-seg-i { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0 12px; }
+.cn-seg-i { flex: 1 0 auto; white-space: nowrap; min-height: 38px; border: 0; background: transparent; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0 12px; }
 .cn-seg-i.is-on { background: var(--plate); color: var(--ink); box-shadow: 0 1px 3px rgba(20,22,28,.12); }
 .cn-stepper { display: inline-flex; align-items: center; gap: 2px; background: var(--plate-quiet); border-radius: var(--radius-pill); padding: 3px; }
 .cn-stepper button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--plate); display: flex; align-items: center; justify-content: center; }

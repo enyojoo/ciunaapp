@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import { GeistSans } from "geist/font/sans"
-import { GeistMono } from "geist/font/mono"
+import localFont from "next/font/local"
 import { AuthProvider } from "@/lib/auth-context"
 import { ProtectedRouteWrapper } from "@/components/auth/protected-route-wrapper"
 import Script from "next/script"
@@ -9,6 +8,19 @@ import "./globals.css"
 // Smoke-test mode: NEXT_PUBLIC_OFFICE_MOCK=1 loads /dev-mock.js (fake admin session, empty API). Off everywhere else.
 const mock = process.env.NEXT_PUBLIC_OFFICE_MOCK === "1"
 const mockRef = mock ? (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co").replace(/^https?:\/\//, "").split(".")[0] : undefined
+
+/** Onest, the Ciuna typeface (Latin and Cyrillic), the same four weights as Seller and the app. */
+const onest = localFont({
+  src: [
+    { path: "./fonts/Onest_400Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Onest_500Medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/Onest_600SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/Onest_700Bold.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-onest",
+  display: "swap",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "sans-serif"],
+})
 
 export const metadata: Metadata = {
   title: "Ciuna Office",
@@ -31,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-supabase-ref={mockRef}>
       <head>{mock ? <Script src="/dev-mock.js" strategy="beforeInteractive" /> : null}</head>
-      <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <body className={`font-sans ${onest.variable}`} suppressHydrationWarning>
         <AuthProvider>
         <ProtectedRouteWrapper>{children}</ProtectedRouteWrapper>
       </AuthProvider>

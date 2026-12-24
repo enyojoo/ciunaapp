@@ -190,7 +190,7 @@ export default function CatalogReviewPage() {
               </>
             ) : (
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
                   <TableHead className="w-14"><span className="sr-only">Photo</span></TableHead>
                   <TableHead>Listing</TableHead>

@@ -145,7 +145,7 @@ export default function ReviewsPage() {
               </>
             ) : (
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
                   <TableHead>Merchant</TableHead>
                   <TableHead>Rating</TableHead>

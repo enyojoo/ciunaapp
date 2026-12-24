@@ -4,11 +4,12 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 
 ## December 24, 2026
 
+- **Office matches its design:** the theme, Onest font and controls are now the same as Seller, and the sidebar, top bar and dashboard follow the `OfficeDashboard` card. There is no region switcher yet (Office has no regions).
 - **Screens:** every page of the customer app, Seller (food, mart, expert) and Office at laptop, tablet and phone widths, taken from the running apps (`npm run design:screens`).
 
 ## December 23, 2026
 
-- **Office record pages:** the table is full width and a row opens the record in a sheet from the right (15 cards). The Office app does not do this yet.
+- **Office record pages:** the table is full width and a row opens the record in a sheet from the right (15 cards). The Office app does this since December 24.
 - **One design system.** The two folders became one `design-system/`. The older version was removed (it is in git history), and product decisions moved to `docs/product-decisions.md`.
 - **Same colours in the apps.** The token generator now reads this folder's `tokens.json`. The generated app files did not change.
 - **Sidebar** grouped into collapsible sections with sub-groups.

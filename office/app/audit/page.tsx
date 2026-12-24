@@ -165,7 +165,7 @@ export default function AuditPage() {
         <Card className="gap-0 overflow-hidden py-0">
           <div className="max-h-[calc(100vh-18rem)] overflow-auto">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-card">
+              <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
                   <TableHead>When</TableHead>
                   <TableHead>Actor</TableHead>

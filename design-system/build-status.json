@@ -372,7 +372,7 @@
    "card": "OfficeDashboard",
    "status": "partial",
    "code": "office/app/dashboard/page.tsx",
-   "note": "No region or period control, signed deltas or compliance alerts."
+   "note": "Matches the card, except the region switcher: Office has no regions."
   },
   {
    "card": "OfficeExperts",

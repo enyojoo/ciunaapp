@@ -137,7 +137,7 @@ export default function MerchantMoneyPage() {
               <CardContent className="p-0">
                 <div className="max-h-96 overflow-auto">
                   <Table>
-                    <TableHeader className="sticky top-0 z-10 bg-card">
+                    <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                       <TableRow><Th>Order</Th><Th>Fulfilled</Th><Th right>Items</Th><Th right>Delivery</Th><Th right>Ciuna fee</Th><Th right>Net</Th><Th>Status</Th></TableRow>
                     </TableHeader>
                     <TableBody>

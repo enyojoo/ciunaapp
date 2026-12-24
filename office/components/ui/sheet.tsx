@@ -55,7 +55,7 @@ export function Sheet({ open, onOpenChange, title, description, footer, size = "
             if (opener.current?.isConnected) opener.current.focus()
           }}
           className={cn(
-            "fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col border-l bg-background shadow-lg outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+            "fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col border-l bg-card shadow-sheet outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
             WIDTH[size],
           )}
         >
@@ -64,7 +64,7 @@ export function Sheet({ open, onOpenChange, title, description, footer, size = "
               <DialogPrimitive.Title className="break-words text-lg font-semibold leading-tight">{title}</DialogPrimitive.Title>
               {description ? <DialogPrimitive.Description className="break-words text-sm text-muted-foreground">{description}</DialogPrimitive.Description> : null}
             </div>
-            <DialogPrimitive.Close className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <DialogPrimitive.Close className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="size-4" aria-hidden />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
