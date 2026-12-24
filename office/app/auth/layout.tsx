@@ -1,6 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { BrandLogo } from "@ciuna/shared"
 
 export const metadata: Metadata = {
   title: "Sign in - Ciuna",
@@ -17,15 +15,8 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-12 bg-background overflow-y-auto">
-      <div className="flex-shrink-0 sm:mx-auto sm:w-full sm:max-w-md">
-        <Link href="/" className="flex justify-center">
-          <BrandLogo size="lg" className="h-7 sm:h-8" />
-        </Link>
-      </div>
-      <div className="mt-4 sm:mt-6 lg:mt-8 sm:mx-auto sm:w-full sm:max-w-md flex-shrink-0">
-        {children}
-      </div>
+    <div className="flex min-h-screen flex-col items-center justify-center overflow-y-auto bg-background px-4 py-8">
+      <main className="w-full max-w-[325px]">{children}</main>
     </div>
   )
 }

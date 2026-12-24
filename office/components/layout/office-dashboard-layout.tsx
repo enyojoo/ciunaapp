@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/office/empty-state"
 import { CommandPalette } from "@/components/office/command-palette"
 import { PendingApprovalNotice } from "@/components/office/pending-approval-notice"
 import { TopbarContext } from "@/components/office/topbar"
+import { RegionChip } from "@/components/office/region-chip"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { NAV_GROUPS, ROLE_LABELS, permissionForPath, type NavGroup, type NavItem } from "@/lib/office-nav"
 
@@ -190,6 +191,7 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
             </button>
             <div className="ml-auto flex min-w-0 items-center gap-2">
               <div ref={setActionsSlot} className="hidden items-center gap-2 lg:flex" />
+              <RegionChip />
               <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Search" onClick={() => setSearchOpen(true)}>
                 <Search className="h-5 w-5" aria-hidden />
               </Button>

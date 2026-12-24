@@ -2,6 +2,7 @@
 
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { PageHeader } from "@/components/office/page-header"
+import { RatesFeesTabs } from "@/components/finance/rates-fees-tabs"
 import { OfficeRatesPanel } from "@/components/settings/office-rates-panel"
 
 /** Currencies and exchange rates on their own page, so finance can reach them without the rest of Settings. */
@@ -9,7 +10,8 @@ export default function RatesPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Rates" description="Currencies, exchange rates, fees and limits for transfers." />
+        <PageHeader title="Rates and fees" description="Currencies, exchange rates, fees and limits for transfers." />
+        <RatesFeesTabs current="/rates" />
         <OfficeRatesPanel settingsBootComplete />
       </div>
     </OfficeDashboardLayout>

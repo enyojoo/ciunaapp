@@ -113,3 +113,14 @@ export function MerchantSearch({
     </div>
   )
 }
+
+/** A number tile from the Office design cards. */
+export function StatTile({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card p-4">
+      <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+      <p className="break-words text-[28px] font-bold leading-[34px] tabular-nums">{value}</p>
+      {note ? <p className="text-[13px] text-muted-foreground">{note}</p> : null}
+    </div>
+  )
+}

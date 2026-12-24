@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { Download, ScrollText, X } from "lucide-react"
+import { Calendar, Download, ScrollText, SlidersHorizontal, X } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,7 +16,7 @@ import { SavedViews, type ViewFilters } from "@/components/office/saved-views"
 import { officeFetch } from "@/lib/api-client"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
-import { DetailRow } from "@/components/finance/finance-ui"
+import { usePermissions } from "@/lib/permissions"
 import { ROLE_LABELS } from "@/lib/office-nav"
 
 const PAGE = 50
@@ -45,6 +45,42 @@ const FILTERS = [
 
 type Picked = { actor: Option | null; merchant: Option | null }
 
+/** "transaction.status_changed" reads as "Transaction status changed"; the stored code stays in the sheet. */
+const actionLabel = (a: string) => { const t = a.replace(/[._]+/g, " "); return t.charAt(0).toUpperCase() + t.slice(1) }
+const reasonOf = (d: Record<string, unknown> | null | undefined) => {
+  const r = d?.reason ?? d?.note
+  return typeof r === "string" ? r : ""
+}
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+const text = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v))
+const who = (e: Entry) => e.actor_name || e.actor_email || (e.actor_id ? e.actor_id.slice(0, 8) : e.actor_kind.charAt(0).toUpperCase() + e.actor_kind.slice(1))
+
+/** What the entry recorded, one row per field. Old and new values ("from"/"to", "before"/"after") read as "old → new". */
+function changesOf(details: Record<string, unknown> | null | undefined): Array<{ key: string; value: string }> {
+  const d = details ?? {}
+  const rows: Array<{ key: string; value: string }> = []
+  const used = new Set<string>()
+  if ("from" in d && "to" in d) {
+    rows.push({ key: "status" in d ? "status" : "value", value: `${text(d.from)} → ${text(d.to)}` })
+    used.add("from").add("to")
+  } else if ("before" in d && "after" in d) {
+    const { before, after } = d
+    if (isRecord(before) && isRecord(after)) {
+      for (const k of Object.keys(after)) {
+        if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) rows.push({ key: k, value: `${text(before[k])} → ${text(after[k])}` })
+      }
+    } else {
+      rows.push({ key: "value", value: `${text(before)} → ${text(after)}` })
+    }
+    used.add("before").add("after")
+  }
+  for (const [k, v] of Object.entries(d)) if (!used.has(k)) rows.push({ key: k, value: text(v) })
+  return rows
+}
+
+const CHIP = "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+const chip = (on: boolean) => `${CHIP} ${on ? "border-ink bg-ink text-white" : "border-border bg-card text-foreground hover:bg-muted"}`
+
 export default function AuditPage() {
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [picked, setPicked] = useState<Picked>({ actor: null, merchant: null })
@@ -59,6 +95,8 @@ export default function AuditPage() {
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Entry | null>(null)
   const shown = useLastValue(open)
+  const { me } = usePermissions()
+  const [showFilters, setShowFilters] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -122,16 +160,42 @@ export default function AuditPage() {
     } catch { setError("Export failed. Try again.") } finally { setExporting(false) }
   }
 
+  // the chips are ready-made filter sets on the same query the form uses
+  const today = new Date().toISOString().slice(0, 10)
+  const keys = Object.keys(applied)
+  const only = (want: Record<string, string>) => keys.length === Object.keys(want).length && Object.entries(want).every(([k, v]) => applied[k] === v)
+  const presets: Array<{ label: string; on: boolean; filters: ViewFilters }> = [
+    ...(me ? [{ label: "Mine", on: only({ actor_id: me.id }), filters: { actor_id: me.id, actor_name: me.name || me.email } }] : []),
+    { label: "Rates", on: only({ entity_type: "exchange_rates" }), filters: { entity_type: "exchange_rates" } },
+    { label: "Today", on: only({ from: today, to: today }), filters: { from: today, to: today } },
+  ]
+  const dirty = keys.length > 0 || Object.values(draft).some(Boolean) || Boolean(picked.actor || picked.merchant || from || to)
+  const changes = changesOf(shown?.details)
+
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
           title="Audit log"
-          description="Append-only record of admin, merchant and system actions."
           actions={<Button type="button" variant="outline" disabled={exporting} onClick={exportCsv}><Download aria-hidden />{exporting ? "Exporting…" : "Export CSV"}</Button>}
         />
 
-        <form className="flex flex-wrap items-end gap-x-3 gap-y-4" onSubmit={(e) => { e.preventDefault(); apply() }}>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick filters">
+          <button type="button" aria-pressed={keys.length === 0} className={chip(keys.length === 0)} onClick={clear}>All actions</button>
+          {presets.map((p) => (
+            <button key={p.label} type="button" aria-pressed={p.on} className={chip(p.on)} onClick={() => applyView(p.filters)}>
+              {p.label === "Today" ? <Calendar className="size-4" aria-hidden /> : null}{p.label}
+            </button>
+          ))}
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <Button type="button" variant="outline" aria-expanded={showFilters} aria-controls="audit-filters" onClick={() => setShowFilters((v) => !v)}>
+              <SlidersHorizontal aria-hidden />Filters{keys.length ? ` (${keys.length})` : ""}
+            </Button>
+            <SavedViews scope="audit" current={current()} onApply={applyView} />
+          </div>
+        </div>
+
+        <form id="audit-filters" className={`${showFilters ? "flex" : "hidden"} flex-wrap items-end gap-x-3 gap-y-4 rounded-2xl border bg-card p-4`} onSubmit={(e) => { e.preventDefault(); apply() }}>
           <EntityPicker label="Actor" value={picked.actor} onChange={(actor) => setPicked({ ...picked, actor })} search={searchActors} placeholder="Name or email" />
           <EntityPicker label="Merchant" value={picked.merchant} onChange={(merchant) => setPicked({ ...picked, merchant })} search={searchMerchants} placeholder="Business name" />
           {FILTERS.map((f) => (
@@ -149,10 +213,7 @@ export default function AuditPage() {
             <Input id="f-to" type="date" className="h-10 w-40" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <Button type="submit">Apply</Button>
-          {(Object.keys(applied).length > 0 || Object.values(draft).some(Boolean) || picked.actor || picked.merchant || from || to) && (
-            <Button type="button" variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>
-          )}
-          <SavedViews scope="audit" current={current()} onApply={applyView} />
+          {dirty && <Button type="button" variant="ghost" onClick={clear}><X aria-hidden />Clear</Button>}
         </form>
 
         {error && (
@@ -163,32 +224,35 @@ export default function AuditPage() {
         )}
 
         <Card className="gap-0 overflow-hidden py-0">
-          <div className="max-h-[calc(100vh-18rem)] overflow-auto">
+          <div className="max-h-[calc(100vh-16rem)] overflow-auto">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
-                  <TableHead>When</TableHead>
-                  <TableHead>Actor</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Who</TableHead>
                   <TableHead>Action</TableHead>
-                  <TableHead>Entity</TableHead>
-                  <TableHead>Merchant</TableHead>
+                  <TableHead>Object</TableHead>
+                  <TableHead>Reason</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading && entries.length === 0 && [0, 1, 2, 3, 4].map((i) => <TableRow key={i}><TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell></TableRow>)}
-                {!loading && entries.length === 0 && !error && <TableRow className="hover:bg-transparent"><TableCell colSpan={5}><EmptyState icon={ScrollText} title={Object.keys(applied).length ? "No entries match these filters" : "Nothing has been recorded yet"} hint={Object.keys(applied).length ? "Change or clear the filters to see more." : "Actions by admins, merchants and the system appear here."} /></TableCell></TableRow>}
+                {!loading && entries.length === 0 && !error && <TableRow className="hover:bg-transparent"><TableCell colSpan={5}><EmptyState icon={ScrollText} title={keys.length ? "No entries match these filters" : "Nothing has been recorded yet"} hint={keys.length ? "Change or clear the filters to see more." : "Actions by admins, merchants and the system appear here."} /></TableCell></TableRow>}
                 {entries.map((e) => (
-                  <RecordRow key={e.id} onOpen={() => setOpen(e)}>
-                    <TableCell className="whitespace-nowrap text-sm">{formatDateTime(e.created_at)}</TableCell>
+                  <RecordRow key={e.id} data-state={open?.id === e.id ? "selected" : undefined} onOpen={() => setOpen(e)}>
+                    <TableCell className="whitespace-nowrap text-sm tabular-nums">{formatDateTime(e.created_at)}</TableCell>
                     <TableCell className="text-sm">
-                      <span className="capitalize">{e.actor_kind}</span>{e.actor_role ? <span className="ml-1.5 inline-flex items-center rounded-full bg-primary-tint px-2 py-0.5 text-xs font-medium text-primary-text">{ROLE_LABELS[e.actor_role] ?? e.actor_role}</span> : null}
-                      {e.actor_name || e.actor_email ? (
-                        <div className="font-medium">{e.actor_name || e.actor_email}{e.actor_name && e.actor_email ? <span className="block text-xs font-normal text-muted-foreground">{e.actor_email}</span> : null}</div>
-                      ) : e.actor_id ? <div className="font-mono text-xs text-muted-foreground">{e.actor_id.slice(0, 8)}</div> : null}
+                      <div>{who(e)}</div>
+                      <div className="text-xs text-muted-foreground">{e.actor_role ? ROLE_LABELS[e.actor_role] ?? e.actor_role : <span className="capitalize">{e.actor_kind}</span>}</div>
                     </TableCell>
-                    <TableCell className="font-mono text-xs" title={e.action}>{e.action}</TableCell>
-                    <TableCell className="text-sm">{e.entity_type}{e.entity_id && <div className="font-mono text-xs text-muted-foreground">{e.entity_id.slice(0, 8)}</div>}</TableCell>
-                    <TableCell className="text-sm">{e.merchant_name ?? (e.merchant_id ? <span className="font-mono text-xs">{e.merchant_id.slice(0, 8)}</span> : "-")}</TableCell>
+                    <TableCell className="text-sm" title={e.action}>{actionLabel(e.action)}</TableCell>
+                    <TableCell className="text-sm">
+                      <div>{e.merchant_name ?? actionLabel(e.entity_type)}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {e.merchant_name ? `${actionLabel(e.entity_type)} ` : ""}{e.entity_id ? <span className="font-mono">{e.entity_id.slice(0, 8)}</span> : null}
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-[260px] truncate text-sm text-muted-foreground" title={reasonOf(e.details) || undefined}>{reasonOf(e.details) || "—"}</TableCell>
                   </RecordRow>
                 ))}
               </TableBody>
@@ -206,31 +270,47 @@ export default function AuditPage() {
       <Sheet
         open={Boolean(open)}
         onOpenChange={(o) => { if (!o) setOpen(null) }}
-        title={<span className="font-mono text-base">{shown?.action}</span>}
-        description={shown ? formatDateTime(shown.created_at) : undefined}
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {shown ? actionLabel(shown.action) : "Entry"}
+            <span className="rounded-full bg-neutral-surface px-2.5 py-0.5 text-xs font-medium text-neutral-text">Read only</span>
+          </span>
+        }
+        description={shown ? `${who(shown)} · ${formatDateTime(shown.created_at)}` : undefined}
       >
         {shown && (
-          <div className="space-y-4">
-            <dl className="divide-y">
-              <DetailRow label="Actor">
-                <span className="capitalize">{shown.actor_kind}</span>{shown.actor_role ? ` · ${ROLE_LABELS[shown.actor_role] ?? shown.actor_role}` : ""}
-                {shown.actor_name || shown.actor_email ? <div>{[shown.actor_name, shown.actor_email].filter(Boolean).join(" · ")}</div> : null}
-                {shown.actor_id ? <div className="font-mono text-xs text-muted-foreground">{shown.actor_id}</div> : null}
-              </DetailRow>
-              <DetailRow label="Entity">
-                {shown.entity_type}
-                {shown.entity_id ? <div className="font-mono text-xs text-muted-foreground">{shown.entity_id}</div> : null}
-              </DetailRow>
-              <DetailRow label="Merchant">
-                {shown.merchant_name ?? (shown.merchant_id ? null : "-")}
-                {shown.merchant_id ? <div className="font-mono text-xs text-muted-foreground">{shown.merchant_id}</div> : null}
-              </DetailRow>
-              <DetailRow label="Entry">{shown.id}</DetailRow>
-            </dl>
-            <div className="space-y-1">
-              <h3 className="text-sm font-medium text-muted-foreground">What changed</h3>
-              <pre className="overflow-auto rounded-md bg-muted p-3 text-xs" tabIndex={0} aria-label="Entry details">{JSON.stringify(shown.details, null, 2)}</pre>
+          <div className="space-y-5">
+            <div role="group" aria-label="Entry details">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Changes</h3>
+              {changes.length ? (
+                <dl className="divide-y">
+                  {changes.map((c, i) => (
+                    <div key={`${c.key}-${i}`} className="py-3">
+                      <dt className="break-words text-sm font-semibold">{c.key}</dt>
+                      <dd className="break-words text-sm text-muted-foreground">{c.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : <p className="py-3 text-sm text-muted-foreground">No field changes were recorded.</p>}
             </div>
+            <dl className="divide-y">
+              {[
+                ["Who", [who(shown), shown.actor_email && shown.actor_email !== who(shown) ? shown.actor_email : null, shown.actor_role ? ROLE_LABELS[shown.actor_role] ?? shown.actor_role : shown.actor_kind].filter(Boolean).join(" · "), shown.actor_id],
+                ["Object", actionLabel(shown.entity_type), shown.entity_id],
+                ["Merchant", shown.merchant_name ?? (shown.merchant_id ? "" : "-"), shown.merchant_id],
+                ["Action code", shown.action, null],
+                ["Entry", String(shown.id), null],
+              ].map(([label, value, id]) => (
+                <div key={label} className="flex items-start justify-between gap-4 py-3 text-sm">
+                  <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium">
+                    {value}
+                    {id ? <div className="break-all font-mono text-xs font-normal text-muted-foreground">{id}</div> : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-sm text-muted-foreground">Audit entries cannot be edited or deleted.</p>
           </div>
         )}
       </Sheet>

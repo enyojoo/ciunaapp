@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RatesFeesTabs } from "@/components/finance/rates-fees-tabs"
 import { NoticeBanner } from "@/components/finance/finance-ui"
 import { fapi } from "@/components/finance/finance-lib"
 import { RulesTab } from "@/components/finance/rules-tab"
@@ -46,7 +47,7 @@ export default function FeesPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Fees and commissions"
+          title="Rates and fees"
           description="What Ciuna takes from seller orders and payouts."
           actions={
             <Button asChild variant="outline" className="h-10">
@@ -54,6 +55,8 @@ export default function FeesPage() {
             </Button>
           }
         />
+
+        <RatesFeesTabs current="/fees" />
 
         {forbidden ? (
           <div className="rounded-lg border bg-card" role="alert">

@@ -13,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
-import { DetailRow } from "@/components/finance/finance-ui"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { formatDateTime } from "@/components/merchants/merchant-lib"
@@ -28,21 +27,17 @@ import { BookingSection, ChatSection, RefundSection } from "@/components/marketp
 import { DisputesView } from "@/components/marketplace/disputes-view"
 import { errorText, ERROR_TEXT } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
+import { OrderStatus, OrderTimeline, fulfilTone, payTone, pill, words } from "@/components/marketplace/order-summary"
+import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
 const QUEUES = ["all", "review", "acceptance", "fulfillment", "exceptions", "refunds", "overdue"]
 const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
-const words = (v: string) => cap(String(v).replace(/_/g, " "))
-/** Status pills always carry text, colour only supports it. */
-const pill = (tone: "success" | "warning" | "neutral" | "destructive") =>
-  cn(
-    "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-    tone === "success" && "bg-success-surface text-success-text",
-    tone === "warning" && "bg-warning-surface text-warning-text",
-    tone === "destructive" && "bg-destructive-surface text-destructive-text",
-    tone === "neutral" && "bg-neutral-surface text-neutral-text",
-  )
-const payTone = (v: string) => (v === "paid" ? "success" : v === "failed" ? "destructive" : "warning")
-const fulfilTone = (v: string) => (v === "fulfilled" ? "success" : v === "cancelled" ? "destructive" : "neutral")
-
+/** How the order was paid, from its successful attempt, or the latest one. */
+function paidWith(order: any): string {
+  const list: any[] = order.attempts || []
+  const attempt = list.find((a) => a.state === "succeeded") ?? list[list.length - 1]
+  if (!attempt?.rail) return "-"
+  return attempt.rail === "yookassa" ? "YooKassa" : words(attempt.rail)
+}
 /** Names for the pickup and delivery request events on the timeline. */
 const EVENT_LABEL: Record<string, string> = {
   ready: "Ready for pickup",
@@ -140,7 +135,6 @@ export default function MarketplaceOperations() {
       <div className="space-y-6">
         <PageHeader
           title="Marketplace operations"
-          description="Seller orders, delivery and pickup exceptions, and fulfilment settings for Food, Mart and Experts."
           actions={
             <Button variant="outline" onClick={() => void load()}>
               <RefreshCw className="size-4" aria-hidden />
@@ -226,11 +220,10 @@ export default function MarketplaceOperations() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Order</TableHead>
-                        <TableHead>Line</TableHead>
-                        <TableHead>Payment</TableHead>
-                        <TableHead>Fulfilment</TableHead>
-                        <TableHead>Way of receiving</TableHead>
-                        <TableHead>Exception</TableHead>
+                        <TableHead className="min-w-52">Store or item</TableHead>
+                        <TableHead>Customer</TableHead>
+                        <TableHead className="text-right">Total</TableHead>
+                        <TableHead>Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -238,21 +231,25 @@ export default function MarketplaceOperations() {
                         const sl = slotText(row.pickup_slot_start, row.pickup_slot_end, row.snapshot.pickupTimeZone)
                         return (
                           <RecordRow key={row.id} data-state={selected?.order?.id === row.id ? "selected" : undefined} onOpen={() => void select(row.id)}>
-                            <TableCell className="max-w-[18rem]">
+                            <TableCell className="whitespace-nowrap font-mono text-xs">{row.public_id}</TableCell>
+                            <TableCell className="max-w-[20rem]">
                               <div className="truncate font-medium" title={row.snapshot.title}>{row.snapshot.title}</div>
-                              <div className="font-mono text-xs text-muted-foreground">{row.public_id}</div>
+                              <div className="text-xs text-muted-foreground">
+                                <span className="capitalize">{row.line}</span> · {modeLabel(row.fulfillment_mode)}
+                                {sl ? ` · ${sl.day}, ${sl.time} (${sl.zone})` : ""}
+                              </div>
                             </TableCell>
-                            <TableCell className="capitalize">{row.line}</TableCell>
-                            <TableCell><span className={cn("whitespace-nowrap", pill(payTone(row.payment_state)))}>{words(row.payment_state)}</span></TableCell>
-                            <TableCell><span className={cn("whitespace-nowrap", pill(fulfilTone(row.fulfillment_state)))}>{words(row.fulfillment_state)}</span></TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
-                              {modeLabel(row.fulfillment_mode)}
-                              {sl ? <div className="text-xs">{sl.day}, {sl.time} ({sl.zone})</div> : null}
-                            </TableCell>
-                            <TableCell className="text-sm text-warning-text">
+                            <TableCell>{row.snapshot.contactName || <span className="text-muted-foreground">-</span>}</TableCell>
+                            <TableCell className="whitespace-nowrap text-right tabular-nums">{formatMoney(row.snapshot.totals?.total, row.snapshot.totals?.payCurrency)}</TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-1">
+                                <span className={pill(payTone(row.payment_state))}><span className="sr-only">Payment: </span>{words(row.payment_state)}</span>
+                                <span className={pill(fulfilTone(row.fulfillment_state))}><span className="sr-only">Fulfilment: </span>{words(row.fulfillment_state)}</span>
+                                {row.overdue_at && !["fulfilled", "cancelled"].includes(row.fulfillment_state) ? <span className={pill("destructive")}>Overdue</span> : null}
+                              </div>
                               {row.exception_reason ? (
-                                <span className="flex items-center gap-1.5"><AlertTriangle className="size-4 shrink-0" aria-hidden />{row.exception_reason}</span>
-                              ) : <span className="text-muted-foreground">-</span>}
+                                <span className="mt-1 flex items-center gap-1.5 text-xs text-warning-text"><AlertTriangle className="size-3.5 shrink-0" aria-hidden />{row.exception_reason}</span>
+                              ) : null}
                             </TableCell>
                           </RecordRow>
                         )
@@ -316,31 +313,31 @@ export default function MarketplaceOperations() {
       <Sheet
         open={!!selected?.order}
         onOpenChange={(v) => { if (!v) setSelected(null) }}
-        size="lg"
-        title={<span className="font-mono">{o?.public_id}</span>}
-        description={o ? <><span className="tabular-nums font-medium text-foreground">{formatMoney(o.snapshot.totals.total, o.snapshot.totals.payCurrency)}</span> · {modeLabel(o.fulfillment_mode)}</> : undefined}
+        size="md"
+        title={o ? <TitleWithStatus title={<span className="font-mono">{o.public_id}</span>} status={<OrderStatus order={o} />} /> : "Order"}
+        description={o ? <>{o.snapshot.title} · {modeLabel(o.fulfillment_mode)}</> : undefined}
         bodyClassName="space-y-5"
         footer={o ? (
           <>
                       {o.canCancel && (
-                        <Button variant="outline" className="border-destructive-text/40 text-destructive-text hover:bg-destructive-surface hover:text-destructive-text" disabled={busy} onClick={() => void action("cancel", { reason: note })}>
+                        <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => void action("cancel", { reason: note })}>
                           Cancel / reject order
                         </Button>
                       )}
                       {o.fulfillment_state === "cancelled" && (
-                        <Button disabled={busy} variant="outline" onClick={() => void action("restock")}>Restore returned stock</Button>
+                        <Button className={BLOCK} disabled={busy} variant="outline" onClick={() => void action("restock")}>Restore returned stock</Button>
                       )}
                       {o.exception_reason === "LATE_PAYMENT" && (
-                        <Button disabled={busy} onClick={() => void action("reacquire")}>Reacquire availability</Button>
+                        <Button className={BLOCK} disabled={busy} onClick={() => void action("reacquire")}>Reacquire availability</Button>
                       )}
                       {o.payment_state === "paid" && o.fulfillment_state === "awaiting_acceptance" && (
-                        <Button disabled={busy || !!o.exception_reason} onClick={() => void action("accept")}>Accept order</Button>
+                        <Button className={BLOCK} disabled={busy || !!o.exception_reason} onClick={() => void action("accept")}>Accept order</Button>
                       )}
                       {o.fulfillment_state === "accepted" && o.line !== "experts" && (
-                        <Button disabled={busy} onClick={() => void action("start")}>Start fulfilment</Button>
+                        <Button className={BLOCK} disabled={busy} onClick={() => void action("start")}>Start fulfilment</Button>
                       )}
                       {["accepted", "in_progress"].includes(o.fulfillment_state) && o.line !== "experts" && (
-                        <Button disabled={busy || !note || (o.fulfillment_mode === "digital" && !digital)} onClick={() => void action("fulfill")}>Mark fulfilled</Button>
+                        <Button className={BLOCK} disabled={busy || !note || (o.fulfillment_mode === "digital" && !digital)} onClick={() => void action("fulfill")}>Mark fulfilled</Button>
                       )}
           </>
         ) : null}
@@ -348,11 +345,14 @@ export default function MarketplaceOperations() {
         {o && (
           <>
             {error && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{error}</p>}
-            <dl className="divide-y">
-              <DetailRow label="Contact">{[o.snapshot.contactName, o.snapshot.contactPhone, o.snapshot.contactEmail].filter(Boolean).join(" · ") || "-"}</DetailRow>
-              {o.snapshot.note ? <DetailRow label="Buyer note"><span className="whitespace-pre-wrap">{o.snapshot.note}</span></DetailRow> : null}
-              <DetailRow label="Owner">{o.owner_team}{o.assigned_to ? ` · ${o.assigned_to}` : ""}</DetailRow>
-            </dl>
+            <OrderTimeline order={o} />
+            <Group>
+              <Fact label="Paid with">{paidWith(o)}</Fact>
+              <Fact label="Total">{formatMoney(o.snapshot.totals.total, o.snapshot.totals.payCurrency)}</Fact>
+              <Fact label="Contact">{[o.snapshot.contactName, o.snapshot.contactPhone, o.snapshot.contactEmail].filter(Boolean).join(" · ")}</Fact>
+              {o.snapshot.note ? <Fact label="Buyer note"><span className="whitespace-pre-wrap">{o.snapshot.note}</span></Fact> : null}
+              <Fact label="Owner">{o.owner_team}{o.assigned_to ? ` · ${o.assigned_to}` : ""}</Fact>
+            </Group>
 
                   <OrderLogistics order={o} events={detail.order.events} />
 

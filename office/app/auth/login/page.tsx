@@ -4,7 +4,8 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { Loader2 } from "lucide-react"
+import { Loader2, Lock } from "lucide-react"
+import { BrandLogo } from "@ciuna/shared"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -91,13 +92,14 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="w-full max-w-md gap-5 py-8 shadow-sm">
-      <CardHeader className="space-y-1.5 px-6 sm:px-8">
-        <h1 className="text-2xl font-semibold leading-none tracking-tight">Sign in to Office</h1>
-        <CardDescription>Use your Ciuna Office admin email and password.</CardDescription>
+    <Card className="w-full gap-3 py-5">
+      <CardHeader className="gap-2">
+        <BrandLogo size="lg" className="h-7" />
+        <h1 className="sr-only">Sign in to Office</h1>
+        <CardDescription>Staff sign-in</CardDescription>
       </CardHeader>
-      <CardContent className="px-6 sm:px-8">
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
           {error && (
             <Alert variant="destructive" role="alert" className="border-0 bg-destructive-surface text-destructive-text">
               <AlertDescription className="text-destructive-text">{error}</AlertDescription>
@@ -105,14 +107,14 @@ export default function LoginPage() {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Work email</Label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@ciuna.com"
-              className="h-11"
+              placeholder="name@ciuna.com"
+              className="h-12"
               required
               disabled={isLoading}
               autoComplete="email"
@@ -122,20 +124,23 @@ export default function LoginPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
-            <Input
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
               id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="h-11"
+              className="h-12 pl-10"
               required
               disabled={isLoading}
               autoComplete="current-password"
-            />
+              />
+            </div>
           </div>
 
-          <Button type="submit" className="h-11 w-full" disabled={isLoading}>
+          <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {isLoading ? "Signing in…" : "Sign in"}
           </Button>

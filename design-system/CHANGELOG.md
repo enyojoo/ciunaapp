@@ -4,7 +4,8 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 
 ## December 24, 2026
 
-- **Office matches its design:** the theme, Onest font and controls are now the same as Seller, and the sidebar, top bar and dashboard follow the `OfficeDashboard` card. There is no region switcher yet (Office has no regions).
+- **Office pages rebuilt to their cards:** users, KYC, compliance, transactions and a full transfer page, merchants and their review, experts, catalog review, marketplace orders, payouts, rates and fees, limits, referrals, audit log, sign-in, hub services, reviews, payment methods, roles and support. Where a card shows something the server cannot do yet (holds, fraud flags, AML alerts, bulk payout approval, regions), it is left out.
+- **Office matches its design:** the theme, Onest font and controls are now the same as Seller, and the sidebar, top bar and dashboard follow the `OfficeDashboard` card. The top bar shows the region (Russia, the only one today), and the dashboard counts every transaction, with recent activity, customers and service lines.
 - **Screens:** every page of the customer app, Seller (food, mart, expert) and Office at laptop, tablet and phone widths, taken from the running apps (`npm run design:screens`).
 
 ## December 23, 2026

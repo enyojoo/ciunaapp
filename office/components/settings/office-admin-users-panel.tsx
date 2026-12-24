@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,15 +15,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { EmptyState } from "@/components/office/empty-state"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
-import { Plus, Trash2, Loader2, Users } from "lucide-react"
+import { Plus, Trash2, Loader2, Users, Check, Minus } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { useAuth } from "@/lib/auth-context"
 import { SUPER_ADMIN_ROLE } from "@/lib/admin-role"
+// The API's own role table, so the matrix cannot drift from what the server enforces. The file has no imports.
+import { ADMIN_ROLE_PERMISSIONS, type AdminPermission } from "../../../api/lib/admin-roles"
 
 const ASSIGNABLE_ROLES = ["support", "ops", "finance", "compliance", "admin", "super_admin"]
 
@@ -36,6 +38,32 @@ const ROLE_SUMMARY: Record<string, string> = {
   admin: "Everything except managing the Office team.",
   super_admin: "Everything, including the Office team and approval settings.",
 }
+
+/** Every server permission in words. A new permission in `api/lib/admin-roles.ts` fails the type check until it is named here. */
+const PERMISSION_LABELS: Record<AdminPermission, string> = {
+  "merchants.read": "View merchants",
+  "merchants.review": "Review merchants and moderate reviews",
+  "merchants.manage": "Manage merchants",
+  "listings.review": "Review listings",
+  "orders.manage": "Manage and refund orders",
+  "catalog.manage": "Manage the catalog",
+  "experts.manage": "Manage experts",
+  "users.read": "View users",
+  "users.manage": "Manage and block users",
+  "support.read": "View support requests",
+  "support.manage": "Reply to support requests",
+  "transactions.manage": "Manage transfers",
+  "rates.manage": "Change rates and payment methods",
+  "finance.manage": "Payouts and finance",
+  "fees.manage": "Change fees",
+  "kyb.manage": "Verification requirements",
+  "notifications.broadcast": "Send announcements",
+  "settings.manage": "Edit settings",
+  "audit.read": "View the audit log",
+  "roles.manage": "Manage the Office team",
+}
+
+const MATRIX_ROLES = ["ops", "support", "finance", "compliance", "admin", "super_admin"] as const
 
 export type AdminUserRow = {
   id: string
@@ -65,9 +93,17 @@ function formatAdminStatus(status: string | null): string {
   return status.charAt(0).toUpperCase() + status.slice(1)
 }
 
+function StaffStatus({ status }: { status: string | null }) {
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}`}>
+      {formatAdminStatus(status)}
+    </span>
+  )
+}
+
 function AdminUsersTableSkeleton() {
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
@@ -193,11 +229,12 @@ export function OfficeAdminUsersPanel({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Office administrators</CardTitle>
-        <CardDescription>People who can sign in to Office. The role decides what each can see and do.</CardDescription>
-        <CardAction>
+    <Tabs defaultValue="staff">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabsList aria-label="Roles view">
+          <TabsTrigger value="staff">Staff</TabsTrigger>
+          <TabsTrigger value="permissions">Permissions</TabsTrigger>
+        </TabsList>
           <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setFormError("") }}>
             <DialogTrigger asChild>
               <Button className="h-10" disabled={!settingsBootComplete}>
@@ -262,49 +299,35 @@ export function OfficeAdminUsersPanel({
               </div>
             </DialogContent>
           </Dialog>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <TabsContent value="staff">
+        <Card className="gap-0 overflow-hidden py-0">
+          <CardContent className="px-0">
         {panelError ? (
-          <p role="alert" className="mb-4 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{panelError}</p>
+          <p role="alert" className="m-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{panelError}</p>
         ) : null}
         {showSkeleton ? <AdminUsersTableSkeleton /> : null}
 
         {showTable ? (
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
+                  <TableHead>Staff</TableHead>
                   <TableHead>Role</TableHead>
+                  <TableHead>Email</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {adminUsers.map((r) => {
-                  const displayName = r.name?.trim() || "—"
-                  return (
-                  <RecordRow key={r.id} onOpen={() => { setPanelError(""); setOpenId(r.id) }}>
-                    <TableCell className="font-medium">{displayName}</TableCell>
+                {adminUsers.map((r) => (
+                  <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { setPanelError(""); setOpenId(r.id) }}>
+                    <TableCell className="font-medium">{r.name?.trim() || "—"}</TableCell>
+                    <TableCell>{formatAdminRole(r.role)}</TableCell>
                     <TableCell className="text-muted-foreground">{r.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={r.role === SUPER_ADMIN_ROLE ? "default" : "secondary"}>{formatAdminRole(r.role)}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        className={
-                          r.status === "active"
-                            ? "bg-success-surface text-success-text"
-                            : "bg-neutral-surface text-neutral-text"
-                        }
-                      >
-                        {formatAdminStatus(r.status)}
-                      </Badge>
-                    </TableCell>
+                    <TableCell><StaffStatus status={r.status} /></TableCell>
                   </RecordRow>
-                  )
-                })}
+                ))}
               </TableBody>
             </Table>
           </div>
@@ -313,12 +336,47 @@ export function OfficeAdminUsersPanel({
         {showEmpty ? (
           <EmptyState icon={Users} title="No admin users yet" hint="Invite someone to give them Office access." />
         ) : null}
-      </CardContent>
+          </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="permissions">
+        <Card className="gap-0 overflow-hidden py-0">
+          <CardContent className="px-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Permission</TableHead>
+                  {MATRIX_ROLES.map((x) => <TableHead key={x}>{formatAdminRole(x)}</TableHead>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(Object.keys(PERMISSION_LABELS) as AdminPermission[]).map((p) => (
+                  <TableRow key={p}>
+                    <TableCell className="min-w-[180px] font-medium">{PERMISSION_LABELS[p]}</TableCell>
+                    {MATRIX_ROLES.map((x) => (
+                      <TableCell key={x}>
+                        {ADMIN_ROLE_PERMISSIONS[x].has(p)
+                          ? <Check className="size-4 text-success-text" role="img" aria-label="Allowed" aria-hidden={false} />
+                          : <Minus className="size-4 text-muted-foreground" role="img" aria-label="Not allowed" aria-hidden={false} />}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
       <Sheet
         open={!!openRow}
         onOpenChange={(o) => { if (!o) setOpenId(null) }}
-        title={shown?.name?.trim() || shown?.email || "Administrator"}
-        description={shown?.email}
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {shown?.name?.trim() || shown?.email || "Administrator"}
+            {shown ? <StaffStatus status={shown.status} /> : null}
+          </span>
+        }
+        description={shown ? `${shown.email}${shown.created_at ? ` · added ${new Date(shown.created_at).toLocaleDateString()}` : ""}` : undefined}
         bodyClassName="space-y-4"
         footer={shown?.status === "active" ? (
           <Button
@@ -336,13 +394,11 @@ export function OfficeAdminUsersPanel({
           <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{panelError}</p>
         ) : null}
         {shown ? (
-          <dl className="grid grid-cols-[8rem_1fr] items-center gap-x-4 gap-y-3 text-sm">
-            <dt className="text-muted-foreground">Status</dt>
-            <dd>{formatAdminStatus(shown.status)}</dd>
-            <dt className="text-muted-foreground">Role</dt>
-            <dd>
+          <dl className="grid grid-cols-[auto_1fr] items-start gap-x-4 border-b py-3 text-sm">
+            <dt className="py-2 font-semibold">Role</dt>
+            <dd className="flex justify-end text-right">
               {shown.status === "active" && shown.id !== user?.id ? (
-                <div className="flex max-w-xs flex-col gap-1.5">
+                <div className="flex max-w-xs flex-col items-end gap-1.5">
                   <select
                     aria-label={`Role for ${shown.email}`}
                     value={ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"}
@@ -359,7 +415,7 @@ export function OfficeAdminUsersPanel({
                   <p className="text-xs text-muted-foreground">{ROLE_SUMMARY[ASSIGNABLE_ROLES.includes(shown.role) ? shown.role : "ops"]}</p>
                 </div>
               ) : (
-                formatAdminRole(shown.role)
+                <span className="py-2">{formatAdminRole(shown.role)}</span>
               )}
             </dd>
           </dl>
@@ -388,6 +444,6 @@ export function OfficeAdminUsersPanel({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </Tabs>
   )
 }

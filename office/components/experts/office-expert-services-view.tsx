@@ -20,6 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { ExpertServiceScheduleEditor } from "@/components/experts/expert-service-schedule-editor"
+import { ExpertsTabs } from "@/components/experts/experts-tabs"
 import { officeFetch } from "@/lib/api-client"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { formatCurrencySymbolOnly } from "@/utils/currency"
@@ -265,8 +266,7 @@ export function OfficeExpertServicesView() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Expert services"
-          description="What each expert offers, how it is priced and when it can be booked."
+          title="Experts"
           actions={
             <>
               <Button variant="outline" className="h-10" onClick={() => void loadServices()} disabled={loading}>
@@ -277,6 +277,8 @@ export function OfficeExpertServicesView() {
           }
         />
 
+        <ExpertsTabs />
+
         {loadError ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{loadError}</span>
@@ -284,7 +286,7 @@ export function OfficeExpertServicesView() {
           </div>
         ) : null}
 
-        <Card className="overflow-hidden">
+        <Card className="gap-0 overflow-hidden py-0">
           {loading ? (
             <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading services">
               <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
@@ -302,34 +304,28 @@ export function OfficeExpertServicesView() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-44">Expert</TableHead>
                   <TableHead className="min-w-40">Service</TableHead>
+                  <TableHead className="min-w-40">Expert</TableHead>
                   <TableHead>Fulfillment</TableHead>
-                  <TableHead>Pricing</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
                   <TableHead>Availability</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {services.map((s) => (
-                  <RecordRow key={s.id} onOpen={() => openEdit(s)}>
-                    <TableCell className="font-medium">
+                  <RecordRow key={s.id} data-state={dialogOpen && activeServiceId === s.id ? "selected" : undefined} onOpen={() => openEdit(s)}>
+                    <TableCell className="font-medium" title={s.title}>{s.title}</TableCell>
+                    <TableCell>
                       {s.expert_profile?.display_name ?? "-"}
                       {s.expert_profile?.slug ? (
                         <span className="ml-2 font-mono text-xs text-muted-foreground">/{s.expert_profile.slug}</span>
                       ) : null}
                     </TableCell>
-                    <TableCell title={s.title}>{s.title}</TableCell>
                     <TableCell className="whitespace-nowrap text-sm capitalize text-muted-foreground">
                       {(s.fulfillment_type || "online").replace("_", " ")}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-sm tabular-nums">{pricingSummary(s)}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {s.is_published ? <Pill className="bg-success-surface text-success-text">Published</Pill> : <Pill className="bg-neutral-surface text-neutral-text">Draft</Pill>}
-                        {s.pricing_type === "quote" ? <Pill className="bg-neutral-surface text-neutral-text">Not bookable online</Pill> : null}
-                      </div>
-                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right text-sm tabular-nums">{pricingSummary(s)}</TableCell>
                     <TableCell>
                       {s.is_published && s.pricing_type !== "quote" && (s.upcoming_slots ?? 0) === 0 ? (
                         <Pill className="bg-destructive-surface text-destructive-text">No slots</Pill>
@@ -338,6 +334,12 @@ export function OfficeExpertServicesView() {
                           {s.upcoming_slots ?? 0} upcoming
                         </span>
                       )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {s.is_published ? <Pill className="bg-success-surface text-success-text">Published</Pill> : <Pill className="bg-neutral-surface text-neutral-text">Draft</Pill>}
+                        {s.pricing_type === "quote" ? <Pill className="bg-neutral-surface text-neutral-text">Not bookable online</Pill> : null}
+                      </div>
                     </TableCell>
                   </RecordRow>
                 ))}

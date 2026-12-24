@@ -12,6 +12,10 @@ import { Badge } from "@/components/ui/badge"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import Link from "next/link"
+import { usePermissions } from "@/lib/permissions"
+import { StatTile } from "@/components/finance/finance-ui"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Search, User, Mail, ArrowLeft, ChevronRight, Gift, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { formatCurrency } from "@/utils/currency"
@@ -19,6 +23,7 @@ import { useOfficeData } from "@/hooks/use-office-data"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
 
 const REFERRAL_PAYOUT_PREFIX = "REFERRAL_PAYOUT:"
+const INVITES_PAGE = 50
 
 const REFERRAL_REWARD_TYPE_LABEL: Record<string, string> = {
   threshold_unlock: "Threshold",
@@ -64,6 +69,12 @@ interface RefereeDetail {
 
 export default function OfficeReferralsPage() {
   const { data, loading } = useOfficeData()
+  const { can } = usePermissions()
+  const [view, setView] = useState("referrals")
+  const [shownInvites, setShownInvites] = useState(INVITES_PAGE)
+  const [refereeRewards, setRefereeRewards] = useState<Map<string, { amount: number; currency: string }>>(new Map())
+  /** Invited users with a completed send; null until known. */
+  const [senders, setSenders] = useState<Set<string> | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [rewardTotals, setRewardTotals] = useState<Map<string, { policy: number; currency: string }>>(new Map())
   const [selectedReferrer, setSelectedReferrer] = useState<ReferrerRow | null>(null)
@@ -76,7 +87,7 @@ export default function OfficeReferralsPage() {
 
   useEffect(() => {
     const loadRewards = async () => {
-      const { data: rows } = await supabase.from("referral_rewards").select("referrer_user_id, amount_policy_currency, policy_currency")
+      const { data: rows } = await supabase.from("referral_rewards").select("referrer_user_id, referee_user_id, amount_policy_currency, policy_currency")
       const map = new Map<string, { policy: number; currency: string }>()
       for (const r of rows || []) {
         const id = r.referrer_user_id as string
@@ -85,6 +96,14 @@ export default function OfficeReferralsPage() {
         map.set(id, prev)
       }
       setRewardTotals(map)
+      const byReferee = new Map<string, { amount: number; currency: string }>()
+      for (const r of rows || []) {
+        const id = r.referee_user_id as string
+        const prev = byReferee.get(id) || { amount: 0, currency: (r.policy_currency as string) || "USD" }
+        prev.amount += Number(r.amount_policy_currency || 0)
+        byReferee.set(id, prev)
+      }
+      setRefereeRewards(byReferee)
     }
     loadRewards()
   }, [])
@@ -142,6 +161,52 @@ export default function OfficeReferralsPage() {
     const name = `${r.first_name} ${r.last_name}`.toLowerCase()
     return name.includes(q) || r.email.toLowerCase().includes(q) || (r.referral_slug || "").toLowerCase().includes(q)
   })
+
+  // one row per invited account, newest first (the store lists users that way)
+  const invites = useMemo(() => {
+    const users: any[] = data?.users || []
+    const byId = new Map(users.map((u) => [u.id, u]))
+    return users.filter((u) => u.referred_by_user_id).map((u) => ({ friend: u, inviter: byId.get(u.referred_by_user_id) }))
+  }, [data?.users])
+
+  useEffect(() => {
+    let stale = false
+    const ids: string[] = invites.map((i) => i.friend.id)
+    const load = async () => {
+      const found = new Set<string>()
+      for (let at = 0; at < ids.length; at += 100) {
+        for (let from = 0; ; from += 1000) {
+          const { data: txs, error } = await supabase
+            .from("transactions")
+            .select("user_id, reference")
+            .in("user_id", ids.slice(at, at + 100))
+            .eq("status", "completed")
+            .range(from, from + 999)
+          if (error) return
+          for (const t of txs || []) if (!(t.reference as string | undefined)?.startsWith(REFERRAL_PAYOUT_PREFIX)) found.add(t.user_id as string)
+          if ((txs || []).length < 1000) break
+        }
+      }
+      if (!stale) setSenders(found)
+    }
+    void load()
+    return () => { stale = true }
+  }, [invites])
+
+  const sent = (friend: any) => Boolean(friend.referral_first_qualifying_completed_at) || refereeRewards.has(friend.id) || Boolean(senders?.has(friend.id))
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()
+  const invitedThisMonth = invites.filter((i) => new Date(i.friend.created_at).getTime() >= monthStart).length
+  const fullName = (u: any) => (u ? `${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email : "-")
+  const q = searchTerm.toLowerCase()
+  const matchedInvites = q
+    ? invites.filter(({ friend, inviter }) => [fullName(friend), friend.email, fullName(inviter), inviter?.email, inviter?.referral_slug].some((v) => String(v || "").toLowerCase().includes(q)))
+    : invites
+  const openReferrer = (id: string) => {
+    const row = referrers.find((r) => r.id === id)
+    if (!row) return
+    void loadReferrerDetail(row)
+    setReferrerDialogOpen(true)
+  }
 
   const formatTs = (dateString: string) => {
     const date = new Date(dateString)
@@ -236,7 +301,23 @@ export default function OfficeReferralsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Referrals" description="Users who have invited at least one account, with the rewards they earned." />
+        <PageHeader
+          title="Referrals"
+          description="Who invited whom, and the rewards earned."
+          actions={can("settings.manage") ? <Button asChild><Link href="/settings?tab=referrals">Edit rules</Link></Button> : null}
+        />
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(2,minmax(0,max-content))]">
+          <StatTile label="Invited this month" value={invitedThisMonth} />
+          <StatTile label="Converted" value={senders ? invites.filter((i) => sent(i.friend)).length : "-"} note="Invited accounts with a completed transfer, all time" />
+        </div>
+
+        <Tabs value={view} onValueChange={setView}>
+          <TabsList>
+            <TabsTrigger value="referrals">Referrals</TabsTrigger>
+            <TabsTrigger value="referrers">Referrers</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-80">
@@ -248,7 +329,53 @@ export default function OfficeReferralsPage() {
           )}
         </div>
 
-        <Card className="overflow-hidden">
+        {view === "referrals" && (
+          <Card className="gap-0 overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-40">Inviter</TableHead>
+                  <TableHead className="min-w-40">Friend</TableHead>
+                  <TableHead>Event</TableHead>
+                  <TableHead className="text-right">Reward</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {matchedInvites.length === 0 ? (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={5} className="p-0">
+                      <EmptyState icon={Gift} title={searchTerm ? "No referrals match your search" : "No referrals yet"} hint={searchTerm ? "Try a different name, email or slug." : "Invited accounts appear here."} />
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  matchedInvites.slice(0, shownInvites).map(({ friend, inviter }) => {
+                    const reward = refereeRewards.get(friend.id)
+                    return (
+                      <RecordRow key={friend.id} onOpen={() => openReferrer(friend.referred_by_user_id)}>
+                        <TableCell className="font-medium">{fullName(inviter)}</TableCell>
+                        <TableCell>{fullName(friend)}</TableCell>
+                        <TableCell className="whitespace-nowrap">{sent(friend) ? "First transfer" : "Joined"}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">{reward ? formatCurrency(reward.amount, reward.currency) : "-"}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={reward ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-warning-surface text-warning-text"}>{reward ? "Rewarded" : "Pending"}</Badge>
+                        </TableCell>
+                      </RecordRow>
+                    )
+                  })
+                )}
+              </TableBody>
+            </Table>
+            {matchedInvites.length > shownInvites && (
+              <div className="border-t p-3 text-center">
+                <Button variant="outline" onClick={() => setShownInvites((n) => n + INVITES_PAGE)}>Show more</Button>
+              </div>
+            )}
+          </Card>
+        )}
+
+        {view === "referrers" && (
+        <Card className="gap-0 overflow-hidden py-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -297,6 +424,7 @@ export default function OfficeReferralsPage() {
             <p className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">{filtered.length} {filtered.length === 1 ? "referrer" : "referrers"}</p>
           )}
         </Card>
+        )}
 
         <Sheet
           open={referrerDialogOpen}

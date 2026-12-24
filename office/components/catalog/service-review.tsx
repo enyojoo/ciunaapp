@@ -15,6 +15,8 @@ import { RelativeAge } from "@/components/merchants/relative-age"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { formatMoney } from "@/components/finance/finance-lib"
 import { DecisionFields, useReasons } from "@/components/catalog/decision-fields"
+import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { cn } from "@/lib/utils"
 import { refreshQueues } from "@/lib/office-queues"
 
 const PAGE = 50
@@ -86,6 +88,7 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
   }
 
   const s = shown
+  const waiting = tab === "pending" || !!rows?.some((r) => r.review_status === "pending")
   return (
     <div className="space-y-4">
       <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0); setRows(null) }}>
@@ -112,24 +115,23 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Service</TableHead>
+                <TableHead className="min-w-52">Service</TableHead>
+                <TableHead>Expert</TableHead>
                 <TableHead className="text-right">Price</TableHead>
-                <TableHead>Delivered</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Waiting</TableHead>
+                {waiting ? <TableHead>Waiting</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((r) => (
-                <RecordRow key={r.id} onOpen={() => { reset(); setDecideError(null); setOpenId(r.id) }}>
+                <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { reset(); setDecideError(null); setOpenId(r.id) }}>
                   <TableCell className="max-w-[22rem]">
                     <div className="truncate font-medium" title={r.title}>{r.title}</div>
-                    <div className="truncate text-xs text-muted-foreground">{expertOf(r)}</div>
                   </TableCell>
+                  <TableCell>{expertOf(r)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{priceOf(r)}</TableCell>
-                  <TableCell className="capitalize text-muted-foreground">{r.fulfillment_type?.replace(/_/g, " ") || "-"}</TableCell>
                   <TableCell><MerchantStatusBadge status={statusOf(r)} /></TableCell>
-                  <TableCell>{r.review_status === "pending" ? <RelativeAge iso={r.updated_at} /> : <span className="text-muted-foreground">-</span>}</TableCell>
+                  {waiting ? <TableCell>{r.review_status === "pending" ? <RelativeAge iso={r.updated_at} /> : <span className="text-muted-foreground">-</span>}</TableCell> : null}
                 </RecordRow>
               ))}
             </TableBody>
@@ -149,17 +151,17 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
       <Sheet
         open={!!open}
         onOpenChange={(o) => { if (!o) setOpenId(null) }}
-        size="lg"
-        title={s?.title ?? "Service"}
+        size="md"
+        title={s ? <TitleWithStatus title={s.title} status={<MerchantStatusBadge status={statusOf(s)} />} /> : "Service"}
         description={s ? expertOf(s) : undefined}
         bodyClassName="space-y-4"
         footer={s && canReview ? (
           <>
             {s.review_status !== "rejected" ? (
-              <Button variant="destructive" disabled={busy || !ready} onClick={() => void decide("reject")}>{s.review_status === "approved" ? "Take down" : "Reject"}</Button>
+              <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy || !ready} onClick={() => void decide("reject")}>{s.review_status === "approved" ? "Take down" : "Reject"}</Button>
             ) : null}
             {s.review_status !== "approved" ? (
-              <Button disabled={busy} onClick={() => void decide("approve")}>{s.review_status === "rejected" ? "Approve again" : "Approve"}</Button>
+              <Button className={BLOCK} disabled={busy} onClick={() => void decide("approve")}>{s.review_status === "rejected" ? "Approve again" : "Approve"}</Button>
             ) : null}
           </>
         ) : null}
@@ -167,15 +169,14 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
         {s ? (
           <>
             {decideError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{decideError}</p> : null}
-            <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">Status</dt><dd><MerchantStatusBadge status={statusOf(s)} /></dd>
-              <dt className="text-muted-foreground">Price</dt><dd className="tabular-nums">{priceOf(s)}{s.package_label ? ` · ${s.package_label}` : ""}</dd>
-              <dt className="text-muted-foreground">Duration</dt><dd>{s.default_duration_minutes ? `${s.default_duration_minutes} minutes` : "-"}</dd>
-              <dt className="text-muted-foreground">Delivered</dt><dd className="capitalize">{s.fulfillment_type?.replace(/_/g, " ") || "-"}</dd>
-              <dt className="text-muted-foreground">Published</dt><dd>{s.is_published ? "Yes" : "No"}{s.expert && !s.expert.is_published ? " (the expert profile is not published)" : ""}</dd>
-              <dt className="text-muted-foreground">Description</dt><dd className="whitespace-pre-wrap">{s.short_description || "-"}</dd>
-              {s.review_note ? (<><dt className="text-muted-foreground">Seller sees</dt><dd className="whitespace-pre-wrap">{s.review_note}</dd></>) : null}
-            </dl>
+            <Group>
+              <Fact label="Price">{priceOf(s)}{s.package_label ? ` · ${s.package_label}` : ""}</Fact>
+              <Fact label="Delivered"><span className="capitalize">{s.fulfillment_type?.replace(/_/g, " ") || "-"}</span></Fact>
+              <Fact label="Duration">{s.default_duration_minutes ? `${s.default_duration_minutes} minutes` : "-"}</Fact>
+              <Fact label="Published">{s.is_published ? "Yes" : "No"}{s.expert && !s.expert.is_published ? " (the expert profile is not published)" : ""}</Fact>
+            </Group>
+            <Group title="Description"><p className="whitespace-pre-wrap py-2 text-sm">{s.short_description || "-"}</p></Group>
+            {s.review_note ? <Group title="Seller sees"><p className="whitespace-pre-wrap py-2 text-sm">{s.review_note}</p></Group> : null}
             {!canReview ? (
               <p className="text-sm text-muted-foreground">Your role can view this service but not decide on it.</p>
             ) : s.review_status !== "rejected" ? (

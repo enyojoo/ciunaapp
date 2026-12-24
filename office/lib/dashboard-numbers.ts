@@ -18,7 +18,7 @@ function lineOf(tx: any): Line | null {
   return line.kind === "send" ? "Send" : line.kind === "experts" ? "Experts" : line.line === "food" ? "Food" : "Mart"
 }
 
-/** The dashboard's numbers, all from the transactions Office has loaded (the latest 200). Nothing is estimated. */
+/** The dashboard's numbers, from every transaction of the last 60 days (lib/dashboard-data). Nothing is estimated. */
 export function dashboardNumbers(transactions: any[], base: string, rates: any[], period: Period, now = new Date()) {
   const days = PERIODS.find((p) => p.key === period)!.days
   const startOfDay = (back: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back).getTime()
@@ -31,12 +31,8 @@ export function dashboardNumbers(transactions: any[], base: string, rates: any[]
   const before = startOfDay(2 * days - 1)
   const current = between(from, Infinity)
   const previous = between(before, from)
-  // Only 200 rows are loaded: if the oldest of them is newer than a window's start, that window is incomplete.
-  const oldest = transactions.length >= 200 ? Math.min(...transactions.map(at)) : 0
-  const partial = oldest > from
-  const comparable = oldest <= before
   const versus = period === "today" ? "vs yesterday" : `vs previous ${days} days`
-  const compare = (a: number, b: number) => ({ now: a, delta: comparable && b > 0 ? `${a >= b ? "+" : "−"}${Math.abs(Math.round(((a - b) / b) * 100))}% ${versus}` : null, down: a < b })
+  const compare = (a: number, b: number) => ({ now: a, delta: b > 0 ? `${a >= b ? "+" : "−"}${Math.abs(Math.round(((a - b) / b) * 100))}% ${versus}` : null, down: a < b })
   const count = (list: any[], orders: boolean) => list.filter((t) => (lineOf(t) === "Send") !== orders).length
 
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -53,7 +49,9 @@ export function dashboardNumbers(transactions: any[], base: string, rates: any[]
     orders: compare(count(current, true), count(previous, true)),
     days: week.map((d) => ({ key: d.key, label: d.label, volume: volume(d.list) })),
     shares: byLine.map((l) => ({ line: l.line, percent: total ? Math.round((l.volume / total) * 100) : 0 })),
-    partial,
-    loaded: transactions.length,
+    lines: LINES.map((line) => {
+      const list = current.filter((t) => lineOf(t) === line)
+      return { line, volume: volume(list), count: list.length }
+    }),
   }
 }

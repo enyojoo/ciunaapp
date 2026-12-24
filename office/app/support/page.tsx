@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/office/empty-state"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { api, formatDateTime, jsonBody } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
@@ -44,6 +43,17 @@ const STATUS_TONE: Record<Status, string> = {
   resolved: "bg-success-surface text-success-text",
 }
 const MAX = 4000
+const ASSIGNED = [
+  { value: "me", label: "Mine" },
+  { value: "none", label: "Unassigned" },
+  { value: "all", label: "All" },
+]
+const initials = (name: string) => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("")
+const age = (iso: string) => {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (m < 60) return `${m} min`
+  return m < 2880 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`
+}
 
 export default function SupportPage() {
   const { can } = usePermissions()
@@ -118,29 +128,21 @@ export default function SupportPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Support requests" description="Customers write from the app. Reply here; the customer sees it in My requests." />
+        <PageHeader title="Support requests" />
 
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <Tabs value={tab} onValueChange={setTab} className="max-w-full overflow-x-auto">
-            <TabsList>{TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}</TabsList>
-          </Tabs>
-          <div className="space-y-1">
-            <span className="block text-xs text-muted-foreground">Assigned</span>
-            <Select value={assigned} onValueChange={setAssigned}>
-              <SelectTrigger className="h-10 w-44" aria-label="Assigned"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Anyone</SelectItem>
-                <SelectItem value="me">Assigned to me</SelectItem>
-                <SelectItem value="none">Unassigned</SelectItem>
-              </SelectContent>
-            </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Assigned" className="flex flex-wrap gap-2">
+            {ASSIGNED.map((a) => (
+              <button key={a.value} type="button" aria-pressed={assigned === a.value} onClick={() => setAssigned(a.value)} className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${assigned === a.value ? "border-ink bg-ink text-white" : "border-border bg-card text-foreground hover:bg-muted"}`}>{a.label}</button>
+            ))}
           </div>
-          <div className="w-full space-y-1 sm:ml-auto sm:w-72">
-            <span className="block text-xs text-muted-foreground">Search</span>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input className="h-10 pl-9" placeholder="Subject or reference" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
+          <Select value={tab} onValueChange={setTab}>
+            <SelectTrigger className="h-10 w-52 sm:ml-auto" aria-label="Status"><SelectValue /></SelectTrigger>
+            <SelectContent>{TABS.map((t) => <SelectItem key={t.value} value={t.value}>{t.value === "all" ? "Any status" : t.label}</SelectItem>)}</SelectContent>
+          </Select>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input className="h-10 pl-9" placeholder="Subject or reference" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {(assigned !== "all" || search) && (
             <Button variant="ghost" className="h-10" onClick={() => { setAssigned("all"); setSearch("") }}><X aria-hidden />Clear</Button>
@@ -154,34 +156,37 @@ export default function SupportPage() {
           </div>
         )}
 
-        <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
           <Card className="gap-0 overflow-hidden py-0">
-            <div className="max-h-[calc(100vh-18rem)] min-h-40 divide-y overflow-auto">
+            <div className="max-h-[calc(100vh-17rem)] min-h-40 divide-y overflow-auto">
               {loading && rows.length === 0 && (
                 <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading requests">
                   {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
                 </div>
               )}
               {!loading && rows.length === 0 && !error && <EmptyState icon={Inbox} title="No requests match" hint="Try another tab or clear the filters." />}
-              {rows.map((row) => (
-                <button key={row.id} type="button" aria-current={selected === row.id ? "true" : undefined} onClick={() => setSelected(row.id)} className={`block w-full px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 ${selected === row.id ? "bg-muted" : ""}`}>
-                  <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate font-medium" title={row.subject}>{row.subject}</span>
-                    {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" role="img" aria-label="New message" />}
-                  </div>
-                  <div className="mt-0.5 truncate text-xs text-muted-foreground">{row.customer.name || row.customer.email || "Customer"} · {row.public_id} · {row.topic}</div>
-                  {row.last_message_preview && <div className="mt-1 truncate text-sm text-muted-foreground">{row.last_message_preview}</div>}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[row.status]}`}>{STATUS_LABEL[row.status]}</span>
-                    <span className="text-xs text-muted-foreground">{formatDateTime(row.last_message_at)}</span>
-                  </div>
-                </button>
-              ))}
+              {rows.map((row) => {
+                const name = row.customer.name || row.customer.email || "Customer"
+                return (
+                  <button key={row.id} type="button" aria-current={selected === row.id ? "true" : undefined} onClick={() => setSelected(row.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 ${selected === row.id ? "bg-muted" : ""}`}>
+                    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-bold text-primary-text">{initials(name)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate text-sm font-semibold" title={row.subject}>{row.subject}</span>
+                        {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" role="img" aria-label="New message" />}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground" title={formatDateTime(row.last_message_at)}>{name} · {age(row.last_message_at)}</span>
+                      {row.last_message_preview && <span className="block truncate text-xs text-muted-foreground">{row.last_message_preview}</span>}
+                    </span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[row.status]}`}>{row.status === "awaiting_customer" ? "Waiting" : STATUS_LABEL[row.status]}</span>
+                  </button>
+                )
+              })}
             </div>
             <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">{rows.length < total ? `Showing ${rows.length} of ${total} requests` : `${total} ${total === 1 ? "request" : "requests"}`}</div>
           </Card>
 
-          <Card className="flex min-h-[28rem] flex-col gap-0 py-0">
+          <Card className="flex min-h-[32rem] min-w-0 flex-col gap-0 py-0 lg:h-[calc(100vh-14rem)]">
             {!selected ? (
               <EmptyState className="m-auto" icon={MessageSquare} title="Pick a request" hint="Choose one from the list to read the conversation and reply." />
             ) : !r ? (
@@ -195,11 +200,13 @@ export default function SupportPage() {
             )
             ) : (
               <>
-                <div className="flex flex-wrap items-start gap-3 border-b p-4">
+                <div className="flex flex-wrap items-start gap-3 p-4 pb-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="break-words text-lg font-semibold">{r.subject}</h2>
-                    <p className="text-sm text-muted-foreground">{r.customer.name || "Customer"} {r.customer.email ? `· ${r.customer.email}` : ""} · {r.public_id} · {r.topic}</p>
-                    <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="break-words text-base font-semibold">{r.subject}</h2>
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                    </div>
+                    <p className="break-words text-xs text-muted-foreground">{r.customer.name || "Customer"} {r.customer.email ? `· ${r.customer.email}` : ""} · {r.public_id} · {r.topic}</p>
                   </div>
                   {canManage && (
                     <div className="flex flex-wrap gap-2">
@@ -208,12 +215,12 @@ export default function SupportPage() {
                     </div>
                   )}
                 </div>
-                <div className="max-h-[calc(100vh-30rem)] min-h-48 flex-1 space-y-3 overflow-auto p-4">
+                <div className="min-h-48 flex-1 space-y-3 overflow-auto p-4">
                   {thread!.messages.map((m) => m.sender_kind === "system" ? (
                     <p key={m.id} className="text-center text-xs font-medium text-muted-foreground">{m.body === "resolved" ? "Marked as resolved" : m.body} · {formatDateTime(m.created_at)}</p>
                   ) : (
                     <div key={m.id} className={`flex flex-col ${m.sender_kind === "agent" ? "items-end" : "items-start"}`}>
-                      <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{m.body}</div>
+                      <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-ink text-white" : "bg-muted"}`}>{m.body}</div>
                       {m.attachments?.length ? (
                         <div className="mt-1 flex flex-wrap gap-2">
                           {m.attachments.map((a) => (
@@ -231,12 +238,12 @@ export default function SupportPage() {
                 </div>
                 {threadError && <p className="mx-4 mb-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{threadError}</p>}
                 {canManage ? (
-                  <div className="space-y-2 border-t p-4">
-                    <Textarea rows={3} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span aria-live="polite" className={`text-xs ${over ? "font-semibold text-destructive-text" : "text-muted-foreground"}`}>{[...reply].length} / {MAX}</span>
-                      <Button disabled={busy || !reply.trim() || over} onClick={send}>Send reply</Button>
+                  <div className="space-y-1 p-4 pt-2">
+                    <div className="flex items-end gap-2">
+                      <Textarea rows={1} className="min-h-12 min-w-0 flex-1" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply" aria-label="Reply" />
+                      <Button size="lg" aria-label="Send reply" disabled={busy || !reply.trim() || over} onClick={send}>Send</Button>
                     </div>
+                    <span aria-live="polite" className={`block text-xs ${over ? "font-semibold text-destructive-text" : "text-muted-foreground"}`}>{[...reply].length} / {MAX}</span>
                   </div>
                 ) : (
                   <p className="border-t p-4 text-sm text-muted-foreground">Your role can read requests but not reply.</p>

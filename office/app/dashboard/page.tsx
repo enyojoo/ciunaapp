@@ -8,6 +8,9 @@ import { PageHeader } from "@/components/office/page-header"
 import { NeedsAction } from "@/components/dashboard/needs-action"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { useQueues } from "@/lib/office-queues"
+import { useDashboardData } from "@/lib/dashboard-data"
+import { Panel } from "@/components/office/panel"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency as formatMoney } from "@/utils/currency"
 import { dashboardNumbers, PERIODS, type Period } from "@/lib/dashboard-numbers"
 import { cn } from "@/lib/utils"
@@ -22,13 +25,17 @@ function Stat({ label, value, delta, down, alert }: { label: string; value: stri
   )
 }
 
-/** The OfficeDashboard card: period switch, four numbers, volume by line for seven days, and what needs attention. */
+/** The OfficeDashboard card: period switch, numbers, volume by line, what needs attention, recent activity and service lines. */
 export default function AdminDashboardPage() {
   const { data, loading, error } = useOfficeData()
   const { queues } = useQueues()
   const [period, setPeriod] = useState<Period>("today")
   const base: string = data?.baseCurrency || "NGN"
-  const n = useMemo(() => dashboardNumbers(data?.transactions ?? [], base, data?.exchangeRates ?? [], period), [data, base, period])
+  const full = useDashboardData()
+  const n = useMemo(() => dashboardNumbers(full.data?.transactions ?? [], base, data?.exchangeRates ?? [], period), [full.data, data, base, period])
+  const customers = full.data?.customers || data?.stats?.totalUsers || 0
+  const activity: any[] = data?.recentActivity ?? []
+  const lineTotal = n.lines.reduce((s, l) => s + l.volume, 0)
   const overSla = Object.values(queues).reduce((sum, q) => sum + (q && !q.unavailable ? q.over_sla ?? 0 : 0), 0)
   const max = Math.max(1, ...n.days.map((d) => d.volume))
 
@@ -52,28 +59,34 @@ export default function AdminDashboardPage() {
             <span>{error}</span>
             <Button variant="outline" size="sm" onClick={() => window.location.reload()}>Retry</Button>
           </p>
-        ) : loading && !data ? (
+        ) : full.error ? (
+          <p className="flex flex-wrap items-center gap-3 rounded-xl bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
+            <span>Could not load the dashboard numbers.</span>
+            <Button variant="outline" size="sm" onClick={full.reload}>Retry</Button>
+          </p>
+        ) : (loading && !data) || !full.data ? (
           <div className="space-y-4" aria-busy="true" aria-label="Loading the dashboard">
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[104px] rounded-2xl" />)}</div>
             <Skeleton className="h-72 rounded-2xl" />
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
               <Stat label={n.volumeLabel} value={formatMoney(n.volume.now, base)} delta={n.volume.delta} down={n.volume.down} />
               <Stat label="Transfers" value={n.transfers.now.toLocaleString()} delta={n.transfers.delta} down={n.transfers.down} />
               <Stat label="Orders" value={n.orders.now.toLocaleString()} delta={n.orders.delta} down={n.orders.down} />
+              <Stat label="Customers" value={customers.toLocaleString()} />
               <Stat label="Queues over SLA" value={String(overSla)} delta="Target 0" down={overSla > 0} alert={overSla > 0} />
             </div>
-            {n.partial ? <p className="text-[13px] text-muted-foreground">Counted from the latest {n.loaded} transactions, so this period may be incomplete.</p> : null}
-
             <div className="grid items-stretch gap-4 xl:grid-cols-[1.3fr_1fr]">
-              <section className="rounded-2xl border bg-card p-5">
+              <section className="flex flex-col rounded-2xl border bg-card p-5">
                 <h2 className="mb-4 text-base font-semibold">Volume by line · last 7 days</h2>
-                <ul className="flex h-40 items-end gap-2.5">
+                <ul className="flex min-h-40 flex-1 items-stretch gap-2.5">
                   {n.days.map((d, i) => (
-                    <li key={d.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${d.label}: ${formatMoney(d.volume, base)}`}>
-                      <span className={cn("w-full rounded-lg", i === n.days.length - 1 ? "bg-ink" : "bg-muted")} style={{ height: `${Math.max(4, (d.volume / max) * 100)}%` }} aria-hidden />
+                    <li key={d.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${d.label}: ${formatMoney(d.volume, base)}`}>
+                      <span className="relative w-full flex-1" aria-hidden>
+                        <span className={cn("absolute inset-x-0 bottom-0 rounded-lg", i === n.days.length - 1 ? "bg-ink" : "bg-muted")} style={{ height: `${Math.max(4, (d.volume / max) * 100)}%` }} />
+                      </span>
                       <span className="text-[11px] text-muted-foreground">{d.label}</span>
                       <span className="sr-only">{formatMoney(d.volume, base)}</span>
                     </li>
@@ -84,6 +97,53 @@ export default function AdminDashboardPage() {
                 </p>
               </section>
               <NeedsAction />
+            </div>
+
+            <div className="grid items-start gap-4 xl:grid-cols-[1.3fr_1fr]">
+              <Panel title="Recent activity">
+                {activity.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Transfers appear here as they happen.</p>
+                ) : (
+                  <ul className="divide-y">
+                    {activity.map((a: any) => (
+                      <li key={a.id} className="flex items-start justify-between gap-3 py-2.5">
+                        <span className="min-w-0">
+                          <span className="block break-words text-sm font-semibold">{a.message}</span>
+                          {a.user ? <span className="block truncate text-[13px] text-muted-foreground">{a.user}</span> : null}
+                        </span>
+                        <span className="shrink-0 text-right">
+                          {a.amount ? <span className="block text-sm font-semibold tabular-nums">{a.amount}</span> : null}
+                          <span className="block text-[13px] text-muted-foreground">{a.time}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+              <Panel title={period === "today" ? "Service lines · today" : `Service lines · ${PERIODS.find((p) => p.key === period)!.label}`}>
+                <div className="-mx-5">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Service</TableHead>
+                        <TableHead className="text-right">Volume</TableHead>
+                        <TableHead className="text-right">Share</TableHead>
+                        <TableHead className="text-right">Count</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {n.lines.map((l) => (
+                        <TableRow key={l.line}>
+                          <TableCell className="font-semibold">{l.line}</TableCell>
+                          <TableCell className="text-right tabular-nums">{formatMoney(l.volume, base)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{lineTotal ? Math.round((l.volume / lineTotal) * 100) : 0}%</TableCell>
+                          <TableCell className="text-right tabular-nums">{l.count}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </Panel>
             </div>
           </>
         )}

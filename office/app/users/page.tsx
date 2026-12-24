@@ -1,8 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
+import { ActionRow, Chips, Country, GroupTitle, Initials, Row, Rows, useCountryName } from "@/components/records/record-ui"
+import { api } from "@/components/merchants/merchant-lib"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,10 +22,11 @@ import {
   CheckCircle,
   Clock,
   Ban,
-  User,
-  Mail,
-  Phone,
+  Gauge,
+  Lock,
+  ShieldCheck,
   Users,
+  UserX,
   X,
 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -37,7 +40,6 @@ import { officeDataStore, calculateUserVolume } from "@/lib/office-data-store"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
 import { Label } from "@/components/ui/label"
 import { useAuth } from "@/lib/auth-context"
-import { cn } from "@/lib/utils"
 
 interface UserData {
   id: string
@@ -96,6 +98,65 @@ export default function AdminUsersPage() {
   const { can } = usePermissions()
   const canManage = can("users.manage")
   const [completedVolumesByUserId, setCompletedVolumesByUserId] = useState<Record<string, number>>({})
+
+  const countryName = useCountryName()
+  const [volume30, setVolume30] = useState<Map<string, any[]> | null>(null)
+  const [deletionIds, setDeletionIds] = useState<Set<string>>(new Set())
+  const [deletionsOnly, setDeletionsOnly] = useState(false)
+  const [limit, setLimit] = useState<{ currency: string; monthly_amount: number } | null>(null)
+  const opened = useRef(false)
+
+  // completed transactions of the last 30 days, all pages (the shared store only holds the latest 200)
+  useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    void (async () => {
+      const byUser = new Map<string, any[]>()
+      for (let from = 0; ; from += 1000) {
+        const { data: rows, error } = await supabase
+          .from("transactions")
+          .select("user_id, status, send_amount, send_currency, total_amount, reference, transaction_source")
+          .eq("status", "completed")
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .range(from, from + 999)
+        if (error) return console.error("Office users 30-day volume:", error)
+        for (const r of rows || []) byUser.set(r.user_id, [...(byUser.get(r.user_id) || []), r])
+        if ((rows?.length ?? 0) < 1000) break
+      }
+      if (!cancelled) setVolume30(byUser)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [data?.lastUpdated, user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+    void api<{ deletions: { user_id: string }[] }>("/api/admin/account-deletions").then((r) => {
+      if (r.ok) setDeletionIds(new Set((r.data.deletions || []).map((d) => d.user_id)))
+    })
+  }, [user?.id])
+
+  // the plan limit is readable by roles that manage settings; plans are not sold yet, so everyone is on Standard (level 1)
+  const canSettings = can("settings.manage")
+  useEffect(() => {
+    if (!canSettings) return
+    void api<{ limits: { level: number; currency: string; monthly_amount: number }[] }>("/api/admin/send-limits").then((r) => {
+      if (r.ok) setLimit(r.data.limits?.find((l) => Number(l.level) === 1) ?? null)
+    })
+  }, [canSettings])
+
+  // /users?user=<id> opens that record (used by links from a transaction)
+  useEffect(() => {
+    if (opened.current || !data?.users?.length) return
+    const id = new URLSearchParams(window.location.search).get("user")
+    const found = id ? data.users.find((u: any) => u.id === id) : null
+    if (!found) return
+    opened.current = true
+    handleUserSelect({ ...found, totalTransactions: 0, totalVolume: 0 })
+  })
 
   useEffect(() => {
     if (!data?.users?.length || !user?.id) return
@@ -318,10 +379,12 @@ export default function AdminUsersPage() {
         matchesVerification = kycStatus === "not_started"
       } else if (verificationFilter === "in_review") {
         matchesVerification = kycStatus === "under_review" || kycStatus === "in_review"
+      } else if (verificationFilter === "not_verified") {
+        matchesVerification = kycStatus !== "approved"
       }
     }
 
-    return matchesSearch && matchesStatus && matchesVerification
+    return matchesSearch && matchesStatus && matchesVerification && (!deletionsOnly || deletionIds.has(user.id))
   })
 
   const getStatusBadge = (status: string) => {
@@ -458,52 +521,54 @@ export default function AdminUsersPage() {
   const registrationStats = {
     totalUsers: data?.stats.totalUsers || 0,
     activeUsers: data?.stats.activeUsers || 0,
-    verifiedUsers: data?.stats.verifiedUsers || 0,
+    // ID approved, to match the KYC column (the store also counts a confirmed email)
+    verifiedUsers: (data?.users || []).filter((u: { kyc_status?: string }) => u.kyc_status === "approved").length,
     newThisWeek: (data?.users || []).filter(
       (u: UserData) => new Date(u.created_at).getTime() > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).getTime(),
     ).length,
   }
 
-  const filtersActive = searchTerm !== "" || statusFilter !== "all" || verificationFilter !== "all"
-  const clearFilters = () => { setSearchTerm(""); setStatusFilter("all"); setVerificationFilter("all") }
+  const filtersActive = searchTerm !== "" || statusFilter !== "all" || verificationFilter !== "all" || deletionsOnly
+  const clearFilters = () => { setSearchTerm(""); setStatusFilter("all"); setVerificationFilter("all"); setDeletionsOnly(false) }
   const allSelected = filteredUsers.length > 0 && filteredUsers.every((u: UserData) => selectedUsers.includes(u.id))
   const someSelected = selectedUsers.length > 0 && !allSelected
 
-  const stats: Array<{ label: string; value: number; note: string; icon: typeof User; tone: string }> = [
-    { label: "Total users", value: registrationStats.totalUsers, note: `+${registrationStats.newThisWeek} this week`, icon: User, tone: "text-primary-text" },
-    {
-      label: "Active users",
-      value: registrationStats.activeUsers,
-      note: `${registrationStats.totalUsers > 0 ? Math.round((registrationStats.activeUsers / registrationStats.totalUsers) * 100) : 0}% of total`,
-      icon: CheckCircle,
-      tone: "text-success-text",
-    },
-    {
-      label: "Verified users",
-      value: registrationStats.verifiedUsers,
-      note: `${registrationStats.totalUsers > 0 ? Math.round((registrationStats.verifiedUsers / registrationStats.totalUsers) * 100) : 0}% verified`,
-      icon: CheckCircle,
-      tone: "text-primary-text",
-    },
-    { label: "New this week", value: registrationStats.newThisWeek, note: "Last 7 days", icon: Users, tone: "text-primary-text" },
-  ]
+  const chip = deletionsOnly
+    ? statusFilter === "all" && verificationFilter === "all" ? "deletions" : null
+    : statusFilter === "all" && verificationFilter === "all" ? "all"
+    : statusFilter === "all" && verificationFilter === "verified" ? "verified"
+    : statusFilter === "all" && verificationFilter === "not_verified" ? "unverified"
+    : statusFilter === "suspended" && verificationFilter === "all" ? "blocked"
+    : null
+  const pickChip = (c: "all" | "verified" | "unverified" | "blocked" | "deletions") => {
+    setStatusFilter(c === "blocked" ? "suspended" : "all")
+    setVerificationFilter(c === "verified" ? "verified" : c === "unverified" ? "not_verified" : "all")
+    setDeletionsOnly(c === "deletions")
+  }
+
+  const volumeOf = (u: any) =>
+    volume30 ? formatCurrencyFromDB(calculateUserVolume(volume30.get(u.id) || [], u.base_currency || "NGN", data.exchangeRates || []), u.base_currency || "NGN") : "—"
 
   const txStatusClass = (status: string) =>
     status === "completed" ? "bg-success-surface text-success-text" : status === "processing" ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text"
 
-  const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
-    <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-sm text-muted-foreground">{k}</dt>
-      <dd className="min-w-0 break-words text-right text-sm">{children}</dd>
-    </div>
-  )
+  // same rule as the database's send_usage: Send transfers in the limit's currency since the Moscow month began
+  const msk = new Date(Date.now() + 3 * 3600_000)
+  const monthStart = Date.UTC(msk.getUTCFullYear(), msk.getUTCMonth(), 1) - 3 * 3600_000
+  const used = limit
+    ? userTransactions
+        .filter((t) => t.transaction_source === "send" && t.send_currency === limit.currency && new Date(t.created_at).getTime() >= monthStart && !["failed", "cancelled", "rejected", "refunded"].includes(t.status))
+        .reduce((sum, t) => sum + (Number(t.send_amount) || 0), 0)
+    : 0
+  const openCount = userTransactions.filter((t) => !["completed", "deposited", "failed", "cancelled", "rejected", "refunded"].includes(t.status)).length
+  const shownName = shownUser ? `${shownUser.first_name ?? ""} ${shownUser.last_name ?? ""}`.trim() : ""
+  const shownStats = usersWithStats.find((u: any) => u.id === shownUser?.id)
 
   return (
     <OfficeDashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Users"
-          description="Customer accounts, their verification status and their activity."
           actions={
             <Button onClick={handleExport} variant="outline">
               <Download aria-hidden />
@@ -512,39 +577,27 @@ export default function AdminUsersPage() {
           }
         />
 
-        {/* Registration analytics */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {stats.map((st) => (
-            <Card key={st.label} className="gap-1 px-5 py-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm text-muted-foreground">{st.label}</p>
-                <st.icon className={cn("size-4", st.tone)} aria-hidden />
-              </div>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{st.value}</p>
-              <p className="text-xs text-muted-foreground">{st.note}</p>
-            </Card>
-          ))}
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <div className="min-w-0 flex-1 basis-64 space-y-1">
-            <Label htmlFor="users-search" className="text-xs font-normal text-muted-foreground">Search</Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                id="users-search"
-                placeholder="Name or email"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-10 pl-9"
-              />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Chips
+            label="Quick filters"
+            value={chip}
+            onChange={pickChip}
+            items={[
+              { value: "all", label: "All" },
+              { value: "verified", label: "Verified" },
+              { value: "unverified", label: "Unverified" },
+              { value: "blocked", label: "Blocked" },
+              { value: "deletions", label: "Deletion requests" },
+            ]}
+          />
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1 basis-56">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Label htmlFor="users-search" className="sr-only">Search</Label>
+              <Input id="users-search" placeholder="Name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
             </div>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="users-status" className="text-xs font-normal text-muted-foreground">Status</Label>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger id="users-status" className="h-10 w-40">
+              <SelectTrigger id="users-status" aria-label="Status" className="h-10 w-40">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -554,28 +607,26 @@ export default function AdminUsersPage() {
                 <SelectItem value="inactive">Inactive</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="users-verification" className="text-xs font-normal text-muted-foreground">Verification</Label>
             <Select value={verificationFilter} onValueChange={setVerificationFilter}>
-              <SelectTrigger id="users-verification" className="h-10 w-44">
+              <SelectTrigger id="users-verification" aria-label="Verification" className="h-10 w-44">
                 <SelectValue placeholder="All verification" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All verification</SelectItem>
                 <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="not_verified">Not verified</SelectItem>
                 <SelectItem value="in_review">In review</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="rejected">Rejected</SelectItem>
                 <SelectItem value="unverified">Not started</SelectItem>
               </SelectContent>
             </Select>
+            {filtersActive && (
+              <Button variant="ghost" className="h-10" onClick={clearFilters}>
+                <X aria-hidden />Clear
+              </Button>
+            )}
           </div>
-          {filtersActive && (
-            <Button variant="ghost" className="h-10" onClick={clearFilters}>
-              <X aria-hidden />Clear
-            </Button>
-          )}
         </div>
 
         {actionError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p>}
@@ -606,11 +657,11 @@ export default function AdminUsersPage() {
                     onCheckedChange={(c) => handleSelectAll(c === true)}
                   />
                 </TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Verification</TableHead>
-                <TableHead className="text-right">Transactions</TableHead>
-                <TableHead className="text-right">Total volume</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead>Country</TableHead>
+                <TableHead>KYC</TableHead>
+                <TableHead className="text-right">Volume 30d</TableHead>
+                <TableHead>Joined</TableHead>
                 <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -625,15 +676,18 @@ export default function AdminUsersPage() {
                     />
                   </TableCell>
                   <TableCell className="max-w-[18rem]">
-                    <div className="truncate font-medium" title={`${user.first_name} ${user.last_name}`}>
-                      {user.first_name} {user.last_name}
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-medium" title={`${user.first_name} ${user.last_name}`}>
+                        {user.first_name} {user.last_name}
+                      </span>
+                      {user.status !== "active" ? getStatusBadge(user.status) : null}
                     </div>
                     <div className="truncate text-xs text-muted-foreground" title={user.email}>{user.email}</div>
                   </TableCell>
-                  <TableCell>{getStatusBadge(user.status)}</TableCell>
+                  <TableCell><Country code={user.country_code} name={countryName(user.country_code)} /></TableCell>
                   <TableCell>{getVerificationBadge(user)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{user.totalTransactions}</TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">{formatCurrencyFromDB(user.totalVolume, user.base_currency)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">{volumeOf(user)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(user.created_at)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
                       {canManage ? <DropdownMenu>
@@ -674,6 +728,7 @@ export default function AdminUsersPage() {
               {filteredUsers.length === usersWithStats.length
                 ? `${usersWithStats.length} ${usersWithStats.length === 1 ? "user" : "users"}`
                 : `${filteredUsers.length} of ${usersWithStats.length} users`}
+              {` · ${registrationStats.activeUsers} active · ${registrationStats.verifiedUsers} ID verified · ${registrationStats.newThisWeek} new this week`}
             </div>
           )}
         </Card>
@@ -682,84 +737,55 @@ export default function AdminUsersPage() {
       <Sheet
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
-        size="lg"
-        title={`${shownUser?.first_name ?? ""} ${shownUser?.last_name ?? ""}`}
-        description={shownUser?.email}
-        footer={shownUser && canManage && (
-          <>
-            {actionError && <p role="alert" className="mr-auto text-sm text-destructive-text">{actionError}</p>}
-            <Button
-              variant="outline"
-              className="text-destructive-text hover:text-destructive-text"
-              onClick={() => handleStatusUpdate(shownUser.id, "suspended")}
-              disabled={shownUser.status === "suspended"}
-            >
-              Suspend account
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleStatusUpdate(shownUser.id, "active")}
-              disabled={shownUser.status === "active"}
-            >
-              Activate account
-            </Button>
-          </>
-        )}
+        title={
+          <span className="flex items-center gap-3">
+            <Initials name={shownName} />
+            <span className="min-w-0">{shownName}</span>
+          </span>
+        }
+        description={shownUser ? [shownUser.email, shownUser.phone].filter(Boolean).join(" · ") : undefined}
       >
         {shownUser && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <div className="space-y-5">
-                  <section className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Personal information</h3>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span>{shownUser.first_name} {shownUser.last_name}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <span className="min-w-0 break-all">{shownUser.email}</span>
-                      </div>
-                      {shownUser.phone && (
-                        <div className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-muted-foreground" aria-hidden />
-                          <span>{shownUser.phone}</span>
-                        </div>
-                      )}
+              {actionError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p>}
+              <div className="flex flex-wrap gap-2">
+                {getVerificationBadge(shownUser)}
+                {getStatusBadge(shownUser.status)}
+              </div>
+
+              <div>
+                <Rows>
+                  {limit ? <Row label="Monthly limit" meta="Standard plan">{formatCurrencyFromDB(Number(limit.monthly_amount), limit.currency)}</Row> : null}
+                  <Row label="Open transactions">{txLoading ? "—" : openCount}</Row>
+                  <Row label="Transactions" meta="Completed">{shownStats?.totalTransactions ?? shownUser.totalTransactions}</Row>
+                  <Row label="Total volume">{formatCurrencyFromDB(shownStats?.totalVolume ?? shownUser.totalVolume, shownUser.base_currency)}</Row>
+                  <Row label="Country"><Country code={shownUser.country_code} name={countryName(shownUser.country_code)} /></Row>
+                  <Row label="Base currency">{shownUser.base_currency}</Row>
+                  <Row label="Registered">{formatDate(shownUser.created_at)}</Row>
+                  {shownUser.last_login ? <Row label="Last login">{formatTimestamp(shownUser.last_login)}</Row> : null}
+                </Rows>
+                {limit && !txLoading ? (
+                  <div className="mt-2 space-y-1.5">
+                    <p className="text-[13px] text-muted-foreground">Used this month {formatCurrencyFromDB(used, limit.currency)}</p>
+                    <div role="meter" aria-label="Monthly limit used" aria-valuemin={0} aria-valuemax={Number(limit.monthly_amount)} aria-valuenow={used} className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full bg-ink" style={{ width: `${Math.min(100, (used / Math.max(1, Number(limit.monthly_amount))) * 100)}%` }} />
                     </div>
-                  </section>
-                  <section className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Account status</h3>
-                    <dl className="space-y-2">
-                      <Row k="Status">{getStatusBadge(shownUser.status)}</Row>
-                      <Row k="Verification">{getVerificationBadge(shownUser)}</Row>
-                    </dl>
-                  </section>
-                </div>
-                <div className="space-y-5">
-                  <section className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Account details</h3>
-                    <dl className="space-y-2">
-                      <Row k="Registered">{formatDate(shownUser.created_at)}</Row>
-                      {shownUser.last_login && <Row k="Last login">{formatTimestamp(shownUser.last_login)}</Row>}
-                      <Row k="Base currency"><span className="font-medium">{shownUser.base_currency}</span></Row>
-                    </dl>
-                  </section>
-                  <section className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Transaction summary</h3>
-                    <dl className="space-y-2">
-                      <Row k="Transactions"><span className="font-medium tabular-nums">{shownUser.totalTransactions}</span></Row>
-                      <Row k="Total volume"><span className="font-medium tabular-nums">{formatCurrencyFromDB(shownUser.totalVolume, shownUser.base_currency)}</span></Row>
-                    </dl>
-                  </section>
-                </div>
+                  </div>
+                ) : null}
               </div>
 
               {detailsOpen && <EmailChanges userId={shownUser.id} />}
 
+              <div className="divide-y">
+                <ActionRow icon={ShieldCheck} label="Identity and address checks" href="/compliance" />
+                {canSettings ? <ActionRow icon={Gauge} label="Send limits" meta="One limit per plan, for all customers" href="/limits" /> : null}
+                {canManage ? <ActionRow icon={Lock} danger label="Suspend account" disabled={shownUser.status === "suspended"} onClick={() => handleStatusUpdate(shownUser.id, "suspended")} /> : null}
+                {canManage ? <ActionRow icon={CheckCircle} label="Activate account" disabled={shownUser.status === "active"} onClick={() => handleStatusUpdate(shownUser.id, "active")} /> : null}
+                {deletionIds.has(shownUser.id) ? <ActionRow icon={UserX} danger label="Process deletion request" href="/deletions" /> : null}
+              </div>
+
               <section className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Recent transactions</h3>
+                <GroupTitle>Recent transactions</GroupTitle>
                 <div className="overflow-x-auto rounded-md border">
                   <Table>
                     <TableHeader>

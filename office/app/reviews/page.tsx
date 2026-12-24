@@ -1,6 +1,8 @@
 "use client"
 
+import type React from "react"
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { MessageSquareOff, Search } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -14,7 +16,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
-import { DetailRow } from "@/components/finance/finance-ui"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { api, formatDate, jsonBody } from "@/components/merchants/merchant-lib"
 import { RatingStars } from "@/components/reviews/rating-stars"
@@ -90,15 +91,18 @@ export default function ReviewsPage() {
 
   const filtersActive = rating !== "all" || !!search
   const clearFilters = () => { setRating("all"); setSearch(""); setQ(""); setOffset(0) }
-  const cols = canModerate ? 8 : 7
 
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader
-          title="Reviews"
-          description="Customer ratings of stores and experts. Hidden reviews drop out of the rating straight away."
-        />
+        <PageHeader title="Moderation" />
+
+        <nav aria-label="Moderation" className="flex flex-wrap gap-2">
+          <span aria-current="page" className="inline-flex h-9 items-center rounded-full border border-ink bg-ink px-3.5 text-sm font-semibold text-white">Reviews</span>
+          {can("finance.manage") ? (
+            <Link href="/referrals" className="inline-flex h-9 items-center rounded-full border border-border bg-card px-3.5 text-sm font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Referrals</Link>
+          ) : null}
+        </nav>
 
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
@@ -147,44 +151,33 @@ export default function ReviewsPage() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
-                  <TableHead>Merchant</TableHead>
-                  <TableHead>Rating</TableHead>
+                  <TableHead>Author</TableHead>
                   <TableHead>Review</TableHead>
-                  <TableHead>Customer</TableHead>
+                  <TableHead className="text-right">Rating</TableHead>
+                  <TableHead>Store</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Reply</TableHead>
-                  {canModerate && <TableHead className="text-right">Action</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading && rows.length === 0 && [0, 1, 2, 3].map((i) => (
-                  <TableRow key={i}><TableCell colSpan={cols}><Skeleton className="h-8 w-full" /></TableCell></TableRow>
+                  <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell></TableRow>
                 ))}
                 {rows.map((r) => (
-                  <RecordRow key={r.id} onOpen={() => { setError(null); setNotice(null); setOpenRow(r); setOpenId(r.id) }}>
+                  <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { setError(null); setNotice(null); setOpenRow(r); setOpenId(r.id) }}>
+                    <TableCell className="max-w-[160px] truncate text-sm" title={r.customer ?? undefined}>{r.customer ?? "-"}</TableCell>
+                    <TableCell className="min-w-[200px] max-w-xs whitespace-normal text-sm">
+                      {r.body ? <span title={r.body}>{excerpt(r.body)}</span> : <span className="text-muted-foreground">No text</span>}
+                      {r.has_reply ? <div className="mt-0.5 text-xs text-muted-foreground">Replied</div> : null}
+                      {r.status === "hidden" && r.hidden_reason ? <div className="mt-0.5 text-xs text-muted-foreground">Hidden: {r.hidden_reason}</div> : null}
+                    </TableCell>
+                    <TableCell className="text-right"><RatingStars value={r.rating} /></TableCell>
                     <TableCell>
                       <div className="font-medium">{r.merchant?.name ?? "-"}</div>
                       <div className="text-xs text-muted-foreground">{r.target_type === "expert" ? "Expert" : "Store"}</div>
                     </TableCell>
-                    <TableCell><RatingStars value={r.rating} /></TableCell>
-                    <TableCell className="max-w-xs whitespace-normal text-sm">
-                      {r.body ? <span title={r.body}>{excerpt(r.body)}</span> : <span className="text-muted-foreground">No text</span>}
-                      {r.status === "hidden" && r.hidden_reason ? <div className="mt-0.5 text-xs text-muted-foreground">Hidden: {r.hidden_reason}</div> : null}
-                    </TableCell>
-                    <TableCell className="max-w-[160px] truncate text-sm" title={r.customer ?? undefined}>{r.customer ?? "-"}</TableCell>
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{formatDate(r.created_at)}</TableCell>
                     <TableCell><ReviewStatusBadge status={r.status} /></TableCell>
-                    <TableCell className="text-sm">{r.has_reply ? "Replied" : <span className="text-muted-foreground">-</span>}</TableCell>
-                    {canModerate && (
-                      <TableCell className="text-right">
-                        {r.status === "published" ? (
-                          <Button variant="outline" size="sm" onClick={() => { setDialogError(null); setHiding(r) }}>Hide</Button>
-                        ) : (
-                          <Button variant="outline" size="sm" disabled={busy} onClick={() => moderate(r, "unhide")}>Unhide</Button>
-                        )}
-                      </TableCell>
-                    )}
                   </RecordRow>
                 ))}
               </TableBody>
@@ -204,13 +197,18 @@ export default function ReviewsPage() {
       <Sheet
         open={Boolean(openId)}
         onOpenChange={(o) => { if (!o) setOpenId(null) }}
-        title={shown?.merchant?.name ?? "Review"}
-        description={shown ? `${shown.target_type === "expert" ? "Expert" : "Store"} · ${formatDate(shown.created_at)}` : undefined}
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            Review
+            {shown ? <ReviewStatusBadge status={shown.status} /> : null}
+          </span>
+        }
+        description={shown ? `${shown.merchant?.name ?? "-"} · ${formatDate(shown.created_at)}` : undefined}
         footer={shown && canModerate ? (
           shown.status === "published" ? (
-            <Button variant="outline" onClick={() => { setDialogError(null); setHiding(shown) }}>Hide</Button>
+            <Button variant="outline" size="lg" className="flex-1 border-transparent bg-destructive-surface text-destructive-text hover:bg-destructive-surface/70" onClick={() => { setDialogError(null); setHiding(shown) }}>Hide</Button>
           ) : (
-            <Button variant="outline" disabled={busy} onClick={() => moderate(shown, "unhide")}>Unhide</Button>
+            <Button size="lg" className="flex-1" disabled={busy} onClick={() => moderate(shown, "unhide")}>Unhide</Button>
           )
         ) : null}
       >
@@ -218,13 +216,20 @@ export default function ReviewsPage() {
           <div className="space-y-4">
             {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
             {error && <p className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">{error}</p>}
+            <p className="whitespace-pre-wrap break-words text-[15px]">{shown.body || "No text"}</p>
             <dl className="divide-y">
-              <DetailRow label="Rating"><RatingStars value={shown.rating} /></DetailRow>
-              <DetailRow label="Status"><ReviewStatusBadge status={shown.status} /></DetailRow>
-              <DetailRow label="Customer">{shown.customer ?? "-"}</DetailRow>
-              <DetailRow label="Review"><span className="whitespace-pre-wrap">{shown.body || "No text"}</span></DetailRow>
-              <DetailRow label="Reply"><span className="whitespace-pre-wrap">{shown.reply || (shown.has_reply ? "Replied" : "No reply")}</span></DetailRow>
-              {shown.status === "hidden" && shown.hidden_reason ? <DetailRow label="Hidden because">{shown.hidden_reason}</DetailRow> : null}
+              {([
+                shown.status === "hidden" && shown.hidden_reason ? ["Reason hidden", shown.hidden_reason] : null,
+                [shown.target_type === "expert" ? "Expert" : "Store", shown.merchant?.name ?? "-"],
+                ["Author", shown.customer ?? "-"],
+                ["Rating", <RatingStars key="r" value={shown.rating} />],
+                ["Reply", shown.reply || (shown.has_reply ? "Replied" : "No reply")],
+              ].filter(Boolean) as Array<[string, React.ReactNode]>).map(([label, value]) => (
+                <div key={label} className="flex items-start justify-between gap-4 py-3 text-sm">
+                  <dt className="shrink-0 font-semibold">{label}</dt>
+                  <dd className="min-w-0 whitespace-pre-wrap break-words text-right">{value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         )}

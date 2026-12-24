@@ -12,7 +12,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { EmptyState } from "@/components/office/empty-state"
-import { DetailRow } from "@/components/finance/finance-ui"
+import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { cn } from "@/lib/utils"
 import { api, jsonBody, formatDateTime } from "@/components/merchants/merchant-lib"
 import { formatMoney } from "@/components/finance/finance-lib"
 
@@ -67,8 +68,8 @@ export function DisputesView({ onOpenOrder }: { onOpenOrder: (orderId: string, d
   const active = d && ["open", "under_review"].includes(d.status)
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
-        <label htmlFor="dispute-filter" className="block text-xs text-muted-foreground">Status</label>
+      <div className="flex items-center gap-2">
+        <label htmlFor="dispute-filter" className="text-sm text-muted-foreground">Status</label>
         <Select value={filter} onValueChange={(v) => { setFilter(v); setRows(null) }}>
           <SelectTrigger id="dispute-filter" className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>{FILTERS.map((f) => <SelectItem key={f} value={f}>{words(f)}</SelectItem>)}</SelectContent>
@@ -92,22 +93,24 @@ export function DisputesView({ onOpenOrder }: { onOpenOrder: (orderId: string, d
               <TableHeader>
                 <TableRow>
                   <TableHead>Order</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead>Message</TableHead>
-                  <TableHead className="text-right">Order total</TableHead>
+                  <TableHead className="min-w-52">Reason</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Opened</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <RecordRow key={r.id} onOpen={() => { setResolution(""); setDecideError(null); setOpenId(r.id) }}>
-                    <TableCell className="font-mono text-xs">{r.order?.public_id ?? "-"}</TableCell>
-                    <TableCell>{words(r.reason)}</TableCell>
-                    <TableCell className="max-w-[20rem] truncate text-muted-foreground" title={r.message}>{r.message}</TableCell>
+                  <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { setResolution(""); setDecideError(null); setOpenId(r.id) }}>
+                    <TableCell>
+                      <div className="font-mono text-xs">{r.order?.public_id ?? "-"}</div>
+                      <div className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(r.created_at)}</div>
+                    </TableCell>
+                    <TableCell className="max-w-[24rem]">
+                      <div className="font-medium">{words(r.reason)}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={r.message}>{r.message}</div>
+                    </TableCell>
                     <TableCell className="whitespace-nowrap text-right tabular-nums">{formatMoney(r.order?.total, r.order?.currency)}</TableCell>
                     <TableCell><span className={tone(r.status)}>{words(r.status)}</span></TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
                   </RecordRow>
                 ))}
               </TableBody>
@@ -118,30 +121,29 @@ export function DisputesView({ onOpenOrder }: { onOpenOrder: (orderId: string, d
       <Sheet
         open={!!open}
         onOpenChange={(o) => { if (!o) setOpenId(null) }}
-        size="lg"
-        title={d ? `Dispute on ${d.order?.public_id ?? "order"}` : "Dispute"}
+        size="md"
+        title={d ? <TitleWithStatus title={`Dispute on ${d.order?.public_id ?? "order"}`} status={<span className={tone(d.status)}>{words(d.status)}</span>} /> : "Dispute"}
         description={d ? formatDateTime(d.created_at) : undefined}
         bodyClassName="space-y-4"
         footer={d ? (
           <>
-            {d.order ? <Button variant="outline" className="mr-auto" onClick={() => { setOpenId(null); onOpenOrder(d.order_id, active ? d.id : undefined) }}>Open order</Button> : null}
-            {d.status === "open" ? <Button variant="outline" disabled={busy} onClick={() => void act("review")}>Start review</Button> : null}
-            {active ? <Button variant="outline" disabled={busy || resolution.trim().length < 5} onClick={() => void act("reject")}>Reject dispute</Button> : null}
-            {active ? <Button disabled={busy || resolution.trim().length < 5} onClick={() => void act("resolve")}>Resolve</Button> : null}
+            {d.order ? <Button variant="outline" className={BLOCK} onClick={() => { setOpenId(null); onOpenOrder(d.order_id, active ? d.id : undefined) }}>Open order</Button> : null}
+            {d.status === "open" ? <Button variant="outline" className={BLOCK} disabled={busy} onClick={() => void act("review")}>Start review</Button> : null}
+            {active ? <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy || resolution.trim().length < 5} onClick={() => void act("reject")}>Reject dispute</Button> : null}
+            {active ? <Button className={BLOCK} disabled={busy || resolution.trim().length < 5} onClick={() => void act("resolve")}>Resolve</Button> : null}
           </>
         ) : null}
       >
         {d ? (
           <>
             {decideError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{decideError}</p> : null}
-            <dl className="divide-y">
-              <DetailRow label="Status"><span className={tone(d.status)}>{words(d.status)}</span></DetailRow>
-              <DetailRow label="Reason">{words(d.reason)}</DetailRow>
-              <DetailRow label="Customer wrote"><span className="whitespace-pre-wrap">{d.message}</span></DetailRow>
-              <DetailRow label="Order total">{formatMoney(d.order?.total, d.order?.currency)}</DetailRow>
-              <DetailRow label="Refund">{d.refund_id ? "A refund is linked to this dispute." : "None yet"}</DetailRow>
-              {d.resolution ? <DetailRow label="Resolution"><span className="whitespace-pre-wrap">{d.resolution}</span></DetailRow> : null}
-            </dl>
+            <Group>
+              <Fact label="Reason">{words(d.reason)}</Fact>
+              <Fact label="Order total">{formatMoney(d.order?.total, d.order?.currency)}</Fact>
+              <Fact label="Refund">{d.refund_id ? "A refund is linked to this dispute." : "None yet"}</Fact>
+            </Group>
+            <Group title="Customer wrote"><p className="whitespace-pre-wrap py-2 text-sm">{d.message}</p></Group>
+            {d.resolution ? <Group title="Resolution"><p className="whitespace-pre-wrap py-2 text-sm">{d.resolution}</p></Group> : null}
             {active ? (
               <div className="space-y-1.5">
                 <Label htmlFor="dispute-resolution">Resolution (the customer sees this)</Label>

@@ -16,7 +16,7 @@
     merchant("m6", "expert", "Kofi Mensah", "live", 20 * DAY)
   ]
   var users = [["Amara", "Okafor", "verified"], ["Chidi", "Eze", "pending"], ["Wei", "Zhang", "verified"], ["Fatima", "Bello", "rejected"], ["John", "Mensah", "verified"], ["Maria", "Silva", "pending"]].map(function (u, i) {
-    return { id: "u" + (i + 1), email: u[0].toLowerCase() + "@example.com", first_name: u[0], last_name: u[1], phone: "+7916123450" + i, status: "active", verification_status: u[2], kyc_status: u[2], base_currency: "RUB", country_code: "NG", created_at: iso((i + 2) * 3 * DAY), last_login: iso(i * HOUR), email_confirmed_at: iso(30 * DAY) }
+    return { id: "u" + (i + 1), email: u[0].toLowerCase() + "@example.com", first_name: u[0], last_name: u[1], phone: "+7916123450" + i, status: "active", verification_status: u[2], kyc_status: u[2] === "verified" ? "approved" : u[2], base_currency: "RUB", country_code: "NG", created_at: iso((i + 2) * 3 * DAY), last_login: iso(i * HOUR), email_confirmed_at: iso(30 * DAY) }
   })
   var recipient = { full_name: "Chidi Okafor", bank_name: "GTBank", account_number: "0123456789", currency: "NGN" }
   var transactions = [["pending", 20 * MIN, 15000], ["processing", 2 * HOUR, 8000], ["completed", DAY, 25000], ["completed", 2 * DAY, 4000], ["failed", 3 * DAY, 12000], ["completed", 8 * DAY, 30000]].map(function (t, i) {
@@ -38,12 +38,12 @@
 
   var api = {
     "/api/admin/queues": function () { return { queues: { merchants: queue(2, 30, 24), listings: queue(3, 28, 24), payouts: queue(2, 9, 48), kyc: queue(2, 26, 24), support: queue(1, 1, 8), transactions: queue(1, 1, 4) }, sla: {} } },
-    "/api/admin/merchants": function (q) { var s = q.get("status"); var l = merchants.filter(function (m) { return !s || m.status === s }); return { merchants: l, total: l.length } },
+    "/api/admin/merchants": function (q) { var s = q.get("status"); var l = merchants.filter(function (m) { return (!s || m.status === s) && (q.get("over_sla") !== "1" || (m.status === "in_review" && m.sla && m.sla.breached)) }); return { merchants: l, total: l.length } },
     "/api/admin/listings": function () { return { listings: listings, total: listings.length, counts: { pending: 3, approved: 24, rejected: 2 } } },
     "/api/admin/payouts": function () { return { payouts: payouts, total: payouts.length } },
     "/api/admin/support": function () { return { requests: support, total: support.length } },
     "/api/admin/reviews": function () { return { reviews: reviews, total: reviews.length } },
-    "/api/admin/audit": function () { return { entries: audit, total: audit.length } },
+    "/api/admin/audit": function (q) { var t = q.get("entity_type"), i = q.get("entity_id"); var l = audit.filter(function (a) { return (!t || a.entity_type === t) && (!i || a.entity_id === i) }); return { entries: l, total: l.length } },
     "/api/admin/auth-users": function () { return { users: users.map(function (u) { return { id: u.id, email: u.email, email_confirmed_at: u.email_confirmed_at, last_sign_in_at: u.last_login } }) } },
     "/api/admin/hub/products": function () { return { products: products } },
     "/api/admin/hub/vendors": function () { return { vendors: vendors } },
@@ -55,6 +55,8 @@
   var byId = function (list, id) { return list.filter(function (x) { return x.id === id })[0] || list[0] }
   // One record: the path's last part is the id.
   var records = [
+    [/^\/api\/admin\/users\/([^/]+)$/, function (id) { return byId(users, id) }],
+    [/^\/api\/admin\/expert\/profiles\/([^/]+)\/credentials$/, function () { return { credentials: [{ title: "Master of Laws", issuer: "University of Lagos", year: 2012 }], yearsExperience: 15, review: "pending", reason: null, reviewedAt: null } }],
     [/^\/api\/admin\/listings\/([^/]+)$/, function (id) { return { listing: byId(listings, id) } }],
     [/^\/api\/admin\/hub\/products\/([^/]+)$/, function (id) { return { product: Object.assign({ short_description: "Made fresh to order.", long_description: "Prepared in small batches.", form_schema: [], fulfillment_mode: "delivery", require_phone: true, main_category: "", gallery: [] }, byId(products, id)) } }],
     [/^\/api\/admin\/expert\/profiles\/([^/]+)$/, function (id) { return { profile: Object.assign({ bio: "Fifteen years of practice in Moscow.", specialty: "Residence permits", languages: ["en", "ru"], cities: ["Moscow"] }, byId(experts, id)) } }]

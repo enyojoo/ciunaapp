@@ -3,7 +3,8 @@
 import { Sheet } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { useMemo, useState } from "react"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { Panel } from "@/components/office/panel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -151,7 +152,11 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     }
   }
 
-  const handleEditRates = (currency: any) => {
+  /** The corridor the sheet was opened from: listed first. Display only, the save is unchanged. */
+  const [focusTo, setFocusTo] = useState<string | null>(null)
+
+  const handleEditRates = (currency: any, toCode: string | null = null) => {
+    setFocusTo(toCode)
     setSelectedCurrency(currency)
     const currencyRates = exchangeRates.filter((rate: any) => rate.from_currency === currency.code)
     const updates: any = {}
@@ -285,27 +290,25 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
   }
 
   const getCurrencyRates = (currencyCode: string) => {
-    return exchangeRates.filter((rate: any) => rate.from_currency === currencyCode)
+    return exchangeRates
+      .filter((rate: any) => rate.from_currency === currencyCode)
+      .sort((a: any, b: any) => Number(b.to_currency === focusTo) - Number(a.to_currency === focusTo))
   }
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{'Currencies & exchange rates'}</CardTitle>
-        <CardDescription>
-          <span className="block text-xs tabular-nums text-muted-foreground">
-            Last update:{" "}
-            <span className="font-medium text-foreground">
-              {lastRatesUpdateAt
-                ? lastRatesUpdateAt.toLocaleString(undefined, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })
-                : "—"}
-            </span>
-          </span>
-        </CardDescription>
-        {canRates ? <CardAction>
+  const byCode = new Map<string, any>(currencies.map((c: any) => [c.code, c]))
+  const corridors = exchangeRates
+    .filter((r: any) => r.from_currency !== r.to_currency && byCode.has(r.from_currency) && byCode.has(r.to_currency))
+    .sort((a: any, b: any) => `${a.from_currency}${a.to_currency}`.localeCompare(`${b.from_currency}${b.to_currency}`))
+  const flag = (code: string) => <span aria-hidden className="shrink-0 [&>svg]:block" dangerouslySetInnerHTML={{ __html: byCode.get(code)?.flag_svg ?? "" }} />
+  const feeText = (r: any) =>
+    r.fee_type === "percentage" ? `${Number(r.fee_amount)}%` : r.fee_type === "fixed" ? `${Number(r.fee_amount).toLocaleString("en-US")} ${r.from_currency}` : "Free"
+  const corridorStatus = (r: any) =>
+    byCode.get(r.from_currency)?.status !== "active" || byCode.get(r.to_currency)?.status !== "active"
+      ? "Suspended"
+      : r.status === "active" ? "Live" : String(r.status ?? "-")
+
+  const lastUpdate = lastRatesUpdateAt ? lastRatesUpdateAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—"
+  const addCurrency = canRates ? (
           <Dialog open={isAddingCurrency} onOpenChange={setIsAddingCurrency}>
             <DialogTrigger asChild>
               <Button className="h-10" disabled={!settingsBootComplete}>
@@ -393,15 +396,57 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </div>
             </DialogContent>
           </Dialog>
-        </CardAction> : null}
-      </CardHeader>
-      <CardContent className="space-y-6 p-0 px-6 pb-6">
+  ) : null
+
+  return (
+    <div className="space-y-4">
         {error && !isEditingRates && !isAddingCurrency ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{error}</p> : null}
         {showSkeleton ? (
           <OfficeRatesTabSkeleton />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-md border">
+            {corridors.length > 0 ? (
+              <Card className="gap-0 overflow-hidden py-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Corridor</TableHead>
+                      <TableHead className="text-right">Our rate</TableHead>
+                      <TableHead className="text-right">Fee</TableHead>
+                      <TableHead className="text-right">Per transfer</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {corridors.map((r: any) => (
+                      <RecordRow
+                        key={`${r.from_currency}-${r.to_currency}`}
+                        data-state={isEditingRates && selectedCurrency?.code === r.from_currency && focusTo === r.to_currency ? "selected" : undefined}
+                        onOpen={() => handleEditRates(byCode.get(r.from_currency), r.to_currency)}
+                      >
+                        <TableCell>
+                          <span className="flex items-center gap-2 whitespace-nowrap font-medium">
+                            {flag(r.from_currency)}{r.from_currency}<span aria-hidden>→</span><span className="sr-only">to</span>{flag(r.to_currency)}{r.to_currency}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{Number(r.rate).toLocaleString("en-US", { maximumFractionDigits: 6 })}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">{feeText(r)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">{Number(r.min_amount || 0).toLocaleString("en-US")} – {Number(r.max_amount || 1000000).toLocaleString("en-US")}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={corridorStatus(r) === "Live" ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-destructive-surface text-destructive-text"}>{corridorStatus(r)}</Badge>
+                        </TableCell>
+                      </RecordRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+            ) : null}
+
+            <Panel title={"Currencies & exchange rates"} aside={addCurrency}>
+            <p className="text-xs tabular-nums text-muted-foreground">
+              Last update: <span className="font-medium text-foreground">{lastUpdate}</span>
+            </p>
+            <div className="overflow-x-auto rounded-xl border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -465,6 +510,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               <EmptyState icon={TrendingUp} title="No currencies yet" hint="Add a currency to configure exchange rates." />
             ) : null}
 
+            </Panel>
+
             <AlertDialog open={!!deletingCurrency} onOpenChange={(o) => { if (!o) setDeletingCurrency(null) }}>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -493,25 +540,28 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               open={isEditingRates}
               onOpenChange={setIsEditingRates}
               size="xl"
+              description={selectedCurrency ? `Saving updates every corridor from ${selectedCurrency.code}.` : undefined}
               title={`Edit exchange rates: ${selectedCurrency?.name ?? ""} (${selectedCurrency?.code ?? ""})`}
               bodyClassName="space-y-6 [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
               footer={
                 <>
                 <Button
                   variant="outline"
+                  size="lg"
                   onClick={() => {
                     setIsEditingRates(false)
                     setReceiveCompletionTimer({ hours: 1, minutes: 0, seconds: 0 })
                   }}
                   disabled={saving}
-                  className="h-10"
+                  className="flex-1"
                 >
                   Cancel
                 </Button>
-                {error ? <p role="alert" className="order-first mr-auto text-sm text-destructive-text">{error}</p> : null}
+                {error ? <p role="alert" className="order-first w-full text-sm text-destructive-text">{error}</p> : null}
                 {canRates ? <Button
                   onClick={handleSaveRates}
-                  className="h-10"
+                  size="lg"
+                  className="flex-1"
                   disabled={saving}
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
@@ -605,13 +655,28 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </div>
               </div>
               <div className="space-y-4">
-                {getCurrencyRates(selectedCurrency?.code || "").map((rate: any) => (
-                  <div key={rate.to_currency} className="office-panel-card">
+                {getCurrencyRates(selectedCurrency?.code || "").map((rate: any) => {
+                  const current = Number(rate.rate)
+                  const next = Number.parseFloat(rateUpdates[rate.to_currency]?.rate)
+                  const change = current > 0 && Number.isFinite(next) && next !== current ? ((next - current) / current) * 100 : null
+                  return (
+                  <div key={rate.to_currency} className="space-y-4 rounded-2xl border bg-card p-4">
                     <div className="flex items-center gap-2 text-lg font-medium">
                       <span>{selectedCurrency.code}</span>
                       <span>→</span>
                       <span>{rate.to_currency}</span>
                     </div>
+
+                    {change !== null ? (
+                      <dl className="divide-y text-sm font-semibold">
+                        {([["Current", String(rate.rate)], ["New", rateUpdates[rate.to_currency].rate], ["Change", `${change > 0 ? "+" : ""}${change.toFixed(2)}%`]] as const).map(([label, value]) => (
+                          <div key={label} className="flex items-center justify-between gap-3 py-2">
+                            <dt>{label}</dt>
+                            <dd className="tabular-nums">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                       <div className="space-y-2">
@@ -762,13 +827,13 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       </div>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
               </div>
 
             </Sheet>
           </>
         )}
-      </CardContent>
-    </Card>
+    </div>
   )
 }

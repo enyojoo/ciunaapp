@@ -297,7 +297,7 @@ function sellerScreens(app) {
   return { list, gaps }
 }
 
-const OFFICE_IDS = { "merchants/[id]": "m1", "experts/profiles/[id]": "x1", "products/[id]/edit": "p1", "finance/merchants/[id]": "m1" }
+const OFFICE_IDS = { "merchants/[id]": "m1", "experts/profiles/[id]": "x1", "products/[id]/edit": "p1", "finance/merchants/[id]": "m1", "transactions/[id]": "CIU-SEND2000" }
 function officeScreens() {
   const list = []
   const gaps = []

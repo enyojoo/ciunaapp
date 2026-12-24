@@ -11,6 +11,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { api, jsonBody, errorText, formatDateTime } from "@/components/merchants/merchant-lib"
 import { formatMoney } from "@/components/finance/finance-lib"
 import { usePermissions } from "@/lib/permissions"
+import { DANGER_QUIET, Eyebrow } from "@/components/merchants/record-ui"
+import { cn } from "@/lib/utils"
 
 const alertBox = "rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text"
 const noticeBox = "rounded-md bg-success-surface px-3 py-2 text-sm text-success-text"
@@ -69,13 +71,13 @@ export function RefundSection({ order, refunds, disputeId, onChanged }: { order:
   return (
     <div className="space-y-3 border-t pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Cancel or refund</h3>
+        <Eyebrow>Cancel or refund</Eyebrow>
         <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : canCancel ? "Cancel or refund order" : "Add a refund"}</Button>
       </div>
       {notice ? <p role="status" className={noticeBox}>{notice}</p> : null}
       {error ? <p role="alert" className={alertBox}>{error}</p> : null}
       {open ? (
-        <div className="space-y-3 rounded-lg border p-3">
+        <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="refund-amount">Refund amount ({currency})</Label>
             <div className="flex gap-2">
@@ -87,14 +89,14 @@ export function RefundSection({ order, refunds, disputeId, onChanged }: { order:
             <Label htmlFor="refund-reason">Reason</Label>
             <Textarea id="refund-reason" rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
-          <div className="space-y-2 text-sm">
-            {canCancel ? <label className="flex items-center gap-2"><Checkbox checked={cancel} onCheckedChange={(c) => setCancel(c === true)} />Also cancel the order</label> : null}
-            <label className="flex items-center gap-2"><Checkbox checked={recover} onCheckedChange={(c) => setRecover(c === true)} />Take it back from the seller&apos;s earnings</label>
-            {yookassa ? <label className="flex items-center gap-2"><Checkbox checked={viaProvider} onCheckedChange={(c) => setViaProvider(c === true)} />Send the money through YooKassa now</label> : null}
+          <div className="divide-y text-sm font-semibold">
+            {canCancel ? <label className="flex items-center justify-between gap-3 py-3">Also cancel the order<Checkbox checked={cancel} onCheckedChange={(c) => setCancel(c === true)} /></label> : null}
+            <label className="flex items-center justify-between gap-3 py-3">Take it back from the seller&apos;s earnings<Checkbox checked={recover} onCheckedChange={(c) => setRecover(c === true)} /></label>
+            {yookassa ? <label className="flex items-center justify-between gap-3 py-3">Send the money through YooKassa now<Checkbox checked={viaProvider} onCheckedChange={(c) => setViaProvider(c === true)} /></label> : null}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {problem ? <p className="mr-auto text-sm text-muted-foreground" role="status">{problem}</p> : null}
-            <Button variant="destructive" disabled={busy || !!problem} onClick={() => setConfirming(true)}>{busy ? "Saving..." : cancel && canCancel ? "Cancel order" : "Create refund"}</Button>
+            {problem ? <p className="w-full text-sm text-muted-foreground" role="status">{problem}</p> : null}
+            <Button variant="ghost" className={cn("h-12 w-full", DANGER_QUIET)} disabled={busy || !!problem} onClick={() => setConfirming(true)}>{busy ? "Saving..." : cancel && canCancel ? "Cancel order" : "Create refund"}</Button>
           </div>
         </div>
       ) : null}
@@ -147,7 +149,7 @@ export function BookingSection({ order, onChanged }: { order: any; onChanged: ()
   return (
     <div className="space-y-3 border-t pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Booking</h3>
+        <Eyebrow>Booking (experts only)</Eyebrow>
         <div className="flex flex-wrap gap-2">
           {order.fulfillment_state === "accepted" ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void patch({ status: "in_progress" })}>Mark in progress</Button> : null}
           {["accepted", "in_progress"].includes(order.fulfillment_state) ? <Button size="sm" disabled={busy} onClick={() => void patch({ status: "completed" })}>Mark completed</Button> : null}
@@ -205,7 +207,7 @@ export function ChatSection({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-3 border-t pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Order chat</h3>
+        <Eyebrow>Order chat (read only, audited)</Eyebrow>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void load()}>{chat ? "Reload chat" : "Read chat"}</Button>
       </div>
       {error ? <p role="alert" className={alertBox}>{error}</p> : null}

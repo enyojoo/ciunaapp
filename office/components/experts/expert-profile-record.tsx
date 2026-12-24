@@ -21,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import { ExpertCredentialsReview } from "@/components/experts/expert-credentials-review"
+import { BLOCK, TitleWithStatus } from "@/components/merchants/record-ui"
 import { ExpertServiceScheduleEditor } from "@/components/experts/expert-service-schedule-editor"
 import { officeFetch } from "@/lib/api-client"
 import { useOfficeData } from "@/hooks/use-office-data"
@@ -88,7 +89,8 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
   const { id } = props
   const sheet = props.variant === "sheet" ? props : null
 
-  const [tab, setTab] = useState("profile")
+  // the sheet opens on what needs a decision; the full page on the profile itself
+  const [tab, setTab] = useState(sheet ? "credentials" : "profile")
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [savingProfile, setSavingProfile] = useState(false)
@@ -492,10 +494,10 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         <Tabs value={tab} onValueChange={setTab}>
           <div className="max-w-full overflow-x-auto">
             <TabsList>
+              <TabsTrigger value="credentials">Credentials</TabsTrigger>
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="slots">Slots</TabsTrigger>
-              <TabsTrigger value="credentials">Credentials</TabsTrigger>
             </TabsList>
           </div>
 
@@ -855,15 +857,20 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         <Sheet
           open={sheet.open}
           onOpenChange={(o) => { if (!o) sheet.onClose() }}
-          size="xl"
-          title={profile?.display_name || "Expert profile"}
-          description={profile?.headline || undefined}
+          size="lg"
+          title={profile ? (
+            <TitleWithStatus
+              title={profile.display_name}
+              status={<Pill tone={profile.is_published ? "success" : "neutral"}>{profile.is_published ? "Published" : "Draft"}</Pill>}
+            />
+          ) : "Expert profile"}
+          description={profile ? [profile.headline, profile.category, profile.service_area].filter(Boolean).join(" · ") || undefined : undefined}
           footer={profile ? (
             <>
-              <Button variant="destructive" className="mr-auto h-10" onClick={deleteProfile}>
+              <Button variant="destructive" className={BLOCK} onClick={deleteProfile}>
                 <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />Delete profile
               </Button>
-              <Button variant="outline" className="h-10" asChild>
+              <Button variant="outline" className={BLOCK} asChild>
                 <Link href={`/experts/profiles/${id}`}>Open full page</Link>
               </Button>
             </>

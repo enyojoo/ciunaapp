@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,7 +15,8 @@ import { officeFetch } from "@/lib/api-client"
 import Link from "next/link"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
-import { DetailRow } from "@/components/finance/finance-ui"
+import { BLOCK, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { pill, words } from "@/components/marketplace/order-summary"
 
 type AssistantRequest = {
   id: string
@@ -38,6 +38,9 @@ type ExpertBooking = {
 type InboundRow =
   | { kind: "assistant"; service_line: "assistant"; id: string; created_at: string; status: string; title: string; user_id?: string }
   | { kind: "expert_booking"; service_line: "experts"; id: string; created_at: string; status: string; title: string; user_id?: string }
+
+const toneOf = (s: string) => (["completed", "confirmed", "resolved"].includes(s) ? "success" : ["cancelled", "rejected"].includes(s) ? "destructive" : ["pending", "new", "open", "submitted", "in_review"].includes(s) ? "warning" : "neutral")
+const statusPill = (s: string) => <span className={pill(toneOf(s))}>{words(s)}</span>
 
 export default function OfficeOrdersPage() {
   const [assistant, setAssistant] = useState<AssistantRequest[]>([])
@@ -113,7 +116,6 @@ export default function OfficeOrdersPage() {
       <div className="space-y-6">
         <PageHeader
           title="Orders"
-          description="Assistant requests and expert bookings waiting in one queue, newest first."
           actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>Refresh</Button>}
         />
 
@@ -125,6 +127,8 @@ export default function OfficeOrdersPage() {
           </TabsList>
         </Tabs>
 
+        <p className="text-sm text-muted-foreground">Assistant requests and expert bookings in one queue, newest first.</p>
+
         {error ? (
           <p className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
@@ -133,10 +137,6 @@ export default function OfficeOrdersPage() {
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
-          <div className="border-b px-4 py-3">
-            <h2 className="text-base font-semibold">Inbound queue</h2>
-            <p className="text-sm text-muted-foreground">Everything customers sent to Assistant and Experts.</p>
-          </div>
           {loading ? (
             <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading the queue">
               {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-8 w-full" />)}
@@ -151,23 +151,21 @@ export default function OfficeOrdersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Service line</TableHead>
+                  <TableHead className="min-w-52">Summary</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Summary</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Service line</TableHead>
                   <TableHead>Created</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((r) => (
-                  <RecordRow key={`${r.kind}-${r.id}`} onOpen={() => setOpenRow(r)}>
-                    <TableCell>
-                      <Badge variant="secondary" className="capitalize">{r.service_line}</Badge>
-                    </TableCell>
-                    <TableCell className="capitalize">{r.kind.replace("_", " ")}</TableCell>
-                    <TableCell className="max-w-md truncate" title={r.title}>{r.title}</TableCell>
-                    <TableCell className="capitalize">{r.status.replace(/_/g, " ")}</TableCell>
+                  <RecordRow key={`${r.kind}-${r.id}`} data-state={openRow?.id === r.id ? "selected" : undefined} onOpen={() => setOpenRow(r)}>
+                    <TableCell className="max-w-md truncate font-medium" title={r.title}>{r.title}</TableCell>
+                    <TableCell>{words(r.kind)}</TableCell>
+                    <TableCell className="capitalize">{r.service_line}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
+                    <TableCell>{statusPill(r.status)}</TableCell>
                   </RecordRow>
                 ))}
               </TableBody>
@@ -178,22 +176,23 @@ export default function OfficeOrdersPage() {
       <Sheet
         open={Boolean(openRow)}
         onOpenChange={(o) => { if (!o) setOpenRow(null) }}
-        title={shown?.kind === "assistant" ? "Assistant request" : "Expert booking"}
+        title={shown ? <TitleWithStatus title={shown.kind === "assistant" ? "Assistant request" : "Expert booking"} status={statusPill(shown.status)} /> : "Request"}
         description={shown ? formatDateTime(shown.created_at) : undefined}
         footer={shown ? (
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className={BLOCK}>
             <Link href={shown.kind === "assistant" ? "/assistant" : "/bookings"}>{shown.kind === "assistant" ? "Open in Assistant" : "Open in Bookings"}</Link>
           </Button>
         ) : null}
       >
         {shown && (
-          <dl className="divide-y">
-            <DetailRow label="Status"><span className="capitalize">{shown.status.replace(/_/g, " ")}</span></DetailRow>
-            <DetailRow label="Service line"><span className="capitalize">{shown.service_line}</span></DetailRow>
-            <DetailRow label="Summary"><span className="whitespace-pre-wrap">{shown.title}</span></DetailRow>
-            <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id || "-"}</span></DetailRow>
-            <DetailRow label="ID"><span className="break-all font-mono text-xs">{shown.id}</span></DetailRow>
-          </dl>
+          <div className="space-y-4">
+            <Group>
+              <Fact label="Service line"><span className="capitalize">{shown.service_line}</span></Fact>
+              <Fact label="User"><span className="break-all font-mono text-xs">{shown.user_id || "-"}</span></Fact>
+              <Fact label="ID"><span className="break-all font-mono text-xs">{shown.id}</span></Fact>
+            </Group>
+            <Group title="Summary"><p className="whitespace-pre-wrap py-2 text-sm">{shown.title}</p></Group>
+          </div>
         )}
       </Sheet>
     </OfficeDashboardLayout>

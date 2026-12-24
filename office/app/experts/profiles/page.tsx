@@ -12,6 +12,8 @@ import { EmptyState } from "@/components/office/empty-state"
 import { Sheet } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { ExpertProfileRecord } from "@/components/experts/expert-profile-record"
+import { ExpertsTabs } from "@/components/experts/experts-tabs"
+import { TitleWithStatus } from "@/components/merchants/record-ui"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -47,6 +49,8 @@ const MAIN_LABEL = new Map<string, string>(EXPERT_MAIN_CATEGORIES.map((c) => [c.
 export default function OfficeExpertProfilesPage() {
   const [rows, setRows] = useState<ExpertProfile[]>([])
   const [loading, setLoading] = useState(true)
+  // services per profile; null until known, so no count is shown that was not read
+  const [counts, setCounts] = useState<Record<string, number> | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -89,6 +93,18 @@ export default function OfficeExpertProfilesPage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    void officeFetch("/api/admin/expert/services")
+      .then(async (res) => {
+        if (!res.ok) return
+        const j = await res.json()
+        const next: Record<string, number> = {}
+        for (const s of (j.services || []) as { expert_profile_id: string }[]) next[s.expert_profile_id] = (next[s.expert_profile_id] || 0) + 1
+        setCounts(next)
+      })
+      .catch(() => {})
+  }, [rows])
 
   const locationSuggestions = useMemo(() => {
     const fromRows = rows.map((r) => String((r as { service_area?: string | null }).service_area || "").trim()).filter(Boolean)
@@ -161,8 +177,7 @@ export default function OfficeExpertProfilesPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Expert profiles"
-          description="Public profiles of the experts on the hub."
+          title="Experts"
           actions={
             <>
               <Button variant="outline" className="h-10" onClick={() => void load()} disabled={loading}>
@@ -174,6 +189,8 @@ export default function OfficeExpertProfilesPage() {
             </>
           }
         />
+
+        <ExpertsTabs />
 
         <Sheet
           open={open}
@@ -364,7 +381,7 @@ export default function OfficeExpertProfilesPage() {
           </div>
         ) : null}
 
-        <Card className="overflow-hidden">
+        <Card className="gap-0 overflow-hidden py-0">
           {loading ? (
             <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading profiles">
               <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
@@ -382,21 +399,24 @@ export default function OfficeExpertProfilesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-44">Name</TableHead>
-                  <TableHead>Slug</TableHead>
-                  <TableHead>Main category</TableHead>
+                  <TableHead className="min-w-44">Expert</TableHead>
+                  <TableHead>Category</TableHead>
+                  {counts ? <TableHead className="text-right">Services</TableHead> : null}
                   <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <RecordRow key={r.id} onOpen={() => { setLastId(r.id); setOpenId(r.id); setOpenCount((n) => n + 1) }}>
-                    <TableCell className="font-medium" title={r.display_name}>{r.display_name}</TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">{r.slug || "-"}</TableCell>
+                  <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { setLastId(r.id); setOpenId(r.id); setOpenCount((n) => n + 1) }}>
+                    <TableCell title={r.display_name}>
+                      <div className="font-medium">{r.display_name}</div>
+                      <div className="font-mono text-xs text-muted-foreground">{r.slug || "-"}</div>
+                    </TableCell>
                     <TableCell className="text-sm">
                       {r.main_category ? MAIN_LABEL.get(r.main_category) ?? r.main_category : <span className="text-muted-foreground">Not set</span>}
                       <div className="text-xs text-muted-foreground">{r.category}</div>
                     </TableCell>
+                    {counts ? <TableCell className="text-right tabular-nums">{counts[r.id] ?? 0}</TableCell> : null}
                     <TableCell>
                       {r.is_published ? (
                         <span className="inline-flex items-center rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success-text">Published</span>

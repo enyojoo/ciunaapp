@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,7 +12,7 @@ import { usePermissions } from "@/lib/permissions"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { DecisionDialog } from "@/components/merchants/decision-dialog"
 import { DetailRow, ErrorBanner, FinanceStatusBadge, NoticeBanner, VerifiedBadge } from "./finance-ui"
-import { fapi, formatDateTime, formatMoney, jsonBody, kindLabel, type PayoutRow } from "./finance-lib"
+import { FINANCE_ERROR_TEXT, fapi, formatDateTime, formatMoney, jsonBody, kindLabel, type PayoutRow } from "./finance-lib"
 
 const REJECT_CHIPS = ["Payout details could not be verified.", "Name on the account doesn't match the business."]
 
@@ -111,22 +112,43 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
       <Sheet
         open={Boolean(payout)}
         onOpenChange={(o) => { if (!o) onClose() }}
-        title={<span className="flex flex-wrap items-center gap-3">Payout <FinanceStatusBadge status={p.status} /></span>}
+        title={
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span className="min-w-0 break-words"><span className="sr-only">Payout: </span>{p.merchants?.display_name || "Merchant"}</span>
+            <FinanceStatusBadge status={p.status} />
+          </span>
+        }
+        size="md"
         description={`Requested ${formatDateTime(p.requested_at)}`}
         footer={act && open ? (
           <>
-            <Button variant="destructive" className="h-10" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
+            <Button variant="secondary" size="lg" className="flex-1 bg-destructive-surface text-destructive-text hover:bg-destructive-surface/80" disabled={busy} onClick={() => { setDialogError(null); setDialog("reject") }}>Reject</Button>
             {p.status === "requested" && (
-              <Button variant="outline" className="h-10" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
+              <Button variant="outline" size="lg" className="flex-1" disabled={busy} onClick={() => decide({ action: "approve" }, "Payout approved.", true)}>Approve</Button>
             )}
-            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
+            <Button size="lg" className="flex-1" disabled={busy} onClick={() => { setDialogError(null); setDialog("paid") }}>Mark as paid</Button>
           </>
         ) : null}
       >
         <div className="space-y-4">
 
           <NoticeBanner message={notice} />
-          <ErrorBanner message={dialog ? null : error} />
+          {!dialog && error === FINANCE_ERROR_TEXT.DISPUTE_HOLD ? (
+            <p role="alert" className="flex items-start gap-2 rounded-[14px] bg-warning-surface px-3 py-3 text-sm font-medium text-warning-text">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />{error}
+            </p>
+          ) : (
+            <ErrorBanner message={dialog ? null : error} />
+          )}
+
+          <dl className="divide-y px-1">
+            {([["Amount", formatMoney(p.amount, p.currency)], ["Payout fee", formatMoney(p.fee, p.currency)], ["Net payable", formatMoney(payoutNet(p), p.currency)]] as const).map(([label, value]) => (
+              <div key={label} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-[15px] font-semibold">
+                <dt>{label}</dt>
+                <dd className="tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <dl className="divide-y">
             <DetailRow label="Merchant">
@@ -134,9 +156,6 @@ export function PayoutPanel({ payout, role, onClose, onChanged }: {
               {p.merchants?.country ? <span className="text-muted-foreground"> • {p.merchants.country}</span> : null}
               {" "}<Link href={`/finance/merchants/${p.merchant_id}`} className="text-xs text-primary-text hover:underline">Money view</Link>
             </DetailRow>
-            <DetailRow label="Amount"><span className="tabular-nums">{formatMoney(p.amount, p.currency)}</span></DetailRow>
-            <DetailRow label="Payout fee"><span className="tabular-nums">{formatMoney(p.fee, p.currency)}</span></DetailRow>
-            <DetailRow label="Net payable"><span className="font-medium tabular-nums">{formatMoney(payoutNet(p), p.currency)}</span></DetailRow>
             <DetailRow label="Method">{kindLabel(snap.kind)}{snap.label ? ` • ${snap.label}` : ""}{snap.last4 ? ` • ****${snap.last4}` : ""}</DetailRow>
             {p.decided_at && <DetailRow label="Decided">{formatDateTime(p.decided_at)}</DetailRow>}
             {p.paid_at && <DetailRow label="Paid">{formatDateTime(p.paid_at)}</DetailRow>}

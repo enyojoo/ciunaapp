@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useRef, useState } from "react"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -64,37 +64,33 @@ function lineToForm(line: HubServiceLine) {
   }
 }
 
+function LinePill({ on }: { on: boolean }) {
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}`}>
+      {on ? "Live" : "Off"}
+    </span>
+  )
+}
+
 function HubServiceLinesTableSkeleton() {
   return (
     <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[72px]">On</TableHead>
-            <TableHead>Title</TableHead>
-            <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">Description</TableHead>
-            <TableHead className="w-[56px]">Icon</TableHead>
-            <TableHead className="w-[88px] text-right">Edit</TableHead>
+            <TableHead>Service line</TableHead>
+            <TableHead>Description</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="w-[96px]">On Home</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {Array.from({ length: 6 }).map((_, i) => (
             <TableRow key={i}>
-              <TableCell>
-                <Skeleton className="h-5 w-9 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-28" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-full max-w-xs" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-9 w-9 rounded-md" />
-              </TableCell>
-              <TableCell className="text-right">
-                <Skeleton className="ml-auto h-8 w-9 rounded-md" />
-              </TableCell>
+              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-full max-w-xs" /></TableCell>
+              <TableCell><Skeleton className="h-5 w-12 rounded-full" /></TableCell>
+              <TableCell><Skeleton className="h-6 w-11 rounded-full" /></TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -242,26 +238,6 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         <Label>Title</Label>
         <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
       </div>
-      <div className="space-y-2">
-        <Label>Slug</Label>
-        <Input
-          value={form.slug}
-          onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-          disabled={Boolean(editingId)}
-          className="font-mono text-sm"
-        />
-        {editingId ? (
-          <p className="text-xs text-muted-foreground">Slug is fixed after create (links and hub routes depend on it).</p>
-        ) : null}
-      </div>
-      <div className="space-y-2">
-        <Label>Sort order</Label>
-        <Input
-          type="number"
-          value={form.sort_order}
-          onChange={(e) => setForm((f) => ({ ...f, sort_order: e.target.value }))}
-        />
-      </div>
       <div className="space-y-2 sm:col-span-2">
         <Label>Short description</Label>
         <Textarea
@@ -319,6 +295,52 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           </div>
         </div>
       </div>
+      <div className="flex items-center justify-between gap-3 border-y py-3 sm:col-span-2">
+        <Label htmlFor="hub-line-enabled" className="text-sm font-semibold">Show on Home</Label>
+        <Switch id="hub-line-enabled" checked={form.is_enabled} onCheckedChange={(v) => setForm((f) => ({ ...f, is_enabled: v }))} />
+      </div>
+      <div className="space-y-2 sm:col-span-2">
+        <Label>Route</Label>
+        <Input
+          className="font-mono text-sm"
+          placeholder="/food/products or /send"
+          value={form.route_path}
+          onChange={(e) => setForm((f) => ({ ...f, route_path: e.target.value }))}
+        />
+      </div>
+      <div className="space-y-2 sm:col-span-2">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</h3>
+        <div className="w-44 overflow-hidden rounded-2xl border bg-card">
+          <div className="flex h-28 items-center justify-center bg-primary-tint text-primary-text">
+            {form.icon_url ? <img src={form.icon_url} alt="" className="h-16 w-16 object-contain" /> : <Store className="size-8" aria-hidden />}
+          </div>
+          <div className="space-y-0.5 p-3">
+            <p className="truncate text-sm font-semibold">{form.title || "Untitled"}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{form.short_description}</p>
+          </div>
+        </div>
+      </div>
+      <h3 className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">Setup</h3>
+      <div className="space-y-2">
+        <Label>Slug</Label>
+        <Input
+          value={form.slug}
+          onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+          disabled={Boolean(editingId)}
+          className="font-mono text-sm"
+        />
+        {editingId ? (
+          <p className="text-xs text-muted-foreground">Slug is fixed after create (links and hub routes depend on it).</p>
+        ) : null}
+      </div>
+      <div className="space-y-2">
+        <Label>Sort order</Label>
+        <Input
+          type="number"
+          value={form.sort_order}
+          onChange={(e) => setForm((f) => ({ ...f, sort_order: e.target.value }))}
+        />
+      </div>
       <div className="space-y-2">
         <Label>Grid kind</Label>
         <Select value={form.grid_kind} onValueChange={(v) => setForm((f) => ({ ...f, grid_kind: v }))}>
@@ -331,21 +353,6 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
             <SelectItem value="external_url">external_url</SelectItem>
           </SelectContent>
         </Select>
-      </div>
-      <div className="flex items-end pb-1">
-        <div className="flex items-center gap-2">
-          <Switch checked={form.is_enabled} onCheckedChange={(v) => setForm((f) => ({ ...f, is_enabled: v }))} />
-          <Label className="text-sm font-normal">Enabled</Label>
-        </div>
-      </div>
-      <div className="space-y-2 sm:col-span-2">
-        <Label>route_path</Label>
-        <Input
-          className="font-mono text-sm"
-          placeholder="/food/products or /send"
-          value={form.route_path}
-          onChange={(e) => setForm((f) => ({ ...f, route_path: e.target.value }))}
-        />
       </div>
       <div className="space-y-2 sm:col-span-2">
         <Label>href (external URL only)</Label>
@@ -363,24 +370,19 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   const showEmpty = settingsBootComplete && lines.length === 0
   const showTable = settingsBootComplete && lines.length > 0
 
+  const editing = lines.find((l) => l.id === editingId) ?? null
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Hub services</CardTitle>
-        <CardDescription>The tiles on the customer Home grid: on or off, order, title and icon.</CardDescription>
-        <CardAction>
-          <Button
-            type="button"
-            className="h-10"
-            onClick={openAdd}
-            disabled={!settingsBootComplete}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            Add service line
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Controls the Home tile grid only: on or off, order, title and icon. Checkout, send and booking stay in the product.</p>
+        <Button type="button" className="h-10" onClick={openAdd} disabled={!settingsBootComplete}>
+          <Plus className="h-4 w-4" aria-hidden />
+          Add service line
+        </Button>
+      </div>
+      <Card className="gap-0 overflow-hidden py-0">
+      <CardContent className="px-0">
         {showSkeleton ? <HubServiceLinesTableSkeleton /> : null}
 
         {showTable ? (
@@ -388,15 +390,25 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[72px]">On</TableHead>
-                  <TableHead>Title</TableHead>
+                  <TableHead>Service line</TableHead>
                   <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">Description</TableHead>
-                  <TableHead className="w-[56px]">Icon</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-[96px]">On Home</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {lines.map((row) => (
-                  <RecordRow key={row.id} onOpen={() => { if (!listRefreshing) openEdit(row) }}>
+                  <RecordRow key={row.id} data-state={editOpen && editingId === row.id ? "selected" : undefined} onOpen={() => { if (!listRefreshing) openEdit(row) }}>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2.5">
+                        {row.icon_url ? <img src={row.icon_url} alt="" className="size-8 shrink-0 rounded-md border object-cover" /> : null}
+                        {row.title}
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-[min(100%,28rem)] truncate text-sm text-muted-foreground">
+                      {row.short_description || "—"}
+                    </TableCell>
+                    <TableCell><LinePill on={row.is_enabled} /></TableCell>
                     <TableCell>
                       <Switch
                         checked={row.is_enabled}
@@ -404,17 +416,6 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                         disabled={listRefreshing}
                         onCheckedChange={(v) => void patch(row.id, { is_enabled: v })}
                       />
-                    </TableCell>
-                    <TableCell className="font-medium">{row.title}</TableCell>
-                    <TableCell className="max-w-[min(100%,28rem)] truncate text-xs text-muted-foreground">
-                      {row.short_description || "—"}
-                    </TableCell>
-                    <TableCell>
-                      {row.icon_url ? (
-                        <img src={row.icon_url} alt="" className="h-9 w-9 rounded-md border object-cover" />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
                     </TableCell>
                   </RecordRow>
                 ))}
@@ -430,7 +431,14 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         <Sheet
           open={editOpen || addOpen}
           onOpenChange={(o) => !o && closeDialogs()}
-          title={addOpen ? "Add hub service line" : "Edit hub service line"}
+          title={
+            addOpen ? "Add hub service line" : (
+              <span className="flex flex-wrap items-center gap-2">
+                {editing?.title ?? "Edit hub service line"}
+                {editing ? <LinePill on={editing.is_enabled} /> : null}
+              </span>
+            )
+          }
           bodyClassName="space-y-4"
           footer={
             <>
@@ -453,6 +461,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
         </Sheet>
       </CardContent>
-    </Card>
+      </Card>
+    </div>
   )
 }

@@ -18,6 +18,8 @@ import { PickupPointsCard } from "@/components/logistics/pickup-points-card"
 import { usePermissions } from "@/lib/permissions"
 import { Sheet } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { cn } from "@/lib/utils"
 
 interface Detail {
   merchant: MerchantRow
@@ -51,6 +53,23 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 type Props =
   | { id: string; variant: "page" }
   | { id: string | null; variant: "sheet"; onClose: () => void; onChanged: () => void }
+
+/** Pickup points and delivery requests at a glance; they are changed on the Pickup and delivery tab. */
+function StoreFacts({ merchantId }: { merchantId: string }) {
+  const [facts, setFacts] = useState<{ live: number; requests: boolean } | null>(null)
+  useEffect(() => {
+    void api<{ points?: { active: boolean }[]; deliveryRequests?: boolean }>(`/api/admin/merchants/${merchantId}/pickup-points`).then((r) => {
+      if (r.ok) setFacts({ live: (r.data.points || []).filter((p) => p.active).length, requests: r.data.deliveryRequests === true })
+    })
+  }, [merchantId])
+  if (!facts) return null
+  return (
+    <>
+      <Fact label="Pickup points">{`${facts.live} live`}</Fact>
+      <Fact label="Delivery requests">{facts.requests ? "On" : "Off"}</Fact>
+    </>
+  )
+}
 
 /**
  * One merchant's record. "page" is the review workspace at /merchants/[id] (application and documents beside the
@@ -165,6 +184,7 @@ export function MerchantRecord(props: Props) {
                   <Row label="Based in">{m.country}</Row>
                   <Row label="Operates in">{m.operating_country}</Row>
                   <Row label="Languages">{m.languages?.join(", ")}</Row>
+                  <Row label="Service cities">{m.service_cities?.join(", ")}</Row>
                   <Row label="Email">{m.contact_email}</Row>
                   <Row label="Phone">{m.contact_phone}</Row>
                   <Row label="Website">{m.website}</Row>
@@ -339,23 +359,45 @@ export function MerchantRecord(props: Props) {
 
   if (props.variant === "sheet") {
     const live = m.status === "live" || m.status === "paused"
+    const owner = d.members.find((x) => x.role === "owner")
+    const ownerName = owner ? [owner.users?.first_name, owner.users?.last_name].filter(Boolean).join(" ") || owner.users?.email : null
+    const soon = Date.now() + 30 * 86_400_000
+    const attention = [
+      ...d.documents
+        .filter((x) => x.expires_at && x.status !== "rejected" && Date.parse(`${x.expires_at}T23:59:59Z`) <= soon)
+        .map((x) => {
+          const days = Math.ceil((Date.parse(`${x.expires_at}T23:59:59Z`) - Date.now()) / 86_400_000)
+          return { id: `exp-${x.id}`, text: days <= 0 ? `${docLabel(x.kind)} has expired` : `${docLabel(x.kind)} expires in ${days} ${days === 1 ? "day" : "days"}` }
+        }),
+      ...d.documents.filter((x) => x.status === "rejected").map((x) => ({ id: `rej-${x.id}`, text: `${docLabel(x.kind)} was rejected` })),
+      ...missingDocs.map((x) => ({ id: `miss-${x.kind}`, text: `${x.label} is missing` })),
+    ]
     return (
       <>
         <Sheet
           open={!!id}
           onOpenChange={(o) => { if (!o) props.onClose() }}
-          size="lg"
-          title={<span className="inline-flex flex-wrap items-center gap-2">{m.display_name}<MerchantStatusBadge status={m.status} /></span>}
-          description={badges}
+          size="md"
+          title={<TitleWithStatus title={m.display_name} status={<MerchantStatusBadge status={m.status} />} />}
+          description={<>{badges}{inReview && m.submitted_at ? <> {"·"} applied <RelativeAge iso={m.submitted_at} warn /> ago</> : null}</>}
           footer={
             <>
-              <Button asChild variant="outline" className="mr-auto"><Link href={`/merchants/${m.id}`}>Open full page</Link></Button>
+              <Button asChild variant="outline" className={BLOCK}><Link href={`/merchants/${m.id}`}>Open full page</Link></Button>
+              {decide && inReview && (
+                <>
+                  <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "reject" }) }}>Reject</Button>
+                  <Button variant="outline" className={BLOCK} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "request_changes" }) }}>Request changes</Button>
+                  <Button className={BLOCK} disabled={busy || !!approveBlock} onClick={() => decision("approve", "", "Merchant approved and live.")}>Approve</Button>
+                </>
+              )}
               {decide && live && (
-                <Button variant="destructive" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>Suspend</Button>
+                <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>Suspend</Button>
               )}
               {decide && m.status === "suspended" && (
-                <Button className="bg-primary text-primary-foreground" disabled={busy} onClick={() => decision("reinstate", "", "Merchant reinstated (paused).")}>Reinstate</Button>
+                <Button className={BLOCK} disabled={busy} onClick={() => decision("reinstate", "", "Merchant reinstated (paused).")}>Reinstate</Button>
               )}
+              {decide && inReview && approveBlock && <p className="w-full text-xs text-warning-text" role="status">{approveBlock}</p>}
+              {decide && inReview && <p className="w-full text-center text-xs text-muted-foreground">Every decision is logged: who, when, why.</p>}
             </>
           }
         >
@@ -363,10 +405,11 @@ export function MerchantRecord(props: Props) {
             {banners}
             <Tabs defaultValue="overview" key={m.id}>
               <div className="max-w-full overflow-x-auto">
-                <TabsList aria-label="Merchant record">
+                <TabsList aria-label="Merchant record" className="flex-nowrap">
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="documents">Documents</TabsTrigger>
                   {m.type === "store" && <TabsTrigger value="pickup">Pickup and delivery</TabsTrigger>}
+                  <TabsTrigger value="payouts">Payouts</TabsTrigger>
                   <TabsTrigger value="activity">Activity</TabsTrigger>
                 </TabsList>
               </div>
@@ -375,16 +418,48 @@ export function MerchantRecord(props: Props) {
                 {m.rejection_reason && ["rejected", "suspended"].includes(m.status) && (
                   <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">Merchant sees: {m.rejection_reason}</p>
                 )}
+                <Group>
+                  <Fact label="Owner">{ownerName}</Fact>
+                  <Fact label="Verification">{m.kyb_tier ? `Tier ${m.kyb_tier}` : "Not verified"}</Fact>
+                  <Fact label="Service cities">{m.service_cities?.join(", ") || "None listed"}</Fact>
+                  {m.type === "store" && <StoreFacts key={m.id} merchantId={m.id} />}
+                </Group>
+                {attention.length > 0 && (
+                  <Group title="Needs attention">
+                    {attention.map((a) => (
+                      <p key={a.id} className="flex items-center gap-3 py-2.5 text-sm font-semibold">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted"><AlertCircle className="size-4" aria-hidden /></span>
+                        {a.text}
+                      </p>
+                    ))}
+                  </Group>
+                )}
+                {inReview && (
+                  <Group title="Documents">
+                    {d.documents.length === 0 && <p className="py-3 text-sm text-muted-foreground">No documents uploaded yet.</p>}
+                    {d.documents.map((doc) => (
+                      <DocumentRow
+                        key={doc.id}
+                        doc={doc}
+                        label={docLabel(doc.kind)}
+                        canReview={decide}
+                        busy={busy}
+                        onApprove={() => docAction(doc.id, "approved", "")}
+                        onReject={() => { setDialogError(null); setPending({ kind: "document", docId: doc.id }) }}
+                      />
+                    ))}
+                  </Group>
+                )}
                 {profileCard}
                 {teamCard}
                 {ownerCards}
-                {moneyCard}
               </TabsContent>
               <TabsContent value="documents" className="mt-4 space-y-4">
                 {applicationCard}
                 {documentsCard}
               </TabsContent>
               {m.type === "store" && <TabsContent value="pickup" className="mt-4">{pickupCard}</TabsContent>}
+              <TabsContent value="payouts" className="mt-4">{moneyCard}</TabsContent>
               <TabsContent value="activity" className="mt-4">{auditCard}</TabsContent>
             </Tabs>
           </div>

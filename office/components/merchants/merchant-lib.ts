@@ -164,6 +164,7 @@ export interface MerchantRow {
   contact_email?: string | null
   contact_phone?: string | null
   website?: string | null
+  service_cities?: string[] | null
   owner_team?: string
   rejection_reason?: string | null
   office_managed: boolean

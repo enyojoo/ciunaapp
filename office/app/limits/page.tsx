@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Check } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { RatesFeesTabs } from "@/components/finance/rates-fees-tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Sheet, useLastValue } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
@@ -80,7 +82,8 @@ export default function SendLimitsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Send limits" description="How much a customer can send per day and per calendar month (Moscow time), by plan. A limit applies to transfers sent in its own currency. A plan with no limit is not capped." />
+        <PageHeader title="Limits" description="How much a customer can send per day and per calendar month (Moscow time), by plan. A limit applies to transfers sent in its own currency. A plan with no limit is not capped." />
+        <RatesFeesTabs current="/limits" />
         {!loading && !anySet && !error ? <p role="status" className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">No limits are set, so sending is not capped. Enter the amounts compliance has approved below.</p> : null}
         {error ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
@@ -98,10 +101,9 @@ export default function SendLimitsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Plan</TableHead>
-                  <TableHead className="text-right">Per day</TableHead>
+                  <TableHead className="text-right">Per transfer</TableHead>
                   <TableHead className="text-right">Per month</TableHead>
-                  <TableHead className="text-right">Min per transfer</TableHead>
-                  <TableHead className="text-right">Max per transfer</TableHead>
+                  <TableHead className="text-right">Per day</TableHead>
                   <TableHead>Updated</TableHead>
                 </TableRow>
               </TableHeader>
@@ -109,12 +111,14 @@ export default function SendLimitsPage() {
                 {LEVELS.map(({ level, name, note }) => {
                   const row = limits.find((x) => x.level === level)
                   return (
-                    <RecordRow key={level} onOpen={() => { setError(null); setSaved(null); setOpenLevel(level) }}>
-                      <TableCell><div className="font-medium">{name}</div><div className="text-xs text-muted-foreground">{note}</div></TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">{amount(row, row?.daily_amount)}</TableCell>
+                    <RecordRow key={level} data-state={openLevel === level ? "selected" : undefined} onOpen={() => { setError(null); setSaved(null); setOpenLevel(level) }}>
+                      <TableCell className="min-w-44"><div className="font-medium">{name}</div><div className="text-xs text-muted-foreground">{note}</div></TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        <div>{amount(row, row?.max_per_transfer)}</div>
+                        {row?.min_per_transfer != null ? <div className="text-xs text-muted-foreground">Min {amount(row, row.min_per_transfer)}</div> : null}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap text-right tabular-nums">{amount(row, row?.monthly_amount)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">{amount(row, row?.min_per_transfer)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">{amount(row, row?.max_per_transfer)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">{amount(row, row?.daily_amount)}</TableCell>
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{row ? formatDateTime(row.updated_at) : "No limit set"}</TableCell>
                     </RecordRow>
                   )
@@ -127,13 +131,18 @@ export default function SendLimitsPage() {
       <Sheet
         open={openLevel != null}
         onOpenChange={(o) => { if (!o) setOpenLevel(null) }}
-        title={`${sheetPlan?.name ?? ""} limit`}
+        title={
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span>{`${sheetPlan?.name ?? ""} limit`}</span>
+            <Badge variant="outline" className={sheetRow ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-warning-surface text-warning-text"}>{sheetRow ? "Set" : "Not set"}</Badge>
+          </span>
+        }
         description={sheetPlan?.note}
         footer={sheetPlan && canEdit ? (
           <>
-            {saved === sheetPlan.level ? <span role="status" className="mr-auto inline-flex items-center gap-1 text-sm text-success-text"><Check className="size-4" aria-hidden />Saved</span> : null}
-            {sheetRow ? <Button variant="outline" disabled={busy === sheetPlan.level} onClick={() => void remove(sheetPlan.level)}>Remove limit</Button> : null}
-            <Button disabled={busy === sheetPlan.level || !sheetDraft.currency || !sheetDraft.monthly} onClick={() => void save(sheetPlan.level)}>{busy === sheetPlan.level ? "Saving…" : "Save"}</Button>
+            {saved === sheetPlan.level ? <span role="status" className="inline-flex w-full items-center gap-1 text-sm text-success-text"><Check className="size-4" aria-hidden />Saved</span> : null}
+            {sheetRow ? <Button variant="secondary" size="lg" className="flex-1 bg-destructive-surface text-destructive-text hover:bg-destructive-surface/80" disabled={busy === sheetPlan.level} onClick={() => void remove(sheetPlan.level)}>Remove limit</Button> : null}
+            <Button size="lg" className="flex-1" disabled={busy === sheetPlan.level || !sheetDraft.currency || !sheetDraft.monthly} onClick={() => void save(sheetPlan.level)}>{busy === sheetPlan.level ? "Saving…" : "Save"}</Button>
           </>
         ) : null}
       >
@@ -141,12 +150,22 @@ export default function SendLimitsPage() {
           <div className="space-y-4">
             {error ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{error}</p> : null}
             <p className="text-sm text-muted-foreground">{sheetRow ? `Updated ${formatDateTime(sheetRow.updated_at)}` : "No limit set"}</p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5"><Label htmlFor="limit-cur" className="text-xs text-muted-foreground">Currency</Label><Input id="limit-cur" className={field} value={sheetDraft.currency} maxLength={3} placeholder="RUB" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "currency", e.target.value.toUpperCase())} /></div>
-              <div className="space-y-1.5"><Label htmlFor="limit-day" className="text-xs text-muted-foreground">Per day</Label><Input id="limit-day" className={`${field} tabular-nums`} value={sheetDraft.daily} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "daily", e.target.value)} /></div>
-              <div className="space-y-1.5"><Label htmlFor="limit-month" className="text-xs text-muted-foreground">Per month</Label><Input id="limit-month" className={`${field} tabular-nums`} value={sheetDraft.monthly} inputMode="decimal" placeholder="50000" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "monthly", e.target.value)} /></div>
-              <div className="space-y-1.5"><Label htmlFor="limit-min" className="text-xs text-muted-foreground">Min per transfer</Label><Input id="limit-min" className={`${field} tabular-nums`} value={sheetDraft.min} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "min", e.target.value)} /></div>
-              <div className="space-y-1.5"><Label htmlFor="limit-max" className="text-xs text-muted-foreground">Max per transfer</Label><Input id="limit-max" className={`${field} tabular-nums`} value={sheetDraft.max} inputMode="decimal" placeholder="Optional" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "max", e.target.value)} /></div>
+            <div className="space-y-3">
+              <div className="space-y-1.5"><Label htmlFor="limit-cur">Currency</Label><Input id="limit-cur" className={field} value={sheetDraft.currency} maxLength={3} placeholder="RUB" disabled={!canEdit} onChange={(e) => set(sheetPlan.level, "currency", e.target.value.toUpperCase())} /></div>
+              {([
+                ["limit-max", "Max per transfer", "max", "Optional"],
+                ["limit-min", "Min per transfer", "min", "Optional"],
+                ["limit-month", "Per month", "monthly", "50000"],
+                ["limit-day", "Per day", "daily", "Optional"],
+              ] as const).map(([id, label, key, placeholder]) => (
+                <div key={id} className="space-y-1.5">
+                  <Label htmlFor={id}>{label}</Label>
+                  <div className="relative">
+                    {sheetDraft.currency ? <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{sheetDraft.currency}</span> : null}
+                    <Input id={id} className={`${field} tabular-nums ${sheetDraft.currency ? "pl-14" : ""}`} value={sheetDraft[key]} inputMode="decimal" placeholder={placeholder} disabled={!canEdit} onChange={(e) => set(sheetPlan.level, key, e.target.value)} />
+                  </div>
+                </div>
+              ))}
             </div>
             {!canEdit ? <p className="text-sm text-muted-foreground">You can view limits but not change them.</p> : null}
           </div>

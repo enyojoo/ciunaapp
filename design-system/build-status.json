@@ -354,133 +354,133 @@
    "card": "OfficeAudit",
    "status": "partial",
    "code": "office/app/audit/page.tsx",
-   "note": "Expanded rows show raw JSON details, not a before and after diff. The record does not open in a right-hand sheet yet."
+   "note": "No IP address or Refunds filter."
   },
   {
    "card": "OfficeAuth",
    "status": "partial",
    "code": "office/app/auth/login/page.tsx",
-   "note": "Email and password only: no authenticator code and no role or region scope shown before entry."
+   "note": "No second sign-in step."
   },
   {
    "card": "OfficeCompliance",
-   "status": "not-built",
+   "status": "partial",
    "code": "office/app/compliance/page.tsx",
-   "note": "The page is a second KYC review; no screening or velocity alerts, SLA, case panel, Escalate, Clear or rules."
+   "note": "No alerts, cases, rules or escalation on the server; lists KYC records per customer."
   },
   {
    "card": "OfficeDashboard",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/dashboard/page.tsx",
-   "note": "Matches the card, except the region switcher: Office has no regions."
+   "note": "The region control shows Russia, the only region."
   },
   {
    "card": "OfficeExperts",
    "status": "partial",
    "code": "office/app/experts/profiles/[id]/page.tsx",
-   "note": "No comparison with uploaded documents, services-in-review queue or templated reasons. The record does not open in a right-hand sheet yet."
+   "note": "No credential documents or credentials column."
   },
   {
    "card": "OfficeHubServices",
    "status": "partial",
    "code": "office/components/settings/hub-service-lines-manager.tsx",
-   "note": "On/off only: no per-country Live/Soon/Off, per-language text or tile preview. The record does not open in a right-hand sheet yet."
+   "note": "No region or Soon state."
   },
   {
    "card": "OfficeKyc",
    "status": "partial",
    "code": "office/app/kyc/page.tsx",
-   "note": "Small dialog, not split review: no automated checks, templated reasons or second reviewer."
+   "note": "No selfie, document checks, internal note, second reviewer or claim."
   },
   {
    "card": "OfficeLimits",
    "status": "partial",
    "code": "office/app/limits/page.tsx",
-   "note": "Card is out of date (limits are per plan now); no maker-checker, effect preview or required reason. The record does not open in a right-hand sheet yet."
+   "note": "Limits are per plan, not per verification level; no effect counts or reason."
   },
   {
    "card": "OfficeMarketplace",
    "status": "partial",
    "code": "office/app/catalog-review/page.tsx",
-   "note": "No customer-view preview, per-language content or automated checks."
+   "note": "No automated listing checks or per-language verification."
   },
   {
    "card": "OfficeMerchants",
    "status": "partial",
    "code": "office/app/merchants/[id]/page.tsx",
-   "note": "List lacks line, city and 30-day orders; record has no tabs, orders tab, pause or seller view. The record does not open in a right-hand sheet yet."
+   "note": "No per-merchant orders, line or city in the list, or seller view."
   },
   {
    "card": "OfficeModeration",
    "status": "partial",
    "code": "office/app/reviews/page.tsx",
-   "note": "Hide and unhide only: no contact, own-store or abuse flags and no referral fraud checks. The record does not open in a right-hand sheet yet."
+   "note": "No flagging, so no In review state."
   },
   {
    "card": "OfficeOrders",
    "status": "partial",
    "code": "office/app/marketplace/page.tsx",
-   "note": "Bookings are a separate page and there is no dispute handling, so it is not one table. The record does not open in a right-hand sheet yet."
+   "note": "No merchant column or Food/Mart filter; assistant requests and bookings stay on their own page."
   },
   {
    "card": "OfficePaymentMethods",
    "status": "partial",
    "code": "office/app/settings/page.tsx",
-   "note": "No draft state or per-region availability for payment methods. The record does not open in a right-hand sheet yet."
+   "note": "Pay-in methods only; no reference format."
   },
   {
    "card": "OfficePayouts",
    "status": "partial",
    "code": "office/app/finance/payouts/page.tsx",
-   "note": "Single requests only: no period run, gross, bulk approve, export or hold with release note. The record does not open in a right-hand sheet yet."
+   "note": "No hold, export, bulk approve or note."
   },
   {
    "card": "OfficeRatesFees",
    "status": "partial",
    "code": "office/components/settings/office-rates-panel.tsx",
-   "note": "No maker-checker or market, proposed and margin view; the Rates nav link (/rates) has no page. The record does not open in a right-hand sheet yet."
+   "note": "No market rate, margin or rate approval queue."
   },
   {
    "card": "OfficeReferrals",
    "status": "partial",
    "code": "office/app/settings/page.tsx",
-   "note": "No per-region settings, recent referrals with status, or same-device/account/card holds. The record does not open in a right-hand sheet yet."
+   "note": "No fraud flags; programme rules are edited in Settings."
   },
   {
    "card": "OfficeReview",
    "status": "partial",
    "code": "office/app/merchants/[id]/page.tsx",
-   "note": "Queue and split review exist, but there is no region switcher in the top bar."
+   "note": "Records open in a sheet; no unclaimed filter."
   },
   {
    "card": "OfficeRoles",
    "status": "partial",
    "code": "office/components/settings/office-admin-users-panel.tsx",
-   "note": "Role picker only: no permission matrix or per-person region scope. The record does not open in a right-hand sheet yet."
+   "note": "No region scope, two-step code or last active."
   },
   {
    "card": "OfficeSupport",
    "status": "partial",
    "code": "office/app/support/page.tsx",
-   "note": "No SLA sorting, customer context panel or refunds from the thread."
+   "note": "Requests have no SLA."
   },
   {
    "card": "OfficeTransactions",
    "status": "partial",
    "code": "office/app/transactions/page.tsx",
-   "note": "No saved views or column chooser; row opens a dialog, not a side panel, with no timeline. The record does not open in a right-hand sheet yet."
+   "note": "No hold status or saved views; route shows currencies."
   },
   {
    "card": "OfficeTransfer",
    "status": "partial",
    "code": "office/app/transactions/page.tsx",
-   "note": "No full transfer page, only a dialog: no provider timeline, hold reason, release or add note."
+   "note": "No holds, margin or transfer note."
   },
   {
    "card": "OfficeUsers",
    "status": "partial",
    "code": "office/app/users/page.tsx",
-   "note": "No country or 30-day volume, limit meter, open orders, limit change or deletion handling in profile. The record does not open in a right-hand sheet yet."
+   "note": "No KYC levels or per-customer limit change: limits are per plan."
   },
   {
    "card": "OrderTimeline",

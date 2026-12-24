@@ -163,6 +163,14 @@ const SETTINGS_TAB_IDS = new Set([
   "admin",
 ])
 
+function StatusPill({ status }: { status: string }) {
+  return (
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text")}>
+      {status === "active" ? "Live" : status === "inactive" ? "Disabled" : status}
+    </span>
+  )
+}
+
 export default function AdminSettingsPage() {
   const [systemSettings, setSystemSettings] = useState<SystemSetting[]>([])
   const [currencies, setCurrencies] = useState<Currency[]>([])
@@ -717,7 +725,7 @@ export default function AdminSettingsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Settings" description="Platform rules, payment methods, security, referrals, hub services and admin access." />
+        <PageHeader title={activeTab === "payment" ? "Payment methods" : activeTab === "hubServices" ? "Hub services" : activeTab === "admin" ? "Roles" : "Settings"} />
 
         {notice ? (
           <p
@@ -740,7 +748,7 @@ export default function AdminSettingsPage() {
             <TabsTrigger value="hubServices">Hub services</TabsTrigger>
             <TabsTrigger value="sellerGuides">Seller guides</TabsTrigger>
             <TabsTrigger value="rates">Rates</TabsTrigger>
-            <TabsTrigger value="admin">Admin</TabsTrigger>
+            <TabsTrigger value="admin">Roles</TabsTrigger>
           </TabsList>
 
           {/* Platform Configuration */}
@@ -822,19 +830,16 @@ export default function AdminSettingsPage() {
 
           {/* Payment Methods */}
           <TabsContent value="payment">
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1.5">
-                    <CardTitle>Payment methods</CardTitle>
-                    <CardDescription>Where customers pay in each currency. The default is shown first.</CardDescription>
-                  </div>
-                  {canRates ? (
-                    <Button className="h-10" onClick={() => { setPmError(null); setIsAddPaymentMethodOpen(true) }}>
-                      <Plus className="h-4 w-4" aria-hidden />
-                      Add payment method
-                    </Button>
-                  ) : null}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">Where customers pay in each currency. The default is shown first.</p>
+                {canRates ? (
+                  <Button className="h-10" onClick={() => { setPmError(null); setIsAddPaymentMethodOpen(true) }}>
+                    <Plus className="h-4 w-4" aria-hidden />
+                    Add payment method
+                  </Button>
+                ) : null}
+              </div>
                   <Sheet
                     open={isAddPaymentMethodOpen}
                     onOpenChange={setIsAddPaymentMethodOpen}
@@ -1369,17 +1374,28 @@ export default function AdminSettingsPage() {
                   <Sheet
                     open={isEditPaymentMethodOpen}
                     onOpenChange={setIsEditPaymentMethodOpen}
-                    size="lg"
-                    title="Edit payment method"
+                    title={
+                      <span className="flex flex-wrap items-center gap-2">
+                        {editingPaymentMethod ? `${editingPaymentMethod.name} · ${editingPaymentMethod.currency}` : "Edit payment method"}
+                        {editingPaymentMethod ? <StatusPill status={editingPaymentMethod.status} /> : null}
+                      </span>
+                    }
+                    description={editingPaymentMethod ? `Shown to customers as "${editingPaymentMethod.name}" with the instructions below. Providers are named only here.` : undefined}
                     footer={editingPaymentMethod && canRates && (
                       <>
                             {pmError ? <p role="alert" className="mr-auto text-sm text-destructive-text">{pmError}</p> : null}
                             <Button
                               variant="outline"
-                              onClick={() => setIsEditPaymentMethodOpen(false)}
-                              className="h-10"
+                              size="lg"
+                              className="flex-1"
+                              disabled={saving}
+                              onClick={() => {
+                                const id = editingPaymentMethod.id
+                                setIsEditPaymentMethodOpen(false)
+                                void handleTogglePaymentMethodStatus(id)
+                              }}
                             >
-                              Cancel
+                              {editingPaymentMethod.status === "active" ? "Disable" : "Enable"}
                             </Button>
                             <Button
                               onClick={handleEditPaymentMethod}
@@ -1432,86 +1448,18 @@ export default function AdminSettingsPage() {
 
                                 return false
                               })()}
-                              className="h-10"
+                              size="lg"
+                              className="flex-1"
                             >
-                              {saving ? "Saving..." : "Save Changes"}
+                              {saving ? "Saving..." : "Save changes"}
                             </Button>
                       </>
                     )}
                   >
                       {editingPaymentMethod && (
                           <div className="space-y-4">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="editCurrency">Currency *</Label>
-                              <Select
-                                value={editingPaymentMethod.currency}
-                                onValueChange={(value) =>
-                                  setEditingPaymentMethod({ ...editingPaymentMethod, currency: value })
-                                }
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select currency" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {currencies
-                                    .filter((c) => c.status === "active")
-                                    .map((currency) => (
-                                      <SelectItem key={currency.code} value={currency.code}>
-                                        <div className="flex items-center gap-3">
-                                          <div dangerouslySetInnerHTML={{ __html: currency.flag_svg }} />
-                                          <div className="font-medium">
-                                            {currency.code} - {currency.name}
-                                          </div>
-                                        </div>
-                                      </SelectItem>
-                                    ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="editType">Type *</Label>
-                              <Select
-                                value={editingPaymentMethod.type}
-                                onValueChange={(value) =>
-                                  setEditingPaymentMethod({ ...editingPaymentMethod, type: value })
-                                }
-                              >
-                                <SelectTrigger>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="bank_account">
-                                    <div className="flex items-center gap-2">
-                                      <Building2 className="h-4 w-4" />
-                                      Bank Account
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="qr_code">
-                                    <div className="flex items-center gap-2">
-                                      <QrCode className="h-4 w-4" />
-                                      QR Code
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="stablecoin">
-                                    <div className="flex items-center gap-2">
-                                      <Coins className="h-4 w-4" />
-                                      Stablecoin
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="mobile_money">
-                                    <div className="flex items-center gap-2">
-                                      <Smartphone className="h-4 w-4" />
-                                      Mobile money
-                                    </div>
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-
                           <div className="space-y-2">
-                            <Label htmlFor="editName">Display Name *</Label>
+                            <Label htmlFor="editName">Customer-facing name *</Label>
                             <Input
                               id="editName"
                               value={editingPaymentMethod.name}
@@ -1522,23 +1470,9 @@ export default function AdminSettingsPage() {
                             />
                           </div>
 
-                          <div className="space-y-2">
-                            <Label htmlFor="editProvider">Provider</Label>
-                            <Select
-                              value={editingPaymentMethod.provider || "manual"}
-                              onValueChange={(value) =>
-                                setEditingPaymentMethod({ ...editingPaymentMethod, provider: value })
-                              }
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="manual">Manual</SelectItem>
-                                <SelectItem value="bitbanker">Bitbanker SBP</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            {editingPaymentMethod.provider === "bitbanker" ? "Checkout creates the payment QR" : "Instructions customers see"}
+                          </h3>
 
                           {editingPaymentMethod.type === "bank_account" && (() => {
                             const accountConfig = editingPaymentMethod.currency
@@ -1934,24 +1868,108 @@ export default function AdminSettingsPage() {
                             </>
                           )}
 
-                          <div className="flex items-center space-x-2">
-                            <Checkbox
+                          <div className="flex items-center justify-between gap-3 border-y py-3">
+                            <Label htmlFor="editIsDefault" className="text-sm font-semibold">Default for {editingPaymentMethod.currency}</Label>
+                            <Switch
                               id="editIsDefault"
                               checked={editingPaymentMethod.is_default}
-                              onCheckedChange={(checked) =>
-                                setEditingPaymentMethod({ ...editingPaymentMethod, is_default: checked as boolean })
-                              }
+                              onCheckedChange={(checked) => setEditingPaymentMethod({ ...editingPaymentMethod, is_default: checked })}
                             />
-                            <Label htmlFor="editIsDefault" className="text-sm font-medium">
-                              Set as default payment method for this currency
-                            </Label>
+                          </div>
+
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Setup</h3>
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="editCurrency">Currency *</Label>
+                              <Select
+                                value={editingPaymentMethod.currency}
+                                onValueChange={(value) =>
+                                  setEditingPaymentMethod({ ...editingPaymentMethod, currency: value })
+                                }
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select currency" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {currencies
+                                    .filter((c) => c.status === "active")
+                                    .map((currency) => (
+                                      <SelectItem key={currency.code} value={currency.code}>
+                                        <div className="flex items-center gap-3">
+                                          <div dangerouslySetInnerHTML={{ __html: currency.flag_svg }} />
+                                          <div className="font-medium">
+                                            {currency.code} - {currency.name}
+                                          </div>
+                                        </div>
+                                      </SelectItem>
+                                    ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="editType">Type *</Label>
+                              <Select
+                                value={editingPaymentMethod.type}
+                                onValueChange={(value) =>
+                                  setEditingPaymentMethod({ ...editingPaymentMethod, type: value })
+                                }
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="bank_account">
+                                    <div className="flex items-center gap-2">
+                                      <Building2 className="h-4 w-4" />
+                                      Bank Account
+                                    </div>
+                                  </SelectItem>
+                                  <SelectItem value="qr_code">
+                                    <div className="flex items-center gap-2">
+                                      <QrCode className="h-4 w-4" />
+                                      QR Code
+                                    </div>
+                                  </SelectItem>
+                                  <SelectItem value="stablecoin">
+                                    <div className="flex items-center gap-2">
+                                      <Coins className="h-4 w-4" />
+                                      Stablecoin
+                                    </div>
+                                  </SelectItem>
+                                  <SelectItem value="mobile_money">
+                                    <div className="flex items-center gap-2">
+                                      <Smartphone className="h-4 w-4" />
+                                      Mobile money
+                                    </div>
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="editProvider">Provider</Label>
+                            <Select
+                              value={editingPaymentMethod.provider || "manual"}
+                              onValueChange={(value) =>
+                                setEditingPaymentMethod({ ...editingPaymentMethod, provider: value })
+                              }
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="manual">Manual</SelectItem>
+                                <SelectItem value="bitbanker">Bitbanker SBP</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
 
                           </div>
                       )}
                   </Sheet>
-                </div>
-              </CardHeader>
+            <Card className="gap-0 overflow-hidden py-0">
               <CardContent className="px-0">
                 {paymentMethods.length === 0 ? (
                   <EmptyState
@@ -1969,107 +1987,36 @@ export default function AdminSettingsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Rail</TableHead>
                       <TableHead>Currency</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Provider</TableHead>
-                      <TableHead>Details</TableHead>
-                      <TableHead>Status</TableHead>
                       <TableHead>Default</TableHead>
+                      <TableHead>Status</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {paymentMethods.map((method) => (
-                      <RecordRow key={method.id} onOpen={() => handleEditClick(method)}>
+                      <RecordRow key={method.id} data-state={isEditPaymentMethodOpen && editingPaymentMethod?.id === method.id ? "selected" : undefined} onOpen={() => handleEditClick(method)}>
                         <TableCell>
-                          <div className="flex items-center gap-2">
-                            {getCurrencyFlag(method.currency)}
-                            <span className="font-medium">{method.currency}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
+                          <div className="font-medium">{method.name} · {method.currency}</div>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             {getPaymentMethodIcon(method.type)}
                             <span className="capitalize">{method.type.replace(/_/g, " ")}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="font-medium">{method.name}</TableCell>
-                        <TableCell className="capitalize text-sm text-muted-foreground">
-                          {method.provider || "manual"}
-                        </TableCell>
+                        <TableCell className="text-sm">{method.provider === "bitbanker" ? "Online" : "Manual"}</TableCell>
                         <TableCell>
-                          {method.provider === "bitbanker" ? (
-                            <div className="text-sm text-muted-foreground">SBP via Bitbanker API</div>
-                          ) : method.type === "bank_account" ? (() => {
-                            const accountConfig = getAccountTypeConfigFromCurrency(method.currency)
-                            const accountType = accountConfig.accountType
-
-                            return (
-                              <div className="text-sm text-muted-foreground space-y-1">
-                                <div>{method.account_name}</div>
-                                {accountType === "us" && method.routing_number && (
-                                  <div className="font-mono text-xs">
-                                    Routing: {formatFieldValue(accountType, "routing_number", method.routing_number)}
-                                  </div>
-                                )}
-                                {accountType === "uk" && method.sort_code && (
-                                  <div className="font-mono text-xs">
-                                    Sort Code: {formatFieldValue(accountType, "sort_code", method.sort_code)}
-                                  </div>
-                                )}
-                                {method.account_number && (
-                                  <div className="font-mono text-xs">
-                                    {accountConfig.fieldLabels.account_number}: {method.account_number}
-                                  </div>
-                                )}
-                                {method.iban && (
-                                  <div className="font-mono text-xs">
-                                    IBAN: {formatFieldValue(accountType, "iban", method.iban)}
-                                  </div>
-                                )}
-                                {method.swift_bic && (
-                                  <div className="font-mono text-xs">SWIFT/BIC: {method.swift_bic}</div>
-                                )}
-                                <div>{method.bank_name}</div>
-                              </div>
-                            )
-                          })() : method.type === "qr_code" ? (
-                            <div className="text-sm text-muted-foreground">
-                              <div className="font-mono text-xs">{method.qr_code_data}</div>
-                              {method.instructions && (
-                                <div className="mt-1 text-xs">{method.instructions.substring(0, 50)}...</div>
-                              )}
-                            </div>
-                          ) : method.type === "stablecoin" ? (
-                            <div className="text-sm text-muted-foreground space-y-1">
-                              <div>
-                                {method.crypto_asset} · {method.crypto_network}
-                              </div>
-                              {method.wallet_address && (
-                                <div className="font-mono text-xs break-all">{method.wallet_address}</div>
-                              )}
-                            </div>
-                          ) : method.type === "mobile_money" ? (
-                            <div className="text-sm text-muted-foreground space-y-1">
-                              <div>{method.account_name}</div>
-                              <div className="font-mono text-xs">{method.account_number}</div>
-                            </div>
-                          ) : (
-                            <div className="text-sm text-muted-foreground">—</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            className={
-                              method.status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"
-                            }
-                          >
-                            {method.status === "active" ? "Active" : method.status === "inactive" ? "Disabled" : method.status}
-                          </Badge>
+                          <div className="flex items-center gap-2 [&_svg]:h-4 [&_svg]:w-6">
+                            {getCurrencyFlag(method.currency)}
+                            <span>{method.currency}</span>
+                          </div>
                         </TableCell>
                         <TableCell>
                           {method.is_default && <Badge className="bg-primary-tint text-primary-text">Default</Badge>}
+                        </TableCell>
+                        <TableCell>
+                          <StatusPill status={method.status} />
                         </TableCell>
                         <TableCell className="text-right">
                           {canRates ? <DropdownMenu>
@@ -2108,6 +2055,7 @@ export default function AdminSettingsPage() {
                 )}
               </CardContent>
             </Card>
+            </div>
           </TabsContent>
 
 

@@ -25,16 +25,16 @@ export function EmailChanges({ userId }: { userId: string }) {
 
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium text-muted-foreground">Email changes</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Email changes</h3>
       {state.loading ? <Skeleton className="h-8 w-full" />
         : state.error ? <p role="alert" className="text-sm text-destructive-text">{state.error}</p>
         : !state.available ? <p className="text-sm text-muted-foreground">Email change history is not switched on yet: its database update has not been run.</p>
         : state.changes.length === 0 ? <p className="text-sm text-muted-foreground">No email changes requested.</p>
         : (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y">
             {state.changes.map((c, i) => (
-              <li key={c.id ?? i} className="space-y-0.5 px-3 py-2 text-sm">
-                <p className="break-all">{c.old_email} → <span className="font-medium">{c.new_email}</span></p>
+              <li key={c.id ?? i} className="space-y-0.5 py-2 text-sm">
+                <p className="break-all font-semibold">{c.old_email} → <span className="font-medium">{c.new_email}</span></p>
                 <p className="text-xs text-muted-foreground">
                   {STATUS[c.status] || c.status} • Requested {formatDateTime(c.requested_at)}
                   {c.confirmed_at ? ` • Confirmed ${formatDateTime(c.confirmed_at)}` : ""}

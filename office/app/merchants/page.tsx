@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { Search, Store, X } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -23,19 +22,40 @@ import { usePermissions } from "@/lib/permissions"
 import { refreshQueues } from "@/lib/office-queues"
 import { RecordRow } from "@/components/office/record-row"
 import { MerchantRecord } from "@/components/merchants/merchant-record"
+import { Country } from "@/components/merchants/record-ui"
+import { cn } from "@/lib/utils"
 
 const PAGE = 50
 const TABS = [
-  { value: "in_review", label: "In review" },
+  { value: "all", label: "All" },
   { value: "live", label: "Live" },
+  { value: "in_review", label: "In review" },
   { value: "paused", label: "Paused" },
   { value: "rejected", label: "Rejected" },
   { value: "suspended", label: "Suspended" },
-  { value: "all", label: "All" },
 ]
+// Waiting times are worked out from the applications themselves, so only while they all fit in one request.
+const STATS_LIMIT = 200
+
+function duration(ms: number): string {
+  const min = Math.max(0, Math.round(ms / 60000))
+  if (min < 60) return `${min}m`
+  const h = Math.floor(min / 60)
+  if (h < 24) return `${h}h ${min % 60}m`
+  return `${Math.floor(h / 24)}d ${h % 24}h`
+}
+
+function Stat({ label, value, note, alert }: { label: string; value: React.ReactNode; note?: string; alert?: boolean }) {
+  return (
+    <div className={cn("min-w-28 flex-1 rounded-2xl border p-4 sm:flex-none", alert ? "bg-destructive-surface" : "bg-card")}>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-3xl font-bold tabular-nums">{value}</p>
+      {note ? <p className="text-xs font-semibold text-destructive-text">{note}</p> : null}
+    </div>
+  )
+}
 
 export default function MerchantsPage() {
-  const router = useRouter()
   const [tab, setTab] = useState("in_review")
   const [type, setType] = useState("all")
   const [search, setSearch] = useState("")
@@ -51,8 +71,20 @@ export default function MerchantsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
-  // applications in review need documents beside the decision, so they open the review page; the rest open in a sheet
-  const open = (m: MerchantRow) => (m.status === "in_review" ? router.push(`/merchants/${m.id}`) : setOpenId(m.id))
+  const [stats, setStats] = useState<{ waiting: number; median: string | null; over: number; target: number | null } | null>(null)
+  const loadStats = useCallback(async () => {
+    const [all, over] = await Promise.all([
+      api<{ merchants: MerchantRow[]; total: number }>(`/api/admin/merchants?status=in_review&limit=${STATS_LIMIT}`),
+      api<{ total: number }>("/api/admin/merchants?over_sla=1&limit=1"),
+    ])
+    if (!all.ok || !over.ok) return setStats(null)
+    const list = all.data.merchants || []
+    const ages = list.map((m) => Date.now() - Date.parse(m.submitted_at ?? m.created_at)).filter(Number.isFinite).sort((a, b) => a - b)
+    const mid = Math.floor(ages.length / 2)
+    const median = ages.length && all.data.total <= list.length ? duration(ages.length % 2 ? ages[mid] : (ages[mid - 1] + ages[mid]) / 2) : null
+    setStats({ waiting: all.data.total ?? 0, median, over: over.data.total ?? 0, target: list.find((m) => m.sla?.limit_hours)?.sla?.limit_hours ?? null })
+  }, [])
+  useEffect(() => { void loadStats() }, [loadStats])
 
   useEffect(() => {
     const t = setTimeout(() => { setQ(search.trim()); setOffset(0) }, 300)
@@ -85,7 +117,11 @@ export default function MerchantsPage() {
     api<{ total: number }>("/api/admin/merchants?status=in_review&limit=1").then((r) => { if (r.ok) setReviewCount(r.data.total) })
   }, [tab])
 
-  const changed = () => { void load(); void refreshQueues() }
+  const changed = () => { void load(); void loadStats(); void refreshQueues() }
+  // age, target and owner only mean something for applications waiting for a decision
+  const queue = tab === "in_review" || mine || overSla
+  const reviewColumns = queue || rows.some((m) => m.status === "in_review")
+  const columns = 4 + (reviewColumns ? 3 : 0) + (queue ? 0 : 2)
   const current: ViewFilters = { tab, type: type === "all" ? "" : type, q, mine, over_sla: overSla }
   const applyView = (f: ViewFilters) => {
     setTab(String(f.tab || "in_review")); setType(String(f.type || "all")); setSearch(String(f.q || "")); setQ(String(f.q || ""))
@@ -95,9 +131,17 @@ export default function MerchantsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Merchants" description="Review applications and manage store and expert merchants." />
+        <PageHeader title="Merchants" />
 
-        <div className="space-y-3">
+        {tab === "in_review" && stats ? (
+          <div className="flex flex-wrap gap-3" aria-label="Application queue figures">
+            <Stat label="Waiting" value={stats.waiting} />
+            {stats.median ? <Stat label="Median age" value={stats.median} /> : null}
+            <Stat label="Over SLA" value={stats.over} alert={stats.over > 0} note={stats.target ? `Target under ${stats.target}h` : undefined} />
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="max-w-full overflow-x-auto">
             <Tabs value={tab} onValueChange={(v) => { setTab(v); setOffset(0) }}>
               <TabsList>
@@ -109,8 +153,8 @@ export default function MerchantsPage() {
               </TabsList>
             </Tabs>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-full sm:w-72">
+          <div className="flex w-full flex-wrap items-center gap-2 2xl:w-auto">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input className="h-10 pl-9" type="search" placeholder="Search by name" aria-label="Search merchants by name" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
@@ -129,7 +173,7 @@ export default function MerchantsPage() {
                 <X className="mr-1 h-4 w-4" aria-hidden />Clear
               </Button>
             )}
-            <div className="sm:ml-auto"><SavedViews scope="merchants" current={current} onApply={applyView} /></div>
+            <SavedViews scope="merchants" current={current} onApply={applyView} />
           </div>
         </div>
 
@@ -140,42 +184,46 @@ export default function MerchantsPage() {
           </div>
         )}
 
-        <Card className="overflow-hidden">
-          <div className="max-h-[calc(100vh-20rem)] min-h-40 overflow-auto">
+        <Card className="gap-0 overflow-hidden py-0">
+          <div className="max-h-[calc(100vh-18rem)] min-h-40 overflow-auto">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
-                  <TableHead className="min-w-48">Business</TableHead>
-                  <TableHead>Country</TableHead>
+                  <TableHead className="min-w-48">Merchant</TableHead>
+                  <TableHead>Type</TableHead>
+                  {!queue && <TableHead>Operating in</TableHead>}
+                  {!queue && <TableHead>Tier</TableHead>}
+                  {reviewColumns && <TableHead>Age</TableHead>}
+                  {reviewColumns && <TableHead>SLA</TableHead>}
+                  {reviewColumns && <TableHead>Owner</TableHead>}
                   <TableHead>Status</TableHead>
-                  <TableHead>Tier</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>SLA</TableHead>
-                  <TableHead>Owner</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading && rows.length === 0 && Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={`sk${i}`}>
-                    <TableCell colSpan={7}><Skeleton className="h-8 w-full" /></TableCell>
+                    <TableCell colSpan={columns}><Skeleton className="h-8 w-full" /></TableCell>
                   </TableRow>
                 ))}
                 {rows.map((m) => (
-                  <RecordRow key={m.id} onOpen={() => open(m)}>
+                  <RecordRow key={m.id} data-state={openId === m.id ? "selected" : undefined} onOpen={() => setOpenId(m.id)}>
                     <TableCell>
                       <div className="font-medium" title={m.display_name}>{m.display_name}</div>
-                      <div className="text-xs capitalize text-muted-foreground">{m.type}</div>
+                      {m.office_managed ? <div className="text-xs text-muted-foreground">Office-managed</div> : null}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-sm">{m.country} {"→"} {m.operating_country}</TableCell>
+                    <TableCell className="capitalize">{m.type}</TableCell>
+                    {!queue && <TableCell><Country code={m.operating_country} /></TableCell>}
+                    {!queue && <TableCell className="tabular-nums">{m.kyb_tier ? `Tier ${m.kyb_tier}` : "-"}</TableCell>}
+                    {reviewColumns && <TableCell>{m.status === "in_review" ? <RelativeAge iso={m.submitted_at ?? m.created_at} warn /> : <span className="text-muted-foreground">-</span>}</TableCell>}
+                    {reviewColumns && <TableCell>{m.status === "in_review" ? <SlaChip sla={m.sla} /> : <span className="text-muted-foreground">-</span>}</TableCell>}
+                    {reviewColumns && (
+                      <TableCell>
+                        {m.status === "in_review"
+                          ? <OwnerCell owner={m.owner ?? null} claimUrl={`/api/admin/merchants/${m.id}/claim`} canClaim={canClaim} onChanged={changed} onError={setError} />
+                          : <span className="text-muted-foreground">-</span>}
+                      </TableCell>
+                    )}
                     <TableCell><MerchantStatusBadge status={m.status} /></TableCell>
-                    <TableCell className="tabular-nums">{m.kyb_tier ? `Tier ${m.kyb_tier}` : "-"}</TableCell>
-                    <TableCell><RelativeAge iso={m.submitted_at ?? m.created_at} warn={m.status === "in_review"} /></TableCell>
-                    <TableCell>{m.status === "in_review" ? <SlaChip sla={m.sla} /> : <span className="text-muted-foreground">-</span>}</TableCell>
-                    <TableCell>
-                      {m.status === "in_review"
-                        ? <OwnerCell owner={m.owner ?? null} claimUrl={`/api/admin/merchants/${m.id}/claim`} canClaim={canClaim} onChanged={changed} onError={setError} />
-                        : m.office_managed ? <span className="rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">Office-managed</span> : m.owner_team ? <span className="text-xs capitalize text-muted-foreground">{m.owner_team}</span> : <span className="text-muted-foreground">-</span>}
-                    </TableCell>
                   </RecordRow>
                 ))}
               </TableBody>
