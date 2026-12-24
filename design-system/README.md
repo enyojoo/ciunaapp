@@ -103,6 +103,13 @@ npm run design:sync    # tokens.json -> app CSS and packages/shared
 npm run design:check   # fails on drift or a text pair under the contrast minimum
 npm run design:cards   # every card has a README and a @dsCard header
 npm run design:viewer  # browse it at http://localhost:4871/viewer.html
+npm run design:screens # screenshot every page of the running apps for the viewer's Screens pages
 ```
 
 The names the apps use for tokens (for example `paper` for `canvas`), code-only values and the contrast pairs are in `scripts/code-map.json`. Whether each card is built is recorded in `build-status.json`, and the viewer's Changelog page lists every change from git by itself (new cards and screens included) and flags cards whose code changed since they were checked. `CHANGELOG.md` holds optional hand-written highlights. After re-checking cards, update their entries and `commit` in `build-status.json`. Product decisions are in [`docs/product-decisions.md`](../docs/product-decisions.md).
+
+### Screens
+
+The **Screens** pages in the viewer show every page of the customer app, Seller (food store, mart store and expert, separately) and Office at laptop (1440 x 900), tablet (820 x 1180) and phone (390 x 844) widths. They are pictures of the real apps with example data, not drawings: run `npm run design:screens` (all apps) or `npm run design:screens -- seller` (one of `customer`, `seller`, `seller-food`, `seller-mart`, `seller-expert`, `office`; add `--only=text` to re-shoot matching screens). It needs `npx playwright install chromium` once, starts what it needs and stops it again, and writes to `design-system/screens/` (generated, not in git).
+
+No request reaches a real backend: the apps get placeholder addresses, Seller and Office run in mock mode, the customer app is answered from `scripts/fixtures/customer.mjs` and Office rows come from `scripts/fixtures/office.js`. New pages appear by themselves; a page with a new kind of `[parameter]` is listed under Not captured until an example id is added.

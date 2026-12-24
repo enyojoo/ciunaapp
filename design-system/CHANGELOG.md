@@ -2,6 +2,10 @@
 
 Hand-written highlights, newest first. The full list of changes on the Changelog page comes from git and needs no upkeep.
 
+## December 24, 2026
+
+- **Screens:** every page of the customer app, Seller (food, mart, expert) and Office at laptop, tablet and phone widths, taken from the running apps (`npm run design:screens`).
+
 ## December 23, 2026
 
 - **Office record pages:** the table is full width and a row opens the record in a sheet from the right (15 cards). The Office app does not do this yet.

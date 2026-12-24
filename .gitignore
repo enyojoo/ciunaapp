@@ -136,3 +136,6 @@ playwright-report/
 
 # The Next.js customer site (web/) was removed: the customer app is Expo (native + web) in mobile/. Its history stays in git.
 /web/
+
+# Screenshots made by `npm run design:screens`
+design-system/screens/

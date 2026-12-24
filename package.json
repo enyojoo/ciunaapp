@@ -37,7 +37,8 @@
     "design:office-colors": "node scripts/check-office-colors.mjs",
     "db:rls-probe": "node scripts/rls-probe.mjs",
     "test:office": "playwright test --project=office-1280",
-    "a11y:check": "node scripts/check-a11y.mjs"
+    "a11y:check": "node scripts/check-a11y.mjs",
+    "design:screens": "node design-system/scripts/capture-screens.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

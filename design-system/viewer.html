@@ -33,6 +33,9 @@ h1.t{font-size:32px;line-height:38px;letter-spacing:-.015em;margin:0 0 4px}
 .area{background:var(--plate);border-radius:16px;padding:14px 18px;margin-top:10px}.area summary{cursor:pointer;display:grid;grid-template-columns:160px 1fr 200px;gap:16px;align-items:center}.area summary small{color:var(--ink-2)}.area table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.area td{border-top:1px solid var(--hairline);padding:8px 10px 8px 0;vertical-align:top}.area a{cursor:pointer;font-weight:650;text-decoration:underline}
 .built-line{margin:-10px 0 18px;font-size:13px;color:var(--ink-2)}.built-line code{background:var(--plate-quiet);padding:2px 6px;border-radius:6px}
 @media (max-width:760px){.area summary{grid-template-columns:1fr}}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--plate-quiet);border-radius:999px;position:sticky;top:0;z-index:2}.seg button{border:0;background:none;border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;font-weight:650;color:var(--ink-2);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+.shots{display:grid;gap:20px 16px;align-items:start}.shots.laptop{grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr))}.shots.tablet{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}.shots.phone{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.shot{margin:0;min-width:0}.shot div{overflow:auto;border:1px solid var(--hairline);border-radius:16px;background:var(--plate)}.laptop .shot div{aspect-ratio:1440/900}.tablet .shot div{aspect-ratio:820/1180}.phone .shot div{aspect-ratio:390/844}.shot img{display:block;width:100%;height:auto}.shot figcaption{margin-top:8px;font-size:14px;font-weight:650}.shot figcaption a{text-decoration:underline;font-weight:550;font-size:13px;margin-left:6px;color:var(--ink-2)}.shot small{display:block;font-weight:500;color:var(--ink-3);font-size:12px;overflow-wrap:anywhere}
 .pill.stale{background:var(--plate-quiet);color:var(--ink-2);margin-top:4px}.log{list-style:none;padding:0;margin:0}.log li{padding:8px 0;border-top:1px solid var(--hairline)}.tag{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:var(--plate-quiet);font-size:11px;color:var(--ink-2)}.new{font-size:13px;color:var(--ink-2)}
 </style></head><body>
 <aside id="nav"><header><div id="logo"></div><input id="q" placeholder="Search components" autocomplete="off"></header><div id="navlist"></div></aside>
@@ -52,6 +55,7 @@ ReactDOM.createRoot(document.getElementById('logo')).render(React.createElement(
 function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
 // Sidebar: section, then sub-group, then pages. A card listed nowhere shows under "Other" in the section its @dsCard group points to.
 var NAV = [
+  ['Screens', {}],
   ['Foundations', { 'Tokens': ['colour', 'type', 'space'], 'Brand': 'Logo BrandAssets Icon Flag Media Avatar', 'Regions': 'Regions' }],
   ['Components', {
     'Actions and controls': 'Button SocialButton Chip Segmented Stepper Keypad CurrencyPill LocationPill',
@@ -90,6 +94,9 @@ var NAV = [
 var TOKENS = { colour: 'Colour', type: 'Typography', space: 'Spacing, shape, motion' };
 var GUIDES = { '10-platforms': 'Platforms', '20-mobile-app': 'Customer app', '30-seller': 'Seller', '40-office': 'Office', '50-regions': 'Regions', '60-implementation-plan': 'Implementation plan', '70-coverage': 'Screen coverage', '80-locations': 'Locations', '90-gaps-and-next': 'Gaps and next', '95-decisions': 'Design decisions', '95-localisation': 'Localisation', '96-accessibility': 'Accessibility' };
 var open = {};
+var APPS = { customer: 'Customer', 'seller-food': 'Seller · Food', 'seller-mart': 'Seller · Mart', 'seller-expert': 'Seller · Expert', office: 'Office' };
+var SIZES = { laptop: 'Laptop', tablet: 'Tablet', phone: 'Phone' };
+var DIM = { laptop: '1440 x 900', tablet: '820 x 1180', phone: '390 x 844' };
 function sectionFor(c) { return c.group === 'Mobile' ? 'Customer app' : c.group === 'Seller' || c.group === 'Office' || c.group === 'Documents' ? c.group : c.group === 'Foundations' ? 'Foundations' : 'Components'; }
 function tree() {
   var byName = {}; D.cards.forEach(function (c) { byName[c.name] = c; });
@@ -104,6 +111,7 @@ function tree() {
       }).filter(Boolean) };
     });
     if (s[0] === 'Guides') subs = [{ name: '', items: D.guides.map(function (g) { var t = GUIDES[g.replace('.md', '')] || g.replace(/^\d+-/, '').replace('.md', '').replace(/-/g, ' '); return { r: 'g/' + g, label: t, find: t }; }) }];
+    if (s[0] === 'Screens') subs = [{ name: '', items: Object.keys(APPS).map(function (k) { return { r: 's/' + k, label: APPS[k], find: APPS[k] + ' screens' }; }) }];
     return { name: s[0], subs: subs };
   });
   D.cards.forEach(function (c) {
@@ -154,6 +162,36 @@ function route() {
   if (r === 'home') return home(); if (r === 'changelog') return changelog(); if (r === 'colour') return colour(); if (r === 'type') return type(); if (r === 'space') return space();
   if (r.indexOf('g/') === 0) return fetch('guides/' + r.slice(2)).then(function (x) { return x.text(); }).then(function (t) { view.innerHTML = md(t); });
   if (r.indexOf('c/') === 0) return card(r.slice(2));
+  if (r.indexOf('s/') === 0) return screens(r.slice(2));
+}
+// Pictures of the running apps, made by `npm run design:screens` (design-system/screens/, not in git).
+function screens(key) {
+  if (!APPS[key]) return;
+  fetch('screens/manifest.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (m) {
+    if ((location.hash.slice(1) || 'home') !== 's/' + key) return;
+    var app = m && m.apps && m.apps[key];
+    var head = '<h1 class="t">' + APPS[key] + '</h1>';
+    if (!app || !app.screens.length) {
+      view.innerHTML = head + '<div class="doc"><h2 style="margin-top:0">No pictures yet</h2><p>These pages are screenshots of the real app running on this computer. Make them with <code>npm run design:screens</code> (or <code>npm run design:screens -- ' + key + '</code> for this app only), then reload this page. They are generated files and are not kept in git.</p></div>';
+      return;
+    }
+    var size = localStorage.getItem('ds.size') || 'laptop';
+    if (!SIZES[size]) size = 'laptop';
+    var groups = [];
+    app.screens.forEach(function (s) { var g = groups.filter(function (x) { return x.name === s.group; })[0]; if (!g) groups.push(g = { name: s.group, list: [] }); g.list.push(s); });
+    var when = new Date(app.capturedAt);
+    var stamp = encodeURIComponent(app.capturedAt);
+    view.innerHTML = head + '<p class="sub">' + app.screens.length + ' screens, captured ' + when.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' at ' + when.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' from the running app with example data. Scroll inside a picture to see the rest of a long page.</p>' +
+      '<div class="seg" role="group" aria-label="Screen width">' + Object.keys(SIZES).map(function (k) { return '<button type="button" data-size="' + k + '" aria-pressed="' + (k === size) + '">' + SIZES[k] + '</button>'; }).join('') + '</div> <span class="sub" style="margin-left:8px">' + DIM[size] + '</span>' +
+      groups.map(function (g) {
+        return '<h3 style="margin:28px 0 12px">' + esc(g.name) + '</h3><div class="shots ' + size + '">' + g.list.map(function (s) {
+          var src = s.shots[size] ? 'screens/' + s.shots[size] + '?v=' + stamp : '';
+          return '<figure class="shot"><div tabindex="0">' + (src ? '<img loading="lazy" src="' + src + '" alt="' + esc(APPS[key] + ', ' + s.title + ', ' + SIZES[size]) + '">' : '<p class="sub" style="padding:16px">Not captured at this width.</p>') + '</div><figcaption>' + esc(s.title) + (src ? '<a href="' + src + '" target="_blank" rel="noopener">Full size</a>' : '') + '<small>' + esc(s.route) + '</small>' + (s.warnings ? '<small>Check: ' + esc(s.warnings.join('; ')) + '</small>' : '') + '</figcaption></figure>';
+        }).join('') + '</div>';
+      }).join('') +
+      (app.gaps.length ? '<details class="area" style="margin-top:28px"><summary><b>Not captured</b><small>' + app.gaps.length + ' pages</small></summary><table>' + app.gaps.map(function (g) { return '<tr><td><code>' + esc(g.route) + '</code></td><td>' + esc(g.reason) + '</td></tr>'; }).join('') + '</table></details>' : '');
+    [].forEach.call(view.querySelectorAll('button[data-size]'), function (b) { b.onclick = function () { localStorage.setItem('ds.size', b.dataset.size); screens(key); }; });
+  });
 }
 function home() {
   var cover = D.cards.filter(function (c) { return c.name === 'Cover'; })[0];
