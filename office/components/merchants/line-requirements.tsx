@@ -15,12 +15,13 @@ import { EmptyState } from "@/components/office/empty-state"
 import { RequirementsEditor, validateRequirements, type KybRequirements } from "@/components/merchants/requirements-editor"
 import { MerchantStatusBadge } from "@/components/merchants/merchant-status-badge"
 import { api, jsonBody, formatDate } from "@/components/merchants/merchant-lib"
+import { t } from "@/lib/i18n"
 
 interface Rule { id: string; country: string; service_line: "food" | "mart"; tier: number; requirements: Partial<KybRequirements>; active: boolean; applies_from: string }
 interface Draft { country: string; service_line: string; tier: string; requirements: KybRequirements; active: boolean }
 
 const EMPTY: Draft = { country: "*", service_line: "food", tier: "1", requirements: { fields: [], documents: [] }, active: false }
-const lineLabel = (l: string) => (l === "food" ? "Food" : "Mart")
+const lineLabel = (l: string) => (l === "food" ? t("Food") : t("Mart"))
 
 /** Extra things a Food or Mart store must provide, on top of the country profile. New sign-ups only. */
 export function LineRequirements({ editable }: { editable: boolean }) {
@@ -58,46 +59,46 @@ export function LineRequirements({ editable }: { editable: boolean }) {
   }
 
   return (
-    <section className="space-y-3" aria-label="Food and Mart requirements">
+    <section className="space-y-3" aria-label={t("Food and Mart requirements")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold">Food and Mart requirements</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">Added to the profile above. A rule applies only to stores that sign up after it is switched on.</p>
+          <h2 className="text-base font-semibold">{t("Food and Mart requirements")}</h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">{t("Added to the profile above. A rule applies only to stores that sign up after it is switched on.")}</p>
         </div>
         {editable && available ? (
-          <Button variant="outline" onClick={() => { setIsNew(true); setFormError(null); setDraft(EMPTY) }}><Plus aria-hidden />New requirement</Button>
+          <Button variant="outline" onClick={() => { setIsNew(true); setFormError(null); setDraft(EMPTY) }}><Plus aria-hidden />{t("New requirement")}</Button>
         ) : null}
       </div>
       {error ? (
         <p role="alert" className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
-          <span>{error}</span><Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
+          <span>{error}</span><Button size="sm" variant="outline" onClick={() => void load()}>{t("Retry")}</Button>
         </p>
       ) : null}
       {!available ? (
-        <p role="status" className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">Food and Mart requirements are not switched on yet: their database update has not been run.</p>
+        <p role="status" className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">{t("Food and Mart requirements are not switched on yet: their database update has not been run.")}</p>
       ) : rules && !error ? (
         <Card className="gap-0 overflow-hidden py-0">
           {rules.length === 0 ? (
-            <EmptyState icon={FileCheck2} title="No extra requirements" hint="Every store provides only what its country profile asks for." />
+            <EmptyState icon={FileCheck2} title={t("No extra requirements")} hint={t("Every store provides only what its country profile asks for.")} />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Line</TableHead>
-                  <TableHead>Country</TableHead>
-                  <TableHead>Tier</TableHead>
-                  <TableHead className="text-right">Fields</TableHead>
-                  <TableHead className="text-right">Documents</TableHead>
-                  <TableHead>Applies from</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("Line")}</TableHead>
+                  <TableHead>{t("Country")}</TableHead>
+                  <TableHead>{t("Tier")}</TableHead>
+                  <TableHead className="text-right">{t("Fields")}</TableHead>
+                  <TableHead className="text-right">{t("Documents")}</TableHead>
+                  <TableHead>{t("Applies from")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rules.map((r) => (
                   <RecordRow key={r.id} onOpen={() => openEdit(r)}>
                     <TableCell className="font-medium">{lineLabel(r.service_line)}</TableCell>
-                    <TableCell>{r.country === "*" ? "All countries (*)" : r.country}</TableCell>
-                    <TableCell className="tabular-nums">Tier {r.tier}</TableCell>
+                    <TableCell>{r.country === "*" ? t("All countries (*)") : r.country}</TableCell>
+                    <TableCell className="tabular-nums">{t("Tier {n}", { n: r.tier })}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.requirements?.fields?.length || 0}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.requirements?.documents?.length || 0}</TableCell>
                     <TableCell className="text-muted-foreground">{r.active ? formatDate(r.applies_from) : "-"}</TableCell>
@@ -114,12 +115,12 @@ export function LineRequirements({ editable }: { editable: boolean }) {
         open={!!draft}
         onOpenChange={(o) => { if (!o) setDraft(null) }}
         size="lg"
-        title={isNew ? "New Food or Mart requirement" : "Food or Mart requirement"}
-        description="Saving replaces the rule for this country, line and tier."
+        title={isNew ? t("New Food or Mart requirement") : t("Food or Mart requirement")}
+        description={t("Saving replaces the rule for this country, line and tier.")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setDraft(null)}>{editable ? "Cancel" : "Close"}</Button>
-            {editable ? <Button disabled={saving} onClick={() => void save()}>{saving ? "Saving..." : "Save requirement"}</Button> : null}
+            <Button variant="outline" onClick={() => setDraft(null)}>{editable ? t("Cancel") : t("Close")}</Button>
+            {editable ? <Button disabled={saving} onClick={() => void save()}>{saving ? t("Saving...") : t("Save requirement")}</Button> : null}
           </>
         }
       >
@@ -127,25 +128,25 @@ export function LineRequirements({ editable }: { editable: boolean }) {
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1">
-                <Label htmlFor="line-line" className="text-xs text-muted-foreground">Line</Label>
+                <Label htmlFor="line-line" className="text-xs text-muted-foreground">{t("Line")}</Label>
                 <Select value={draft.service_line} disabled={!editable || !isNew} onValueChange={(v) => setDraft({ ...draft, service_line: v })}>
                   <SelectTrigger id="line-line" className="h-10 w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="food">Food</SelectItem><SelectItem value="mart">Mart</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="food">{t("Food")}</SelectItem><SelectItem value="mart">{t("Mart")}</SelectItem></SelectContent>
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="line-country" className="text-xs text-muted-foreground">Country</Label>
-                <Input id="line-country" className="h-10" maxLength={2} placeholder="* or RU" value={draft.country} disabled={!editable || !isNew} onChange={(e) => setDraft({ ...draft, country: e.target.value.toUpperCase() })} />
+                <Label htmlFor="line-country" className="text-xs text-muted-foreground">{t("Country")}</Label>
+                <Input id="line-country" className="h-10" maxLength={2} placeholder={t("* or RU")} value={draft.country} disabled={!editable || !isNew} onChange={(e) => setDraft({ ...draft, country: e.target.value.toUpperCase() })} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="line-tier" className="text-xs text-muted-foreground">Tier</Label>
+                <Label htmlFor="line-tier" className="text-xs text-muted-foreground">{t("Tier")}</Label>
                 <Select value={draft.tier} disabled={!editable || !isNew} onValueChange={(v) => setDraft({ ...draft, tier: v })}>
                   <SelectTrigger id="line-tier" className="h-10 w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="1">Tier 1 (individual)</SelectItem><SelectItem value="2">Tier 2 (registered business)</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="1">{t("Tier 1 (individual)")}</SelectItem><SelectItem value="2">{t("Tier 2 (registered business)")}</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={draft.active} disabled={!editable} onCheckedChange={(c) => setDraft({ ...draft, active: c === true })} />Active for new sign-ups</label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={draft.active} disabled={!editable} onCheckedChange={(c) => setDraft({ ...draft, active: c === true })} />{t("Active for new sign-ups")}</label>
             <RequirementsEditor value={draft.requirements} readOnly={!editable} onChange={(requirements) => setDraft({ ...draft, requirements })} />
             {formError ? <p role="alert" className="text-sm text-destructive-text">{formError}</p> : null}
           </div>

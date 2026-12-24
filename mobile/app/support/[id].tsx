@@ -4,6 +4,7 @@ import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleS
 import { useFocusEffect, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Send } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/button"
 import { AppTextInput } from "@/components/app-text-input"
 import { LoadError } from "@/components/load-error"
@@ -15,7 +16,7 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 
 type Message = { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string; attachments?: { id: string; url: string }[] }
 type Thread = {
-  request: { id: string; public_id: string; subject: string; status: SupportStatus; customer_unread: number }
+  request: { id: string; public_id: string; subject: string; status: SupportStatus; customer_unread: number; transaction_ref?: string | null }
   messages: Message[]
 }
 
@@ -111,12 +112,16 @@ export default function SupportThreadScreen() {
     <KeyboardAvoidingView style={[styles.flex, NARROW_COLUMN]} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
       <View style={styles.head}>
         <View style={styles.headRow}>
-          <Text style={[styles.subject, styles.flex1]} numberOfLines={2}>
+          <Text style={[styles.subject, styles.flex1]}>
             {thread.request.subject}
           </Text>
           <SupportStatusBadge status={thread.request.status} />
         </View>
-        <Text style={styles.ref}>{thread.request.public_id}</Text>
+        <Text style={styles.ref}>
+          {thread.request.transaction_ref
+            ? `${thread.request.public_id} · ${t("support.req.aboutTransfer", { id: thread.request.transaction_ref, defaultValue: "Transfer {{id}}" })}`
+            : thread.request.public_id}
+        </Text>
       </View>
       <ScrollView ref={scroller} style={styles.flex} contentContainerStyle={styles.list}>
         {thread.messages.map((m) =>
@@ -174,7 +179,7 @@ export default function SupportThreadScreen() {
           accessibilityLabel={t("chat.send", { defaultValue: "Send" })}
           style={[styles.sendBtn, (!draft.trim() || over || busy) && styles.sendOff]}
         >
-          <Send size={20} color={colors.onPrimary} strokeWidth={2.2} />
+          <Icon name="send" size={20} color={colors.onPrimary} strokeWidth={2.2} />
         </Pressable>
       </View>
       <Text style={[styles.counter, over && styles.counterOver]}>{`${[...draft].length} / ${MAX}`}</Text>

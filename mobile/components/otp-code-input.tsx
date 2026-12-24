@@ -13,6 +13,7 @@ export function OtpCodeInput({
   autoFocus,
   disabled,
   accessibilityLabel,
+  error,
 }: {
   value: string
   onChange: (digits: string) => void
@@ -20,6 +21,8 @@ export function OtpCodeInput({
   autoFocus?: boolean
   disabled?: boolean
   accessibilityLabel?: string
+  /** Shown under the boxes; says how to fix it. */
+  error?: string | null
 }) {
   const inputRef = useRef<TextInput>(null)
   const digits = value.replace(/\D/g, "").slice(0, LENGTH)
@@ -46,7 +49,7 @@ export function OtpCodeInput({
       <Pressable onPress={() => inputRef.current?.focus()} disabled={disabled} accessibilityLabel={accessibilityLabel ?? "Verification code"}>
         <View style={styles.row}>
           {Array.from({ length: LENGTH }, (_, i) => (
-            <View key={i} style={[styles.box, active === i && !disabled ? styles.boxActive : null]}>
+            <View key={i} style={[styles.box, active === i && !disabled ? styles.boxActive : null, error ? styles.boxError : null]}>
               <Text style={styles.digit}>{digits[i] ?? ""}</Text>
             </View>
           ))}
@@ -66,6 +69,7 @@ export function OtpCodeInput({
         autoCorrect={false}
         style={styles.hidden}
       />
+      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
     </View>
   )
 }
@@ -84,10 +88,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  boxError: { borderColor: colors.danger },
+  error: { marginTop: 8, textAlign: "center", fontSize: typeSize.meta, color: colors.dangerText },
   boxActive: { borderColor: colors.primary },
   digit: { fontSize: 22, fontWeight: "700", color: colors.text },
   hidden: {
-    ...StyleSheet.absoluteFill,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: BOX,
     opacity: 0.02,
     color: "transparent",
   },

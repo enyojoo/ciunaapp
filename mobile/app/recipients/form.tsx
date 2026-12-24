@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { ActivityIndicator, StyleSheet, View } from "react-native"
+import { PageSkeleton } from "@/components/page-skeleton"
+import { StyleSheet, View } from "react-native"
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ScreenScroll } from "@/components/screen"
@@ -112,9 +113,7 @@ export default function RecipientFormScreen() {
   if (loading) {
     return (
       <ScreenScroll edges={["left", "right"]}>
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="form" />
       </ScreenScroll>
     )
   }

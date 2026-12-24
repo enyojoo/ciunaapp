@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native"
-import { Minus, Plus } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { GroupCard } from "@/components/row"
 import { ScreenScroll } from "@/components/screen"
@@ -108,11 +108,11 @@ export default function NotificationsScreen() {
                 <Text style={[styles.label, styles.text]}>{t(f === "start" ? "notifications.quietFrom" : "notifications.quietUntil")}</Text>
                 <View style={styles.stepper}>
                   <Pressable onPress={() => stepHour(f, -1)} accessibilityRole="button" accessibilityLabel={t("notifications.earlier")} style={styles.stepBtn}>
-                    <Minus size={16} color={colors.text} />
+                    <Icon name="minus" size={16} color={colors.text} />
                   </Pressable>
                   <Text style={styles.stepValue}>{hour(quiet[f])}</Text>
                   <Pressable onPress={() => stepHour(f, 1)} accessibilityRole="button" accessibilityLabel={t("notifications.later")} style={styles.stepBtn}>
-                    <Plus size={16} color={colors.text} />
+                    <Icon name="plus" size={16} color={colors.text} />
                   </Pressable>
                 </View>
               </View>

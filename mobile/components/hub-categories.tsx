@@ -55,10 +55,10 @@ export function HubCategoryGrid({ line, counts }: { line: HubLine; counts: Map<s
               <Icon name={c.icon} size={20} color={c.fg} />
             </View>
             <View style={styles.tileCopy}>
-              <Text style={styles.tileName} numberOfLines={2}>
+              <Text style={styles.tileName}>
                 {name}
               </Text>
-              <Text style={styles.tileCount} numberOfLines={1}>
+              <Text style={styles.tileCount}>
                 {sub}
               </Text>
             </View>
@@ -92,7 +92,7 @@ export function HubCategoryRow({ line, counts }: { line: HubLine; counts: Map<st
             <View style={[rowStyles.circle, { backgroundColor: c.bg }]}>
               <Icon name={c.icon} size={24} color={c.fg} />
             </View>
-            <Text style={rowStyles.name} numberOfLines={2}>
+            <Text style={rowStyles.name}>
               {name}
             </Text>
           </PressableScale>

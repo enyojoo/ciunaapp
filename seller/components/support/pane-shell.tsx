@@ -24,16 +24,16 @@ export function PaneShell({ title, subtitle, badge, action, scrollRef, onScroll,
       <header className="flex shrink-0 items-center gap-1 border-b border-hairline bg-white px-1.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
         <Link href="/support" aria-label={t("action.back")} className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><ArrowLeft className="size-5" aria-hidden /></Link>
         <div className="ml-1 min-w-0 flex-1">
-          <p className="truncate text-base font-bold leading-5 text-ink">{title}</p>
-          {subtitle ? <p className="truncate text-xs font-medium text-ink-2">{subtitle}</p> : null}
+          <p className="min-w-0 break-words text-base font-bold leading-5 text-ink">{title}</p>
+          {subtitle ? <p className="min-w-0 break-words text-xs font-medium text-ink-2">{subtitle}</p> : null}
         </div>
         <span className="max-[430px]:hidden">{badge}</span>
         {action}
       </header>
       <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-xl font-bold tracking-tight text-ink">{title}</h2>
-          {subtitle ? <p className="truncate text-[13px] font-medium text-ink-2">{subtitle}</p> : null}
+          <h2 className="min-w-0 break-words text-xl font-bold tracking-tight text-ink">{title}</h2>
+          {subtitle ? <p className="min-w-0 break-words text-[13px] font-medium text-ink-2">{subtitle}</p> : null}
         </div>
         {badge}
         {action}

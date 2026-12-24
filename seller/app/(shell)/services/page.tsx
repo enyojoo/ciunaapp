@@ -126,8 +126,8 @@ function Services() {
               {services.map((s) => (
                 <li key={s.id} className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:inset-x-4 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-hairline">
                   <Link href={`/services/${s.id}`} scroll={false} onClick={(e) => { e.preventDefault(); sheet.open(s.id) }} className="min-w-0 flex-1 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <p className="truncate text-base font-semibold leading-[22px] text-ink">{s.title}</p>
-                    <p className="text-[13px] font-medium leading-[18px] text-ink-2">{priceOf(s)}{durationOf(s) ? ` · ${durationOf(s)}` : ""}</p>
+                    <p className="min-w-0 break-words text-base font-semibold leading-[22px] text-ink">{s.title}</p>
+                    <p className="text-[13px] font-medium leading-[18px] text-ink-2">{priceOf(s)}{durationOf(s) ? ` · ${durationOf(s)}` : ""} · {t(FULFILLMENT_KEYS[s.fulfillment_type])}</p>
                     <p className="text-[13px] font-medium leading-[18px] text-ink-2">{(s.upcoming_slots ?? 0) === 0 ? t("expert.services.slots.none") : t("expert.services.slots", { count: s.upcoming_slots ?? 0 })}</p>
                   </Link>
                   {badgeOf(s)}
@@ -140,6 +140,7 @@ function Services() {
               <thead>
                 <tr>
                   <th scope="col" className={th}>{t("expert.services.col.service")}</th>
+                  <th scope="col" className={cn(th, "hidden lg:table-cell")}>{t("expert.services.col.format")}</th>
                   <th scope="col" className={cn(th, "text-right")}>{t("expert.services.col.price")}</th>
                   <th scope="col" className={cn(th, "hidden xl:table-cell")}>{t("expert.services.col.duration")}</th>
                   <th scope="col" className={cn(th, "hidden lg:table-cell")}>{t("expert.services.col.slots")}</th>
@@ -151,9 +152,10 @@ function Services() {
                 {services.map((s) => (
                   <TableRow key={s.id} onOpen={() => sheet.open(s.id)}>
                     <td className={cn(td, "w-full min-w-40")}><RecordLink href={`/services/${s.id}`} onOpen={() => sheet.open(s.id)}>{s.title}</RecordLink></td>
+                    <td className={cn(td, "hidden whitespace-nowrap text-ink-2 lg:table-cell")}>{t(FULFILLMENT_KEYS[s.fulfillment_type])}</td>
                     <td className={cn(td, "whitespace-nowrap text-right tabular-nums")}>{priceOf(s)}</td>
                     <td className={cn(td, "hidden whitespace-nowrap text-ink-2 xl:table-cell")}>{durationOf(s)}</td>
-                    <td className={cn(td, "hidden text-ink-2 lg:table-cell")}>{slotsOf(s)}</td>
+                    <td className={cn(td, "hidden min-w-44 text-ink-2 lg:table-cell")}>{slotsOf(s)}</td>
                     {canEdit ? <td className={td}>{toggleOf(s)}</td> : null}
                     <td className={td}>{badgeOf(s)}</td>
                   </TableRow>

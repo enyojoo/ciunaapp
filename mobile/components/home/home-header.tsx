@@ -26,7 +26,7 @@ export function HomeHeader() {
           style={styles.refer}
         >
           <Icon name="gift" size={16} color={colors.refer} />
-          <AppText variant="label" numberOfLines={1} style={styles.referText}>
+          <AppText variant="label" style={styles.referText}>
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </AppText>
         </PressableScale>

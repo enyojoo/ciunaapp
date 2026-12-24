@@ -1,5 +1,5 @@
 import { type ReactNode } from "react"
-import { CircleAlert } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { StyleSheet, Text, View, type TextInputProps } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
@@ -39,7 +39,7 @@ export function Field({
       </View>
       {error ? (
         <View style={styles.errorRow} accessibilityRole="alert">
-          <CircleAlert size={14} color={colors.danger} strokeWidth={2} />
+          <Icon name="alert" size={14} color={colors.danger} strokeWidth={2} />
           <Text style={styles.error}>{error}</Text>
         </View>
       ) : hint ? (

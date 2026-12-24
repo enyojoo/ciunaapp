@@ -87,9 +87,9 @@ export default function ExpertsServicesScreen() {
       ) : services.length === 0 && error && !data ? (
         <LoadError onRetry={() => void revalidate()} />
       ) : services.length === 0 ? (
-        <EmptyState title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
+        <EmptyState glyph="expert" title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
       ) : filtered.length === 0 ? (
-        <EmptyState
+        <EmptyState art="search"
           title={t("hub.noMatch", { defaultValue: "No matches" })}
           body={t("hub.noMatchBody", { defaultValue: "Try another name or filter." })}
           actionLabel={t("hub.clearFilters", { defaultValue: "Clear filters" })}

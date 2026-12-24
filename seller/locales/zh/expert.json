@@ -258,6 +258,7 @@
   "expert.services.addShort": "添加",
   "expert.services.col.service": "服务",
   "expert.services.col.price": "价格",
+  "expert.services.col.format": "形式",
   "expert.services.col.duration": "时长",
   "expert.services.col.slots": "可预约时段",
   "expert.services.col.published": "已发布",

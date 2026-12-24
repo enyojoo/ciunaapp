@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Store pages: Food and Mart storefronts share a two-column product grid under a plain top bar; the product opens as a page" -->
+<!-- @dsCard group="Mobile" height=990 width=1360 subtitle="Store pages: a header over the cover, sticky categories, Food menu rows and a Mart product grid; the product opens as a page" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileMarket — preview</title></head><body>
 <div id="root"></div>
@@ -18,15 +18,15 @@ var info = function (name, meta) { return D(null, { padding: '12px 16px 0' }, D(
 var chips = function (items) { return D('cn-hscroll', { padding: '4px 16px 0' }, items.map(function (x, i) { return h(C.Chip, { key: i, selected: i === 0 }, x); })); };
 var cartBar = function (n, total) { return D(null, { position: 'absolute', left: 16, right: 16, bottom: 34 }, h('button', { className: 'cn-btn cn-btn-primary cn-btn-lg cn-block', style: { justifyContent: 'space-between', boxShadow: 'var(--shadow-float)' } }, h('span', null, n + ' items'), h('span', null, 'View cart'), h('b', { className: 'cn-amount' }, total))); };
 mount(Row3(
- h(C.Phone, { caption: 'Food storefront. A plain top bar with the cover below it; category chips scroll with the page; products sit in the same two-column grid as Mart; floating cart bar. Tab bar hidden in flows.' },
+ h(C.Phone, { caption: 'Food storefront. On phones the header is clear over the cover and turns solid with the store name on scroll; category chips then stay under it. Dishes are menu rows (name, two lines, price, photo with +). Floating cart bar; tab bar hidden in flows.' },
   h(C.Header, { back: true, title: 'Samarkand Kitchen', end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] }),
   Sc({ gap: 12 },
    D('cn-pad', null, h(C.Media, { line: 'food', icon: 'food', ratio: '390/150', glyph: 40, style: { borderRadius: 16 } })),
    info('Samarkand Kitchen', '★ 4.8 (320) · Pickup · Delivery on request'),
    chips(['Popular', 'Plov', 'Soups', 'Drinks']),
-   D('cn-pad cn-grid', { gridTemplateColumns: '1fr 1fr', gap: '16px 12px' }, h(C.ProductCard, { line: 'food', icon: 'food', price: 540, title: 'Plov with lamb', vendor: '450 g', qty: 2 }), h(C.ProductCard, { line: 'food', icon: 'food', price: 420, title: 'Lagman', vendor: '400 g' }), h(C.ProductCard, { line: 'food', icon: 'food', price: 260, title: 'Samsa with beef', vendor: '2 pieces' }), h(C.ProductCard, { line: 'food', icon: 'food', price: 180, title: 'Shurpa', vendor: '350 g' }))),
+   D('cn-pad', null, [['Plov with lamb', 'Rice, lamb, carrot and garlic', 540], ['Lagman', 'Hand-pulled noodles in broth', 420], ['Samsa with beef', 'Two pieces, baked to order', 260]].map(function (m, i) { return D(null, { display: 'flex', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--line, #E5E7EB)' }, D(null, { flex: 1 }, D('cn-row-title', null, m[0]), D('cn-row-meta', { marginTop: 4 }, m[1]), D(null, { marginTop: 6 }, h(C.Amount, { value: m[2], currency: 'RUB' }))), D(null, { width: 96 }, h(C.Media, { line: 'food', icon: 'food', ratio: '1/1', glyph: 28, style: { borderRadius: 12 } }))); }))),
   cartBar(2, '₽1,080')),
- h(C.Phone, { caption: 'Mart storefront. Same top bar, cover, chips and cart bar, and the same two-column grid: products are bought by look and price.' },
+ h(C.Phone, { caption: 'Mart storefront. Same header, cover, chips and cart bar, with a two-column grid: products are bought by look and price.' },
   h(C.Header, { back: true, title: 'Zelenyi Dvor', end: [h('button', { key: 'h', className: 'cn-iconbtn' }, h(C.Icon, { name: 'heart', size: 20 }))] }),
   Sc({ gap: 12 },
    D('cn-pad', null, h(C.Media, { line: 'mart', icon: 'bag', ratio: '390/150', glyph: 40, style: { borderRadius: 16 } })),

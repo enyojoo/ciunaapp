@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+import { useLocalizedNames } from "./localized-name"
 import { fetchWithAuth } from "./api"
 import { seedHubProductCache } from "./use-hub-product"
 import { useCachedQuery } from "./use-cached-query"
@@ -27,5 +29,8 @@ async function fetchCatalog(line: string, marketplace: boolean): Promise<Catalog
 /** A service line's catalog (Food/Mart products + vendors) — also warms the per-product cache. */
 export function useHubCatalog(line: string, marketplace: boolean) {
   const key = line ? `ciuna_hub_catalog_${line}` : null
-  return useCachedQuery<Catalog>(key, () => fetchCatalog(line, marketplace), { ttlMs: CATALOG_TTL_MS })
+  const query = useCachedQuery<Catalog>(key, () => fetchCatalog(line, marketplace), { ttlMs: CATALOG_TTL_MS })
+  const vendors = useLocalizedNames(query.data?.vendors, "name")
+  const data = useMemo(() => (query.data && vendors ? { ...query.data, vendors } : query.data), [query.data, vendors])
+  return { ...query, data }
 }

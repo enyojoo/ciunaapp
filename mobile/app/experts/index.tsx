@@ -1,8 +1,9 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
-import { ChevronRight } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { hubServiceLineShellLabels } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
@@ -81,7 +82,7 @@ export default function ExpertsDirectory() {
           ))}
         </View>
       ) : profiles.length === 0 && services.length === 0 ? (
-        <EmptyState title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
+        <EmptyState glyph="expert" title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
       ) : (
         <>
           <View style={styles.bleed}>
@@ -89,13 +90,7 @@ export default function ExpertsDirectory() {
           </View>
           {shownFeatured.length > 0 ? (
             <View style={styles.block}>
-              <View style={styles.head}>
-                <Text style={styles.heading}>{t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })}</Text>
-                <Pressable onPress={() => router.push("/experts/browse" as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button" accessibilityLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })}>
-                  <Text style={styles.seeAll}>{t("hub.expertsSeeAll", { defaultValue: "All experts" })}</Text>
-                  <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </Pressable>
-              </View>
+              <SectionHeader title={t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })} actionLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })} onAction={() => router.push("/experts/browse" as never)} />
               <CatalogGrid style={styles.grid}>
                 {shownFeatured.slice(0, 4).map((ex) => (
                   <ExpertFeaturedChip key={ex.id} expert={ex} grid />
@@ -105,13 +100,7 @@ export default function ExpertsDirectory() {
           ) : null}
           {shownServices.length > 0 ? (
             <View style={styles.block}>
-              <View style={styles.head}>
-                <Text style={styles.heading}>{t("experts.discover.servicesHeading", { defaultValue: "Services" })}</Text>
-                <Pressable onPress={() => router.push("/experts/services" as never)} hitSlop={8} style={styles.seeAllHit} accessibilityRole="button" accessibilityLabel={t("experts.discover.allServices", { defaultValue: "All services" })}>
-                  <Text style={styles.seeAll}>{t("experts.discover.allServices", { defaultValue: "All services" })}</Text>
-                  <ChevronRight size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </Pressable>
-              </View>
+              <SectionHeader title={t("experts.discover.servicesHeading", { defaultValue: "Services" })} actionLabel={t("experts.discover.allServices", { defaultValue: "All services" })} onAction={() => router.push("/experts/services" as never)} />
               <CatalogGrid style={styles.grid}>
                 {shownServices.map((s) => (
                   <ExpertServiceCard key={s.id} service={s} />
@@ -127,10 +116,6 @@ export default function ExpertsDirectory() {
 
 const styles = StyleSheet.create({
   block: { marginBottom: 28, gap: 12 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  heading: { fontSize: typeSize.headline, lineHeight: 25, fontWeight: "700", color: colors.text },
-  seeAllHit: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 2, paddingLeft: 12 },
-  seeAll: { fontSize: typeSize.listTitle, fontWeight: "600", color: colors.primaryText },
   // Rows that run to the screen edge inside the padded page.
   bleed: { marginHorizontal: -20, marginBottom: 12 },
   people: { gap: 10 },

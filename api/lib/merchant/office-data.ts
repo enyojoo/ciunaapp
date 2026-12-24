@@ -244,6 +244,8 @@ export function auditQuery(db: DB, sp: URLSearchParams, opts: { count?: boolean 
     const v = sp.get(k)
     if (v) q = q.eq(k, v)
   }
+  // Every kind of refund event, whatever it is recorded against.
+  if (sp.get("group") === "refunds") q = q.ilike("action", "%refund%")
   const kind = sp.get("actor_kind")
   if (kind === "admin" || kind === "merchant" || kind === "system") q = q.eq("actor_kind", kind)
   const { gte, lt } = auditRange(sp.get("from"), sp.get("to"))

@@ -12,7 +12,10 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { api, formatDateTime, jsonBody } from "@/components/merchants/merchant-lib"
+import { SlaChip, type Sla } from "@/components/office/sla-chip"
+import { CustomerContextPanel, type CustomerContext } from "@/components/support/customer-context"
 import { usePermissions } from "@/lib/permissions"
+import { t, tn } from "@/lib/i18n"
 
 type Status = "open" | "awaiting_customer" | "resolved"
 interface Row {
@@ -25,10 +28,11 @@ interface Row {
   agent_unread: number
   last_message_at: string
   last_message_preview: string | null
+  sla?: Sla | null
   customer: { name: string | null; email: string | null }
 }
 interface Message { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string; attachments?: { id: string; url: string }[] }
-interface Thread { request: Row & { created_at: string; resolved_at: string | null }; messages: Message[] }
+interface Thread { request: Row & { order_id?: string | null; transaction_ref?: string | null; created_at: string; resolved_at: string | null }; messages: Message[]; context?: CustomerContext }
 
 const TABS = [
   { value: "open", label: "Needs reply" },
@@ -51,8 +55,8 @@ const ASSIGNED = [
 const initials = (name: string) => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("")
 const age = (iso: string) => {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
-  if (m < 60) return `${m} min`
-  return m < 2880 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`
+  if (m < 60) return t("{n} min", { n: m })
+  return m < 2880 ? t("{n} h", { n: Math.floor(m / 60) }) : t("{n} d", { n: Math.floor(m / 1440) })
 }
 
 export default function SupportPage() {
@@ -74,8 +78,8 @@ export default function SupportPage() {
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const t = setTimeout(() => setQ(search.trim()), 300)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setQ(search.trim()), 300)
+    return () => clearTimeout(timer)
   }, [search])
 
   const loadList = useCallback(async () => {
@@ -128,75 +132,76 @@ export default function SupportPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Support requests" />
+        <PageHeader title={t("Support requests")} />
 
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Assigned" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t("Assigned")} className="flex flex-wrap gap-2">
             {ASSIGNED.map((a) => (
-              <button key={a.value} type="button" aria-pressed={assigned === a.value} onClick={() => setAssigned(a.value)} className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${assigned === a.value ? "border-ink bg-ink text-white" : "border-border bg-card text-foreground hover:bg-muted"}`}>{a.label}</button>
+              <button key={a.value} type="button" aria-pressed={assigned === a.value} onClick={() => setAssigned(a.value)} className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${assigned === a.value ? "border-ink bg-ink text-white" : "border-border bg-card text-foreground hover:bg-muted"}`}>{t(a.label)}</button>
             ))}
           </div>
           <Select value={tab} onValueChange={setTab}>
-            <SelectTrigger className="h-10 w-52 sm:ml-auto" aria-label="Status"><SelectValue /></SelectTrigger>
-            <SelectContent>{TABS.map((t) => <SelectItem key={t.value} value={t.value}>{t.value === "all" ? "Any status" : t.label}</SelectItem>)}</SelectContent>
+            <SelectTrigger className="h-10 w-52 sm:ml-auto" aria-label={t("Status")}><SelectValue /></SelectTrigger>
+            <SelectContent>{TABS.map((s) => <SelectItem key={s.value} value={s.value}>{s.value === "all" ? t("Any status") : t(s.label)}</SelectItem>)}</SelectContent>
           </Select>
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input className="h-10 pl-9" placeholder="Subject or reference" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input className="h-10 pl-9" placeholder={t("Subject or reference")} aria-label={t("Search")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {(assigned !== "all" || search) && (
-            <Button variant="ghost" className="h-10" onClick={() => { setAssigned("all"); setSearch("") }}><X aria-hidden />Clear</Button>
+            <Button variant="ghost" className="h-10" onClick={() => { setAssigned("all"); setSearch("") }}><X aria-hidden />{t("Clear")}</Button>
           )}
         </div>
 
         {error && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
-            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadList() }}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadList() }}>{t("Retry")}</Button>
           </div>
         )}
 
-        <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_280px]">
           <Card className="gap-0 overflow-hidden py-0">
             <div className="max-h-[calc(100vh-17rem)] min-h-40 divide-y overflow-auto">
               {loading && rows.length === 0 && (
-                <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading requests">
+                <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading requests")}>
                   {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
                 </div>
               )}
-              {!loading && rows.length === 0 && !error && <EmptyState icon={Inbox} title="No requests match" hint="Try another tab or clear the filters." />}
+              {!loading && rows.length === 0 && !error && <EmptyState icon={Inbox} title={t("No requests match")} hint={t("Try another tab or clear the filters.")} />}
               {rows.map((row) => {
-                const name = row.customer.name || row.customer.email || "Customer"
+                const name = row.customer.name || row.customer.email || t("Customer")
                 return (
                   <button key={row.id} type="button" aria-current={selected === row.id ? "true" : undefined} onClick={() => setSelected(row.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 ${selected === row.id ? "bg-muted" : ""}`}>
                     <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-bold text-primary-text">{initials(name)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold" title={row.subject}>{row.subject}</span>
-                        {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" role="img" aria-label="New message" />}
+                        <span className="min-w-0 break-words text-sm font-semibold" title={row.subject}>{row.subject}</span>
+                        {row.agent_unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" role="img" aria-label={t("New message")} />}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground" title={formatDateTime(row.last_message_at)}>{name} · {age(row.last_message_at)}</span>
-                      {row.last_message_preview && <span className="block truncate text-xs text-muted-foreground">{row.last_message_preview}</span>}
+                      <span className="block min-w-0 break-words text-xs text-muted-foreground" title={formatDateTime(row.last_message_at)}>{name} · {age(row.last_message_at)}</span>
+                      {row.last_message_preview && <span className="block min-w-0 break-words text-xs text-muted-foreground">{row.last_message_preview}</span>}
+                      {row.sla && <span className="mt-1 block"><SlaChip sla={row.sla} /></span>}
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[row.status]}`}>{row.status === "awaiting_customer" ? "Waiting" : STATUS_LABEL[row.status]}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[row.status]}`}>{row.status === "awaiting_customer" ? t("Waiting") : t(STATUS_LABEL[row.status])}</span>
                   </button>
                 )
               })}
             </div>
-            <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">{rows.length < total ? `Showing ${rows.length} of ${total} requests` : `${total} ${total === 1 ? "request" : "requests"}`}</div>
+            <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">{rows.length < total ? t("Showing {shown} of {total} requests", { shown: rows.length, total }) : tn(total, "{n} request", "{n} requests", { n: total })}</div>
           </Card>
 
           <Card className="flex min-h-[32rem] min-w-0 flex-col gap-0 py-0 lg:h-[calc(100vh-14rem)]">
             {!selected ? (
-              <EmptyState className="m-auto" icon={MessageSquare} title="Pick a request" hint="Choose one from the list to read the conversation and reply." />
+              <EmptyState className="m-auto" icon={MessageSquare} title={t("Pick a request")} hint={t("Choose one from the list to read the conversation and reply.")} />
             ) : !r ? (
               threadError ? (
               <div className="m-auto flex flex-col items-center gap-3 p-6 text-center" role="alert">
                 <p className="text-sm text-destructive-text">{threadError}</p>
-                <Button size="sm" variant="outline" onClick={() => selected && void loadThread(selected)}>Retry</Button>
+                <Button size="sm" variant="outline" onClick={() => selected && void loadThread(selected)}>{t("Retry")}</Button>
               </div>
             ) : (
-              <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading conversation"><Skeleton className="h-8 w-2/3" /><Skeleton className="h-16 w-full" /><Skeleton className="ml-auto h-12 w-3/4" /></div>
+              <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading conversation")}><Skeleton className="h-8 w-2/3" /><Skeleton className="h-16 w-full" /><Skeleton className="ml-auto h-12 w-3/4" /></div>
             )
             ) : (
               <>
@@ -204,20 +209,20 @@ export default function SupportPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="break-words text-base font-semibold">{r.subject}</h2>
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[r.status]}`}>{t(STATUS_LABEL[r.status])}</span>
                     </div>
-                    <p className="break-words text-xs text-muted-foreground">{r.customer.name || "Customer"} {r.customer.email ? `· ${r.customer.email}` : ""} · {r.public_id} · {r.topic}</p>
+                    <p className="break-words text-xs text-muted-foreground">{r.customer.name || t("Customer")} {r.customer.email ? `· ${r.customer.email}` : ""} · {r.public_id} · {t(`${r.topic}##topic`)}</p>
                   </div>
                   {canManage && (
                     <div className="flex flex-wrap gap-2">
-                      <Button variant="outline" disabled={busy} onClick={() => patch({ assignTo: r.assigned_to ? null : "me" })}>{r.assigned_to ? "Unassign" : "Assign to me"}</Button>
-                      {r.status !== "resolved" && <Button disabled={busy} onClick={() => patch({ status: "resolved" })}>Resolve</Button>}
+                      <Button variant="outline" disabled={busy} onClick={() => patch({ assignTo: r.assigned_to ? null : "me" })}>{r.assigned_to ? t("Unassign") : t("Assign to me")}</Button>
+                      {r.status !== "resolved" && <Button disabled={busy} onClick={() => patch({ status: "resolved" })}>{t("Resolve")}</Button>}
                     </div>
                   )}
                 </div>
                 <div className="min-h-48 flex-1 space-y-3 overflow-auto p-4">
                   {thread!.messages.map((m) => m.sender_kind === "system" ? (
-                    <p key={m.id} className="text-center text-xs font-medium text-muted-foreground">{m.body === "resolved" ? "Marked as resolved" : m.body} · {formatDateTime(m.created_at)}</p>
+                    <p key={m.id} className="text-center text-xs font-medium text-muted-foreground">{m.body === "resolved" ? t("Marked as resolved") : m.body} · {formatDateTime(m.created_at)}</p>
                   ) : (
                     <div key={m.id} className={`flex flex-col ${m.sender_kind === "agent" ? "items-end" : "items-start"}`}>
                       <div className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${m.sender_kind === "agent" ? "bg-ink text-white" : "bg-muted"}`}>{m.body}</div>
@@ -226,12 +231,12 @@ export default function SupportPage() {
                           {m.attachments.map((a) => (
                             <a key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={a.url} alt="Photo from the customer" className="h-28 w-28 rounded-lg border object-cover" />
+                              <img src={a.url} alt={t("Photo from the customer")} className="h-28 w-28 rounded-lg border object-cover" />
                             </a>
                           ))}
                         </div>
                       ) : null}
-                      <span className="mt-0.5 text-xs text-muted-foreground">{m.sender_kind === "agent" ? "Support" : "Customer"} · {formatDateTime(m.created_at)}</span>
+                      <span className="mt-0.5 text-xs text-muted-foreground">{m.sender_kind === "agent" ? t("Support") : t("Customer")} · {formatDateTime(m.created_at)}</span>
                     </div>
                   ))}
                   <div ref={end} />
@@ -240,17 +245,22 @@ export default function SupportPage() {
                 {canManage ? (
                   <div className="space-y-1 p-4 pt-2">
                     <div className="flex items-end gap-2">
-                      <Textarea rows={1} className="min-h-12 min-w-0 flex-1" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply" aria-label="Reply" />
-                      <Button size="lg" aria-label="Send reply" disabled={busy || !reply.trim() || over} onClick={send}>Send</Button>
+                      <Textarea rows={1} className="min-h-12 min-w-0 flex-1" value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t("Reply")} aria-label={t("Reply")} />
+                      <Button size="lg" aria-label={t("Send reply")} disabled={busy || !reply.trim() || over} onClick={send}>{t("Send##reply")}</Button>
                     </div>
                     <span aria-live="polite" className={`block text-xs ${over ? "font-semibold text-destructive-text" : "text-muted-foreground"}`}>{[...reply].length} / {MAX}</span>
                   </div>
                 ) : (
-                  <p className="border-t p-4 text-sm text-muted-foreground">Your role can read requests but not reply.</p>
+                  <p className="border-t p-4 text-sm text-muted-foreground">{t("Your role can read requests but not reply.")}</p>
                 )}
               </>
             )}
           </Card>
+          {r && thread?.context && (
+            <div className="min-w-0 lg:col-start-2 xl:col-start-auto xl:max-h-[calc(100vh-14rem)] xl:overflow-auto">
+              <CustomerContextPanel context={thread.context} orderId={r.order_id ?? null} transferRef={r.transaction_ref ?? null} onOpenRequest={setSelected} />
+            </div>
+          )}
         </div>
       </div>
     </OfficeDashboardLayout>

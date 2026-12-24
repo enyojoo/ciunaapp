@@ -45,6 +45,19 @@ export async function restoreDeletion(userId: string): Promise<boolean> {
   return true
 }
 
+/** Photos the customer sent to support or a seller: the files and their rows. A missing table is skipped. */
+async function removePhotos(userId: string) {
+  const db = createServerClient()
+  for (const [table, bucket] of [["support_attachments", "support-attachments"], ["order_attachments", "order-attachments"]] as const) {
+    const { data, error } = await db.from(table).select("id,path").eq("user_id", userId).limit(1000)
+    if (error || !data?.length) continue
+    const removed = await db.storage.from(bucket).remove(data.map((r: { path: string }) => r.path))
+    // Keep the rows if the files stayed, so they can still be found.
+    if (removed.error) console.error("account purge: photos", removed.error.message)
+    else await db.from(table).delete().in("id", data.map((r: { id: string }) => r.id))
+  }
+}
+
 /** Remove personal data for accounts past their date, then the sign-in itself. */
 export async function runPurge(limit = 20): Promise<{ purged: number }> {
   const db = createServerClient()
@@ -54,6 +67,7 @@ export async function runPurge(limit = 20): Promise<{ purged: number }> {
   for (const row of ids) {
     const id = typeof row === "string" ? row : row?.account_purge_due
     if (!id) continue
+    await removePhotos(id)
     const del = await db.auth.admin.deleteUser(id)
     if (del.error) console.error("account purge: could not delete sign-in", del.error.message)
   }

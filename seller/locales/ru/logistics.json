@@ -203,5 +203,9 @@
   "orders.toast.out_for_delivery": "Заказ {id} передан в доставку",
   "orders.outForDelivery": "В пути",
   "pickup.col.point": "Пункт выдачи",
-  "pickup.col.hours": "Часы работы"
+  "pickup.col.hours": "Часы работы",
+  "pickup.hold.label": "Хранить готовые заказы",
+  "pickup.hold.hint": "Покупатель увидит, до какой даты забрать.",
+  "pickup.hold.none": "Без ограничения",
+  "pickup.hold.days": "Дней: {n}"
 }

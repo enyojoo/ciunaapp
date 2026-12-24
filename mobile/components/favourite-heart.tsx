@@ -45,12 +45,7 @@ export function FavouriteHeart({
       accessibilityState={{ selected: on }}
       style={[styles.chip, style]}
     >
-      <Heart
-        size={18}
-        strokeWidth={2.2}
-        color={on ? colors.primaryText : colors.muted}
-        fill={on ? colors.primaryText : "transparent"}
-      />
+      <Icon name="heart" size={18} color={on ? colors.primaryText : colors.muted} strokeWidth={2.2} filled={on} />
     </Pressable>
   )
 }

@@ -154,7 +154,7 @@
     "/api/merchant/expert/bookings": function (u) { var list = type === "expert" ? bookingsIn(new URLSearchParams((u.split("?")[1] || "")).get("scope")) : []; return { bookings: list, total: list.length } },
     "/api/merchant/earnings": function () { return { balances: [{ currency: "RUB", pending: 3420, available: 18250.5, inPayout: 5000, paidOut: 42000, lifetimeNet: 68670.5 }], minPayout: { RUB: 1000 }, holdDays: 2 } },
     "/api/merchant/earnings/items": function () { var sl = type === "expert" ? "experts" : storeLine; return JSON.parse(JSON.stringify({ items: [{ id: "e1", order_id: "o1", currency: "RUB", subtotal: 1100, delivery_fee: 150, commission: 88, net: 1162, fee_rule: { line: "food", source: "service_line", percent: 8, fixed: null, currency: "RUB" }, status: "available", fulfilled_at: new Date(now - 86400000).toISOString(), release_at: new Date(now - 3600000).toISOString(), released_at: null, marketplace_orders: { public_id: "CIU-1001", line: "food" } }, { id: "e2", order_id: "o6", currency: "RUB", subtotal: 900, delivery_fee: 0, commission: 72, net: 828, fee_rule: { line: "food", source: "service_line", percent: 8, fixed: null, currency: "RUB" }, status: "pending", fulfilled_at: new Date(now - 3600000).toISOString(), release_at: new Date(now + 86400000).toISOString(), released_at: null, marketplace_orders: { public_id: "CIU-1006", line: "food" } }, { id: "e3", order_id: "o9", currency: "RUB", subtotal: 700, delivery_fee: 0, commission: 56, net: 644, fee_rule: { line: "food", source: "service_line", percent: 8, fixed: null, currency: "RUB" }, status: "reversed", reversed_reason: "Order refunded to the customer.", fulfilled_at: new Date(now - 3 * 86400000).toISOString(), release_at: null, released_at: null, marketplace_orders: { public_id: "CIU-0998", line: "food" } }], total: 3 }).replace(/"line":"food"/g, '"line":"' + sl + '"')) },
-    "/api/merchant/payout-methods": function () { return { methods: [{ id: "pm1", kind: "sbp", currency: "RUB", label: "SBP · Sber", last4: "4567", verified: true, is_default: true }, { id: "pm2", kind: "bank", currency: "USD", label: "USD account", last4: "9012", verified: false, is_default: false }] } },
+    "/api/merchant/payout-methods": function () { var guard = new URLSearchParams(location.search).get("code") === "1"; return { codeRequired: guard, codeSentTo: guard ? "m***@example.com" : null, holderName: "Mama T", methods: [{ id: "pm1", kind: "sbp", currency: "RUB", label: "SBP · Sber", last4: "4567", verified: true, is_default: true }, { id: "pm2", kind: "bank", currency: "USD", label: "USD account", last4: "9012", verified: false, is_default: false }] } },
     "/api/merchant/payouts": function () { return { payouts: [{ id: "po1", currency: "RUB", amount: 5000, fee: 0, net: 5000, status: "requested", reference: null, reason: null, method_snapshot: { kind: "sbp", label: "SBP · Sber", last4: "4567" }, requested_at: new Date(now - 7200000).toISOString(), decided_at: null, paid_at: null }, { id: "po0", currency: "RUB", amount: 42000, fee: 0, net: 42000, status: "paid", reference: "SBP-889", reason: null, method_snapshot: { kind: "sbp", label: "SBP · Sber", last4: "4567" }, requested_at: new Date(now - 864000000).toISOString(), decided_at: null, paid_at: new Date(now - 800000000).toISOString() }] } }
   }
   var qs = new URLSearchParams(location.search)
@@ -171,6 +171,9 @@
       var list = needs ? all.filter(function (r) { return !r.reply }) : all
       return { summary: { avg: 4.7, count: 3, distribution: { "1": 0, "2": 0, "3": 0, "4": 1, "5": 2 } }, reviews: list, total: list.length, needs_reply: 1 }
     },
+    "/api/merchant/saved-replies": function () { return { available: true, replies: [{ id: "sr1", title: "Door code", bodies: { en: "The door code is 12.", ru: "Код двери 12." } }] } },
+    "/api/merchant/pickup-hold": function () { return { available: true, days: 3 } },
+    "/api/merchant/security": function () { return { available: true, required: false, canChange: merchant.role === "owner" } },
     "/api/merchant/messages": function () { return { threads: [{ orderId: "o1", publicId: "CIU-1001", customerName: "Amara Okafor", lastMessage: "Hi! Can you make it less spicy please?", lastFrom: "customer", lastAt: new Date(now - 600000).toISOString(), unread: 2, status: "new", closed: false }, { orderId: "o3", publicId: "CIU-1003", customerName: "Ivan Petrov", lastMessage: "Thank you, see you soon", lastFrom: "merchant", lastAt: new Date(now - 7200000).toISOString(), unread: 0, status: "accepted", closed: false }], unread: 2 } }
   })
   // Mirrors GET /api/merchant/home: sections appear only when the role may see them.
@@ -216,7 +219,10 @@
       if (spt && spt[2]) return json({ ok: true, id: Date.now() })
     }
     if (!path && /\/api\/auth\/sign-out-others/.test(u)) return json({ ok: true })
+    // Supabase's "who am I", asked when the security page lists authenticators.
+    if (/\/auth\/v1\/user(\?|$)/.test(u)) return json(window.__MOCK_SESSION__.user)
     if (path && /^\/api\/merchant\//.test(path)) {
+      if (path === "/api/merchant/payout-methods/code") return json({ sentTo: "m***@example.com" })
       var th = path.match(/^\/api\/merchant\/messages\/([^/]+)$/)
       if (th && method === "GET") return Promise.resolve(new Response(JSON.stringify({ closed: false, available: true, order: { id: th[1], publicId: "CIU-100" + th[1].slice(1), customerName: "Amara", status: "new" }, messages: [{ id: 1, senderKind: "customer", body: "Hi! Can you make it less spicy please?", language: "en", createdAt: new Date(now - 86400000).toISOString(), readAt: null }, { id: 2, senderKind: "merchant", body: "Of course, no problem.", language: "en", createdAt: new Date(now - 3600000).toISOString(), readAt: new Date(now - 3000000).toISOString() }, { id: 3, senderKind: "customer", body: "Thank you!", language: "en", createdAt: new Date(now - 600000).toISOString(), readAt: null }] }), { status: 200, headers: { "Content-Type": "application/json" } }))
       if (th && method === "POST") return Promise.resolve(new Response(JSON.stringify({ message: { id: Date.now(), senderKind: "merchant", body: JSON.parse((init && init.body) || "{}").body || "", language: "en", createdAt: new Date().toISOString(), readAt: null } }), { status: 200, headers: { "Content-Type": "application/json" } }))
@@ -306,6 +312,21 @@
         }
         Object.keys(pb).forEach(function (k) { if (k !== "service_cities" && k !== "headline" && k in merchant) merchant[k] = pb[k] })
         return json({ merchant: merchant })
+      }
+      // Product drafts, kept across reloads like the real table.
+      var draftsKey = "mock.drafts." + line
+      var draftPath = path.match(/^\/api\/merchant\/product-drafts(?:\/([^/]+))?$/)
+      if (draftPath) {
+        var all = JSON.parse(localStorage.getItem(draftsKey) || "[]")
+        var rest = all.filter(function (d) { return d.id !== draftPath[1] })
+        var out = { ok: true }
+        if (method === "PUT") {
+          var sent = JSON.parse((init && init.body) || "{}")
+          out = { updatedAt: new Date().toISOString() }
+          localStorage.setItem(draftsKey, JSON.stringify([{ id: draftPath[1], product_id: sent.productId, base: sent.base, form: sent.form, updated_at: out.updatedAt }].concat(rest)))
+        } else if (method === "DELETE") localStorage.setItem(draftsKey, JSON.stringify(rest))
+        else out = { drafts: all, available: true }
+        return Promise.resolve(new Response(JSON.stringify(out), { status: 200, headers: { "Content-Type": "application/json" } }))
       }
       var patchProduct = path.match(/^\/api\/merchant\/products\/([^/]+)$/)
       if (method === "PATCH" && patchProduct) {

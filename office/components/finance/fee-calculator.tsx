@@ -9,6 +9,7 @@ import { MerchantSearch, type MerchantHit } from "./finance-ui"
 import { CATEGORIES, CURRENCIES, SERVICE_LINES, fapi, formatMoney } from "./finance-lib"
 import { resolveFee } from "./resolve-fee"
 import type { PlanRow, RuleRow } from "./fee-types"
+import { t } from "@/lib/i18n"
 
 const SOURCE: Record<string, string> = {
   merchant: "A rule for this merchant",
@@ -55,65 +56,65 @@ export function FeeCalculator({ rules, plans }: { rules: RuleRow[]; plans: PlanR
 
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base font-semibold">Fee calculator</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base font-semibold">{t("Fee calculator")}</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">Preview the fee an order or payout would get under the rules and plans in force now. Pick a merchant to include its rules and plan.</p>
+        <p className="text-sm text-muted-foreground">{t("Preview the fee an order or payout would get under the rules and plans in force now. Pick a merchant to include its rules and plan.")}</p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="space-y-1.5">
-            <Label>Fee type</Label>
+            <Label>{t("Fee type")}</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as "commission" | "payout")}>
-              <SelectTrigger className="h-10" aria-label="Fee type"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label={t("Fee type")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="commission">Commission on an order</SelectItem>
-                <SelectItem value="payout">Fee on a payout</SelectItem>
+                <SelectItem value="commission">{t("Commission on an order")}</SelectItem>
+                <SelectItem value="payout">{t("Fee on a payout")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Currency</Label>
+            <Label>{t("Currency")}</Label>
             <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger className="h-10" aria-label="Currency"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label={t("Currency")}><SelectValue /></SelectTrigger>
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="calc-amount">{kind === "commission" ? "Item total" : "Payout amount"}</Label>
+            <Label htmlFor="calc-amount">{kind === "commission" ? t("Item total") : t("Payout amount")}</Label>
             <Input id="calc-amount" inputMode="decimal" className="tabular-nums" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </div>
           {kind === "commission" && (
             <>
               <div className="space-y-1.5">
-                <Label>Service line</Label>
+                <Label>{t("Service line")}</Label>
                 <Select value={line} onValueChange={(v) => { setLine(v); setCategory("none") }}>
-                  <SelectTrigger className="h-10" aria-label="Service line"><SelectValue /></SelectTrigger>
-                  <SelectContent>{SERVICE_LINES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}</SelectContent>
+                  <SelectTrigger className="h-10" aria-label={t("Service line")}><SelectValue /></SelectTrigger>
+                  <SelectContent>{SERVICE_LINES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Category</Label>
+                <Label>{t("Category")}</Label>
                 <Select value={category} onValueChange={setCategory} disabled={cats.length === 0}>
-                  <SelectTrigger className="h-10" aria-label="Category"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-10" aria-label={t("Category")}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Any</SelectItem>
-                    {cats.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    <SelectItem value="none">{t("Any")}</SelectItem>
+                    {cats.map((c) => <SelectItem key={c} value={c}>{t(c)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             </>
           )}
           <div className="space-y-1.5 md:col-span-3">
-            <Label>Merchant (optional)</Label>
+            <Label>{t("Merchant (optional)")}</Label>
             <MerchantSearch value={merchant} onChange={setMerchant} />
-            {merchant && <p className="text-xs text-muted-foreground">Plan: {planName || "none"}</p>}
+            {merchant && <p className="text-xs text-muted-foreground">{t("Plan: {plan}", { plan: planName || t("none") })}</p>}
           </div>
         </div>
 
         <div className="rounded-md bg-neutral-surface px-4 py-3 text-sm" aria-live="polite">
-          {!result ? <span className="text-muted-foreground">Enter an amount above zero.</span> : (
+          {!result ? <span className="text-muted-foreground">{t("Enter an amount above zero.")}</span> : (
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-              <span>Fee <span className="text-lg font-semibold tabular-nums">{formatMoney(result.fee, currency)}</span></span>
-              <span className="text-muted-foreground">{kind === "commission" ? "Merchant net" : "Net payable"} <span className="tabular-nums text-foreground">{formatMoney(Math.round((amt - result.fee) * 100) / 100, currency)}</span></span>
-              <span className="text-muted-foreground">{SOURCE[result.source]}{result.percent !== null ? ` (${result.percent}%${result.fixed !== null ? ` + ${result.fixed}` : ""})` : result.fixed !== null ? ` (${result.fixed} fixed)` : ""}</span>
+              <span>{t("Fee")} <span className="text-lg font-semibold tabular-nums">{formatMoney(result.fee, currency)}</span></span>
+              <span className="text-muted-foreground">{kind === "commission" ? t("Merchant net") : t("Net payable")} <span className="tabular-nums text-foreground">{formatMoney(Math.round((amt - result.fee) * 100) / 100, currency)}</span></span>
+              <span className="text-muted-foreground">{t(SOURCE[result.source]!)}{result.percent !== null ? ` (${result.percent}%${result.fixed !== null ? ` + ${result.fixed}` : ""})` : result.fixed !== null ? ` (${t("{amount} fixed", { amount: result.fixed })})` : ""}</span>
             </div>
           )}
         </div>

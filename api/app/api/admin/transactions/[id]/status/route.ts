@@ -1,6 +1,7 @@
 import { audit } from "@/lib/merchant/audit"
 import { canMoveStatus } from "@/lib/transaction-transitions"
 import { adminCanLegacy } from "@/lib/admin-roles"
+import { openTransferHold } from "@/lib/office/transfer-holds"
 // Admin transaction status update API endpoint
 
 import { NextRequest, NextResponse } from "next/server"
@@ -61,6 +62,10 @@ export async function PATCH(
       return NextResponse.json({ error: `A ${previousStatus} transaction cannot be set to ${status}. Use Retry or Refund.`, errorCode: "INVALID_TRANSITION" }, { status: 409 })
     }
 
+    if (status === "completed" && previousStatus !== "completed" && (await openTransferHold(supabase, transactionId))) {
+      return NextResponse.json({ error: "This transfer is on hold. Release the hold first.", errorCode: "TRANSFER_ON_HOLD" }, { status: 409 })
+    }
+
     // Update transaction status directly
     const updateData: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
@@ -118,7 +123,8 @@ export async function PATCH(
       }, { status: 404 })
     }
 
-    const nextStatus = String(updateData.status ?? previousStatus)
+    // What was stored, not what was asked: the database keeps a held transfer from completing.
+    const nextStatus = String(updatedTransaction.status ?? previousStatus)
     if (previousStatus !== "completed" && nextStatus === "completed") {
       await processReferralRewardsOnCompletedSend(updatedTransaction as any)
     } else if (previousStatus === "completed" && nextStatus !== "completed") {

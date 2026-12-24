@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { I18nProvider } from "@/lib/i18n"
 import { AuthProvider } from "@/lib/auth-context"
 import { ProtectedRouteWrapper } from "@/components/auth/protected-route-wrapper"
 import Script from "next/script"
@@ -45,7 +46,9 @@ export default function RootLayout({
       <head>{mock ? <Script src="/dev-mock.js" strategy="beforeInteractive" /> : null}</head>
       <body className={`font-sans ${onest.variable}`} suppressHydrationWarning>
         <AuthProvider>
-        <ProtectedRouteWrapper>{children}</ProtectedRouteWrapper>
+        <I18nProvider>
+            <ProtectedRouteWrapper>{children}</ProtectedRouteWrapper>
+          </I18nProvider>
       </AuthProvider>
       </body>
     </html>

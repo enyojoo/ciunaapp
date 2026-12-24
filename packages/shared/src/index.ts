@@ -14,7 +14,8 @@ export { COMMUNITY_IDS, MAX_STORE_COMMUNITIES, cleanCommunities, isCommunityId, 
 export { areaMatches, vendorServesCity, vendorServesCommunity } from "./hub/filters"
 export { RU_CITIES, RU_POPULAR_CITIES, normalizeRuCity, ruCityLabel, sameCity, searchRuCities, type RuCity } from "./geo/ru-cities"
 export { roundMoney } from "./money/round"
-export { formatMoneyDisplay, currencySymbol, type FormatMoneyOptions } from "./money/format-money"
+export { REGION_PACKS, DEFAULT_REGION, formatPhone } from "./region/region-pack"
+export { formatMoneyDisplay, currencySymbol, setMoneyLanguage, type FormatMoneyOptions } from "./money/format-money"
 export { formatExchangeRateDisplay } from "./money/format-exchange-rate"
 export {
   applySendAmountInput,

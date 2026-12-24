@@ -1,5 +1,7 @@
 // Shared by the Office orders list, the exceptions view, merchant pickup points and the Logistics analytics tab.
-// Office is English only, so labels live here as plain strings.
+// Labels stay in English here and are translated where they are rendered (see lib/i18n/GUIDE.md).
+
+import { t, tn, intlLocale } from "@/lib/i18n"
 
 export const MODE_LABEL: Record<string, string> = {
   pickup: "Pickup",
@@ -7,7 +9,7 @@ export const MODE_LABEL: Record<string, string> = {
   delivery: "Zone delivery",
   digital: "Digital",
 }
-export const modeLabel = (mode?: string | null) => (mode ? MODE_LABEL[mode] || mode.replace(/_/g, " ") : "-")
+export const modeLabel = (mode?: string | null) => (mode ? t(MODE_LABEL[mode] || mode.replace(/_/g, " ")) : "-")
 
 export type ExceptionKind = "delivery_not_arranged" | "not_collected" | "slot_conflict"
 export const EXCEPTION_LABEL: Record<ExceptionKind, string> = {
@@ -61,20 +63,21 @@ export function normalizeLogistics(raw: any): LogisticsData {
 
 /** "3 h 20 min" style age since an ISO time. */
 export function ageText(iso: string, now = Date.now()): string {
-  const t = Date.parse(iso)
-  if (Number.isNaN(t)) return "-"
-  const m = Math.max(0, Math.floor((now - t) / 60000))
-  if (m < 60) return `${m} min`
+  const at = Date.parse(iso)
+  if (Number.isNaN(at)) return "-"
+  const m = Math.max(0, Math.floor((now - at) / 60000))
+  if (m < 60) return t("{m} min", { m })
   const h = Math.floor(m / 60)
-  if (h < 48) return `${h} h ${m % 60} min`
-  return `${Math.floor(h / 24)} days`
+  if (h < 48) return t("{h} h {m} min", { h, m: m % 60 })
+  const days = Math.floor(h / 24)
+  return tn(days, "{n} days", "{n} days")
 }
 
 /** Zone label for a time zone: MSK for Moscow, else the short name the browser gives. */
 export function zoneLabel(timeZone: string, at: Date = new Date()): string {
-  if (timeZone === "Europe/Moscow") return "MSK"
+  if (timeZone === "Europe/Moscow") return t("MSK")
   try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value || timeZone
+    return new Intl.DateTimeFormat(intlLocale("en-GB"), { timeZone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value || timeZone
   } catch {
     return timeZone
   }
@@ -87,10 +90,10 @@ export function slotText(startIso?: string | null, endIso?: string | null, timeZ
   if (Number.isNaN(start.getTime())) return null
   const tz = timeZone || "Europe/Moscow"
   try {
-    const day = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(start)
-    const hm = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d)
+    const day = new Intl.DateTimeFormat(intlLocale("en-GB"), { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(start)
+    const hm = (d: Date) => new Intl.DateTimeFormat(intlLocale("en-GB"), { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d)
     const end = endIso ? new Date(endIso) : null
-    return { day, time: end && !Number.isNaN(end.getTime()) ? `${hm(start)} to ${hm(end)}` : hm(start), zone: zoneLabel(tz, start) }
+    return { day, time: end && !Number.isNaN(end.getTime()) ? t("{start} to {end}", { start: hm(start), end: hm(end) }) : hm(start), zone: zoneLabel(tz, start) }
   } catch {
     return null
   }
@@ -102,12 +105,12 @@ export function pickupCodeState(order: any, events: any[]): { tone: "success" | 
   const done = events.find((e) => e.kind === "handed_over")
   if (done) {
     const d = done.details || {}
-    const when = done.created_at ? new Date(done.created_at).toLocaleString() : ""
-    if (d.withCode === false) return { tone: "warning", text: `Handed over without the code${d.reason ? `: ${d.reason}` : ""}${when ? ` · ${when}` : ""}` }
-    return { tone: "success", text: `Code entered by the seller${when ? ` · ${when}` : ""}` }
+    const when = done.created_at ? new Date(done.created_at).toLocaleString(intlLocale()) : ""
+    if (d.withCode === false) return { tone: "warning", text: `${d.reason ? t("Handed over without the code: {reason}", { reason: d.reason }) : t("Handed over without the code")}${when ? ` · ${when}` : ""}` }
+    return { tone: "success", text: `${t("Code entered by the seller")}${when ? ` · ${when}` : ""}` }
   }
-  if (!order.pickup_code) return { tone: "muted", text: "No code (order placed before codes existed)" }
-  return { tone: "muted", text: "Waiting for hand-over. The buyer has the code." }
+  if (!order.pickup_code) return { tone: "muted", text: t("No code (order placed before codes existed)") }
+  return { tone: "muted", text: t("Waiting for hand-over. The buyer has the code.") }
 }
 
 /** Buyers who opened checkout with an option but did not place an order with it. Never negative: one buyer can place an order and abandon another. */

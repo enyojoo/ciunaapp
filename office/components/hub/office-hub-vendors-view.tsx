@@ -1,5 +1,6 @@
 "use client"
 
+import { t, tn } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -43,7 +44,8 @@ const DEFAULT_VENDOR_LOCATIONS = [
 
 /** Display name for a community id ("latin_american" becomes "Latin American"). */
 function communityName(id: string): string {
-  return id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  const name = id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  return t(id === "chinese" ? `${name}##community` : name)
 }
 
 type HubVendor = {
@@ -159,7 +161,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       } catch {
         if (!c) {
           setVendors([])
-          setListError("Could not load vendors.")
+          setListError(t("Could not load vendors."))
         }
       } finally {
         if (!c) setLoading(false)
@@ -176,7 +178,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
     try {
       await load()
     } catch {
-      setListError("Could not load vendors.")
+      setListError(t("Could not load vendors."))
     } finally {
       setLoading(false)
     }
@@ -262,14 +264,14 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
       const res = await officeFetch(path, { method, body: JSON.stringify(body) })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || "Save failed")
+        throw new Error(err.error || t("Save failed"))
       }
       clearOfficeHubProductsListCache()
       await load()
       setDialogOpen(false)
       reset()
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "Save failed")
+      setFormError(err instanceof Error ? err.message : t("Save failed"))
     } finally {
       setSaving(false)
     }
@@ -278,25 +280,25 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
   const remove = async (id: string) => {
     const res = await officeFetch(`/api/admin/hub/vendors/${id}`, { method: "DELETE" })
     if (!res.ok) {
-      setListError("Delete failed. Try again.")
+      setListError(t("Delete failed. Try again."))
       return
     }
     clearOfficeHubProductsListCache()
     await load()
   }
 
-  const lineTitle = fixedLineSlug === "food" ? "Food" : "Mart"
+  const lineTitle = t(fixedLineSlug === "food" ? "Food" : "Mart")
 
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title={`${lineTitle} vendors`}
-          description={`Stores that sell on ${lineTitle}. Only published vendors show in the app.`}
+          title={t("{line} vendors", { line: lineTitle })}
+          description={t("Stores that sell on {line}. Only published vendors show in the app.", { line: lineTitle })}
           actions={
             <Button className="h-10" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden />
-              New vendor
+              {t("New vendor")}
             </Button>
           }
         />
@@ -304,16 +306,16 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
         <Sheet
           open={dialogOpen}
           onOpenChange={setDialogOpen}
-          title={editingId ? `Edit ${lineTitle} vendor` : `New ${lineTitle} vendor`}
-          description="Name, storefront details and visibility in the app."
+          title={editingId ? t("Edit {line} vendor", { line: lineTitle }) : t("New {line} vendor", { line: lineTitle })}
+          description={t("Name, storefront details and visibility in the app.")}
           footer={
             <>
               <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" form="vendor-form" className="h-10" disabled={saving || uploadingPhoto}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                Save
+                {t("Save")}
               </Button>
             </>
           }
@@ -325,9 +327,9 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                   </p>
                 ) : null}
                 <section className="space-y-4">
-                  <h3 className="border-b pb-2 text-base font-semibold">Storefront</h3>
+                  <h3 className="border-b pb-2 text-base font-semibold">{t("Storefront")}</h3>
                   <div className="space-y-1.5">
-                    <Label htmlFor="vendor-name">Name</Label>
+                    <Label htmlFor="vendor-name">{t("Name##title")}</Label>
                     <Input
                       id="vendor-name"
                       value={form.name}
@@ -339,7 +341,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="vendor-slug">URL slug</Label>
+                    <Label htmlFor="vendor-slug">{t("URL slug")}</Label>
                     <Input
                       id="vendor-slug"
                       value={form.slug}
@@ -350,10 +352,10 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                       placeholder="acme-kitchen"
                       required
                     />
-                    <p className="text-xs text-muted-foreground">Lowercase letters, numbers and dashes. Used in the storefront link.</p>
+                    <p className="text-xs text-muted-foreground">{t("Lowercase letters, numbers and dashes. Used in the storefront link.")}</p>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="vendor-logo">Vendor logo</Label>
+                    <Label htmlFor="vendor-logo">{t("Vendor logo")}</Label>
                     <Input
                       id="vendor-logo"
                       type="file"
@@ -366,26 +368,26 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                           const url = await uploadHubVendorPhoto(file)
                           setForm((prev) => ({ ...prev, photo_url: url }))
                         } catch (err) {
-                          setFormError(err instanceof Error ? err.message : "Image upload failed")
+                          setFormError(err instanceof Error ? err.message : t("Image upload failed"))
                         } finally {
                           setUploadingPhoto(false)
                           e.target.value = ""
                         }
                       }}
                     />
-                    {uploadingPhoto ? <p className="text-sm text-muted-foreground">Uploading…</p> : null}
+                    {uploadingPhoto ? <p className="text-sm text-muted-foreground">{t("Uploading…")}</p> : null}
                     {form.photo_url ? (
                       <div className="inline-block rounded-md border p-2">
-                        <img src={form.photo_url} alt="Vendor logo preview" className="h-20 w-20 rounded object-cover" />
+                        <img src={form.photo_url} alt={t("Vendor logo preview")} className="h-20 w-20 rounded object-cover" />
                       </div>
                     ) : null}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="vendor-bio">Short bio</Label>
+                    <Label htmlFor="vendor-bio">{t("Short bio")}</Label>
                     <Textarea id="vendor-bio" value={form.short_bio} onChange={(e) => setForm({ ...form, short_bio: e.target.value })} rows={3} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="vendor-location">Location</Label>
+                    <Label htmlFor="vendor-location">{t("Location")}</Label>
                     <div className="relative">
                       <Input
                         id="vendor-location"
@@ -396,7 +398,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                           setForm({ ...form, location: e.target.value })
                           setLocationMenuOpen(true)
                         }}
-                        placeholder="Select or type location"
+                        placeholder={t("Select or type location")}
                         autoComplete="off"
                       />
                       {locationMenuOpen ? (
@@ -417,17 +419,17 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                               </button>
                             ))
                           ) : (
-                            <div className="px-3 py-2 text-sm text-muted-foreground">No suggestion. Save to use your own value.</div>
+                            <div className="px-3 py-2 text-sm text-muted-foreground">{t("No suggestion. Save to use your own value.")}</div>
                           )}
                         </div>
                       ) : null}
                     </div>
-                    <p className="text-xs text-muted-foreground">Shown on the vendor storefront. Pick a suggestion or type your own.</p>
+                    <p className="text-xs text-muted-foreground">{t("Shown on the vendor storefront. Pick a suggestion or type your own.")}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Communities</Label>
-                    <p className="text-xs text-muted-foreground">Up to {MAX_STORE_COMMUNITIES}. Shoppers use these to filter Food and Mart.</p>
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Communities">
+                    <Label>{t("Communities")}</Label>
+                    <p className="text-xs text-muted-foreground">{t("Up to {n}. Shoppers use these to filter Food and Mart.", { n: MAX_STORE_COMMUNITIES })}</p>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={t("Communities")}>
                       {COMMUNITY_IDS.map((id) => {
                         const on = form.communities.includes(id)
                         const full = !on && form.communities.length >= MAX_STORE_COMMUNITIES
@@ -453,14 +455,14 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                   </div>
                 </section>
                 <section className="space-y-3">
-                  <h3 className="border-b pb-2 text-base font-semibold">Visibility</h3>
+                  <h3 className="border-b pb-2 text-base font-semibold">{t("Visibility")}</h3>
                   <div className="flex items-center gap-2">
                     <Checkbox id="pub" checked={form.is_published} onCheckedChange={(c) => setForm({ ...form, is_published: Boolean(c) })} />
-                    <Label htmlFor="pub" className="cursor-pointer font-normal">Published (visible in the app)</Label>
+                    <Label htmlFor="pub" className="cursor-pointer font-normal">{t("Published (visible in the app)")}</Label>
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox id="verified" checked={form.is_verified} onCheckedChange={(c) => setForm({ ...form, is_verified: Boolean(c) })} />
-                    <Label htmlFor="verified" className="cursor-pointer font-normal">Verified (badge in the app)</Label>
+                    <Label htmlFor="verified" className="cursor-pointer font-normal">{t("Verified (badge in the app)")}</Label>
                   </div>
                 </section>
             </form>
@@ -469,13 +471,13 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
         <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null) }}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this vendor?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Delete this vendor?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                {deleteTarget ? `${deleteTarget.name} will be removed from ${lineTitle}.` : ""} This cannot be undone.
+                {deleteTarget ? t("{name} will be removed from {line}.", { name: deleteTarget.name, line: lineTitle }) : ""} {t("This cannot be undone.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 onClick={() => {
@@ -484,7 +486,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                   if (id) void remove(id)
                 }}
               >
-                Delete vendor
+                {t("Delete vendor")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -493,13 +495,13 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
         {listError ? (
           <p role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-4 py-3 text-sm text-destructive-text">
             <span>{listError}</span>
-            <Button variant="outline" className="h-10 bg-background" onClick={() => void retry()}>Retry</Button>
+            <Button variant="outline" className="h-10 bg-background" onClick={() => void retry()}>{t("Retry")}</Button>
           </p>
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
           {loading ? (
-            <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading vendors">
+            <div className="space-y-3 p-6" aria-busy="true" aria-label={t("Loading vendors")}>
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
@@ -507,12 +509,12 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
           ) : visibleVendors.length === 0 ? (
             <EmptyState
               icon={Store}
-              title={`No ${lineTitle} vendors yet`}
-              hint="Add a vendor so products can be sold from their storefront."
+              title={t("No {line} vendors yet", { line: lineTitle })}
+              hint={t("Add a vendor so products can be sold from their storefront.")}
               action={
                 <Button className="h-10" onClick={openCreate}>
                   <Plus className="h-4 w-4" aria-hidden />
-                  New vendor
+                  {t("New vendor")}
                 </Button>
               }
             />
@@ -521,12 +523,12 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Communities</TableHead>
-                    <TableHead>Slug</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t("Name##title")}</TableHead>
+                    <TableHead>{t("Location")}</TableHead>
+                    <TableHead>{t("Communities")}</TableHead>
+                    <TableHead>{t("Slug")}</TableHead>
+                    <TableHead>{t("Status")}</TableHead>
+                    <TableHead className="text-right">{t("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -534,25 +536,25 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                     const communities = (v.communities || []).map(communityName).join(", ")
                     return (
                       <RecordRow key={v.id} onOpen={() => openEdit(v)}>
-                        <TableCell className="max-w-[14rem] truncate font-medium" title={v.name}>{v.name}</TableCell>
-                        <TableCell className="max-w-[10rem] truncate text-sm text-muted-foreground" title={(v.location || "").trim()}>
+                        <TableCell className="max-w-[14rem] min-w-0 break-words font-medium" title={v.name}>{v.name}</TableCell>
+                        <TableCell className="max-w-[10rem] min-w-0 break-words text-sm text-muted-foreground" title={(v.location || "").trim()}>
                           {(v.location || "").trim() || "—"}
                         </TableCell>
-                        <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground" title={communities}>
+                        <TableCell className="max-w-[12rem] min-w-0 break-words text-sm text-muted-foreground" title={communities}>
                           {communities || "—"}
                         </TableCell>
                         <TableCell className="font-mono text-xs">{v.slug}</TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1.5">
                             <Badge className={v.is_published ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}>
-                              {v.is_published ? "Published" : "Hidden"}
+                              {v.is_published ? t("Published##vendor") : t("Hidden##vendor")}
                             </Badge>
-                            {v.is_verified ? <Badge className="bg-refer-surface text-refer">Verified</Badge> : null}
+                            {v.is_verified ? <Badge className="bg-refer-surface text-refer">{t("Verified##vendor")}</Badge> : null}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-2">
-                            <Button type="button" variant="outline" size="icon" className="size-10 text-destructive-text hover:text-destructive-text" aria-label={`Delete ${v.name}`} onClick={() => setDeleteTarget(v)}>
+                            <Button type="button" variant="outline" size="icon" className="size-10 text-destructive-text hover:text-destructive-text" aria-label={t("Delete {name}", { name: v.name })} onClick={() => setDeleteTarget(v)}>
                               <Trash2 className="h-4 w-4" aria-hidden />
                             </Button>
                           </div>
@@ -563,7 +565,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
                 </TableBody>
               </Table>
               <p className="border-t px-4 py-3 text-sm text-muted-foreground">
-                {visibleVendors.length} {visibleVendors.length === 1 ? "vendor" : "vendors"}
+                {tn(visibleVendors.length, "{n} vendor", "{n} vendors")}
               </p>
             </>
           )}

@@ -6,6 +6,8 @@ export const BRAND = {
   domain: "ciuna.com",
   url: "https://www.ciuna.com/",
   email: "support@ciuna.com",
+  /** The company's legal name, registration number and address, printed on exported receipts. Empty prints nothing. */
+  legalEntity: "" as string,
   phone: "+1 (555) 123-4567",
   address: "123 Finance Street, New York, NY 10001",
   social: {

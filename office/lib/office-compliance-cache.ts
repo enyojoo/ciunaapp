@@ -1,5 +1,6 @@
 import type { KYCSubmission } from "@/lib/kyc-service"
 import { officeFetch } from "@/lib/api-client"
+import { t } from "@/lib/i18n"
 
 /** Historical key; `v` must match or disk cache is discarded (payload shape changes). */
 const DISK_CACHE_KEY = "ciuna_compliance_users"
@@ -86,7 +87,7 @@ async function fetchComplianceRows(): Promise<OfficeComplianceKycUser[]> {
   const response = await officeFetch("/api/admin/kyc")
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
-    throw new Error((err as { error?: string }).error || response.statusText || "Failed to load KYC")
+    throw new Error((err as { error?: string }).error || response.statusText || t("Failed to load KYC"))
   }
 
   const body = (await response.json()) as {

@@ -18,17 +18,20 @@ import { StatTile } from "@/components/finance/finance-ui"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Search, User, Mail, ArrowLeft, ChevronRight, Gift, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { officeFetch } from "@/lib/api-client"
+import { CheckHints, type ReferralFlag } from "@/components/referrals/check-hints"
 import { formatCurrency } from "@/utils/currency"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
+import { intlLocale, t, tn } from "@/lib/i18n"
 
 const REFERRAL_PAYOUT_PREFIX = "REFERRAL_PAYOUT:"
 const INVITES_PAGE = 50
 
 const REFERRAL_REWARD_TYPE_LABEL: Record<string, string> = {
-  threshold_unlock: "Threshold",
-  percent_of_send: "Percent",
-  tier_percent_of_send: "Tier",
+  threshold_unlock: "Threshold##reward",
+  percent_of_send: "Percent##reward",
+  tier_percent_of_send: "Tier##reward",
 }
 
 interface ReferrerRow {
@@ -84,6 +87,18 @@ export default function OfficeReferralsPage() {
   const [policyCurrency, setPolicyCurrency] = useState("USD")
   const [referrerDialogOpen, setReferrerDialogOpen] = useState(false)
   const shownReferrer = useLastValue(selectedReferrer)
+  /** Hints per invited account; empty when nothing matches or they could not be read. */
+  const [flags, setFlags] = useState<Record<string, ReferralFlag[]>>({})
+  const [onlyFlagged, setOnlyFlagged] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    void officeFetch("/api/admin/referrals/flags")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.flags) setFlags(d.flags) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [])
 
   useEffect(() => {
     const loadRewards = async () => {
@@ -198,9 +213,11 @@ export default function OfficeReferralsPage() {
   const invitedThisMonth = invites.filter((i) => new Date(i.friend.created_at).getTime() >= monthStart).length
   const fullName = (u: any) => (u ? `${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email : "-")
   const q = searchTerm.toLowerCase()
+  const flaggedCount = invites.filter((i) => flags[i.friend.id]?.length).length
+  const shownFlagged = onlyFlagged ? invites.filter((i) => flags[i.friend.id]?.length) : invites
   const matchedInvites = q
-    ? invites.filter(({ friend, inviter }) => [fullName(friend), friend.email, fullName(inviter), inviter?.email, inviter?.referral_slug].some((v) => String(v || "").toLowerCase().includes(q)))
-    : invites
+    ? shownFlagged.filter(({ friend, inviter }) => [fullName(friend), friend.email, fullName(inviter), inviter?.email, inviter?.referral_slug].some((v) => String(v || "").toLowerCase().includes(q)))
+    : shownFlagged
   const openReferrer = (id: string) => {
     const row = referrers.find((r) => r.id === id)
     if (!row) return
@@ -210,7 +227,7 @@ export default function OfficeReferralsPage() {
 
   const formatTs = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleString("en-US", { month: "short", day: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit" })
+    return date.toLocaleString(intlLocale("en-US"), { month: "short", day: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit" })
   }
 
   const loadReferrerDetail = async (row: ReferrerRow) => {
@@ -293,7 +310,7 @@ export default function OfficeReferralsPage() {
   if (!data) {
     return (
       <OfficeDashboardLayout>
-        <div className="space-y-6"><PageHeader title="Referrals" /><div className="rounded-lg border bg-card"><EmptyState icon={Gift} title="No data available" hint="Referral data could not be loaded. Refresh the page to try again." /></div></div>
+        <div className="space-y-6"><PageHeader title={t("Referrals")} /><div className="rounded-lg border bg-card"><EmptyState icon={Gift} title={t("No data available")} hint={t("Referral data could not be loaded. Refresh the page to try again.")} /></div></div>
       </OfficeDashboardLayout>
     )
   }
@@ -302,50 +319,59 @@ export default function OfficeReferralsPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Referrals"
-          description="Who invited whom, and the rewards earned."
-          actions={can("settings.manage") ? <Button asChild><Link href="/settings?tab=referrals">Edit rules</Link></Button> : null}
+          title={t("Referrals")}
+          description={t("Who invited whom, and the rewards earned.")}
+          actions={can("settings.manage") ? <Button asChild><Link href="/settings?tab=referrals">{t("Edit rules")}</Link></Button> : null}
         />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(2,minmax(0,max-content))]">
-          <StatTile label="Invited this month" value={invitedThisMonth} />
-          <StatTile label="Converted" value={senders ? invites.filter((i) => sent(i.friend)).length : "-"} note="Invited accounts with a completed transfer, all time" />
+          <StatTile label={t("Invited this month")} value={invitedThisMonth} />
+          <StatTile label={t("Converted")} value={senders ? invites.filter((i) => sent(i.friend)).length : "-"} note={t("Invited accounts with a completed transfer, all time")} />
         </div>
 
         <Tabs value={view} onValueChange={setView}>
           <TabsList>
-            <TabsTrigger value="referrals">Referrals</TabsTrigger>
-            <TabsTrigger value="referrers">Referrers</TabsTrigger>
+            <TabsTrigger value="referrals">{t("Referrals")}</TabsTrigger>
+            <TabsTrigger value="referrers">{t("Referrers")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-80">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input type="search" placeholder="Search by name, email or slug" aria-label="Search referrers" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
+            <Input type="search" placeholder={t("Search by name, email or slug")} aria-label={t("Search referrers")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
           </div>
           {searchTerm && (
-            <Button variant="ghost" className="h-10" onClick={() => setSearchTerm("")}><X className="mr-1 h-4 w-4" aria-hidden />Clear</Button>
+            <Button variant="ghost" className="h-10" onClick={() => setSearchTerm("")}><X className="mr-1 h-4 w-4" aria-hidden />{t("Clear")}</Button>
           )}
+          {view === "referrals" && flaggedCount > 0 ? (
+            <Button variant={onlyFlagged ? "default" : "outline"} className="h-10" aria-pressed={onlyFlagged} onClick={() => setOnlyFlagged((v) => !v)}>
+              {t("To check ({n})", { n: flaggedCount })}
+            </Button>
+          ) : null}
         </div>
+
+        {view === "referrals" && flaggedCount > 0 ? (
+          <p className="text-sm text-muted-foreground">{t("The marks are hints worth a look, not proof. Nothing is blocked or changed because of them.")}</p>
+        ) : null}
 
         {view === "referrals" && (
           <Card className="gap-0 overflow-hidden py-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-40">Inviter</TableHead>
-                  <TableHead className="min-w-40">Friend</TableHead>
-                  <TableHead>Event</TableHead>
-                  <TableHead className="text-right">Reward</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="min-w-40">{t("Inviter")}</TableHead>
+                  <TableHead className="min-w-40">{t("Friend")}</TableHead>
+                  <TableHead>{t("Event")}</TableHead>
+                  <TableHead className="text-right">{t("Reward")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {matchedInvites.length === 0 ? (
                   <TableRow className="hover:bg-transparent">
                     <TableCell colSpan={5} className="p-0">
-                      <EmptyState icon={Gift} title={searchTerm ? "No referrals match your search" : "No referrals yet"} hint={searchTerm ? "Try a different name, email or slug." : "Invited accounts appear here."} />
+                      <EmptyState icon={Gift} title={searchTerm ? t("No referrals match your search") : t("No referrals yet")} hint={searchTerm ? t("Try a different name, email or slug.") : t("Invited accounts appear here.")} />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -354,11 +380,11 @@ export default function OfficeReferralsPage() {
                     return (
                       <RecordRow key={friend.id} onOpen={() => openReferrer(friend.referred_by_user_id)}>
                         <TableCell className="font-medium">{fullName(inviter)}</TableCell>
-                        <TableCell>{fullName(friend)}</TableCell>
-                        <TableCell className="whitespace-nowrap">{sent(friend) ? "First transfer" : "Joined"}</TableCell>
+                        <TableCell>{fullName(friend)}<CheckHints flags={flags[friend.id]} /></TableCell>
+                        <TableCell className="whitespace-nowrap">{sent(friend) ? t("First transfer") : t("Joined##event")}</TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums">{reward ? formatCurrency(reward.amount, reward.currency) : "-"}</TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={reward ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-warning-surface text-warning-text"}>{reward ? "Rewarded" : "Pending"}</Badge>
+                          <Badge variant="outline" className={reward ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-warning-surface text-warning-text"}>{reward ? t("Rewarded") : t("Pending##reward")}</Badge>
                         </TableCell>
                       </RecordRow>
                     )
@@ -368,7 +394,7 @@ export default function OfficeReferralsPage() {
             </Table>
             {matchedInvites.length > shownInvites && (
               <div className="border-t p-3 text-center">
-                <Button variant="outline" onClick={() => setShownInvites((n) => n + INVITES_PAGE)}>Show more</Button>
+                <Button variant="outline" onClick={() => setShownInvites((n) => n + INVITES_PAGE)}>{t("Show more")}</Button>
               </div>
             )}
           </Card>
@@ -379,11 +405,11 @@ export default function OfficeReferralsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-40">Referrer</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Link slug</TableHead>
-                <TableHead className="text-right">Referees</TableHead>
-                <TableHead className="text-right whitespace-nowrap">Total rewards ({policyCurrency})</TableHead>
+                <TableHead className="min-w-40">{t("Referrer")}</TableHead>
+                <TableHead>{t("Email")}</TableHead>
+                <TableHead>{t("Link slug")}</TableHead>
+                <TableHead className="text-right">{t("Referees")}</TableHead>
+                <TableHead className="text-right whitespace-nowrap">{t("Total rewards ({currency})", { currency: policyCurrency })}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -392,8 +418,8 @@ export default function OfficeReferralsPage() {
                   <TableCell colSpan={5} className="p-0">
                     <EmptyState
                       icon={Gift}
-                      title={searchTerm ? "No referrers match your search" : "No referrers yet"}
-                      hint={searchTerm ? "Try a different name, email or slug." : "Users who have invited at least one account appear here."}
+                      title={searchTerm ? t("No referrers match your search") : t("No referrers yet")}
+                      hint={searchTerm ? t("Try a different name, email or slug.") : t("Users who have invited at least one account appear here.")}
                     />
                   </TableCell>
                 </TableRow>
@@ -421,7 +447,7 @@ export default function OfficeReferralsPage() {
             </TableBody>
           </Table>
           {filtered.length > 0 && (
-            <p className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">{filtered.length} {filtered.length === 1 ? "referrer" : "referrers"}</p>
+            <p className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">{tn(filtered.length, "{n} referrer", "{n} referrers", { n: filtered.length })}</p>
           )}
         </Card>
         )}
@@ -430,26 +456,27 @@ export default function OfficeReferralsPage() {
           open={referrerDialogOpen}
           onOpenChange={(o) => { setReferrerDialogOpen(o); if (!o) setExpandedRefereeId(null) }}
           size="lg"
-          title={ref ? `${ref.first_name} ${ref.last_name}` : `Referrer: ${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}`}
-          description={ref ? `${ref.email} · invited by ${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}` : undefined}
+          title={ref ? `${ref.first_name} ${ref.last_name}` : t("Referrer: {name}", { name: `${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}` })}
+          description={ref ? t("{email} · invited by {name}", { email: ref.email, name: `${shownReferrer?.first_name ?? ""} ${shownReferrer?.last_name ?? ""}` }) : undefined}
         >
           {shownReferrer && (ref ? (
             <div className="space-y-4">
               <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setExpandedRefereeId(null)}>
-                <ArrowLeft className="h-4 w-4" aria-hidden />All invited users
+                <ArrowLeft className="h-4 w-4" aria-hidden />{t("All invited users")}
               </Button>
+              <CheckHints flags={flags[ref.id]} />
                                     <div className="space-y-6">
                                       <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-2">Their completed sends</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">{t("Their completed sends")}</p>
                                         {ref.sends.length === 0 ? (
-                                          <p className="text-xs text-muted-foreground">No completed sends yet.</p>
+                                          <p className="text-xs text-muted-foreground">{t("No completed sends yet.")}</p>
                                         ) : (
                                           <Table>
                                             <TableHeader>
                                               <TableRow>
-                                                <TableHead className="text-xs">Txn ID</TableHead>
-                                                <TableHead className="text-xs">Date</TableHead>
-                                                <TableHead className="text-right text-xs tabular-nums">Send</TableHead>
+                                                <TableHead className="text-xs">{t("Txn ID")}</TableHead>
+                                                <TableHead className="text-xs">{t("Date")}</TableHead>
+                                                <TableHead className="text-right text-xs tabular-nums">{t("Send##amount")}</TableHead>
                                               </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -467,16 +494,16 @@ export default function OfficeReferralsPage() {
                                         )}
                                       </div>
                                       <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-2">Rewards to referrer from this user</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">{t("Rewards to referrer from this user")}</p>
                                         {ref.rewards.length === 0 ? (
-                                          <p className="text-xs text-muted-foreground">No rewards yet.</p>
+                                          <p className="text-xs text-muted-foreground">{t("No rewards yet.")}</p>
                                         ) : (
                                           <Table>
                                             <TableHeader>
                                               <TableRow>
-                                                <TableHead className="text-xs">Type</TableHead>
-                                                <TableHead className="text-xs">From txn</TableHead>
-                                                <TableHead className="text-right text-xs tabular-nums">Amount</TableHead>
+                                                <TableHead className="text-xs">{t("Type")}</TableHead>
+                                                <TableHead className="text-xs">{t("From txn")}</TableHead>
+                                                <TableHead className="text-right text-xs tabular-nums">{t("Amount")}</TableHead>
                                               </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -484,7 +511,7 @@ export default function OfficeReferralsPage() {
                                                 <TableRow key={rw.id}>
                                                   <TableCell className="text-xs">
                                                     <Badge variant="secondary" className="text-xs">
-                                                      {REFERRAL_REWARD_TYPE_LABEL[rw.reward_type] ?? rw.reward_type}
+                                                      {t(REFERRAL_REWARD_TYPE_LABEL[rw.reward_type] ?? rw.reward_type)}
                                                     </Badge>
                                                   </TableCell>
                                                   <TableCell className="font-mono text-xs">{rw.source_transaction_id || "-"}</TableCell>
@@ -503,7 +530,7 @@ export default function OfficeReferralsPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Contact</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground">{t("Contact")}</h3>
                     <div className="flex items-center gap-2 text-sm">
                       <User className="h-4 w-4 text-muted-foreground" />
                       {shownReferrer.first_name} {shownReferrer.last_name}
@@ -514,9 +541,9 @@ export default function OfficeReferralsPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">Referral link</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground">{t("Referral link")}</h3>
                     <p className="text-sm">
-                      Slug:{" "}
+                      {t("Slug:")}{" "}
                       {shownReferrer.referral_slug ? (
                         <code className="rounded bg-refer-surface px-2 py-0.5 text-xs text-foreground">{shownReferrer.referral_slug}</code>
                       ) : (
@@ -524,30 +551,29 @@ export default function OfficeReferralsPage() {
                       )}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Total credited (policy): {formatCurrency(shownReferrer.totalEarnedPolicy, shownReferrer.policyCurrency)}
+                      {t("Total credited (policy): {amount}", { amount: formatCurrency(shownReferrer.totalEarnedPolicy, shownReferrer.policyCurrency) })}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-medium text-muted-foreground">Invited users and activity</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground">{t("Invited users and activity")}</h3>
                   <p className="text-xs text-muted-foreground mb-2">
-                    Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee&apos;s send
-                    volume. Open one to see the detail.
+                    {t("Per referee: completed sends (excluding referral withdrawals) and rewards earned by the referrer from that referee's send volume. Open one to see the detail.")}
                   </p>
                   {loadingDetail ? (
-                    <div className="space-y-2 py-2" aria-busy="true" aria-label="Loading referees"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div>
+                    <div className="space-y-2 py-2" aria-busy="true" aria-label={t("Loading referees")}><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div>
                   ) : refereeDetails.length === 0 ? (
-                    <EmptyState icon={User} title="No invited users yet" />
+                    <EmptyState icon={User} title={t("No invited users yet")} />
                   ) : (
                     <div className="overflow-hidden rounded-lg border">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead className="text-right">Completed sends</TableHead>
-                            <TableHead className="text-right">Rewards ({policyCurrency})</TableHead>
+                            <TableHead>{t("Name")}</TableHead>
+                            <TableHead>{t("Email")}</TableHead>
+                            <TableHead className="text-right">{t("Completed sends")}</TableHead>
+                            <TableHead className="text-right">{t("Rewards ({currency})", { currency: policyCurrency })}</TableHead>
                             <TableHead className="w-8" />
                           </TableRow>
                         </TableHeader>

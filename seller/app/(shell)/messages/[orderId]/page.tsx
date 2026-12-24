@@ -9,7 +9,8 @@ import { api, ApiError } from "@/lib/api"
 import { invalidate, useQuery } from "@/lib/query"
 import { useErrorText, useT } from "@/lib/i18n"
 import { Composer } from "@/components/messages/composer"
-import { quickRepliesFor, unreadCustomerId, type ChatMessage, type ThreadResponse } from "@/components/messages/format"
+import { SavedRepliesPanel } from "@/components/messages/saved-replies"
+import { quickRepliesFor, unreadCustomerId, type ChatMessage, type SavedReply, type ThreadResponse } from "@/components/messages/format"
 import { OrderActions } from "@/components/orders/order-actions"
 import { Avatar } from "@/components/expert/ds"
 import { dateLocale, fulfilmentKind, itemsLine, STATUS_LABEL_KEY, type SellerOrder } from "@/components/orders/format"
@@ -35,6 +36,8 @@ function Thread() {
   const { merchant } = useSeller()
   // Same key as the order page, so the summary under the name is shared with it.
   const detail = useQuery<{ order: SellerOrder }>(`orders:detail:${orderId}`, () => api<{ order: SellerOrder }>(`/api/merchant/orders/${encodeURIComponent(orderId)}`), { refreshMs: 30_000 })
+  const replies = useQuery<{ available: boolean; replies: SavedReply[] }>("messages:replies", () => api("/api/merchant/saved-replies"))
+  const [managing, setManaging] = React.useState(false)
   const endRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
 
@@ -121,38 +124,40 @@ function Thread() {
   const orderHref = `/${expert ? "bookings" : "orders"}/${encodeURIComponent(order.id)}`
   const quick = quickRepliesFor(full?.status ?? order.status, full?.fulfillmentMode)
 
+  // Replies are inserted in the language the customer last wrote in (their app sends it with each message).
+  const customerLanguage = [...messages].reverse().find((m) => m.senderKind === "customer")?.language?.split("-")[0] ?? merchant?.default_language ?? "en"
   // One list of what to draw: server messages, then the ones still being sent. A new group starts when the sender, the day or a 5-minute gap changes.
-  type Item = { id: string; mine: boolean; body: string; at: string; language?: string; readAt?: string | null; out?: { key: number; failed: boolean } }
+  type Item = { id: string; mine: boolean; body: string; at: string; language?: string; readAt?: string | null; photos?: { id: string; url: string }[]; out?: { key: number; failed: boolean } }
   const items: Item[] = [
-    ...messages.map((m) => ({ id: String(m.id), mine: m.senderKind === "merchant", body: m.body, at: m.createdAt, language: m.language, readAt: m.readAt })),
+    ...messages.map((m) => ({ id: String(m.id), mine: m.senderKind === "merchant", body: m.body, at: m.createdAt, language: m.language, readAt: m.readAt, photos: m.photos })),
     ...outbox.map((m) => ({ id: `out-${m.key}`, mine: true, body: m.body, at: m.at, out: { key: m.key, failed: m.failed } })),
   ]
   const dayOf = (iso: string) => format(new Date(iso), "PP", { locale: dl })
   const gapped = (a: Item, b: Item) => a.mine !== b.mine || dayOf(a.at) !== dayOf(b.at) || Date.parse(b.at) - Date.parse(a.at) > 5 * 60_000
   return (
-    <div className="flex flex-col max-md:fixed max-md:inset-0 max-md:z-[60] max-md:bg-background md:h-full md:rounded-[20px] md:bg-white md:p-4" key={orderId}>
+    <div className="flex flex-col max-md:fixed max-md:inset-0 max-md:z-[45] max-md:bg-background md:h-full md:rounded-[20px] md:bg-white md:p-4" key={orderId}>
       {/* Phone: a full-screen chat, like a messaging app. Back, who it is, the order; the conversation scrolls; the reply box stays put. */}
       <header className="flex shrink-0 items-center gap-1 border-b border-hairline bg-white px-1.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
         <Link href="/messages" aria-label={t("messages.back")} className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50"><ArrowLeft className="size-5" aria-hidden /></Link>
         <Avatar name={name} size={36} />
         <div className="ml-1.5 min-w-0 flex-1">
-          <p className="truncate text-base font-bold leading-5 text-ink">{name}</p>
-          <p className="truncate text-xs font-medium text-ink-2">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</p>
+          <p className="min-w-0 break-words text-base font-bold leading-5 text-ink">{name}</p>
+          <p className="min-w-0 break-words text-xs font-medium text-ink-2">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</p>
         </div>
         <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
         <Link href={orderHref} className="ml-1 shrink-0 rounded-full px-3 py-2 text-sm font-semibold text-primary-text outline-none hover:bg-plate-quiet focus-visible:ring-[3px] focus-visible:ring-ring/50">{t(expert ? "messages.openBooking" : "messages.openOrder")}</Link>
       </header>
       <div className="mb-3 hidden shrink-0 items-center gap-3 md:flex">
         <Avatar name={name} size={40} />
-        <h2 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-ink">{name}</h2>
+        <h2 className="min-w-0 flex-1 break-words text-xl font-bold tracking-tight text-ink">{name}</h2>
         {full ? <div className="hidden lg:block"><OrderActions order={full} layout="header" onDone={(o) => detail.setData({ order: o })} /></div> : null}
       </div>
       {/* The order or booking this chat is about stays pinned under the name. */}
       <Link href={orderHref} className="mb-3 hidden min-h-14 shrink-0 items-center gap-3 rounded-2xl bg-white md:flex px-4 py-2.5 outline-none transition-colors hover:bg-plate-quiet/60 md:bg-plate-quiet md:hover:bg-neutral-surface focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Briefcase className="size-[18px] flex-none" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
-          <span className="block truncate text-[13px] font-medium leading-[18px] text-ink-2">{summary || t(expert ? "messages.viewBooking" : "messages.viewOrder")}</span>
+          <span className="block min-w-0 break-words text-sm font-semibold leading-5">{t(expert ? "messages.context.booking" : "messages.context.order", { id: order.publicId })}</span>
+          <span className="block min-w-0 break-words text-[13px] font-medium leading-[18px] text-ink-2">{summary || t(expert ? "messages.viewBooking" : "messages.viewOrder")}</span>
         </span>
         <StatusBadge status={order.status} label={t(STATUS_LABEL_KEY[order.status])} />
         <span className="hidden text-sm font-semibold text-primary-text sm:inline">{t(expert ? "messages.openBooking" : "messages.openOrder")}</span>
@@ -180,6 +185,17 @@ function Thread() {
                   <li className={cn("max-w-[78%] px-3.5 py-2.5 text-[15px] leading-[21px] rounded-[18px]", startsGroup ? "mt-2" : "mt-0.5", m.mine ? "self-end bg-ink text-white" : "self-start bg-white text-ink md:bg-plate-quiet", m.mine ? (endsGroup ? "rounded-br-md" : "") : (endsGroup ? "rounded-bl-md" : ""), m.mine && !startsGroup && "rounded-tr-md", !m.mine && !startsGroup && "rounded-tl-md", m.out && !m.out.failed && "opacity-70")}>
                     <p className="sr-only">{t(m.mine ? "messages.you" : "messages.customer")}</p>
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    {m.photos?.length ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {m.photos.map((a) => (
+                          <a key={a.id} href={a.url} target="_blank" rel="noreferrer" aria-label={t("messages.photo")}>
+                            {/* A signed, short-lived link, so next/image cannot cache it. */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={a.url} alt="" className="size-32 rounded-xl object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
                     {m.out ? (
                       <small className={cn("mt-0.5 flex items-center gap-2 text-[11px]", m.out.failed ? "font-semibold text-white" : "opacity-65")}>
                         {m.out.failed ? <>{t("messages.failed")}<button type="button" onClick={() => void deliver(m.out!.key, m.body)} className="rounded font-bold underline outline-none focus-visible:ring-2 focus-visible:ring-white">{t("messages.retry")}</button></> : t("messages.sending")}
@@ -205,7 +221,8 @@ function Thread() {
           </button>
         ) : null}
       </div>
-      <div className="shrink-0 md:pt-3"><Composer disabled={closed} quick={quick} onSend={send} /></div>
+      <div className="shrink-0 md:pt-3"><Composer disabled={closed} quick={quick} language={customerLanguage} saved={replies.data?.replies ?? []} onManageSaved={replies.data?.available ? () => setManaging(true) : undefined} onSend={send} /></div>
+      <SavedRepliesPanel open={managing} onOpenChange={setManaging} replies={replies.data?.replies ?? []} defaultLanguage={merchant?.default_language ?? "en"} onChanged={replies.reload} />
     </div>
   )
 }

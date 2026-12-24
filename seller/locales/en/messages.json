@@ -59,5 +59,21 @@
   "messages.failed": "Not sent",
   "messages.openOrder": "Open order",
   "messages.openBooking": "Open booking",
-  "messages.filter.reply": "To reply"
+  "messages.filter.reply": "To reply",
+  "messages.photo": "Open photo",
+  "replies.manage": "Saved replies",
+  "replies.title": "Saved replies",
+  "replies.lead": "Write each one in the languages your customers use. A chat inserts the customer's language.",
+  "replies.add": "Add a reply",
+  "replies.new": "New reply",
+  "replies.edit": "Edit reply",
+  "replies.name": "Short name",
+  "replies.name.hint": "Shown on the button in chats. Customers do not see it.",
+  "replies.text": "Text in {language}",
+  "replies.empty": "No saved replies yet. Add the answers you type most.",
+  "replies.remove.q": "Remove this reply?",
+  "errors.REPLY_TITLE_INVALID": "Give the reply a short name.",
+  "errors.REPLY_TEXT_REQUIRED": "Write the reply in at least one language.",
+  "errors.REPLY_TOO_LONG": "Keep each reply under 500 characters.",
+  "errors.TOO_MANY_REPLIES": "You can keep up to 30 replies."
 }

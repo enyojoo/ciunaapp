@@ -1,3 +1,4 @@
+import { useLocalizedNames } from "./localized-name"
 import { apiFetch } from "./api"
 import { useCachedQuery } from "./use-cached-query"
 import type { ExpertProfile } from "./types"
@@ -14,5 +15,7 @@ async function fetchExpertProfiles(): Promise<ExpertProfile[]> {
 
 /** Published expert profiles — shared by the Experts directory and the "All experts" browse screen. */
 export function useExpertProfiles() {
-  return useCachedQuery<ExpertProfile[]>(KEY, fetchExpertProfiles, { ttlMs: TTL_MS })
+  const query = useCachedQuery<ExpertProfile[]>(KEY, fetchExpertProfiles, { ttlMs: TTL_MS })
+  const data = useLocalizedNames(query.data ?? undefined, "display_name")
+  return { ...query, data }
 }

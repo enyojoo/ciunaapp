@@ -4,13 +4,13 @@ import { AppText } from "@/components/ui/app-text"
 import { colors, radius, space } from "@/lib/theme"
 
 /** Green-dot rate chip from MobileSend (`cn-rate`). */
-export function SendRateLine({ children, hold }: { children: ReactNode; hold?: string }) {
+export function SendRateLine({ children, hold, updating }: { children: ReactNode; hold?: string; /** Set while a new rate is being fetched, so amounts never change silently. */ updating?: string }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.pill}>
-        <View style={styles.dot} />
+        <View style={[styles.dot, updating ? styles.dotUpdating : null]} />
         <AppText variant="label" style={styles.rate}>
-          {children}
+          {updating ?? children}
         </AppText>
         {hold ? (
           <AppText variant="meta" tone="muted">
@@ -35,5 +35,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  dotUpdating: { backgroundColor: colors.warning },
   rate: { color: colors.text },
 })

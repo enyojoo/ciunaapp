@@ -118,8 +118,8 @@ function Event({ b, zone, loc, mode, selected, onSelect }: { b: Booking; zone: s
       className={cn("w-full rounded-[14px] border px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50", requested ? "bg-primary-tint" : "bg-white", selected ? "border-ink" : "border-hairline")}
     >
       <span className="block text-[13px] font-medium leading-[18px] tabular-nums text-ink-2">{time}</span>
-      <span className="block truncate text-sm font-semibold leading-5 text-ink">{mode === "day" && requested ? t("expert.cal.requested", { name }) : name}</span>
-      <span className="block truncate text-[13px] font-medium leading-[18px] text-ink-2">{mode === "week" && requested ? t("expert.cal.requestedShort") : service}</span>
+      <span className="block min-w-0 break-words text-sm font-semibold leading-5 text-ink">{mode === "day" && requested ? t("expert.cal.requested", { name }) : name}</span>
+      <span className="block min-w-0 break-words text-[13px] font-medium leading-[18px] text-ink-2">{mode === "week" && requested ? t("expert.cal.requestedShort") : service}</span>
     </button>
   )
 }
@@ -164,7 +164,7 @@ export function Calendar({ events, view, dayKey, onDay, selectedId, onSelect, zo
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2">
         <button type="button" className={nav} aria-label={t("expert.cal.prev")} onClick={() => onDay(addDaysISO(dayKey, -step))}><ArrowLeft className="size-4" aria-hidden /></button>
-        <p className="min-w-0 truncate text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2" aria-live="polite">{label}</p>
+        <p className="min-w-0 break-words text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2" aria-live="polite">{label}</p>
         <button type="button" className={nav} aria-label={t("expert.cal.next")} onClick={() => onDay(addDaysISO(dayKey, step))}><ArrowRight className="size-4" aria-hidden /></button>
         {(view === "day" ? dayKey !== today : weekStart(dayKey) !== weekStart(today)) ? <FilterChip onClick={() => onDay(today)} className="ml-auto">{t("expert.cal.today")}</FilterChip> : null}
       </div>

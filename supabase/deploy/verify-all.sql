@@ -157,6 +157,40 @@ with checks as (
   select 'broadcasts.sql', 'function broadcast_next_batch', exists (select 1 from pg_proc where proname = 'broadcast_next_batch')
   union all
   select 'yookassa-refunds.sql', 'column marketplace_refunds.provider_cancel_reason', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'marketplace_refunds' and column_name = 'provider_cancel_reason')
+  union all
+  select 'profile-fields.sql', 'column merchants.name_translations', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'merchants' and column_name = 'name_translations')
+  union all
+  select 'profile-fields.sql', 'column merchants.cuisine', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'merchants' and column_name = 'cuisine')
+  union all
+  select 'profile-fields.sql', 'column merchants.intro_video_url', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'merchants' and column_name = 'intro_video_url')
+  union all
+  select 'profile-fields.sql', 'column hub_vendors.cuisine', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_vendors' and column_name = 'cuisine')
+  union all
+  select 'profile-fields.sql', 'column expert_profiles.intro_video_url', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'expert_profiles' and column_name = 'intro_video_url')
+  union all
+  select 'product-drafts.sql', 'table product_drafts', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'product_drafts')
+  union all
+  select 'service-line-soon.sql', 'column hub_service_lines.coming_soon', (to_regclass('public.hub_service_lines') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_service_lines' and column_name = 'coming_soon'))
+  union all
+  select 'customer-screens.sql', 'column support_requests.transaction_ref', (to_regclass('public.support_requests') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'support_requests' and column_name = 'transaction_ref'))
+  union all
+  select 'customer-screens.sql', 'table order_attachments', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'order_attachments')
+  union all
+  select 'customer-screens.sql', 'function user_sessions_list', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'user_sessions_list')
+  union all
+  select 'customer-screens.sql', 'column merchants.pickup_hold_days', (to_regclass('public.merchants') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'merchants' and column_name = 'pickup_hold_days'))
+  union all
+  select 'office-screens.sql', 'table office_notes', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_notes')
+  union all
+  select 'office-screens.sql', 'table office_claims', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_claims')
+  union all
+  select 'office-screens.sql', 'table office_payout_holds', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_payout_holds')
+  union all
+  select 'seller-screens.sql', 'table merchant_saved_replies', (to_regclass('public.merchants') is null or to_regclass('public.merchant_saved_replies') is not null)
+  union all
+  select 'seller-screens.sql', 'table merchant_security', (to_regclass('public.merchants') is null or to_regclass('public.merchant_security') is not null)
+  union all
+  select 'seller-screens.sql', 'table merchant_confirm_codes', (to_regclass('public.merchants') is null or to_regclass('public.merchant_confirm_codes') is not null)
 )
 select file, what, ok from checks order by ok, file, what;
 

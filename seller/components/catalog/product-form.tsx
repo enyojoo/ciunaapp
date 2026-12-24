@@ -13,6 +13,7 @@ import { ImageUpload } from "@/components/image-upload"
 import { CURRENCIES } from "./csv"
 import { HUB_PRODUCT_MAIN_CATEGORIES } from "@ciuna/shared"
 import { categoriesFor, isUserAmount, num, PRODUCTS_KEY, type FulfillmentData, type Product } from "./shared"
+import { newDraftId, useProductDraft } from "./draft"
 import { currencySymbol, LangSegmented, PrefixField } from "./ui"
 import { fromDrafts, OptionsEditor, optionsProblem, toDrafts, type GroupDraft } from "./options-editor"
 
@@ -74,6 +75,8 @@ export interface ProductFormProps {
   product: Product | null
   /** Start a new product from this one (Duplicate): same fields, saved as a new draft. */
   seed?: Product | null
+  /** Continue the unfinished new product with this id. */
+  draftId?: string | null
   /** Inside the catalog slide-over: one column, and saving hands control back instead of navigating. */
   embedded?: boolean
   onSaved?: (p: Product) => void
@@ -81,7 +84,7 @@ export interface ProductFormProps {
   onDirtyChange?: (dirty: boolean) => void
 }
 
-export function ProductForm({ product, seed = null, embedded, onSaved, onArchived, onDirtyChange }: ProductFormProps) {
+export function ProductForm({ product, draftId = null, seed = null, embedded, onSaved, onArchived, onDirtyChange }: ProductFormProps) {
   const { t } = useT()
   const errText = useErrorText()
   const router = useRouter()
@@ -122,13 +125,17 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
   }, [merchant?.id, merchant?.service_line])
 
   const dirty = JSON.stringify(form) !== saved
+  // Autosave (see ./draft). An existing product's draft shares its id; a new one gets its own.
+  const [ownId] = React.useState(() => draftId ?? newDraftId())
+  const id = product?.id ?? ownId
+  const draft = useProductDraft<FormState>({ merchantId: merchant?.id, id, productId: product?.id ?? null, form, saved, setForm })
   React.useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
   React.useEffect(() => {
-    if (!dirty) return
+    if (!dirty || draft.state === "saved" || draft.state === "local") return
     const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = "" }
     window.addEventListener("beforeunload", h)
     return () => window.removeEventListener("beforeunload", h)
-  }, [dirty])
+  }, [dirty, draft.state])
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }))
   const isDefault = lang === defaultLang
@@ -210,6 +217,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
         ? await api<{ product: Product }>(`/api/merchant/products/${current.id}`, { method: "PATCH", json: body })
         : await api<{ product: Product }>("/api/merchant/products", { method: "POST", json: body })
       invalidate(PRODUCTS_KEY)
+      draft.drop()
       setSaved(JSON.stringify(form))
       setCurrent(res.product)
       toast.show(status === "live" ? t("catalog.toast.published") : t("catalog.toast.savedDraft"))
@@ -230,6 +238,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
     try {
       await api(`/api/merchant/products/${current.id}`, { method: "DELETE" })
       invalidate(PRODUCTS_KEY)
+      draft.drop()
       setSaved(JSON.stringify(form))
       toast.show(t("catalog.toast.archived"))
       if (onArchived) setTimeout(onArchived, 0)
@@ -262,6 +271,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save(live && canPublish ? "live" : "draft") }} className="space-y-4" noValidate>
       {serverError ? <Banner tone="destructive" title={serverError} /> : null}
+      {draft.restored && dirty ? <Banner tone="neutral" title={t("catalog.draft.restored")} action={<Button type="button" size="sm" variant="secondary" onClick={() => { draft.drop(); setForm(JSON.parse(saved) as FormState) }}>{t("catalog.draft.discard")}</Button>} /> : null}
       {current?.review_status === "rejected" ? <Banner tone="destructive" title={current.review_note ? t("catalog.review.rejected", { note: current.review_note }) : t("catalog.status.rejected")}>{t("catalog.review.resubmit")}</Banner> : current?.review_status === "pending" ? <Banner tone="warning" title={t("catalog.review.pending")} /> : null}
 
       <div className={cn("grid grid-cols-1 gap-4", !embedded && "lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start")}>
@@ -409,7 +419,7 @@ export function ProductForm({ product, seed = null, embedded, onSaved, onArchive
 
       {/* Sticky bar: a note, then Save draft and Publish side by side. */}
       <div className={cn("sticky z-30 bg-white py-3", embedded ? "-bottom-4 -mx-5 -mb-4 px-5 shadow-[0_-1px_0_var(--hairline)]" : "bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 px-4 shadow-[0_-1px_0_var(--hairline)] md:bottom-4 md:mx-0 md:rounded-[20px] md:border md:border-hairline md:shadow-none")}>
-        {!canPublish ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.publishLater")}</p> : dirty ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.unsaved")}</p> : null}
+        {!canPublish ? <p className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t("catalog.form.publishLater")}</p> : dirty ? <p aria-live="polite" className="mb-2 text-center text-[13px] font-medium leading-[18px] text-ink-2">{t(draft.state === "saved" ? "catalog.draft.saved" : draft.state === "local" ? "catalog.draft.local" : "catalog.draft.saving")}</p> : null}
         <div className="flex flex-wrap gap-3 md:justify-end">
           <Button type="button" size="lg" variant="secondary" className="grow md:grow-0" busy={busy === "draft"} disabled={busy !== null} onClick={() => void save("draft")}>
             {live ? t("catalog.action.moveToDraft") : t("catalog.action.saveDraft")}

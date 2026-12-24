@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native"
 import { Image } from "expo-image"
+import { DesignIcon } from "@/components/ui/icon"
 import { CurrencyFlag } from "@/components/currency-flag"
 import { flagCountryForCurrency } from "@/lib/currency-flag-country"
 import { colors, illustration } from "@/lib/theme"
@@ -21,10 +22,12 @@ export function monogramColors(name: string) {
 }
 
 /** Round photo, or initials on a soft per-name colour when there is none. */
-export function Avatar({ name, size = 56, uri }: { name: string; size?: number; uri?: string | null }) {
+/** Businesses are `square`; `verified` adds the green check for a verified expert or store. */
+export function Avatar({ name, size = 56, uri, square, verified }: { name: string; size?: number; uri?: string | null; square?: boolean; verified?: boolean }) {
   const tone = monogramColors(name)
-  const round = { width: size, height: size, borderRadius: size / 2 }
-  return (
+  const round = { width: size, height: size, borderRadius: square ? Math.min(10, size / 4) : size / 2 }
+  const badge = Math.max(10, Math.round(size * 0.32))
+  const face = (
     <View style={[styles.wrap, round, { backgroundColor: uri ? colors.fill : tone.bg }]} accessibilityLabel={name}>
       {uri ? (
         <Image source={{ uri }} style={round} contentFit="cover" transition={150} />
@@ -33,6 +36,15 @@ export function Avatar({ name, size = 56, uri }: { name: string; size?: number; 
           {initials(name)}
         </Text>
       )}
+    </View>
+  )
+  if (!verified) return face
+  return (
+    <View>
+      {face}
+      <View style={[styles.check, { width: badge, height: badge, borderRadius: badge / 2 }]}>
+        <DesignIcon name="check" size={badge - 5} color={colors.surface} />
+      </View>
     </View>
   )
 }
@@ -55,6 +67,7 @@ export function RecipientAvatar({
 }
 
 const styles = StyleSheet.create({
+  check: { position: "absolute", right: -2, bottom: -2, backgroundColor: colors.success, borderWidth: 1.5, borderColor: colors.surface, alignItems: "center", justifyContent: "center" },
   wrap: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
   text: { fontWeight: "700" },
 })

@@ -16,7 +16,7 @@ export function canSelfTransition(from: string, to: string): boolean {
 export const isSelling = (status: string) => status === "live"
 
 /** Fields a seller may edit directly on `merchants`. */
-export const MERCHANT_EDITABLE_FIELDS = [
+export const MERCHANT_EDITABLE_FIELDS = ["name_translations", "cuisine", "intro_video_url", 
   "display_name",
   "legal_name",
   "country",

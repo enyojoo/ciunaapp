@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -59,13 +60,13 @@ export default function OfficeOrdersPage() {
         officeFetch("/api/admin/assistant/requests"),
         officeFetch("/api/admin/expert/bookings"),
       ])
-      if (!ra.ok || !rb.ok) setError("Could not load the full queue.")
+      if (!ra.ok || !rb.ok) setError(t("Could not load the full queue."))
       const ja = ra.ok ? await ra.json() : { requests: [] }
       const jb = rb.ok ? await rb.json() : { bookings: [] }
       setAssistant(ja.requests || [])
       setBookings(jb.bookings || [])
     } catch {
-      setError("Could not load the queue.")
+      setError(t("Could not load the queue."))
       setAssistant([])
       setBookings([])
     } finally {
@@ -86,7 +87,7 @@ export default function OfficeOrdersPage() {
         id: r.id,
         created_at: r.created_at || "",
         status: r.status || "—",
-        title: r.summary || "Assistant request",
+        title: r.summary || t("Assistant request"),
         user_id: r.user_id,
       })
     }
@@ -97,7 +98,7 @@ export default function OfficeOrdersPage() {
         id: b.id,
         created_at: b.created_at || "",
         status: b.status || "—",
-        title: b.message?.trim() ? `Booking · ${b.message.slice(0, 60)}${b.message.length > 60 ? "…" : ""}` : "Expert booking",
+        title: b.message?.trim() ? t("Booking · {message}", { message: `${b.message.slice(0, 60)}${b.message.length > 60 ? "…" : ""}` }) : t("Expert booking"),
         user_id: b.user_id,
       })
     }
@@ -115,55 +116,55 @@ export default function OfficeOrdersPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Orders"
-          actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>Refresh</Button>}
+          title={t("Orders")}
+          actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>{t("Refresh")}</Button>}
         />
 
         <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-          <TabsList aria-label="Service line">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="assistant">Assistant</TabsTrigger>
-            <TabsTrigger value="experts">Experts</TabsTrigger>
+          <TabsList aria-label={t("Service line")}>
+            <TabsTrigger value="all">{t("All")}</TabsTrigger>
+            <TabsTrigger value="assistant">{t("Assistant")}</TabsTrigger>
+            <TabsTrigger value="experts">{t("Experts")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <p className="text-sm text-muted-foreground">Assistant requests and expert bookings in one queue, newest first.</p>
+        <p className="text-sm text-muted-foreground">{t("Assistant requests and expert bookings in one queue, newest first.")}</p>
 
         {error ? (
           <p className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
-            <Button variant="outline" size="sm" onClick={() => void load()}>Retry</Button>
+            <Button variant="outline" size="sm" onClick={() => void load()}>{t("Retry")}</Button>
           </p>
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
           {loading ? (
-            <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading the queue">
+            <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading the queue")}>
               {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-8 w-full" />)}
             </div>
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={Inbox}
-              title={error ? "Nothing to show" : "No items yet"}
-              hint={error ? "Retry to load the queue again." : "New Assistant requests and expert bookings appear here."}
+              title={error ? t("Nothing to show") : t("No items yet")}
+              hint={error ? t("Retry to load the queue again.") : t("New Assistant requests and expert bookings appear here.")}
             />
           ) : (
-            <Table>
+            <Table columns="orders" exportable>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-52">Summary</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Service line</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="min-w-52">{t("Summary")}</TableHead>
+                  <TableHead>{t("Type")}</TableHead>
+                  <TableHead>{t("Service line")}</TableHead>
+                  <TableHead>{t("Created")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((r) => (
                   <RecordRow key={`${r.kind}-${r.id}`} data-state={openRow?.id === r.id ? "selected" : undefined} onOpen={() => setOpenRow(r)}>
-                    <TableCell className="max-w-md truncate font-medium" title={r.title}>{r.title}</TableCell>
+                    <TableCell className="max-w-md min-w-0 break-words font-medium" title={r.title}>{r.title}</TableCell>
                     <TableCell>{words(r.kind)}</TableCell>
-                    <TableCell className="capitalize">{r.service_line}</TableCell>
+                    <TableCell className="capitalize">{t(`${r.service_line}##hub`)}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
                     <TableCell>{statusPill(r.status)}</TableCell>
                   </RecordRow>
@@ -176,22 +177,22 @@ export default function OfficeOrdersPage() {
       <Sheet
         open={Boolean(openRow)}
         onOpenChange={(o) => { if (!o) setOpenRow(null) }}
-        title={shown ? <TitleWithStatus title={shown.kind === "assistant" ? "Assistant request" : "Expert booking"} status={statusPill(shown.status)} /> : "Request"}
+        title={shown ? <TitleWithStatus title={shown.kind === "assistant" ? t("Assistant request") : t("Expert booking")} status={statusPill(shown.status)} /> : t("Request")}
         description={shown ? formatDateTime(shown.created_at) : undefined}
         footer={shown ? (
           <Button asChild variant="outline" className={BLOCK}>
-            <Link href={shown.kind === "assistant" ? "/assistant" : "/bookings"}>{shown.kind === "assistant" ? "Open in Assistant" : "Open in Bookings"}</Link>
+            <Link href={shown.kind === "assistant" ? "/assistant" : "/bookings"}>{shown.kind === "assistant" ? t("Open in Assistant") : t("Open in Bookings")}</Link>
           </Button>
         ) : null}
       >
         {shown && (
           <div className="space-y-4">
             <Group>
-              <Fact label="Service line"><span className="capitalize">{shown.service_line}</span></Fact>
-              <Fact label="User"><span className="break-all font-mono text-xs">{shown.user_id || "-"}</span></Fact>
-              <Fact label="ID"><span className="break-all font-mono text-xs">{shown.id}</span></Fact>
+              <Fact label={t("Service line")}><span className="capitalize">{t(`${shown.service_line}##hub`)}</span></Fact>
+              <Fact label={t("User")}><span className="break-all font-mono text-xs">{shown.user_id || "-"}</span></Fact>
+              <Fact label={t("ID")}><span className="break-all font-mono text-xs">{shown.id}</span></Fact>
             </Group>
-            <Group title="Summary"><p className="whitespace-pre-wrap py-2 text-sm">{shown.title}</p></Group>
+            <Group title={t("Summary")}><p className="whitespace-pre-wrap py-2 text-sm">{shown.title}</p></Group>
           </div>
         )}
       </Sheet>

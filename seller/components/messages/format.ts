@@ -10,7 +10,7 @@ export interface Thread {
   status: SellerOrderStatus
   closed: boolean
 }
-export interface ChatMessage { id: number; senderKind: "customer" | "merchant"; body: string; language: string; createdAt: string; readAt: string | null }
+export interface ChatMessage { id: number; senderKind: "customer" | "merchant"; body: string; language: string; createdAt: string; readAt: string | null; photos?: { id: string; url: string }[] }
 export interface ThreadResponse {
   messages: ChatMessage[]
   closed: boolean
@@ -19,6 +19,12 @@ export interface ThreadResponse {
 }
 
 export const MAX_BODY = 2000
+export interface SavedReply { id: string; title: string; bodies: Record<string, string> }
+/** The text for the customer's language, else the store's, else whichever was written first. */
+export function replyText(reply: SavedReply, language: string, fallback = "en"): string {
+  const lang = language.split("-")[0]
+  return reply.bodies[lang] ?? reply.bodies[fallback] ?? Object.values(reply.bodies)[0] ?? ""
+}
 /** Quick replies that fit where the order is: a new order gets acknowledgements, a preparing one gets timing, a delivery gets "on the way". */
 export function quickRepliesFor(status: SellerOrderStatus | undefined, mode?: string | null): string[] {
   const delivery = mode === "delivery" || mode === "delivery_request"

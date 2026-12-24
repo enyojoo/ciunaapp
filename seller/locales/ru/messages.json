@@ -59,5 +59,21 @@
   "messages.failed": "Не отправлено",
   "messages.openOrder": "Открыть заказ",
   "messages.openBooking": "Открыть запись",
-  "messages.filter.reply": "Ответить"
+  "messages.filter.reply": "Ответить",
+  "messages.photo": "Открыть фото",
+  "replies.manage": "Шаблоны",
+  "replies.title": "Шаблоны ответов",
+  "replies.lead": "Напишите каждый на языках ваших клиентов. В чате подставится язык клиента.",
+  "replies.add": "Добавить шаблон",
+  "replies.new": "Новый шаблон",
+  "replies.edit": "Изменить шаблон",
+  "replies.name": "Короткое название",
+  "replies.name.hint": "Показывается на кнопке в чате. Клиенты его не видят.",
+  "replies.text": "Текст ({language})",
+  "replies.empty": "Шаблонов пока нет. Добавьте ответы, которые пишете чаще всего.",
+  "replies.remove.q": "Удалить этот шаблон?",
+  "errors.REPLY_TITLE_INVALID": "Укажите короткое название.",
+  "errors.REPLY_TEXT_REQUIRED": "Напишите текст хотя бы на одном языке.",
+  "errors.REPLY_TOO_LONG": "Не более 500 символов на ответ.",
+  "errors.TOO_MANY_REPLIES": "Можно сохранить не более 30 шаблонов."
 }

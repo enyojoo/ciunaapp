@@ -178,7 +178,7 @@ function SetupPageContent() {
                         {stale ? <p className="text-[13px] font-medium text-destructive-text">{t("setup.doc.lapsed")}</p> : null}
                         {mine.map((m) => (
                           <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium">
-                            <span className="min-w-0 truncate text-ink-2">{m.file_name || m.kind}{m.expires_at ? ` · ${t("setup.doc.expiresOn", { date: m.expires_at })}` : ""}</span>
+                            <span className="min-w-0 break-words text-ink-2">{m.file_name || m.kind}{m.expires_at ? ` · ${t("setup.doc.expiresOn", { date: m.expires_at })}` : ""}</span>
                             <span className="flex shrink-0 items-center gap-2">
                               <StatusBadge status={lapsed(m) ? "rejected" : m.status === "pending" ? "in_review" : m.status} label={t(lapsed(m) ? "doc.expired" : `doc.${m.status}`)} />
                               {m.status !== "approved" && editable ? <button type="button" onClick={() => removeDoc(m.id)} aria-label={t("action.remove")} className="flex size-9 items-center justify-center rounded-full text-destructive-text hover:bg-destructive-surface"><Trash2 className="size-4" /></button> : null}

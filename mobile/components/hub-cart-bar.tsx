@@ -43,8 +43,8 @@ export function HubCartBar({ lineSlug, vendorId }: { lineSlug: "food" | "mart"; 
         accessibilityRole="button"
         accessibilityLabel={t("hub.cart.viewCart", { defaultValue: "View cart" })}
       >
-        <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
-        <Text style={[styles.label, styles.shrink]} numberOfLines={1}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
+        <Text style={[styles.label, styles.shrink]}>{t("hub.cart.itemCount", { defaultValue: "{{count}} item", count })}</Text>
+        <Text style={[styles.label, styles.shrink]}>{t("hub.cart.viewCart", { defaultValue: "View cart" })}</Text>
         {currency ? <Text style={styles.amount} numberOfLines={1}>{formatMoney(subtotal, currency)}</Text> : <View />}
       </PressableScale>
     </View>

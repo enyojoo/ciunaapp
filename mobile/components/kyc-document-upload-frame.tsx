@@ -3,7 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import * as DocumentPicker from "expo-document-picker"
 import * as ImagePicker from "expo-image-picker"
-import { Camera, FileText, Image as ImageIcon, Upload } from "lucide-react-native"
+import { Camera, FileText, Image as ImageIcon } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { SheetPicker } from "@/components/sheet-picker"
 import { useToast } from "@/components/toast-provider"
 import {
@@ -120,10 +121,10 @@ export function KycDocumentUploadFrame({ label, value, onChange, emptyTitle, dis
             ) : (
               <View style={styles.fileRow}>
                 <View style={styles.fileIcon}>
-                  <FileText size={22} color={colors.primaryDeep} strokeWidth={2} />
+                  <Icon name="document" size={22} color={colors.primaryDeep} strokeWidth={2} />
                 </View>
                 <View style={styles.fileCopy}>
-                  <Text style={styles.fileName} numberOfLines={2}>
+                  <Text style={styles.fileName}>
                     {value.name}
                   </Text>
                   <Text style={styles.fileMeta}>{t("verification.clickToTryAgain")}</Text>
@@ -134,7 +135,7 @@ export function KycDocumentUploadFrame({ label, value, onChange, emptyTitle, dis
         ) : (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}>
-              <Upload size={22} color={colors.primary} strokeWidth={2} />
+              <Icon name="upload" size={22} color={colors.primary} strokeWidth={2} />
             </View>
             <Text style={styles.emptyTitle}>{emptyTitle}</Text>
             <Text style={styles.emptyHint}>{t("verification.fileHint")}</Text>

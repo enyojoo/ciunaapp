@@ -31,8 +31,8 @@ export function RequestList({ selectedId }: { selectedId?: string | null }) {
               key={r.id}
               href={`/support/${r.id}`}
               className={r.id === selectedId ? "bg-plate-quiet py-3" : "py-3"}
-              title={<span className={r.customer_unread > 0 ? "line-clamp-2 font-bold" : "line-clamp-2"}>{r.subject}</span>}
-              meta={<><span className="block truncate">{r.last_message_preview ?? ""}</span><span className="mt-1.5 flex items-center gap-2"><SupportStatusBadge status={r.status} /><span className="truncate">{r.public_id} · {formatDay(r.last_message_at, locale)}</span></span></>}
+              title={<span className={r.customer_unread > 0 ? "break-words font-bold" : "break-words"}>{r.subject}</span>}
+              meta={<><span className="block min-w-0 break-words">{r.last_message_preview ?? ""}</span><span className="mt-1.5 flex items-center gap-2"><SupportStatusBadge status={r.status} /><span className="min-w-0 break-words">{r.public_id} · {formatDay(r.last_message_at, locale)}</span></span></>}
               trail={r.customer_unread > 0 ? <span role="img" aria-label={t("support.req.unreadDot")} className="size-2.5 shrink-0 rounded-full bg-primary" /> : undefined}
             />
           ))}

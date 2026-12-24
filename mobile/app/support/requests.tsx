@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { MessageSquare, Plus } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { EmptyState } from "@/components/empty-state"
 import { FilterChips } from "@/components/filter-chips"
 import { LoadError } from "@/components/load-error"
@@ -78,7 +78,7 @@ export default function SupportRequestsScreen() {
         <LoadError onRetry={() => void revalidate()} />
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={<MessageSquare size={26} color={colors.primaryText} strokeWidth={2} />}
+          icon={<Icon name="chat" size={26} color={colors.primaryText} strokeWidth={2} />}
           title={t("support.req.empty", { defaultValue: "No requests yet" })}
           body={t("support.req.emptyBody", { defaultValue: "Send us a message and our team will reply here." })}
         />
@@ -87,13 +87,13 @@ export default function SupportRequestsScreen() {
           <Pressable key={r.id} onPress={() => router.push(`/support/${r.id}` as never)} accessibilityRole="button" style={styles.row}>
             <View style={styles.body}>
               <View style={styles.head}>
-                <Text style={styles.subject} numberOfLines={1}>
+                <Text style={styles.subject}>
                   {r.subject}
                 </Text>
                 {r.customer_unread > 0 ? <View style={styles.dot} accessibilityLabel={String(r.customer_unread)} /> : null}
               </View>
               {r.last_message_preview ? (
-                <Text style={styles.preview} numberOfLines={1}>
+                <Text style={styles.preview}>
                   {r.last_message_preview}
                 </Text>
               ) : null}

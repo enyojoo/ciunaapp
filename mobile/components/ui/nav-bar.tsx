@@ -116,14 +116,14 @@ export function NavBar({
       <View style={styles.bar} pointerEvents="box-none">
         {title && ios ? (
           <View style={styles.centerTitle} pointerEvents="none">
-            <AppText variant="headline" numberOfLines={1} accessibilityRole="header">
+            <AppText variant="headline" accessibilityRole="header">
               {title}
             </AppText>
           </View>
         ) : null}
         <View style={styles.side}>{back}</View>
         {title && !ios ? (
-          <AppText variant="headline" numberOfLines={1} accessibilityRole="header" style={styles.leftTitle}>
+          <AppText variant="headline" accessibilityRole="header" style={styles.leftTitle}>
             {title}
           </AppText>
         ) : (

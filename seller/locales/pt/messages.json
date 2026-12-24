@@ -59,5 +59,21 @@
   "messages.failed": "Não enviado",
   "messages.openOrder": "Abrir pedido",
   "messages.openBooking": "Abrir reserva",
-  "messages.filter.reply": "Por fazer"
+  "messages.filter.reply": "Por fazer",
+  "messages.photo": "Abrir foto",
+  "replies.manage": "Respostas guardadas",
+  "replies.title": "Respostas guardadas",
+  "replies.lead": "Escreva-as nas línguas dos seus clientes. A conversa insere a língua do cliente.",
+  "replies.add": "Adicionar resposta",
+  "replies.new": "Nova resposta",
+  "replies.edit": "Editar resposta",
+  "replies.name": "Nome curto",
+  "replies.name.hint": "Aparece no botão da conversa. Os clientes não o veem.",
+  "replies.text": "Texto em {language}",
+  "replies.empty": "Ainda não há respostas guardadas. Adicione as que mais escreve.",
+  "replies.remove.q": "Remover esta resposta?",
+  "errors.REPLY_TITLE_INVALID": "Dê um nome curto à resposta.",
+  "errors.REPLY_TEXT_REQUIRED": "Escreva a resposta em pelo menos uma língua.",
+  "errors.REPLY_TOO_LONG": "Máximo de 500 caracteres por resposta.",
+  "errors.TOO_MANY_REPLIES": "Pode guardar até 30 respostas."
 }

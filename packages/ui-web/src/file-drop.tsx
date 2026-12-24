@@ -73,7 +73,7 @@ export function FileDrop({ onFiles, accept = DEFAULT_ACCEPT, maxBytes = 10 * 102
         <Icon className={cn("size-7", shown === "uploading" && "animate-spin", shown === "error" ? "text-destructive-text" : shown === "done" ? "text-success-text" : "text-muted")} aria-hidden />
         {shown === "done" && fileName ? (
           <div className="flex items-center gap-2 text-sm font-semibold text-success-text">
-            <span className="truncate">{fileName}</span>
+            <span className="min-w-0 break-words">{fileName}</span>
             {onRemove ? (
               <button type="button" onClick={onRemove} aria-label={messages.remove} className="flex size-8 items-center justify-center rounded-full hover:bg-white/60">
                 <X className="size-4" />

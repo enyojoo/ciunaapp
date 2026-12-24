@@ -5,11 +5,13 @@ import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
 import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
 import { KIND_FIELDS, validateMethodForm, type MethodKind } from "./logic"
+import { PayoutCodeSheet } from "./payout-code-sheet"
 
 const CURRENCIES = ["RUB", "USD", "EUR", "GBP", "CNY", "AED", "KZT"]
 const LABELS: Record<string, string> = { phone: "earnings.field.phone", bank_name: "earnings.field.bank_name", recipient_name: "earnings.field.recipient_name", account_number: "earnings.field.account_number", bik: "earnings.field.bik", swift: "earnings.field.swift", iban: "earnings.field.iban", country: "earnings.field.country" }
 
-export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }: { open: boolean; onOpenChange: (o: boolean) => void; defaultCurrency: string; onAdded: () => void }) {
+export function AddMethodSheet({ open, onOpenChange, defaultCurrency, holderName, codeRequired, onAdded }: { open: boolean; onOpenChange: (o: boolean) => void; defaultCurrency: string; holderName?: string | null; codeRequired?: boolean; onAdded: () => void }) {
+  const [confirming, setConfirming] = React.useState(false)
   const { t } = useT()
   const errText = useErrorText()
   const toast = useToast()
@@ -42,18 +44,25 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
     e.preventDefault()
     const bad = validateMethodForm(kind, currency, details)
     if (bad) { setFieldError(bad); return }
+    if (codeRequired) { setError(null); setConfirming(true); return }
     setBusy(true); setError(null)
     try {
-      const clean: Record<string, string> = {}
-      for (const f of [...spec.required, ...spec.optional]) if (details[f]?.trim()) clean[f] = details[f].trim()
-      await api("/api/merchant/payout-methods", { method: "POST", json: { kind, currency, label: label.trim(), details: clean } })
-      toast.show(t("earnings.methods.added"))
-      onOpenChange(false)
-      onAdded()
-    } catch (err) {
-      if (err instanceof ApiError && err.code === "FIELD_REQUIRED" && err.details?.field) setFieldError({ code: "FIELD_REQUIRED", field: err.details.field })
-      else setError(errText(err instanceof ApiError ? err.code : undefined))
-    } finally { setBusy(false) }
+      await create()
+    } catch (err) { fail(err) } finally { setBusy(false) }
+  }
+
+  async function create(code?: string) {
+    const clean: Record<string, string> = {}
+    for (const f of [...spec.required, ...spec.optional]) if (details[f]?.trim()) clean[f] = details[f].trim()
+    await api("/api/merchant/payout-methods", { method: "POST", json: { kind, currency, label: label.trim(), details: clean, code } })
+    toast.show(t("earnings.methods.added"))
+    onOpenChange(false)
+    onAdded()
+  }
+
+  function fail(err: unknown) {
+    if (err instanceof ApiError && err.code === "FIELD_REQUIRED" && err.details?.field) setFieldError({ code: "FIELD_REQUIRED", field: err.details.field })
+    else setError(errText(err instanceof ApiError ? err.code : undefined))
   }
 
   return (
@@ -82,7 +91,7 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
         </Field>
         <Field label={t("earnings.methods.label")} hint={t("earnings.methods.label.hint")}><Input maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} /></Field>
         {spec.required.map((f) => (
-          <Field key={f} label={t(LABELS[f])} required error={errFor(f)}>
+          <Field key={f} label={t(LABELS[f])} required error={errFor(f)} hint={f === "recipient_name" ? (holderName ? t("earnings.methods.holder", { name: holderName }) : t("earnings.methods.holder.generic")) : undefined}>
             <Input value={details[f] ?? ""} maxLength={120} inputMode={f === "phone" ? "tel" : undefined} autoComplete="off" placeholder={f === "phone" ? "+7 900 123 45 67" : undefined} onChange={(e) => set(f, e.target.value)} />
           </Field>
         ))}
@@ -92,6 +101,7 @@ export function AddMethodSheet({ open, onOpenChange, defaultCurrency, onAdded }:
         <p className="text-sm text-muted">{t("earnings.methods.privacy")}</p>
         {error ? <Banner tone="destructive" title={error} /> : null}
       </form>
+      <PayoutCodeSheet open={confirming} onOpenChange={setConfirming} onConfirm={create} />
     </SidePanel>
   )
 }

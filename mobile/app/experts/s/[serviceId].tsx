@@ -1,8 +1,10 @@
+import { SectionHeader } from "@/components/ui/section-header"
+import { Avatar } from "@/components/avatar"
 import { useMemo, useState } from "react"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { HubTopBar } from "@/components/hub-top-bar"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
-import { Image } from "expo-image"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { StatusBar } from "expo-status-bar"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -54,9 +56,7 @@ function ExpertServiceDetailBody() {
     return (
       <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
         <StatusBar style="dark" />
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="media" />
       </ScreenScroll>
     )
   }
@@ -65,7 +65,7 @@ function ExpertServiceDetailBody() {
     return (
       <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
         <StatusBar style="dark" />
-        <EmptyState
+        <EmptyState glyph="expert"
           title={t("hub.serviceUnavailable", { defaultValue: "This service is currently unavailable." })}
           actionLabel={t("hub.expertsAll", { defaultValue: "All experts" })}
           onAction={() => router.replace("/experts" as never)}
@@ -113,14 +113,8 @@ function ExpertServiceDetailBody() {
           accessibilityLabel={expert.display_name}
           style={styles.expertHit}
         >
-          {expert.image_url ? (
-            <Image source={{ uri: expert.image_url }} style={styles.expertPhoto} contentFit="cover" />
-          ) : (
-            <View style={styles.expertFallback}>
-              <Text style={styles.expertInitial}>{(expert.display_name.trim().charAt(0) || "?").toUpperCase()}</Text>
-            </View>
-          )}
-          <Text style={styles.expertName} numberOfLines={1}>
+          <Avatar name={expert.display_name} uri={expert.image_url} size={28} />
+          <Text style={styles.expertName}>
             {expert.display_name}
           </Text>
           {expert.is_verified ? <VerifiedBadge size={16} kind="expert" /> : null}
@@ -139,14 +133,14 @@ function ExpertServiceDetailBody() {
 
         {desc ? <Text style={styles.desc}>{desc}</Text> : null}
 
-        <Text style={styles.sectionHead}>{t("experts.service.how", { defaultValue: "How it works" })}</Text>
+        <SectionHeader title={t("experts.service.how", { defaultValue: "How it works" })} style={styles.sectionHead} />
         <ListGroup>
           <ListRow title={whereTitle} subtitle={whereBody} chevron={false} />
         </ListGroup>
 
         {kind === "quote" ? (
           <>
-            <Text style={styles.sectionHead}>{t("experts.service.price", { defaultValue: "Price" })}</Text>
+            <SectionHeader title={t("experts.service.price", { defaultValue: "Price" })} style={styles.sectionHead} />
             <ListGroup>
               <ListRow
                 title={t("experts.service.onRequest", { defaultValue: "Price on request" })}
@@ -157,7 +151,7 @@ function ExpertServiceDetailBody() {
           </>
         ) : (
           <>
-            <Text style={styles.sectionHead}>{t("experts.service.pickTime", { defaultValue: "Pick a time" })}</Text>
+            <SectionHeader title={t("experts.service.pickTime", { defaultValue: "Pick a time" })} style={styles.sectionHead} />
             {noTimes && expert.slug ? (
               <ExpertAvailabilityCard slug={expert.slug} />
             ) : (
@@ -212,19 +206,9 @@ const styles = StyleSheet.create({
   center: { paddingVertical: 60, alignItems: "center" },
   title: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
   expertHit: { marginTop: 10, flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", maxWidth: "100%" },
-  expertPhoto: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.paper },
-  expertFallback: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.paper,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  expertInitial: { fontSize: typeSize.caption, fontWeight: "700", color: colors.muted },
   expertName: { flexShrink: 1, fontSize: typeSize.body, fontWeight: "500", color: colors.text },
   desc: { marginTop: 4, fontSize: typeSize.body, lineHeight: 22, color: colors.text },
-  sectionHead: { marginTop: 24, marginBottom: 10, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
+  sectionHead: { marginTop: 24 },
   meta: { marginTop: 6, fontSize: typeSize.meta, color: colors.muted },
   priceBlock: { marginTop: 20, marginBottom: 16 },
   more: { marginTop: 32 },

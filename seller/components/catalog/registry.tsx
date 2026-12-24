@@ -47,8 +47,8 @@ export const COLUMNS: CatalogColumn[] = [
       <button type="button" onClick={() => edit(p)} className="flex w-full min-w-0 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Thumb src={p.image_url} className="size-10" />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-ink">{p.title}</span>
-          {p.short_description ? <span className="block truncate text-[13px] font-medium text-ink-2">{p.short_description}</span> : null}
+          <span className="block min-w-0 break-words text-sm font-semibold text-ink">{p.title}</span>
+          {p.short_description ? <span className="block min-w-0 break-words text-[13px] font-medium text-ink-2">{p.short_description}</span> : null}
         </span>
       </button>
     ),

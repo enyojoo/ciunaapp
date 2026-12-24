@@ -6,7 +6,7 @@ import { colors } from "@/lib/theme"
 export function SidebarBrandHeader({ rail = false }: { rail?: boolean }) {
   return (
     <View style={[styles.header, rail && styles.rail]}>
-      <BrandLogo height={rail ? 18 : 32} />
+      <BrandLogo height={rail ? 28 : 32} mark={rail} />
     </View>
   )
 }

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { ADMIN_ASSIGNABLE_ROLES, isAssignableAdminRole } from "@/lib/admin-roles"
 import { audit } from "@/lib/merchant/audit"
+import { isMissingSchemaError } from "@/lib/safe-select"
 import {
   requireSuperAdmin,
   SuperAdminRequiredError,
@@ -41,10 +42,10 @@ export async function GET(request: NextRequest) {
   try {
     await requireSuperAdmin(request)
     const serverClient = createServerClient()
-    const { data, error } = await serverClient
-      .from("admin_users")
-      .select("id, email, name, role, status, created_at")
-      .order("created_at", { ascending: false })
+    const list = (columns: string) => serverClient.from("admin_users").select(columns).order("created_at", { ascending: false })
+    let { data, error } = await list("id, email, name, role, status, created_at, last_active_at")
+    // Before office-screens.sql has run there is no last_active_at.
+    if (error && isMissingSchemaError(error)) ({ data, error } = await list("id, email, name, role, status, created_at"))
 
     if (error) throw error
 

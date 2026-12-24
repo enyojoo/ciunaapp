@@ -83,10 +83,10 @@ export default function StoresScreen() {
         ) : null}
         {!loading && vendors.length === 0 && error && allVendors.length === 0 ? <LoadError onRetry={() => void revalidate()} /> : null}
         {!loading && vendors.length === 0 && !(error && allVendors.length === 0) ? (
-          <EmptyState title={allVendors.length > 0 ? t("hub.noStoresForFilter") : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })} />
+          <EmptyState art="search" title={allVendors.length > 0 ? t("hub.noStoresForFilter") : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })} />
         ) : null}
         {vendors.length > 0 && filtered.length === 0 ? (
-          <EmptyState
+          <EmptyState art="search"
             title={t("hub.noMatch", { defaultValue: "No matches" })}
             body={t("hub.noMatchBody", { defaultValue: "Try another name or filter." })}
             actionLabel={t("hub.clearFilters", { defaultValue: "Clear filters" })}

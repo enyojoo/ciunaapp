@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Search, X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { FlagIcon } from "@/components/flag-icon"
 import { WebAwareModal } from "@/components/web-aware-modal"
 import { useWebCenteredModal } from "@/lib/web-centered-modal"
@@ -43,11 +43,11 @@ export function CountryPicker({
         <View style={styles.head}>
           <Text style={styles.title}>{title}</Text>
           <Pressable onPress={onClose} style={styles.close} accessibilityLabel="Close">
-            <X size={20} color={colors.text} />
+            <Icon name="close" size={20} color={colors.text} />
           </Pressable>
         </View>
         <View style={[styles.searchBox, searchFocus.boxStyle]}>
-          <Search size={16} color={colors.muted} />
+          <Icon name="search" size={16} color={colors.muted} />
           <AppTextInput
             value={query}
             onChangeText={setQuery}

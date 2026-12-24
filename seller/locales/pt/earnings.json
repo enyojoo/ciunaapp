@@ -166,6 +166,7 @@
   "earnings.payoutTo": "Saque para {method}",
   "earnings.col.orderOrPayout": "Pedido ou saque",
   "earnings.statement.period": "Período do extrato",
+  "earnings.statement.pdf": "Guardar como PDF",
   "earnings.statement.orders": "Pedidos ({count})",
   "earnings.statement.fees": "Taxas da Ciuna",
   "earnings.statement.adjustments": "Reembolsos e ajustes",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "Valor",
   "earnings.payout.statusCol": "Status",
   "earnings.methods.col.type": "Tipo",
-  "earnings.item.held": "Retido enquanto a reclamação estiver aberta"
+  "earnings.item.held": "Retido enquanto a reclamação estiver aberta",
+  "earnings.methods.holder": "Tem de estar em nome de {name}.",
+  "earnings.methods.holder.generic": "Tem de estar em nome do proprietário do negócio.",
+  "payoutCode.title": "Confirme a alteração",
+  "payoutCode.body": "Enviamos um código por e-mail ao proprietário.",
+  "payoutCode.sent": "Enviámos um código para {email}. É válido por 10 minutos.",
+  "payoutCode.label": "Código do e-mail",
+  "payoutCode.confirm": "Confirmar",
+  "payoutCode.resend": "Enviar um novo código",
+  "payoutCode.note": "As alterações exigem um código enviado ao proprietário ({email}).",
+  "errors.CODE_REQUIRED": "Introduza o código recebido por e-mail.",
+  "errors.CODE_INVALID": "Esse código não está correto.",
+  "errors.CODE_EXPIRED": "Esse código já não é válido. Envie um novo.",
+  "errors.CODE_TOO_SOON": "Acabou de ser enviado um código. Aguarde um minuto.",
+  "errors.CODE_SEND_FAILED": "Não foi possível enviar o código. Tente dentro de alguns minutos."
 }

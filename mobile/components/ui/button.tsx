@@ -6,13 +6,13 @@ import { PressableScale } from "@/components/ui/pressable-scale"
 import { onestFor } from "@/lib/fonts"
 import { colors, radius, space } from "@/lib/theme"
 
-export type ButtonVariant = "primary" | "secondary" | "tinted" | "ghost" | "destructive" | "dangerGhost"
+export type ButtonVariant = "primary" | "ink" | "secondary" | "quiet" | "tinted" | "ghost" | "destructive" | "dangerGhost"
 export type ButtonSize = "sm" | "md" | "lg"
 
 const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: space.tap, lg: 52 }
 
 /**
- * The one button. Primary is the single filled action on a screen; secondary is outlined; tinted is a soft
+ * The one button. Primary is the single orange action on a screen; ink is the dark second action; quiet is a soft neutral fill; secondary is outlined; tinted is a soft
  * orange for secondary emphasis; ghost is text only; destructive is for irreversible actions; dangerGhost is red text only. Busy keeps the
  * label width so the layout does not jump. `md` is the 48 pt touch target.
  */
@@ -44,7 +44,7 @@ export function Button({
   const dimmed = disabled || busy
   // A disabled filled button turns neutral (grey fill, muted label) so it never reads as a faded call to action.
   // Busy keeps its colours: the action is running, not unavailable.
-  const neutral = disabled && !busy && (variant === "primary" || variant === "destructive")
+  const neutral = disabled && !busy && (variant === "primary" || variant === "ink" || variant === "destructive")
   const fg = neutral ? colors.muted : FG[variant]
   return (
     <PressableScale
@@ -61,7 +61,7 @@ export function Button({
       {busy ? <ActivityIndicator color={fg} /> : null}
       <View style={[styles.content, busy && styles.hidden]}>
         {leading}
-        <AppText variant={size === "sm" ? "meta" : "bodyStrong"} style={[{ color: fg, fontWeight: "600", fontFamily: onestFor("600") }, size === "lg" ? styles.labelLg : styles.labelMd, styles.label]} numberOfLines={2}>
+        <AppText variant={size === "sm" ? "meta" : "bodyStrong"} style={[{ color: fg, fontWeight: "600", fontFamily: onestFor("600") }, size === "lg" ? styles.labelLg : styles.labelMd, styles.label]}>
           {label}
         </AppText>
       </View>
@@ -71,7 +71,9 @@ export function Button({
 
 const FG: Record<ButtonVariant, string> = {
   primary: colors.onPrimary,
+  ink: colors.onSelected,
   secondary: colors.text,
+  quiet: colors.text,
   tinted: colors.primaryText,
   ghost: colors.primaryText,
   destructive: colors.onPrimary,
@@ -80,6 +82,8 @@ const FG: Record<ButtonVariant, string> = {
 
 const BG = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
+  ink: { backgroundColor: colors.selected },
+  quiet: { backgroundColor: colors.fill },
   secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.inputEdge },
   tinted: { backgroundColor: colors.primaryTint },
   ghost: { backgroundColor: "transparent" },

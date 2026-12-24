@@ -27,10 +27,10 @@ export function ThreadRow({ thread, selected }: { thread: Thread; selected?: boo
       title={<span className={thread.unread ? "font-bold" : undefined}>{name}</span>}
       meta={
         <>
-          <span className={thread.unread ? "block truncate font-semibold text-ink" : "block truncate"}>{last}</span>
+          <span className={thread.unread ? "block min-w-0 break-words font-semibold text-ink" : "block min-w-0 break-words"}>{last}</span>
           <span className="mt-1 flex items-center gap-2">
             <StatusBadge status={thread.status} label={t(STATUS_LABEL_KEY[thread.status])} />
-            <span className="truncate text-xs text-ink-2">{context}</span>
+            <span className="min-w-0 break-words text-xs text-ink-2">{context}</span>
           </span>
         </>
       }

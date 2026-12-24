@@ -1,5 +1,6 @@
 "use client"
 
+import { t, tn } from "@/lib/i18n"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Megaphone, Plus } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
@@ -32,8 +33,8 @@ interface Broadcast { id: string; title: Record<string, string>; body: Record<st
 type Draft = { title: Record<string, string>; body: Record<string, string>; language: string }
 type Preview = { recipients: number; optedOut: number }
 
-const languageName = (code: string | null) => (code ? LANGUAGES.find((l) => l[0] === code)?.[1] ?? code : "All customers")
-const StatusPill = ({ status }: { status: string }) => <Pill className={STATUS[status]?.cls ?? "bg-neutral-surface text-neutral-text"}>{STATUS[status]?.label ?? status}</Pill>
+const languageName = (code: string | null) => (code ? t(LANGUAGES.find((l) => l[0] === code)?.[1] ?? code) : t("All customers"))
+const StatusPill = ({ status }: { status: string }) => <Pill className={STATUS[status]?.cls ?? "bg-neutral-surface text-neutral-text"}>{t(`${STATUS[status]?.label ?? status}##announcement`)}</Pill>
 
 export default function AnnouncementsPage() {
   const { ready, can } = usePermissions()
@@ -91,9 +92,9 @@ export default function AnnouncementsPage() {
     if (key.current?.sig !== sig) key.current = { sig, value: crypto.randomUUID() }
     const res = await fapi("/api/admin/broadcasts", jsonBody("POST", { title: draft.title, body: draft.body, audience: audience(draft.language), idempotencyKey: key.current.value }))
     setBusy(false)
-    if (!res.ok) { setFormError(res.code === "IDEMPOTENCY_CONFLICT" ? "This announcement was already queued with different wording. Close and check the list." : res.error); return }
+    if (!res.ok) { setFormError(res.code === "IDEMPOTENCY_CONFLICT" ? t("This announcement was already queued with different wording. Close and check the list.") : res.error); return }
     key.current = null
-    setDraft(null); setNotice("Announcement queued. It goes out in batches over the next few minutes."); void load()
+    setDraft(null); setNotice(t("Announcement queued. It goes out in batches over the next few minutes.")); void load()
   }
 
   const cancel = async () => {
@@ -102,7 +103,7 @@ export default function AnnouncementsPage() {
     const res = await fapi(`/api/admin/broadcasts/${selected}/cancel`, { method: "POST" })
     setBusy(false)
     if (!res.ok) { setFormError(res.error); void load(); return }
-    setSelected(null); setNotice("Announcement cancelled. Customers already notified keep it."); void load()
+    setSelected(null); setNotice(t("Announcement cancelled. Customers already notified keep it.")); void load()
   }
 
   const record = useLastValue(rows.find((r) => r.id === selected) ?? null)
@@ -114,29 +115,29 @@ export default function AnnouncementsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Announcements" description={NOTICE}
-          actions={allowed && available ? <Button className="h-10 bg-primary text-primary-foreground" disabled={loading || atLimit} onClick={compose}><Plus className="mr-1.5 size-4" aria-hidden />New announcement</Button> : null} />
+        <PageHeader title={t("Announcements")} description={t(NOTICE)}
+          actions={allowed && available ? <Button className="h-10 bg-primary text-primary-foreground" disabled={loading || atLimit} onClick={compose}><Plus className="mr-1.5 size-4" aria-hidden />{t("New announcement")}</Button> : null} />
 
         {!available && (
           <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text" role="status">
-            Announcements are not switched on yet: their database update (broadcasts.sql) has not been run.
+            {t("Announcements are not switched on yet: their database update (broadcasts.sql) has not been run.")}
           </p>
         )}
         <NoticeBanner message={notice} />
         <ErrorBanner message={error} />
-        {available && !loading && <p className="text-sm text-muted-foreground">{used} of {limit} used in the last 24 hours, across all staff.{atLimit ? " Try again later." : ""}</p>}
+        {available && !loading && <p className="text-sm text-muted-foreground">{t("{used} of {limit} used in the last 24 hours, across all staff.", { used, limit })}{atLimit ? ` ${t("Try again later.")}` : ""}</p>}
 
         <Card className="overflow-hidden">
           <div className="max-h-[calc(100vh-20rem)] min-h-40 overflow-auto">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
-                  <TableHead className="min-w-56">Title</TableHead>
-                  <TableHead>Audience</TableHead>
-                  <TableHead className="text-right">Recipients</TableHead>
-                  <TableHead className="text-right">Delivered</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="min-w-56">{t("Title")}</TableHead>
+                  <TableHead>{t("Audience")}</TableHead>
+                  <TableHead className="text-right">{t("Recipients")}</TableHead>
+                  <TableHead className="text-right">{t("Delivered")}</TableHead>
+                  <TableHead>{t("Created")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -155,7 +156,7 @@ export default function AnnouncementsPage() {
                 ))}
               </TableBody>
             </Table>
-            {!loading && rows.length === 0 && !error && <EmptyState icon={Megaphone} title="No announcements yet" />}
+            {!loading && rows.length === 0 && !error && <EmptyState icon={Megaphone} title={t("No announcements yet")} />}
           </div>
         </Card>
       </div>
@@ -164,33 +165,33 @@ export default function AnnouncementsPage() {
         open={Boolean(draft)}
         onOpenChange={(o) => { if (!o) setDraft(null) }}
         size="lg"
-        title="New announcement"
-        description="English is required. Customers whose language is left empty get the English text."
+        title={t("New announcement")}
+        description={t("English is required. Customers whose language is left empty get the English text.")}
         footer={d ? (
           <>
-            <Button variant="outline" className="h-10" disabled={busy} onClick={() => setDraft(null)}>Cancel</Button>
-            <Button variant="outline" className="h-10" disabled={busy} onClick={() => void count()}>Count recipients</Button>
-            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !complete} onClick={() => void review()}>{busy ? "Working..." : "Review and send"}</Button>
+            <Button variant="outline" className="h-10" disabled={busy} onClick={() => setDraft(null)}>{t("Cancel")}</Button>
+            <Button variant="outline" className="h-10" disabled={busy} onClick={() => void count()}>{t("Count recipients")}</Button>
+            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !complete} onClick={() => void review()}>{busy ? t("Working...") : t("Review and send")}</Button>
           </>
         ) : null}
       >
         {d && (
           <div className="space-y-5">
-            <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">{NOTICE}</p>
+            <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text">{t(NOTICE)}</p>
             <ErrorBanner message={formError} />
             <div className="space-y-1.5">
-              <Label htmlFor="ann-audience">Audience</Label>
+              <Label htmlFor="ann-audience">{t("Audience")}</Label>
               <select id="ann-audience" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={d.language} onChange={(e) => edit({ ...d, language: e.target.value })}>
-                <option value="">All customers</option>
-                {LANGUAGES.map(([c, l]) => <option key={c} value={c}>Customers using {l}</option>)}
+                <option value="">{t("All customers")}</option>
+                {LANGUAGES.map(([c, l]) => <option key={c} value={c}>{t("Customers using {language}", { language: t(l) })}</option>)}
               </select>
-              {preview && <p className="text-sm text-muted-foreground" role="status">{preview.recipients} customers would get it. {preview.optedOut} have announcements switched off.</p>}
+              {preview && <p className="text-sm text-muted-foreground" role="status">{tn(preview.recipients, "{n} customers would get it. {optedOut} have announcements switched off.", "{n} customers would get it. {optedOut} have announcements switched off.", { optedOut: preview.optedOut })}</p>}
             </div>
             {LANGUAGES.map(([c, l]) => (
               <fieldset key={c} className="space-y-2">
-                <legend className="text-sm font-medium">{l}{c === "en" ? "" : " (optional)"}</legend>
-                <Input aria-label={`${l} title`} placeholder="Title" maxLength={80} value={d.title[c] || ""} onChange={(e) => edit({ ...d, title: { ...d.title, [c]: e.target.value } })} />
-                <Textarea aria-label={`${l} message`} placeholder="Message" rows={2} maxLength={240} value={d.body[c] || ""} onChange={(e) => edit({ ...d, body: { ...d.body, [c]: e.target.value } })} />
+                <legend className="text-sm font-medium">{c === "en" ? t(l) : t("{label} (optional)", { label: t(l) })}</legend>
+                <Input aria-label={t("{language} title", { language: t(l) })} placeholder={t("Title")} maxLength={80} value={d.title[c] || ""} onChange={(e) => edit({ ...d, title: { ...d.title, [c]: e.target.value } })} />
+                <Textarea aria-label={t("{language} message", { language: t(l) })} placeholder={t("Message")} rows={2} maxLength={240} value={d.body[c] || ""} onChange={(e) => edit({ ...d, body: { ...d.body, [c]: e.target.value } })} />
                 <p className="text-right text-xs tabular-nums text-muted-foreground">{(d.body[c] || "").length}/240</p>
               </fieldset>
             ))}
@@ -201,26 +202,26 @@ export default function AnnouncementsPage() {
       <Sheet
         open={Boolean(selected)}
         onOpenChange={(o) => { if (!o) setSelected(null) }}
-        title={record?.title?.en ?? "Announcement"}
-        description={record ? `Created ${formatDateTime(record.created_at)}` : undefined}
+        title={record?.title?.en ?? t("Announcement")}
+        description={record ? t("Created {date}", { date: formatDateTime(record.created_at) }) : undefined}
         footer={allowed && record && (record.status === "queued" || record.status === "sending")
-          ? <Button variant="destructive" className="h-10" disabled={busy} onClick={() => setConfirm("cancel")}>Cancel announcement</Button>
+          ? <Button variant="destructive" className="h-10" disabled={busy} onClick={() => setConfirm("cancel")}>{t("Cancel announcement")}</Button>
           : null}
       >
         {record && (
           <div className="space-y-4">
             <ErrorBanner message={formError} />
             <dl className="divide-y">
-              <DetailRow label="Status"><StatusPill status={record.status} /></DetailRow>
-              <DetailRow label="Audience">{languageName(record.language)}</DetailRow>
-              <DetailRow label="Recipients">{String(record.recipients)}</DetailRow>
-              <DetailRow label="Handled so far">{String(record.processed)}</DetailRow>
-              <DetailRow label="Delivered">{String(record.delivered)}</DetailRow>
-              {record.finished_at && <DetailRow label="Finished">{formatDateTime(record.finished_at)}</DetailRow>}
+              <DetailRow label={t("Status")}><StatusPill status={record.status} /></DetailRow>
+              <DetailRow label={t("Audience")}>{languageName(record.language)}</DetailRow>
+              <DetailRow label={t("Recipients")}>{String(record.recipients)}</DetailRow>
+              <DetailRow label={t("Handled so far")}>{String(record.processed)}</DetailRow>
+              <DetailRow label={t("Delivered")}>{String(record.delivered)}</DetailRow>
+              {record.finished_at && <DetailRow label={t("Finished")}>{formatDateTime(record.finished_at)}</DetailRow>}
             </dl>
             {LANGUAGES.filter(([c]) => record.title?.[c] || record.body?.[c]).map(([c, l]) => (
               <div key={c} className="rounded-md border px-3 py-2 text-sm">
-                <p className="text-xs text-muted-foreground">{l}</p>
+                <p className="text-xs text-muted-foreground">{t(l)}</p>
                 <p className="font-medium">{record.title?.[c]}</p>
                 <p className="whitespace-pre-wrap">{record.body?.[c]}</p>
               </div>
@@ -232,16 +233,19 @@ export default function AnnouncementsPage() {
       <Dialog open={confirm === "send"} onOpenChange={(o) => { if (!o) setConfirm(null) }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Send to {preview?.recipients ?? 0} customers?</DialogTitle>
+            <DialogTitle>{tn(preview?.recipients ?? 0, "Send to {n} customers?", "Send to {n} customers?")}</DialogTitle>
             <DialogDescription>
-              &ldquo;{d?.title.en?.trim()}&rdquo; goes to {d?.language ? `customers using ${languageName(d.language)}` : "all customers"} with announcements on. Confirm that this is a service notice, not marketing. Notifications already delivered cannot be recalled.
-              {half.length ? ` Only a title or only a message is filled in for ${half.join(", ")}, so the other part is sent in English.` : ""}
-              {preview?.recipients === 0 ? " There is nobody to send it to." : ""}
+              {d?.language
+                ? t("“{title}” goes to customers using {language} with announcements on.", { title: d.title.en?.trim() ?? "", language: languageName(d.language) })
+                : t("“{title}” goes to all customers with announcements on.", { title: d?.title.en?.trim() ?? "" })}
+              {" "}{t("Confirm that this is a service notice, not marketing. Notifications already delivered cannot be recalled.")}
+              {half.length ? ` ${t("Only a title or only a message is filled in for {languages}, so the other part is sent in English.", { languages: half.map((l) => t(l)).join(", ") })}` : ""}
+              {preview?.recipients === 0 ? ` ${t("There is nobody to send it to.")}` : ""}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" className="h-10" onClick={() => setConfirm(null)}>Keep editing</Button>
-            <Button className="h-10 bg-primary text-primary-foreground" disabled={!preview?.recipients} onClick={() => void send()}>Send announcement</Button>
+            <Button variant="outline" className="h-10" onClick={() => setConfirm(null)}>{t("Keep editing")}</Button>
+            <Button className="h-10 bg-primary text-primary-foreground" disabled={!preview?.recipients} onClick={() => void send()}>{t("Send announcement")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -249,12 +253,12 @@ export default function AnnouncementsPage() {
       <Dialog open={confirm === "cancel"} onOpenChange={(o) => { if (!o) setConfirm(null) }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cancel this announcement?</DialogTitle>
-            <DialogDescription>Sending stops. Customers already notified keep it.</DialogDescription>
+            <DialogTitle>{t("Cancel this announcement?")}</DialogTitle>
+            <DialogDescription>{t("Sending stops. Customers already notified keep it.")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" className="h-10" onClick={() => setConfirm(null)}>Keep sending</Button>
-            <Button className="h-10 bg-primary text-primary-foreground" onClick={() => void cancel()}>Cancel announcement</Button>
+            <Button variant="outline" className="h-10" onClick={() => setConfirm(null)}>{t("Keep sending")}</Button>
+            <Button className="h-10 bg-primary text-primary-foreground" onClick={() => void cancel()}>{t("Cancel announcement")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

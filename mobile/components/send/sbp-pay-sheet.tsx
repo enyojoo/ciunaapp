@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { AppText } from "@/components/ui/app-text"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
 import { fetchWithAuth } from "@/lib/api"
 import { formatCountdown } from "@/lib/countdown"
 import { formatMoney } from "@/lib/money"
@@ -36,7 +37,7 @@ const WAITING = "pending"
 /**
  * Phone (the app and mobile web) shows the SBP page inside this sheet. The customer picks a bank there; that choice opens
  * their bank app, and this sheet stays up with the payment status. A wide web screen shows the same link as a QR code.
- * Closing never cancels the request. A completed payment stays on screen until they close it.
+ * Closing never cancels the request. A completed payment closes the sheet into the order by itself.
  */
 export function SbpPaySheet({
   open,
@@ -61,6 +62,8 @@ export function SbpPaySheet({
   const [received, setReceived] = useState(false)
   const [copied, setCopied] = useState(false)
   const stopPoll = useRef(false)
+  const close = useRef(onClose)
+  close.current = onClose
 
   const poll = useCallback(async () => {
     if (stopPoll.current) return
@@ -110,10 +113,20 @@ export function SbpPaySheet({
     }
   }, [open, poll])
 
+  // Once the transfer has moved on, say so for a moment, then close into the order.
+  useEffect(() => {
+    if (!open || !received) return
+    stopPoll.current = true
+    const id = setTimeout(() => close.current(), 1500)
+    return () => clearTimeout(id)
+  }, [open, received])
+
   const left = useCountdown(expiresAt)
   const lockLeft = useCountdown(lockedUntil)
   const expired = ended === "expired" || (left != null && left <= 0)
-  const showBankPage = !desk && !expired && ended !== "closed" && !received && Boolean(payment?.link)
+  const awaiting = !expired && ended !== "closed" && !received
+  /** Phones give the sheet to the bank page: full height from the start, so it does not jump when the link arrives. */
+  const bankView = !desk && awaiting
   const amount = payment?.amount ?? totalRub
   const urgent = left != null && left < 5 * 60_000
 
@@ -128,31 +141,45 @@ export function SbpPaySheet({
     <Sheet
       open={open}
       onClose={onClose}
-      size={showBankPage ? "tall" : "auto"}
+      size={bankView ? "tall" : "auto"}
+      fill={bankView}
       title={t("send.sbp.title", { defaultValue: "Pay by SBP" })}
       footer={
-        <Button
-          variant="ghost"
-          size="lg"
-          label={expired || ended === "closed" || received ? t("a11y.close", { defaultValue: "Close" }) : t("send.sbp.later", { defaultValue: "I'll pay later" })}
-          onPress={onClose}
-        />
+        <View style={styles.footer}>
+          {awaiting ? (
+            <AppText variant="meta" style={[styles.hint, urgent && styles.hintUrgent]}>
+              {t("send.sbp.unpaidNote", { defaultValue: "Note: several unpaid requests in a row pause SBP for you." })}
+            </AppText>
+          ) : null}
+          <Button variant="ghost" label={awaiting ? t("send.sbp.later", { defaultValue: "I'll pay later" }) : t("a11y.close", { defaultValue: "Close" })} onPress={onClose} />
+        </View>
       }
     >
-      <View style={styles.body}>
-        <View style={styles.amountBlock}>
-          <AppText variant="meta" tone="muted">
-            {t("transferDetail.sbp.exact", { defaultValue: "Pay exactly" })}
-          </AppText>
-          <AppText variant="largeTitle" style={styles.amount}>
-            {formatMoney(amount, "RUB")}
-          </AppText>
+      <View style={[styles.body, bankView && styles.fill]}>
+        <View style={bankView ? styles.summary : styles.amountBlock}>
+          <View style={bankView ? undefined : styles.amountBlock}>
+            <AppText variant="meta" tone="muted">
+              {t("transferDetail.sbp.exact", { defaultValue: "Pay exactly" })}
+            </AppText>
+            <AppText variant={bankView ? "headline" : "largeTitle"} style={styles.amount}>
+              {formatMoney(amount, "RUB")}
+            </AppText>
+          </View>
+          {awaiting ? (
+            <View style={styles.status} accessibilityLiveRegion="polite">
+              <View style={styles.pulse} />
+              <AppText variant="meta" style={styles.statusText}>
+                {t("send.sbp.waiting", { defaultValue: "Waiting for your payment" })}
+                {left != null ? `  ·  ${formatCountdown(left)}` : ""}
+              </AppText>
+            </View>
+          ) : null}
         </View>
 
         {received ? (
           <View style={styles.received} accessibilityRole="alert">
             <AppText variant="meta" style={styles.receivedText}>
-              {t("send.sbp.received", { defaultValue: "Payment received. Close this to see the transfer." })}
+              {t("send.sbp.received", { defaultValue: "Payment received. Opening your transfer." })}
             </AppText>
           </View>
         ) : expired || ended === "closed" ? (
@@ -165,22 +192,19 @@ export function SbpPaySheet({
           </View>
         ) : (
           <>
-            <View style={styles.status} accessibilityLiveRegion="polite">
-              <View style={styles.pulse} />
-              <AppText variant="meta" style={styles.statusText}>
-                {t("send.sbp.waiting", { defaultValue: "Waiting for your payment" })}
-                {left != null ? `  ·  ${formatCountdown(left)}` : ""}
-              </AppText>
-            </View>
             {lockLeft != null && lockLeft > 0 ? (
               <AppText variant="meta" tone="muted" style={styles.center}>
                 {t("transferDetail.sbp.locked", { time: formatCountdown(lockLeft), defaultValue: "Rate locked for {{time}}" })}
               </AppText>
             ) : null}
 
-            {showBankPage && payment?.link ? <SbpBankPage url={payment.link} /> : null}
-
-            {desk && payment?.link ? (
+            {bankView ? (
+              payment?.link ? (
+                <SbpBankPage url={payment.link} />
+              ) : (
+                <Skeleton rounded={radius.card} style={styles.fill} />
+              )
+            ) : payment?.link ? (
               <View style={styles.qrWrap}>
                 <View style={styles.qrPlate} accessibilityLabel={t("send.qrCodeAlt", { defaultValue: "Payment QR code" })}>
                   <QRCode value={payment.link} size={180} color={colors.text} backgroundColor={colors.surface} />
@@ -191,12 +215,6 @@ export function SbpPaySheet({
                 <Button variant="tinted" size="sm" fullWidth={false} label={copied ? t("send.sbp.copied", { defaultValue: "Link copied" }) : t("send.sbp.copyLink", { defaultValue: "Copy payment link" })} onPress={() => void copyLink()} />
               </View>
             ) : null}
-
-            <View style={[styles.note, urgent && styles.noteUrgent]}>
-              <AppText variant="meta" style={styles.noteText}>
-                {t("send.sbp.unpaidNote", { defaultValue: "Pay this request: several unpaid requests in a row pause SBP for you." })}
-              </AppText>
-            </View>
           </>
         )}
       </View>
@@ -230,7 +248,12 @@ function SbpBankPage({ url }: { url: string }) {
 
 const styles = StyleSheet.create({
   body: { gap: space.lg, paddingBottom: space.sm },
-  bankFrame: { height: 460, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface },
+  fill: { flex: 1, minHeight: 0, height: undefined, gap: space.sm, paddingBottom: 0 },
+  summary: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: space.sm },
+  footer: { gap: space.xs },
+  hint: { color: colors.muted, textAlign: "center" },
+  hintUrgent: { color: colors.warningText },
+  bankFrame: { flex: 1, minHeight: 320, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface },
   amountBlock: { alignItems: "center", gap: 4 },
   amount: { fontVariant: ["tabular-nums"] },
   center: { textAlign: "center" },
@@ -239,9 +262,6 @@ const styles = StyleSheet.create({
   status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   pulse: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   statusText: { color: colors.text, fontVariant: ["tabular-nums"] },
-  note: { padding: space.md, borderRadius: radius.row, backgroundColor: colors.fill },
-  noteUrgent: { backgroundColor: colors.warningSurface },
-  noteText: { color: colors.muted, textAlign: "center" },
   notice: { padding: space.md, borderRadius: radius.row, backgroundColor: colors.dangerSurface },
   noticeText: { color: colors.dangerText, textAlign: "center" },
   received: { padding: space.md, borderRadius: radius.row, backgroundColor: colors.successSurface },

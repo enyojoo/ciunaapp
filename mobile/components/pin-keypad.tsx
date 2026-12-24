@@ -1,5 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Delete, ScanFace } from "lucide-react-native"
+import { useEffect, useRef } from "react"
+import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import { Delete } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
+import { haptic } from "@/lib/haptics"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 export const PIN_LEN = 4
@@ -12,8 +15,19 @@ const ROWS: (string | "backspace" | null)[][] = [
 ]
 
 export function PinDots({ digits, length = PIN_LEN, error }: { digits: string; length?: number; error?: boolean }) {
+  const shake = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (!error) return
+    haptic.warning()
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return
+      Animated.sequence(
+        [-10, 10, -7, 7, -3, 0].map((toValue) => Animated.timing(shake, { toValue, duration: 50, useNativeDriver: Platform.OS !== "web" })),
+      ).start()
+    })
+  }, [error, shake])
   return (
-    <View style={styles.dots}>
+    <Animated.View style={[styles.dots, { transform: [{ translateX: shake }] }]}>
       {Array.from({ length }).map((_, i) => {
         const filled = i < digits.length
         const active = i === digits.length
@@ -23,7 +37,7 @@ export function PinDots({ digits, length = PIN_LEN, error }: { digits: string; l
           </View>
         )
       })}
-    </View>
+    </Animated.View>
   )
 }
 
@@ -47,8 +61,8 @@ export function PinKeypad({
             if (cell === null) {
               return onBiometric ? (
                 <View key={`${ri}-${ci}`} style={styles.keyWrap}>
-                  <Pressable onPress={onBiometric} disabled={disabled} style={styles.key} accessibilityRole="button" accessibilityLabel="Face ID or fingerprint">
-                    <ScanFace size={26} color={colors.primaryText} />
+                  <Pressable onPress={onBiometric} onPressIn={haptic.light} disabled={disabled} style={({ pressed }) => [styles.key, pressed && styles.keyPressed]} accessibilityRole="button" accessibilityLabel="Face ID or fingerprint">
+                    <Icon name="face" size={26} color={colors.primaryText} />
                   </Pressable>
                 </View>
               ) : (
@@ -58,15 +72,15 @@ export function PinKeypad({
             if (cell === "backspace") {
               return (
                 <View key={`${ri}-${ci}`} style={styles.keyWrap}>
-                  <Pressable onPress={onBackspace} disabled={disabled} style={styles.key} accessibilityRole="button" accessibilityLabel="Delete">
-                    <Delete size={22} color={colors.text} />
+                  <Pressable onPress={onBackspace} onPressIn={haptic.light} disabled={disabled} style={({ pressed }) => [styles.key, pressed && styles.keyPressed]} accessibilityRole="button" accessibilityLabel="Delete">
+                    <Icon name="backspace" size={22} color={colors.text} />
                   </Pressable>
                 </View>
               )
             }
             return (
               <View key={`${ri}-${ci}`} style={styles.keyWrap}>
-                <Pressable onPress={() => onDigit(cell)} disabled={disabled} accessibilityRole="button" style={[styles.key, styles.keyFill]}>
+                <Pressable onPress={() => onDigit(cell)} onPressIn={haptic.light} disabled={disabled} accessibilityRole="button" style={({ pressed }) => [styles.key, styles.keyFill, pressed && styles.keyPressed]}>
                   <Text style={styles.keyText}>{cell}</Text>
                 </Pressable>
               </View>
@@ -97,6 +111,7 @@ const styles = StyleSheet.create({
   padRow: { flexDirection: "row", gap: 12 },
   keyWrap: { flex: 1, alignItems: "center" },
   key: { height: 72, width: 72, borderRadius: 36, alignItems: "center", justifyContent: "center" },
+  keyPressed: { backgroundColor: colors.fill },
   keyFill: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   keyText: { fontSize: typeSize.title, fontWeight: "600", color: colors.text },
 })

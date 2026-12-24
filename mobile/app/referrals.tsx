@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react"
+import { PageSkeleton } from "@/components/page-skeleton"
 import * as Clipboard from "expo-clipboard"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
 import { useShareText } from "@/lib/use-share-text"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { Trans, useTranslation } from "react-i18next"
 import QRCode from "react-native-qrcode-svg"
-import { Check, Copy, Share2, Users, Wallet } from "lucide-react-native"
+import { Copy } from "lucide-react-native"
 import { Field } from "@/components/field"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -17,8 +17,7 @@ import { PrimaryButton } from "@/components/primary-button"
 import { LoadError } from "@/components/load-error"
 import { ScreenScroll } from "@/components/screen"
 import { SheetPicker } from "@/components/sheet-picker"
-import { WebAwareModal } from "@/components/web-aware-modal"
-import { useWebCenteredModal } from "@/lib/web-centered-modal"
+import { Sheet } from "@/components/ui/sheet"
 import { useToast } from "@/components/toast-provider"
 import { fetchWithAuth } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
@@ -96,7 +95,6 @@ export default function ReferralsScreen() {
   const [amount, setAmount] = useState("")
   const [withdrawError, setWithdrawError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const dialog = useWebCenteredModal()
 
   const openWithdraw = () => {
     setWithdrawError(null)
@@ -186,9 +184,7 @@ export default function ReferralsScreen() {
   if (loading) {
     return (
       <ScreenScroll edges={["left", "right"]}>
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="detail" />
       </ScreenScroll>
     )
   }
@@ -212,7 +208,7 @@ export default function ReferralsScreen() {
           </Text>
           {programSummary ? <Text style={styles.codeSummary}>{programSummary}</Text> : null}
           <View style={styles.codeActions}>
-            <Button size="sm" fullWidth={false} leading={<Copy size={16} color={colors.onPrimary} strokeWidth={2} />} label={codeCopied ? t("a11y.copied", { defaultValue: "Copied" }) : t("referrals.copy", { defaultValue: "Copy" })} onPress={() => void copyCode()} />
+            <Button size="sm" fullWidth={false} leading={<Icon name="copy" size={16} color={colors.onPrimary} strokeWidth={2} />} label={codeCopied ? t("a11y.copied", { defaultValue: "Copied" }) : t("referrals.copy", { defaultValue: "Copy" })} onPress={() => void copyCode()} />
             <Button size="sm" fullWidth={false} variant="secondary" leading={<Icon name="send" size={16} color={colors.text} />} label={t("referrals.share", { defaultValue: "Share" })} onPress={() => void shareLink()} disabled={paused} />
           </View>
         </HeroCard>
@@ -237,14 +233,14 @@ export default function ReferralsScreen() {
         ) : null}
 
         <View style={styles.linkRow}>
-          <Text style={styles.linkText} numberOfLines={1}>
+          <Text style={styles.linkText}>
             {data?.shareUrl}
           </Text>
           <Pressable onPress={() => void copyLink()} hitSlop={8} style={styles.copyBtn} accessibilityRole="button" accessibilityLabel={t("a11y.copy", { defaultValue: "Copy link" })}>
             {copied ? (
-              <Check size={16} color={colors.success} strokeWidth={2.4} />
+              <Icon name="check" size={16} color={colors.success} strokeWidth={2.4} />
             ) : (
-              <Copy size={16} color={colors.text} strokeWidth={2} />
+              <Icon name="copy" size={16} color={colors.text} strokeWidth={2} />
             )}
           </Pressable>
         </View>
@@ -297,7 +293,7 @@ export default function ReferralsScreen() {
 
       <View style={styles.balanceCard}>
         <View style={styles.balanceIcon}>
-          <Wallet size={22} color={colors.primary} strokeWidth={2} />
+          <Icon name="wallet" size={22} color={colors.primary} strokeWidth={2} />
         </View>
         <View style={styles.balanceBody}>
           <Text style={styles.balanceLabel}>{t("referrals.availableWithdraw")}</Text>
@@ -311,7 +307,7 @@ export default function ReferralsScreen() {
       {!data?.referrals?.length ? (
         <View style={styles.listCard}>
           <View style={styles.empty}>
-            <Users size={32} color={colors.muted} strokeWidth={1.5} />
+            <Icon name="users" size={32} color={colors.muted} strokeWidth={1.5} />
             <Text style={styles.emptyText}>{t("referrals.noReferrals")}</Text>
           </View>
         </View>
@@ -351,9 +347,26 @@ export default function ReferralsScreen() {
         onClose={() => setRecipientPickerOpen(false)}
       />
 
-      <WebAwareModal visible={withdrawOpen} onRequestClose={() => setWithdrawOpen(false)}>
-        <SafeAreaView edges={dialog ? [] : ["bottom"]} style={styles.withdrawSheet}>
-          <Text style={styles.withdrawTitle}>{t("referrals.requestPayout")}</Text>
+      <Sheet
+        open={withdrawOpen}
+        title={t("referrals.requestPayout")}
+        onClose={() => setWithdrawOpen(false)}
+        footer={
+          <View style={styles.actions}>
+            <View style={styles.actionHalf}>
+              <PrimaryButton
+                label={t("referrals.cancel")}
+                variant="secondary"
+                onPress={() => setWithdrawOpen(false)}
+                disabled={submitting}
+              />
+            </View>
+            <View style={styles.actionHalf}>
+              <PrimaryButton label={t("referrals.submitRequest")} busy={submitting} onPress={() => void submitWithdraw()} />
+            </View>
+          </View>
+        }
+      >
           <Text style={styles.withdrawInstructions}>
             {t("referrals.payoutInstructions", { available: data?.balances.availableDisplay ?? "" })}
           </Text>
@@ -371,21 +384,7 @@ export default function ReferralsScreen() {
             placeholder="0.00"
             error={withdrawError || undefined}
           />
-          <View style={styles.actions}>
-            <View style={styles.actionHalf}>
-              <PrimaryButton
-                label={t("referrals.cancel")}
-                variant="secondary"
-                onPress={() => setWithdrawOpen(false)}
-                disabled={submitting}
-              />
-            </View>
-            <View style={styles.actionHalf}>
-              <PrimaryButton label={t("referrals.submitRequest")} busy={submitting} onPress={() => void submitWithdraw()} />
-            </View>
-          </View>
-        </SafeAreaView>
-      </WebAwareModal>
+      </Sheet>
     </ScreenScroll>
   )
 }
@@ -501,11 +500,6 @@ const styles = StyleSheet.create({
   refEarnings: { fontSize: typeSize.body, fontWeight: "700", color: colors.primary },
   actions: { flexDirection: "row", gap: 12 },
   actionHalf: { flex: 1 },
-  withdrawSheet: {
-    padding: 20,
-    paddingBottom: 32,
-  },
-  withdrawTitle: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text, marginBottom: 8 },
   withdrawInstructions: { fontSize: typeSize.meta, color: colors.muted, marginBottom: 16 },
   label: { marginBottom: 8, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
   selectBox: {

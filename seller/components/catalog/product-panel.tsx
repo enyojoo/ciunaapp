@@ -78,7 +78,7 @@ export function ProductPanel({ product, onSaved, embedded }: { product: Product;
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {embedded ? null : (
         <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 truncate text-lg font-[650] leading-6 text-ink">{product.title}</h3>
+          <h3 className="min-w-0 break-words text-lg font-[650] leading-6 text-ink">{product.title}</h3>
           <Link href={`/catalog/${product.id}`} className="shrink-0 text-sm font-semibold text-primary-text hover:underline">{t("catalog.panel.details")}</Link>
         </div>
       )}

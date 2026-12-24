@@ -89,17 +89,17 @@ export function ExpertFeaturedChip({ expert, grid }: { expert: ExpertProfile; gr
         </View>
         <View style={styles.featBody}>
           <View style={styles.dirNameRow}>
-            <Text style={styles.featName} numberOfLines={1}>
+            <Text style={styles.featName}>
               {expert.display_name}
             </Text>
             {expert.is_verified ? <VerifiedBadge size={13} kind="expert" tier={expert.verification_tier} /> : null}
           </View>
-          <Text style={styles.featWhat} numberOfLines={2}>
+          <Text style={styles.featWhat}>
             {what || " "}
           </Text>
           <View style={styles.ratingRow}>
             {rated ? <RatingStars value={Number(expert.rating_avg)} size={12} /> : null}
-            <Text style={styles.featMeta} numberOfLines={1}>
+            <Text style={styles.featMeta}>
               {price || (rated ? Number(expert.rating_avg).toFixed(1) : " ")}
             </Text>
           </View>
@@ -149,14 +149,14 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
           {expert.image_url ? (
             <Image source={{ uri: expert.image_url }} style={styles.photoImg} contentFit="cover" />
           ) : (
-            <View style={styles.photoFallback}>
-              <Text style={styles.initialLg}>{(expert.display_name.trim().charAt(0) || "?").toUpperCase()}</Text>
+            <View style={[styles.photoFallback, { backgroundColor: monogramColors(expert.display_name).bg }]}>
+              <Text style={[styles.initialLg, { color: monogramColors(expert.display_name).fg }]}>{initialsOf(expert.display_name)}</Text>
             </View>
           )}
         </View>
         <View style={styles.dirCaption}>
           <View style={styles.dirNameRow}>
-            <Highlighted style={styles.dirName} numberOfLines={1} ellipsizeMode="tail" text={expert.display_name} />
+            <Highlighted style={styles.dirName} text={expert.display_name} />
             {expert.is_verified ? <VerifiedBadge size={13} kind="expert" tier={expert.verification_tier} /> : null}
           </View>
           <View style={styles.ratingRow}>
@@ -170,10 +170,10 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
             )}
           </View>
           {/* Both lines are always drawn so every expert card has the same height. */}
-          <Text style={styles.hint} numberOfLines={1}>
+          <Text style={styles.hint}>
             {priceLine || " "}
           </Text>
-          <Text style={styles.hint} numberOfLines={1}>
+          <Text style={styles.hint}>
             {nextLine || " "}
           </Text>
         </View>
@@ -236,7 +236,7 @@ export function ExpertServiceCard({
               </View>
             ) : null}
             <View style={styles.svcTag}>
-              <Text style={styles.svcTagText} numberOfLines={1}>
+              <Text style={styles.svcTagText}>
                 {where}
               </Text>
             </View>
@@ -244,13 +244,13 @@ export function ExpertServiceCard({
         </View>
         <View style={styles.svcBody}>
           <ServicePriceRow service={service} />
-          <Text style={styles.svcTitle} numberOfLines={2}>
+          <Text style={styles.svcTitle}>
             {service.title}
           </Text>
           {showExpert ? (
             <View style={styles.expertRow}>
               <Avatar name={expert.display_name} uri={expert.image_url} size={20} />
-              <Text style={styles.expertName} numberOfLines={1}>
+              <Text style={styles.expertName}>
                 {expert.display_name}
               </Text>
               {expert.is_verified ? <VerifiedBadge size={13} kind="expert" /> : null}

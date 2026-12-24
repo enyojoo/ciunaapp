@@ -27,7 +27,10 @@ export default function OnboardingPage() {
   const [error, setError] = React.useState<string | null>(null)
   const countries = React.useMemo(() => countryOptions(locale), [locale])
 
-  React.useEffect(() => { if (ready && !session) router.replace("/login?next=/onboarding") }, [ready, session, router])
+  // The token of an invite link (/onboarding?invite=…). It is kept through sign-in.
+  const [linkToken, setLinkToken] = React.useState<string | null>(null)
+  React.useEffect(() => { setLinkToken(new URLSearchParams(window.location.search).get("invite")) }, [])
+  React.useEffect(() => { if (ready && !session) router.replace(`/login?next=${encodeURIComponent(`/onboarding${window.location.search}`)}`) }, [ready, session, router])
 
   const toggle = (l: string) => setLanguages((cur) => (cur.includes(l) ? (cur.length > 1 ? cur.filter((x) => x !== l) : cur) : [...cur, l]))
 
@@ -71,6 +74,10 @@ export default function OnboardingPage() {
         {step === 1 ? (
           <>
             <Heading title={t("onb.offer.title")} subtitle={t("onb.offer.subtitle")} />
+            {error && step === 1 ? <Banner tone="destructive" title={error} /> : null}
+            {linkToken && me && !me.invites?.some((i) => i.token === linkToken) ? (
+              <Banner tone="neutral" title={t("onb.invite.link")} action={<Button type="button" size="sm" onClick={() => accept(linkToken)} busy={busy}>{t("onb.invite.accept")}</Button>} />
+            ) : null}
             {me?.invites?.length ? (
               <div className="space-y-2">
                 {me.invites.map((inv) => (

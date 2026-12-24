@@ -1,6 +1,6 @@
 import { adminRoute, readJson } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
-import { assert, check } from "@/lib/merchant/errors"
+import { MerchantError, assert, check } from "@/lib/merchant/errors"
 import { decryptDetails } from "@/lib/merchant/payout-crypto"
 import { moneyError } from "@/lib/merchant/money"
 import { audit } from "@/lib/merchant/audit"
@@ -25,6 +25,7 @@ export const POST = adminRoute("finance.manage", async (req, admin, params) => {
   const b = await readJson(req)
   assert(["approve", "paid", "reject"].includes(b.action), "INVALID_ACTION")
   const { error } = await createServerClient().rpc("payout_decide", { p_payout: params.id, p_action: b.action, p_actor: admin.id, p_reference: b.reference ?? null, p_reason: b.reason ?? null })
+  if (error?.message?.includes("PAYOUT_ON_HOLD")) throw new MerchantError("PAYOUT_ON_HOLD", 409)
   if (error) moneyError(error)
   await audit({ actorKind: "admin", actorId: admin.id, actorRole: admin.role, action: `payout.${b.action}`, entityType: "payout", entityId: params.id, details: { reference: b.reference ?? null, reason: b.reason ?? null } })
   return { ok: true }

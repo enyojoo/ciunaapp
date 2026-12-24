@@ -123,3 +123,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Printing (the statement's Save as PDF): the page's content only, without navigation or back links. */
+@media print {
+  aside, nav, header a, [data-toast] { display: none !important; }
+}

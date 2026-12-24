@@ -36,15 +36,15 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
   ]
   const body = compact ? (
     <>
-      <span className="min-w-0 truncate text-[17px] font-[650] leading-6">{merchant.display_name}</span>
+      <span className="min-w-0 break-words text-[17px] font-[650] leading-6">{merchant.display_name}</span>
       <ChevronsUpDown className="size-4 shrink-0 text-ink-2" aria-hidden />
     </>
   ) : (
     <>
       <Tile m={merchant} />
       <span className={cn("min-w-0 flex-1 text-left", rail && "hidden lg:block")}>
-        <span className="block truncate text-base font-semibold leading-[22px]">{merchant.display_name}</span>
-        <span className="block truncate text-[13px] font-medium text-ink-2">{`${t(`type.${merchant.type}`)} · ${t(`role.${merchant.role}`)}`}</span>
+        <span className="block min-w-0 break-words text-base font-semibold leading-[22px]">{merchant.display_name}</span>
+        <span className="block min-w-0 break-words text-[13px] font-medium text-ink-2">{`${t(`type.${merchant.type}`)} · ${t(`role.${merchant.role}`)}`}</span>
       </span>
       <ChevronsUpDown className={cn("size-4 shrink-0 text-muted", rail && "hidden lg:block")} aria-hidden />
     </>
@@ -69,8 +69,8 @@ export function MerchantSwitcher({ compact, rail }: { compact?: boolean; /** Fro
                 <button type="button" aria-current={current ? "true" : undefined} onClick={() => { if (!current) { setMerchantId(m.id); router.push("/") } setOpen(false) }} className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left outline-none hover:bg-neutral-surface focus-visible:ring-[3px] focus-visible:ring-ring/50">
                   <Tile m={m} size="size-10" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{m.display_name}</span>
-                    <span className="block truncate text-sm text-muted">{t(`type.${m.type}`)} · {t(`role.${m.role}`)}</span>
+                    <span className="block min-w-0 break-words text-[15px] font-semibold">{m.display_name}</span>
+                    <span className="block min-w-0 break-words text-sm text-muted">{t(`type.${m.type}`)} · {t(`role.${m.role}`)}</span>
                   </span>
                   {current ? <Check className="size-5 text-primary-text" aria-label={t("merchant.current")} /> : null}
                 </button>

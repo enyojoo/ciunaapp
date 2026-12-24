@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Solo las tiendas pueden definir comunidades.",
   "errors.EMAIL_INVALID": "Introduzca un correo electrónico válido.",
   "errors.URL_INVALID": "Use un enlace que empiece por https://.",
+  "errors.PROFILE_FIELDS_NOT_READY": "Las traducciones del nombre, la cocina y el vídeo aún no se pueden guardar. Deshaz esos cambios para guardar el resto.",
   "errors.CURRENCY_INVALID": "Elija una moneda compatible.",
   "errors.MERCHANT_LIMIT_REACHED": "Puede tener hasta 5 negocios.",
   "errors.UNSUPPORTED_FILE_TYPE": "Use una imagen JPG, PNG o WebP, o un PDF para los documentos.",

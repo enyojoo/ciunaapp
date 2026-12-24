@@ -1,14 +1,15 @@
 import { Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatDateTime } from "./merchant-lib"
+import { t } from "@/lib/i18n"
 
 export function ageLabel(iso: string): string {
   const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000))
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m`
+  if (mins < 1) return t("just now")
+  if (mins < 60) return t("{n}m", { n: mins })
   const h = Math.floor(mins / 60)
-  if (h < 48) return `${h}h`
-  return `${Math.floor(h / 24)}d`
+  if (h < 48) return t("{n}h", { n: h })
+  return t("{n}d", { n: Math.floor(h / 24) })
 }
 
 /**
@@ -29,7 +30,7 @@ export function RelativeAge({ iso, warn, limitHours = 24 }: { iso?: string | nul
     >
       {over ? <Clock className="h-3 w-3" aria-hidden /> : null}
       {ageLabel(iso)}
-      {over ? <span className="font-normal">· over {limitHours}h</span> : null}
+      {over ? <span className="font-normal">{t("· over {h}h", { h: limitHours })}</span> : null}
     </span>
   )
 }

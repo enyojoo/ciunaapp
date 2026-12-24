@@ -28,11 +28,11 @@ export function PaymentMethodRow({
     <>
       <View style={[styles.leading, leadingFill && styles.leadingFill]}>{leading}</View>
       <View style={styles.main}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
+        <AppText variant="bodyStrong">
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="meta" tone="muted" numberOfLines={2}>
+          <AppText variant="meta" tone="muted">
             {subtitle}
           </AppText>
         ) : null}

@@ -11,7 +11,8 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView } from "react-native-webview"
-import { Lock, ShieldCheck, X } from "lucide-react-native"
+import { X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { ModalToastHost } from "@/components/toast-provider"
 import { PrimaryButton } from "@/components/primary-button"
@@ -88,17 +89,17 @@ export function BitbankerKycSheet({
   const header = (
     <View style={styles.header}>
       <View style={styles.titleWrap}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title}>
           {title}
         </Text>
         <View style={styles.secureRow}>
-          <Lock size={12} color={colors.muted} strokeWidth={2.4} />
+          <Icon name="lock" size={12} color={colors.muted} strokeWidth={2.4} />
           <Text style={styles.secureText}>{t("verification.kycBridge.secureTitle", { defaultValue: "Secure verification" })}</Text>
         </View>
       </View>
       <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("verification.kycBridge.closeLabel", { defaultValue: "Close verification" })} hitSlop={8}>
         <View style={styles.close}>
-          <X size={20} color={colors.text} strokeWidth={2} />
+          <Icon name="close" size={20} color={colors.text} strokeWidth={2} />
         </View>
       </Pressable>
     </View>
@@ -131,7 +132,7 @@ export function BitbankerKycSheet({
   ) : (
     <View style={styles.webFallback}>
       <View style={styles.webIcon}>
-        <ShieldCheck size={28} color={colors.primaryDeep} strokeWidth={2.2} />
+        <Icon name="shield" size={28} color={colors.primaryDeep} strokeWidth={2.2} />
       </View>
       <Text style={styles.webTitle}>{t("verification.kycBridge.inAppSecureTitle", { defaultValue: "Verification opens in a new window" })}</Text>
       <Text style={styles.webBody}>

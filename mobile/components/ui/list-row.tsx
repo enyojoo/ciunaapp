@@ -63,7 +63,7 @@ export function ListRow({
   const aside = (
     <>
       {value ? (
-        <AppText variant="label" tone="default" numberOfLines={stacked ? 2 : 1} style={[styles.valueText, stacked ? undefined : styles.value]}>
+        <AppText variant="label" tone="default" style={[styles.valueText, stacked ? undefined : styles.value]}>
           {value}
         </AppText>
       ) : null}
@@ -74,11 +74,11 @@ export function ListRow({
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" tone={destructive ? "danger" : "default"} numberOfLines={wrap ? undefined : 2} style={styles.title}>
+        <AppText variant="bodyStrong" tone={destructive ? "danger" : "default"} style={styles.title}>
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="meta" tone="muted" numberOfLines={wrap ? undefined : 2} style={styles.sub}>
+          <AppText variant="meta" tone="muted" style={styles.sub}>
             {subtitle}
           </AppText>
         ) : null}
@@ -100,7 +100,7 @@ export function ListRow({
  * Inset grouped list (iOS Settings style): a white rounded block on the paper canvas, no outer edge, hairline dividers
  * between rows inset past the icon column. Use it for data and settings; cards are only for tappable objects.
  */
-export function ListGroup({ title, children }: { title?: string; children: ReactNode }) {
+export function ListGroup({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
   const rows = Children.toArray(children).filter(Boolean)
   return (
     <View style={styles.groupWrap}>
@@ -117,6 +117,11 @@ export function ListGroup({ title, children }: { title?: string; children: React
           </Fragment>
         ))}
       </View>
+      {footer ? (
+        <AppText variant="meta" tone="muted" style={styles.groupFooter}>
+          {footer}
+        </AppText>
+      ) : null}
     </View>
   )
 }
@@ -136,6 +141,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0, gap: 2 },
   value: { flexShrink: 0, maxWidth: "45%" },
   groupWrap: { marginBottom: space.xl },
+  groupFooter: { marginTop: space.sm, marginHorizontal: space.xs },
   groupTitle: { marginBottom: space.sm, marginLeft: space.xs, letterSpacing: 0.6 },
   group: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: "hidden" },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: space.lg + 36 + space.md },

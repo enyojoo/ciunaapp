@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Check, ChevronRight } from "lucide-react"
 import { countryService } from "@/lib/country-service"
 import { cn } from "@/lib/utils"
+import { t, tn } from "@/lib/i18n"
 
 /** Pieces shared by the record screens (Users, KYC, Compliance, Transactions design cards). */
 
@@ -87,7 +88,7 @@ export function useCountryName() {
 
 /** Flag image and country name; a code without artwork shows the name alone. */
 export function Country({ code, name }: { code?: string | null; name: string }) {
-  if (!code) return <span className="text-muted-foreground">Not set</span>
+  if (!code) return <span className="text-muted-foreground">{t("Not set")}</span>
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,7 +120,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
 
 export function ago(iso: string): string {
   const min = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000))
-  if (min < 60) return `${min} min`
-  if (min < 48 * 60) return `${Math.floor(min / 60)} h`
-  return `${Math.floor(min / 1440)} days`
+  if (min < 60) return t("{n} min", { n: min })
+  if (min < 48 * 60) return t("{n} h", { n: Math.floor(min / 60) })
+  return tn(Math.floor(min / 1440), "{n} days", "{n} days", { n: Math.floor(min / 1440) })
 }

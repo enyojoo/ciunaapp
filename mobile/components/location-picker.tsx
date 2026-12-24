@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Check, ChevronDown, MapPin } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { sameCity } from "@ciuna/shared"
 import { DirectorySearch } from "@/components/directory-filters"
@@ -65,11 +65,11 @@ export function LocationPill() {
         hitSlop={6}
         style={styles.pill}
       >
-        <MapPin size={16} color={colors.text} strokeWidth={2.2} />
-        <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail">
+        <Icon name="pin" size={16} color={colors.text} strokeWidth={2.2} />
+        <Text style={styles.label}>
           {label}
         </Text>
-        <ChevronDown size={14} color={colors.muted} strokeWidth={2.4} />
+        <Icon name="down" size={14} color={colors.muted} strokeWidth={2.4} />
       </PressableScale>
       <Sheet open={open} title={t("hub.locationTitle", { defaultValue: "Choose your area" })} onClose={close} size="tall">
         <Text style={styles.hint}>
@@ -112,7 +112,7 @@ function Row({ label, sub, selected, onPress }: { label: string; sub?: string; s
         <Text style={[styles.rowLabel, selected && styles.rowLabelOn]}>{label}</Text>
         {sub ? <Text style={{ fontSize: 13, color: colors.muted }}>{sub}</Text> : null}
       </View>
-      {selected ? <Check size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
+      {selected ? <Icon name="check" size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
     </Pressable>
   )
 }

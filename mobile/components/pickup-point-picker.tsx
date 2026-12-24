@@ -1,5 +1,6 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
-import { Clock, ExternalLink, MapPin } from "lucide-react-native"
+import { MapPin } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { mapsUrl, type PickupPointInfo } from "@ciuna/shared"
 import { OptionRow } from "@/components/fulfilment-picker"
@@ -12,7 +13,7 @@ export function MapsLink({ address }: { address: string }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={() => void Linking.openURL(mapsUrl(address))} style={styles.maps} hitSlop={4}>
       <Text style={styles.mapsText}>{label}</Text>
-      <ExternalLink size={16} color={colors.primaryText} strokeWidth={2.2} />
+      <Icon name="external" size={16} color={colors.primaryText} strokeWidth={2.2} />
     </Pressable>
   )
 }
@@ -21,7 +22,7 @@ function Hours({ text }: { text?: string }) {
   if (!text) return null
   return (
     <View style={styles.hours}>
-      <Clock size={14} color={colors.muted} strokeWidth={2} />
+      <Icon name="clock" size={14} color={colors.muted} strokeWidth={2} />
       <Text style={styles.hoursText}>{text}</Text>
     </View>
   )

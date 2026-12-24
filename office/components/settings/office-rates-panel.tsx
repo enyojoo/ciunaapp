@@ -20,6 +20,7 @@ import { useOfficeData } from "@/hooks/use-office-data"
 import { officeDataStore } from "@/lib/office-data-store"
 import { usePermissions } from "@/lib/permissions"
 import { OfficeRatesTabSkeleton } from "@/components/office-rates-skeleton"
+import { intlLocale, t } from "@/lib/i18n"
 
 export type OfficeRatesPanelProps = {
   /** Matches other settings tabs: wait until `loadAllData` finishes before showing live data. */
@@ -31,7 +32,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
   const { can } = usePermissions()
   const canRates = can("rates.manage")
   const [error, setError] = useState<string | null>(null)
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Could not save. Try again.")
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : t("Could not save. Try again."))
   const [selectedCurrency, setSelectedCurrency] = useState<any>(null)
   const [isEditingRates, setIsEditingRates] = useState(false)
   const [isAddingCurrency, setIsAddingCurrency] = useState(false)
@@ -76,8 +77,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     for (const r of exchangeRates) {
       const raw = r.updated_at ?? r.created_at
       if (raw == null) continue
-      const t = new Date(raw as string).getTime()
-      if (Number.isFinite(t) && t > maxMs) maxMs = t
+      const ms = new Date(raw as string).getTime()
+      if (Number.isFinite(ms) && ms > maxMs) maxMs = ms
     }
     return maxMs > 0 ? new Date(maxMs) : null
   }, [exchangeRates])
@@ -301,61 +302,61 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     .sort((a: any, b: any) => `${a.from_currency}${a.to_currency}`.localeCompare(`${b.from_currency}${b.to_currency}`))
   const flag = (code: string) => <span aria-hidden className="shrink-0 [&>svg]:block" dangerouslySetInnerHTML={{ __html: byCode.get(code)?.flag_svg ?? "" }} />
   const feeText = (r: any) =>
-    r.fee_type === "percentage" ? `${Number(r.fee_amount)}%` : r.fee_type === "fixed" ? `${Number(r.fee_amount).toLocaleString("en-US")} ${r.from_currency}` : "Free"
+    r.fee_type === "percentage" ? `${Number(r.fee_amount)}%` : r.fee_type === "fixed" ? `${Number(r.fee_amount).toLocaleString(intlLocale())} ${r.from_currency}` : t("Free")
   const corridorStatus = (r: any) =>
     byCode.get(r.from_currency)?.status !== "active" || byCode.get(r.to_currency)?.status !== "active"
       ? "Suspended"
       : r.status === "active" ? "Live" : String(r.status ?? "-")
 
-  const lastUpdate = lastRatesUpdateAt ? lastRatesUpdateAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—"
+  const lastUpdate = lastRatesUpdateAt ? lastRatesUpdateAt.toLocaleString(intlLocale(), { dateStyle: "medium", timeStyle: "short" }) : "—"
   const addCurrency = canRates ? (
           <Dialog open={isAddingCurrency} onOpenChange={setIsAddingCurrency}>
             <DialogTrigger asChild>
               <Button className="h-10" disabled={!settingsBootComplete}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Currency
+                {t("Add Currency")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add New Currency</DialogTitle>
+                <DialogTitle>{t("Add New Currency")}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currencyCode">Currency Code *</Label>
+                  <Label htmlFor="currencyCode">{t("Currency Code *")}</Label>
                   <Input
                     id="currencyCode"
                     value={newCurrencyData.code}
                     onChange={(e) => setNewCurrencyData({ ...newCurrencyData, code: e.target.value })}
-                    placeholder="e.g., USD"
+                    placeholder={t("e.g., USD")}
                     maxLength={3}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="currencyName">Currency Name *</Label>
+                  <Label htmlFor="currencyName">{t("Currency Name *")}</Label>
                   <Input
                     id="currencyName"
                     value={newCurrencyData.name}
                     onChange={(e) => setNewCurrencyData({ ...newCurrencyData, name: e.target.value })}
-                    placeholder="e.g., US Dollar"
+                    placeholder={t("e.g., US Dollar")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="currencySymbol">Currency Symbol *</Label>
+                  <Label htmlFor="currencySymbol">{t("Currency Symbol *")}</Label>
                   <Input
                     id="currencySymbol"
                     value={newCurrencyData.symbol}
                     onChange={(e) => setNewCurrencyData({ ...newCurrencyData, symbol: e.target.value })}
-                    placeholder="e.g., $"
+                    placeholder={t("e.g., $")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="currencyFlag">Flag SVG (Optional)</Label>
+                  <Label htmlFor="currencyFlag">{t("Flag SVG (Optional)")}</Label>
                   <Input
                     id="currencyFlag"
                     value={newCurrencyData.flag_svg}
                     onChange={(e) => setNewCurrencyData({ ...newCurrencyData, flag_svg: e.target.value })}
-                    placeholder="SVG code for flag"
+                    placeholder={t("SVG code for flag")}
                   />
                 </div>
                 <div className="flex items-center space-x-6">
@@ -368,7 +369,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       }
                     />
                     <Label htmlFor="canSend" className="font-normal cursor-pointer">
-                      Can Send
+                      {t("Can Send")}
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
@@ -380,7 +381,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       }
                     />
                     <Label htmlFor="canReceive" className="font-normal cursor-pointer">
-                      Can Receive
+                      {t("Can Receive")}
                     </Label>
                   </div>
                 </div>
@@ -391,7 +392,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   className="h-10 w-full"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  Add currency
+                  {t("Add currency")}
                 </Button>
               </div>
             </DialogContent>
@@ -410,11 +411,11 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Corridor</TableHead>
-                      <TableHead className="text-right">Our rate</TableHead>
-                      <TableHead className="text-right">Fee</TableHead>
-                      <TableHead className="text-right">Per transfer</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>{t("Corridor")}</TableHead>
+                      <TableHead className="text-right">{t("Our rate")}</TableHead>
+                      <TableHead className="text-right">{t("Fee")}</TableHead>
+                      <TableHead className="text-right">{t("Per transfer")}</TableHead>
+                      <TableHead>{t("Status")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -426,14 +427,14 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       >
                         <TableCell>
                           <span className="flex items-center gap-2 whitespace-nowrap font-medium">
-                            {flag(r.from_currency)}{r.from_currency}<span aria-hidden>→</span><span className="sr-only">to</span>{flag(r.to_currency)}{r.to_currency}
+                            {flag(r.from_currency)}{r.from_currency}<span aria-hidden>→</span><span className="sr-only">{t("to##corridor")}</span>{flag(r.to_currency)}{r.to_currency}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{Number(r.rate).toLocaleString("en-US", { maximumFractionDigits: 6 })}</TableCell>
+                        <TableCell className="text-right tabular-nums">{Number(r.rate).toLocaleString(intlLocale(), { maximumFractionDigits: 6 })}</TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums">{feeText(r)}</TableCell>
-                        <TableCell className="whitespace-nowrap text-right tabular-nums">{Number(r.min_amount || 0).toLocaleString("en-US")} – {Number(r.max_amount || 1000000).toLocaleString("en-US")}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">{Number(r.min_amount || 0).toLocaleString(intlLocale())} – {Number(r.max_amount || 1000000).toLocaleString(intlLocale())}</TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={corridorStatus(r) === "Live" ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-destructive-surface text-destructive-text"}>{corridorStatus(r)}</Badge>
+                          <Badge variant="outline" className={corridorStatus(r) === "Live" ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-destructive-surface text-destructive-text"}>{t(corridorStatus(r))}</Badge>
                         </TableCell>
                       </RecordRow>
                     ))}
@@ -442,19 +443,19 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               </Card>
             ) : null}
 
-            <Panel title={"Currencies & exchange rates"} aside={addCurrency}>
+            <Panel title={t("Currencies & exchange rates")} aside={addCurrency}>
             <p className="text-xs tabular-nums text-muted-foreground">
-              Last update: <span className="font-medium text-foreground">{lastUpdate}</span>
+              {t("Last update:")} <span className="font-medium text-foreground">{lastUpdate}</span>
             </p>
             <div className="overflow-x-auto rounded-xl border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Currency</TableHead>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Symbol</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[64px] text-right">Actions</TableHead>
+                  <TableHead>{t("Currency")}</TableHead>
+                  <TableHead>{t("Code")}</TableHead>
+                  <TableHead>{t("Symbol")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
+                  <TableHead className="w-[64px] text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -474,28 +475,28 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                           currency.status === "active" ? "bg-success-surface text-success-text" : "bg-destructive-surface text-destructive-text"
                         }
                       >
-                        {currency.status === "active" ? "Active" : "Suspended"}
+                        {currency.status === "active" ? t("Active##currency") : t("Suspended##currency")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       {canRates ? <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${currency.name}`}>
+                          <Button variant="ghost" size="icon" className="size-10" aria-label={t("Actions for {name}", { name: currency.name })}>
                             <MoreHorizontal className="h-4 w-4" aria-hidden />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEditRates(currency)}>
                             <Edit className="h-4 w-4 mr-2" />
-                            Edit rates
+                            {t("Edit rates")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleSuspendCurrency(currency.id)}>
                             <Pause className="h-4 w-4 mr-2" />
-                            {currency.status === "active" ? "Suspend" : "Activate"}
+                            {currency.status === "active" ? t("Suspend") : t("Activate")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setDeletingCurrency(currency)} className="text-destructive-text">
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Delete
+                            {t("Delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu> : null}
@@ -507,7 +508,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
             </div>
 
             {!showSkeleton && currencies.length === 0 ? (
-              <EmptyState icon={TrendingUp} title="No currencies yet" hint="Add a currency to configure exchange rates." />
+              <EmptyState icon={TrendingUp} title={t("No currencies yet")} hint={t("Add a currency to configure exchange rates.")} />
             ) : null}
 
             </Panel>
@@ -515,13 +516,13 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
             <AlertDialog open={!!deletingCurrency} onOpenChange={(o) => { if (!o) setDeletingCurrency(null) }}>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete this currency?</AlertDialogTitle>
+                  <AlertDialogTitle>{t("Delete this currency?")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {deletingCurrency ? `${deletingCurrency.name} (${deletingCurrency.code}) ` : ""}and all its exchange rates will be deleted. This cannot be undone.
+                    {deletingCurrency ? t("{name} ({code}) and all its exchange rates will be deleted. This cannot be undone.", { name: deletingCurrency.name, code: deletingCurrency.code }) : null}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     onClick={() => {
@@ -530,7 +531,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       if (id) void handleDeleteCurrency(id)
                     }}
                   >
-                    Delete currency
+                    {t("Delete currency")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -540,8 +541,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
               open={isEditingRates}
               onOpenChange={setIsEditingRates}
               size="xl"
-              description={selectedCurrency ? `Saving updates every corridor from ${selectedCurrency.code}.` : undefined}
-              title={`Edit exchange rates: ${selectedCurrency?.name ?? ""} (${selectedCurrency?.code ?? ""})`}
+              description={selectedCurrency ? t("Saving updates every corridor from {code}.", { code: selectedCurrency.code }) : undefined}
+              title={t("Edit exchange rates: {name} ({code})", { name: selectedCurrency?.name ?? "", code: selectedCurrency?.code ?? "" })}
               bodyClassName="space-y-6 [&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:ring-offset-0 [&_input]:focus-visible:border-primary [&_select]:focus-visible:ring-0 [&_select]:focus-visible:ring-offset-0 [&_select]:focus-visible:outline-none [&_select]:focus-visible:border-primary"
               footer={
                 <>
@@ -555,7 +556,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   disabled={saving}
                   className="flex-1"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 {error ? <p role="alert" className="order-first w-full text-sm text-destructive-text">{error}</p> : null}
                 {canRates ? <Button
@@ -565,7 +566,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   disabled={saving}
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  Save changes
+                  {t("Save changes")}
                 </Button> : null}
                 </>
               }
@@ -580,7 +581,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   }
                 />
                 <Label htmlFor="editCanSend" className="cursor-pointer text-sm font-normal whitespace-nowrap">
-                  Can Send
+                  {t("Can Send")}
                 </Label>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -592,13 +593,13 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   }
                 />
                 <Label htmlFor="editCanReceive" className="cursor-pointer text-sm font-normal whitespace-nowrap">
-                  Can Receive
+                  {t("Can Receive")}
                 </Label>
               </div>
               <div className="flex shrink-0 items-end gap-1.5 border-l pl-3">
                 <div className="grid w-11 shrink-0 gap-0.5">
                   <Label htmlFor="rateTimerHours" className="text-[10px] font-medium uppercase text-muted-foreground">
-                    H
+                    {t("H##hours")}
                   </Label>
                   <Input
                     id="rateTimerHours"
@@ -616,7 +617,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 </div>
                 <div className="grid w-11 shrink-0 gap-0.5">
                   <Label htmlFor="rateTimerMinutes" className="text-[10px] font-medium uppercase text-muted-foreground">
-                    M
+                    {t("M##minutes")}
                   </Label>
                   <Input
                     id="rateTimerMinutes"
@@ -635,7 +636,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 </div>
                 <div className="grid w-11 shrink-0 gap-0.5">
                   <Label htmlFor="rateTimerSeconds" className="text-[10px] font-medium uppercase text-muted-foreground">
-                    S
+                    {t("S##seconds")}
                   </Label>
                   <Input
                     id="rateTimerSeconds"
@@ -669,7 +670,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
 
                     {change !== null ? (
                       <dl className="divide-y text-sm font-semibold">
-                        {([["Current", String(rate.rate)], ["New", rateUpdates[rate.to_currency].rate], ["Change", `${change > 0 ? "+" : ""}${change.toFixed(2)}%`]] as const).map(([label, value]) => (
+                        {([[t("Current"), String(rate.rate)], [t("New##rate"), rateUpdates[rate.to_currency].rate], [t("Change##rate"), `${change > 0 ? "+" : ""}${change.toFixed(2)}%`]] as const).map(([label, value]) => (
                           <div key={label} className="flex items-center justify-between gap-3 py-2">
                             <dt>{label}</dt>
                             <dd className="tabular-nums">{value}</dd>
@@ -680,7 +681,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                       <div className="space-y-2">
-                        <Label>Exchange Rate</Label>
+                        <Label>{t("Exchange Rate")}</Label>
                         <Input
                           type="number"
                           step="0.0001"
@@ -691,21 +692,21 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Fee Type</Label>
+                        <Label>{t("Fee Type")}</Label>
                         <select
                           value={rateUpdates[rate.to_currency]?.feeType || rate.fee_type}
                           onChange={(e) => updateRateField(rate.to_currency, "feeType", e.target.value)}
                           className="w-full p-2 border border-border rounded-md"
                         >
-                          <option value="free">Free</option>
-                          <option value="fixed">Fixed Amount</option>
-                          <option value="percentage">Percentage</option>
+                          <option value="free">{t("Free")}</option>
+                          <option value="fixed">{t("Fixed Amount")}</option>
+                          <option value="percentage">{t("Percentage")}</option>
                         </select>
                       </div>
 
                       <div className="space-y-2">
                         <Label>
-                          Fee Amount{" "}
+                          {t("Fee Amount")}{" "}
                           {(rateUpdates[rate.to_currency]?.feeType || rate.fee_type) === "percentage"
                             ? "(%)"
                             : `(${selectedCurrency.code})`}
@@ -725,7 +726,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Min Amount ({selectedCurrency.code})</Label>
+                        <Label>{t("Min Amount")} ({selectedCurrency.code})</Label>
                         <Input
                           type="number"
                           step="1"
@@ -736,7 +737,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Max Amount ({selectedCurrency.code})</Label>
+                        <Label>{t("Max Amount")} ({selectedCurrency.code})</Label>
                         <Input
                           type="number"
                           step="1"
@@ -749,63 +750,63 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="space-y-2">
-                        <Label>Bank receive min ({rate.to_currency})</Label>
+                        <Label>{t("Bank receive min")} ({rate.to_currency})</Label>
                         <Input
                           type="number"
                           step="0.01"
                           value={rateUpdates[rate.to_currency]?.bankReceiveMin ?? ""}
                           onChange={(e) => updateRateField(rate.to_currency, "bankReceiveMin", e.target.value)}
-                          placeholder="optional"
+                          placeholder={t("optional")}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Bank receive max ({rate.to_currency})</Label>
+                        <Label>{t("Bank receive max")} ({rate.to_currency})</Label>
                         <Input
                           type="number"
                           step="0.01"
                           value={rateUpdates[rate.to_currency]?.bankReceiveMax ?? ""}
                           onChange={(e) => updateRateField(rate.to_currency, "bankReceiveMax", e.target.value)}
-                          placeholder="optional"
+                          placeholder={t("optional")}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Cash receive min ({rate.to_currency})</Label>
+                        <Label>{t("Cash receive min")} ({rate.to_currency})</Label>
                         <Input
                           type="number"
                           step="0.01"
                           value={rateUpdates[rate.to_currency]?.cashReceiveMin ?? ""}
                           onChange={(e) => updateRateField(rate.to_currency, "cashReceiveMin", e.target.value)}
-                          placeholder="optional"
+                          placeholder={t("optional")}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Cash receive max ({rate.to_currency})</Label>
+                        <Label>{t("Cash receive max")} ({rate.to_currency})</Label>
                         <Input
                           type="number"
                           step="0.01"
                           value={rateUpdates[rate.to_currency]?.cashReceiveMax ?? ""}
                           onChange={(e) => updateRateField(rate.to_currency, "cashReceiveMax", e.target.value)}
-                          placeholder="optional"
+                          placeholder={t("optional")}
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>Logistics fee type</Label>
+                        <Label>{t("Logistics fee type")}</Label>
                         <select
                           value={rateUpdates[rate.to_currency]?.logisticsFeeType || "free"}
                           onChange={(e) => updateRateField(rate.to_currency, "logisticsFeeType", e.target.value)}
                           className="w-full p-2 border border-border rounded-md"
                         >
-                          <option value="free">Free</option>
-                          <option value="fixed">Fixed ({rate.to_currency})</option>
-                          <option value="percentage">Percentage (%)</option>
+                          <option value="free">{t("Free")}</option>
+                          <option value="fixed">{t("Fixed")} ({rate.to_currency})</option>
+                          <option value="percentage">{t("Percentage (%)")}</option>
                         </select>
                       </div>
                       <div className="space-y-2">
                         <Label>
-                          Logistics fee amount{" "}
+                          {t("Logistics fee amount")}{" "}
                           {(rateUpdates[rate.to_currency]?.logisticsFeeType || "free") === "percentage"
                             ? "(%)"
                             : `(${rate.to_currency})`}

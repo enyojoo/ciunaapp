@@ -1,7 +1,19 @@
+import { intlLocale } from "@/lib/i18n"
+
 export interface Country {
   code: string
   name: string
   flag_emoji: string
+}
+
+/** The country's name in the Office language, for rendering; English keeps the listed name. */
+export function localCountryName(code: string | null | undefined, name: string): string {
+  if (!code || intlLocale() !== "ru-RU") return name
+  try {
+    return new Intl.DisplayNames(["ru-RU"], { type: "region", fallback: "none" }).of(code.toUpperCase()) ?? name
+  } catch {
+    return name
+  }
 }
 
 // Comprehensive list of countries with flags

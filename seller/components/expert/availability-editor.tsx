@@ -137,7 +137,7 @@ export function AvailabilityEditor({ service, data, onSaved }: { service: Expert
                 <div className="min-w-0 flex-1">
                   <h3 className="text-[15px] font-semibold leading-[22px]">{dayName(d, locale)}</h3>
                 </div>
-                <span className={cn("truncate text-[13px] font-medium leading-[18px]", on ? "text-ink" : "text-ink-2")}>{on ? summary(d) : t("expert.avail.off")}</span>
+                <span className={cn("min-w-0 break-words text-[13px] font-medium leading-[18px]", on ? "text-ink" : "text-ink-2")}>{on ? summary(d) : t("expert.avail.off")}</span>
                 <Switch checked={on} onCheckedChange={(v) => toggleDay(d, v)} label={dayName(d, locale)} />
               </div>
               {on ? (

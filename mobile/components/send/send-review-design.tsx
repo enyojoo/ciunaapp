@@ -41,7 +41,7 @@ export function SendReviewDesign({
         <Amount value={quote.totalAmount} currency={sendCurrency} size="hero" precise style={{ color: designColors.onHero }} />
         {recipient ? (
           <View style={styles.getsRow}>
-            <AppText variant="meta" style={[styles.gets, onHeroMuted]} numberOfLines={2}>
+            <AppText variant="meta" style={[styles.gets, onHeroMuted]}>
               {t("send.recipientGets", { name: shortName(recipient.full_name), defaultValue: "{{name}} gets" })}
             </AppText>
             <Amount value={quote.receiveAmount} currency={receiveCurrency} size="body" precise style={styles.getsAmount} />

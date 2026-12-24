@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
@@ -66,7 +67,7 @@ export function Sheet({ open, onOpenChange, title, description, footer, size = "
             </div>
             <DialogPrimitive.Close className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="size-4" aria-hidden />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("Close")}</span>
             </DialogPrimitive.Close>
           </div>
           <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>{children}</div>

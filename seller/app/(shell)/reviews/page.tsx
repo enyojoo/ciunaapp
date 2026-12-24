@@ -70,7 +70,7 @@ function ReviewsList() {
               {error ? <div className="mb-3"><Banner tone="warning" title={errText(error.code)} action={retry} /></div> : null}
               {!wide ? (
                 <Group>
-                  {data?.reviews.map((r) => <ListRow key={r.id} onClick={() => sheet.open(r.id)} lead={<Avatar name={nameOf(r)} />} title={<>{nameOf(r)} · {starsOf(r)}</>} meta={<span className="line-clamp-2">{r.body || t("reviews.noText")}</span>} badge={stateOf(r)} />)}
+                  {data?.reviews.map((r) => <ListRow key={r.id} onClick={() => sheet.open(r.id)} lead={<Avatar name={nameOf(r)} />} title={<>{nameOf(r)} · {starsOf(r)}</>} meta={<span className="break-words">{r.body || t("reviews.noText")}</span>} badge={stateOf(r)} />)}
                 </Group>
               ) : (
                 <TableShell label={t("reviews.title")}>
@@ -88,7 +88,7 @@ function ReviewsList() {
                       <TableRow key={r.id} onOpen={() => sheet.open(r.id)}>
                         <td className={cn(td, "whitespace-nowrap")}><RecordLink href={`/reviews?open=${r.id}`} onOpen={() => sheet.open(r.id)}>{nameOf(r)}</RecordLink></td>
                         <td className={td}>{starsOf(r)}</td>
-                        <td className={cn(td, "w-full max-w-0")}><p className={cn("truncate", !r.body && "text-ink-2")}>{r.body || t("reviews.noText")}</p></td>
+                        <td className={cn(td, "w-full max-w-0")}><p className={cn("min-w-0 break-words", !r.body && "text-ink-2")}>{r.body || t("reviews.noText")}</p></td>
                         <td className={cn(td, "hidden whitespace-nowrap text-ink-2 lg:table-cell")}>{dateOf(r)}</td>
                         <td className={cn(td, "whitespace-nowrap")}>{stateOf(r)}</td>
                       </TableRow>

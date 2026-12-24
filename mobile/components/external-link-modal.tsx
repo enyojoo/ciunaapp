@@ -2,7 +2,7 @@ import { createElement, useEffect, useState, type ReactNode } from "react"
 import { ActivityIndicator, Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView } from "react-native-webview"
-import { ExternalLink, X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { ModalToastHost } from "@/components/toast-provider"
 import { PrimaryButton } from "@/components/primary-button"
 import { openInAppBrowser } from "@/lib/in-app-browser"
@@ -93,12 +93,12 @@ export function ExternalLinkModal({
   const body: ReactNode = (
     <>
       <View style={styles.header}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title}>
           {title || ""}
         </Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
           <View style={styles.close}>
-            <X size={20} color={colors.text} strokeWidth={2} />
+            <Icon name="close" size={20} color={colors.text} strokeWidth={2} />
           </View>
         </Pressable>
       </View>
@@ -106,7 +106,7 @@ export function ExternalLinkModal({
       {useExternal ? (
         <View style={styles.externalBody}>
           <View style={styles.externalIcon}>
-            <ExternalLink size={28} color={colors.primaryDeep} strokeWidth={2} />
+            <Icon name="external" size={28} color={colors.primaryDeep} strokeWidth={2} />
           </View>
           <Text style={styles.externalTitle}>
             Complete verification with our partner

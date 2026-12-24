@@ -1,3 +1,4 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { BackButton } from "@/components/ui/back-button"
@@ -6,7 +7,7 @@ import { FilterChips } from "@/components/filter-chips"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
-import { Clock, Search as SearchIcon, X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { ExpertDirectoryCard, expertProfilePath } from "@/components/expert-catalog"
@@ -117,14 +118,7 @@ export default function SearchScreen() {
   const LIMIT = 4
   const shown = <T,>(list: T[]) => (group === "all" ? list.slice(0, LIMIT) : list)
   const head = (title: string, count: number, target: Group) => (
-    <View style={styles.sectionHead}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {group === "all" && count > LIMIT ? (
-        <Pressable onPress={() => setGroup(target)} accessibilityRole="button" hitSlop={8}>
-          <Text style={styles.link}>{t("search.seeAll", { count, defaultValue: "See all ({{count}})" })}</Text>
-        </Pressable>
-      ) : null}
-    </View>
+    <SectionHeader title={title} actionLabel={group === "all" && count > LIMIT ? t("search.seeAll", { count, defaultValue: "See all ({{count}})" }) : undefined} onAction={() => setGroup(target)} />
   )
 
   const chips: { id: Group; label: string; count?: number }[] = [
@@ -153,7 +147,7 @@ export default function SearchScreen() {
       <View style={styles.header}>
         <BackButton onPress={goBack} label={t("search.back", { defaultValue: "Back" })} />
         <View style={styles.field}>
-          <SearchIcon size={18} color={colors.muted} strokeWidth={2.2} />
+          <Icon name="search" size={18} color={colors.muted} strokeWidth={2.2} />
           <AppTextInput
             ref={inputRef as never}
             value={text}
@@ -174,7 +168,7 @@ export default function SearchScreen() {
               accessibilityRole="button"
               accessibilityLabel={t("search.clear", { defaultValue: "Clear" })}
             >
-              <X size={18} color={colors.muted} strokeWidth={2.2} />
+              <Icon name="close" size={18} color={colors.muted} strokeWidth={2.2} />
             </Pressable>
           ) : null}
         </View>
@@ -193,7 +187,7 @@ export default function SearchScreen() {
                     key={r}
                     leading={
                       <IconWell>
-                        <Clock size={16} color={colors.neutralText} strokeWidth={2} />
+                        <Icon name="clock" size={16} color={colors.neutralText} strokeWidth={2} />
                       </IconWell>
                     }
                     title={r}
@@ -206,7 +200,7 @@ export default function SearchScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={t("search.removeRecent", { term: r, defaultValue: "Remove {{term}}" })}
                       >
-                        <X size={16} color={colors.muted} strokeWidth={2} />
+                        <Icon name="close" size={16} color={colors.muted} strokeWidth={2} />
                       </Pressable>
                     }
                   />
@@ -363,9 +357,6 @@ const styles = StyleSheet.create({
   hint: { marginBottom: 16, fontSize: typeSize.meta, color: colors.muted },
   hintMuted: { paddingVertical: 32, textAlign: "center", fontSize: typeSize.body, color: colors.muted },
   section: { marginTop: 4 },
-  sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
-  sectionTitle: { marginBottom: 12, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
-  link: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primaryText },
   recentRow: {
     minHeight: 48,
     flexDirection: "row",

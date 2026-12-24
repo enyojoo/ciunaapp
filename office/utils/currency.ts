@@ -1,4 +1,5 @@
 // Money formatting helpers shared by Office screens.
+import { formatMoneyDisplay } from "@ciuna/shared"
 
 export const formatNumber = (num: number): string => {
   if (num >= 1e12) return (num / 1e12).toFixed(1) + 'T'
@@ -62,10 +63,5 @@ export function getCurrencyNarrowSymbol(currencyCode: string | null | undefined)
 
 export function formatCurrencySymbolOnly(amount: number, currencyCode: string | null | undefined): string {
   if (!Number.isFinite(amount)) return "—"
-  const rounded = roundMoney(amount)
-  const symbol = getCurrencyNarrowSymbol(currencyCode)
-  return `${symbol === currencyCode ? `${currencyCode} ` : symbol}${rounded.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`
+  return formatMoneyDisplay(amount, currencyCode, { breakdown: true })
 }

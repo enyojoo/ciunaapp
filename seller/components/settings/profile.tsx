@@ -47,7 +47,7 @@ function ProfilePageContent() {
   async function save() {
     setBusy(true); setError(null)
     try {
-      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, ...(["draft", "rejected"].includes(merchant?.status ?? "") ? { country: f.country } : {}), ...(merchant?.type === "store" ? { communities: f.communities } : {}), ...(merchant?.type === "expert" ? { ...(f.headline.trim() !== (merchant.headline ?? "") ? { headline: f.headline.trim() } : {}), ...(JSON.stringify(f.service_cities) !== JSON.stringify(merchant.service_cities ?? []) ? { service_cities: f.service_cities } : {}) } : {}) } })
+      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, ...(["draft", "rejected"].includes(merchant?.status ?? "") ? { country: f.country } : {}), ...(merchant?.type === "store" ? { communities: f.communities } : {}), ...(JSON.stringify(f.name_translations) !== JSON.stringify(merchant?.name_translations ?? {}) ? { name_translations: f.name_translations } : {}), ...(merchant?.type === "store" && f.cuisine.trim() !== (merchant.cuisine ?? "") ? { cuisine: f.cuisine.trim() } : {}), ...(merchant?.type === "expert" && f.intro_video_url.trim() !== (merchant.intro_video_url ?? "") ? { intro_video_url: f.intro_video_url.trim() } : {}), ...(merchant?.type === "expert" ? { ...(f.headline.trim() !== (merchant.headline ?? "") ? { headline: f.headline.trim() } : {}), ...(JSON.stringify(f.service_cities) !== JSON.stringify(merchant.service_cities ?? []) ? { service_cities: f.service_cities } : {}) } : {}) } })
       dirty.current = false
       await refresh(); toast.show(t("state.saved"))
     } catch (e) { setError(errText(e instanceof ApiError ? e.code : undefined)) } finally { setBusy(false) }
@@ -70,9 +70,24 @@ function ProfilePageContent() {
           </Field>
         ) : null}
         {merchant.languages.length > 1 ? <Tabs value={lang} onChange={setLang} items={merchant.languages.map((l) => ({ value: l, label: LANGUAGE_LABELS[l] ?? l }))} /> : null}
+        {lang !== merchant.default_language ? (
+          <Field label={t("profile.nameIn", { language: LANGUAGE_LABELS[lang] ?? lang })} hint={t("profile.nameIn.hint")}>
+            <Input disabled={!editable} value={f.name_translations[lang] || ""} maxLength={80} onChange={(e) => set({ name_translations: { ...f.name_translations, [lang]: e.target.value } })} />
+          </Field>
+        ) : null}
         <Field label={t("profile.description")} hint={t("profile.description.hint")}>
           <Textarea disabled={!editable} rows={5} maxLength={2000} value={f.description[lang] || ""} onChange={(e) => set({ description: { ...f.description, [lang]: e.target.value } })} />
         </Field>
+        {merchant.type === "store" && merchant.service_line !== "mart" ? (
+          <Field label={t("profile.cuisine")} hint={t("profile.cuisine.hint")}>
+            <Input disabled={!editable} value={f.cuisine} maxLength={60} onChange={(e) => set({ cuisine: e.target.value })} />
+          </Field>
+        ) : null}
+        {merchant.type === "expert" ? (
+          <Field label={t("profile.video")} hint={t("profile.video.hint")}>
+            <Input type="url" disabled={!editable} value={f.intro_video_url} maxLength={300} placeholder="https://" onChange={(e) => set({ intro_video_url: e.target.value })} />
+          </Field>
+        ) : null}
         {merchant.type === "store" ? (
           <div>
             <FieldLabel>{t("profile.communities")}</FieldLabel>
@@ -136,7 +151,7 @@ function PreviewCard({ f, lang, type, defaultLang }: { f: ReturnType<typeof seed
           {f.logo_url ? <img src={f.logo_url} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center text-lg font-bold text-ink">{(f.display_name.trim()[0] || "?").toUpperCase()}</span>}
         </div>
         <p className="text-[17px] font-bold leading-6 text-ink">{f.display_name.trim() || t(type === "store" ? "onb.name.store" : "onb.name.expert")}</p>
-        {line ? <p className="line-clamp-3 text-[15px] leading-[22px] text-ink-2">{line}</p> : <p className="text-[15px] leading-[22px] text-ink-2">{t("profile.preview.nodesc")}</p>}
+        {line ? <p className="break-words text-[15px] leading-[22px] text-ink-2">{line}</p> : <p className="text-[15px] leading-[22px] text-ink-2">{t("profile.preview.nodesc")}</p>}
         {cities.length ? (
           <p className="flex items-center gap-1.5 text-[13px] font-medium leading-[18px] text-ink-2"><Icon name="pin" size={14} />{t(type === "store" ? "profile.preview.delivers" : "profile.preview.meets", { cities: cities.join(", ") })}</p>
         ) : null}
@@ -162,6 +177,9 @@ function seed(m: ReturnType<typeof useSeller>["merchant"]) {
     operating_country: m?.operating_country || "RU",
     communities: (m?.communities || []) as string[],
     headline: m?.headline ?? "",
+    name_translations: (m?.name_translations || {}) as Record<string, string>,
+    cuisine: m?.cuisine ?? "",
+    intro_video_url: m?.intro_video_url ?? "",
     service_cities: (m?.service_cities || []) as string[],
   }
 }

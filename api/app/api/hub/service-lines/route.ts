@@ -16,7 +16,10 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
     return createErrorResponse("Failed to load service lines", 500)
   }
 
-  const res = NextResponse.json({ serviceLines: data || [] })
+  // Lines Office marks "Soon". Absent until service-line-soon.sql has run; the app then keeps its built-in tiles.
+  const soon = await server.from("hub_service_lines").select("slug").eq("coming_soon", true).eq("is_enabled", false).order("sort_order", { ascending: true })
+
+  const res = NextResponse.json({ serviceLines: data || [], ...(soon.error ? {} : { comingSoon: (soon.data || []).map((r) => r.slug) }) })
   res.headers.set("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
   return res
 })

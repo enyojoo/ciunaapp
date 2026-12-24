@@ -34,8 +34,8 @@ export function Row({ href, onClick, lead, title, meta, value, badge, chevron, s
     <>
       {lead}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-base font-semibold leading-[22px] text-ink">{title}</span>
-        {meta ? <span className={cn("block text-[13px] font-medium leading-[18px] text-ink-2", typeof meta === "string" && "truncate")}>{meta}</span> : null}
+        <span className="block min-w-0 break-words text-base font-semibold leading-[22px] text-ink">{title}</span>
+        {meta ? <span className={cn("block text-[13px] font-medium leading-[18px] text-ink-2", typeof meta === "string" && "min-w-0 break-words")}>{meta}</span> : null}
       </span>
       {value != null || badge ? (
         <span className="flex flex-none flex-col items-end gap-0.5 text-right">

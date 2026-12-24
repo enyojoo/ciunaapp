@@ -59,5 +59,21 @@
   "messages.failed": "未发送",
   "messages.openOrder": "打开订单",
   "messages.openBooking": "打开预约",
-  "messages.filter.reply": "待回复"
+  "messages.filter.reply": "待回复",
+  "messages.photo": "打开照片",
+  "replies.manage": "常用回复",
+  "replies.title": "常用回复",
+  "replies.lead": "请用顾客使用的语言分别撰写。聊天中会插入顾客的语言版本。",
+  "replies.add": "添加回复",
+  "replies.new": "新建回复",
+  "replies.edit": "编辑回复",
+  "replies.name": "简称",
+  "replies.name.hint": "显示在聊天按钮上，顾客看不到。",
+  "replies.text": "{language} 内容",
+  "replies.empty": "还没有常用回复。把您最常发送的内容添加进来。",
+  "replies.remove.q": "删除这条回复？",
+  "errors.REPLY_TITLE_INVALID": "请填写简称。",
+  "errors.REPLY_TEXT_REQUIRED": "请至少用一种语言填写内容。",
+  "errors.REPLY_TOO_LONG": "每条回复不超过 500 个字符。",
+  "errors.TOO_MANY_REPLIES": "最多保存 30 条回复。"
 }

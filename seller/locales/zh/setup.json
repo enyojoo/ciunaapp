@@ -20,6 +20,7 @@
   "onb.languages.hint": "请至少选择一种。您将用这些语言撰写商品或服务信息。",
   "onb.invite": "您受邀加入 {name}",
   "onb.invite.accept": "加入",
+  "onb.invite.link": "您打开了一个邀请链接",
   "setup.title": "设置与验证",
   "setup.subtitle": "请完成以下步骤。上线前，Ciuna 会审核您的业务。",
   "setup.done": "已完成",

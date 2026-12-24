@@ -2,6 +2,7 @@ import { adminRoute } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { normalizeAdminRole } from "@/lib/admin-roles"
 import { loadSla, queueCounts } from "@/lib/merchant/office-data"
+import { touchLastActive } from "@/lib/office/activity"
 
 export const dynamic = "force-dynamic"
 
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic"
  * A queue whose table is not on the database yet comes back as `{ unavailable: true }`.
  */
 export const GET = adminRoute("merchants.read", async (_req, admin) => {
+  await touchLastActive(admin.id)
   const db = createServerClient()
   const sla = await loadSla(db)
   const role = admin.role === "admin" ? "super_admin" : normalizeAdminRole(admin.role)

@@ -55,6 +55,34 @@ const SF: Record<IconName, { sf: SFSymbol; sfFilled?: SFSymbol }> = {
   sweets: { sf: "birthday.cake" },
   frozen: { sf: "snowflake" },
   phone: { sf: "iphone" },
+  down: { sf: "chevron.down" },
+  pin: { sf: "mappin" },
+  external: { sf: "arrow.up.right.square" },
+  camera: { sf: "camera" },
+  users: { sf: "person.2" },
+  shieldAlert: { sf: "exclamationmark.shield" },
+  bag: { sf: "bag" },
+  calendar: { sf: "calendar" },
+  star: { sf: "star" },
+  fileCheck: { sf: "doc.badge.ellipsis" },
+  wallet: { sf: "wallet.pass" },
+  arrowIn: { sf: "arrow.down.left" },
+  arrowOut: { sf: "arrow.up.right" },
+  idCard: { sf: "person.text.rectangle" },
+  chat: { sf: "message" },
+  info: { sf: "info.circle" },
+  video: { sf: "video" },
+  offline: { sf: "wifi.slash" },
+  upload: { sf: "square.and.arrow.up" },
+  alert: { sf: "exclamationmark.circle" },
+  card: { sf: "creditcard" },
+  bellOff: { sf: "bell.slash" },
+  eye: { sf: "eye" },
+  eyeOff: { sf: "eye.slash" },
+  backspace: { sf: "delete.left" },
+  face: { sf: "faceid" },
+  filter: { sf: "slider.horizontal.3" },
+  payout: { sf: "dollarsign.circle" },
 }
 
 export type { IconName }
@@ -75,7 +103,7 @@ export function Icon({
 }) {
   const designName = DESIGN_NAME[name]
   if (designName) {
-    const fill = filled && name === "heart" ? (color as string) : "none"
+    const fill = filled && (name === "heart" || name === "star") ? (color as string) : "none"
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <Path d={DESIGN_ICON_PATHS[designName]} fill={fill} stroke={color as string} strokeWidth={strokeWidth ?? 1.75} strokeLinecap="round" strokeLinejoin="round" />
@@ -83,7 +111,7 @@ export function Icon({
     )
   }
   const Fallback = ICONS[name].lucide
-  const lucide = <Fallback size={size} color={color as string} strokeWidth={strokeWidth ?? 2} fill={filled && name === "heart" ? (color as string) : "none"} />
+  const lucide = <Fallback size={size} color={color as string} strokeWidth={strokeWidth ?? 2} fill={filled && (name === "heart" || name === "star") ? (color as string) : "none"} />
   if (Platform.OS !== "ios") return lucide
   const entry = SF[name]
   return (

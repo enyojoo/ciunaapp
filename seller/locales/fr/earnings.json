@@ -166,6 +166,7 @@
   "earnings.payoutTo": "Paiement vers {method}",
   "earnings.col.orderOrPayout": "Commande ou paiement",
   "earnings.statement.period": "Période du relevé",
+  "earnings.statement.pdf": "Enregistrer en PDF",
   "earnings.statement.orders": "Commandes ({count})",
   "earnings.statement.fees": "Frais Ciuna",
   "earnings.statement.adjustments": "Remboursements et ajustements",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "Montant",
   "earnings.payout.statusCol": "Statut",
   "earnings.methods.col.type": "Type",
-  "earnings.item.held": "Retenu tant que le litige est ouvert"
+  "earnings.item.held": "Retenu tant que le litige est ouvert",
+  "earnings.methods.holder": "Doit être au nom de {name}.",
+  "earnings.methods.holder.generic": "Doit être au nom du propriétaire de l'entreprise.",
+  "payoutCode.title": "Confirmez la modification",
+  "payoutCode.body": "Nous envoyons un code par e-mail au propriétaire.",
+  "payoutCode.sent": "Code envoyé à {email}. Il est valable 10 minutes.",
+  "payoutCode.label": "Code reçu par e-mail",
+  "payoutCode.confirm": "Confirmer",
+  "payoutCode.resend": "Envoyer un nouveau code",
+  "payoutCode.note": "Toute modification demande un code envoyé au propriétaire ({email}).",
+  "errors.CODE_REQUIRED": "Saisissez le code reçu par e-mail.",
+  "errors.CODE_INVALID": "Ce code n'est pas correct.",
+  "errors.CODE_EXPIRED": "Ce code n'est plus valable. Demandez-en un nouveau.",
+  "errors.CODE_TOO_SOON": "Un code vient d'être envoyé. Patientez une minute.",
+  "errors.CODE_SEND_FAILED": "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes."
 }

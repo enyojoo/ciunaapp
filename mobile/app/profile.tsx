@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
+import { formatPhone } from "@ciuna/shared"
 import { useNavigation, useRouter } from "expo-router"
 import * as ImagePicker from "expo-image-picker"
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Camera, Image as ImageIcon, Pencil, Trash2 } from "lucide-react-native"
+import { Camera, Image as ImageIcon, Trash2 } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { Avatar } from "@/components/avatar"
 import { Field } from "@/components/field"
 import { GroupCard } from "@/components/row"
@@ -183,7 +185,7 @@ export default function ProfileScreen() {
                 {avatarUploading || avatarRemoving ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <Camera size={14} color={colors.onPrimary} strokeWidth={2.4} />
+                  <Icon name="camera" size={14} color={colors.onPrimary} strokeWidth={2.4} />
                 )}
               </View>
             ) : null}
@@ -238,7 +240,7 @@ export default function ProfileScreen() {
         <Field
           label={t("profile.phone")}
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(v) => setPhone(formatPhone(v))}
           editable={!saving}
           keyboardType="phone-pad"
           placeholder="+7 900 123-45-67"
@@ -329,7 +331,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue} numberOfLines={1}>
+      <Text style={styles.infoValue}>
         {value}
       </Text>
     </View>

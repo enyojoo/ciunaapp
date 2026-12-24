@@ -3,7 +3,8 @@ import { FilterChips } from "@/components/filter-chips"
 import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Search, X } from "lucide-react-native"
+import { Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { AppTextInput } from "@/components/app-text-input"
 import { EmptyState } from "@/components/empty-state"
 import { ExpertDirectoryCard } from "@/components/expert-catalog"
@@ -66,7 +67,7 @@ export default function ExpertsBrowseScreen() {
       backHref="/experts"
     >
       <View style={styles.searchBox}>
-        <Search size={18} color={colors.muted} strokeWidth={2} />
+        <Icon name="search" size={18} color={colors.muted} strokeWidth={2} />
         <AppTextInput
           value={query}
           onChangeText={setQuery}
@@ -78,7 +79,7 @@ export default function ExpertsBrowseScreen() {
         />
         {query ? (
           <Pressable onPress={() => setQuery("")} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.clear", { defaultValue: "Clear" })}>
-            <X size={18} color={colors.muted} strokeWidth={2} />
+            <Icon name="close" size={18} color={colors.muted} strokeWidth={2} />
           </Pressable>
         ) : null}
       </View>
@@ -123,9 +124,9 @@ export default function ExpertsBrowseScreen() {
       ) : error && profiles.length === 0 ? (
         <LoadError onRetry={() => void revalidate()} />
       ) : profiles.length === 0 ? (
-        <EmptyState title={t("hub.expertsEmpty", { defaultValue: "No experts listed yet." })} />
+        <EmptyState glyph="expert" title={t("hub.expertsEmpty", { defaultValue: "No experts listed yet." })} />
       ) : filtered.length === 0 ? (
-        <EmptyState
+        <EmptyState art="search"
           title={t("experts.directory.noMatch", { defaultValue: "No experts match" })}
           body={t("experts.directory.noMatchBody", { defaultValue: "Try another name or category." })}
           actionLabel={t("experts.directory.clear", { defaultValue: "Clear filters" })}

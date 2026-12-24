@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Check, ChevronDown, Users } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import type { CommunityId } from "@ciuna/shared"
 import { PressableScale } from "@/components/ui/pressable-scale"
@@ -38,11 +38,11 @@ export function CommunityPill() {
         hitSlop={6}
         style={styles.pill}
       >
-        <Users size={16} color={colors.text} strokeWidth={2.2} />
-        <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail">
+        <Icon name="users" size={16} color={colors.text} strokeWidth={2.2} />
+        <Text style={styles.label}>
           {community ? name(community) : t("hub.communityLabel", { defaultValue: "Community" })}
         </Text>
-        <ChevronDown size={14} color={colors.muted} strokeWidth={2.4} />
+        <Icon name="down" size={14} color={colors.muted} strokeWidth={2.4} />
       </PressableScale>
       <Sheet open={open} title={t("hub.communityTitle", { defaultValue: "Choose a community" })} onClose={() => setOpen(false)}>
         <Text style={styles.hint}>
@@ -61,7 +61,7 @@ function Row({ label, selected, onPress }: { label: string; selected: boolean; o
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} style={styles.row}>
       <Text style={[styles.rowLabel, selected && styles.rowLabelOn]}>{label}</Text>
-      {selected ? <Check size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
+      {selected ? <Icon name="check" size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
     </Pressable>
   )
 }

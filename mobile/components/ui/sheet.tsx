@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { type ReactNode } from "react"
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -19,6 +20,8 @@ export function Sheet({
   children,
   footer,
   size = "auto",
+  fill,
+  wide,
 }: {
   open: boolean
   title?: string
@@ -26,26 +29,35 @@ export function Sheet({
   children: ReactNode
   footer?: ReactNode
   size?: "auto" | "tall"
+  /** A `tall` sheet whose body takes all the room between the title and the footer and does not scroll itself (an embedded page). */
+  fill?: boolean
+  /** A wider dialog on wide web screens, for forms. */
+  wide?: boolean
 }) {
+  const { t } = useTranslation("app")
   const dialog = useWebCenteredModal()
   return (
-    <WebAwareModal visible={open} onRequestClose={onClose} sheetStyle={[styles.sheet, size === "tall" && styles.tall]}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.shrink}>
-        <SafeAreaView edges={dialog ? [] : ["bottom"]} style={styles.shrink}>
+    <WebAwareModal visible={open} onRequestClose={onClose} wide={wide} sheetStyle={[styles.sheet, size === "tall" && styles.tall]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.shrink, fill && styles.grow]}>
+        <SafeAreaView edges={dialog ? [] : ["bottom"]} style={[styles.shrink, fill && styles.grow]}>
           {dialog ? null : <View style={styles.grabber} />}
           {title ? (
             <View style={styles.head}>
-              <AppText variant="headline" style={styles.title} numberOfLines={2} accessibilityRole="header">
+              <AppText variant="headline" style={styles.title} accessibilityRole="header">
                 {title}
               </AppText>
-              <IconButton label="Close" onPress={onClose} size={36}>
+              <IconButton label={t("a11y.close", { defaultValue: "Close" })} onPress={onClose} size={36}>
                 <Icon name="close" size={16} color={colors.text} />
               </IconButton>
             </View>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" style={styles.shrink} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-            {children}
-          </ScrollView>
+          {fill ? (
+            <View style={[styles.body, styles.grow]}>{children}</View>
+          ) : (
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.shrink} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+              {children}
+            </ScrollView>
+          )}
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -56,6 +68,7 @@ export function Sheet({
 const styles = StyleSheet.create({
   // Lets a long body scroll inside the sheet's max height instead of pushing the footer off screen.
   shrink: { flexShrink: 1, minHeight: 0 },
+  grow: { flex: 1, minHeight: 0 },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet },
   tall: { maxHeight: "92%", height: "92%" },
   grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: colors.border, marginTop: space.sm },

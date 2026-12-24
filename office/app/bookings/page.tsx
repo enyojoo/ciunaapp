@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
+import { OrderAreas } from "@/components/office/order-areas"
 import { EmptyState } from "@/components/office/empty-state"
 import { formatDateTime } from "@/components/merchants/merchant-lib"
 import { cn } from "@/lib/utils"
@@ -21,6 +22,7 @@ import { DetailRow } from "@/components/finance/finance-ui"
 import Link from "next/link"
 import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { usePermissions } from "@/lib/permissions"
+import { t } from "@/lib/i18n"
 
 type ExpertProfileEmbed = { id: string; display_name: string; category: string } | null
 type ExpertServiceEmbed = { id: string; title: string; pricing_type: string } | null
@@ -95,7 +97,7 @@ export default function OfficeBookingsPage() {
       setRows((j.bookings || []) as BookingRow[])
     } catch {
       setRows([])
-      setError("Could not load bookings.")
+      setError(t("Could not load bookings."))
     } finally {
       setLoading(false)
     }
@@ -125,7 +127,7 @@ export default function OfficeBookingsPage() {
     setActionError(null)
     const res = await api(path, jsonBody("PATCH", body))
     if (res.ok) await load()
-    else setActionError(res.code ? res.error : "Could not update the booking. It may be a marketplace order: change it there.")
+    else setActionError(res.code ? res.error : t("Could not update the booking. It may be a marketplace order: change it there."))
     setUpdatingId(null)
   }
   const patchStatus = (id: string, status: string, message?: string) =>
@@ -139,9 +141,13 @@ export default function OfficeBookingsPage() {
 
   const expertNameOf = (r: BookingRow) => r.expert_profiles?.display_name ?? profileNameById.get(r.expert_profile_id) ?? r.expert_profile_id
   const serviceOf = (r: BookingRow) => r.expert_services?.title ?? (r.expert_service_id ? r.expert_service_id.slice(0, 8) : "—")
+  const pricingOf = (r: BookingRow) => {
+    const v = r.pricing_type_snapshot || r.expert_services?.pricing_type
+    return v ? t(`${v}##pricing`) : "—"
+  }
   const statusPill = (status: string) => (
     <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_STYLE[status] ?? "bg-neutral-surface text-neutral-text")}>
-      {cap(status.replace(/_/g, " "))}
+      {t(`${cap(status.replace(/_/g, " "))}##booking`)}
     </span>
   )
 
@@ -149,20 +155,21 @@ export default function OfficeBookingsPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Expert bookings"
-          description="Bookings customers made with experts. Change a status here to confirm, complete or cancel a booking."
-          actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>Refresh</Button>}
+          title={t("Expert bookings")}
+          description={t("Bookings customers made with experts. Change a status here to confirm, complete or cancel a booking.")}
+          actions={<Button variant="outline" onClick={() => void load()} disabled={loading}>{t("Refresh")}</Button>}
         />
+        <OrderAreas current="bookings" />
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="ex-filter-profile" className="text-xs text-muted-foreground">Expert</Label>
+            <Label htmlFor="ex-filter-profile" className="text-xs text-muted-foreground">{t("Expert")}</Label>
             <Select value={filterProfileId || "__all__"} onValueChange={(v) => setFilterProfileId(v === "__all__" ? "" : v)}>
               <SelectTrigger id="ex-filter-profile" className="w-full min-w-[220px] sm:w-[240px]">
-                <SelectValue placeholder="All experts" />
+                <SelectValue placeholder={t("All experts")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All experts</SelectItem>
+                <SelectItem value="__all__">{t("All experts")}</SelectItem>
                 {profiles.map((p) => (
                   <SelectItem key={p.id} value={p.id}>{p.display_name}</SelectItem>
                 ))}
@@ -170,58 +177,58 @@ export default function OfficeBookingsPage() {
             </Select>
           </div>
           {filterProfileId ? (
-            <Button variant="ghost" onClick={() => setFilterProfileId("")}>Clear</Button>
+            <Button variant="ghost" onClick={() => setFilterProfileId("")}>{t("Clear")}</Button>
           ) : null}
         </div>
 
         {error ? (
           <p className="flex flex-wrap items-center gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{error}</span>
-            <Button variant="outline" size="sm" onClick={() => void load()}>Retry</Button>
+            <Button variant="outline" size="sm" onClick={() => void load()}>{t("Retry")}</Button>
           </p>
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
           <div className="border-b px-4 py-3">
-            <h2 className="text-base font-semibold">Bookings</h2>
-            <p className="text-sm text-muted-foreground">Open a booking to change its status. An edited message is saved together with that change.</p>
+            <h2 className="text-base font-semibold">{t("Bookings")}</h2>
+            <p className="text-sm text-muted-foreground">{t("Open a booking to change its status. An edited message is saved together with that change.")}</p>
           </div>
           {loading ? (
-            <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading bookings">
+            <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading bookings")}>
               {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
             </div>
           ) : rows.length === 0 ? (
             <EmptyState
               icon={CalendarX}
-              title={filterProfileId ? "No bookings for this expert" : "No expert bookings yet"}
-              hint={filterProfileId ? "Clear the filter to see every booking." : "Bookings appear here as customers book experts."}
-              action={filterProfileId ? <Button variant="outline" onClick={() => setFilterProfileId("")}>Clear filter</Button> : undefined}
+              title={filterProfileId ? t("No bookings for this expert") : t("No expert bookings yet")}
+              hint={filterProfileId ? t("Clear the filter to see every booking.") : t("Bookings appear here as customers book experts.")}
+              action={filterProfileId ? <Button variant="outline" onClick={() => setFilterProfileId("")}>{t("Clear filter")}</Button> : undefined}
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Created</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead>Expert</TableHead>
-                  <TableHead>Service</TableHead>
-                  <TableHead>Slot</TableHead>
-                  <TableHead>Pricing</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Message</TableHead>
+                  <TableHead>{t("Created")}</TableHead>
+                  <TableHead>{t("User")}</TableHead>
+                  <TableHead>{t("Expert")}</TableHead>
+                  <TableHead>{t("Service")}</TableHead>
+                  <TableHead>{t("Slot")}</TableHead>
+                  <TableHead>{t("Pricing")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
+                  <TableHead>{t("Message")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
                   <RecordRow key={r.id} onOpen={() => { setDraft(r.message ?? ""); setActionError(null); setOpenId(r.id) }}>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(r.created_at)}</TableCell>
-                    <TableCell className="max-w-[120px] truncate font-mono text-xs" title={r.user_id}>{r.user_id}</TableCell>
-                    <TableCell className="max-w-[160px] truncate" title={expertNameOf(r)}>{expertNameOf(r)}</TableCell>
-                    <TableCell className="max-w-[160px] truncate" title={serviceOf(r)}>{serviceOf(r)}</TableCell>
+                    <TableCell className="max-w-[120px] min-w-0 break-words font-mono text-xs" title={r.user_id}>{r.user_id}</TableCell>
+                    <TableCell className="max-w-[160px] min-w-0 break-words" title={expertNameOf(r)}>{expertNameOf(r)}</TableCell>
+                    <TableCell className="max-w-[160px] min-w-0 break-words" title={serviceOf(r)}>{serviceOf(r)}</TableCell>
                     <TableCell className="min-w-[220px] text-xs text-muted-foreground">{displaySlot(r)}</TableCell>
-                    <TableCell className="capitalize">{r.pricing_type_snapshot || r.expert_services?.pricing_type || "—"}</TableCell>
+                    <TableCell className="capitalize">{pricingOf(r)}</TableCell>
                     <TableCell>{statusPill(r.status)}</TableCell>
-                    <TableCell className="max-w-[200px] truncate text-muted-foreground" title={r.message ?? undefined}>{r.message || "—"}</TableCell>
+                    <TableCell className="max-w-[200px] min-w-0 break-words text-muted-foreground" title={r.message ?? undefined}>{r.message || "—"}</TableCell>
                   </RecordRow>
                 ))}
               </TableBody>
@@ -232,26 +239,26 @@ export default function OfficeBookingsPage() {
       <Sheet
         open={Boolean(current)}
         onOpenChange={(o) => { if (!o) setOpenId(null) }}
-        title={shown ? `Booking with ${expertNameOf(shown)}` : "Booking"}
+        title={shown ? t("Booking with {name}", { name: expertNameOf(shown) }) : t("Booking")}
         description={shown ? formatDateTime(shown.created_at) : undefined}
         footer={shown ? (
           orderIdOf(shown) ? (
             <>
-              <Button asChild variant="outline" className="mr-auto"><Link href={`/marketplace?order=${orderIdOf(shown)}`}>Open order</Link></Button>
+              <Button asChild variant="outline" className="mr-auto"><Link href={`/marketplace?order=${orderIdOf(shown)}`}>{t("Open order")}</Link></Button>
               {can("orders.manage") && shown.status !== "completed" && shown.status !== "cancelled" ? (
                 <>
-                  <Button variant="outline" disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "in_progress" })}>Mark in progress</Button>
-                  <Button disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "completed" })}>Mark completed</Button>
+                  <Button variant="outline" disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "in_progress" })}>{t("Mark in progress")}</Button>
+                  <Button disabled={updatingId === shown.id} onClick={() => void patch(shown.id, `/api/admin/marketplace/orders/${orderIdOf(shown)}/booking`, { status: "completed" })}>{t("Mark completed")}</Button>
                 </>
               ) : null}
             </>
           ) : can("experts.manage") ? (
             <>
-              <Label htmlFor="booking-status" className="mr-auto text-sm text-muted-foreground">Change status</Label>
+              <Label htmlFor="booking-status" className="mr-auto text-sm text-muted-foreground">{t("Change status")}</Label>
               <Select value={shown.status} disabled={updatingId === shown.id} onValueChange={(v) => void patchStatus(shown.id, v, draft)}>
-                <SelectTrigger id="booking-status" className="w-[160px]" aria-label={`Status for the booking with ${expertNameOf(shown)}`}><SelectValue /></SelectTrigger>
+                <SelectTrigger id="booking-status" className="w-[160px]" aria-label={t("Status for the booking with {name}", { name: expertNameOf(shown) })}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {STATUS_OPTIONS.map((st) => <SelectItem key={st} value={st}>{cap(st)}</SelectItem>)}
+                  {STATUS_OPTIONS.map((st) => <SelectItem key={st} value={st}>{t(`${cap(st)}##booking`)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </>
@@ -261,22 +268,22 @@ export default function OfficeBookingsPage() {
         {shown && (
           <div className="space-y-4">
             {actionError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{actionError}</p> : null}
-            {orderIdOf(shown) ? <p className="rounded-md bg-neutral-surface px-3 py-2 text-sm text-neutral-text">Paid through the marketplace. Rescheduling, cancelling and refunds are on the order.</p> : null}
+            {orderIdOf(shown) ? <p className="rounded-md bg-neutral-surface px-3 py-2 text-sm text-neutral-text">{t("Paid through the marketplace. Rescheduling, cancelling and refunds are on the order.")}</p> : null}
             <dl className="divide-y">
-              <DetailRow label="Status">{statusPill(shown.status)}</DetailRow>
-              <DetailRow label="User"><span className="break-all font-mono text-xs">{shown.user_id}</span></DetailRow>
-              <DetailRow label="Expert">{expertNameOf(shown)}</DetailRow>
-              <DetailRow label="Service">{serviceOf(shown)}</DetailRow>
-              <DetailRow label="Slot">{displaySlot(shown)}</DetailRow>
-              <DetailRow label="Pricing"><span className="capitalize">{shown.pricing_type_snapshot || shown.expert_services?.pricing_type || "—"}</span></DetailRow>
+              <DetailRow label={t("Status")}>{statusPill(shown.status)}</DetailRow>
+              <DetailRow label={t("User")}><span className="break-all font-mono text-xs">{shown.user_id}</span></DetailRow>
+              <DetailRow label={t("Expert")}>{expertNameOf(shown)}</DetailRow>
+              <DetailRow label={t("Service")}>{serviceOf(shown)}</DetailRow>
+              <DetailRow label={t("Slot")}>{displaySlot(shown)}</DetailRow>
+              <DetailRow label={t("Pricing")}><span className="capitalize">{pricingOf(shown)}</span></DetailRow>
             </dl>
             {orderIdOf(shown) ? (
-              shown.message ? <dl><DetailRow label="Message"><span className="whitespace-pre-wrap">{shown.message}</span></DetailRow></dl> : null
+              shown.message ? <dl><DetailRow label={t("Message")}><span className="whitespace-pre-wrap">{shown.message}</span></DetailRow></dl> : null
             ) : (
               <div className="space-y-1.5">
-                <Label htmlFor="booking-message">Message</Label>
+                <Label htmlFor="booking-message">{t("Message")}</Label>
                 <Textarea id="booking-message" rows={4} value={draft} disabled={updatingId === shown.id || !can("experts.manage")} onChange={(e) => setDraft(e.target.value)} />
-                <p className="text-xs text-muted-foreground">Saved together with the next status change.</p>
+                <p className="text-xs text-muted-foreground">{t("Saved together with the next status change.")}</p>
               </div>
             )}
           </div>

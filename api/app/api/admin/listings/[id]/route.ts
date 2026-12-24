@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { isUuid } from "@/lib/merchant/office"
 import { adminDirectory, listingView, loadSla, selectListings } from "@/lib/merchant/office-data"
+import { listingChecks } from "@/lib/office/listing-checks"
 
 export const dynamic = "force-dynamic"
 
@@ -15,5 +16,5 @@ export const GET = adminRoute("listings.review", async (_req, admin, params) => 
   check(res.error)
   assert(res.data, "LISTING_NOT_FOUND", 404)
   const dir = await adminDirectory(db, [res.data.review_assigned_to])
-  return { listing: listingView(res.data, "review_assigned_to" in res.data, sla, admin.id, dir) }
+  return { listing: listingView(res.data, "review_assigned_to" in res.data, sla, admin.id, dir), checks: await listingChecks(db, res.data) }
 })

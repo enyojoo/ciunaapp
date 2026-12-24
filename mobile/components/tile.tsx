@@ -91,11 +91,11 @@ export function Tile({
           lineIcon ? <DesignIcon name={lineIcon} size={30} color={tint.fg} strokeWidth={1.6} /> : <Icon size={30} color={tint.fg} strokeWidth={1.6} />
         )}
       </View>
-      <Text style={styles.title} numberOfLines={2}>
+      <Text style={styles.title}>
         {title}
       </Text>
       {description ? (
-        <Text style={styles.desc} numberOfLines={2}>
+        <Text style={styles.desc}>
           {description}
         </Text>
       ) : null}

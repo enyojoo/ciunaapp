@@ -203,5 +203,9 @@
   "orders.toast.out_for_delivery": "Order {id} is out for delivery",
   "orders.outForDelivery": "Out for delivery",
   "pickup.col.point": "Pickup point",
-  "pickup.col.hours": "Hours"
+  "pickup.col.hours": "Hours",
+  "pickup.hold.label": "Keep ready orders for",
+  "pickup.hold.hint": "Customers see the date to collect by.",
+  "pickup.hold.none": "No stated limit",
+  "pickup.hold.days": "Days: {n}"
 }

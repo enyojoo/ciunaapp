@@ -129,9 +129,11 @@ export function OrderDetail({ id, embedded, sheet, onChanged }: { id: string; em
     <Group title={t("orders.timeline")}>
       {events.length === 0 ? <Row title={<span className="font-medium text-ink-2">{t("orders.timeline.empty")}</span>} /> : (
         <ol className="space-y-3 px-4 py-3.5">
-          {events.map((ev) => (
-            <li key={ev.id} className="flex gap-3">
-              <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-ink" />
+          {events.map((ev, i) => (
+            // The design's timeline: what happened is green, the latest step has a halo, and a line joins them.
+            <li key={ev.id} className="relative flex gap-3">
+              {i < events.length - 1 ? <span aria-hidden className="absolute -bottom-3 left-[5px] top-5 w-0.5 bg-success-surface" /> : null}
+              <span aria-hidden className={`mt-1.5 size-3 shrink-0 rounded-full bg-success ${i === events.length - 1 ? "ring-4 ring-primary-tint" : ""}`} />
               <div className="min-w-0">
                 <p className="text-[15px] text-ink">{eventText(ev)}</p>
                 <p className="text-[13px] text-ink-2"><time dateTime={ev.created_at}>{format(new Date(ev.created_at), "PPp", { locale: dl })}</time></p>

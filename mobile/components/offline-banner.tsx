@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native"
-import { WifiOff } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useOffline } from "@/lib/network-status"
@@ -14,7 +14,7 @@ export function OfflineBanner() {
   return (
     <View pointerEvents="none" style={[styles.wrap, { bottom: insets.bottom + 88 }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <View style={styles.pill}>
-        <WifiOff size={14} color={colors.warningText} strokeWidth={2.2} />
+        <Icon name="offline" size={14} color={colors.warningText} strokeWidth={2.2} />
         <Text style={styles.text}>{t("offline.banner", { defaultValue: "You are offline. Showing saved data." })}</Text>
       </View>
     </View>

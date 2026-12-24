@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
-import { Clock, MapPin } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { formatSlotTime, zonesDiffer, type MarketplaceOrder, type PickupStage } from "@ciuna/shared"
 import { MapsLink } from "@/components/pickup-point-picker"
@@ -37,13 +37,13 @@ export function PickupCodeCard({ order, stage }: { order: MarketplaceOrder; stag
       {place ? <Text style={styles.place}>{place}</Text> : null}
       {address ? (
         <View style={styles.line}>
-          <MapPin size={16} color={colors.muted} strokeWidth={2} />
+          <Icon name="pin" size={16} color={colors.muted} strokeWidth={2} />
           <Text style={styles.lineText}>{address}</Text>
         </View>
       ) : null}
       {start ? (
         <View style={styles.line}>
-          <Clock size={16} color={colors.muted} strokeWidth={2} />
+          <Icon name="clock" size={16} color={colors.muted} strokeWidth={2} />
           <View style={styles.lineBody}>
             <Text style={styles.lineText}>{pickupSlotLine(start, end, zone || device, locale, t)}</Text>
             {differs ? (
@@ -59,11 +59,17 @@ export function PickupCodeCard({ order, stage }: { order: MarketplaceOrder; stag
         </View>
       ) : snap.pickupHours ? (
         <View style={styles.line}>
-          <Clock size={16} color={colors.muted} strokeWidth={2} />
+          <Icon name="clock" size={16} color={colors.muted} strokeWidth={2} />
           <Text style={styles.lineText}>{snap.pickupHours}</Text>
         </View>
       ) : null}
       {address ? <MapsLink address={address} /> : null}
+
+      {stage === "ready" && order.collectUntil ? (
+        <Text style={styles.until}>
+          {t("marketplace.pickupCard.collectBy", { date: new Date(order.collectUntil).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }), defaultValue: "Collect by {{date}}" })}
+        </Text>
+      ) : null}
 
       {code ? (
         <View style={styles.codeBlock}>
@@ -100,6 +106,7 @@ const styles = StyleSheet.create({
   lineBody: { flex: 1, minWidth: 0, gap: 2 },
   lineText: { flex: 1, fontSize: typeSize.body, lineHeight: 21, color: colors.text },
   meta: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted },
+  until: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
   codeBlock: { alignItems: "center", gap: 6, paddingTop: 12, marginTop: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   code: { flexDirection: "row", gap: 10, justifyContent: "center", marginBottom: 6 },
   digitBox: { width: 60, height: 76, alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 1, borderColor: colors.inputEdge, backgroundColor: colors.paper },

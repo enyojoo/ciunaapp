@@ -1,5 +1,5 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
-import { ExternalLink } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { DELIVERY_WINDOW_HOURS, safeTrackingUrl, type DeliveryRequestStage, type MarketplaceOrder } from "@ciuna/shared"
 import { formatMoney } from "@/lib/money"
@@ -50,7 +50,7 @@ export function DeliveryRequestCard({ order, stage }: { order: MarketplaceOrder;
           {track ? (
             <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(track)} style={styles.track} hitSlop={4}>
               <Text style={styles.trackText}>{t("marketplace.deliveryCard.track", { defaultValue: "Track delivery" })}</Text>
-              <ExternalLink size={16} color={colors.primaryText} strokeWidth={2.2} />
+              <Icon name="external" size={16} color={colors.primaryText} strokeWidth={2.2} />
             </Pressable>
           ) : null}
         </View>

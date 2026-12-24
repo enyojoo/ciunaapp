@@ -84,7 +84,7 @@ export function TeamSection() {
             {members.map((m) => (
               <TableRow key={m.user_id} onOpen={() => sheet.open(m.user_id)}>
                 <td className={cn(td, "whitespace-nowrap")}><span className="flex items-center gap-3"><Avatar name={nameOf(m)} size={32} /><RecordLink href={`/settings?tab=team&open=${m.user_id}`} onOpen={() => sheet.open(m.user_id)}>{`${nameOf(m)}${youMark(m)}`}</RecordLink></span></td>
-                <td className={cn(td, "w-full max-w-0 text-ink-2")}><p className="truncate">{m.users?.email}</p></td>
+                <td className={cn(td, "w-full max-w-0 text-ink-2")}><p className="min-w-0 break-words">{m.users?.email}</p></td>
                 <td className={cn(td, "whitespace-nowrap")}>{t(`role.${m.role}`)}</td>
                 <td className={cn(td, "whitespace-nowrap")}><StatusBadge status="live" label={t("team.activeBadge")} /></td>
               </TableRow>
@@ -92,7 +92,7 @@ export function TeamSection() {
             {invites.map((i) => (
               <TableRow key={i.id} onOpen={() => sheet.open(i.id)}>
                 <td className={cn(td, "whitespace-nowrap")}><span className="flex items-center gap-3"><Avatar name={i.email} size={32} /><RecordLink href={`/settings?tab=team&open=${i.id}`} onOpen={() => sheet.open(i.id)}>{t("team.invited")}</RecordLink></span></td>
-                <td className={cn(td, "w-full max-w-0 text-ink-2")}><p className="truncate">{i.email}</p></td>
+                <td className={cn(td, "w-full max-w-0 text-ink-2")}><p className="min-w-0 break-words">{i.email}</p></td>
                 <td className={cn(td, "whitespace-nowrap")}>{t(`role.${i.role}`)}</td>
                 <td className={cn(td, "whitespace-nowrap")}><StatusBadge status="pending" label={t("team.pendingBadge")} /></td>
               </TableRow>

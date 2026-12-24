@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePermissions } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** The section chips of the OfficeRatesFees and OfficeLimits cards. Each opens its own page and shows only to roles that can open it. */
 const SECTIONS = [
@@ -15,7 +16,7 @@ const SECTIONS = [
 export function RatesFeesTabs({ current }: { current: "/rates" | "/fees" | "/limits" }) {
   const { can } = usePermissions()
   return (
-    <nav aria-label="Rates and fees sections" className="flex flex-wrap gap-2">
+    <nav aria-label={t("Rates and fees sections")} className="flex flex-wrap gap-2">
       {SECTIONS.filter((s) => s.href === current || can(s.permission)).map((s) => (
         <Link
           key={s.href}
@@ -26,7 +27,7 @@ export function RatesFeesTabs({ current }: { current: "/rates" | "/fees" | "/lim
             s.href === current ? "border-ink bg-ink text-white" : "border-border bg-card text-foreground hover:bg-muted",
           )}
         >
-          {s.label}
+          {t(s.label)}
         </Link>
       ))}
     </nav>

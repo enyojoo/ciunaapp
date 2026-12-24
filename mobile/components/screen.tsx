@@ -1,8 +1,9 @@
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
-import { type ReactNode, type Ref } from "react"
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, type ViewStyle } from "react-native"
-import { SafeAreaView, type Edge } from "react-native-safe-area-context"
+import { useState, type ReactNode, type Ref } from "react"
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from "react-native"
+import { SafeAreaView, useSafeAreaInsets, type Edge } from "react-native-safe-area-context"
 import { useOptionalResponsiveLayout } from "@/lib/responsive-layout"
+import { AppText } from "@/components/ui/app-text"
 import { useTabContentPadding } from "@/lib/use-tab-content-padding"
 import { colors } from "@/lib/theme"
 
@@ -43,6 +44,8 @@ export function ScreenScroll({
   /** Pass `["left", "right"]` on a screen rendered under a native header (`headerShown: true`) — the header already owns the top safe area, so the default `"top"` edge would double it up. */
   edges,
   scrollRef,
+  collapsingTitle,
+  onScrollY,
 }: {
   children: ReactNode
   keyboard?: boolean
@@ -50,11 +53,26 @@ export function ScreenScroll({
   edges?: Edge[]
   /** Lets a screen scroll itself, for example a sticky Book bar that jumps to the services. */
   scrollRef?: Ref<ScrollView>
+  /** Root screens with a large title: the compact title to pin at the top once the large one has scrolled away. */
+  collapsingTitle?: string
+  /** Lets a screen react to scrolling, for example a header that turns solid over a cover photo. */
+  onScrollY?: (y: number) => void
 }) {
+  const [collapsed, setCollapsed] = useState(false)
   const tabContentPadding = useTabContentPadding()
   return (
     <Screen keyboard={keyboard} edges={edges}>
       <ScrollView
+        onScroll={
+          collapsingTitle || onScrollY
+            ? (e) => {
+                const y = e.nativeEvent.contentOffset.y
+                if (collapsingTitle) setCollapsed(y > COLLAPSE_AT)
+                onScrollY?.(y)
+              }
+            : undefined
+        }
+        scrollEventThrottle={16}
         ref={scrollRef}
         style={styles.flex}
         keyboardShouldPersistTaps="handled"
@@ -64,11 +82,27 @@ export function ScreenScroll({
       >
         {children}
       </ScrollView>
+      {collapsingTitle && collapsed ? <CompactTitle title={collapsingTitle} /> : null}
     </Screen>
   )
 }
 
+const COLLAPSE_AT = 44
+
+/** Laid over the top of the screen, so showing it never moves the content under it. */
+function CompactTitle({ title }: { title: string }) {
+  const insets = useSafeAreaInsets()
+  const layout = useOptionalResponsiveLayout()
+  const top = layout?.showSidebarShell ? 0 : insets.top
+  return (
+    <View style={[styles.compact, { paddingTop: top, height: top + 48 }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <AppText variant="headline">{title}</AppText>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
+  compact: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   screen: { flex: 1, minHeight: 0, backgroundColor: colors.paper },
   padded: { paddingHorizontal: 24 },
   flex: { flex: 1, minHeight: 0 },

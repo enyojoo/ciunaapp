@@ -20,6 +20,7 @@
   "onb.languages.hint": "Choose at least one. You write your listings in these languages.",
   "onb.invite": "You are invited to join {name}",
   "onb.invite.accept": "Join",
+  "onb.invite.link": "You opened an invite link",
   "setup.title": "Set up and verify",
   "setup.subtitle": "Complete these steps. Ciuna reviews your business before you go live.",
   "setup.done": "Done",

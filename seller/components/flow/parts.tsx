@@ -134,7 +134,7 @@ export function SelectField({ label, value, options, onChange, hint, disabled, f
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold leading-[18px] text-ink">{label}</label>
       <div className={cn("relative flex h-12 items-center gap-2 rounded-[14px] border border-input-edge bg-white px-3.5 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary-tint", disabled && "bg-neutral-surface")}>
         {flag ? <Flag code={value} size={20} /> : null}
-        <span className="min-w-0 flex-1 truncate text-base text-ink">{current?.label ?? value}</span>
+        <span className="min-w-0 flex-1 break-words text-base text-ink">{current?.label ?? value}</span>
         <Icon name="down" size={16} className="text-ink-2" />
         <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed">
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

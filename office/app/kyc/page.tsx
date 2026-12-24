@@ -1,5 +1,6 @@
 "use client"
 
+import { StatusBadge as ToneBadge } from "@/components/ui/status-badge"
 import { useState, useEffect } from "react"
 import { Search, Check, X, ShieldCheck, ArrowLeft, CreditCard, FileText } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
@@ -19,6 +20,10 @@ import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { intlLocale, t } from "@/lib/i18n"
+import { localCountryName } from "@/lib/country-service"
+import { OwnerCell, ownerLabel, type Owner } from "@/components/office/owner-cell"
+import { InternalNotes } from "@/components/office/internal-notes"
 
 interface UserKYCData {
   userId: string
@@ -28,22 +33,11 @@ interface UserKYCData {
   addressSubmission: KYCSubmission | null
 }
 
-const STATUS_LABEL: Record<string, string> = { pending: "Pending", in_review: "In review", approved: "Approved", rejected: "Rejected" }
-const STATUS_ICON: Record<string, typeof Check | undefined> = { approved: Check, rejected: X }
+const STATUS_LABEL: Record<string, string> = { pending: "Pending##kyc", in_review: "In review##kyc", approved: "Approved##kyc", rejected: "Rejected##kyc" }
 
 function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "approved" ? "bg-success-surface text-success-text"
-    : status === "in_review" ? "bg-warning-surface text-warning-text"
-    : status === "rejected" ? "bg-destructive-surface text-destructive-text"
-    : "bg-neutral-surface text-neutral-text"
-  const Icon = STATUS_ICON[status]
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
-      {Icon ? <Icon className="size-3" aria-hidden /> : null}
-      {STATUS_LABEL[status] ?? status.replace(/_/g, " ")}
-    </span>
-  )
+  const tone = status === "approved" ? "success" : status === "in_review" ? "warning" : status === "rejected" ? "destructive" : "neutral"
+  return <ToneBadge tone={tone}>{t(STATUS_LABEL[status] ?? status.replace(/_/g, " "))}</ToneBadge>
 }
 
 /** Reasons the customer reads exactly as written. "Own words" keeps the free text. */
@@ -72,17 +66,17 @@ function DocumentTile({ icon: Icon, label, url, onOpen }: { icon: typeof FileTex
       <span>{label}</span>
     </>
   )
-  if (!url) return <div className={cn(cls, "text-muted-foreground")}>{body}<span>Not submitted</span></div>
+  if (!url) return <div className={cn(cls, "text-muted-foreground")}>{body}<span>{t("Not submitted")}</span></div>
   return (
     <button type="button" onClick={() => onOpen(url)} className={cn(cls, "outline-none hover:bg-neutral-surface focus-visible:ring-2 focus-visible:ring-ring")}>
       {body}
-      <span className="font-semibold text-primary-text">View document</span>
+      <span className="font-semibold text-primary-text">{t("View document")}</span>
     </button>
   )
 }
 
 function StatusCell({ submission }: { submission: KYCSubmission | null }) {
-  return submission ? <StatusBadge status={submission.status} /> : <span className="text-muted-foreground">Not submitted</span>
+  return submission ? <StatusBadge status={submission.status} /> : <span className="text-muted-foreground">{t("Not submitted")}</span>
 }
 
 export default function OfficeKYCPage() {
@@ -100,6 +94,9 @@ export default function OfficeKYCPage() {
   const [ownReason, setOwnReason] = useState("")
   const [updating, setUpdating] = useState(false)
   const [sendCheck, setSendCheck] = useState<Map<string, boolean>>(new Map())
+  const [claims, setClaims] = useState<Record<string, Owner>>({})
+  const [claimsOn, setClaimsOn] = useState(false)
+  const [claimError, setClaimError] = useState<string | null>(null)
   const { can } = usePermissions()
   const canManage = can("users.manage")
   const countryName = useCountryName()
@@ -124,6 +121,8 @@ export default function OfficeKYCPage() {
         const data = await response.json()
         const allSubmissions = data.submissions || []
         setSubmissions(allSubmissions)
+        setClaims(data.claims && !Array.isArray(data.claims) ? data.claims : {})
+        setClaimsOn(data.claimsAvailable === true)
         setSendCheck(new Map((data.bitbanker || []).map((b: any) => [b.user_id, Boolean(b.is_verified_for_sbp)])))
         
         // Group submissions by user and fetch user data
@@ -167,11 +166,11 @@ export default function OfficeKYCPage() {
         setUserKycData(userMap)
         setLoadError(null)
       } else {
-        setLoadError("Could not load KYC submissions.")
+        setLoadError(t("Could not load KYC submissions."))
       }
     } catch (error) {
       console.error("Error loading submissions:", error)
-      setLoadError("Could not load KYC submissions.")
+      setLoadError(t("Could not load KYC submissions."))
     } finally {
       setLoading(false)
     }
@@ -193,11 +192,12 @@ export default function OfficeKYCPage() {
         setOwnReason("")
       } else {
         const error = await response.json().catch(() => ({}))
-        setReviewError(error.error || "Failed to update submission")
+        setReviewError(error.errorCode === "CLAIMED_BY_OTHER" ? t("Someone else claimed this first. The list was refreshed.") : error.error || t("Failed to update submission"))
+        await loadSubmissions()
       }
     } catch (error) {
       console.error("Error updating submission:", error)
-      setReviewError("Failed to update submission")
+      setReviewError(t("Failed to update submission"))
     } finally {
       setUpdating(false)
     }
@@ -216,11 +216,11 @@ export default function OfficeKYCPage() {
         const { url } = await response.json()
         window.open(url, "_blank")
       } else {
-        setDocError("Failed to access document. Please try again.")
+        setDocError(t("Failed to access document. Please try again."))
       }
     } catch (error) {
       console.error("Error fetching signed URL:", error)
-      setDocError("Failed to access document. Please try again.")
+      setDocError(t("Failed to access document. Please try again."))
     }
   }
 
@@ -232,6 +232,7 @@ export default function OfficeKYCPage() {
     setOwnReason("")
     setReviewError(null)
     setDocError(null)
+    setClaimError(null)
     setOpenUserId(userId)
   }
 
@@ -262,101 +263,120 @@ export default function OfficeKYCPage() {
     const position = current ? waiting.findIndex((w) => w.id === current.id) : -1
     const rejection = reason === "own" ? ownReason.trim() : reason === null ? "" : REASONS[type][reason]!
     const bitbanker = sendCheck.get(openRecord.userId)
+    const claim = claims[openRecord.userId] ?? null
     const facts: Array<[string, React.ReactNode]> = []
-    if (identity?.country_code) facts.push(["Country", <Country key="c" code={identity.country_code} name={countryName(identity.country_code)} />])
-    if (identity?.id_type) facts.push(["ID type", getIdTypeLabel(identity.id_type)])
-    if (identity?.full_name) facts.push(["Name on document", identity.full_name])
-    if (identity?.date_of_birth) facts.push(["Date of birth", new Date(identity.date_of_birth).toLocaleDateString()])
-    if (address?.document_type) facts.push(["Address proof", sentence(address.document_type)])
-    if (address?.address) facts.push(["Address", address.address])
+    if (identity?.country_code) facts.push([t("Country"), <Country key="c" code={identity.country_code} name={localCountryName(identity.country_code, countryName(identity.country_code))} />])
+    if (identity?.id_type) facts.push([t("ID type"), t(getIdTypeLabel(identity.id_type))])
+    if (identity?.full_name) facts.push([t("Name on document"), identity.full_name])
+    if (identity?.date_of_birth) facts.push([t("Date of birth"), new Date(identity.date_of_birth).toLocaleDateString(intlLocale())])
+    if (address?.document_type) facts.push([t("Address proof"), t(sentence(address.document_type))])
+    if (address?.address) facts.push([t("Address"), address.address])
     return (
       <OfficeDashboardLayout>
         <div className="space-y-4">
           <PageHeader
-            title="KYC review"
+            title={t("KYC review")}
             description={[
               openRecord.name || openRecord.email || openRecord.userId,
               openRecord.name ? openRecord.email : null,
-              current ? `submitted ${ago(current.created_at)} ago` : null,
-              position >= 0 ? `queue position ${position + 1} of ${waiting.length}` : null,
+              current ? t("submitted {age} ago", { age: ago(current.created_at) }) : null,
+              position >= 0 ? t("queue position {position} of {total}", { position: position + 1, total: waiting.length }) : null,
+              claim ? (claim.mine ? t("claimed by you") : t("claimed by {name}", { name: ownerLabel(claim) })) : null,
             ].filter(Boolean).join(" · ")}
             actions={
               <>
                 {current ? <StatusBadge status={current.status} /> : null}
+                {claimsOn && (isOpen(identity) || isOpen(address)) ? (
+                  <OwnerCell owner={claim} claimUrl={`/api/admin/kyc/claim?user=${encodeURIComponent(openRecord.userId)}`} canClaim={canManage} onChanged={() => { setClaimError(null); void loadSubmissions() }} onError={setClaimError} />
+                ) : null}
                 <Button variant="outline" onClick={() => setOpenUserId(null)}>
                   <ArrowLeft aria-hidden />
-                  All submissions
+                  {t("All submissions")}
                 </Button>
               </>
             }
           />
           {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
+          {claimError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{claimError}</p>}
           <Split>
-            <Panel title="Documents">
+            <Panel title={t("Documents")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <DocumentTile icon={CreditCard} label={identity?.id_type ? getIdTypeLabel(identity.id_type) : "Identity document"} url={identity?.id_document_url} onOpen={openDocument} />
-                <DocumentTile icon={FileText} label="Address proof" url={address?.address_document_url} onOpen={openDocument} />
+                <DocumentTile icon={CreditCard} label={t(identity?.id_type ? getIdTypeLabel(identity.id_type) : "Identity document")} url={identity?.id_document_url} onOpen={openDocument} />
+                <DocumentTile icon={FileText} label={t("Address proof")} url={address?.address_document_url} onOpen={openDocument} />
               </div>
               {facts.length ? <Rows>{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}</Rows> : null}
               <Rows>
-                <Row label="Identity">{identity ? <StatusBadge status={identity.status} /> : <span className="text-muted-foreground">Not submitted</span>}</Row>
-                <Row label="Address">{address ? <StatusBadge status={address.status} /> : <span className="text-muted-foreground">Not submitted</span>}</Row>
+                <Row label={t("Identity")}>{identity ? <StatusBadge status={identity.status} /> : <span className="text-muted-foreground">{t("Not submitted")}</span>}</Row>
+                <Row label={t("Address")}>{address ? <StatusBadge status={address.status} /> : <span className="text-muted-foreground">{t("Not submitted")}</span>}</Row>
               </Rows>
               {bitbanker !== undefined ? (
                 <div>
-                  <GroupTitle>Automated checks</GroupTitle>
+                  <GroupTitle>{t("Automated checks")}</GroupTitle>
                   <Rows>
-                    <Row label="Send verification" meta="Bitbanker"><StatusBadge status={bitbanker ? "approved" : "pending"} /></Row>
+                    <Row label={t("Send verification")} meta="Bitbanker"><StatusBadge status={bitbanker ? "approved" : "pending"} /></Row>
                   </Rows>
                 </div>
               ) : null}
             </Panel>
 
-            <Panel title="Decision">
+            <Panel title={t("Decision")}>
               {isOpen(identity) && isOpen(address) ? (
-                <Chips label="Submission to decide" value={type} onChange={(v) => { setPickedType(v); setReason(null); setReviewError(null) }} items={[{ value: "identity", label: "Identity" }, { value: "address", label: "Address" }]} />
+                <Chips label={t("Submission to decide")} value={type} onChange={(v) => { setPickedType(v); setReason(null); setReviewError(null) }} items={[{ value: "identity", label: t("Identity") }, { value: "address", label: t("Address") }]} />
               ) : null}
               {!isOpen(current) ? (
                 <div className="space-y-1 text-sm">
-                  <p>Nothing to decide: this {type} submission is {current?.status ?? "missing"}{current?.reviewed_at ? `, reviewed ${new Date(current.reviewed_at).toLocaleString()}` : ""}.</p>
-                  {current?.rejection_reason ? <p className="text-muted-foreground">Reason shown to the customer: {current.rejection_reason}</p> : null}
+                  <p>
+                    {current?.reviewed_at
+                      ? t("Nothing to decide: this {type} submission is {status}, reviewed {date}.", { type: t(`${type}##submission`), status: t(`${current.status}##submission`), date: new Date(current.reviewed_at).toLocaleString(intlLocale()) })
+                      : t("Nothing to decide: this {type} submission is {status}.", { type: t(`${type}##submission`), status: t(`${current?.status ?? "missing"}##submission`) })}
+                  </p>
+                  {current?.rejection_reason ? <p className="text-muted-foreground">{t("Reason shown to the customer: {reason}", { reason: current.rejection_reason })}</p> : null}
                 </div>
               ) : !canManage ? (
-                <p className="text-sm text-muted-foreground">Your role can read submissions but not decide them.</p>
+                <p className="text-sm text-muted-foreground">{t("Your role can read submissions but not decide them.")}</p>
               ) : (
                 <>
                   <fieldset className="space-y-2">
-                    <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reason shown to the customer, word for word</legend>
+                    <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Reason shown to the customer, word for word")}</legend>
                     {[...REASONS[type], "Write your own reason"].map((text, i) => {
                       const value = i < REASONS[type].length ? i : "own"
                       return (
                         <label key={text} className={cn("flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm font-semibold", reason === value && "border-ink")}>
                           <input type="radio" name="kyc-reason" checked={reason === value} onChange={() => setReason(value)} className="mt-0.5 size-4 accent-ink" />
-                          <span>{text}</span>
+                          {value === "own" ? (
+                            <span>{t(text)}</span>
+                          ) : (
+                            <span>
+                              {t(text)}
+                              {/* The customer gets the English text, so show it under the translation. */}
+                              {t(text) !== text ? <span lang="en" className="mt-1 block font-normal text-muted-foreground">{text}</span> : null}
+                            </span>
+                          )}
                         </label>
                       )
                     })}
                   </fieldset>
                   {reason === "own" && (
                     <div className="space-y-2">
-                      <Label htmlFor="kyc-reason">Rejection reason</Label>
-                      <Textarea id="kyc-reason" value={ownReason} onChange={(e) => setOwnReason(e.target.value)} placeholder="Tell the customer what to fix" rows={3} />
+                      <Label htmlFor="kyc-reason">{t("Rejection reason")}</Label>
+                      <Textarea id="kyc-reason" value={ownReason} onChange={(e) => setOwnReason(e.target.value)} placeholder={t("Tell the customer what to fix")} rows={3} />
                     </div>
                   )}
                   {reviewError && <p className="text-sm text-destructive-text" role="alert">{reviewError}</p>}
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="secondary" size="lg" className="bg-destructive-surface text-destructive-text hover:bg-destructive-surface" disabled={updating || !rejection} onClick={() => void review(current!, "rejected", rejection)}>
                       <X aria-hidden />
-                      Reject
+                      {t("Reject")}
                     </Button>
                     <Button size="lg" disabled={updating} onClick={() => void review(current!, "approved")}>
                       <Check aria-hidden />
-                      {updating ? "Updating…" : "Approve"}
+                      {updating ? t("Updating…") : t("Approve")}
                     </Button>
                   </div>
-                  <p className="text-center text-xs text-muted-foreground">Logged: who and when. A rejection reason is saved with the submission.</p>
+                  <p className="text-center text-xs text-muted-foreground">{t("Logged: who and when. A rejection reason is saved with the submission.")}</p>
                 </>
               )}
+              <InternalNotes entityType="kyc" entityId={openRecord.userId} canWrite={canManage} />
             </Panel>
           </Split>
         </div>
@@ -367,56 +387,57 @@ export default function OfficeKYCPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-4">
-        <PageHeader title="KYC submissions" />
+        <PageHeader title={t("KYC submissions")} />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Chips
-            label="Status"
+            label={t("Status")}
             value={statusFilter}
             onChange={(v) => { if (v !== statusFilter) { setLoading(true); setStatusFilter(v) } }}
             items={[
-              { value: "all", label: "All" },
-              { value: "pending", label: "Pending" },
-              { value: "in_review", label: "In review" },
-              { value: "approved", label: "Approved" },
-              { value: "rejected", label: "Rejected" },
+              { value: "all", label: t("All") },
+              { value: "pending", label: t("Pending##kyc") },
+              { value: "in_review", label: t("In review##kyc") },
+              { value: "approved", label: t("Approved##kyc") },
+              { value: "rejected", label: t("Rejected##kyc") },
             ]}
           />
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Label htmlFor="kyc-search" className="sr-only">Search</Label>
-            <Input id="kyc-search" placeholder="Name, email, user ID or document" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
+            <Label htmlFor="kyc-search" className="sr-only">{t("Search")}</Label>
+            <Input id="kyc-search" placeholder={t("Name, email, user ID or document")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
           </div>
         </div>
 
         {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
 
         {loading && userKycData.size === 0 ? (
-          <div className="space-y-4" aria-busy="true" aria-label="Loading submissions">
+          <div className="space-y-4" aria-busy="true" aria-label={t("Loading submissions")}>
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}
           </div>
         ) : loadError ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
             <span>{loadError}</span>
-            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadSubmissions() }}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={() => { setLoading(true); void loadSubmissions() }}>{t("Retry")}</Button>
           </div>
         ) : groupedByUser.length === 0 ? (
           <Card className="py-0">
             <EmptyState
               icon={ShieldCheck}
-              title={filtersActive ? "No submissions match" : "No submissions yet"}
-              hint={filtersActive ? "Change or clear the filters to see more." : "Documents customers send for verification appear here."}
+              title={filtersActive ? t("No submissions match") : t("No submissions yet")}
+              hint={filtersActive ? t("Change or clear the filters to see more.") : t("Documents customers send for verification appear here.")}
             />
           </Card>
         ) : (
           <Card className="gap-0 overflow-hidden py-0">
-            <Table>
+            <Table columns="kyc" exportable>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Identity</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead>Last submitted</TableHead>
+                  <TableHead>{t("Customer")}</TableHead>
+                  <TableHead>{t("Identity")}</TableHead>
+                  <TableHead>{t("Address")}</TableHead>
+                  <TableHead>{t("Last submitted")}</TableHead>
+                  {claimsOn ? <TableHead>{t("Owner")}</TableHead> : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -425,12 +446,13 @@ export default function OfficeKYCPage() {
                   return (
                     <TableRow key={userData.userId} tabIndex={0} className="cursor-pointer focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => open(userData.userId)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(userData.userId) } }}>
                       <TableCell className="max-w-[18rem]">
-                        <div className="truncate font-medium" title={userData.name || userData.email || userData.userId}>{userData.name || userData.email || userData.userId}</div>
-                        <div className="truncate text-xs text-muted-foreground">{userData.name && userData.email ? userData.email : `User ID ${userData.userId}`}</div>
+                        <div className="min-w-0 break-words font-medium" title={userData.name || userData.email || userData.userId}>{userData.name || userData.email || userData.userId}</div>
+                        <div className="min-w-0 break-words text-xs text-muted-foreground">{userData.name && userData.email ? userData.email : t("User ID {id}", { id: userData.userId })}</div>
                       </TableCell>
                       <TableCell><StatusCell submission={userData.identitySubmission} /></TableCell>
                       <TableCell><StatusCell submission={userData.addressSubmission} /></TableCell>
-                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(Math.max(...submitted)).toLocaleString()}</TableCell>
+                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(Math.max(...submitted)).toLocaleString(intlLocale())}</TableCell>
+                      {claimsOn ? <TableCell className={claims[userData.userId] ? "" : "text-muted-foreground"}>{ownerLabel(claims[userData.userId])}</TableCell> : null}
                     </TableRow>
                   )
                 })}

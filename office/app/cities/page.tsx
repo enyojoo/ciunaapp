@@ -1,5 +1,6 @@
 "use client"
 
+import { t, tn } from "@/lib/i18n"
 import { useCallback, useEffect, useState } from "react"
 import { MapPin, Plus } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
@@ -65,9 +66,9 @@ export default function CitiesPage() {
   const save = () => {
     if (!draft) return
     const body = { nameEn: draft.nameEn.trim(), nameRu: draft.nameRu.trim() || draft.nameEn.trim(), popular: draft.popular, sort: Number(draft.sort) }
-    void send(draft.id ? `/api/admin/cities/${draft.id}` : "/api/admin/cities", draft.id ? "PATCH" : "POST", body, draft.id ? "City saved." : "City added.")
+    void send(draft.id ? `/api/admin/cities/${draft.id}` : "/api/admin/cities", draft.id ? "PATCH" : "POST", body, draft.id ? t("City saved.") : t("City added."))
   }
-  const setActive = (active: boolean) => draft?.id && void send(`/api/admin/cities/${draft.id}`, "PATCH", { active }, active ? "City resumed. Delivery there is available again." : "City paused. Delivery there is off at checkout.")
+  const setActive = (active: boolean) => draft?.id && void send(`/api/admin/cities/${draft.id}`, "PATCH", { active }, active ? t("City resumed. Delivery there is available again.") : t("City paused. Delivery there is off at checkout."))
 
   const d = useLastValue(draft)
   const q = search.trim().toLowerCase()
@@ -78,20 +79,20 @@ export default function CitiesPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Cities" description={`Where customers can get delivery. ${PAUSE_NOTE}`}
-          actions={editable ? <Button className="h-10 bg-primary text-primary-foreground" onClick={() => open(null)}><Plus className="mr-1.5 size-4" aria-hidden />Add city</Button> : null} />
+        <PageHeader title={t("Cities")} description={`${t("Where customers can get delivery.")} ${t(PAUSE_NOTE)}`}
+          actions={editable ? <Button className="h-10 bg-primary text-primary-foreground" onClick={() => open(null)}><Plus className="mr-1.5 size-4" aria-hidden />{t("Add city")}</Button> : null} />
 
         {!managed && !loading && (
           <p className="rounded-md bg-warning-surface px-3 py-2 text-sm text-warning-text" role="status">
-            This is the built-in list and cannot be edited yet: the cities database update (cities-categories.sql) has not been run.
+            {t("This is the built-in list and cannot be edited yet: the cities database update (cities-categories.sql) has not been run.")}
           </p>
         )}
         <NoticeBanner message={notice} />
         <ErrorBanner message={error} />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Input className="max-w-xs" placeholder="Search cities" aria-label="Search cities" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <span className="text-sm tabular-nums text-muted-foreground">{cities.length} cities, {paused} paused</span>
+          <Input className="max-w-xs" placeholder={t("Search cities")} aria-label={t("Search cities")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <span className="text-sm tabular-nums text-muted-foreground">{tn(cities.length, "{n} cities, {paused} paused", "{n} cities, {paused} paused", { paused })}</span>
         </div>
 
         <Card className="overflow-hidden">
@@ -99,11 +100,11 @@ export default function CitiesPage() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
                 <TableRow>
-                  <TableHead className="min-w-44">City</TableHead>
-                  <TableHead>Russian name</TableHead>
-                  <TableHead>Popular</TableHead>
-                  <TableHead className="text-right">Order</TableHead>
-                  <TableHead>Delivery</TableHead>
+                  <TableHead className="min-w-44">{t("City")}</TableHead>
+                  <TableHead>{t("Russian name")}</TableHead>
+                  <TableHead>{t("Popular")}</TableHead>
+                  <TableHead className="text-right">{t("Order##sort")}</TableHead>
+                  <TableHead>{t("Delivery")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -114,14 +115,14 @@ export default function CitiesPage() {
                   <Row key={c.id ?? c.nameEn} onOpen={() => open(c)}>
                     <TableCell className="font-medium">{c.nameEn}</TableCell>
                     <TableCell>{c.nameRu}</TableCell>
-                    <TableCell className="text-muted-foreground">{c.popular ? "Yes" : "-"}</TableCell>
+                    <TableCell className="text-muted-foreground">{c.popular ? t("Yes") : "-"}</TableCell>
                     <TableCell className="text-right tabular-nums text-muted-foreground">{c.sort}</TableCell>
-                    <TableCell>{c.active ? <Pill className="bg-success-surface text-success-text">Available</Pill> : <Pill className="bg-warning-surface text-warning-text">Paused</Pill>}</TableCell>
+                    <TableCell>{c.active ? <Pill className="bg-success-surface text-success-text">{t("Available##city")}</Pill> : <Pill className="bg-warning-surface text-warning-text">{t("Paused##city")}</Pill>}</TableCell>
                   </Row>
                 ))}
               </TableBody>
             </Table>
-            {!loading && rows.length === 0 && !error && <EmptyState icon={MapPin} title={q ? "No cities match" : "No cities yet"} />}
+            {!loading && rows.length === 0 && !error && <EmptyState icon={MapPin} title={q ? t("No cities match") : t("No cities yet")} />}
           </div>
         </Card>
       </div>
@@ -129,15 +130,15 @@ export default function CitiesPage() {
       <Sheet
         open={Boolean(draft)}
         onOpenChange={(o) => { if (!o) setDraft(null) }}
-        title={d?.id ? d.nameEn : "Add city"}
-        description={d?.id ? (d.active ? "Delivery available" : "Paused: no delivery at checkout") : undefined}
+        title={d?.id ? d.nameEn : t("Add city")}
+        description={d?.id ? (d.active ? t("Delivery available") : t("Paused: no delivery at checkout")) : undefined}
         footer={d ? (
           <>
             {d.id && (d.active
-              ? <Button variant="outline" className="mr-auto h-10 text-destructive-text hover:text-destructive-text" disabled={busy} onClick={() => setConfirmPause(true)}>Pause delivery</Button>
-              : <Button variant="outline" className="mr-auto h-10" disabled={busy} onClick={() => setActive(true)}>Resume delivery</Button>)}
-            <Button variant="outline" className="h-10" disabled={busy} onClick={() => setDraft(null)}>Cancel</Button>
-            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || d.nameEn.trim().length < 2} onClick={save}>{busy ? "Saving..." : d.id ? "Save" : "Add city"}</Button>
+              ? <Button variant="outline" className="mr-auto h-10 text-destructive-text hover:text-destructive-text" disabled={busy} onClick={() => setConfirmPause(true)}>{t("Pause delivery")}</Button>
+              : <Button variant="outline" className="mr-auto h-10" disabled={busy} onClick={() => setActive(true)}>{t("Resume delivery")}</Button>)}
+            <Button variant="outline" className="h-10" disabled={busy} onClick={() => setDraft(null)}>{t("Cancel")}</Button>
+            <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || d.nameEn.trim().length < 2} onClick={save}>{busy ? t("Saving...") : d.id ? t("Save") : t("Add city")}</Button>
           </>
         ) : null}
       >
@@ -145,22 +146,22 @@ export default function CitiesPage() {
           <div className="space-y-4">
             <ErrorBanner message={formError} />
             <div className="space-y-1.5">
-              <Label htmlFor="city-en">English name</Label>
+              <Label htmlFor="city-en">{t("English name")}</Label>
               <Input id="city-en" maxLength={60} value={d.nameEn} onChange={(e) => setDraft({ ...d, nameEn: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="city-ru">Russian name</Label>
-              <Input id="city-ru" maxLength={60} value={d.nameRu} placeholder="Same as English if left empty" onChange={(e) => setDraft({ ...d, nameRu: e.target.value })} />
+              <Label htmlFor="city-ru">{t("Russian name")}</Label>
+              <Input id="city-ru" maxLength={60} value={d.nameRu} placeholder={t("Same as English if left empty")} onChange={(e) => setDraft({ ...d, nameRu: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="city-sort">Order in the list</Label>
+              <Label htmlFor="city-sort">{t("Order in the list")}</Label>
               <Input id="city-sort" type="number" min={0} max={99999} value={d.sort} onChange={(e) => setDraft({ ...d, sort: e.target.value })} />
             </div>
             <label className="flex items-center justify-between gap-3 text-sm">
-              Show among popular cities
+              {t("Show among popular cities")}
               <Switch checked={d.popular} onCheckedChange={(popular) => setDraft({ ...d, popular })} />
             </label>
-            <p className="text-sm text-muted-foreground">{PAUSE_NOTE}</p>
+            <p className="text-sm text-muted-foreground">{t(PAUSE_NOTE)}</p>
           </div>
         )}
       </Sheet>
@@ -168,12 +169,12 @@ export default function CitiesPage() {
       <Dialog open={confirmPause} onOpenChange={setConfirmPause}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Pause delivery in {d?.nameEn}?</DialogTitle>
-            <DialogDescription>Customers will not be able to choose delivery there at checkout until you resume it.</DialogDescription>
+            <DialogTitle>{t("Pause delivery in {city}?", { city: d?.nameEn ?? "" })}</DialogTitle>
+            <DialogDescription>{t("Customers will not be able to choose delivery there at checkout until you resume it.")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" className="h-10" onClick={() => setConfirmPause(false)}>Keep available</Button>
-            <Button className="h-10 bg-primary text-primary-foreground" onClick={() => setActive(false)}>Pause delivery</Button>
+            <Button variant="outline" className="h-10" onClick={() => setConfirmPause(false)}>{t("Keep available")}</Button>
+            <Button className="h-10 bg-primary text-primary-foreground" onClick={() => setActive(false)}>{t("Pause delivery")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

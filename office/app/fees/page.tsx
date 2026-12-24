@@ -16,6 +16,7 @@ import { RulesTab } from "@/components/finance/rules-tab"
 import { PlansTab } from "@/components/finance/plans-tab"
 import { FeeCalculator } from "@/components/finance/fee-calculator"
 import type { PlanRow, RuleRow } from "@/components/finance/fee-types"
+import { t } from "@/lib/i18n"
 
 export default function FeesPage() {
   const [rules, setRules] = useState<RuleRow[]>([])
@@ -47,11 +48,11 @@ export default function FeesPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Rates and fees"
-          description="What Ciuna takes from seller orders and payouts."
+          title={t("Rates and fees")}
+          description={t("What Ciuna takes from seller orders and payouts.")}
           actions={
             <Button asChild variant="outline" className="h-10">
-              <Link href="/fees/settings"><Settings className="mr-1.5 h-4 w-4" aria-hidden />Marketplace money settings</Link>
+              <Link href="/fees/settings"><Settings className="mr-1.5 h-4 w-4" aria-hidden />{t("Marketplace money settings")}</Link>
             </Button>
           }
         />
@@ -60,7 +61,7 @@ export default function FeesPage() {
 
         {forbidden ? (
           <div className="rounded-lg border bg-card" role="alert">
-            <EmptyState icon={Lock} title="Super admin only" hint="Fee rules can only be viewed and changed by a super admin. Your role doesn't have access." />
+            <EmptyState icon={Lock} title={t("Super admin only")} hint={t("Fee rules can only be viewed and changed by a super admin. Your role doesn't have access.")} />
           </div>
         ) : (
           <>
@@ -68,11 +69,11 @@ export default function FeesPage() {
             {error && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
                 <span>{error}</span>
-                <Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button>
+                <Button variant="outline" className="h-9" onClick={() => { void load() }}>{t("Retry")}</Button>
               </div>
             )}
             {!loaded ? (
-              <div className="space-y-4" aria-busy="true" aria-label="Loading fees">
+              <div className="space-y-4" aria-busy="true" aria-label={t("Loading fees")}>
                 <Skeleton className="h-10 w-72" />
                 <Skeleton className="h-64 w-full" />
               </div>
@@ -80,9 +81,9 @@ export default function FeesPage() {
               <>
                 <Tabs defaultValue="commission">
                   <div className="max-w-full overflow-x-auto"><TabsList>
-                    <TabsTrigger value="commission">Commission rules</TabsTrigger>
-                    <TabsTrigger value="payout">Payout fees</TabsTrigger>
-                    <TabsTrigger value="plans">Plans</TabsTrigger>
+                    <TabsTrigger value="commission">{t("Commission rules")}</TabsTrigger>
+                    <TabsTrigger value="payout">{t("Payout fees")}</TabsTrigger>
+                    <TabsTrigger value="plans">{t("Plans")}</TabsTrigger>
                   </TabsList></div>
                   <TabsContent value="commission" className="mt-6">
                     <RulesTab kind="commission" rules={rules} onChanged={load} onError={fail} onNotice={say} />

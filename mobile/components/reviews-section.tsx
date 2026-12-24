@@ -1,7 +1,8 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { BadgeCheck } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
 import { RatingStars } from "@/components/rating-stars"
@@ -57,7 +58,7 @@ export function ReviewCard({ review, locale }: { review: PublicReview; locale: s
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name}>
           {review.customer_first_name || t("reviews.anonymous", { defaultValue: "Customer" })}
         </Text>
         <Text style={styles.date}>{date}</Text>
@@ -65,7 +66,7 @@ export function ReviewCard({ review, locale }: { review: PublicReview; locale: s
       <View style={styles.starsRow}>
         <RatingStars value={review.rating} size={13} />
         <View style={styles.verified}>
-          <BadgeCheck size={13} color={colors.success} strokeWidth={2.2} />
+          <Icon name="verified" size={13} color={colors.success} strokeWidth={2.2} />
           <Text style={styles.verifiedText}>{t("reviews.verifiedOrder", { defaultValue: "Verified order" })}</Text>
         </View>
       </View>
@@ -99,7 +100,7 @@ export function ReviewsSection({ state }: { state: ReviewsState }) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.heading}>{t("reviews.sectionTitle", { defaultValue: "Reviews" })}</Text>
+      <SectionHeader title={t("reviews.sectionTitle", { defaultValue: "Reviews" })} />
       {loading && !summary ? (
         <View style={styles.skeleton} />
       ) : error && !summary ? (
@@ -145,7 +146,6 @@ const styles = StyleSheet.create({
   more: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
   moreText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.primaryText },
   wrap: { marginTop: 28 },
-  heading: { marginBottom: 12, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
   line: { flexDirection: "row", alignItems: "center", gap: 6 },
   lineText: { fontSize: typeSize.meta, color: colors.muted },
   skeleton: { height: 96, borderRadius: radius.card, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border },

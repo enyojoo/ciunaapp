@@ -203,5 +203,9 @@
   "orders.toast.out_for_delivery": "El pedido {id} va en camino",
   "orders.outForDelivery": "En camino",
   "pickup.col.point": "Punto de recogida",
-  "pickup.col.hours": "Horario"
+  "pickup.col.hours": "Horario",
+  "pickup.hold.label": "Guardar los pedidos listos",
+  "pickup.hold.hint": "El cliente ve la fecha límite de recogida.",
+  "pickup.hold.none": "Sin límite indicado",
+  "pickup.hold.days": "Días: {n}"
 }

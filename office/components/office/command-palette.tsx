@@ -5,6 +5,7 @@ import { Building2, Package, Search, Wallet } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { api } from "@/components/merchants/merchant-lib"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 interface Hit { kind: "merchant" | "order" | "payout"; id: string; title: string; subtitle: string; href: string }
 const ICON = { merchant: Building2, order: Package, payout: Wallet } as const
@@ -27,7 +28,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     if (term.length < 2) { setHits([]); setLoading(false); setFailed(false); return }
     const id = ++seq.current
     setLoading(true)
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const r = await api<{ results: Hit[] }>(`/api/admin/search?q=${encodeURIComponent(term)}`)
       if (id !== seq.current) return
       setLoading(false)
@@ -35,7 +36,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       setHits(r.ok ? r.data.results : [])
       setActive(0)
     }, 200)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [q])
 
   const go = useCallback((h: Hit) => { onOpenChange(false); router.push(h.href) }, [onOpenChange, router])
@@ -52,8 +53,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-[20%] translate-y-0 gap-0 p-0 sm:max-w-xl" data-testid="command-palette">
-        <DialogTitle className="sr-only">Search Office</DialogTitle>
-        <DialogDescription className="sr-only">Find merchants, orders and payouts by name or id.</DialogDescription>
+        <DialogTitle className="sr-only">{t("Search Office")}</DialogTitle>
+        <DialogDescription className="sr-only">{t("Find merchants, orders and payouts by name or id.")}</DialogDescription>
         <div className="flex items-center gap-2 border-b px-4">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
@@ -64,19 +65,19 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             role="combobox"
             aria-expanded={ordered.length > 0}
             aria-controls="office-search-results"
-            aria-label="Search merchants, orders and payouts"
-            placeholder="Search merchants, orders, payouts"
+            aria-label={t("Search merchants, orders and payouts")}
+            placeholder={t("Search merchants, orders, payouts")}
             className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
         <div id="office-search-results" role="listbox" className="max-h-80 overflow-y-auto p-2">
-          {q.trim().length < 2 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">Type at least 2 characters.</p> : null}
-          {q.trim().length >= 2 && loading && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">Searching...</p> : null}
-          {q.trim().length >= 2 && !loading && failed ? <p className="px-3 py-6 text-center text-sm text-destructive-text">Search is not available right now. Try again.</p> : null}
-          {q.trim().length >= 2 && !loading && !failed && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing found.</p> : null}
+          {q.trim().length < 2 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Type at least 2 characters.")}</p> : null}
+          {q.trim().length >= 2 && loading && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Searching...")}</p> : null}
+          {q.trim().length >= 2 && !loading && failed ? <p className="px-3 py-6 text-center text-sm text-destructive-text">{t("Search is not available right now. Try again.")}</p> : null}
+          {q.trim().length >= 2 && !loading && !failed && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Nothing found.")}</p> : null}
           {kinds.map((k) => (
-            <div key={k} role="group" aria-label={GROUP[k]}>
-              <div className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">{GROUP[k]}</div>
+            <div key={k} role="group" aria-label={t(GROUP[k])}>
+              <div className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">{t(GROUP[k])}</div>
               {hits.filter((h) => h.kind === k).map((h) => {
                 const Icon = ICON[h.kind]
                 const idx = ordered.indexOf(h)
@@ -92,8 +93,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   >
                     <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{h.title}</span>
-                      <span className="block truncate text-xs capitalize text-muted-foreground">{h.subtitle}</span>
+                      <span className="block min-w-0 break-words text-sm font-medium">{h.title}</span>
+                      <span className="block min-w-0 break-words text-xs capitalize text-muted-foreground">{h.subtitle}</span>
                     </span>
                   </button>
                 )

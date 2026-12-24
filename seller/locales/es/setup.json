@@ -20,6 +20,7 @@
   "onb.languages.hint": "Elija al menos uno. Escribirá sus publicaciones en estos idiomas.",
   "onb.invite": "Le han invitado a unirse a {name}",
   "onb.invite.accept": "Unirse",
+  "onb.invite.link": "Has abierto un enlace de invitación",
   "setup.title": "Configuración y verificación",
   "setup.subtitle": "Complete estos pasos. Ciuna revisa su negocio antes de que salga a la venta.",
   "setup.done": "Hecho",

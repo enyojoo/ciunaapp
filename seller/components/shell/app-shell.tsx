@@ -12,6 +12,9 @@ import { navFor, MORE_ITEM } from "./nav"
 import { MerchantSwitcher } from "./merchant-switcher"
 import { useNewCount } from "./use-new-count"
 import { RouteGuard } from "./route-guard"
+import { RequireTwoStep } from "@/components/two-step/gate"
+import { needsCode } from "@/lib/two-step"
+import { useOrderAlerts } from "@/hooks/use-order-alerts"
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
@@ -23,6 +26,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { live, count: newCount } = useNewCount()
   const pathname = usePathname()
   const router = useRouter()
+  useOrderAlerts(live, newCount)
+
+  // A password-only session on an account with an authenticator goes back for the code.
+  React.useEffect(() => {
+    if (!session) return
+    void needsCode().then((yes) => { if (yes) router.replace(`/login?step=code&next=${encodeURIComponent(window.location.pathname)}`) })
+  }, [session, router])
 
   React.useEffect(() => {
     if (!ready) return
@@ -50,10 +60,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[72px_1fr] lg:grid-cols-[248px_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[72px_1fr] lg:grid-cols-[248px_1fr] print:block">
       {/* 72px icon rail from 768px, 248px sidebar from 1024px */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-white md:flex">
-        <div className="flex justify-center px-3 pb-4 pt-6 lg:block lg:px-5"><span className="block w-7 overflow-hidden lg:w-auto"><BrandLogo size="lg" /></span></div>
+        <div className="flex justify-center px-3 pb-4 pt-6 lg:block lg:px-5"><span className="lg:hidden"><BrandLogo size="lg" mark /></span><span className="hidden lg:block"><BrandLogo size="lg" /></span></div>
         <nav aria-label={t("nav.main")} className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {[...items, { ...MORE_ITEM, ready: true }].map((i) => {
             const active = isActive(pathname, i.href)
@@ -86,13 +96,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="relative mx-auto w-full max-w-[1120px] px-4 pb-nav pt-5 sm:px-6 md:px-7 md:pt-6">
           {/* The design has no top bar from 768px: the bell sits at the end of each page's title row. */}
           {live ? (
-            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="absolute right-7 top-6 z-10 hidden size-10 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:flex">
+            <Link href={expert ? "/bookings" : "/orders"} aria-label={newCount ? t("shell.notifications.count", { count: newCount }) : t("shell.notifications")} className="absolute right-7 top-6 z-10 hidden size-10 items-center justify-center rounded-full bg-white text-ink shadow-raised outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:flex print:hidden">
               <Bell className="size-5" aria-hidden />
               {newCount ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] font-bold leading-5 text-primary-foreground">{newCount > 99 ? "99+" : newCount}</span> : null}
             </Link>
           ) : null}
           <StatusBanner status={merchant.status} reason={merchant.rejection_reason} onResume={resume} />
-          <RouteGuard>{children}</RouteGuard>
+          <RequireTwoStep required={merchant.two_step_required === true}><RouteGuard>{children}</RouteGuard></RequireTwoStep>
         </main>
 
         {/* bottom tab bar on phones: white plate, hairline above, tinted pill behind the active icon (stroke 2 when active) */}

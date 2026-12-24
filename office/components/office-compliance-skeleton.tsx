@@ -1,10 +1,11 @@
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { t } from "@/lib/i18n"
 
 /** Loading shape of the Compliance page: header, filter row, one table card. No outer padding (the layout supplies it). */
 export function OfficeComplianceSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading compliance">
+    <div className="space-y-6" aria-busy="true" aria-label={t("Loading compliance")}>
       <div className="space-y-2">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-4 w-80 max-w-full" />

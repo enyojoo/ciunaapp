@@ -166,6 +166,7 @@
   "earnings.payoutTo": "提现至 {method}",
   "earnings.col.orderOrPayout": "订单或提现",
   "earnings.statement.period": "对账单周期",
+  "earnings.statement.pdf": "另存为 PDF",
   "earnings.statement.orders": "订单（{count}）",
   "earnings.statement.fees": "Ciuna 手续费",
   "earnings.statement.adjustments": "退款和调整",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "金额",
   "earnings.payout.statusCol": "状态",
   "earnings.methods.col.type": "类型",
-  "earnings.item.held": "争议未结，暂时冻结"
+  "earnings.item.held": "争议未结，暂时冻结",
+  "earnings.methods.holder": "收款人须为 {name}。",
+  "earnings.methods.holder.generic": "收款人须为商户所有人。",
+  "payoutCode.title": "确认更改",
+  "payoutCode.body": "我们会将验证码发送到商户所有人的邮箱。",
+  "payoutCode.sent": "验证码已发送至 {email}，10 分钟内有效。",
+  "payoutCode.label": "邮件中的验证码",
+  "payoutCode.confirm": "确认",
+  "payoutCode.resend": "重新发送验证码",
+  "payoutCode.note": "更改需要发送给所有人的验证码（{email}）。",
+  "errors.CODE_REQUIRED": "请输入邮件中的验证码。",
+  "errors.CODE_INVALID": "验证码不正确。",
+  "errors.CODE_EXPIRED": "验证码已失效，请重新发送。",
+  "errors.CODE_TOO_SOON": "验证码刚刚发送，请一分钟后再试。",
+  "errors.CODE_SEND_FAILED": "验证码发送失败，请几分钟后再试。"
 }

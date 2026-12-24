@@ -1,12 +1,13 @@
+import { Media } from "@/components/ui/media"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { hubLineHomePath } from "@/lib/hub"
 import { useEffect, useRef, useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { shortDay } from "@/lib/store-hours"
-import { ActivityIndicator, Animated, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
-import { Image } from "expo-image"
 import { ReferenceLine } from "@/components/detail-kit"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/sheet"
@@ -21,7 +22,7 @@ import {
   type PurchaseSource,
 } from "@ciuna/shared/marketplace/use-checkout"
 import { invalidateCheckoutWarm } from "@ciuna/shared/marketplace/checkout-warm"
-import { deliveryRequestStage, isPointError, isSlotError, pickupNeedsSlot, pickupStage, DELIVERY_WINDOW_HOURS } from "@ciuna/shared"
+import { deliveryRequestStage, isPointError, isSlotError, pickupNeedsSlot, pickupStage, DELIVERY_WINDOW_HOURS, formatPhone } from "@ciuna/shared"
 import { fetchWithAuth } from "@/lib/api"
 import { usePublicFlags } from "@/lib/use-public-flags"
 import { useAuth } from "@/lib/auth-context"
@@ -50,6 +51,7 @@ import type { SavedAddress } from "@/lib/addresses"
 import { toSelection } from "@/lib/product-options"
 import { SavedAddressPicker } from "@/components/address-picker"
 import { OrderDisputeCard } from "@/components/order-dispute"
+import { OrderRequests } from "@/components/order-requests"
 import { formatMoney } from "@/lib/money"
 import { colors, radius, space, type as typeSize, ui } from "@/lib/theme"
 
@@ -151,7 +153,7 @@ function SummaryCard({
           key={l.id}
           title={l.quantity > 1 ? `${l.title} ×${l.quantity}` : l.title}
           value={formatMoney(l.unitPrice * l.quantity, totals.productCurrency)}
-          leading={l.productId && images?.[l.productId] ? <Image source={{ uri: images[l.productId] }} style={styles.summaryPhoto} contentFit="cover" accessibilityIgnoresInvertColors /> : undefined}
+          leading={l.productId && images?.[l.productId] ? <Media uri={images[l.productId]} width={44} height={44} rounded={8} /> : undefined}
           chevron={false}
         />
       ))}
@@ -582,9 +584,7 @@ export function MarketplaceCheckout({
       )}
 
       {!q && !c.order && !c.error ? (
-        <View style={styles.boot}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="detail" />
       ) : null}
 
       {(q || snap || seed) && totals && (
@@ -846,7 +846,7 @@ export function MarketplaceCheckout({
                   label={`${label("contactPhone", "Phone")}${q?.requirePhone || q?.fulfillmentMode === "delivery_request" ? " *" : ""}`}
                   accessibilityLabel={label("contactPhone", "Phone")}
                   value={c.contactPhone}
-                  onChangeText={c.setContactPhone}
+                  onChangeText={(v) => c.setContactPhone(formatPhone(v))}
                   keyboardType="phone-pad"
                   autoComplete="tel"
                   error={
@@ -937,6 +937,11 @@ export function MarketplaceCheckout({
           {inReview && (payMethods.length > 0 || !!q) && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{label("paymentHeading", "Complete payment")}</Text>
+              {c.order && Number.isFinite(Date.parse(c.order.payment_deadline)) ? (
+                <Text style={styles.meta}>
+                  {t("marketplace.payBy", { time: new Date(c.order.payment_deadline).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }), defaultValue: "Pay by {{time}}. After that the order is released." })}
+                </Text>
+              ) : null}
               <MarketplacePayStep
                 methods={payMethods}
                 amountLabel={moneyLabel}
@@ -1172,10 +1177,29 @@ export function MarketplaceOrderView({
       ? { transactionId: order.public_id, confirmationToken: attempt.confirmation_token }
       : null
   const activePayTab = "yookassa" as const
+  // Store builds pay through the provider's sheet: one button, pinned to the bottom.
+  /** What was bought sits under the seller. The pickup code leads once an order is ready, and payment leads while unpaid. */
+  const itemsFirst = !pay && pickupStage(order) !== "ready"
+  const items = (
+    <SummaryCard
+      title={order.snapshot.title}
+      lines={order.snapshot.lines}
+      totals={order.snapshot.totals}
+      fulfillmentMode={order.fulfillment_mode}
+      paymentState={order.payment_state}
+      label={label}
+      slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
+      images={order.lineImages}
+      methodName={order.paymentMethodName}
+      refund={order.refund}
+      collapse={pickupStage(order) === "ready"}
+    />
+  )
+  const stickyPay = pay && methods.length > 0 && Platform.OS !== "web" && attempt?.rail === "yookassa" && order.nextAction !== "checking"
 
   return (
     <View style={{ flex: 1 }}>
-    <ScreenScroll keyboard edges={["left", "right", "bottom"]} contentStyle={live ? { ...styles.scroll, paddingBottom: 96 } : styles.scroll}>
+    <ScreenScroll keyboard edges={["left", "right", "bottom"]} contentStyle={live || stickyPay ? { ...styles.scroll, paddingBottom: 96 } : styles.scroll}>
       <View style={styles.stack}>
         {order.nextAction === "checking" ? (
           <View style={styles.zoneBanner} accessibilityRole="alert">
@@ -1185,6 +1209,7 @@ export function MarketplaceOrderView({
         ) : pay && methods.length > 0 ? (
           <View style={styles.zoneBanner} accessibilityRole="alert">
             <Text style={styles.zoneTitle}>{t("marketplace.completePaymentTitle", { defaultValue: "Complete your payment" })}</Text>
+            <Text style={styles.payTotal}>{formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency)}</Text>
             <Text style={styles.zoneBody}>{t("marketplace.completePaymentBody", { total: formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency), defaultValue: "Pay {{total}} below to place this order." })}</Text>
             {Number.isFinite(Date.parse(order.payment_deadline)) ? (
               <Text style={styles.zoneBody}>
@@ -1212,6 +1237,7 @@ export function MarketplaceOrderView({
           meta={order.snapshot.pickupLocation}
         />
         <BookingSessionCard order={order as unknown as Parameters<typeof BookingSessionCard>[0]["order"]} />
+        {itemsFirst ? items : null}
         {order.fulfillment_mode === "pickup" && (order.pickup_point_id || order.pickup_code || order.snapshot.pickupPointName) ? (
           <PickupCodeCard order={order} stage={pickupStage(order)} />
         ) : order.fulfillment_mode === "delivery_request" ? (
@@ -1219,7 +1245,7 @@ export function MarketplaceOrderView({
         ) : (
           <OrderPlaceCard order={order} />
         )}
-        {pay && methods.length > 0 && (
+        {pay && methods.length > 0 && !stickyPay && (
           <MarketplacePayStep
             methods={methods}
             amountLabel={formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency)}
@@ -1237,19 +1263,7 @@ export function MarketplaceOrderView({
         )}
 
         <OrderTimeline order={order} />
-        <SummaryCard
-          title={order.snapshot.title}
-          lines={order.snapshot.lines}
-          totals={order.snapshot.totals}
-          fulfillmentMode={order.fulfillment_mode}
-          paymentState={order.payment_state}
-          label={label}
-          slot={order.snapshot.slotStart ? { start: order.snapshot.slotStart, end: order.snapshot.slotEnd, timezone: order.snapshot.timezone } : undefined}
-          images={order.lineImages}
-          methodName={order.paymentMethodName}
-          refund={order.refund}
-          collapse={pickupStage(order) === "ready"}
-        />
+        {itemsFirst ? null : items}
         <OrderReviewCard orderId={order.id} fulfilled={order.fulfillment_state === "fulfilled"} line={order.line} />
         {chatClosesAt ? (
           <Text style={styles.meta}>
@@ -1321,10 +1335,16 @@ export function MarketplaceOrderView({
               : label("cancelUnpaidBody", "You have not paid, so you will not be charged.")}
           </Text>
         </Sheet>
+        <OrderRequests orderId={order.id} />
         <OrderDisputeCard orderId={order.id} line={order.line} state={`${order.payment_state}:${order.fulfillment_state}`} />
         <ReferenceLine kind={t("detail.order", { defaultValue: "Order" })} value={order.public_id} />
       </View>
     </ScreenScroll>
+    {stickyPay ? (
+      <StickyActionBar hint={t("marketplace.payNativeNote", { defaultValue: "A secure sheet opens with your card, SBP and SberPay. Card details go straight to the payment provider." })}>
+        <Button size="lg" label={`${t("marketplace.pay", { defaultValue: "Pay" })} ${formatMoney(order.snapshot.totals.total, order.snapshot.totals.payCurrency)}`} busy={busy} onPress={() => void nativePay()} />
+      </StickyActionBar>
+    ) : null}
     {live && !chatInline ? <StickyMessageSeller orderId={order.id} /> : null}
     </View>
   )
@@ -1341,7 +1361,6 @@ const styles = StyleSheet.create({
   stack: { gap: 20, paddingBottom: 16 },
   footerPad: { padding: 20 },
   loading: { fontSize: typeSize.body, color: colors.muted },
-  boot: { paddingVertical: 48, alignItems: "center", justifyContent: "center" },
   errorBox: {
     borderRadius: radius.row,
     backgroundColor: colors.dangerSurface,
@@ -1367,7 +1386,6 @@ const styles = StyleSheet.create({
   summarySlot: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
   summaryLines: { gap: 8 },
   summaryLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  summaryPhoto: { width: 44, height: 44, borderRadius: 8, backgroundColor: colors.border },
   summaryLineText: { flex: 1, fontSize: typeSize.body, color: colors.text, lineHeight: 22 },
   summaryLineAmount: {
     fontSize: typeSize.body,
@@ -1436,6 +1454,7 @@ const styles = StyleSheet.create({
   resumeBody: { fontSize: typeSize.meta, lineHeight: 20, color: colors.text },
   cityNote: { padding: 14, borderRadius: radius.row, backgroundColor: colors.neutralSurface },
   zoneBanner: { gap: 8, padding: 14, borderRadius: radius.row, backgroundColor: colors.dangerSurface },
+  payTotal: { fontSize: typeSize.display, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   zoneTitle: { fontSize: typeSize.body, fontWeight: "700", color: colors.danger },
   zoneBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.text },
   link: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary, marginVertical: 8 },

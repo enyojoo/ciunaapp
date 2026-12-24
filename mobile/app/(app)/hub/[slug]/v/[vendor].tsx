@@ -4,8 +4,17 @@ import { tileArtFor } from "@/components/tile"
 import { Image, StyleSheet, Text, View } from "react-native"
 import { StatusBar } from "expo-status-bar"
 import { useLocalSearchParams, useRouter } from "expo-router"
+import { useMemo, useState } from "react"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useWindowDimensions } from "react-native"
+import { NAV_BAR_HEIGHT, NavBar } from "@/components/ui/nav-bar"
+import { goBack } from "@/components/hub-line-page-shell"
+import { FilterChips } from "@/components/filter-chips"
+import { catalogCategories } from "@/lib/hub-catalog"
+import { useOptionalResponsiveLayout } from "@/lib/responsive-layout"
+import { coverHeight } from "@/components/store-header"
 import { useTranslation } from "react-i18next"
-import { Clock, Info, MapPin, ShoppingBag } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import { ShareButton } from "@/components/share-button"
@@ -52,6 +61,29 @@ export default function VendorScreen() {
   const cartMode = isHubMarketplaceSlug(line)
   const vendorId = (vendor as (HubVendor & { id?: string }) | null)?.id ?? null
 
+  // Phones: the bar floats clear over the cover and turns solid, with the store name, once the cover has gone.
+  const layout = useOptionalResponsiveLayout()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const overCover = !layout?.showSidebarShell && (layout?.mode ?? "mobile") === "mobile"
+  const [solid, setSolid] = useState(false)
+  const [category, setCategory] = useState("")
+  const [chipsAt, setChipsAt] = useState(0)
+  const [pinned, setPinned] = useState(false)
+  const categories = useMemo(() => catalogCategories(products, category), [products, category])
+  const onScrollY = (y: number) => {
+    if (overCover) setSolid(y > coverHeight(width) - NAV_BAR_HEIGHT)
+    setPinned(chipsAt > 0 && y > chipsAt - (overCover ? insets.top + NAV_BAR_HEIGHT : 0))
+  }
+  const chips = (
+    <FilterChips
+      options={[{ id: "__all__", label: t("hub.allCategories", { defaultValue: "All categories" }) }, ...categories.map((c) => ({ id: c, label: c }))]}
+      value={category || "__all__"}
+      onChange={(id) => setCategory(id === "__all__" ? "" : id)}
+      ariaLabel={t("hub.categoryFilterAria", { defaultValue: "Filter by category" })}
+    />
+  )
+
   const reviews = useReviews(vendor && isHubMarketplaceSlug(line) ? { kind: "vendor", line, slug: vendorSlug } : null)
 
   // Same top bar as Food and Mart: back chip on the left, favourite and cart on the right.
@@ -89,7 +121,7 @@ export default function VendorScreen() {
           {error && !vendor ? (
             <LoadError onRetry={() => void revalidate()} />
           ) : (
-          <EmptyState
+          <EmptyState glyph="store"
             title={t("hub.vendorStoreNotFound", { defaultValue: "Store not found" })}
             body={t("hub.vendorStoreNotFoundBody", {
               defaultValue: "This store is unavailable or the link may be incorrect.",
@@ -111,13 +143,25 @@ export default function VendorScreen() {
       ? t("hub.store.minOrder", { min: formatCardPrice(vendor.min_order_amount, vendor.min_order_currency), defaultValue: "Minimum order for delivery: {{min}}" })
       : ""
 
+  const actions = (
+    <>
+      {vendor ? <ShareButton url={storeLink(line, vendorSlug)} title={vendor.name} placement="bar" /> : null}
+      {vendorId ? <FavouriteHeart type="vendor" id={vendorId} placement="bar" /> : null}
+      {cartMode ? <HubCartHeaderButton lineSlug={line as "food" | "mart"} /> : null}
+    </>
+  )
+
   return (
     <StoreLayout line={line}>
       <View style={styles.page}>
       <StatusBar style="dark" />
-      {topBar}
-      <ScreenScroll edges={["left", "right"]} contentStyle={cartMode ? { ...STORE_COLUMN, ...styles.contentWithCartBar } : STORE_COLUMN}>
-        <StoreHeader vendor={vendor} line={line} summary={reviews.summary} productCount={products.length} />
+      {overCover ? null : topBar}
+      <ScreenScroll
+        edges={["left", "right"]}
+        onScrollY={onScrollY}
+        contentStyle={{ ...STORE_COLUMN, ...(cartMode ? styles.contentWithCartBar : null), ...(overCover ? { paddingTop: 0 } : null) }}
+      >
+        <StoreHeader vendor={vendor} line={line} summary={reviews.summary} productCount={products.length} bleed={overCover ? insets.top : undefined} />
 
         {bio ? (
           <View style={styles.bioFrame}>
@@ -130,7 +174,7 @@ export default function VendorScreen() {
             {minOrder ? (
               <View style={styles.infoRow}>
                 <View style={styles.infoIcon}>
-                  <ShoppingBag size={16} color={colors.primaryText} strokeWidth={2.2} />
+                  <Icon name="bag" size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </View>
                 <View style={styles.infoBody}>
                   <Text style={styles.infoValue}>{minOrder}</Text>
@@ -140,7 +184,7 @@ export default function VendorScreen() {
             {pickupLocation ? (
               <View style={styles.infoRow}>
                 <View style={styles.infoIcon}>
-                  <MapPin size={16} color={colors.primaryText} strokeWidth={2.2} />
+                  <Icon name="pin" size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </View>
                 <View style={styles.infoBody}>
                   <Text style={styles.infoLabel}>{t("marketplace.pickupLocation", { defaultValue: "Pickup location" })}</Text>
@@ -151,7 +195,7 @@ export default function VendorScreen() {
             {pickupHours ? (
               <View style={styles.infoRow}>
                 <View style={styles.infoIcon}>
-                  <Clock size={16} color={colors.primaryText} strokeWidth={2.2} />
+                  <Icon name="clock" size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </View>
                 <View style={styles.infoBody}>
                   <Text style={styles.infoLabel}>{t("marketplace.pickupHours", { defaultValue: "Pickup hours" })}</Text>
@@ -162,7 +206,7 @@ export default function VendorScreen() {
             {notes ? (
               <View style={styles.infoRow}>
                 <View style={styles.infoIcon}>
-                  <Info size={16} color={colors.primaryText} strokeWidth={2.2} />
+                  <Icon name="info" size={16} color={colors.primaryText} strokeWidth={2.2} />
                 </View>
                 <View style={styles.infoBody}>
                   <Text style={styles.infoLabel}>{t("marketplace.fulfillmentNotes", { defaultValue: "Fulfillment notes" })}</Text>
@@ -174,7 +218,13 @@ export default function VendorScreen() {
         ) : null}
 
         {notFound && !vendor ? null : (
+          <View onLayout={(e) => { setChipsAt(e.nativeEvent.layout.y) }}>
+          {categories.length > 0 ? <View style={styles.chips}>{chips}</View> : null}
           <CatalogProducts
+            category={category}
+            onCategoryChange={setCategory}
+            hideChips
+            menu={line === "food"}
             products={products}
             loading={loading}
             showVendor={false}
@@ -182,9 +232,25 @@ export default function VendorScreen() {
             onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
             cartLineSlug={cartMode ? (line as "food" | "mart") : undefined}
           />
+          </View>
         )}
         {vendor ? <ReviewsSection state={reviews} /> : null}
       </ScreenScroll>
+      {overCover || pinned ? (
+        // Over the cover: a clear bar. Scrolled: a solid bar with the store name, and the category chips stay with it.
+        <View style={styles.floating} pointerEvents="box-none">
+          {overCover ? (
+            <NavBar
+              title={solid ? vendor?.name : undefined}
+              variant={solid ? "default" : "overlay"}
+              onBack={() => goBack(router, hubLineHomePath(line))}
+              backLabel={t("common.back", { defaultValue: "Back" })}
+              trailing={solid ? actions : <View style={styles.actionsPlate}>{actions}</View>}
+            />
+          ) : null}
+          {pinned && categories.length > 1 ? <View style={styles.pinned}>{chips}</View> : null}
+        </View>
+      ) : null}
       {cartMode ? <HubCartBar lineSlug={line as "food" | "mart"} vendorId={vendorId} /> : null}
       </View>
     </StoreLayout>
@@ -194,6 +260,10 @@ export default function VendorScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, ...STORE_COLUMN },
+  floating: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
+  actionsPlate: { flexDirection: "row", borderRadius: radius.pill, backgroundColor: colors.surface },
+  pinned: { backgroundColor: colors.paper, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  chips: { marginBottom: 12 },
   infoPlate: { marginTop: 16, marginBottom: 20, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 14 },
   infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },

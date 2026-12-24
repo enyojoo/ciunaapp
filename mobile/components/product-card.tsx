@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { Media } from "@/components/ui/media"
+import { useEffect, useState } from "react"
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
-import { Minus, Plus } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { formatCardPrice } from "@/lib/money"
+import { Avatar } from "@/components/avatar"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
 import { useTranslation } from "react-i18next"
@@ -15,7 +17,6 @@ import {
 import type { HubProduct } from "@/lib/types"
 import { useGridCellWidth } from "@/components/catalog-grid"
 import { catalogCardWidth, useCatalogGridColumns } from "@/lib/responsive-layout"
-import { Icon } from "@/components/ui/icon"
 import { colors, radius, shadow, shadowNone, type as typeSize } from "@/lib/theme"
 import { updateHubCartItemQuantity, useHubCart } from "@/lib/hub-cart"
 import { useGuardedAdd } from "@/lib/use-guarded-add"
@@ -34,6 +35,7 @@ export function ProductCard({
   showCategory = false,
   cartLineSlug,
   style,
+  row = false,
 }: {
   product: HubProduct
   cta: string
@@ -51,6 +53,8 @@ export function ProductCard({
   cartLineSlug?: "food" | "mart"
   /** Overrides the default `48.5%` grid-cell width — e.g. a fixed pixel width in a horizontal rail. */
   style?: StyleProp<ViewStyle>
+  /** A menu row (Food storefront): name, two lines of description and price, with the picture at the right. */
+  row?: boolean
 }) {
   const { t } = useTranslation("app")
   const { showError } = useToast()
@@ -76,12 +80,17 @@ export function ProductCard({
   // With options there can be several lines of one product: the card shows the total, and changes happen on the product page.
   const cartQuantity = hasOptions ? (cart?.items.reduce((n, i) => (i.hub_product_id === product.id ? n + i.quantity : n), 0) ?? 0) : (cartItem?.quantity ?? 0)
 
-  // The round button scales with the card: full size at about 200px wide, down to 70% on the narrow cards of a "More from" row.
-  const [cardW, setCardW] = useState(0)
-  const k = cardW > 0 ? Math.min(1, Math.max(0.7, cardW / 180)) : 1
-  const fabBox = { minWidth: 28 * k, height: 28 * k, borderRadius: 14 * k, right: 8 * k, bottom: 8 * k }
-  const stepBox = { width: 26 * k, height: 28 * k }
-  const ic = 16 * k
+  // One size everywhere (design card Cards): a 32px button 8px in from the corner. In the cart it shows "+N"; a tap
+  // opens the stepper, which folds away again when left alone.
+  const fabBox = { minWidth: 32, height: 32, borderRadius: 16, right: 8, bottom: 8 }
+  const stepBox = { width: 30, height: 32 }
+  const ic = 16
+  const [stepping, setStepping] = useState(false)
+  useEffect(() => {
+    if (!stepping) return
+    const id = setTimeout(() => setStepping(false), 4000)
+    return () => clearTimeout(id)
+  }, [stepping, cartQuantity])
 
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
@@ -101,9 +110,7 @@ export function ProductCard({
       {product.image_url ? (
         <Image source={{ uri: product.image_url }} style={[styles.image, soldOut && styles.imageSold]} contentFit="contain" cachePolicy="memory-disk" />
       ) : (
-        <View style={styles.imageFallback} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })}>
-          <Icon name={cartLineSlug === "food" ? "food" : "mart"} size={28} color={colors.subtle} />
-        </View>
+        <Media fallback={cartLineSlug === "food" ? "food" : "mart"} style={{ height: "100%" }} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })} />
       )}
       {soldOut ? <View style={styles.soldShade} pointerEvents="none" /> : null}
       {strike && !soldOut ? (
@@ -113,7 +120,7 @@ export function ProductCard({
       ) : null}
       {showCategory ? (
         <View style={styles.catBadge}>
-          <Text style={styles.catBadgeText} numberOfLines={1}>
+          <Text style={styles.catBadgeText}>
             {category}
           </Text>
         </View>
@@ -126,8 +133,8 @@ export function ProductCard({
   const titleBlock = (
     <>
       {/* Fixed slots: the name is one line with an ellipsis, then the cue line, so every card has the same height. */}
-      <Highlighted style={styles.title} numberOfLines={1} ellipsizeMode="tail" text={product.title} />
-      <Text style={[styles.fulfillmentCue, lowStock && styles.lowStock]} numberOfLines={1}>
+      <Highlighted style={styles.title} text={product.title} />
+      <Text style={[styles.fulfillmentCue, lowStock && styles.lowStock]}>
         {lowStock
           ? t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })
           : product.fulfillment_mode === "delivery" || product.fulfillment_mode === "pickup"
@@ -179,12 +186,16 @@ export function ProductCard({
   const fab =
     cartMode && !soldOut && hasOptions ? (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("options.choose")} style={[styles.fab, fabBox, cartQuantity > 0 && styles.fabOn]}>
-        {cartQuantity > 0 ? <Text style={[styles.fabQty, { fontSize: 12 * k }]}>{cartQuantity}</Text> : <Plus size={ic} color={colors.text} strokeWidth={2.4} />}
+        {cartQuantity > 0 ? <Text style={styles.fabQty}>{cartQuantity}</Text> : <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />}
       </Pressable>
     ) : cartMode && !soldOut ? (
-      cartQuantity > 0 ? (
+      cartQuantity > 0 && !stepping ? (
+        <Pressable onPress={() => setStepping(true)} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })} style={[styles.fab, styles.fabOn, fabBox]} hitSlop={6}>
+          <Text style={styles.fabQty}>{`+${cartQuantity}`}</Text>
+        </Pressable>
+      ) : cartQuantity > 0 ? (
         // In the cart: a small stepper right on the picture, so it can be changed or removed without opening the product.
-        <View style={[styles.fab, styles.fabOn, styles.fabStepper, fabBox, { paddingHorizontal: 2 * k }]}>
+        <View style={[styles.fab, styles.fabOn, styles.fabStepper, fabBox, styles.fabPad]}>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity - 1)}
             hitSlop={6}
@@ -192,9 +203,9 @@ export function ProductCard({
             accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
             style={[styles.fabStep, stepBox]}
           >
-            <Minus size={ic} color={colors.onPrimary} strokeWidth={2.6} />
+            <Icon name="minus" size={ic} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
-          <Text style={[styles.fabQty, { fontSize: 12 * k }]}>{cartQuantity}</Text>
+          <Text style={styles.fabQty}>{cartQuantity}</Text>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity + 1)}
             hitSlop={6}
@@ -202,7 +213,7 @@ export function ProductCard({
             accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
             style={[styles.fabStep, stepBox]}
           >
-            <Plus size={ic} color={colors.onPrimary} strokeWidth={2.6} />
+            <Icon name="plus" size={ic} color={colors.onPrimary} strokeWidth={2.6} />
           </Pressable>
         </View>
       ) : (
@@ -212,13 +223,13 @@ export function ProductCard({
           accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
           style={[styles.fab, fabBox]}
         >
-          <Plus size={ic} color={colors.text} strokeWidth={2.4} />
+          <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />
         </Pressable>
       )
     ) : userInput && !soldOut ? (
       // Pay-any-amount items can't be added in one tap: the plus opens the page where the amount is set.
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={[styles.fab, fabBox]}>
-        <Plus size={ic} color={colors.text} strokeWidth={2.4} />
+        <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />
       </Pressable>
     ) : null
 
@@ -228,9 +239,38 @@ export function ProductCard({
       : t("hub.setAmount", { defaultValue: "Set amount" })
     : formatCardPrice(price, currency)
 
+  if (row) {
+    const about = (product.short_description || product.long_description || "").trim()
+    return (
+      <View style={[styles.menuRow, style]}>
+        <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title} style={styles.menuText}>
+          <Highlighted style={styles.menuTitle} text={product.title} />
+          {about ? <Text style={styles.menuAbout} numberOfLines={2}>{about}</Text> : null}
+          <View style={styles.priceLine}>
+            <Text style={styles.priceNow}>{priceText}</Text>
+            {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}
+          </View>
+          {soldOut ? <Text style={styles.soldTagText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text> : null}
+          {lowStock ? <Text style={styles.lowStock}>{t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })}</Text> : null}
+        </Pressable>
+        <View style={styles.menuThumb}>
+          <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title} style={styles.menuPhoto}>
+            {product.image_url ? (
+              <Image source={{ uri: product.image_url }} style={[styles.image, soldOut && styles.imageSold]} contentFit="cover" cachePolicy="memory-disk" />
+            ) : (
+              <Media fallback="food" style={{ height: "100%" }} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })} />
+            )}
+          </Pressable>
+          {fab}
+        </View>
+        {guard.dialog}
+      </View>
+    )
+  }
+
   return (
     <View style={[styles.hit, { width: cell ?? catalogCardWidth(columns) }, style]}>
-      <View style={styles.mediaBox} onLayout={(e) => setCardW(e.nativeEvent.layout.width)}>
+      <View style={styles.mediaBox}>
         <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title}>
           {media}
         </Pressable>
@@ -246,7 +286,7 @@ export function ProductCard({
           <Text style={styles.priceNow}>{priceText}</Text>
           {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}
         </View>
-        <Highlighted style={styles.title} numberOfLines={2} ellipsizeMode="tail" text={product.title} />
+        <Highlighted style={styles.title} text={product.title} />
         {showVendor && vendor?.name ? (
           <View style={styles.vendorSlot}>
             <VendorChip vendor={vendor} />
@@ -269,19 +309,13 @@ export function VendorChip({ vendor, detail }: { vendor: NonNullable<HubProduct[
     : ""
   return (
     <View style={styles.vendorRow}>
-      {vendor.photo_url ? (
-        <Image source={{ uri: vendor.photo_url }} style={styles.vendorPhoto} contentFit="cover" />
-      ) : (
-        <View style={styles.vendorFallback}>
-          <Text style={styles.vendorInitial}>{(vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
-        </View>
-      )}
-      <Text style={styles.vendorName} numberOfLines={1}>
+      <Avatar name={vendor.name} uri={vendor.photo_url} size={20} square />
+      <Text style={styles.vendorName}>
         {vendor.name}
       </Text>
       {vendor.is_verified ? <VerifiedBadge size={12} /> : null}
       {extra ? (
-        <Text style={styles.vendorExtra} numberOfLines={1} accessibilityLabel={rated ? t("reviews.count", { count: vendor.rating_count, defaultValue: "{{count}} reviews" }) : undefined}>
+        <Text style={styles.vendorExtra} accessibilityLabel={rated ? t("reviews.count", { count: vendor.rating_count, defaultValue: "{{count}} reviews" }) : undefined}>
           {extra}
         </Text>
       ) : null}
@@ -306,6 +340,12 @@ export function ProductCardSkeleton() {
 }
 
 const styles = StyleSheet.create({
+  menuRow: { width: "100%", flexDirection: "row", gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  menuText: { flex: 1, minWidth: 0, gap: 4 },
+  menuTitle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
+  menuAbout: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted },
+  menuThumb: { width: 104, height: 104 },
+  menuPhoto: { width: "100%", height: "100%", borderRadius: radius.row, overflow: "hidden", backgroundColor: colors.fill },
   hit: { width: "48.5%", borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow({ opacity: 0.08, radius: 10, offsetY: 3, elevation: 2 }) },
   card: {
     overflow: "hidden",
@@ -320,6 +360,7 @@ const styles = StyleSheet.create({
   mediaBox: { position: "relative" },
   fab: { position: "absolute", right: 8, bottom: 8, minWidth: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 7, ...shadow({ opacity: 0.16, radius: 6, offsetY: 2, elevation: 3 }) },
   fabOn: { backgroundColor: colors.primary, paddingHorizontal: 10 },
+  fabPad: { paddingHorizontal: 2 },
   fabStepper: { flexDirection: "row", gap: 2, paddingHorizontal: 2 },
   fabStep: { width: 30, height: 32, alignItems: "center", justifyContent: "center" },
   fabQty: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
@@ -331,6 +372,7 @@ const styles = StyleSheet.create({
   priceWas: { fontSize: typeSize.meta, color: colors.muted, textDecorationLine: "line-through" },
   vendorMeta: { fontSize: typeSize.meta, lineHeight: 17, color: colors.muted },
   image: { width: "100%", height: "100%" },
+  imageFallback: { width: "100%", height: "100%", alignItems: "center", justifyContent: "center" },
   imageSold: { opacity: 0.45 },
   soldShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(17,24,39,0.08)" },
   saleBadge: {
@@ -343,13 +385,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   saleBadgeText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.onPrimary },
-  imageFallback: {
-    width: "100%",
-    aspectRatio: 4 / 3,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.fill,
-  },
   catBadge: {
     position: "absolute",
     left: 8,
@@ -376,16 +411,6 @@ const styles = StyleSheet.create({
   },
   vendorHit: { marginTop: 6, alignSelf: "flex-start", maxWidth: "100%" },
   vendorRow: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
-  vendorPhoto: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.paper },
-  vendorFallback: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.paper,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  vendorInitial: { fontSize: typeSize.caption, fontWeight: "700", color: colors.muted },
   vendorExtra: { flexShrink: 1, fontSize: typeSize.caption, color: colors.muted },
   vendorName: { flexShrink: 1, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceBlock: { marginTop: 4, gap: 8, minHeight: 40, justifyContent: "flex-end" },

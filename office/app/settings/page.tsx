@@ -1,5 +1,7 @@
 "use client"
 
+import { StatusBadge as ToneBadge } from "@/components/ui/status-badge"
+import { Toast } from "@/components/ui/toast"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -36,6 +38,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { intlLocale, t, tn } from "@/lib/i18n"
 import { supabase } from "@/lib/supabase"
 import { officeDataStore } from "@/lib/office-data-store"
 import { officeFetch } from "@/lib/api-client"
@@ -62,6 +65,14 @@ import {
 } from "@/lib/currency-account-types"
 
 const REFERRAL_PERCENT_DURATION_OPTIONS = [3, 6, 8, 12] as const
+
+/** English keeps the raw value (capitalised by CSS); "##" tells these apart from other uses of the words. */
+const METHOD_TYPE_LABELS: Record<string, string> = {
+  bank_account: "bank account##method type",
+  qr_code: "qr code##method type",
+  stablecoin: "stablecoin##method type",
+  mobile_money: "mobile money##method type",
+}
 
 type ReferralPercentTierRow = {
   min_qualified_referees_in_quarter: number
@@ -164,11 +175,7 @@ const SETTINGS_TAB_IDS = new Set([
 ])
 
 function StatusPill({ status }: { status: string }) {
-  return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", status === "active" ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text")}>
-      {status === "active" ? "Live" : status === "inactive" ? "Disabled" : status}
-    </span>
-  )
+  return <ToneBadge tone={status === "active" ? "success" : "neutral"}>{status === "active" ? t("Live##settings") : status === "inactive" ? t("Disabled##method") : status}</ToneBadge>
 }
 
 export default function AdminSettingsPage() {
@@ -454,7 +461,7 @@ export default function AdminSettingsPage() {
     } catch (error) {
       // Revert the change if it failed
       setPlatformConfig(platformConfig)
-      failed("Could not save the setting. Try again.", error)
+      failed(t("Could not save the setting. Try again."), error)
     }
   }
 
@@ -474,10 +481,10 @@ export default function AdminSettingsPage() {
 
       setOriginalSecuritySettings(securitySettings)
       setIsEditingSecuritySettings(false)
-      setNotice({ tone: "ok", text: "Security settings saved." })
+      setNotice({ tone: "ok", text: t("Security settings saved.") })
     } catch (error) {
       console.error("Error saving security settings:", error)
-      failed("Could not save security settings. Try again.", error)
+      failed(t("Could not save security settings. Try again."), error)
     } finally {
       setSaving(false)
     }
@@ -508,10 +515,10 @@ export default function AdminSettingsPage() {
       }
       await saveSettings([{ key: "referral_program", value: payload }])
       await loadSystemSettings()
-      setNotice({ tone: "ok", text: "Referral program saved." })
+      setNotice({ tone: "ok", text: t("Referral program saved.") })
     } catch (error) {
       console.error("Error saving referral program:", error)
-      failed("Could not save the referral program. Try again.", error)
+      failed(t("Could not save the referral program. Try again."), error)
     } finally {
       setSaving(false)
     }
@@ -551,7 +558,7 @@ export default function AdminSettingsPage() {
     if (!pending) await loadPaymentMethods()
   }
   const paymentFailed = (error: unknown) => {
-    const text = error instanceof Error ? error.message : "Could not save the payment method. Try again."
+    const text = error instanceof Error ? error.message : t("Could not save the payment method. Try again.")
     setPmError(text)
     setNotice({ tone: "error", text })
   }
@@ -725,45 +732,36 @@ export default function AdminSettingsPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title={activeTab === "payment" ? "Payment methods" : activeTab === "hubServices" ? "Hub services" : activeTab === "admin" ? "Roles" : "Settings"} />
+        <PageHeader title={activeTab === "payment" ? t("Payment methods") : activeTab === "hubServices" ? t("Hub services") : activeTab === "admin" ? t("Roles") : t("Settings")} />
 
-        {notice ? (
-          <p
-            role={notice.tone === "error" ? "alert" : "status"}
-            className={cn(
-              "rounded-md px-4 py-3 text-sm",
-              notice.tone === "error" ? "bg-destructive-surface text-destructive-text" : "bg-success-surface text-success-text",
-            )}
-          >
-            {notice.text}
-          </p>
-        ) : null}
+        <Toast message={notice?.tone === "ok" ? notice.text : null} />
+        {notice?.tone === "error" ? <p role="alert" className="rounded-md bg-destructive-surface px-4 py-3 text-sm text-destructive-text">{notice.text}</p> : null}
 
         <Tabs value={activeTab} onValueChange={handleSettingsTabChange} className="space-y-6">
-          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 [&>button]:h-9 [&>button]:shrink-0 [&>button]:px-4" aria-label="Settings sections">
-            <TabsTrigger value="platform">Platform</TabsTrigger>
-            <TabsTrigger value="payment">Payment methods</TabsTrigger>
-            <TabsTrigger value="security">Security</TabsTrigger>
-            <TabsTrigger value="referrals">Referrals</TabsTrigger>
-            <TabsTrigger value="hubServices">Hub services</TabsTrigger>
-            <TabsTrigger value="sellerGuides">Seller guides</TabsTrigger>
-            <TabsTrigger value="rates">Rates</TabsTrigger>
-            <TabsTrigger value="admin">Roles</TabsTrigger>
+          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 [&>button]:h-9 [&>button]:shrink-0 [&>button]:px-4" aria-label={t("Settings sections")}>
+            <TabsTrigger value="platform">{t("Platform")}</TabsTrigger>
+            <TabsTrigger value="payment">{t("Payment methods")}</TabsTrigger>
+            <TabsTrigger value="security">{t("Security")}</TabsTrigger>
+            <TabsTrigger value="referrals">{t("Referrals")}</TabsTrigger>
+            <TabsTrigger value="hubServices">{t("Hub services")}</TabsTrigger>
+            <TabsTrigger value="sellerGuides">{t("Seller guides")}</TabsTrigger>
+            <TabsTrigger value="rates">{t("Rates")}</TabsTrigger>
+            <TabsTrigger value="admin">{t("Roles")}</TabsTrigger>
           </TabsList>
 
           {/* Platform Configuration */}
           <TabsContent value="platform">
             <Card>
               <CardHeader>
-                <CardTitle>Platform configuration</CardTitle>
-                <CardDescription>Switches that apply to the whole platform. Each change saves as soon as you make it.</CardDescription>
+                <CardTitle>{t("Platform configuration")}</CardTitle>
+                <CardDescription>{t("Switches that apply to the whole platform. Each change saves as soon as you make it.")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="divide-y [&>div]:gap-4 [&>div]:py-4 [&>div:first-child]:pt-0 [&>div:last-child]:pb-0">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="maintenance">Maintenance mode</Label>
-                      <p className="text-sm text-muted-foreground">Enable to temporarily disable user access</p>
+                      <Label htmlFor="maintenance">{t("Maintenance mode")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("Enable to temporarily disable user access")}</p>
                     </div>
                     <Switch
                       id="maintenance"
@@ -773,8 +771,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="registration">Registration enabled</Label>
-                      <p className="text-sm text-muted-foreground">Allow new user registrations</p>
+                      <Label htmlFor="registration">{t("Registration enabled")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("Allow new user registrations")}</p>
                     </div>
                     <Switch
                       id="registration"
@@ -784,8 +782,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="emailVerification">Email verification required</Label>
-                      <p className="text-sm text-muted-foreground">Require email verification for new accounts</p>
+                      <Label htmlFor="emailVerification">{t("Email verification required")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("Require email verification for new accounts")}</p>
                     </div>
                     <Switch
                       id="emailVerification"
@@ -795,9 +793,9 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="baseCurrency">Base currency for reporting</Label>
+                      <Label htmlFor="baseCurrency">{t("Base currency for reporting")}</Label>
                       <p className="text-sm text-muted-foreground">
-                        Default currency for displaying transaction amounts and reports
+                        {t("Default currency for displaying transaction amounts and reports")}
                       </p>
                     </div>
                     <Select
@@ -805,7 +803,7 @@ export default function AdminSettingsPage() {
                       onValueChange={(value) => handlePlatformConfigChange("baseCurrency", value)}
                     >
                       <SelectTrigger id="baseCurrency" className="w-48">
-                        <SelectValue placeholder="Select base currency" />
+                        <SelectValue placeholder={t("Select base currency")} />
                       </SelectTrigger>
                       <SelectContent>
                         {currencies
@@ -832,11 +830,11 @@ export default function AdminSettingsPage() {
           <TabsContent value="payment">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">Where customers pay in each currency. The default is shown first.</p>
+                <p className="text-sm text-muted-foreground">{t("Where customers pay in each currency. The default is shown first.")}</p>
                 {canRates ? (
                   <Button className="h-10" onClick={() => { setPmError(null); setIsAddPaymentMethodOpen(true) }}>
                     <Plus className="h-4 w-4" aria-hidden />
-                    Add payment method
+                    {t("Add payment method")}
                   </Button>
                 ) : null}
               </div>
@@ -844,14 +842,14 @@ export default function AdminSettingsPage() {
                     open={isAddPaymentMethodOpen}
                     onOpenChange={setIsAddPaymentMethodOpen}
                     size="lg"
-                    title="Add payment method"
-                    description="Choose a currency and type, then fill in the details customers need to pay."
+                    title={t("Add payment method")}
+                    description={t("Choose a currency and type, then fill in the details customers need to pay.")}
                     bodyClassName="space-y-4"
                     footer={
                       <>
                         {pmError ? <p role="alert" className="mr-auto text-sm text-destructive-text">{pmError}</p> : null}
                         <Button variant="outline" onClick={() => setIsAddPaymentMethodOpen(false)} className="h-10">
-                          Cancel
+                          {t("Cancel")}
                         </Button>
                         <Button
                           onClick={handleAddPaymentMethod}
@@ -899,7 +897,7 @@ export default function AdminSettingsPage() {
                           })()}
                           className="h-10"
                         >
-                          {saving ? "Adding…" : "Add payment method"}
+                          {saving ? t("Adding…") : t("Add payment method")}
                         </Button>
                       </>
                     }
@@ -907,13 +905,13 @@ export default function AdminSettingsPage() {
                       <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="currency">Currency *</Label>
+                            <Label htmlFor="currency">{t("Currency *")}</Label>
                             <Select
                               value={newPaymentMethod.currency}
                               onValueChange={(value) => setNewPaymentMethod({ ...newPaymentMethod, currency: value })}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Select currency" />
+                                <SelectValue placeholder={t("Select currency")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {currencies
@@ -932,7 +930,7 @@ export default function AdminSettingsPage() {
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="type">Type *</Label>
+                            <Label htmlFor="type">{t("Type *")}</Label>
                             <Select
                               value={newPaymentMethod.type}
                               onValueChange={(value) => setNewPaymentMethod({ ...newPaymentMethod, type: value })}
@@ -944,25 +942,25 @@ export default function AdminSettingsPage() {
                                 <SelectItem value="bank_account">
                                   <div className="flex items-center gap-2">
                                     <Building2 className="h-4 w-4" />
-                                    Bank Account
+                                    {t("Bank Account")}
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="qr_code">
                                   <div className="flex items-center gap-2">
                                     <QrCode className="h-4 w-4" />
-                                    QR Code
+                                    {t("QR Code")}
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="stablecoin">
                                   <div className="flex items-center gap-2">
                                     <Coins className="h-4 w-4" />
-                                    Stablecoin
+                                    {t("Stablecoin")}
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="mobile_money">
                                   <div className="flex items-center gap-2">
                                     <Smartphone className="h-4 w-4" />
-                                    Mobile money
+                                    {t("Mobile money")}
                                   </div>
                                 </SelectItem>
                               </SelectContent>
@@ -971,17 +969,17 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="name">Display Name *</Label>
+                          <Label htmlFor="name">{t("Display Name *")}</Label>
                           <Input
                             id="name"
                             value={newPaymentMethod.name}
                             onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, name: e.target.value })}
-                            placeholder="e.g., Sberbank Russia, SberPay QR"
+                            placeholder={t("e.g., Sberbank Russia, SberPay QR")}
                           />
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="provider">Provider</Label>
+                          <Label htmlFor="provider">{t("Provider")}</Label>
                           <Select
                             value={newPaymentMethod.provider || "manual"}
                             onValueChange={(value) =>
@@ -998,13 +996,13 @@ export default function AdminSettingsPage() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="manual">Manual (bank / QR instructions)</SelectItem>
-                              <SelectItem value="bitbanker">Bitbanker SBP (API, RUB)</SelectItem>
+                              <SelectItem value="manual">{t("Manual (bank / QR instructions)")}</SelectItem>
+                              <SelectItem value="bitbanker">{t("Bitbanker SBP (API, RUB)")}</SelectItem>
                             </SelectContent>
                           </Select>
                           {newPaymentMethod.provider === "bitbanker" ? (
                             <p className="text-xs text-muted-foreground">
-                              No bank fields required. Checkout generates SBP QR via Bitbanker API.
+                              {t("No bank fields required. Checkout generates SBP QR via Bitbanker API.")}
                             </p>
                           ) : null}
                         </div>
@@ -1017,7 +1015,7 @@ export default function AdminSettingsPage() {
                           if (!accountConfig) {
                             return (
                               <div className="text-sm text-muted-foreground p-4 bg-paper rounded-lg">
-                                Please select a currency first to see the required fields
+                                {t("Please select a currency first to see the required fields")}
                               </div>
                             )
                           }
@@ -1027,7 +1025,7 @@ export default function AdminSettingsPage() {
                               {/* Account Name - Always required */}
                               <div className="space-y-2">
                                 <Label htmlFor="accountName">
-                                  {accountConfig.fieldLabels.account_name} *
+                                  {t(accountConfig.fieldLabels.account_name)} *
                                 </Label>
                                 <Input
                                   id="accountName"
@@ -1035,14 +1033,14 @@ export default function AdminSettingsPage() {
                                   onChange={(e) =>
                                     setNewPaymentMethod({ ...newPaymentMethod, account_name: e.target.value })
                                   }
-                                  placeholder={accountConfig.fieldPlaceholders.account_name}
+                                  placeholder={t(accountConfig.fieldPlaceholders.account_name)}
                                 />
                               </div>
 
                               {/* Bank Name - Always required */}
                               <div className="space-y-2">
                                 <Label htmlFor="bankName">
-                                  {accountConfig.fieldLabels.bank_name} *
+                                  {t(accountConfig.fieldLabels.bank_name)} *
                                 </Label>
                                 <Input
                                   id="bankName"
@@ -1050,7 +1048,7 @@ export default function AdminSettingsPage() {
                                   onChange={(e) =>
                                     setNewPaymentMethod({ ...newPaymentMethod, bank_name: e.target.value })
                                   }
-                                  placeholder={accountConfig.fieldPlaceholders.bank_name}
+                                  placeholder={t(accountConfig.fieldPlaceholders.bank_name)}
                                 />
                               </div>
 
@@ -1059,7 +1057,7 @@ export default function AdminSettingsPage() {
                                 <>
                                   <div className="space-y-2">
                                     <Label htmlFor="routingNumber">
-                                      {accountConfig.fieldLabels.routing_number} *
+                                      {t(accountConfig.fieldLabels.routing_number)} *
                                     </Label>
                                     <Input
                                       id="routingNumber"
@@ -1068,13 +1066,13 @@ export default function AdminSettingsPage() {
                                         const value = e.target.value.replace(/\D/g, "").slice(0, 9)
                                         setNewPaymentMethod({ ...newPaymentMethod, routing_number: value })
                                       }}
-                                      placeholder={accountConfig.fieldPlaceholders.routing_number}
+                                      placeholder={t(accountConfig.fieldPlaceholders.routing_number)}
                                       maxLength={9}
                                     />
                                   </div>
                                   <div className="space-y-2">
                                     <Label htmlFor="accountNumber">
-                                      {accountConfig.fieldLabels.account_number} *
+                                      {t(accountConfig.fieldLabels.account_number)} *
                                     </Label>
                                     <Input
                                       id="accountNumber"
@@ -1082,7 +1080,7 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         setNewPaymentMethod({ ...newPaymentMethod, account_number: e.target.value })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.account_number}
+                                      placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                     />
                                   </div>
                                 </>
@@ -1094,7 +1092,7 @@ export default function AdminSettingsPage() {
                                   <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                       <Label htmlFor="sortCode">
-                                        {accountConfig.fieldLabels.sort_code} *
+                                        {t(accountConfig.fieldLabels.sort_code)} *
                                       </Label>
                                       <Input
                                         id="sortCode"
@@ -1103,13 +1101,13 @@ export default function AdminSettingsPage() {
                                           const value = e.target.value.replace(/\D/g, "").slice(0, 6)
                                           setNewPaymentMethod({ ...newPaymentMethod, sort_code: value })
                                         }}
-                                        placeholder={accountConfig.fieldPlaceholders.sort_code}
+                                        placeholder={t(accountConfig.fieldPlaceholders.sort_code)}
                                         maxLength={6}
                                       />
                                     </div>
                                     <div className="space-y-2">
                                       <Label htmlFor="accountNumber">
-                                        {accountConfig.fieldLabels.account_number} *
+                                        {t(accountConfig.fieldLabels.account_number)} *
                                       </Label>
                                       <Input
                                         id="accountNumber"
@@ -1117,13 +1115,13 @@ export default function AdminSettingsPage() {
                                         onChange={(e) =>
                                           setNewPaymentMethod({ ...newPaymentMethod, account_number: e.target.value })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.account_number}
+                                        placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                       />
                                     </div>
                                   </div>
                                   <div className="space-y-2">
                                     <Label htmlFor="iban">
-                                      {accountConfig.fieldLabels.iban} (Optional)
+                                      {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.iban) })}
                                     </Label>
                                     <Input
                                       id="iban"
@@ -1131,12 +1129,12 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         setNewPaymentMethod({ ...newPaymentMethod, iban: e.target.value.toUpperCase() })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.iban}
+                                      placeholder={t(accountConfig.fieldPlaceholders.iban)}
                                     />
                                   </div>
                                   <div className="space-y-2">
                                     <Label htmlFor="swiftBic">
-                                      {accountConfig.fieldLabels.swift_bic} (Optional)
+                                      {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.swift_bic) })}
                                     </Label>
                                     <Input
                                       id="swiftBic"
@@ -1144,7 +1142,7 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         setNewPaymentMethod({ ...newPaymentMethod, swift_bic: e.target.value.toUpperCase() })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.swift_bic}
+                                      placeholder={t(accountConfig.fieldPlaceholders.swift_bic)}
                                     />
                                   </div>
                                 </>
@@ -1155,7 +1153,7 @@ export default function AdminSettingsPage() {
                                 <>
                                   <div className="space-y-2">
                                     <Label htmlFor="iban">
-                                      {accountConfig.fieldLabels.iban} *
+                                      {t(accountConfig.fieldLabels.iban)} *
                                     </Label>
                                     <Input
                                       id="iban"
@@ -1163,12 +1161,12 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         setNewPaymentMethod({ ...newPaymentMethod, iban: e.target.value.toUpperCase() })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.iban}
+                                      placeholder={t(accountConfig.fieldPlaceholders.iban)}
                                     />
                                   </div>
                                   <div className="space-y-2">
                                     <Label htmlFor="swiftBic">
-                                      {accountConfig.fieldLabels.swift_bic} (Optional)
+                                      {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.swift_bic) })}
                                     </Label>
                                     <Input
                                       id="swiftBic"
@@ -1176,7 +1174,7 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         setNewPaymentMethod({ ...newPaymentMethod, swift_bic: e.target.value.toUpperCase() })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.swift_bic}
+                                      placeholder={t(accountConfig.fieldPlaceholders.swift_bic)}
                                     />
                                   </div>
                                 </>
@@ -1186,7 +1184,7 @@ export default function AdminSettingsPage() {
                               {accountConfig.accountType === "generic" && (
                                 <div className="space-y-2">
                                   <Label htmlFor="accountNumber">
-                                    {accountConfig.fieldLabels.account_number} *
+                                    {t(accountConfig.fieldLabels.account_number)} *
                                   </Label>
                                   <Input
                                     id="accountNumber"
@@ -1194,7 +1192,7 @@ export default function AdminSettingsPage() {
                                     onChange={(e) =>
                                       setNewPaymentMethod({ ...newPaymentMethod, account_number: e.target.value })
                                     }
-                                    placeholder={accountConfig.fieldPlaceholders.account_number}
+                                    placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                   />
                                 </div>
                               )}
@@ -1205,7 +1203,7 @@ export default function AdminSettingsPage() {
                         {newPaymentMethod.type === "qr_code" && (
                           <>
                             <div className="space-y-2">
-                              <Label htmlFor="qrCodeFile">Upload QR Code *</Label>
+                              <Label htmlFor="qrCodeFile">{t("Upload QR Code *")}</Label>
                               <input
                                 type="file"
                                 ref={fileInputRef}
@@ -1224,7 +1222,7 @@ export default function AdminSettingsPage() {
                                   className="flex items-center gap-2"
                                 >
                                   <Upload className="h-4 w-4" />
-                                  {qrCodeFile ? "Change File" : "Select File"}
+                                  {qrCodeFile ? t("Change File") : t("Select File")}
                                 </Button>
                                 {qrCodeFile && (
                                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -1241,17 +1239,17 @@ export default function AdminSettingsPage() {
                                   </div>
                                 )}
                               </div>
-                              <p className="text-xs text-muted-foreground">Supported formats: SVG, PNG, JPEG (Max 5MB)</p>
+                              <p className="text-xs text-muted-foreground">{t("Supported formats: SVG, PNG, JPEG (Max 5MB)")}</p>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="instructions">Instructions</Label>
+                              <Label htmlFor="instructions">{t("Instructions")}</Label>
                               <Textarea
                                 id="instructions"
                                 value={newPaymentMethod.instructions}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, instructions: e.target.value })
                                 }
-                                placeholder="Instructions for users on how to use this QR code"
+                                placeholder={t("Instructions for users on how to use this QR code")}
                                 rows={3}
                               />
                             </div>
@@ -1261,53 +1259,53 @@ export default function AdminSettingsPage() {
                         {newPaymentMethod.type === "stablecoin" && (
                           <>
                             <div className="space-y-2">
-                              <Label htmlFor="cryptoAsset">Asset *</Label>
+                              <Label htmlFor="cryptoAsset">{t("Asset *")}</Label>
                               <Input
                                 id="cryptoAsset"
                                 value={newPaymentMethod.crypto_asset}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, crypto_asset: e.target.value })
                                 }
-                                placeholder="e.g. USDC"
+                                placeholder={t("e.g. USDC")}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="cryptoNetwork">Network *</Label>
+                              <Label htmlFor="cryptoNetwork">{t("Network *")}</Label>
                               <Input
                                 id="cryptoNetwork"
                                 value={newPaymentMethod.crypto_network}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, crypto_network: e.target.value })
                                 }
-                                placeholder="e.g. Solana, Ethereum"
+                                placeholder={t("e.g. Solana, Ethereum")}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="walletAddress">Wallet address *</Label>
+                              <Label htmlFor="walletAddress">{t("Wallet address *")}</Label>
                               <Input
                                 id="walletAddress"
                                 value={newPaymentMethod.wallet_address}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, wallet_address: e.target.value })
                                 }
-                                placeholder="Deposit address"
+                                placeholder={t("Deposit address")}
                                 className="font-mono text-sm"
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="instructionsStable">Instructions</Label>
+                              <Label htmlFor="instructionsStable">{t("Instructions")}</Label>
                               <Textarea
                                 id="instructionsStable"
                                 value={newPaymentMethod.instructions}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, instructions: e.target.value })
                                 }
-                                placeholder="Optional notes for users (e.g. confirm network before sending)"
+                                placeholder={t("Optional notes for users (e.g. confirm network before sending)")}
                                 rows={3}
                               />
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              The app shows a QR code encoding this address so users can scan with a wallet.
+                              {t("The app shows a QR code encoding this address so users can scan with a wallet.")}
                             </p>
                           </>
                         )}
@@ -1315,18 +1313,18 @@ export default function AdminSettingsPage() {
                         {newPaymentMethod.type === "mobile_money" && (
                           <>
                             <div className="space-y-2">
-                              <Label htmlFor="mobileMoneyName">Name *</Label>
+                              <Label htmlFor="mobileMoneyName">{t("Name *")}</Label>
                               <Input
                                 id="mobileMoneyName"
                                 value={newPaymentMethod.account_name}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, account_name: e.target.value })
                                 }
-                                placeholder="Account or business name"
+                                placeholder={t("Account or business name")}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="mobileMoneyPhone">Phone number *</Label>
+                              <Label htmlFor="mobileMoneyPhone">{t("Phone number *")}</Label>
                               <Input
                                 id="mobileMoneyPhone"
                                 type="tel"
@@ -1337,18 +1335,18 @@ export default function AdminSettingsPage() {
                                     account_number: e.target.value.replace(/\s/g, ""),
                                   })
                                 }
-                                placeholder="e.g. +234…"
+                                placeholder={t("e.g. +234…")}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="instructionsMobile">Instructions</Label>
+                              <Label htmlFor="instructionsMobile">{t("Instructions")}</Label>
                               <Textarea
                                 id="instructionsMobile"
                                 value={newPaymentMethod.instructions}
                                 onChange={(e) =>
                                   setNewPaymentMethod({ ...newPaymentMethod, instructions: e.target.value })
                                 }
-                                placeholder="Optional instructions for paying via mobile money"
+                                placeholder={t("Optional instructions for paying via mobile money")}
                                 rows={3}
                               />
                             </div>
@@ -1364,7 +1362,7 @@ export default function AdminSettingsPage() {
                             }
                           />
                           <Label htmlFor="isDefault" className="text-sm font-medium">
-                            Set as default payment method for this currency
+                            {t("Set as default payment method for this currency")}
                           </Label>
                         </div>
 
@@ -1376,11 +1374,11 @@ export default function AdminSettingsPage() {
                     onOpenChange={setIsEditPaymentMethodOpen}
                     title={
                       <span className="flex flex-wrap items-center gap-2">
-                        {editingPaymentMethod ? `${editingPaymentMethod.name} · ${editingPaymentMethod.currency}` : "Edit payment method"}
+                        {editingPaymentMethod ? `${editingPaymentMethod.name} · ${editingPaymentMethod.currency}` : t("Edit payment method")}
                         {editingPaymentMethod ? <StatusPill status={editingPaymentMethod.status} /> : null}
                       </span>
                     }
-                    description={editingPaymentMethod ? `Shown to customers as "${editingPaymentMethod.name}" with the instructions below. Providers are named only here.` : undefined}
+                    description={editingPaymentMethod ? t('Shown to customers as "{name}" with the instructions below. Providers are named only here.', { name: editingPaymentMethod.name }) : undefined}
                     footer={editingPaymentMethod && canRates && (
                       <>
                             {pmError ? <p role="alert" className="mr-auto text-sm text-destructive-text">{pmError}</p> : null}
@@ -1395,7 +1393,7 @@ export default function AdminSettingsPage() {
                                 void handleTogglePaymentMethodStatus(id)
                               }}
                             >
-                              {editingPaymentMethod.status === "active" ? "Disable" : "Enable"}
+                              {editingPaymentMethod.status === "active" ? t("Disable") : t("Enable")}
                             </Button>
                             <Button
                               onClick={handleEditPaymentMethod}
@@ -1451,7 +1449,7 @@ export default function AdminSettingsPage() {
                               size="lg"
                               className="flex-1"
                             >
-                              {saving ? "Saving..." : "Save changes"}
+                              {saving ? t("Saving...") : t("Save changes")}
                             </Button>
                       </>
                     )}
@@ -1459,19 +1457,19 @@ export default function AdminSettingsPage() {
                       {editingPaymentMethod && (
                           <div className="space-y-4">
                           <div className="space-y-2">
-                            <Label htmlFor="editName">Customer-facing name *</Label>
+                            <Label htmlFor="editName">{t("Customer-facing name *")}</Label>
                             <Input
                               id="editName"
                               value={editingPaymentMethod.name}
                               onChange={(e) =>
                                 setEditingPaymentMethod({ ...editingPaymentMethod, name: e.target.value })
                               }
-                              placeholder="e.g., Sberbank Russia, SberPay QR"
+                              placeholder={t("e.g., Sberbank Russia, SberPay QR")}
                             />
                           </div>
 
                           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            {editingPaymentMethod.provider === "bitbanker" ? "Checkout creates the payment QR" : "Instructions customers see"}
+                            {editingPaymentMethod.provider === "bitbanker" ? t("Checkout creates the payment QR") : t("Instructions customers see")}
                           </h3>
 
                           {editingPaymentMethod.type === "bank_account" && (() => {
@@ -1482,7 +1480,7 @@ export default function AdminSettingsPage() {
                             if (!accountConfig) {
                               return (
                                 <div className="text-sm text-muted-foreground p-4 bg-paper rounded-lg">
-                                  Please select a currency first to see the required fields
+                                  {t("Please select a currency first to see the required fields")}
                                 </div>
                               )
                             }
@@ -1492,7 +1490,7 @@ export default function AdminSettingsPage() {
                                 {/* Account Name - Always required */}
                                 <div className="space-y-2">
                                   <Label htmlFor="editAccountName">
-                                    {accountConfig.fieldLabels.account_name} *
+                                    {t(accountConfig.fieldLabels.account_name)} *
                                   </Label>
                                   <Input
                                     id="editAccountName"
@@ -1500,14 +1498,14 @@ export default function AdminSettingsPage() {
                                     onChange={(e) =>
                                       setEditingPaymentMethod({ ...editingPaymentMethod, account_name: e.target.value })
                                     }
-                                    placeholder={accountConfig.fieldPlaceholders.account_name}
+                                    placeholder={t(accountConfig.fieldPlaceholders.account_name)}
                                   />
                                 </div>
 
                                 {/* Bank Name - Always required */}
                                 <div className="space-y-2">
                                   <Label htmlFor="editBankName">
-                                    {accountConfig.fieldLabels.bank_name} *
+                                    {t(accountConfig.fieldLabels.bank_name)} *
                                   </Label>
                                   <Input
                                     id="editBankName"
@@ -1515,7 +1513,7 @@ export default function AdminSettingsPage() {
                                     onChange={(e) =>
                                       setEditingPaymentMethod({ ...editingPaymentMethod, bank_name: e.target.value })
                                     }
-                                    placeholder={accountConfig.fieldPlaceholders.bank_name}
+                                    placeholder={t(accountConfig.fieldPlaceholders.bank_name)}
                                   />
                                 </div>
 
@@ -1524,7 +1522,7 @@ export default function AdminSettingsPage() {
                                   <>
                                     <div className="space-y-2">
                                       <Label htmlFor="editRoutingNumber">
-                                        {accountConfig.fieldLabels.routing_number} *
+                                        {t(accountConfig.fieldLabels.routing_number)} *
                                       </Label>
                                       <Input
                                         id="editRoutingNumber"
@@ -1533,13 +1531,13 @@ export default function AdminSettingsPage() {
                                           const value = e.target.value.replace(/\D/g, "").slice(0, 9)
                                           setEditingPaymentMethod({ ...editingPaymentMethod, routing_number: value })
                                         }}
-                                        placeholder={accountConfig.fieldPlaceholders.routing_number}
+                                        placeholder={t(accountConfig.fieldPlaceholders.routing_number)}
                                         maxLength={9}
                                       />
                                     </div>
                                     <div className="space-y-2">
                                       <Label htmlFor="editAccountNumber">
-                                        {accountConfig.fieldLabels.account_number} *
+                                        {t(accountConfig.fieldLabels.account_number)} *
                                       </Label>
                                       <Input
                                         id="editAccountNumber"
@@ -1550,7 +1548,7 @@ export default function AdminSettingsPage() {
                                             account_number: e.target.value,
                                           })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.account_number}
+                                        placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                       />
                                     </div>
                                   </>
@@ -1562,7 +1560,7 @@ export default function AdminSettingsPage() {
                                     <div className="grid grid-cols-2 gap-4">
                                       <div className="space-y-2">
                                         <Label htmlFor="editSortCode">
-                                          {accountConfig.fieldLabels.sort_code} *
+                                          {t(accountConfig.fieldLabels.sort_code)} *
                                         </Label>
                                         <Input
                                           id="editSortCode"
@@ -1571,13 +1569,13 @@ export default function AdminSettingsPage() {
                                             const value = e.target.value.replace(/\D/g, "").slice(0, 6)
                                             setEditingPaymentMethod({ ...editingPaymentMethod, sort_code: value })
                                           }}
-                                          placeholder={accountConfig.fieldPlaceholders.sort_code}
+                                          placeholder={t(accountConfig.fieldPlaceholders.sort_code)}
                                           maxLength={6}
                                         />
                                       </div>
                                       <div className="space-y-2">
                                         <Label htmlFor="editAccountNumber">
-                                          {accountConfig.fieldLabels.account_number} *
+                                          {t(accountConfig.fieldLabels.account_number)} *
                                         </Label>
                                         <Input
                                           id="editAccountNumber"
@@ -1588,13 +1586,13 @@ export default function AdminSettingsPage() {
                                               account_number: e.target.value,
                                             })
                                           }
-                                          placeholder={accountConfig.fieldPlaceholders.account_number}
+                                          placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                         />
                                       </div>
                                     </div>
                                     <div className="space-y-2">
                                       <Label htmlFor="editIban">
-                                        {accountConfig.fieldLabels.iban} (Optional)
+                                        {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.iban) })}
                                       </Label>
                                       <Input
                                         id="editIban"
@@ -1605,12 +1603,12 @@ export default function AdminSettingsPage() {
                                             iban: e.target.value.toUpperCase(),
                                           })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.iban}
+                                        placeholder={t(accountConfig.fieldPlaceholders.iban)}
                                       />
                                     </div>
                                     <div className="space-y-2">
                                       <Label htmlFor="editSwiftBic">
-                                        {accountConfig.fieldLabels.swift_bic} (Optional)
+                                        {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.swift_bic) })}
                                       </Label>
                                       <Input
                                         id="editSwiftBic"
@@ -1621,7 +1619,7 @@ export default function AdminSettingsPage() {
                                             swift_bic: e.target.value.toUpperCase(),
                                           })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.swift_bic}
+                                        placeholder={t(accountConfig.fieldPlaceholders.swift_bic)}
                                       />
                                     </div>
                                   </>
@@ -1632,7 +1630,7 @@ export default function AdminSettingsPage() {
                                   <>
                                     <div className="space-y-2">
                                       <Label htmlFor="editIban">
-                                        {accountConfig.fieldLabels.iban} *
+                                        {t(accountConfig.fieldLabels.iban)} *
                                       </Label>
                                       <Input
                                         id="editIban"
@@ -1643,12 +1641,12 @@ export default function AdminSettingsPage() {
                                             iban: e.target.value.toUpperCase(),
                                           })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.iban}
+                                        placeholder={t(accountConfig.fieldPlaceholders.iban)}
                                       />
                                     </div>
                                     <div className="space-y-2">
                                       <Label htmlFor="editSwiftBic">
-                                        {accountConfig.fieldLabels.swift_bic} (Optional)
+                                        {t("{label} (Optional)", { label: t(accountConfig.fieldLabels.swift_bic) })}
                                       </Label>
                                       <Input
                                         id="editSwiftBic"
@@ -1659,7 +1657,7 @@ export default function AdminSettingsPage() {
                                             swift_bic: e.target.value.toUpperCase(),
                                           })
                                         }
-                                        placeholder={accountConfig.fieldPlaceholders.swift_bic}
+                                        placeholder={t(accountConfig.fieldPlaceholders.swift_bic)}
                                       />
                                     </div>
                                   </>
@@ -1669,7 +1667,7 @@ export default function AdminSettingsPage() {
                                 {accountConfig.accountType === "generic" && (
                                   <div className="space-y-2">
                                     <Label htmlFor="editAccountNumber">
-                                      {accountConfig.fieldLabels.account_number} *
+                                      {t(accountConfig.fieldLabels.account_number)} *
                                     </Label>
                                     <Input
                                       id="editAccountNumber"
@@ -1680,7 +1678,7 @@ export default function AdminSettingsPage() {
                                           account_number: e.target.value,
                                         })
                                       }
-                                      placeholder={accountConfig.fieldPlaceholders.account_number}
+                                      placeholder={t(accountConfig.fieldPlaceholders.account_number)}
                                     />
                                   </div>
                                 )}
@@ -1691,7 +1689,7 @@ export default function AdminSettingsPage() {
                           {editingPaymentMethod.type === "qr_code" && (
                             <>
                               <div className="space-y-2">
-                                <Label htmlFor="editQrCodeFile">Upload QR Code *</Label>
+                                <Label htmlFor="editQrCodeFile">{t("Upload QR Code *")}</Label>
                                 <input
                                   type="file"
                                   ref={editFileInputRef}
@@ -1711,10 +1709,10 @@ export default function AdminSettingsPage() {
                                   >
                                     <Upload className="h-4 w-4" />
                                     {editingQrCodeFile
-                                      ? "Change File"
+                                      ? t("Change File")
                                       : editingPaymentMethod.qr_code_data
-                                        ? "Replace File"
-                                        : "Select File"}
+                                        ? t("Replace File")
+                                        : t("Select File")}
                                   </Button>
                                   {editingQrCodeFile && (
                                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -1731,22 +1729,22 @@ export default function AdminSettingsPage() {
                                     </div>
                                   )}
                                   {!editingQrCodeFile && editingPaymentMethod.qr_code_data && (
-                                    <span className="text-sm text-muted-foreground">Current file uploaded</span>
+                                    <span className="text-sm text-muted-foreground">{t("Current file uploaded")}</span>
                                   )}
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                  Supported formats: SVG, PNG, JPEG (Max 5MB)
+                                  {t("Supported formats: SVG, PNG, JPEG (Max 5MB)")}
                                 </p>
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editInstructions">Instructions</Label>
+                                <Label htmlFor="editInstructions">{t("Instructions")}</Label>
                                 <Textarea
                                   id="editInstructions"
                                   value={editingPaymentMethod.instructions || ""}
                                   onChange={(e) =>
                                     setEditingPaymentMethod({ ...editingPaymentMethod, instructions: e.target.value })
                                   }
-                                  placeholder="Instructions for users on how to use this QR code"
+                                  placeholder={t("Instructions for users on how to use this QR code")}
                                   rows={3}
                                 />
                               </div>
@@ -1756,7 +1754,7 @@ export default function AdminSettingsPage() {
                           {editingPaymentMethod.type === "stablecoin" && (
                             <>
                               <div className="space-y-2">
-                                <Label htmlFor="editCryptoAsset">Asset *</Label>
+                                <Label htmlFor="editCryptoAsset">{t("Asset *")}</Label>
                                 <Input
                                   id="editCryptoAsset"
                                   value={editingPaymentMethod.crypto_asset || ""}
@@ -1766,11 +1764,11 @@ export default function AdminSettingsPage() {
                                       crypto_asset: e.target.value,
                                     })
                                   }
-                                  placeholder="e.g. USDC"
+                                  placeholder={t("e.g. USDC")}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editCryptoNetwork">Network *</Label>
+                                <Label htmlFor="editCryptoNetwork">{t("Network *")}</Label>
                                 <Input
                                   id="editCryptoNetwork"
                                   value={editingPaymentMethod.crypto_network || ""}
@@ -1780,11 +1778,11 @@ export default function AdminSettingsPage() {
                                       crypto_network: e.target.value,
                                     })
                                   }
-                                  placeholder="e.g. Solana, Ethereum"
+                                  placeholder={t("e.g. Solana, Ethereum")}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editWalletAddress">Wallet address *</Label>
+                                <Label htmlFor="editWalletAddress">{t("Wallet address *")}</Label>
                                 <Input
                                   id="editWalletAddress"
                                   value={editingPaymentMethod.wallet_address || ""}
@@ -1794,12 +1792,12 @@ export default function AdminSettingsPage() {
                                       wallet_address: e.target.value,
                                     })
                                   }
-                                  placeholder="Deposit address"
+                                  placeholder={t("Deposit address")}
                                   className="font-mono text-sm"
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editInstructionsStable">Instructions</Label>
+                                <Label htmlFor="editInstructionsStable">{t("Instructions")}</Label>
                                 <Textarea
                                   id="editInstructionsStable"
                                   value={editingPaymentMethod.instructions || ""}
@@ -1809,12 +1807,12 @@ export default function AdminSettingsPage() {
                                       instructions: e.target.value,
                                     })
                                   }
-                                  placeholder="Optional notes for users"
+                                  placeholder={t("Optional notes for users")}
                                   rows={3}
                                 />
                               </div>
                               <p className="text-xs text-muted-foreground">
-                                The app shows a QR code encoding this address so users can scan with a wallet.
+                                {t("The app shows a QR code encoding this address so users can scan with a wallet.")}
                               </p>
                             </>
                           )}
@@ -1822,7 +1820,7 @@ export default function AdminSettingsPage() {
                           {editingPaymentMethod.type === "mobile_money" && (
                             <>
                               <div className="space-y-2">
-                                <Label htmlFor="editMobileMoneyName">Name *</Label>
+                                <Label htmlFor="editMobileMoneyName">{t("Name *")}</Label>
                                 <Input
                                   id="editMobileMoneyName"
                                   value={editingPaymentMethod.account_name || ""}
@@ -1832,11 +1830,11 @@ export default function AdminSettingsPage() {
                                       account_name: e.target.value,
                                     })
                                   }
-                                  placeholder="Account or business name"
+                                  placeholder={t("Account or business name")}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editMobileMoneyPhone">Phone number *</Label>
+                                <Label htmlFor="editMobileMoneyPhone">{t("Phone number *")}</Label>
                                 <Input
                                   id="editMobileMoneyPhone"
                                   type="tel"
@@ -1847,11 +1845,11 @@ export default function AdminSettingsPage() {
                                       account_number: e.target.value.replace(/\s/g, ""),
                                     })
                                   }
-                                  placeholder="e.g. +234…"
+                                  placeholder={t("e.g. +234…")}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="editInstructionsMobile">Instructions</Label>
+                                <Label htmlFor="editInstructionsMobile">{t("Instructions")}</Label>
                                 <Textarea
                                   id="editInstructionsMobile"
                                   value={editingPaymentMethod.instructions || ""}
@@ -1861,7 +1859,7 @@ export default function AdminSettingsPage() {
                                       instructions: e.target.value,
                                     })
                                   }
-                                  placeholder="Optional instructions for mobile money"
+                                  placeholder={t("Optional instructions for mobile money")}
                                   rows={3}
                                 />
                               </div>
@@ -1869,7 +1867,7 @@ export default function AdminSettingsPage() {
                           )}
 
                           <div className="flex items-center justify-between gap-3 border-y py-3">
-                            <Label htmlFor="editIsDefault" className="text-sm font-semibold">Default for {editingPaymentMethod.currency}</Label>
+                            <Label htmlFor="editIsDefault" className="text-sm font-semibold">{t("Default for {currency}", { currency: editingPaymentMethod.currency })}</Label>
                             <Switch
                               id="editIsDefault"
                               checked={editingPaymentMethod.is_default}
@@ -1877,11 +1875,11 @@ export default function AdminSettingsPage() {
                             />
                           </div>
 
-                          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Setup</h3>
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Setup")}</h3>
 
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <Label htmlFor="editCurrency">Currency *</Label>
+                              <Label htmlFor="editCurrency">{t("Currency *")}</Label>
                               <Select
                                 value={editingPaymentMethod.currency}
                                 onValueChange={(value) =>
@@ -1889,7 +1887,7 @@ export default function AdminSettingsPage() {
                                 }
                               >
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select currency" />
+                                  <SelectValue placeholder={t("Select currency")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {currencies
@@ -1908,7 +1906,7 @@ export default function AdminSettingsPage() {
                               </Select>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="editType">Type *</Label>
+                              <Label htmlFor="editType">{t("Type *")}</Label>
                               <Select
                                 value={editingPaymentMethod.type}
                                 onValueChange={(value) =>
@@ -1922,25 +1920,25 @@ export default function AdminSettingsPage() {
                                   <SelectItem value="bank_account">
                                     <div className="flex items-center gap-2">
                                       <Building2 className="h-4 w-4" />
-                                      Bank Account
+                                      {t("Bank Account")}
                                     </div>
                                   </SelectItem>
                                   <SelectItem value="qr_code">
                                     <div className="flex items-center gap-2">
                                       <QrCode className="h-4 w-4" />
-                                      QR Code
+                                      {t("QR Code")}
                                     </div>
                                   </SelectItem>
                                   <SelectItem value="stablecoin">
                                     <div className="flex items-center gap-2">
                                       <Coins className="h-4 w-4" />
-                                      Stablecoin
+                                      {t("Stablecoin")}
                                     </div>
                                   </SelectItem>
                                   <SelectItem value="mobile_money">
                                     <div className="flex items-center gap-2">
                                       <Smartphone className="h-4 w-4" />
-                                      Mobile money
+                                      {t("Mobile money")}
                                     </div>
                                   </SelectItem>
                                 </SelectContent>
@@ -1949,7 +1947,7 @@ export default function AdminSettingsPage() {
                           </div>
 
                           <div className="space-y-2">
-                            <Label htmlFor="editProvider">Provider</Label>
+                            <Label htmlFor="editProvider">{t("Provider")}</Label>
                             <Select
                               value={editingPaymentMethod.provider || "manual"}
                               onValueChange={(value) =>
@@ -1960,8 +1958,8 @@ export default function AdminSettingsPage() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="manual">Manual</SelectItem>
-                                <SelectItem value="bitbanker">Bitbanker SBP</SelectItem>
+                                <SelectItem value="manual">{t("Manual")}</SelectItem>
+                                <SelectItem value="bitbanker">{t("Bitbanker SBP")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -1974,12 +1972,12 @@ export default function AdminSettingsPage() {
                 {paymentMethods.length === 0 ? (
                   <EmptyState
                     icon={CreditCard}
-                    title="No payment methods yet"
-                    hint="Add a payment method so customers can pay for transfers."
+                    title={t("No payment methods yet")}
+                    hint={t("Add a payment method so customers can pay for transfers.")}
                     action={canRates ? (
                       <Button className="h-10" onClick={() => setIsAddPaymentMethodOpen(true)}>
                         <Plus className="h-4 w-4" aria-hidden />
-                        Add payment method
+                        {t("Add payment method")}
                       </Button>
                     ) : undefined}
                   />
@@ -1987,12 +1985,12 @@ export default function AdminSettingsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Method</TableHead>
-                      <TableHead>Rail</TableHead>
-                      <TableHead>Currency</TableHead>
-                      <TableHead>Default</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead>{t("Method")}</TableHead>
+                      <TableHead>{t("Rail")}</TableHead>
+                      <TableHead>{t("Currency")}</TableHead>
+                      <TableHead>{t("Default##method")}</TableHead>
+                      <TableHead>{t("Status")}</TableHead>
+                      <TableHead className="text-right">{t("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -2002,10 +2000,10 @@ export default function AdminSettingsPage() {
                           <div className="font-medium">{method.name} · {method.currency}</div>
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             {getPaymentMethodIcon(method.type)}
-                            <span className="capitalize">{method.type.replace(/_/g, " ")}</span>
+                            <span className={intlLocale() === "ru-RU" ? undefined : "capitalize"}>{t(METHOD_TYPE_LABELS[method.type] ?? method.type.replace(/_/g, " "))}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-sm">{method.provider === "bitbanker" ? "Online" : "Manual"}</TableCell>
+                        <TableCell className="text-sm">{method.provider === "bitbanker" ? t("Online") : t("Manual")}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2 [&_svg]:h-4 [&_svg]:w-6">
                             {getCurrencyFlag(method.currency)}
@@ -2013,7 +2011,7 @@ export default function AdminSettingsPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {method.is_default && <Badge className="bg-primary-tint text-primary-text">Default</Badge>}
+                          {method.is_default && <Badge className="bg-primary-tint text-primary-text">{t("Default##method")}</Badge>}
                         </TableCell>
                         <TableCell>
                           <StatusPill status={method.status} />
@@ -2021,21 +2019,21 @@ export default function AdminSettingsPage() {
                         <TableCell className="text-right">
                           {canRates ? <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="size-10" aria-label={`Actions for ${method.name}`}>
+                              <Button variant="ghost" size="icon" className="size-10" aria-label={t("Actions for {name}", { name: method.name })}>
                                 <MoreHorizontal className="h-4 w-4" aria-hidden />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => handleEditClick(method)}>
                                 <Edit className="h-4 w-4 mr-2" />
-                                Edit
+                                {t("Edit")}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleTogglePaymentMethodStatus(method.id)}>
-                                {method.status === "active" ? "Disable" : "Enable"}
+                                {method.status === "active" ? t("Disable") : t("Enable")}
                               </DropdownMenuItem>
                               {method.status === "active" && !method.is_default && (
                                 <DropdownMenuItem onClick={() => handleSetDefaultPaymentMethod(method.id)}>
-                                  Make default
+                                  {t("Make default")}
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
@@ -2043,7 +2041,7 @@ export default function AdminSettingsPage() {
                                 className="text-destructive-text"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
-                                Delete
+                                {t("Delete")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu> : null}
@@ -2062,13 +2060,14 @@ export default function AdminSettingsPage() {
           <AlertDialog open={!!deletingMethod} onOpenChange={(o) => { if (!o) setDeletingMethod(null) }}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this payment method?</AlertDialogTitle>
+                <AlertDialogTitle>{t("Delete this payment method?")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {deletingMethod ? `${deletingMethod.name} (${deletingMethod.currency}) will stop being offered to customers.` : ""} This cannot be undone.
+                  {deletingMethod ? t("{name} ({currency}) will stop being offered to customers.", { name: deletingMethod.name, currency: deletingMethod.currency }) : ""}{" "}
+                  {t("This cannot be undone.")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                 <AlertDialogAction
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={() => {
@@ -2077,7 +2076,7 @@ export default function AdminSettingsPage() {
                     if (id) void handleDeletePaymentMethod(id)
                   }}
                 >
-                  Delete payment method
+                  {t("Delete payment method")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -2089,8 +2088,8 @@ export default function AdminSettingsPage() {
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1.5">
-                    <CardTitle>Security settings</CardTitle>
-                    <CardDescription>Sign-in limits for everyone who uses Office and the apps.</CardDescription>
+                    <CardTitle>{t("Security settings")}</CardTitle>
+                    <CardDescription>{t("Sign-in limits for everyone who uses Office and the apps.")}</CardDescription>
                   </div>
                   {!isEditingSecuritySettings && (
                     <Button
@@ -2099,7 +2098,7 @@ export default function AdminSettingsPage() {
                       className="h-10"
                     >
                       <Edit className="h-4 w-4" aria-hidden />
-                      Edit settings
+                      {t("Edit settings")}
                     </Button>
                   )}
                 </div>
@@ -2107,7 +2106,7 @@ export default function AdminSettingsPage() {
               <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="sessionTimeout">Session timeout (minutes)</Label>
+                    <Label htmlFor="sessionTimeout">{t("Session timeout (minutes)")}</Label>
                     <Input
                       id="sessionTimeout"
                       type="number"
@@ -2117,7 +2116,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="passwordLength">Password minimum length</Label>
+                    <Label htmlFor="passwordLength">{t("Password minimum length")}</Label>
                     <Input
                       id="passwordLength"
                       type="number"
@@ -2127,7 +2126,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="maxAttempts">Max login attempts</Label>
+                    <Label htmlFor="maxAttempts">{t("Max login attempts")}</Label>
                     <Input
                       id="maxAttempts"
                       type="number"
@@ -2137,7 +2136,7 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lockoutDuration">Account lockout duration (minutes)</Label>
+                    <Label htmlFor="lockoutDuration">{t("Account lockout duration (minutes)")}</Label>
                     <Input
                       id="lockoutDuration"
                       type="number"
@@ -2156,7 +2155,7 @@ export default function AdminSettingsPage() {
                       className="h-10"
                       disabled={saving}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                     <Button
                       onClick={handleSaveSecuritySettings}
@@ -2164,7 +2163,7 @@ export default function AdminSettingsPage() {
                       className="h-10"
                     >
                       <Save className="h-4 w-4" aria-hidden />
-                      {saving ? "Saving…" : "Save security settings"}
+                      {saving ? t("Saving…") : t("Save security settings")}
                     </Button>
                   </div>
                 )}
@@ -2175,15 +2174,15 @@ export default function AdminSettingsPage() {
           <TabsContent value="referrals">
             <Card>
               <CardHeader>
-                <CardTitle>Referral program</CardTitle>
-                <CardDescription>Rewards for customers who bring new senders. Changes apply after you save.</CardDescription>
+                <CardTitle>{t("Referral program")}</CardTitle>
+                <CardDescription>{t("Rewards for customers who bring new senders. Changes apply after you save.")}</CardDescription>
               </CardHeader>
               <TooltipProvider delayDuration={200}>
                 <CardContent className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label htmlFor="referral-active">Program active</Label>
-                      <p className="text-sm text-muted-foreground">When off, no new referral rewards are granted.</p>
+                      <Label htmlFor="referral-active">{t("Program active")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("When off, no new referral rewards are granted.")}</p>
                     </div>
                     <Switch
                       id="referral-active"
@@ -2195,19 +2194,19 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5">
-                        <Label>Policy currency</Label>
+                        <Label>{t("Policy currency")}</Label>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
                               type="button"
                               className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                              aria-label={REFERRAL_HELP_POLICY_CURRENCY}
+                              aria-label={t(REFERRAL_HELP_POLICY_CURRENCY)}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-sm">
-                            {REFERRAL_HELP_POLICY_CURRENCY}
+                            {t(REFERRAL_HELP_POLICY_CURRENCY)}
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -2216,7 +2215,7 @@ export default function AdminSettingsPage() {
                       onValueChange={(value) => setReferralProgram((p) => ({ ...p, policy_currency: value }))}
                     >
                       <SelectTrigger className="w-full md:max-w-md">
-                        <SelectValue placeholder="Select policy currency" />
+                        <SelectValue placeholder={t("Select policy currency")} />
                       </SelectTrigger>
                       <SelectContent>
                         {referralProgram.policy_currency &&
@@ -2224,7 +2223,7 @@ export default function AdminSettingsPage() {
                             (c) => c.code === referralProgram.policy_currency && c.status === "active",
                           ) && (
                             <SelectItem value={referralProgram.policy_currency}>
-                              {referralProgram.policy_currency} (not in active list)
+                              {t("{code} (not in active list)", { code: referralProgram.policy_currency })}
                             </SelectItem>
                           )}
                         {currencies
@@ -2241,7 +2240,7 @@ export default function AdminSettingsPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Reward mode</Label>
+                    <Label>{t("Reward mode")}</Label>
                     <Select
                       value={referralProgram.mode}
                       onValueChange={(v) =>
@@ -2256,13 +2255,13 @@ export default function AdminSettingsPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="threshold">
-                          Threshold — one-time reward when cumulative sends cross a total
+                          {t("Threshold — one-time reward when cumulative sends cross a total")}
                         </SelectItem>
                         <SelectItem value="percent">
-                          Percent — flat rate on each completed send (within per-referral window)
+                          {t("Percent — flat rate on each completed send (within per-referral window)")}
                         </SelectItem>
                         <SelectItem value="tier">
-                          Tier — commission rate by qualified referees in the current calendar quarter
+                          {t("Tier — commission rate by qualified referees in the current calendar quarter")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -2272,10 +2271,9 @@ export default function AdminSettingsPage() {
                 {referralProgram.mode === "threshold" ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Total send threshold ({referralProgram.policy_currency})</Label>
+                      <Label>{t("Total send threshold ({currency})", { currency: referralProgram.policy_currency })}</Label>
                       <p className="text-xs text-muted-foreground">
-                        When a referee&apos;s lifetime completed send volume (in policy currency) reaches this amount,
-                        the referrer gets the reward once.
+                        {t("When a referee's lifetime completed send volume (in policy currency) reaches this amount, the referrer gets the reward once.")}
                       </p>
                       <Input
                         type="number"
@@ -2288,7 +2286,7 @@ export default function AdminSettingsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Reward amount ({referralProgram.policy_currency})</Label>
+                      <Label>{t("Reward amount ({currency})", { currency: referralProgram.policy_currency })}</Label>
                       <Input
                         type="number"
                         min={0}
@@ -2304,19 +2302,19 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5">
-                        <Label>Percent of each completed send</Label>
+                        <Label>{t("Percent of each completed send")}</Label>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
                               type="button"
                               className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                              aria-label={REFERRAL_HELP_PERCENT_OF_SEND}
+                              aria-label={t(REFERRAL_HELP_PERCENT_OF_SEND)}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-sm">
-                            {REFERRAL_HELP_PERCENT_OF_SEND}
+                            {t(REFERRAL_HELP_PERCENT_OF_SEND)}
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -2335,19 +2333,19 @@ export default function AdminSettingsPage() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5">
-                        <Label>Duration</Label>
+                        <Label>{t("Duration")}</Label>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
                               type="button"
                               className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                              aria-label={REFERRAL_HELP_DURATION}
+                              aria-label={t(REFERRAL_HELP_DURATION)}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-sm">
-                            {REFERRAL_HELP_DURATION}
+                            {t(REFERRAL_HELP_DURATION)}
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -2366,7 +2364,7 @@ export default function AdminSettingsPage() {
                         <SelectContent>
                           {REFERRAL_PERCENT_DURATION_OPTIONS.map((m) => (
                             <SelectItem key={m} value={String(m)}>
-                              {m} months
+                              {tn(m, "{n} month", "{n} months")}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -2377,26 +2375,26 @@ export default function AdminSettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-3">
                       <div className="flex items-center gap-1.5">
-                        <Label>Commission tiers</Label>
+                        <Label>{t("Commission tiers")}</Label>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
                               type="button"
                               className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                              aria-label={REFERRAL_HELP_COMMISSION_TIERS}
+                              aria-label={t(REFERRAL_HELP_COMMISSION_TIERS)}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-sm">
-                            {REFERRAL_HELP_COMMISSION_TIERS}
+                            {t(REFERRAL_HELP_COMMISSION_TIERS)}
                           </TooltipContent>
                         </Tooltip>
                       </div>
                       {referralProgram.percent_tiers.map((row, i) => (
                         <div key={i} className="flex flex-wrap items-end gap-2">
                           <div className="space-y-1 flex-1 min-w-[8rem]">
-                            <Label className="text-xs">Qualified referees up to (this quarter)</Label>
+                            <Label className="text-xs">{t("Qualified referees up to (this quarter)")}</Label>
                             <Input
                               type="number"
                               min={0}
@@ -2418,7 +2416,7 @@ export default function AdminSettingsPage() {
                             />
                           </div>
                           <div className="space-y-1 flex-1 min-w-[8rem]">
-                            <Label className="text-xs">Percent (%)</Label>
+                            <Label className="text-xs">{t("Percent (%)")}</Label>
                             <Input
                               type="number"
                               min={0}
@@ -2448,7 +2446,7 @@ export default function AdminSettingsPage() {
                                 percent_tiers: p.percent_tiers.filter((_, j) => j !== i),
                               }))
                             }
-                            aria-label="Remove tier"
+                            aria-label={t("Remove tier")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -2474,24 +2472,24 @@ export default function AdminSettingsPage() {
                         }
                       >
                         <Plus className="h-4 w-4 mr-1" />
-                        Add tier
+                        {t("Add tier")}
                       </Button>
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5">
-                        <Label>Duration</Label>
+                        <Label>{t("Duration")}</Label>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
                               type="button"
                               className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-neutral-surface hover:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                              aria-label={REFERRAL_HELP_DURATION}
+                              aria-label={t(REFERRAL_HELP_DURATION)}
                             >
                               <Info className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top" className="max-w-sm">
-                            {REFERRAL_HELP_DURATION}
+                            {t(REFERRAL_HELP_DURATION)}
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -2510,7 +2508,7 @@ export default function AdminSettingsPage() {
                         <SelectContent>
                           {REFERRAL_PERCENT_DURATION_OPTIONS.map((m) => (
                             <SelectItem key={m} value={String(m)}>
-                              {m} months
+                              {tn(m, "{n} month", "{n} months")}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -2522,7 +2520,7 @@ export default function AdminSettingsPage() {
                 <div className="flex justify-end border-t pt-4">
                   <Button onClick={handleSaveReferralProgram} disabled={saving} className="h-10">
                     <Save className="h-4 w-4" aria-hidden />
-                    {saving ? "Saving…" : "Save referral program"}
+                    {saving ? t("Saving…") : t("Save referral program")}
                   </Button>
                 </div>
               </CardContent>

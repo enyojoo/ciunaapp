@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Search, X } from "lucide-react-native"
+import { Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -17,7 +18,7 @@ export function DirectorySearch({
   const { t } = useTranslation("app")
   return (
     <View style={styles.searchBox}>
-      <Search size={18} color={colors.muted} strokeWidth={2} />
+      <Icon name="search" size={18} color={colors.muted} strokeWidth={2} />
       <AppTextInput
         value={value}
         onChangeText={onChange}
@@ -31,7 +32,7 @@ export function DirectorySearch({
       />
       {value ? (
         <Pressable onPress={() => onChange("")} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.clear", { defaultValue: "Clear" })}>
-          <X size={18} color={colors.muted} strokeWidth={2} />
+          <Icon name="close" size={18} color={colors.muted} strokeWidth={2} />
         </Pressable>
       ) : null}
     </View>

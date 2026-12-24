@@ -1,3 +1,5 @@
+import { CIUNA_LOGO_SVG } from "../components/ciuna-logo-svg"
+
 export type ReceiptDoc = {
   brand: string
   number: string
@@ -28,7 +30,7 @@ export function receiptHtml(d: ReceiptDoc): string {
   const foot = d.footers.map((f) => `<p class="foot">${e(f)}</p>`).join("")
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(d.number)}</title><style>
 body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111827;margin:0;padding:32px;max-width:560px}
-h1{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;margin:0 0 20px}
+.logo{margin:0 0 20px}.logo svg{display:block;height:24px;width:auto}
 .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
 .num{font-size:20px;font-weight:700}.date{font-size:13px;color:#6B7280;margin-top:2px}
 .status{font-size:12px;font-weight:700;color:#065F46;background:#ECFDF5;border-radius:99px;padding:4px 10px}.status.neutral{color:#374151;background:#F3F4F6}
@@ -37,5 +39,5 @@ h1{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;ma
 .line{display:flex;justify-content:space-between;gap:16px;font-size:15px;margin:6px 0}
 .total{font-size:18px;font-weight:800;margin-top:10px}
 .foot{font-size:12px;color:#6B7280;margin:6px 0}
-</style></head><body><h1>${e(d.brand)}</h1><div class="head"><div><div class="num">${e(d.number)}</div><div class="date">${e(d.date)}</div></div><div class="status${d.statusTone === "neutral" ? " neutral" : ""}">${e(d.status)}</div></div>${rows}${items}${totals}${foot}</body></html>`
+</style></head><body><div class="logo" role="img" aria-label="${e(d.brand)}">${CIUNA_LOGO_SVG}</div><div class="head"><div><div class="num">${e(d.number)}</div><div class="date">${e(d.date)}</div></div><div class="status${d.statusTone === "neutral" ? " neutral" : ""}">${e(d.status)}</div></div>${rows}${items}${totals}${foot}</body></html>`
 }

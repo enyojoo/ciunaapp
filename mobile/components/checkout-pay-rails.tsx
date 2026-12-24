@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { CreditCard, Landmark } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { YooKassaCheckoutWidget } from "@/components/yookassa-checkout-widget"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -35,7 +35,7 @@ export function CheckoutPayRails({
             onPress={() => onPayChoice("manual")}
             style={[styles.payChoice, payChoice === "manual" && styles.payChoiceActive]}
           >
-            <Landmark size={18} color={payChoice === "manual" ? colors.primary : colors.muted} />
+            <Icon name="bank" size={18} color={payChoice === "manual" ? colors.primary : colors.muted} />
             <Text style={[styles.payChoiceText, payChoice === "manual" && styles.payChoiceTextActive]}>
               {t("hub.checkout.payManual", { defaultValue: "Bank transfer" })}
             </Text>
@@ -44,7 +44,7 @@ export function CheckoutPayRails({
             onPress={() => onPayChoice("yookassa")}
             style={[styles.payChoice, payChoice === "yookassa" && styles.payChoiceActive]}
           >
-            <CreditCard size={18} color={payChoice === "yookassa" ? colors.primary : colors.muted} />
+            <Icon name="card" size={18} color={payChoice === "yookassa" ? colors.primary : colors.muted} />
             <Text style={[styles.payChoiceText, payChoice === "yookassa" && styles.payChoiceTextActive]}>
               {t("hub.checkout.payOnline", { defaultValue: "Pay online" })}
             </Text>

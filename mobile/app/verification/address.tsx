@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { PageSkeleton } from "@/components/page-skeleton"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { ChevronDown } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { KycDocumentUploadFrame } from "@/components/kyc-document-upload-frame"
 import type { KycPickedDocument } from "@/lib/kyc-document-file"
-import { PrimaryButton } from "@/components/primary-button"
+import { VerificationNav, VerificationProgress, VerificationReview } from "@/components/verification-steps"
 import { ScreenScroll } from "@/components/screen"
 import { SheetPicker } from "@/components/sheet-picker"
 import { useToast } from "@/components/toast-provider"
@@ -40,6 +41,7 @@ export default function AddressVerificationScreen() {
   const [docTypeOpen, setDocTypeOpen] = useState(false)
   const [image, setImage] = useState<KycPickedDocument | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [step, setStep] = useState(0)
 
   useEffect(() => {
     if (submission?.document_type) setDocType(submission.document_type as DocType)
@@ -80,9 +82,7 @@ export default function AddressVerificationScreen() {
   if (loading) {
     return (
       <ScreenScroll edges={["left", "right"]}>
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="form" />
       </ScreenScroll>
     )
   }
@@ -110,27 +110,40 @@ export default function AddressVerificationScreen() {
         </View>
       ) : null}
 
-      <Text style={styles.label}>{t("verification.labelDocumentType")}</Text>
-      <Pressable onPress={() => setDocTypeOpen(true)} style={styles.selectBox}>
-        <Text style={styles.selectText}>
-          {docType ? docTypes.find((d) => d.id === docType)?.label : t("verification.placeholderSelectDocType")}
-        </Text>
-        <ChevronDown size={18} color={colors.muted} />
-      </Pressable>
+      <VerificationProgress step={step} />
 
-      <KycDocumentUploadFrame
-        emptyTitle={t("verification.uploadAddressTitle")}
-        value={image}
-        onChange={setImage}
-      />
+      {step === 0 ? (
+        <>
+        <Text style={styles.label}>{t("verification.labelDocumentType")}</Text>
+        <Pressable onPress={() => setDocTypeOpen(true)} style={styles.selectBox}>
+          <Text style={styles.selectText}>
+            {docType ? docTypes.find((d) => d.id === docType)?.label : t("verification.placeholderSelectDocType")}
+          </Text>
+          <Icon name="down" size={18} color={colors.muted} />
+        </Pressable>
+        </>
+      ) : null}
 
-      <View style={styles.submitWrap}>
-        <PrimaryButton
-          label={submission ? t("verification.updateSubmission") : t("verification.submit")}
-          busy={submitting}
-          onPress={() => void submit()}
+      {step === 1 ? (
+        <KycDocumentUploadFrame
+          emptyTitle={t("verification.uploadAddressTitle")}
+          value={image}
+          onChange={setImage}
         />
-      </View>
+      ) : null}
+
+      {step === 2 && docType && image ? (
+        <VerificationReview file={image} rows={[{ title: t("verification.labelDocumentType"), value: docTypes.find((d) => d.id === docType)?.label ?? "" }]} />
+      ) : null}
+
+      <VerificationNav
+        step={step}
+        busy={submitting}
+        canContinue={step === 0 ? Boolean(docType) : Boolean(image)}
+        submitLabel={submission ? t("verification.updateSubmission") : t("verification.submit")}
+        onStep={setStep}
+        onSubmit={() => void submit()}
+      />
 
       <SheetPicker
         open={docTypeOpen}
@@ -173,5 +186,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   selectText: { fontSize: typeSize.body, color: colors.text },
-  submitWrap: { marginTop: 28 },
 })

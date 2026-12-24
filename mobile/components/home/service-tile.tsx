@@ -26,7 +26,7 @@ export function ServiceTile({ title, iconUrl, slug, onPress }: { title: string; 
           </View>
         )}
       </View>
-      <AppText variant="bodyStrong" numberOfLines={2} style={styles.title}>
+      <AppText variant="bodyStrong" style={styles.title}>
         {title}
       </AppText>
     </PressableScale>

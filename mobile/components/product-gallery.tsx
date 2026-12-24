@@ -1,6 +1,6 @@
+import { Media } from "@/components/ui/media"
 import { useState } from "react"
 import { FlatList, StyleSheet, View, type LayoutChangeEvent } from "react-native"
-import { Image } from "expo-image"
 import { useTranslation } from "react-i18next"
 import { Icon } from "@/components/ui/icon"
 import { colors, radius } from "@/lib/theme"
@@ -33,7 +33,7 @@ export function ProductGallery({ images, line }: { images: string[]; /** Picks t
   if (images.length === 1) {
     return (
       <View style={styles.frame}>
-        <Image source={{ uri: images[0] }} style={styles.img} contentFit="cover" />
+        <Media uri={images[0]} style={styles.img} />
       </View>
     )
   }
@@ -48,7 +48,7 @@ export function ProductGallery({ images, line }: { images: string[]; /** Picks t
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-          renderItem={({ item }) => <Image source={{ uri: item }} style={{ width, height: "100%" }} contentFit="cover" />}
+          renderItem={({ item }) => <Media uri={item} style={{ width, height: "100%" }} />}
         />
       ) : null}
       <View style={styles.dots} pointerEvents="none">

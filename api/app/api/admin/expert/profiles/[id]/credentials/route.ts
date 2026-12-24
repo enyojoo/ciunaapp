@@ -2,6 +2,7 @@ import { adminRoute, readJson } from "@/lib/merchant/http"
 import { MerchantError, assert, check } from "@/lib/merchant/errors"
 import { audit } from "@/lib/merchant/audit"
 import { createServerClient } from "@/lib/supabase"
+import { expertDocuments } from "@/lib/office/expert-documents"
 
 export const dynamic = "force-dynamic"
 
@@ -14,6 +15,7 @@ export const GET = adminRoute("experts.manage", async (_req, _admin, params) => 
   if (!data) throw new MerchantError("NOT_FOUND", 404)
   const list = Array.isArray(data.credentials) ? data.credentials : []
   return {
+    documents: await expertDocuments(params.id),
     credentials: list,
     yearsExperience: data.years_experience,
     review: list.length === 0 ? "none" : data.credentials_review || "pending",

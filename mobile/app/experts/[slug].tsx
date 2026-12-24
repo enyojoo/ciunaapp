@@ -1,6 +1,7 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { useRef } from "react"
-import { ScrollView } from "react-native"
+import { ScrollView, Linking } from "react-native"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native"
 import { StatusBar } from "expo-status-bar"
@@ -114,7 +115,7 @@ function ExpertProfileBody() {
     return (
       <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
         <StatusBar style="dark" />
-        <EmptyState
+        <EmptyState glyph="expert"
           title={t("hub.expertNotFound", { defaultValue: "Expert not found" })}
           actionLabel={t("hub.expertsAll", { defaultValue: "All experts" })}
           onAction={() => router.replace("/experts" as never)}
@@ -138,13 +139,13 @@ function ExpertProfileBody() {
           ) : null}
         </View>
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={2}>
+          <Text style={styles.name}>
             {profile.display_name}
           </Text>
           {profile.slug ? <ShareButton url={expertLink(profile.slug)} title={profile.display_name} /> : null}
         </View>
         {[profile.headline || category, location].filter(Boolean).length > 0 ? (
-          <Text style={styles.headline} numberOfLines={2}>
+          <Text style={styles.headline}>
             {[profile.headline || category, location].filter(Boolean).join(" · ")}
           </Text>
         ) : null}
@@ -167,6 +168,10 @@ function ExpertProfileBody() {
             <Chip key={l} label={languageName(l, i18n.language)} />
           ))}
         </View>
+      ) : null}
+
+      {profile.intro_video_url ? (
+        <Button variant="secondary" label={t("experts.profile.introVideo", { defaultValue: "Watch intro video" })} onPress={() => void Linking.openURL(profile.intro_video_url as string)} />
       ) : null}
 
       {profile.slug ? <ExpertAvailabilityCard slug={profile.slug} /> : null}
@@ -198,7 +203,7 @@ function ExpertProfileBody() {
         </View>
       ) : null}
 
-      <Text style={styles.heading} onLayout={(e) => { servicesY.current = e.nativeEvent.layout.y }}>{t("experts.profile.servicesHeading", { defaultValue: "Services" })}</Text>
+      <View onLayout={(e) => { servicesY.current = e.nativeEvent.layout.y }}><SectionHeader title={t("experts.profile.servicesHeading", { defaultValue: "Services" })} /></View>
       {loading && services.length === 0 ? (
         <CatalogGrid style={styles.grid}>
           <ExpertServiceSkeleton />
@@ -207,7 +212,7 @@ function ExpertProfileBody() {
           <ExpertServiceSkeleton />
         </CatalogGrid>
       ) : services.length === 0 ? (
-        <EmptyState title={t("experts.profile.noServices", { defaultValue: "No bookable services yet." })} />
+        <EmptyState glyph="expert" title={t("experts.profile.noServices", { defaultValue: "No bookable services yet." })} />
       ) : (
         <CatalogGrid style={styles.grid}>
           {services.map((s) => (
@@ -296,6 +301,5 @@ const styles = StyleSheet.create({
   bio: { fontSize: typeSize.body, lineHeight: 22, color: colors.text },
   meeting: { fontSize: typeSize.body, lineHeight: 22, color: colors.muted },
   meetingRule: { marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  heading: { marginBottom: 16, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
 })

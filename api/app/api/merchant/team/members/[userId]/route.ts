@@ -2,8 +2,10 @@ import { merchantRoute, readJson } from "@/lib/merchant/http"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { audit } from "@/lib/merchant/audit"
+import { assertTwoStep } from "@/lib/merchant/two-step"
 
 export const PATCH = merchantRoute("team", async (req, { user, merchant }, params) => {
+  await assertTwoStep(req, user.id, merchant.id)
   const body = await readJson(req)
   const role = String(body.role || "")
   assert(["manager", "staff", "finance"].includes(role), "ROLE_INVALID")
@@ -19,7 +21,8 @@ export const PATCH = merchantRoute("team", async (req, { user, merchant }, param
   return { ok: true }
 })
 
-export const DELETE = merchantRoute("team", async (_req, { user, merchant }, params) => {
+export const DELETE = merchantRoute("team", async (req, { user, merchant }, params) => {
+  await assertTwoStep(req, user.id, merchant.id)
   const db = createServerClient()
   const target = await db.from("merchant_members").select("role").eq("merchant_id", merchant.id).eq("user_id", params.userId).maybeSingle()
   check(target.error)

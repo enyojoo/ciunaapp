@@ -3,7 +3,7 @@ import { CatalogGrid } from "@/components/catalog-grid"
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
-import { ChevronRight } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { hubServiceLineShellLabels, ruCityLabel } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
@@ -137,7 +137,7 @@ export default function HubLineCatalog() {
               accessibilityRole="button"
             >
               <Text style={styles.seeAll}>{t("hub.allStores", { defaultValue: "All Stores" })}</Text>
-              <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
+              <Icon name="chevronRight" size={16} color={colors.primary} strokeWidth={2.2} />
             </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRail} style={styles.storesBleed}>
@@ -159,7 +159,7 @@ export default function HubLineCatalog() {
             accessibilityRole="button"
           >
             <Text style={styles.seeAll}>{t("hub.allProducts", { defaultValue: "All Products" })}</Text>
-            <ChevronRight size={16} color={colors.primary} strokeWidth={2.2} />
+            <Icon name="chevronRight" size={16} color={colors.primary} strokeWidth={2.2} />
           </Pressable>
         </View>
       ) : null}
@@ -188,7 +188,7 @@ export default function HubLineCatalog() {
   if (!marketplace && !loading && products.length === 0 && !error) {
     return (
       <HubLinePageShell title={labels.title} subtitle={labels.subtitle} backAriaLabel={backAria}>
-        <EmptyState
+        <EmptyState glyph="store"
           title={t("hub.unavailableTitle", { defaultValue: "Unavailable" })}
           body={t("hub.serviceUnavailable", { defaultValue: "This service is currently unavailable." })}
         />

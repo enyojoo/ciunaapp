@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -29,13 +30,13 @@ export function InternalNote({ orderId, onAdded }: { orderId: string; onAdded?: 
 
   return (
     <div className="space-y-2">
-      <label htmlFor={`note-${orderId}`} className="text-xs font-medium text-muted-foreground">Internal note (only Office sees it)</label>
-      <Textarea id={`note-${orderId}`} rows={2} maxLength={MAX} value={text} onChange={(e) => { setText(e.target.value); setSaved(false) }} placeholder="What you found or agreed, for whoever looks at this order next" />
+      <label htmlFor={`note-${orderId}`} className="text-xs font-medium text-muted-foreground">{t("Internal note (only Office sees it)")}</label>
+      <Textarea id={`note-${orderId}`} rows={2} maxLength={MAX} value={text} onChange={(e) => { setText(e.target.value); setSaved(false) }} placeholder={t("What you found or agreed, for whoever looks at this order next")} />
       {error && <ErrorBanner message={error} />}
       <div className="flex items-center gap-3">
-        <Button size="sm" variant="outline" disabled={busy || !text.trim()} onClick={add}>{busy ? "Adding..." : "Add note"}</Button>
+        <Button size="sm" variant="outline" disabled={busy || !text.trim()} onClick={add}>{busy ? t("Adding...") : t("Add note")}</Button>
         <span className="text-xs tabular-nums text-muted-foreground">{text.length}/{MAX}</span>
-        {saved && <span role="status" className="text-xs text-success-text">Note added.</span>}
+        {saved && <span role="status" className="text-xs text-success-text">{t("Note added.")}</span>}
       </div>
     </div>
   )

@@ -19,3 +19,7 @@ Targets: WCAG 2.2 AA on every screen, on iPhone, Android and the web. Token pair
 
 ## How to test
 1. VoiceOver (iOS) and TalkBack (Android) through Send, checkout, Activity and Seller orders. 2. Set text to the largest size and repeat. 3. Turn on Reduce Motion. 4. Tab through Seller and Office with a keyboard. 5. Record the failures per screen in the PR.
+
+## Text is shown in full
+
+Names, titles, descriptions, labels and messages wrap onto more lines; they are never cut with "…" or clamped to a number of lines. Amounts stay on one line. A long text behind a "Read more" control is allowed.

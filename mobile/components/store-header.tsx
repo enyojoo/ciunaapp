@@ -1,8 +1,8 @@
+import { Avatar } from "@/components/avatar"
+import { Media } from "@/components/ui/media"
 import { Image, StyleSheet, Text, View, useWindowDimensions } from "react-native"
-import { LinearGradient } from "expo-linear-gradient"
-import { MapPin } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
-import { tileArtFor } from "@/components/tile"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { storeOpenLine } from "@/lib/store-hours"
 import { deliveryLine } from "@/lib/delivery-line"
@@ -29,6 +29,7 @@ export function StoreHeader({
   summary,
   productCount,
   skeleton,
+  bleed,
 }: {
   vendor: HubVendor | null
   line: string
@@ -36,6 +37,8 @@ export function StoreHeader({
   productCount: number
   /** Same dimensions as the loaded header, with grey blocks instead of content. */
   skeleton?: boolean
+  /** Phones: the cover runs edge to edge under the floating bar; this is the status bar height to add to it. */
+  bleed?: number
 }) {
   const { t, i18n } = useTranslation("app")
   const { width } = useWindowDimensions()
@@ -71,20 +74,11 @@ export function StoreHeader({
 
   return (
     <View>
-      <View style={[styles.cover, { height: coverHeight(width) }]}>
-        {vendor?.cover_url ? (
-          <Image source={{ uri: vendor.cover_url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        ) : (
-          <LinearGradient
-            colors={[tileArtFor(line).from, tileArtFor(line).to]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-        )}
+      <View style={[styles.cover, { height: coverHeight(width) + (bleed ?? 0) }, bleed != null && styles.coverBleed]}>
+        <Media uri={vendor?.cover_url} fallback={line === "mart" ? "mart" : "food"} style={StyleSheet.absoluteFill} />
         {open ? (
           <View style={styles.coverChip}>
-            <Text style={[styles.chipText, open.open ? styles.chipTextOn : styles.chipTextOff]} numberOfLines={1}>
+            <Text style={[styles.chipText, open.open ? styles.chipTextOn : styles.chipTextOff]}>
               {open.text}
             </Text>
           </View>
@@ -92,15 +86,11 @@ export function StoreHeader({
       </View>
       <View style={styles.row}>
         <View style={styles.logoWrap}>
-          {vendor?.photo_url ? (
-            <Image source={{ uri: vendor.photo_url }} style={styles.logo} resizeMode="cover" />
-          ) : (
-            <Text style={styles.logoInitial}>{(vendor?.name || "?").trim().charAt(0).toUpperCase()}</Text>
-          )}
+          <Avatar name={vendor?.name || "?"} uri={vendor?.photo_url} size={LOGO} square />
         </View>
         <View style={styles.body}>
           <View style={styles.nameSlot}>
-            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+            <Text style={styles.name}>
               {vendor?.name}
             </Text>
             {vendor?.is_verified ? <VerifiedBadge size={18} tier={vendor.verification_tier} explain /> : null}
@@ -108,15 +98,20 @@ export function StoreHeader({
           <View style={styles.locSlot}>
             {location ? (
               <>
-                <MapPin size={14} color={colors.muted} strokeWidth={2} />
-                <Text style={styles.loc} numberOfLines={1} ellipsizeMode="tail">
+                <Icon name="pin" size={14} color={colors.muted} strokeWidth={2} />
+                <Text style={styles.loc}>
                   {location}
                 </Text>
               </>
             ) : null}
           </View>
+          {vendor?.cuisine ? (
+            <View style={styles.statusSlot}>
+              <Text style={styles.meta}>{vendor.cuisine}</Text>
+            </View>
+          ) : null}
           <View style={styles.statusSlot}>
-            <Text style={styles.meta} numberOfLines={1}>
+            <Text style={styles.meta}>
               {[
                 rated ? `★ ${(summary!.avg as number).toFixed(1)} (${summary!.count})` : null,
                 t("hub.vendorProductCount", { defaultValue: "{{count}} products", count: productCount }),
@@ -126,7 +121,7 @@ export function StoreHeader({
             </Text>
           </View>
           <View style={styles.statusSlot}>
-            <Text style={styles.meta} numberOfLines={1}>{delivery || " "}</Text>
+            <Text style={styles.meta}>{delivery || " "}</Text>
           </View>
         </View>
       </View>
@@ -138,11 +133,12 @@ const styles = StyleSheet.create({
   skelFill: { backgroundColor: colors.paper, borderColor: colors.paper },
   skelBar: { height: 14, borderRadius: 7, backgroundColor: colors.paper },
   cover: { borderRadius: 20, overflow: "hidden", backgroundColor: colors.paper },
+  coverBleed: { borderRadius: 0, marginHorizontal: -24 },
   row: { flexDirection: "row", gap: 14, marginTop: -OVERLAP, paddingHorizontal: 4, marginBottom: 16 },
   logoWrap: {
     width: LOGO,
     height: LOGO,
-    borderRadius: LOGO / 2,
+    borderRadius: 16,
     overflow: "hidden",
     backgroundColor: colors.surface,
     borderWidth: 3,
@@ -150,8 +146,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  logo: { width: "100%", height: "100%" },
-  logoInitial: { fontSize: typeSize.title, fontWeight: "700", color: colors.primaryText, textAlign: "center" },
   // Starts below the cover edge: only the logo overlaps the cover.
   body: { flex: 1, minWidth: 0, marginTop: OVERLAP + 4 },
   nameSlot: { height: 28, flexDirection: "row", alignItems: "center", gap: 6 },

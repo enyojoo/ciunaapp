@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { flagCountryForCurrency } from "@/lib/currency-flag-country"
-import { ChevronDown } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { accountFieldLabel, accountFieldPlaceholder } from "@/lib/account-field-i18n"
 import { Field } from "@/components/field"
 import { CurrencyFlag } from "@/components/currency-flag"
@@ -76,7 +76,7 @@ export function RecipientFormFields({
         {currencyLocked ? (
           <Text style={styles.autoTag}>{t("send.autoSelected", { defaultValue: "Auto-selected" })}</Text>
         ) : (
-          <ChevronDown size={18} color={colors.muted} />
+          <Icon name="down" size={18} color={colors.muted} />
         )}
       </Pressable>
 
@@ -119,6 +119,7 @@ export function RecipientFormFields({
           </View>
 
           <Field
+            hint={t("recipients.hint_routing", { defaultValue: "9 digits, on a cheque or in your bank app" })}
             label={label("routing_number", "Routing Number")}
             value={form.routingNumber}
             onChangeText={(v) => set({ routingNumber: formatRoutingNumber(v) })}
@@ -128,6 +129,7 @@ export function RecipientFormFields({
             editable={!submitting}
           />
           <Field
+            hint={t("recipients.hint_account_us", { defaultValue: "Usually 4 to 17 digits" })}
             label={label("account_number", "Account Number")}
             value={form.accountNumber}
             onChangeText={(v) => set({ accountNumber: formatAccountNumber(v) })}
@@ -187,7 +189,8 @@ export function RecipientFormFields({
           <View style={styles.row2}>
             <View style={styles.row2Item}>
               <Field
-                label={label("sort_code", "Sort Code")}
+                hint={t("recipients.hint_sortCode", { defaultValue: "6 digits" })}
+            label={label("sort_code", "Sort Code")}
                 value={form.sortCode}
                 onChangeText={(v) => set({ sortCode: formatSortCode(v) })}
                 placeholder={placeholder("sort_code", "e.g., 123456")}
@@ -198,7 +201,8 @@ export function RecipientFormFields({
             </View>
             <View style={styles.row2Item}>
               <Field
-                label={label("account_number", "Account Number")}
+                hint={t("recipients.hint_account_uk", { defaultValue: "8 digits" })}
+            label={label("account_number", "Account Number")}
                 value={form.accountNumber}
                 onChangeText={(v) => set({ accountNumber: formatAccountNumber(v) })}
                 placeholder={placeholder("account_number", "e.g., 12345678")}
@@ -208,6 +212,7 @@ export function RecipientFormFields({
             </View>
           </View>
           <Field
+            hint={t("recipients.hint_iban", { defaultValue: "Starts with the country code, for example DE or GB" })}
             label={label("iban", "IBAN")}
             value={form.iban}
             onChangeText={(v) => set({ iban: formatIBAN(v) })}
@@ -229,6 +234,7 @@ export function RecipientFormFields({
       {accountConfig.accountType === "euro" ? (
         <>
           <Field
+            hint={t("recipients.hint_iban", { defaultValue: "Starts with the country code, for example DE or GB" })}
             label={label("iban", "IBAN")}
             value={form.iban}
             onChangeText={(v) => set({ iban: formatIBAN(v) })}

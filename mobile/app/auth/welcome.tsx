@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
           <ListRow
             leading={<FlagIcon code="RU" size={32} />}
             title={t("auth.welcome.regionRu", { defaultValue: "Russia" })}
-            subtitle={t("auth.welcome.regionRuMeta", { defaultValue: "Rouble · cards and SBP" })}
+            subtitle={t("auth.welcome.regionRuMeta", { defaultValue: "Ruble · cards and SBP" })}
             onPress={() => setRegionOpen(true)}
           />
           <LanguagePicker asListRow />

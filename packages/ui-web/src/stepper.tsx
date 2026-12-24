@@ -17,7 +17,7 @@ export function Stepper({ steps, current, className }: { steps: Array<{ key: str
               </span>
               {i < steps.length - 1 ? <span aria-hidden className={cn("h-0.5 flex-1 rounded-full", done ? "bg-success" : "bg-hairline")} /> : null}
             </div>
-            <span className={cn("truncate text-xs font-semibold", active ? "text-ink" : "text-muted")}>{s.label}</span>
+            <span className={cn("min-w-0 break-words text-xs font-semibold", active ? "text-ink" : "text-muted")}>{s.label}</span>
           </li>
         )
       })}

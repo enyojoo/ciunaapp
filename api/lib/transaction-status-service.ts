@@ -97,6 +97,11 @@ export class TransactionStatusService {
         }
       }
 
+      // The database keeps a transfer Office has put on hold from completing: no history, email or reward then.
+      if (updatedTransaction && updatedTransaction.status !== statusData.status) {
+        return { success: false, error: 'TRANSFER_ON_HOLD' }
+      }
+
       // Create status history record
       await this.createStatusHistory(transactionId, statusData, previousStatus)
 

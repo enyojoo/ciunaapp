@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { formatPhone } from "@ciuna/shared"
 import { StyleSheet, Switch, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -88,11 +89,11 @@ export default function AddressesScreen() {
           <Skeleton width="100%" height={76} rounded={radius.card} />
         </View>
       ) : !available ? (
-        error ? <LoadError onRetry={() => void revalidate()} /> : <EmptyState title={t("addresses.empty")} />
+        error ? <LoadError onRetry={() => void revalidate()} /> : <EmptyState glyph="pin" title={t("addresses.empty")} />
       ) : (
         <>
           {addresses.length === 0 ? (
-            <EmptyState title={t("addresses.empty")} body={t("addresses.emptyBody")} />
+            <EmptyState glyph="pin" title={t("addresses.empty")} body={t("addresses.emptyBody")} />
           ) : (
             <ListGroup>
               {addresses.map((a) => (
@@ -132,7 +133,7 @@ export default function AddressesScreen() {
         <Field label={t("addresses.city")} value={draft.city} onChangeText={(v) => set({ city: v })} maxLength={80} />
         <Field label={t("addresses.district")} value={draft.district} onChangeText={(v) => set({ district: v })} maxLength={80} />
         <Field label={t("addresses.recipientName")} value={draft.recipientName} onChangeText={(v) => set({ recipientName: v })} autoComplete="name" maxLength={120} />
-        <Field label={t("addresses.phone")} value={draft.phone} onChangeText={(v) => set({ phone: v })} keyboardType="phone-pad" autoComplete="tel" maxLength={32} error={tried && !phoneOk ? t("addresses.errors.PHONE_REQUIRED") : undefined} />
+        <Field label={t("addresses.phone")} value={draft.phone} onChangeText={(v) => set({ phone: formatPhone(v) })} keyboardType="phone-pad" autoComplete="tel" maxLength={32} error={tried && !phoneOk ? t("addresses.errors.PHONE_REQUIRED") : undefined} />
         <Field label={t("addresses.note")} value={draft.note} onChangeText={(v) => set({ note: v })} multiline maxLength={300} />
         <View style={styles.switchRow}>
           <Text style={styles.switchLabel}>{t("addresses.makeDefault")}</Text>

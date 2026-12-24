@@ -1,6 +1,6 @@
 "use client"
 import * as React from "react"
-import { pickSupportedLanguage } from "@ciuna/shared"
+import { pickSupportedLanguage, setMoneyLanguage } from "@ciuna/shared"
 import { LOCALES, LOCALE_LIST, type Locale } from "@/locales"
 import { supabase } from "@/lib/supabase"
 
@@ -55,6 +55,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return () => { live = false; sub.subscription.unsubscribe() }
   }, [])
   React.useEffect(() => { document.documentElement.lang = locale }, [locale])
+  setMoneyLanguage(locale)
   const value = React.useMemo<Ctx>(() => ({
     locale,
     setLocale: (l) => {

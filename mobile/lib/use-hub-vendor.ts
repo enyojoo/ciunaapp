@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+import { useLocalizedNames } from "./localized-name"
 import { fetchWithAuth } from "./api"
 import { seedHubProductCache } from "./use-hub-product"
 import { useCachedQuery } from "./use-cached-query"
@@ -40,9 +42,13 @@ async function fetchVendorStorefront(line: string, vendorSlug: string): Promise<
 /** A vendor storefront (profile + product list) — also warms the per-product cache. */
 export function useHubVendorStorefront(line: string, vendorSlug: string) {
   const key = line && vendorSlug ? `ciuna_hub_vendor_${line}_${vendorSlug}` : null
-  return useCachedQuery<VendorStorefront>(key, () => fetchVendorStorefront(line, vendorSlug), {
+  const query = useCachedQuery<VendorStorefront>(key, () => fetchVendorStorefront(line, vendorSlug), {
     ttlMs: VENDOR_TTL_MS,
   })
+  const raw = query.data?.vendor
+  const named = useLocalizedNames(useMemo(() => (raw ? [raw] : undefined), [raw]), "name")
+  const data = useMemo(() => (query.data && named ? { ...query.data, vendor: named[0] } : query.data), [query.data, named])
+  return { ...query, data }
 }
 
 /** Same product list, keyed just by vendor — for "More from {vendor}" on the product detail screen. */

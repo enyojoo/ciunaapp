@@ -7,6 +7,7 @@ import {
   SectionHeader, Sheet, Skeleton, SkeletonText, StickyActionBar, SwipeRow, type IconName,
 } from "@/components/ui"
 import { Avatar } from "@/components/avatar"
+import { Stepper } from "@/components/ui/stepper"
 import { haptic } from "@/lib/haptics"
 import { colors, radius, space, textStyles, type TextVariant } from "@/lib/theme"
 
@@ -76,7 +77,13 @@ export default function Gallery() {
           {["Carlos Mendes", "Dr. Amina Yusuf", "Li Wei", "Ada Obi", "Samuel Odiba"].map((n) => (
             <Avatar key={n} name={n} size={48} />
           ))}
+          <Avatar name="Samarkand Kitchen" size={48} square verified />
         </View>
+      </Block>
+
+      <Block title="Stepper">
+        <Stepper value={1} onChange={() => {}} />
+        <Stepper small value={3} onChange={() => {}} />
       </Block>
 
       <Block title="Swipe row (swipe left)">
@@ -159,7 +166,7 @@ export default function Gallery() {
           {ICON_NAMES.map((n) => (
             <View key={n} style={styles.iconCell}>
               <Icon name={n} size={24} color={colors.text} />
-              <AppText variant="caption" tone="muted" numberOfLines={1}>{n}</AppText>
+              <AppText variant="caption" tone="muted">{n}</AppText>
             </View>
           ))}
         </View>

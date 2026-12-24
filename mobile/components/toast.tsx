@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native"
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react-native"
+import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
@@ -22,7 +23,7 @@ export function Toast({
   action?: { label: string; onPress: () => void }
 }) {
   const insets = useSafeAreaInsets()
-  const slide = useRef(new Animated.Value(-100)).current
+  const slide = useRef(new Animated.Value(100)).current
   const opacity = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function Toast({
 
   const dismiss = () => {
     Animated.parallel([
-      Animated.timing(slide, { toValue: -100, duration: 250, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(slide, { toValue: 100, duration: 250, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(opacity, { toValue: 0, duration: 250, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start(() => onClose())
   }
@@ -51,7 +52,7 @@ export function Toast({
     <Animated.View
       style={[
         styles.wrap,
-        { top: insets.top + TOAST_TOP_OFFSET, transform: [{ translateY: slide }], opacity },
+        { bottom: insets.bottom + TOAST_BOTTOM_OFFSET, transform: [{ translateY: slide }], opacity },
       ]}
     >
       <View style={styles.toast} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -74,7 +75,7 @@ export function Toast({
         ) : null}
         <Pressable onPress={dismiss} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}>
           <View style={styles.closeHit}>
-            <X size={18} color={colors.subtle} strokeWidth={2} />
+            <Icon name="close" size={18} color={colors.subtle} strokeWidth={2} />
           </View>
         </Pressable>
       </View>
@@ -82,8 +83,8 @@ export function Toast({
   )
 }
 
-/** Clears the 56pt navigation header so toasts never cover the back button. */
-const TOAST_TOP_OFFSET = 56 + 8
+/** Sits above the tab bar and the sticky action bar. */
+const TOAST_BOTTOM_OFFSET = 88
 
 const styles = StyleSheet.create({
   wrap: {

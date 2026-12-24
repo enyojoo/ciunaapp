@@ -1,4 +1,6 @@
 "use client"
+
+import { listDrafts, newDraftId, removeDraft, type Draft } from "@/components/catalog/draft"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -44,8 +46,10 @@ function CatalogPageContent() {
   const [confirm, setConfirm] = React.useState<{ ids: string[] } | null>(null)
   const [priceFor, setPriceFor] = React.useState<string[] | null>(null)
   const [pct, setPct] = React.useState("")
-  const [dirty, setDirty] = React.useState(false)
-  const [discard, setDiscard] = React.useState(false)
+  // Unfinished edits kept by autosave, listed above the catalog so they can be picked up again.
+  const [drafts, setDrafts] = React.useState<Draft[]>([])
+  const [discard, setDiscard] = React.useState<string | null>(null)
+  const loadDrafts = React.useCallback(() => listDrafts().then(setDrafts, () => {}), [])
 
   const pushed = React.useRef(false)
   // The view lives in the URL: filter, sort, search and the open editor are all linkable.
@@ -54,6 +58,9 @@ function CatalogPageContent() {
   const editId = params.get("edit")
   const dupId = params.get("dup")
   const isNew = params.get("new") === "1"
+  const draftId = params.get("draft")
+  // Read again each time the editor closes: that is when a draft appears, changes or goes.
+  React.useEffect(() => { if (!editId && !isNew && !dupId) void loadDrafts() }, [editId, isNew, dupId, loadDrafts])
   const setUrl = React.useCallback((change: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString())
     for (const [k, v] of Object.entries(change)) (v === null || v === "" ? next.delete(k) : next.set(k, v))
@@ -180,15 +187,21 @@ function CatalogPageContent() {
 
   const editing = editId ? all.find((p) => p.id === editId) ?? null : null
   const seed = dupId ? all.find((p) => p.id === dupId) ?? null : null
+  React.useEffect(() => { if (isNew && !draftId) setUrl({ draft: newDraftId() }) }, [isNew, draftId, setUrl])
   const editorOpen = (Boolean(editId) && Boolean(editing)) || isNew || (Boolean(dupId) && Boolean(seed))
   const closeEditor = () => {
-    setDirty(false)
     if (pushed.current) { pushed.current = false; router.back() }
-    else setUrl({ edit: null, new: null, dup: null })
+    else setUrl({ edit: null, new: null, dup: null, draft: null })
   }
-  const requestClose = () => (dirty ? setDiscard(true) : closeEditor())
   const afterSave = () => { void q.reload(); closeEditor() }
 
+  // A draft of a product that has since been archived or removed is not offered.
+  const unfinished = drafts.flatMap((d) => {
+    const of = d.product_id ? all.find((p) => p.id === d.product_id) : null
+    if (d.product_id && (!of || of.status === "archived")) return []
+    const title = String((d.form as { title?: unknown }).title ?? "").trim() || of?.title || ""
+    return [{ id: d.id, product_id: d.product_id, title }]
+  })
   const chipLabel: Record<Filter, string> = { all: t("catalog.tab.all"), live: t("catalog.tab.live"), review: t("catalog.chip.review"), out: t("catalog.chip.out"), drafts: t("catalog.chip.drafts"), archived: t("catalog.tab.archived") }
   const bulkBtn = "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
 
@@ -256,6 +269,24 @@ function CatalogPageContent() {
         </div>
       ) : null}
 
+      {unfinished.length ? (
+        <section aria-label={t("catalog.draft.section")} className="mb-3">
+          <h2 className="px-4 pb-2 text-xs font-semibold uppercase tracking-[.04em] text-ink-2">{t("catalog.draft.section")}</h2>
+          <ul className="overflow-hidden rounded-[20px] bg-white">
+            {unfinished.map((d) => (
+              <li key={d.id} className="flex min-h-14 flex-wrap items-center gap-2 px-4 py-2.5 [&+&]:border-t [&+&]:border-hairline">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-base font-semibold leading-[22px] text-ink">{d.title || t("catalog.draft.untitled")}</p>
+                  <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t(d.product_id ? "catalog.draft.changes" : "catalog.draft.new")}</p>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => setUrl(d.product_id ? { edit: d.product_id, new: null, dup: null } : { new: "1", draft: d.id, edit: null, dup: null })}>{t("catalog.draft.continue")}</Button>
+                <Button size="sm" variant="ghost" onClick={() => setDiscard(d.id)}>{t("catalog.draft.discard")}</Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {q.error && !q.data ? (
         <Banner tone="destructive" title={errText(q.error.code)} action={<Button size="sm" variant="secondary" onClick={() => void q.reload()}>{t("action.retry")}</Button>} />
       ) : firstLoad ? (
@@ -285,14 +316,14 @@ function CatalogPageContent() {
       {/* One form for adding and editing: wide slide-over on the right. */}
       <SidePanel
         open={editorOpen}
-        onOpenChange={(o) => { if (!o) requestClose() }}
+        onOpenChange={(o) => { if (!o) closeEditor() }}
         title={isNew || dupId ? addLabel : editing?.title ?? t("catalog.edit.title")}
         className="sm:max-w-[620px]"
         headerAction={editing && !isNew && !dupId ? <Link href={`/catalog/${editing.id}`} className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-semibold text-primary-text hover:underline">{t("catalog.panel.details")}</Link> : undefined}
       >
-        {editorOpen ? <ProductForm key={`${editId ?? ""}${dupId ?? ""}${isNew}`} product={isNew || dupId ? null : editing} seed={dupId ? seed : null} embedded onDirtyChange={setDirty} onSaved={afterSave} onArchived={afterSave} /> : null}
+        {editorOpen && (!isNew || draftId) ? <ProductForm key={`${editId ?? ""}${dupId ?? ""}${isNew}${draftId ?? ""}`} product={isNew || dupId ? null : editing} seed={dupId ? seed : null} draftId={isNew ? draftId : null} embedded onSaved={afterSave} onArchived={afterSave} /> : null}
       </SidePanel>
-      <ConfirmDialog open={discard} onOpenChange={setDiscard} title={t("catalog.discard.title")} description={t("catalog.discard.body")} confirmLabel={t("catalog.discard.confirm")} cancelLabel={t("catalog.discard.keep")} destructive onConfirm={() => { setDiscard(false); closeEditor() }} />
+      <ConfirmDialog open={Boolean(discard)} onOpenChange={(o) => { if (!o) setDiscard(null) }} title={t("catalog.discard.title")} description={t("catalog.discard.body")} confirmLabel={t("catalog.discard.confirm")} cancelLabel={t("catalog.discard.keep")} destructive onConfirm={() => { const d = discard; setDiscard(null); if (d && merchant) void removeDraft(merchant.id, d).then(loadDrafts) }} />
       <ConfirmDialog open={Boolean(confirm)} onOpenChange={(o) => { if (!o) setConfirm(null) }} title={t("catalog.bulk.archiveTitle", { count: confirm?.ids.length ?? 0 })} description={t("catalog.bulk.archiveBody")} confirmLabel={t("catalog.action.archive")} cancelLabel={t("action.cancel")} destructive onConfirm={() => { const ids = confirm?.ids ?? []; setConfirm(null); void runJob(ids, jobs.archive) }} />
       <ConfirmDialog open={Boolean(priceFor)} onOpenChange={(o) => { if (!o) setPriceFor(null) }} title={t("catalog.bulk.priceTitle", { count: priceFor?.length ?? 0 })} description={t("catalog.bulk.priceBody")} confirmLabel={t("catalog.bulk.apply")} cancelLabel={t("action.cancel")} onConfirm={() => {
         const n = Number(pct.trim().replace(",", "."))
@@ -316,14 +347,15 @@ function PhoneRow({ p, ctx, onAction }: { p: Product; ctx: CatalogCtx; onAction:
       <Link href={`/catalog/${p.id}`} scroll={false} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); ctx.edit(p) }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <Thumb src={p.image_url} className="size-12" />
         <div className="min-w-0">
-          <p className="truncate text-base font-semibold leading-[22px] text-ink">{p.title}</p>
+          <p className="min-w-0 break-words text-base font-semibold leading-[22px] text-ink">{p.title}</p>
           <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-medium leading-[18px] text-ink-2">
             {isUserAmount(p) ? <AmountRange p={p} /> : <Amount value={sale ? p.sale_price : p.list_price} currency={p.fixed_currency} className="!text-[13px]" />}
             {sale ? <Amount value={p.list_price} currency={p.fixed_currency} className="!text-[13px] line-through" /> : null}
           </p>
+          {/* Under the name, so a long name has the width of the row. */}
+          <StatusBadge status={st.status} label={t(st.key)} className="mt-1" />
         </div>
       </Link>
-      <StatusBadge status={st.status} label={t(st.key)} />
       {p.status !== "archived" ? <Switch checked={!p.sold_out} onCheckedChange={(v) => ctx.setStock(p, v)} disabled={ctx.busy(p.id)} label={t("catalog.stock.inStockToggle", { title: p.title })} /> : null}
       <Menu label={t("catalog.row.menu", { title: p.title })} items={ACTIONS.filter((a) => a.show(p, ctx)).map((a) => ({ id: a.id, label: a.label(t), icon: a.icon, tone: a.tone, onSelect: () => onAction(a.id, p) }))} />
     </li>

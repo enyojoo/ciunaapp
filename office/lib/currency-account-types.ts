@@ -4,6 +4,8 @@
  * Determines account type and required fields based on currency code
  */
 
+import { t } from "@/lib/i18n"
+
 export type AccountType = "us" | "uk" | "euro" | "generic"
 
 export interface AccountTypeConfig {
@@ -172,20 +174,20 @@ export function validateField(
   
   // Check if field is required
   if (config.requiredFields.includes(fieldName) && !value?.trim()) {
-    return { isValid: false, error: `${config.fieldLabels[fieldName]} is required` }
+    return { isValid: false, error: t("{field} is required", { field: t(config.fieldLabels[fieldName] ?? fieldName) }) }
   }
   
   // Field-specific validation
   switch (fieldName) {
     case "routing_number":
       if (value && !/^\d{9}$/.test(value.replace(/\D/g, ""))) {
-        return { isValid: false, error: "Routing number must be 9 digits" }
+        return { isValid: false, error: t("Routing number must be 9 digits") }
       }
       break
     
     case "sort_code":
       if (value && !/^\d{6}$/.test(value.replace(/\D/g, ""))) {
-        return { isValid: false, error: "Sort code must be 6 digits" }
+        return { isValid: false, error: t("Sort code must be 6 digits") }
       }
       break
     
@@ -193,14 +195,14 @@ export function validateField(
       if (value) {
         const ibanDigits = value.replace(/\s/g, "").replace(/\D/g, "")
         if (ibanDigits.length < 15 || ibanDigits.length > 34) {
-          return { isValid: false, error: "IBAN must be between 15 and 34 characters" }
+          return { isValid: false, error: t("IBAN must be between 15 and 34 characters") }
         }
       }
       break
     
     case "swift_bic":
       if (value && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(value.toUpperCase())) {
-        return { isValid: false, error: "SWIFT/BIC must be 8 or 11 characters (e.g., AAAA-GB-XX or AAAA-GB-XX-XXX)" }
+        return { isValid: false, error: t("SWIFT/BIC must be 8 or 11 characters (e.g., AAAA-GB-XX or AAAA-GB-XX-XXX)") }
       }
       break
   }

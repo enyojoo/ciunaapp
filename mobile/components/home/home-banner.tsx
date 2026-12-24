@@ -32,10 +32,10 @@ export function HomeBanner() {
           <Icon name={pick.icon} size={22} color={pick.fg} />
         </IconWell>
         <View style={styles.body}>
-          <AppText variant="bodyStrong" numberOfLines={2}>
+          <AppText variant="bodyStrong">
             {title}
           </AppText>
-          <AppText variant="meta" tone="muted" numberOfLines={2}>
+          <AppText variant="meta" tone="muted">
             {t(`home.banner.${pick.id}.body`)}
           </AppText>
         </View>

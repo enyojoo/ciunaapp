@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { SectionHeader } from "@/components/ui/section-header"
+import { Avatar } from "@/components/avatar"
+import { StyleSheet, Text, View } from "react-native"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { StatusBar } from "expo-status-bar"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Minus, Plus } from "lucide-react-native"
+import { Stepper } from "@/components/ui/stepper"
 import { Image } from "expo-image"
 import { Button } from "@/components/ui/button"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
@@ -170,7 +172,7 @@ export default function HubProductDetailScreen() {
         <StatusBar style="dark" />
         {topBar}
         <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-          {error ? <LoadError onRetry={() => void revalidate()} /> : <EmptyState title={t("hub.productNotFound", { defaultValue: "Product not found." })} />}
+          {error ? <LoadError onRetry={() => void revalidate()} /> : <EmptyState glyph="box" title={t("hub.productNotFound", { defaultValue: "Product not found." })} />}
         </ScreenScroll>
       </View>
     )
@@ -231,15 +233,7 @@ export default function HubProductDetailScreen() {
                 product.vendor.rating_avg != null && (product.vendor.rating_count ?? 0) > 0 ? `★ ${product.vendor.rating_avg.toFixed(1)} (${product.vendor.rating_count})` : "",
                 product.vendor.city || "",
               ].filter(Boolean).join(" · ") || undefined}
-              leading={
-                product.vendor.photo_url ? (
-                  <Image source={{ uri: product.vendor.photo_url }} style={styles.vendorPhoto} contentFit="cover" />
-                ) : (
-                  <View style={[styles.vendorPhoto, styles.vendorFallback]}>
-                    <Text style={styles.vendorInitial}>{(product.vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
-                  </View>
-                )
-              }
+              leading={<Avatar name={product.vendor.name} uri={product.vendor.photo_url} size={40} square />}
               trailing={product.vendor.is_verified ? <VerifiedBadge size={16} /> : undefined}
               chevron={Boolean(marketplace && product.vendor.slug)}
               onPress={marketplace && product.vendor.slug ? () => router.push(hubMarketplaceVendorPath(line, product.vendor!.slug) as never) : undefined}
@@ -249,7 +243,7 @@ export default function HubProductDetailScreen() {
 
         {product.long_description || product.short_description ? (
           <>
-            <Text style={styles.sectionHead}>{t("hub.about", { defaultValue: "About" })}</Text>
+            <SectionHeader title={t("hub.about", { defaultValue: "About" })} style={styles.sectionHead} />
             <Text style={styles.desc}>{product.long_description || product.short_description}</Text>
           </>
         ) : null}
@@ -269,13 +263,7 @@ export default function HubProductDetailScreen() {
         ) : cartQuantity > 0 ? (
           <View style={styles.actionRow}>
             <View style={styles.stepper}>
-              <Pressable onPress={() => handleQuantityChange(cartQuantity - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })} style={styles.stepperBtn}>
-                <Minus size={18} color={colors.primary} strokeWidth={2.4} />
-              </Pressable>
-              <Text style={styles.stepperValue}>{cartQuantity}</Text>
-              <Pressable onPress={() => handleQuantityChange(cartQuantity + 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })} style={styles.stepperBtn}>
-                <Plus size={18} color={colors.primary} strokeWidth={2.4} />
-              </Pressable>
+              <Stepper value={cartQuantity} onChange={handleQuantityChange} />
             </View>
             <View style={styles.viewCart}>
               <Button size="lg" label={t("hub.cart.viewCart", { defaultValue: "View cart" })} onPress={() => router.push(hubCartPath(line) as never)} />
@@ -307,15 +295,10 @@ const styles = StyleSheet.create({
   cueRow: { marginTop: 4, marginBottom: 16, flexDirection: "row", flexWrap: "wrap", gap: 6 },
   cueChip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: colors.surface },
   cueText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.text },
-  vendorPhoto: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.paper },
-  vendorFallback: { alignItems: "center", justifyContent: "center" },
-  vendorInitial: { fontSize: typeSize.body, fontWeight: "700", color: colors.muted },
-  sectionHead: { marginTop: 24, marginBottom: 8, fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
+  sectionHead: { marginTop: 24 },
   desc: { fontSize: typeSize.body, lineHeight: 22, color: colors.text },
   priceRow: { marginTop: 12, marginBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   actionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   viewCart: { flex: 1 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 52, borderRadius: radius.card, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.heroBody, paddingHorizontal: 6 },
-  stepperBtn: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
-  stepperValue: { minWidth: 20, textAlign: "center", fontSize: typeSize.headline, fontWeight: "700", color: colors.primary },
+  stepper: { justifyContent: "center", minHeight: 52 },
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { StatusBadge as ToneBadge, toneOf } from "@/components/ui/status-badge"
 import { useState, useEffect, useRef, useLayoutEffect, useCallback } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -24,7 +25,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Search, Download, Check, X, ShieldCheck } from "lucide-react"
 import { KYCSubmission } from "@/lib/kyc-service"
 import { getIdTypeLabel } from "@/lib/country-id-types"
-import { countryService } from "@/lib/country-service"
 import { supabase } from "@/lib/supabase"
 import { officeFetch } from "@/lib/api-client"
 import { usePermissions } from "@/lib/permissions"
@@ -37,10 +37,14 @@ import {
   type OfficeComplianceKycUser,
 } from "@/lib/office-compliance-cache"
 import { OFFICE_UI_CACHE_TTL_MS } from "@/lib/office-ui-cache"
+import { intlLocale, t, tn } from "@/lib/i18n"
+import { countryService, localCountryName } from "@/lib/country-service"
 
 type ComplianceKycUser = OfficeComplianceKycUser
 
 function Pill({ className, children }: { className: string; children: React.ReactNode }) {
+  const tone = toneOf(className)
+  if (tone) return <ToneBadge tone={tone}>{children}</ToneBadge>
   return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{children}</span>
 }
 
@@ -54,13 +58,13 @@ function getOverallRowSummary(row: ComplianceKycUser): { label: string; badgeCla
     return { label: "No submissions", badgeClass: "bg-neutral-surface text-neutral-text" }
   }
   if (i?.status === "rejected" || a?.status === "rejected") {
-    return { label: "Rejected", badgeClass: "bg-destructive-surface text-destructive-text" }
+    return { label: "Rejected##compliance", badgeClass: "bg-destructive-surface text-destructive-text" }
   }
   if (i?.status === "approved" && a?.status === "approved") {
-    return { label: "Verified", badgeClass: "bg-success-surface text-success-text" }
+    return { label: "Verified##compliance", badgeClass: "bg-success-surface text-success-text" }
   }
   if (submissionStatusActive(i?.status) || submissionStatusActive(a?.status)) {
-    return { label: "In review", badgeClass: "bg-warning-surface text-warning-text" }
+    return { label: "In review##compliance", badgeClass: "bg-warning-surface text-warning-text" }
   }
   if (i?.status === "approved" && !a) {
     return { label: "Address missing", badgeClass: "bg-neutral-surface text-neutral-text" }
@@ -141,8 +145,8 @@ export default function OfficeCompliancePage() {
       setLoadFailed(true)
       setNoticeDialog({
         open: true,
-        title: "Could not load KYC",
-        message: error instanceof Error ? error.message : "Unknown error",
+        title: t("Could not load KYC"),
+        message: error instanceof Error ? error.message : t("Unknown error"),
         type: "error",
       })
       return rowsRef.current.length > 0 ? rowsRef.current : []
@@ -232,13 +236,13 @@ export default function OfficeCompliancePage() {
         if (response.ok) {
           const data = await response.json()
           if (data.url) window.open(data.url, "_blank")
-          else setDocError("No document URL returned.")
+          else setDocError(t("No document URL returned."))
         } else {
-          const errorData = await response.json().catch(() => ({ error: "Unknown error" }))
-          setDocError(`Failed to access document: ${errorData.error || response.statusText}`)
+          const errorData = await response.json().catch(() => ({ error: t("Unknown error") }))
+          setDocError(t("Failed to access document: {error}", { error: errorData.error || response.statusText }))
         }
       } catch (error: unknown) {
-        setDocError(error instanceof Error ? error.message : "Failed to access document")
+        setDocError(error instanceof Error ? error.message : t("Failed to access document"))
       }
     } else {
       window.open(filePathOrUrl, "_blank")
@@ -248,13 +252,13 @@ export default function OfficeCompliancePage() {
   const getSubmissionStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return <Pill className="bg-success-surface text-success-text"><Check className="mr-1 size-3" aria-hidden />Approved</Pill>
+        return <Pill className="bg-success-surface text-success-text"><Check className="mr-1 size-3" aria-hidden />{t("Approved##kyc")}</Pill>
       case "in_review":
-        return <Pill className="bg-warning-surface text-warning-text">In review</Pill>
+        return <Pill className="bg-warning-surface text-warning-text">{t("In review##kyc")}</Pill>
       case "rejected":
-        return <Pill className="bg-destructive-surface text-destructive-text"><X className="mr-1 size-3" aria-hidden />Rejected</Pill>
+        return <Pill className="bg-destructive-surface text-destructive-text"><X className="mr-1 size-3" aria-hidden />{t("Rejected##kyc")}</Pill>
       default:
-        return <Pill className="bg-neutral-surface text-neutral-text">Pending</Pill>
+        return <Pill className="bg-neutral-surface text-neutral-text">{t("Pending##kyc")}</Pill>
     }
   }
 
@@ -278,10 +282,10 @@ export default function OfficeCompliancePage() {
         setRejectionReason("")
       } else {
         const err = await response.json().catch(() => ({}))
-        setReviewError(err.error || "Could not update submission")
+        setReviewError(err.error || t("Could not update submission"))
       }
     } catch (e) {
-      setReviewError(e instanceof Error ? e.message : "Unknown error")
+      setReviewError(e instanceof Error ? e.message : t("Unknown error"))
     } finally {
       setUpdating(false)
     }
@@ -310,15 +314,15 @@ export default function OfficeCompliancePage() {
           if (["failed", "cancelled", "rejected", "refunded"].includes(t.status)) continue
           totals.set(t.send_currency, (totals.get(t.send_currency) || 0) + (Number(t.send_amount) || 0))
         }
-        const text = [...totals].map(([c, v]) => `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${c} sent`).join(", ")
-        setSent30({ userId: row.userId, text: text || "No transfers" })
+        const text = [...totals].map(([c, v]) => t("{amount} {currency} sent", { amount: v.toLocaleString(intlLocale("en-US"), { maximumFractionDigits: 2 }), currency: c })).join(", ")
+        setSent30({ userId: row.userId, text: text || t("No transfers") })
       })
   }
 
   const getCountryName = (code?: string) => {
     if (!code) return "-"
     const country = countries.find((c) => c.code === code)
-    return country ? country.name : code
+    return country ? localCountryName(code, country.name) : code
   }
 
   const displayName = (row: ComplianceKycUser) => {
@@ -355,9 +359,9 @@ export default function OfficeCompliancePage() {
   const evidence = (label: string, sub: KYCSubmission | null, parts: Array<string | null | undefined>, url: string | null | undefined, docLabel: string) => (
     <div className="space-y-1">
       <Rows>
-        <Row label={label} meta={sub ? parts.filter(Boolean).join(" · ") : "Not submitted"}>{sub ? getSubmissionStatusBadge(sub.status) : null}</Row>
+        <Row label={label} meta={sub ? parts.filter(Boolean).join(" · ") : t("Not submitted")}>{sub ? getSubmissionStatusBadge(sub.status) : null}</Row>
       </Rows>
-      {sub?.rejection_reason ? <p className="text-xs text-destructive-text">Rejection: {sub.rejection_reason}</p> : null}
+      {sub?.rejection_reason ? <p className="text-xs text-destructive-text">{t("Rejection: {reason}", { reason: sub.rejection_reason })}</p> : null}
       {url ? <Button variant="outline" size="sm" onClick={() => handleViewFile(url)}><Download aria-hidden />{docLabel}</Button> : null}
     </div>
   )
@@ -365,32 +369,32 @@ export default function OfficeCompliancePage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-4">
-        <PageHeader title="Compliance" />
+        <PageHeader title={t("Compliance")} />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Chips
-            label="Status"
+            label={t("Status")}
             value={statusFilter}
             onChange={setStatusFilter}
             items={[
-              { value: "all", label: "All" },
-              { value: "in_review", label: "In review / pending" },
-              { value: "pending", label: "Submission pending" },
-              { value: "verified", label: "Verified (both)" },
-              { value: "rejected", label: "Rejected" },
+              { value: "all", label: t("All") },
+              { value: "in_review", label: t("In review / pending") },
+              { value: "pending", label: t("Submission pending") },
+              { value: "verified", label: t("Verified (both)") },
+              { value: "rejected", label: t("Rejected##compliance") },
             ]}
           />
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" aria-hidden />
-            <Label htmlFor="compliance-search" className="sr-only">Search</Label>
-            <Input id="compliance-search" placeholder="Name, email or user ID" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
+            <Label htmlFor="compliance-search" className="sr-only">{t("Search")}</Label>
+            <Input id="compliance-search" placeholder={t("Name, email or user ID")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
           </div>
         </div>
 
         {loadFailed && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
-            <span>Could not load KYC submissions.</span>
-            <Button size="sm" variant="outline" onClick={() => void loadData({ showLoading: true, force: true })}>Retry</Button>
+            <span>{t("Could not load KYC submissions.")}</span>
+            <Button size="sm" variant="outline" onClick={() => void loadData({ showLoading: true, force: true })}>{t("Retry")}</Button>
           </div>
         )}
         {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
@@ -399,10 +403,10 @@ export default function OfficeCompliancePage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead>Checks</TableHead>
-                <TableHead className="text-right">Age</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("Customer")}</TableHead>
+                <TableHead>{t("Checks")}</TableHead>
+                <TableHead className="text-right">{t("Age")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -411,8 +415,8 @@ export default function OfficeCompliancePage() {
                   <TableCell colSpan={4}>
                     <EmptyState
                       icon={ShieldCheck}
-                      title={rows.length === 0 ? "No KYC submissions yet" : "No submissions match"}
-                      hint={rows.length === 0 ? "Customers who send identity or address documents appear here." : "Change or clear the filters to see more."}
+                      title={rows.length === 0 ? t("No KYC submissions yet") : t("No submissions match")}
+                      hint={rows.length === 0 ? t("Customers who send identity or address documents appear here.") : t("Change or clear the filters to see more.")}
                     />
                   </TableCell>
                 </TableRow>
@@ -422,13 +426,13 @@ export default function OfficeCompliancePage() {
                   return (
                     <RecordRow key={row.userId} onOpen={() => openRow(row)}>
                       <TableCell className="max-w-[18rem]">
-                        <div className="truncate font-medium" title={displayName(row)}>{displayName(row)}</div>
-                        <div className="truncate text-xs text-muted-foreground" title={row.email || undefined}>{row.email || "—"}</div>
+                        <div className="min-w-0 break-words font-medium" title={displayName(row)}>{displayName(row)}</div>
+                        <div className="min-w-0 break-words text-xs text-muted-foreground" title={row.email || undefined}>{row.email || "—"}</div>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{[row.identity && "Identity", row.address && "Address", row.bitbanker && "Send form"].filter(Boolean).join(", ") || "—"}</TableCell>
+                      <TableCell className="whitespace-nowrap">{[row.identity && t("Identity"), row.address && t("Address"), row.bitbanker && t("Send form")].filter(Boolean).join(", ") || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap text-right tabular-nums">{latest(row) ? ago(latest(row)!) : "—"}</TableCell>
                       <TableCell>
-                        <Pill className={o.badgeClass}>{o.label}</Pill>
+                        <Pill className={o.badgeClass}>{t(o.label)}</Pill>
                       </TableCell>
                     </RecordRow>
                   )
@@ -438,7 +442,7 @@ export default function OfficeCompliancePage() {
           </Table>
           {filteredRows.length > 0 && (
             <div className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">
-              {filteredRows.length === rows.length ? `${rows.length} ${rows.length === 1 ? "customer" : "customers"}` : `${filteredRows.length} of ${rows.length} customers`}
+              {filteredRows.length === rows.length ? tn(rows.length, "{n} customer", "{n} customers", { n: rows.length }) : t("{shown} of {total} customers", { shown: filteredRows.length, total: rows.length })}
             </div>
           )}
         </Card>
@@ -447,16 +451,16 @@ export default function OfficeCompliancePage() {
           open={userDetailsDialogOpen}
           onOpenChange={setUserDetailsDialogOpen}
           title={shownName}
-          description={shownRow ? [shownRow.email, shownRow.phone, `User ID ${shownRow.userId}`].filter(Boolean).join(" · ") : undefined}
+          description={shownRow ? [shownRow.email, shownRow.phone, t("User ID {id}", { id: shownRow.userId })].filter(Boolean).join(" · ") : undefined}
           footer={current && canManage ? (
             <div className="grid w-full grid-cols-2 gap-2">
               <Button size="lg" variant="secondary" className="bg-destructive-surface text-destructive-text hover:bg-destructive-surface" disabled={updating || !rejectionReason.trim()} onClick={() => void decide(current, "rejected")}>
                 <X aria-hidden />
-                Reject
+                {t("Reject")}
               </Button>
               <Button size="lg" disabled={updating} onClick={() => void decide(current, "approved")}>
                 <Check aria-hidden />
-                {updating ? "Saving…" : "Approve"}
+                {updating ? t("Saving…") : t("Approve")}
               </Button>
             </div>
           ) : undefined}
@@ -464,27 +468,27 @@ export default function OfficeCompliancePage() {
           {shownRow && (
             <div className="space-y-5">
               {docError && <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{docError}</p>}
-              <Pill className={getOverallRowSummary(shownRow).badgeClass}>{getOverallRowSummary(shownRow).label}</Pill>
+              <Pill className={getOverallRowSummary(shownRow).badgeClass}>{t(getOverallRowSummary(shownRow).label)}</Pill>
 
               <div className="space-y-2">
-                <GroupTitle>Evidence</GroupTitle>
-                {evidence("Identity", shownRow.identity, [
+                <GroupTitle>{t("Evidence")}</GroupTitle>
+                {evidence(t("Identity"), shownRow.identity, [
                   shownRow.identity?.full_name,
-                  shownRow.identity?.date_of_birth ? `born ${new Date(shownRow.identity.date_of_birth).toLocaleDateString()}` : null,
+                  shownRow.identity?.date_of_birth ? t("born {date}", { date: new Date(shownRow.identity.date_of_birth).toLocaleDateString(intlLocale()) }) : null,
                   shownRow.identity?.country_code ? getCountryName(shownRow.identity.country_code) : null,
-                  shownRow.identity?.id_type ? getIdTypeLabel(shownRow.identity.id_type) : null,
-                ], shownRow.identity?.id_document_url, "ID document")}
-                {evidence("Address", shownRow.address, [
+                  shownRow.identity?.id_type ? t(getIdTypeLabel(shownRow.identity.id_type)) : null,
+                ], shownRow.identity?.id_document_url, t("ID document"))}
+                {evidence(t("Address"), shownRow.address, [
                   shownRow.address?.address,
                   shownRow.address?.country_code ? getCountryName(shownRow.address.country_code) : null,
-                  shownRow.address?.document_type ? sentence(shownRow.address.document_type) : null,
-                ], shownRow.address?.address_document_url, "Address document")}
+                  shownRow.address?.document_type ? t(sentence(shownRow.address.document_type)) : null,
+                ], shownRow.address?.address_document_url, t("Address document"))}
                 <Rows>
-                  <Row label="Previous 30 days" meta={sent30?.userId === shownRow.userId ? sent30.text : "—"} />
-                  <Row label="Send identity (Bitbanker)" meta={shownRow.bitbanker?.formSnapshot ? shownRow.bitbanker.submittedAt ? `Submitted ${new Date(shownRow.bitbanker.submittedAt).toLocaleString()}` : "Form on file" : "No Bitbanker verification form on file"}>
+                  <Row label={t("Previous 30 days")} meta={sent30?.userId === shownRow.userId ? sent30.text : "—"} />
+                  <Row label={t("Send identity (Bitbanker)")} meta={shownRow.bitbanker?.formSnapshot ? shownRow.bitbanker.submittedAt ? t("Submitted {date}", { date: new Date(shownRow.bitbanker.submittedAt).toLocaleString(intlLocale()) }) : t("Form on file") : t("No Bitbanker verification form on file")}>
                     {shownRow.bitbanker ? (
                       <Pill className={shownRow.bitbanker.isVerifiedForSbp ? "bg-success-surface text-success-text" : "bg-warning-surface text-warning-text"}>
-                        {shownRow.bitbanker.isVerifiedForSbp ? "Verified for Send" : "Not verified for Send"}
+                        {shownRow.bitbanker.isVerifiedForSbp ? t("Verified for Send") : t("Not verified for Send")}
                       </Pill>
                     ) : null}
                   </Row>
@@ -497,20 +501,20 @@ export default function OfficeCompliancePage() {
                         <dd className="break-all font-medium">{value}</dd>
                       </div>
                     ))}
-                    {shownRow.bitbanker.clientId ? <p className="text-xs text-muted-foreground sm:col-span-2">Client ID: {shownRow.bitbanker.clientId}</p> : null}
+                    {shownRow.bitbanker.clientId ? <p className="text-xs text-muted-foreground sm:col-span-2">{t("Client ID: {id}", { id: shownRow.bitbanker.clientId })}</p> : null}
                   </dl>
                 ) : null}
-                <ActionRow label="Open the customer record" href={`/users?user=${shownRow.userId}`} />
+                <ActionRow label={t("Open the customer record")} href={`/users?user=${shownRow.userId}`} />
               </div>
 
               {current && canManage ? (
                 <div className="space-y-2">
                   {openSubmissions.length > 1 ? (
-                    <Chips label="Submission to decide" value={current.type} onChange={(v) => { setPickedType(v); setRejectionReason("") }} items={[{ value: "identity", label: "Identity" }, { value: "address", label: "Address" }]} />
+                    <Chips label={t("Submission to decide")} value={current.type} onChange={(v) => { setPickedType(v); setRejectionReason("") }} items={[{ value: "identity", label: t("Identity") }, { value: "address", label: t("Address") }]} />
                   ) : null}
-                  <Label htmlFor="compliance-reason">Rejection reason</Label>
-                  <Textarea id="compliance-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder="Why this decision" rows={3} />
-                  <p className="text-xs text-muted-foreground">Needed to reject the {current.type} submission. The customer sees it.</p>
+                  <Label htmlFor="compliance-reason">{t("Rejection reason")}</Label>
+                  <Textarea id="compliance-reason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} placeholder={t("Why this decision")} rows={3} />
+                  <p className="text-xs text-muted-foreground">{t("Needed to reject the {type} submission. The customer sees it.", { type: t(`${current.type}##submission`) })}</p>
                   {reviewError && <p className="text-sm text-destructive-text" role="alert">{reviewError}</p>}
                 </div>
               ) : null}
@@ -535,7 +539,7 @@ export default function OfficeCompliancePage() {
               <AlertDialogAction
                 onClick={() => setNoticeDialog({ ...noticeDialog, open: false })}
               >
-                OK
+                {t("OK")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

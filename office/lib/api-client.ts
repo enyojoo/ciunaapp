@@ -35,6 +35,14 @@ export async function officeFetch(
   }
 
   const res = await fetch(url, fetchOptions)
+  // An authenticator was added since this session started: refresh what the session knows and ask for the code.
+  if (res.status === 403 && typeof window !== "undefined") {
+    const body = await res.clone().json().catch(() => null)
+    if (body?.errorCode === "TWO_STEP_NEEDED") {
+      await supabase.auth.refreshSession()
+      window.location.assign("/auth/login")
+    }
+  }
   const method = (options.method || "GET").toUpperCase()
   if (res.ok && method !== "GET" && typeof window !== "undefined") {
     void res.clone().json().then((d) => { if (isPendingApproval(d)) window.dispatchEvent(new Event(PENDING_EVENT)) }).catch(() => {})

@@ -166,6 +166,7 @@
   "earnings.payoutTo": "Pago a {method}",
   "earnings.col.orderOrPayout": "Pedido o pago",
   "earnings.statement.period": "Periodo del extracto",
+  "earnings.statement.pdf": "Guardar como PDF",
   "earnings.statement.orders": "Pedidos ({count})",
   "earnings.statement.fees": "Comisiones de Ciuna",
   "earnings.statement.adjustments": "Reembolsos y ajustes",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "Importe",
   "earnings.payout.statusCol": "Estado",
   "earnings.methods.col.type": "Tipo",
-  "earnings.item.held": "Retenido mientras la disputa siga abierta"
+  "earnings.item.held": "Retenido mientras la disputa siga abierta",
+  "earnings.methods.holder": "Debe estar a nombre de {name}.",
+  "earnings.methods.holder.generic": "Debe estar a nombre del titular del negocio.",
+  "payoutCode.title": "Confirma el cambio",
+  "payoutCode.body": "Enviamos un código por correo al titular.",
+  "payoutCode.sent": "Enviamos un código a {email}. Vale 10 minutos.",
+  "payoutCode.label": "Código del correo",
+  "payoutCode.confirm": "Confirmar",
+  "payoutCode.resend": "Enviar un código nuevo",
+  "payoutCode.note": "Los cambios requieren un código enviado al titular ({email}).",
+  "errors.CODE_REQUIRED": "Introduce el código del correo.",
+  "errors.CODE_INVALID": "Ese código no es correcto.",
+  "errors.CODE_EXPIRED": "Ese código ya no vale. Envía uno nuevo.",
+  "errors.CODE_TOO_SOON": "Acabamos de enviar un código. Espera un minuto.",
+  "errors.CODE_SEND_FAILED": "No se pudo enviar el código. Inténtalo en unos minutos."
 }

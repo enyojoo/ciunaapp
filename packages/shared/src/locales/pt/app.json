@@ -48,6 +48,7 @@
         "shortDescription": "Envie encomendas e documentos"
       },
       "send": {
+        "updatingRate": "A atualizar a taxa",
         "title": "Envio",
         "shortDescription": "Dinheiro para casa"
       },
@@ -357,7 +358,11 @@
       "show": "Mostrar {{count}} lojas",
       "reset": "Redefinir"
     },
-    "about": "Sobre"
+    "about": "Sobre",
+    "allProducts": "Todos os produtos",
+    "allStores": "Todas as lojas",
+    "sale": "Promoção",
+    "showMore": "Ver mais"
   },
   "assistant": {
     "title": "Assistente",
@@ -423,6 +428,7 @@
       "priceFrom": "A partir de",
       "languages": "Idiomas",
       "credentials": "Credenciais",
+      "introVideo": "Ver o vídeo de apresentação",
       "yearsExp": "{{n}} anos de experiência",
       "nextAvailable": "Próximo horário: {{when}}",
       "noTimes": "Sem horários no momento",
@@ -800,6 +806,11 @@
       "topic_booking": "Reserva",
       "topic_other": "Outro",
       "relatedOrder": "Pedido relacionado (opcional)",
+      "onOrder": "Os seus pedidos de apoio sobre esta encomenda",
+      "whatHappened": "O que aconteceu?",
+      "problem_not_arrived": "Não chegou",
+      "problem_missing_or_wrong": "Falta algo ou está errado",
+      "problem_quality": "Qualidade",
       "noOrder": "Nenhum",
       "subject": "Assunto",
       "subjectPlaceholder": "Com o que você precisa de ajuda?",
@@ -816,7 +827,8 @@
       "err_GENERIC": "Algo deu errado. Tente novamente.",
       "markResolved": "Marcar como resolvido",
       "about": "Sobre",
-      "threadTitle": "Solicitação"
+      "threadTitle": "Solicitação",
+      "aboutTransfer": "Transferência {{id}}"
     },
     "messageUs": "Fale conosco",
     "messageUsHint": "Respondemos aqui e por notificação.",
@@ -1034,14 +1046,18 @@
       "copyLink": "Copiar link de pagamento",
       "copied": "Link copiado",
       "waiting": "Aguardando seu pagamento",
-      "unpaidNote": "Pague este pedido: vários sem pagar em sequência pausam o SBP para você.",
+      "received": "Pagamento recebido. A abrir a sua transferência.",
+      "unpaidNote": "Nota: vários pedidos por pagar seguidos suspendem o SBP para si.",
       "expired": "Este pedido de pagamento expirou. Inicie um novo envio para pagar.",
       "closed": "Este pedido de pagamento foi cancelado.",
       "openPay": "Pagar por SBP"
     },
     "lastChanceTitle": "Pague este agora",
     "lastChancePay": "Vou pagar agora",
-    "lastChanceNo": "Agora não"
+    "lastChanceNo": "Agora não",
+    "loadingCorridor": "A carregar",
+    "maintenance": "Os envios estão em pausa para manutenção. Tente novamente em breve.",
+    "updatingRate": "A atualizar a taxa"
   },
   "recipients": {
     "title": "Destinatários",
@@ -1102,7 +1118,12 @@
     "failedDelete": "Não foi possível excluir. Tente de novo.",
     "addShort": "Adicionar",
     "country": "País",
-    "saveRecipient": "Salvar destinatário"
+    "saveRecipient": "Salvar destinatário",
+    "hint_routing": "9 dígitos, num cheque ou na app do banco",
+    "hint_sortCode": "6 dígitos",
+    "hint_iban": "Começa com o código do país, por exemplo DE ou GB",
+    "hint_account_us": "Normalmente de 4 a 17 dígitos",
+    "hint_account_uk": "8 dígitos"
   },
   "referrals": {
     "pageTitle": "Afiliados e indicações",
@@ -1386,7 +1407,13 @@
     "limitLeft": "Restam {{left}} de {{total}}",
     "tip_corners": "Os quatro cantos aparecem",
     "tip_glare": "Sem reflexos ou sombras",
-    "tip_readable": "O texto está legível"
+    "tip_readable": "O texto está legível",
+    "stepOf": "Passo {{n}} de {{total}}",
+    "step_document": "Documento",
+    "step_photo": "Foto",
+    "step_review": "Revisão",
+    "continue": "Continuar",
+    "reviewHint": "Confirme que todos os cantos estão visíveis e o texto é legível."
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",
@@ -1492,7 +1519,11 @@
     "otpAria": "Código de verificação",
     "accountSuspended": "Esta conta está suspensa. Fale com o suporte.",
     "verify": "Verificar",
-    "checkingCode": "Verificando o código…"
+    "checkingCode": "Verificando o código…",
+    "twoStepTitle": "Escreva o código da app de autenticação",
+    "twoStepBody": "A sua conta tem o início de sessão em dois passos. Abra a app de autenticação e escreva os 6 dígitos.",
+    "twoStepWrong": "Esse código não funcionou. Escreva o mais recente.",
+    "twoStepSignOut": "Terminar sessão"
   },
   "referralLanding": {
     "redirecting": "Redirecionando…",
@@ -1775,7 +1806,8 @@
       "collectedCaption": "Entregue com este código",
       "noLongerNeeded": "O código não é mais necessário.",
       "waitingTitle": "Seu pedido ainda está esperando",
-      "waitingBody": "O vendedor não marcou este pedido como retirado. Fale com ele para combinar um novo horário."
+      "waitingBody": "O vendedor não marcou este pedido como retirado. Fale com ele para combinar um novo horário.",
+      "collectBy": "Levante até {{date}}"
     },
     "deliveryCard": {
       "title": "Pedido de entrega",
@@ -1919,7 +1951,8 @@
       "addItem": "Adicione um item, por favor"
     },
     "openUntil": "O chat com o vendedor fica aberto até {{date}}.",
-    "unreadDot": "Nova mensagem do vendedor"
+    "unreadDot": "Nova mensagem do vendedor",
+    "photo": "Foto"
   },
   "reviews": {
     "promptTitle": "Avalie o seu pedido",
@@ -2167,7 +2200,8 @@
     "delete": "Excluir",
     "copy": "Copiar link",
     "open": "Abrir",
-    "close": "Fechar"
+    "close": "Fechar",
+    "copied": "Copiado"
   },
   "transferDetail": {
     "headline": {
@@ -2269,7 +2303,13 @@
     "signOutOthersTitle": "Sair dos outros dispositivos?",
     "signOutOthersBody": "Todos os outros celulares e navegadores conectados à sua conta serão desconectados. Este continua conectado.",
     "signOutOthersConfirm": "Desconectá-los",
-    "signedOutOthers": "Os outros dispositivos foram desconectados."
+    "signedOutOthers": "Os outros dispositivos foram desconectados.",
+    "unknownDevice": "Dispositivo desconhecido",
+    "thisDevice": "Este dispositivo",
+    "lastActive": "Última atividade em {{date}}",
+    "signOutOne": "Terminar sessão",
+    "signOutOneTitle": "Terminar a sessão em {{device}}?",
+    "signOutOneBody": "Será preciso iniciar sessão novamente. Pode demorar até uma hora."
   },
   "account": {
     "editProfile": "Editar perfil",
@@ -2296,7 +2336,8 @@
     "back": "Voltar",
     "clear": "Limpar",
     "loading": "Carregando",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "close": "Fechar"
   },
   "inbox": {
     "title": "Mensagens",
@@ -2336,7 +2377,8 @@
     "transfer": "Envio",
     "order": "Pedido",
     "transactionId": "ID da transação",
-    "copyId": "Copiar ID da transação"
+    "copyId": "Copiar ID da transação",
+    "helpOrder": "Obter ajuda com esta encomenda"
   },
   "picker": {
     "search": "Pesquisar"

@@ -8,6 +8,7 @@ import { useQuery } from "@/lib/query"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT } from "@/lib/i18n"
 import { SectionHeader } from "@/components/settings/section-header"
+import { OrderSoundGroup } from "@/components/settings/order-sound"
 
 const ICON: Record<string, React.ReactNode> = { order_new: <Bolt />, delivery_unarranged: <Truck />, booking_new: <CalendarCheck />, message_new: <MessageSquare />, payout_update: <Wallet />, merchant_status: <Store />, listing_review: <Package /> }
 
@@ -44,6 +45,7 @@ export function NotificationsSection() {
       <SectionHeader back={<BackLink href="/settings" label={t("action.back")} />} title={t("notif.title")} />
       {q.loading && !s ? <Skeleton className="h-48 rounded-[20px]" /> : s ? (
         <div className="space-y-3.5">
+          <OrderSoundGroup expert={!store} />
           <Group title={t("notif.channels")}>
             <ListRow icon={<Mail />} title={t("notif.email")} meta={t("notif.email.body")} trail={<Switch checked={s.prefs.email} onCheckedChange={(v) => save({ email: v })} label={t("notif.email")} />} />
           </Group>

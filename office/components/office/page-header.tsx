@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 export function PageHeader({ title, description, actions, className }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   const slots = useTopbar()
   const wide = useWide()
-  const heading = <h1 className="text-2xl font-bold tracking-tight text-foreground lg:truncate lg:text-[22px]">{title}</h1>
+  const heading = <h1 className="text-2xl font-bold tracking-tight text-foreground lg:min-w-0 lg:break-words lg:text-[22px]">{title}</h1>
   const buttons = actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null
   const about = description ? <p className="max-w-2xl text-[15px] text-muted-foreground">{description}</p> : null
 

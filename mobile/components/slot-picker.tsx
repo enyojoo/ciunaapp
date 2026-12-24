@@ -67,7 +67,7 @@ function DayStrip({ days, activeKey, onPick, locale, fullLabel }: { days: DayChi
             <Text style={[styles.dayWeek, on && styles.dayTextOn]}>{d.date.toLocaleDateString(locale, { weekday: "short", ...tz })}</Text>
             <Text style={[styles.dayNum, d.full && styles.dayNumFull, on && styles.dayTextOn]}>{d.date.toLocaleDateString(locale, { day: "numeric", ...tz })}</Text>
             {d.full ? (
-              <Text style={[styles.dayTag, on && styles.dayTextOn]} numberOfLines={1}>
+              <Text style={[styles.dayTag, on && styles.dayTextOn]}>
                 {fullLabel}
               </Text>
             ) : (

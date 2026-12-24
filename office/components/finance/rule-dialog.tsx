@@ -11,6 +11,7 @@ import { Sheet } from "@/components/ui/sheet"
 import { ErrorBanner, MerchantSearch, type MerchantHit } from "./finance-ui"
 import { CATEGORIES, CURRENCIES, FEE_NOT_RETROACTIVE, SERVICE_LINES, fapi, jsonBody } from "./finance-lib"
 import type { RuleRow } from "./fee-types"
+import { t } from "@/lib/i18n"
 
 interface Form {
   scope: string; service_line: string; category: string; merchant: MerchantHit | null
@@ -34,7 +35,7 @@ function blank(kind: "commission" | "payout"): Form {
 function fromRule(r: RuleRow): Form {
   return {
     scope: r.scope, service_line: r.service_line || "food", category: r.category || "",
-    merchant: r.merchant_id ? { id: r.merchant_id, display_name: r.merchants?.display_name || "Merchant", country: "" } : null,
+    merchant: r.merchant_id ? { id: r.merchant_id, display_name: r.merchants?.display_name || t("Merchant"), country: "" } : null,
     percent: s(r.percent), fixed_amount: s(r.fixed_amount), currency: r.currency || "RUB", min_fee: s(r.min_fee), max_fee: s(r.max_fee),
     waive_above: s(r.waive_above), active: r.active, starts_at: toDateInput(r.starts_at), ends_at: toDateInput(r.ends_at), note: r.note || "",
   }
@@ -47,17 +48,17 @@ export function validateRule(kind: "commission" | "payout", f: Form): string | n
   const pct = numOrNull(f.percent), fixed = numOrNull(f.fixed_amount)
   const min = numOrNull(f.min_fee), max = numOrNull(f.max_fee), waive = numOrNull(f.waive_above)
   for (const [label, v] of [["Percent", pct], ["Fixed amount", fixed], ["Minimum", min], ["Maximum", max], ["Waive above", waive]] as const) {
-    if (v !== null && (!Number.isFinite(v) || v < 0)) return `${label} must be zero or more.`
+    if (v !== null && (!Number.isFinite(v) || v < 0)) return t("{field} must be zero or more.", { field: t(label) })
   }
-  if (pct === null && fixed === null) return "Enter a percent, a fixed amount, or both."
-  if (pct !== null && pct > 100) return "Percent cannot be more than 100."
-  if (fixed !== null && !f.currency) return "A fixed amount needs a currency."
-  if ((min !== null || max !== null) && !f.currency) return "Minimum and maximum need a currency."
-  if (min !== null && max !== null && min > max) return "Minimum cannot be above maximum."
-  if ((f.scope === "service_line" || f.scope === "category") && !f.service_line) return "Choose a service line."
-  if (f.scope === "category" && !f.category) return "Choose a category."
-  if (f.scope === "merchant" && !f.merchant) return "Choose a merchant."
-  if (f.starts_at && f.ends_at && f.ends_at <= f.starts_at) return "The end date must be after the start date."
+  if (pct === null && fixed === null) return t("Enter a percent, a fixed amount, or both.")
+  if (pct !== null && pct > 100) return t("Percent cannot be more than 100.")
+  if (fixed !== null && !f.currency) return t("A fixed amount needs a currency.")
+  if ((min !== null || max !== null) && !f.currency) return t("Minimum and maximum need a currency.")
+  if (min !== null && max !== null && min > max) return t("Minimum cannot be above maximum.")
+  if ((f.scope === "service_line" || f.scope === "category") && !f.service_line) return t("Choose a service line.")
+  if (f.scope === "category" && !f.category) return t("Choose a category.")
+  if (f.scope === "merchant" && !f.merchant) return t("Choose a merchant.")
+  if (f.starts_at && f.ends_at && f.ends_at <= f.starts_at) return t("The end date must be after the start date.")
   return null
 }
 
@@ -72,8 +73,8 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
 
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }))
   const scopes = kind === "payout"
-    ? [{ v: "platform", l: "Platform (everyone)" }, { v: "merchant", l: "One merchant" }]
-    : [{ v: "platform", l: "Platform (everyone)" }, { v: "service_line", l: "Service line" }, { v: "category", l: "Category" }, { v: "merchant", l: "One merchant" }]
+    ? [{ v: "platform", l: t("Platform (everyone)") }, { v: "merchant", l: t("One merchant") }]
+    : [{ v: "platform", l: t("Platform (everyone)") }, { v: "service_line", l: t("Service line") }, { v: "category", l: t("Category") }, { v: "merchant", l: t("One merchant") }]
   const lines = f.scope === "category" ? SERVICE_LINES.filter((l) => CATEGORIES[l.value].length > 0) : SERVICE_LINES
   const problem = validateRule(kind, f)
 
@@ -94,7 +95,7 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
     onOpenChange(false)
-    onSaved(isPendingApproval(res.data) ? PENDING_TEXT : rule ? "Rule updated." : "Rule created.")
+    onSaved(isPendingApproval(res.data) ? t(PENDING_TEXT) : rule ? t("Rule updated.") : t("Rule created."))
   }
 
   const field = (label: string, node: React.ReactNode, hint?: string) => (
@@ -108,62 +109,62 @@ export function RuleDialog({ open, kind, rule, onOpenChange, onSaved }: {
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={`${rule ? "Edit" : "New"} ${kind === "payout" ? "payout fee rule" : "commission rule"}`}
-      description={FEE_NOT_RETROACTIVE}
+      title={rule ? (kind === "payout" ? t("Edit payout fee rule") : t("Edit commission rule")) : kind === "payout" ? t("New payout fee rule") : t("New commission rule")}
+      description={t(FEE_NOT_RETROACTIVE)}
       bodyClassName="space-y-4"
       footer={
         <>
           {problem && <p className="mr-auto text-sm text-muted-foreground" role="status">{problem}</p>}
-          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? "Saving..." : "Save rule"}</Button>
+          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>{t("Cancel")}</Button>
+          <Button className="h-10 bg-primary text-primary-foreground" disabled={busy || !!problem} onClick={save}>{busy ? t("Saving...") : t("Save rule")}</Button>
         </>
       }
     >
         <div className="space-y-4">
-          {field("Applies to", (
+          {field(t("Applies to"), (
             <Select value={f.scope} onValueChange={(v) => set({ scope: v, category: "" })}>
-              <SelectTrigger className="h-10" aria-label="Scope"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label={t("Scope")}><SelectValue /></SelectTrigger>
               <SelectContent>{scopes.map((x) => <SelectItem key={x.v} value={x.v}>{x.l}</SelectItem>)}</SelectContent>
             </Select>
           ))}
 
-          {(f.scope === "service_line" || f.scope === "category") && field("Service line", (
+          {(f.scope === "service_line" || f.scope === "category") && field(t("Service line"), (
             <Select value={f.service_line} onValueChange={(v) => set({ service_line: v, category: "" })}>
-              <SelectTrigger className="h-10" aria-label="Service line"><SelectValue /></SelectTrigger>
-              <SelectContent>{lines.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}</SelectContent>
+              <SelectTrigger className="h-10" aria-label={t("Service line")}><SelectValue /></SelectTrigger>
+              <SelectContent>{lines.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
             </Select>
           ))}
-          {f.scope === "category" && field("Category", (
+          {f.scope === "category" && field(t("Category"), (
             <Select value={f.category} onValueChange={(v) => set({ category: v })}>
-              <SelectTrigger className="h-10" aria-label="Category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-              <SelectContent>{(CATEGORIES[f.service_line] || []).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectTrigger className="h-10" aria-label={t("Category")}><SelectValue placeholder={t("Choose a category")} /></SelectTrigger>
+              <SelectContent>{(CATEGORIES[f.service_line] || []).map((c) => <SelectItem key={c} value={c}>{t(c)}</SelectItem>)}</SelectContent>
             </Select>
           ))}
-          {f.scope === "merchant" && field("Merchant", <MerchantSearch value={f.merchant} onChange={(m) => set({ merchant: m })} />)}
+          {f.scope === "merchant" && field(t("Merchant"), <MerchantSearch value={f.merchant} onChange={(m) => set({ merchant: m })} />)}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {field("Percent (%)", numInput("percent", "8"))}
-            {field("Fixed amount", numInput("fixed_amount", "0"), "Only applies in its currency.")}
+            {field(t("Percent (%)"), numInput("percent", "8"))}
+            {field(t("Fixed amount"), numInput("fixed_amount", "0"), t("Only applies in its currency."))}
           </div>
-          {field("Currency", (
+          {field(t("Currency"), (
             <Select value={f.currency} onValueChange={(v) => set({ currency: v })}>
-              <SelectTrigger className="h-10" aria-label="Currency"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-10" aria-label={t("Currency")}><SelectValue /></SelectTrigger>
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
-          ), "Used by the fixed amount, minimum, maximum and waive-above values. A percent-only rule applies in every currency.")}
+          ), t("Used by the fixed amount, minimum, maximum and waive-above values. A percent-only rule applies in every currency."))}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {field("Minimum fee", numInput("min_fee"))}
-            {field("Maximum fee", numInput("max_fee"))}
+            {field(t("Minimum fee"), numInput("min_fee"))}
+            {field(t("Maximum fee"), numInput("max_fee"))}
           </div>
-          {kind === "payout" && field("Waive above", numInput("waive_above"), "Payouts at or above this amount have no fee.")}
+          {kind === "payout" && field(t("Waive above"), numInput("waive_above"), t("Payouts at or above this amount have no fee."))}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {field("Starts", <Input type="date" value={f.starts_at} onChange={(e) => set({ starts_at: e.target.value })} />)}
-            {field("Ends", <Input type="date" value={f.ends_at} onChange={(e) => set({ ends_at: e.target.value })} />)}
+            {field(t("Starts"), <Input type="date" value={f.starts_at} onChange={(e) => set({ starts_at: e.target.value })} />)}
+            {field(t("Ends"), <Input type="date" value={f.ends_at} onChange={(e) => set({ ends_at: e.target.value })} />)}
           </div>
-          {field("Note", <Input maxLength={300} value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Why this rule exists" />)}
+          {field(t("Note"), <Input maxLength={300} value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder={t("Why this rule exists")} />)}
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={f.active} onCheckedChange={(v) => set({ active: v })} aria-label="Active" /> Active
+            <Switch checked={f.active} onCheckedChange={(v) => set({ active: v })} aria-label={t("Active")} /> {t("Active")}
           </label>
         </div>
 

@@ -18,10 +18,11 @@ export default function ForgotPasswordScreen() {
   const { t } = useTranslation("app")
   const router = useRouter()
   const onAuthBack = useAuthBack()
-  const { showError, showInfo } = useToast()
+  const { showInfo } = useToast()
   const [step, setStep] = useState<"email" | "otp">("email")
   const [email, setEmail] = useState("")
   const [otp, setOtp] = useState("")
+  const [otpError, setOtpError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [resendCooldown, setResendCooldown] = useState(0)
@@ -43,6 +44,9 @@ export default function ForgotPasswordScreen() {
     onAuthBack()
   }
 
+  // Under whichever field is on screen: the email, or the code when it is sent again.
+  const sendFailed = (message: string) => (step === "email" ? setEmailError(message) : setOtpError(message))
+
   const sendCode = async () => {
     const trimmed = email.trim()
     if (!EMAIL_RE.test(trimmed)) {
@@ -58,12 +62,12 @@ export default function ForgotPasswordScreen() {
         body: JSON.stringify({ email: trimmed }),
       })
       if (!res.ok) {
-        showError(t("auth.genericError", { defaultValue: "Unable to send verification code. Please try again." }))
+        sendFailed(t("auth.genericError", { defaultValue: "Unable to send verification code. Please try again." }))
         return false
       }
       return true
     } catch {
-      showError(t("auth.genericError", { defaultValue: "An error occurred. Please try again." }))
+      sendFailed(t("auth.genericError", { defaultValue: "An error occurred. Please try again." }))
       return false
     } finally {
       setBusy(false)
@@ -81,7 +85,7 @@ export default function ForgotPasswordScreen() {
   const onVerify = async (code?: string) => {
     const digits = (code ?? otp).replace(/\D/g, "").slice(0, 6)
     if (digits.length !== 6) {
-      showError(t("auth.enterAllDigits", { defaultValue: "Please enter all 6 digits" }))
+      setOtpError(t("auth.enterAllDigits", { defaultValue: "Please enter all 6 digits" }))
       return
     }
     if (verifying.current) return
@@ -95,13 +99,13 @@ export default function ForgotPasswordScreen() {
       })
       const body = (await res.json().catch(() => ({}))) as { resetToken?: string; error?: string }
       if (!res.ok || !body.resetToken) {
-        showError(body.error || t("auth.invalidOtp", { defaultValue: "Invalid code. Please try again." }))
+        setOtpError(body.error || t("auth.invalidOtp", { defaultValue: "Invalid code. Please try again." }))
         return
       }
       setResetSession({ email: email.trim(), resetToken: body.resetToken })
       router.replace("/auth/reset-password")
     } catch {
-      showError(t("auth.genericError", { defaultValue: "An error occurred. Please try again." }))
+      setOtpError(t("auth.genericError", { defaultValue: "An error occurred. Please try again." }))
     } finally {
       verifying.current = false
       setBusy(false)
@@ -113,6 +117,7 @@ export default function ForgotPasswordScreen() {
     const ok = await sendCode()
     if (!ok) return
     setOtp("")
+    setOtpError(null)
     showInfo(t("auth.newCodeSent", { defaultValue: "New code sent to your email address." }))
     setResendCooldown(60)
   }
@@ -167,7 +172,11 @@ export default function ForgotPasswordScreen() {
           <>
             <OtpCodeInput
               value={otp}
-              onChange={setOtp}
+              onChange={(v) => {
+                setOtp(v)
+                if (v) setOtpError(null)
+              }}
+              error={otpError}
               onComplete={(digits) => void onVerify(digits)}
               autoFocus
               disabled={busy}

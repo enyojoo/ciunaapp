@@ -4,10 +4,10 @@ import { checkAmount, limitRange, type CurrentLimit } from "@/lib/limit-check"
 import { authJson } from "@/lib/social-api"
 import { useCachedQuery } from "@/lib/use-cached-query"
 import { formatMoney as formatMoneyText, formatCardPrice } from "@/lib/money"
-import { SendDesktopFrame, SendQuoteAside, SendStepper, SidePanel } from "@/components/send/send-desktop"
+import { SendDesktopFrame, SendQuoteAside, SendStepper } from "@/components/send/send-desktop"
 import { maskAccount } from "@/lib/mask-account"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useRouter, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -22,7 +22,7 @@ import {
   sendAmountForQuotePreview,
   i18nKeyForSendQuoteErrorCode,
 } from "@ciuna/shared"
-import { ShieldAlert } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { SEND_DEFAULT_AMOUNT, SendAmountStep } from "@/components/send/send-amount-step"
 import { SendRecipientStep } from "@/components/send/send-recipient-step"
@@ -403,8 +403,8 @@ export default function SendScreen() {
           ) : null}
           {bitbankerGateActive ? (
             <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification?returnTo=send" as never)}>
-              <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
-              <Text style={styles.verifyBannerTitle} numberOfLines={2}>{t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}</Text>
+              <Icon name="shieldAlert" size={17} color={colors.primary} strokeWidth={2.2} />
+              <Text style={styles.verifyBannerTitle}>{t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}</Text>
               <Text style={styles.verifyBannerAction}>{t("send.mobile.verifyBannerAction", { defaultValue: "Begin" })}</Text>
             </Pressable>
           ) : null}
@@ -518,8 +518,8 @@ export default function SendScreen() {
       ) : null}
       {bitbankerGateActive ? (
         <Pressable style={styles.verifyBanner} onPress={() => router.push("/verification?returnTo=send" as never)}>
-          <ShieldAlert size={17} color={colors.primary} strokeWidth={2.2} />
-          <Text style={styles.verifyBannerTitle} numberOfLines={2}>
+          <Icon name="shieldAlert" size={17} color={colors.primary} strokeWidth={2.2} />
+          <Text style={styles.verifyBannerTitle}>
             {t("send.mobile.verifyBannerTitle", { defaultValue: "Verify identity to send money" })}
           </Text>
           <Text style={styles.verifyBannerAction}>{t("send.mobile.verifyBannerAction", { defaultValue: "Begin" })}</Text>
@@ -530,8 +530,10 @@ export default function SendScreen() {
 
       {step === "amount" ? (
         !sendCorridorReady ? (
-          <View style={styles.sendLoading}>
-            <ActivityIndicator color={colors.primary} />
+          <View style={styles.sendLoading} accessibilityLabel={t("send.loadingCorridor", { defaultValue: "Loading" })}>
+            <Skeleton height={120} rounded={radius.card} />
+            <Skeleton height={120} rounded={radius.card} />
+            <Skeleton width={200} height={36} rounded={999} />
           </View>
         ) : (
         <>
@@ -582,7 +584,13 @@ export default function SendScreen() {
             </View>
           ) : null}
           {desktop ? (
-            <SidePanel open={panelOpen} title={t("send.aside.choose", { defaultValue: "Choose recipient" })} closeLabel={t("a11y.close", { defaultValue: "Close" })} onClose={() => setPanelOpen(false)}>
+            <Sheet
+              open={panelOpen}
+              size="tall"
+              title={t("send.aside.choose", { defaultValue: "Choose recipient" })}
+              onClose={() => setPanelOpen(false)}
+              footer={<PrimaryButton label={selected ? t("send.aside.use", { name: selected.full_name, defaultValue: "Use {{name}}" }) : t("send.aside.choose", { defaultValue: "Choose recipient" })} disabled={!recipientId} onPress={() => setPanelOpen(false)} />}
+            >
               <SendRecipientStep
                 receiveCurrency={receiveCurrency}
                 currencies={currencies}
@@ -591,8 +599,7 @@ export default function SendScreen() {
                 onSelectRecipient={setRecipientId}
                 onRecipientCreated={(rec) => mutateRecipients((prev) => [rec, ...(prev || [])])}
               />
-              <PrimaryButton label={selected ? t("send.aside.use", { name: selected.full_name, defaultValue: "Use {{name}}" }) : t("send.aside.choose", { defaultValue: "Choose recipient" })} disabled={!recipientId} onPress={() => setPanelOpen(false)} />
-            </SidePanel>
+            </Sheet>
           ) : (
           <SendRecipientStep
             receiveCurrency={receiveCurrency}
@@ -655,7 +662,7 @@ const styles = StyleSheet.create({
   mScrollView: { flex: 1, minHeight: 0 },
   mScroll: { paddingHorizontal: space.gutter, paddingTop: space.md, paddingBottom: 120, gap: space.lg },
   mSkeleton: { gap: 16 },
-  sendLoading: { paddingVertical: 48, alignItems: "center" },
+  sendLoading: { padding: space.gutter, gap: space.md },
   recipientPick: { gap: 12 },
   recipientPickTitle: { fontSize: typeSize.title, fontWeight: "700", color: colors.text, letterSpacing: -0.3 },
   recipientPickCard: { gap: 16, padding: 16, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

@@ -1,9 +1,11 @@
+import { t } from "@/lib/i18n"
 import { Check } from "lucide-react"
 import { formatDateTime } from "@/components/merchants/merchant-lib"
 import { cn } from "@/lib/utils"
 
 const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
-export const words = (v: string) => cap(String(v).replace(/_/g, " "))
+/** A state or enum value as readable text. "##hub" keeps these apart from the same words used elsewhere. */
+export const words = (v: string) => t(`${cap(String(v).replace(/_/g, " "))}##hub`)
 
 /** Status pills always carry text, colour only supports it. */
 export const pill = (tone: "success" | "warning" | "neutral" | "destructive") =>
@@ -19,8 +21,8 @@ export const fulfilTone = (v: string) => (v === "fulfilled" ? "success" : v === 
 
 /** The one status that matters most, for the head of the record. */
 export function OrderStatus({ order }: { order: any }) {
-  if (order.fulfillment_state === "cancelled") return <span className={pill("destructive")}>Cancelled</span>
-  if (order.overdue_at && order.fulfillment_state !== "fulfilled") return <span className={pill("destructive")}>Overdue</span>
+  if (order.fulfillment_state === "cancelled") return <span className={pill("destructive")}>{t("Cancelled##hub")}</span>
+  if (order.overdue_at && order.fulfillment_state !== "fulfilled") return <span className={pill("destructive")}>{t("Overdue##order")}</span>
   if (order.payment_state !== "paid") return <span className={pill(payTone(order.payment_state))}>{words(order.payment_state)}</span>
   return <span className={pill(fulfilTone(order.fulfillment_state))}>{words(order.fulfillment_state)}</span>
 }
@@ -31,18 +33,18 @@ type Step = { title: string; meta?: string; state: "done" | "now" | "next" }
 export function OrderTimeline({ order }: { order: any }) {
   const state: string = order.fulfillment_state
   const paid = ["paid", "refund_pending", "refunded"].includes(order.payment_state)
-  const placed: Step = { title: "Placed", meta: order.created_at ? formatDateTime(order.created_at) : undefined, state: "done" }
+  const placed: Step = { title: t("Placed"), meta: order.created_at ? formatDateTime(order.created_at) : undefined, state: "done" }
   const accepted = ["accepted", "in_progress", "fulfilled"].includes(state)
   const steps: Step[] = state === "cancelled"
-    ? [placed, { title: "Cancelled", state: "done" }]
+    ? [placed, { title: t("Cancelled##hub"), state: "done" }]
     : [
         placed,
-        { title: paid ? "Paid" : "Awaiting payment", state: paid ? "done" : "now" },
-        { title: accepted ? "Accepted" : "Awaiting seller", state: accepted ? "done" : paid ? "now" : "next" },
-        { title: "Fulfilled", state: state === "fulfilled" ? "done" : accepted ? "now" : "next" },
+        { title: paid ? t("Paid##hub") : t("Awaiting payment##hub"), state: paid ? "done" : "now" },
+        { title: accepted ? t("Accepted##hub") : t("Awaiting seller"), state: accepted ? "done" : paid ? "now" : "next" },
+        { title: t("Fulfilled##hub"), state: state === "fulfilled" ? "done" : accepted ? "now" : "next" },
       ]
   return (
-    <ol aria-label="Order progress">
+    <ol aria-label={t("Order progress")}>
       {steps.map((s, i) => (
         <li key={s.title} className="flex gap-3" aria-current={s.state === "now" ? "step" : undefined}>
           <span className="flex flex-col items-center">

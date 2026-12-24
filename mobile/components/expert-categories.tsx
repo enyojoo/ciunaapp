@@ -77,10 +77,10 @@ function CategoryTile({ category, count }: { category: MainCategory; count: { ex
         <Icon name={category.icon} size={20} color={category.fg} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={styles.title}>
           {title}
         </Text>
-        <Text style={styles.count} numberOfLines={1}>
+        <Text style={styles.count}>
           {line}
         </Text>
       </View>

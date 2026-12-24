@@ -1,8 +1,13 @@
 import { officeFetch } from "@/lib/api-client"
+import { intlLocale, t } from "@/lib/i18n"
 
 export const ERROR_TEXT: Record<string, string> = {
   DOCUMENTS_NOT_APPROVED: "Approve every document before approving the merchant.",
   REASON_REQUIRED: "A reason is required.",
+  TRANSFER_NOT_FOUND: "This transfer no longer exists.",
+  NOT_A_TRANSFER: "Only a transfer can be put on hold.",
+  HOLDS_UNAVAILABLE: "Holds are not available on this database yet.",
+  NOTE_REQUIRED: "Write a note first.",
   MERCHANT_STATUS_NOT_ALLOWED: "This merchant is not in a state that allows that action.",
   NO_OPEN_APPLICATION: "There is no open application to decide on.",
   DOCUMENT_NOT_FOUND: "Document not found.",
@@ -110,8 +115,8 @@ export const ERROR_TEXT: Record<string, string> = {
 }
 
 export function errorText(code?: string | null): string {
-  if (!code) return "Something went wrong. Try again."
-  return ERROR_TEXT[code] || `Request failed (${code}).`
+  if (!code) return t("Something went wrong. Try again.")
+  return ERROR_TEXT[code] ? t(ERROR_TEXT[code]) : t("Request failed ({code}).", { code })
 }
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string; details?: Record<string, any> }
@@ -126,7 +131,7 @@ export async function api<T = any>(path: string, init?: RequestInit): Promise<Ap
     }
     return { ok: true, data: body as T }
   } catch {
-    return { ok: false, error: "Network error. Try again." }
+    return { ok: false, error: t("Network error. Try again.") }
   }
 }
 
@@ -138,8 +143,8 @@ export function formatDateTime(iso?: string | null): string {
   if (!iso) return "-"
   const d = new Date(iso)
   if (isNaN(d.getTime())) return "-"
-  const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+  const date = d.toLocaleDateString(intlLocale("en-US"), { month: "short", day: "numeric", year: "numeric" })
+  const time = d.toLocaleTimeString(intlLocale("en-US"), { hour: "numeric", minute: "2-digit" })
   return `${date} • ${time}`
 }
 
@@ -147,7 +152,7 @@ export function formatDate(iso?: string | null): string {
   if (!iso) return "-"
   const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
   if (isNaN(d.getTime())) return "-"
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  return d.toLocaleDateString(intlLocale("en-US"), { month: "short", day: "numeric", year: "numeric" })
 }
 
 export interface MerchantRow {
@@ -165,6 +170,10 @@ export interface MerchantRow {
   contact_phone?: string | null
   website?: string | null
   service_cities?: string[] | null
+  /** List only: what they sell, where they serve and paid orders in 30 days. Null when it cannot be read. */
+  lines?: string[]
+  cities?: string[] | null
+  orders_30d?: number | null
   owner_team?: string
   rejection_reason?: string | null
   office_managed: boolean

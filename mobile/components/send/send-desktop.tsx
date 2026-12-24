@@ -1,9 +1,9 @@
-import { useEffect, type ReactNode } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import type { ReactNode } from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Check, X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { formatExchangeRateDisplay } from "@ciuna/shared"
-import { InlineSkeleton } from "@/components/inline-skeleton"
+import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/lib/money"
 import type { SendFlowStep } from "@/components/send/send-step-progress"
 import { colors, radius, shadows, type as typeSize } from "@/lib/theme"
@@ -27,7 +27,7 @@ export function SendStepper({ step }: { step: SendFlowStep }) {
         return (
           <View key={s.key} style={styles.stepItem} accessibilityRole="text" accessibilityLabel={`${i + 1}. ${t(`send.steps.${s.key}`)}`}>
             <View style={[styles.stepDot, done && styles.stepDone, on && styles.stepOn]}>
-              {done ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : <Text style={[styles.stepNum, on && styles.stepNumOn]}>{i + 1}</Text>}
+              {done ? <Icon name="check" size={14} color={colors.onPrimary} strokeWidth={3} /> : <Text style={[styles.stepNum, on && styles.stepNumOn]}>{i + 1}</Text>}
             </View>
             <Text style={[styles.stepLabel, (on || done) && styles.stepLabelOn]}>{t(`send.steps.${s.key}`, { defaultValue: s.key })}</Text>
             {i < STEPS.length - 1 ? <View style={[styles.stepLine, done && styles.stepLineDone]} /> : null}
@@ -88,7 +88,7 @@ export function SendQuoteAside({
             <Row label={t("send.aside.sent", { defaultValue: "You send" })} value={formatMoney(Number(sendAmount) || 0, sendCurrency)} />
             <View style={styles.row}>
               <Text style={styles.label}>{t("send.aside.fee", { defaultValue: "Processing fee" })}</Text>
-              {feePending ? <InlineSkeleton width={72} height={16} /> : <Text style={styles.value}>{processingFeeAmount > 0 ? formatMoney(processingFeeAmount, sendCurrency) : t("send.free", { defaultValue: "Free" })}</Text>}
+              {feePending ? <Skeleton rounded={7} width={72} height={16} /> : <Text style={styles.value}>{processingFeeAmount > 0 ? formatMoney(processingFeeAmount, sendCurrency) : t("send.free", { defaultValue: "Free" })}</Text>}
             </View>
             <Row label={t("send.aside.gets", { defaultValue: "Recipient gets" })} value={formatMoney(quote.receiveAmount, receiveCurrency)} />
             <View style={styles.rule} />
@@ -143,8 +143,9 @@ const styles = StyleSheet.create({
   stepLabelOn: { color: colors.text },
   stepLine: { flex: 1, height: 2, marginHorizontal: 8, backgroundColor: colors.cardEdge },
   stepLineDone: { backgroundColor: colors.success },
-  frame: { flexDirection: "row", alignItems: "flex-start", gap: 24 },
-  main: { flex: 1, minWidth: 0 },
+  // A readable column of steps with the summary right beside it, centred as a pair.
+  frame: { flexDirection: "row", justifyContent: "center", alignItems: "flex-start", gap: 24 },
+  main: { flex: 1, minWidth: 0, maxWidth: 520 },
   aside: { width: 380, gap: 16 },
   plate: { padding: 16, gap: 10, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, ...shadows.face },
   plateTitle: { fontSize: typeSize.meta, fontWeight: "700", color: colors.text },
@@ -163,40 +164,3 @@ const styles = StyleSheet.create({
   link: { fontSize: typeSize.meta, fontWeight: "700", color: colors.primaryText, textDecorationLine: "underline" },
 })
 
-/** A 460px panel over a scrim (desktop web). Escape and the close button close it; the step keeps its data. */
-export function SidePanel({ open, title, closeLabel, onClose, children }: { open: boolean; title: string; closeLabel: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    if (!open || typeof window === "undefined") return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open, onClose])
-  if (!open) return null
-  return (
-    <View style={panelStyles.root} pointerEvents="box-none">
-      <Pressable style={panelStyles.scrim} onPress={onClose} accessibilityLabel={closeLabel} />
-      <View style={panelStyles.panel} accessibilityViewIsModal>
-        <View style={panelStyles.head}>
-          <Text style={panelStyles.title} accessibilityRole="header">{title}</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} style={panelStyles.close}>
-            <X size={20} color={colors.text} />
-          </Pressable>
-        </View>
-        <ScrollView contentContainerStyle={panelStyles.body}>{children}</ScrollView>
-      </View>
-    </View>
-  )
-}
-
-const panelStyles = StyleSheet.create({
-  // Desktop web only: fixed to the window so the panel covers the whole page, not just the content column.
-  root: { position: "fixed" as unknown as "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, flexDirection: "row", justifyContent: "flex-end" },
-  scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(17,24,39,0.45)" },
-  panel: { width: 460, maxWidth: "100%", height: "100%", backgroundColor: colors.paper, borderLeftWidth: 1, borderLeftColor: colors.border },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
-  title: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },
-  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  body: { padding: 16, gap: 12 },
-})

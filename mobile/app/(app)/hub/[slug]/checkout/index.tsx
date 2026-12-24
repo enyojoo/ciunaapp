@@ -1,7 +1,8 @@
 import { useAuth } from "@/lib/auth-context"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { useEffect, useMemo, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { refreshHubCartByLine, useHubCartByLine } from "@/lib/hub-cart"
@@ -108,8 +109,8 @@ function HubCartCheckout() {
   if (id) return <MarketplaceCheckout source={{ kind: "cart", cartId: id }} seed={seed} vendorSlug={seed?.vendorSlug || cart?.vendor?.slug} lineSlug={String(slug)} onCartGone={forgetCart} />
   if (!fetched || loading || saved === null) {
     return (
-      <View style={styles.boot}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={{ flex: 1, padding: 16 }}>
+        <PageSkeleton variant="form" />
       </View>
     )
   }

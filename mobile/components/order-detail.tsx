@@ -1,4 +1,5 @@
 import type { MarketplaceOrder } from "@ciuna/shared"
+import { PageSkeleton } from "@/components/page-skeleton"
 import { MarketplaceOrderView } from "@/components/marketplace-checkout"
 import { OrderChat } from "@/app/orders/[id]/chat"
 import { TransferDetail } from "@/components/transfer-detail"
@@ -12,9 +13,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { StatusBar } from "expo-status-bar"
 import { useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import {
-  FileCheck,
-} from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
@@ -111,9 +110,7 @@ function LegacyOrderScreen({ id, embedded }: { id: string; embedded?: boolean })
     return (
       <ScreenScroll edges={["left", "right"]}>
         <StatusBar style="dark" />
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="detail" />
       </ScreenScroll>
     )
   }
@@ -122,7 +119,7 @@ function LegacyOrderScreen({ id, embedded }: { id: string; embedded?: boolean })
     return (
       <ScreenScroll edges={["left", "right"]}>
         <StatusBar style="dark" />
-        <EmptyState
+        <EmptyState glyph="receipt"
           title={t("txDetail.loadFailed", { defaultValue: "Couldn't load this transfer" })}
           body={t("txDetail.loadFailedHint", { defaultValue: "Check your connection and try again." })}
           actionLabel={t("common.retry", { defaultValue: "Retry" })}
@@ -140,7 +137,7 @@ function LegacyOrderScreen({ id, embedded }: { id: string; embedded?: boolean })
     return (
       <ScreenScroll edges={["left", "right"]}>
         <StatusBar style="dark" />
-        <EmptyState title={t("txDetail.notFound", { defaultValue: "Transaction not found" })} />
+        <EmptyState glyph="receipt" title={t("txDetail.notFound", { defaultValue: "Transaction not found" })} />
       </ScreenScroll>
     )
   }
@@ -214,13 +211,13 @@ function LegacyOrderScreen({ id, embedded }: { id: string; embedded?: boolean })
               <ListRow
                 title={t("txDetail.receiptUploaded")}
                 subtitle={tx.receipt_filename || t("txDetail.receiptFile")}
-                leading={<IconWell tone="success">{receiptBusy ? <ActivityIndicator size="small" color={colors.success} /> : <FileCheck size={18} color={colors.success} />}</IconWell>}
+                leading={<IconWell tone="success">{receiptBusy ? <ActivityIndicator size="small" color={colors.success} /> : <Icon name="fileCheck" size={18} color={colors.success} />}</IconWell>}
                 onPress={receiptBusy ? undefined : () => void viewReceipt()}
               />
             ) : tone === "completed" || tone === "refunded" ? (
               <ListRow
                 title={t("transferDetail.view")}
-                leading={<IconWell tone="success"><FileCheck size={18} color={colors.success} /></IconWell>}
+                leading={<IconWell tone="success"><Icon name="fileCheck" size={18} color={colors.success} /></IconWell>}
                 onPress={() => router.push(`/receipt/transfer/${encodeURIComponent(tx.transaction_id)}` as never)}
               />
             ) : null
@@ -257,7 +254,7 @@ function MobileBitbankerPayCard({ transactionId, totalRub, onPaid }: { transacti
     <View style={styles.bitbankerCard}>
       <Text style={styles.bitbankerTitle}>{t("transferDetail.sbp.title", { defaultValue: "Pay with SBP" })}</Text>
       <Text style={styles.bitbankerAmount}>{formatMoney(totalRub, "RUB")}</Text>
-      <Text style={styles.bitbankerHint}>{t("send.sbp.unpaidNote", { defaultValue: "Pay this request: several unpaid requests in a row pause SBP for you." })}</Text>
+      <Text style={styles.bitbankerHint}>{t("send.sbp.unpaidNote", { defaultValue: "Note: several unpaid requests in a row pause SBP for you." })}</Text>
       <View style={styles.bitbankerBtn}>
         <PrimaryButton label={t("marketplace.paymentHeading", { defaultValue: "Complete payment" })} onPress={() => setOpen(true)} />
       </View>

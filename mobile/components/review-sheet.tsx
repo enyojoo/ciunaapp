@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
-import { X } from "lucide-react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { PrimaryButton } from "@/components/primary-button"
 import { RatingInput, RatingStars } from "@/components/rating-stars"
 import { useToast } from "@/components/toast-provider"
-import { WebAwareModal } from "@/components/web-aware-modal"
+import { Sheet } from "@/components/ui/sheet"
 import { useAuth } from "@/lib/auth-context"
 import { ApiError, authJson } from "@/lib/social-api"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -81,7 +80,7 @@ export function OrderReviewCard({ orderId, fulfilled, line }: { orderId: string;
             <Text style={styles.cardTitle}>{t("reviews.yourReview", { defaultValue: "Your review" })}</Text>
             <RatingStars value={review.rating} size={16} />
             {review.body ? (
-              <Text style={styles.cardText} numberOfLines={3}>
+              <Text style={styles.cardText}>
                 {review.body}
               </Text>
             ) : null}
@@ -222,19 +221,7 @@ function ReviewSheet({
   }
 
   return (
-    <WebAwareModal visible={open} onRequestClose={onClose}>
-      <View style={styles.head}>
-        <Text style={styles.sheetTitle}>{title}</Text>
-        <Pressable
-          onPress={onClose}
-          style={styles.close}
-          accessibilityRole="button"
-          accessibilityLabel={t("reviews.close", { defaultValue: "Close" })}
-        >
-          <X size={20} color={colors.text} />
-        </Pressable>
-      </View>
-      <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
+    <Sheet open={open} title={title} onClose={onClose}>
         <RatingInput value={rating} onChange={setRating} locked={locked} />
         <Text style={styles.word}>{rating ? words[rating - 1] : " "}</Text>
 
@@ -293,8 +280,7 @@ function ReviewSheet({
             </View>
           </>
         )}
-      </ScrollView>
-    </WebAwareModal>
+    </Sheet>
   )
 }
 
@@ -323,10 +309,6 @@ const styles = StyleSheet.create({
   cardButtonText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary },
   linkHit: { minHeight: 44, justifyContent: "center" },
   link: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primaryText },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 12 },
-  sheetTitle: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text },
-  close: { height: 44, width: 44, alignItems: "center", justifyContent: "center" },
-  sheetBody: { paddingHorizontal: 20, paddingBottom: 28 },
   word: { marginTop: 2, marginBottom: 14, textAlign: "center", fontSize: typeSize.body, fontWeight: "600", color: colors.text },
   input: {
     minHeight: 110,

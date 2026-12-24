@@ -11,6 +11,7 @@ import { BackLink, Group, ListRow, Note } from "@/components/money/ui"
 import { methodName } from "@/components/earnings/data"
 import { AddMethodSheet } from "@/components/earnings/add-method-sheet"
 import type { PayoutMethod } from "@/components/earnings/logic"
+import { PayoutCodeSheet } from "@/components/earnings/payout-code-sheet"
 import { SectionHeader } from "@/components/settings/section-header"
 import { useRecordSheet } from "@/hooks/use-record-sheet"
 import { useMedia } from "@/hooks/use-media"
@@ -21,10 +22,12 @@ export function PayoutMethodsSection() {
   const { t } = useT()
   const errText = useErrorText()
   const toast = useToast()
-  const list = useQuery<{ methods: PayoutMethod[] }>(can("payouts") ? "payout-methods" : null, () => api("/api/merchant/payout-methods"))
+  const list = useQuery<{ methods: PayoutMethod[]; holderName?: string | null; codeRequired?: boolean; codeSentTo?: string | null }>(can("payouts") ? "payout-methods" : null, () => api("/api/merchant/payout-methods"))
   const [adding, setAdding] = React.useState(false)
   const [removing, setRemoving] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
+  // The change waiting for the emailed code.
+  const [pending, setPending] = React.useState<((code: string) => Promise<void>) | null>(null)
   // Rows under 768, a table from 768. A method opens in the right-hand sheet.
   const wide = useMedia("(min-width: 768px)")
   const sheet = useRecordSheet()
@@ -33,13 +36,23 @@ export function PayoutMethodsSection() {
     <SellerNoAccess pageTitle={t("earnings.methods.title")} titleKey="earnings.payouts.noAccess.title" bodyKey="earnings.payouts.noAccess.body" />
   )
 
+  const codeRequired = list.data?.codeRequired === true
+  async function change(method: "PATCH" | "DELETE", id: string, done: string, code?: string) {
+    await api(`/api/merchant/payout-methods/${id}`, { method, json: { code } })
+    invalidate("payout-methods"); await list.reload(); toast.show(t(done))
+  }
   async function makeDefault(id: string) {
-    try { await api(`/api/merchant/payout-methods/${id}`, { method: "PATCH" }); invalidate("payout-methods"); await list.reload(); toast.show(t("earnings.methods.defaultSet")) } catch (e) { toast.show(errText(e instanceof ApiError ? e.code : undefined), "error") }
+    const run = (code?: string) => change("PATCH", id, "earnings.methods.defaultSet", code)
+    if (codeRequired) { sheet.close(); setPending(() => run); return }
+    try { await run() } catch (e) { toast.show(errText(e instanceof ApiError ? e.code : undefined), "error") }
   }
   async function remove() {
     if (!removing) return
+    const id = removing
+    const run = (code?: string) => change("DELETE", id, "earnings.methods.removed", code)
+    if (codeRequired) { setRemoving(null); setPending(() => run); return }
     setBusy(true)
-    try { await api(`/api/merchant/payout-methods/${removing}`, { method: "DELETE" }); invalidate("payout-methods"); await list.reload(); toast.show(t("earnings.methods.removed")) } catch (e) { toast.show(errText(e instanceof ApiError ? e.code : undefined), "error") } finally { setBusy(false); setRemoving(null) }
+    try { await run() } catch (e) { toast.show(errText(e instanceof ApiError ? e.code : undefined), "error") } finally { setBusy(false); setRemoving(null) }
   }
 
   const methods = list.data?.methods ?? []
@@ -84,6 +97,7 @@ export function PayoutMethodsSection() {
           </TableShell>
         )}
         <Note icon={<Lock aria-hidden />}>{t("earnings.methods.verify.title")}</Note>
+        {codeRequired && list.data?.codeSentTo ? <Note icon={<Lock aria-hidden />}>{t("payoutCode.note", { email: list.data.codeSentTo })}</Note> : null}
       </div>
       <SidePanel open={Boolean(open)} onOpenChange={(o) => { if (!o) sheet.close() }} title={open ? nameOf(open) : t("earnings.methods.title")}
         footer={open ? (
@@ -100,7 +114,8 @@ export function PayoutMethodsSection() {
           </Group>
         ) : null}
       </SidePanel>
-      <AddMethodSheet open={adding} onOpenChange={setAdding} defaultCurrency={merchant.default_currency} onAdded={() => { invalidate("payout-methods"); void list.reload() }} />
+      <AddMethodSheet open={adding} onOpenChange={setAdding} defaultCurrency={merchant.default_currency} holderName={list.data?.holderName} codeRequired={codeRequired} onAdded={() => { invalidate("payout-methods"); void list.reload() }} />
+      <PayoutCodeSheet open={Boolean(pending)} onOpenChange={(o) => !o && setPending(null)} onConfirm={async (code) => { await pending?.(code) }} />
       <ConfirmDialog open={Boolean(removing)} onOpenChange={(o) => !o && setRemoving(null)} title={t("earnings.methods.remove.q")} description={t("earnings.methods.remove.body")} confirmLabel={t("action.remove")} cancelLabel={t("action.cancel")} destructive busy={busy} onConfirm={remove} />
     </>
   )

@@ -61,7 +61,7 @@ export function DesktopNav() {
               accessibilityState={{ selected: active }}
             >
               <Icon size={rail ? 20 : 18} color={active ? colors.primary : colors.muted} strokeWidth={active ? 2.25 : 1.75} />
-              <Text style={[styles.navLabel, rail && styles.railLabel, active && styles.navLabelActive]} numberOfLines={rail ? 2 : 1}>{item.label}</Text>
+              <Text style={[styles.navLabel, rail && styles.railLabel, active && styles.navLabelActive]}>{item.label}</Text>
             </Pressable>
           )
         })}

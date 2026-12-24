@@ -1,6 +1,12 @@
 import { cleanCommunities } from "@ciuna/shared"
 import { openState, type Schedule } from "./hours"
 
+/** Names per language, kept beside the description translations. */
+function nameTranslations(row: Record<string, any>): Record<string, string> {
+  const names = row.translations?.name
+  return names && typeof names === "object" ? (names as Record<string, string>) : {}
+}
+
 /** Public storefront fields derived from a hub_vendors row: hours state, minimum order, cover, verification tier. */
 export function storefrontFields(row: Record<string, any>, now: Date = new Date()) {
   const schedule = (row.opening_hours && typeof row.opening_hours === "object" && !Array.isArray(row.opening_hours) ? row.opening_hours : {}) as Schedule
@@ -21,6 +27,8 @@ export function storefrontFields(row: Record<string, any>, now: Date = new Date(
     cover_url: row.cover_url ? String(row.cover_url) : null,
     verification_tier: Number(row.verification_tier) || (row.is_verified ? 1 : 0),
     communities: cleanCommunities(row.communities),
+    cuisine: row.cuisine ? String(row.cuisine) : null,
+    name_translations: nameTranslations(row),
   }
 }
 
@@ -44,6 +52,8 @@ export function expertFields(row: Record<string, any>) {
     credentials,
     years_experience: row.years_experience != null ? Number(row.years_experience) : null,
     is_verified: Boolean(row.is_verified),
+    intro_video_url: row.intro_video_url ? String(row.intro_video_url) : null,
+    name_translations: nameTranslations(row),
     verification_tier: Number(row.verification_tier) || (row.is_verified ? 1 : 0),
   }
 }

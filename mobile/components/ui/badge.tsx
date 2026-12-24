@@ -22,7 +22,7 @@ export function Badge({ label, tone = "neutral", icon }: { label: string; tone?:
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }]}>
       {icon?.(c.fg)}
-      <AppText variant="caption" style={{ color: c.fg }} numberOfLines={1}>
+      <AppText variant="caption" style={{ color: c.fg }}>
         {label}
       </AppText>
     </View>

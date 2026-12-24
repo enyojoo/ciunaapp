@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+import { useLocalizedNames } from "./localized-name"
 import { apiFetch } from "./api"
 import { useCachedQuery } from "./use-cached-query"
 import type { ExpertProfile, ExpertService } from "./types"
@@ -19,5 +21,9 @@ async function fetchExpertProfile(slugOrId: string): Promise<ExpertProfileDetail
 /** A single expert's profile + bookable services, keyed by slug (or id). */
 export function useExpertProfile(slugOrId: string | null | undefined) {
   const key = slugOrId ? `ciuna_expert_profile_${slugOrId}` : null
-  return useCachedQuery<ExpertProfileDetail>(key, () => fetchExpertProfile(slugOrId as string), { ttlMs: TTL_MS })
+  const query = useCachedQuery<ExpertProfileDetail>(key, () => fetchExpertProfile(slugOrId as string), { ttlMs: TTL_MS })
+  const raw = query.data?.profile
+  const named = useLocalizedNames(useMemo(() => (raw ? [raw] : undefined), [raw]), "display_name")
+  const data = useMemo(() => (query.data && named ? { ...query.data, profile: named[0] } : query.data), [query.data, named])
+  return { ...query, data }
 }

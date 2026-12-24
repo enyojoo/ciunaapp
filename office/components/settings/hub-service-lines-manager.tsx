@@ -20,6 +20,7 @@ import { Sheet } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
 import { Skeleton } from "@/components/ui/skeleton"
 import { officeFetch } from "@/lib/api-client"
+import { t } from "@/lib/i18n"
 import { uploadHubServiceLineIcon } from "@/lib/upload-hub-assets"
 import { Plus, Loader2, Store } from "lucide-react"
 
@@ -30,6 +31,8 @@ export type HubServiceLine = {
   short_description: string | null
   sort_order: number
   is_enabled: boolean
+  /** Present once service-line-soon.sql has run. */
+  coming_soon?: boolean
   grid_kind: string
   route_path: string | null
   href: string | null
@@ -44,6 +47,7 @@ const emptyForm = {
   short_description: "",
   sort_order: "0",
   is_enabled: true,
+  coming_soon: false,
   grid_kind: "hub_category" as string,
   route_path: "",
   href: "",
@@ -57,6 +61,7 @@ function lineToForm(line: HubServiceLine) {
     short_description: line.short_description ?? "",
     sort_order: String(line.sort_order),
     is_enabled: line.is_enabled,
+    coming_soon: Boolean(line.coming_soon),
     grid_kind: line.grid_kind,
     route_path: line.route_path ?? "",
     href: line.href ?? "",
@@ -67,7 +72,7 @@ function lineToForm(line: HubServiceLine) {
 function LinePill({ on }: { on: boolean }) {
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}`}>
-      {on ? "Live" : "Off"}
+      {on ? t("Live##settings") : t("Off##settings")}
     </span>
   )
 }
@@ -78,10 +83,10 @@ function HubServiceLinesTableSkeleton() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Service line</TableHead>
-            <TableHead>Description</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="w-[96px]">On Home</TableHead>
+            <TableHead>{t("Service line")}</TableHead>
+            <TableHead>{t("Description")}</TableHead>
+            <TableHead>{t("Status")}</TableHead>
+            <TableHead className="w-[96px]">{t("On Home")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -108,6 +113,7 @@ export type HubServiceLinesManagerProps = {
 
 export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }: HubServiceLinesManagerProps) {
   const [editOpen, setEditOpen] = useState(false)
+  const soonReady = lines.some((l) => typeof l.coming_soon === "boolean")
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -168,6 +174,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         short_description: form.short_description.trim() || null,
         sort_order: Number.isFinite(n) ? n : 0,
         is_enabled: form.is_enabled,
+        ...(soonReady ? { coming_soon: form.coming_soon } : {}),
         grid_kind: form.grid_kind,
         route_path: form.route_path.trim() || null,
         href: form.href.trim() || null,
@@ -175,7 +182,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
       })
       closeDialogs()
     } catch {
-      setFormError("Save failed. Check slug is unique and fields are valid.")
+      setFormError(t("Save failed. Check slug is unique and fields are valid."))
     } finally {
       setSaving(false)
     }
@@ -184,7 +191,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   const saveAdd = async () => {
     setFormError(null)
     if (!form.slug.trim()) {
-      setFormError("Slug is required (e.g. food, mart).")
+      setFormError(t("Slug is required (e.g. food, mart)."))
       return
     }
     setSaving(true)
@@ -206,13 +213,13 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
       })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
-        setFormError(typeof j.error === "string" ? j.error : "Create failed.")
+        setFormError(typeof j.error === "string" ? j.error : t("Create failed."))
         return
       }
       await reloadList()
       closeDialogs()
     } catch {
-      setFormError("Create failed.")
+      setFormError(t("Create failed."))
     } finally {
       setSaving(false)
     }
@@ -226,7 +233,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
       const url = await uploadHubServiceLineIcon(file)
       setForm((f) => ({ ...f, icon_url: url }))
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : "Upload failed.")
+      setFormError(t(e instanceof Error ? e.message : "Upload failed."))
     } finally {
       setUploading(false)
     }
@@ -235,32 +242,32 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   const formFields = (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-2 sm:col-span-2">
-        <Label>Title</Label>
+        <Label>{t("Title")}</Label>
         <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
       </div>
       <div className="space-y-2 sm:col-span-2">
-        <Label>Short description</Label>
+        <Label>{t("Short description")}</Label>
         <Textarea
           rows={3}
           value={form.short_description}
           onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))}
-          placeholder="Shown under the title on the customer hub."
+          placeholder={t("Shown under the title on the customer hub.")}
         />
       </div>
       <div className="space-y-2 sm:col-span-2">
-        <Label>Icon image</Label>
+        <Label>{t("Icon image")}</Label>
         <div className="flex flex-wrap items-center gap-3">
           {form.icon_url ? (
             <img src={form.icon_url} alt="" className="h-14 w-14 rounded-lg border object-cover" />
           ) : (
             <div className="flex h-14 w-14 items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground">
-              None
+              {t("None##image")}
             </div>
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Input
               className="font-mono text-xs"
-              placeholder="https://… or upload"
+              placeholder={t("https://… or upload")}
               value={form.icon_url}
               onChange={(e) => setForm((f) => ({ ...f, icon_url: e.target.value }))}
             />
@@ -285,10 +292,10 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                 {uploading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Uploading…
+                    {t("Uploading…")}
                   </>
                 ) : (
-                  "Upload JPG, PNG, WebP, or SVG"
+                  t("Upload JPG, PNG, WebP, or SVG")
                 )}
               </Button>
             </div>
@@ -296,33 +303,39 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 border-y py-3 sm:col-span-2">
-        <Label htmlFor="hub-line-enabled" className="text-sm font-semibold">Show on Home</Label>
+        <Label htmlFor="hub-line-enabled" className="text-sm font-semibold">{t("Show on Home")}</Label>
         <Switch id="hub-line-enabled" checked={form.is_enabled} onCheckedChange={(v) => setForm((f) => ({ ...f, is_enabled: v }))} />
       </div>
+      {soonReady && editOpen && !form.is_enabled ? (
+        <div className="flex items-center justify-between gap-3 sm:col-span-2">
+          <Label htmlFor="hub-line-soon">{t("Show on Home as Soon")}</Label>
+          <Switch id="hub-line-soon" checked={form.coming_soon} onCheckedChange={(v) => setForm((f) => ({ ...f, coming_soon: v }))} />
+        </div>
+      ) : null}
       <div className="space-y-2 sm:col-span-2">
-        <Label>Route</Label>
+        <Label>{t("Route")}</Label>
         <Input
           className="font-mono text-sm"
-          placeholder="/food/products or /send"
+          placeholder={t("/food/products or /send")}
           value={form.route_path}
           onChange={(e) => setForm((f) => ({ ...f, route_path: e.target.value }))}
         />
       </div>
       <div className="space-y-2 sm:col-span-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Preview")}</h3>
         <div className="w-44 overflow-hidden rounded-2xl border bg-card">
           <div className="flex h-28 items-center justify-center bg-primary-tint text-primary-text">
             {form.icon_url ? <img src={form.icon_url} alt="" className="h-16 w-16 object-contain" /> : <Store className="size-8" aria-hidden />}
           </div>
           <div className="space-y-0.5 p-3">
-            <p className="truncate text-sm font-semibold">{form.title || "Untitled"}</p>
-            <p className="line-clamp-2 text-xs text-muted-foreground">{form.short_description}</p>
+            <p className="min-w-0 break-words text-sm font-semibold">{form.title || t("Untitled")}</p>
+            <p className="break-words text-xs text-muted-foreground">{form.short_description}</p>
           </div>
         </div>
       </div>
-      <h3 className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">Setup</h3>
+      <h3 className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">{t("Setup")}</h3>
       <div className="space-y-2">
-        <Label>Slug</Label>
+        <Label>{t("Slug")}</Label>
         <Input
           value={form.slug}
           onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
@@ -330,11 +343,11 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           className="font-mono text-sm"
         />
         {editingId ? (
-          <p className="text-xs text-muted-foreground">Slug is fixed after create (links and hub routes depend on it).</p>
+          <p className="text-xs text-muted-foreground">{t("Slug is fixed after create (links and hub routes depend on it).")}</p>
         ) : null}
       </div>
       <div className="space-y-2">
-        <Label>Sort order</Label>
+        <Label>{t("Sort order")}</Label>
         <Input
           type="number"
           value={form.sort_order}
@@ -342,7 +355,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         />
       </div>
       <div className="space-y-2">
-        <Label>Grid kind</Label>
+        <Label>{t("Grid kind")}</Label>
         <Select value={form.grid_kind} onValueChange={(v) => setForm((f) => ({ ...f, grid_kind: v }))}>
           <SelectTrigger>
             <SelectValue />
@@ -355,7 +368,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         </Select>
       </div>
       <div className="space-y-2 sm:col-span-2">
-        <Label>href (external URL only)</Label>
+        <Label>{t("href (external URL only)")}</Label>
         <Input
           className="font-mono text-sm"
           placeholder="https://…"
@@ -375,10 +388,10 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Controls the Home tile grid only: on or off, order, title and icon. Checkout, send and booking stay in the product.</p>
+        <p className="text-sm text-muted-foreground">{t("Controls the Home tile grid only: on or off, order, title and icon. Checkout, send and booking stay in the product.")}</p>
         <Button type="button" className="h-10" onClick={openAdd} disabled={!settingsBootComplete}>
           <Plus className="h-4 w-4" aria-hidden />
-          Add service line
+          {t("Add service line")}
         </Button>
       </div>
       <Card className="gap-0 overflow-hidden py-0">
@@ -390,10 +403,10 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Service line</TableHead>
-                  <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">Description</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[96px]">On Home</TableHead>
+                  <TableHead>{t("Service line")}</TableHead>
+                  <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">{t("Description")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
+                  <TableHead className="w-[96px]">{t("On Home")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -405,14 +418,14 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                         {row.title}
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-[min(100%,28rem)] truncate text-sm text-muted-foreground">
+                    <TableCell className="max-w-[min(100%,28rem)] min-w-0 break-words text-sm text-muted-foreground">
                       {row.short_description || "—"}
                     </TableCell>
                     <TableCell><LinePill on={row.is_enabled} /></TableCell>
                     <TableCell>
                       <Switch
                         checked={row.is_enabled}
-                        aria-label={`${row.title} shown on Home`}
+                        aria-label={t("{title} shown on Home", { title: row.title })}
                         disabled={listRefreshing}
                         onCheckedChange={(v) => void patch(row.id, { is_enabled: v })}
                       />
@@ -425,16 +438,16 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         ) : null}
 
         {showEmpty ? (
-          <EmptyState icon={Store} title="No hub service lines yet" hint="Add a line to show a tile on the customer Home screen." />
+          <EmptyState icon={Store} title={t("No hub service lines yet")} hint={t("Add a line to show a tile on the customer Home screen.")} />
         ) : null}
 
         <Sheet
           open={editOpen || addOpen}
           onOpenChange={(o) => !o && closeDialogs()}
           title={
-            addOpen ? "Add hub service line" : (
+            addOpen ? t("Add hub service line") : (
               <span className="flex flex-wrap items-center gap-2">
-                {editing?.title ?? "Edit hub service line"}
+                {editing?.title ?? t("Edit hub service line")}
                 {editing ? <LinePill on={editing.is_enabled} /> : null}
               </span>
             )
@@ -443,15 +456,15 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           footer={
             <>
               <Button type="button" variant="outline" className="h-10" onClick={closeDialogs}>
-                Cancel
+                {t("Cancel")}
               </Button>
               {addOpen ? (
                 <Button type="button" className="h-10" onClick={() => void saveAdd()} disabled={saving}>
-                  {saving ? "Creating…" : "Create"}
+                  {saving ? t("Creating…") : t("Create")}
                 </Button>
               ) : (
                 <Button type="button" className="h-10" onClick={() => void saveEdit()} disabled={saving}>
-                  {saving ? "Saving…" : "Save"}
+                  {saving ? t("Saving…") : t("Save")}
                 </Button>
               )}
             </>

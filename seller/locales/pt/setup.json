@@ -20,6 +20,7 @@
   "onb.languages.hint": "Escolha pelo menos um. Você escreve seus anúncios nesses idiomas.",
   "onb.invite": "Você foi convidado para participar de {name}",
   "onb.invite.accept": "Participar",
+  "onb.invite.link": "Abriu um link de convite",
   "setup.title": "Configuração e verificação",
   "setup.subtitle": "Conclua estas etapas. A Ciuna analisa seu negócio antes de ele entrar no ar.",
   "setup.done": "Concluído",

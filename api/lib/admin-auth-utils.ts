@@ -3,6 +3,8 @@ import { createServerClient } from "@/lib/supabase"
 import { createClient } from "@supabase/supabase-js"
 import { getAccessTokenFromRequest } from "@/lib/supabase-server-helpers"
 import { adminCanLegacy, legacyAdminPermission } from "@/lib/admin-roles"
+import { needsSecondStep } from "@/lib/office/two-step"
+import { MerchantError } from "@/lib/merchant/errors"
 
 export const SUPER_ADMIN_ROLE = "super_admin" as const
 
@@ -15,10 +17,10 @@ export interface AdminUser {
 }
 
 /**
- * Get admin user from request - checks admin_users table
- * First gets user from session using anon key, then checks admin_users with service role
+ * The one place an Office request is authenticated: the token is verified, the person must be active in admin_users,
+ * and someone with an authenticator must have entered its code. "two_step" means only the password step was done.
  */
-export async function getAdminUser(request: NextRequest): Promise<AdminUser | null> {
+async function authenticateAdmin(request: NextRequest): Promise<AdminUser | "two_step" | null> {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
     const supabaseAnonKey =
@@ -46,6 +48,9 @@ export async function getAdminUser(request: NextRequest): Promise<AdminUser | nu
 
     console.log("Authenticated user found:", user.id, user.email)
 
+    // getUser returns the account's factors, so nobody without an authenticator is ever asked for a code.
+    const twoStep = needsSecondStep(user, token)
+
     // Use service role client to check admin_users table (bypasses RLS)
     const serverClient = createServerClient()
     const { data: adminUser, error: adminError } = await serverClient
@@ -65,6 +70,8 @@ export async function getAdminUser(request: NextRequest): Promise<AdminUser | nu
       return null
     }
 
+    if (twoStep) return "two_step"
+
     console.log("Admin user verified:", adminUser.email)
 
     return {
@@ -80,6 +87,12 @@ export async function getAdminUser(request: NextRequest): Promise<AdminUser | nu
   }
 }
 
+/** The signed-in Office user, or null. A password-only session of someone with an authenticator is also null. */
+export async function getAdminUser(request: NextRequest): Promise<AdminUser | null> {
+  const found = await authenticateAdmin(request)
+  return found === "two_step" ? null : found
+}
+
 export class AdminForbiddenError extends Error {
   constructor(public permission: string) {
     super("Admin permission required")
@@ -88,7 +101,13 @@ export class AdminForbiddenError extends Error {
 }
 
 export async function requireAdmin(request: NextRequest): Promise<AdminUser> {
-  const user = await getAdminUser(request)
+  const user = await authenticateAdmin(request)
+  if (user === "two_step") {
+    // `adminRoute` answers 403 TWO_STEP_NEEDED; older routes match on the message and refuse as they always have.
+    const refused = new MerchantError("TWO_STEP_NEEDED", 403)
+    refused.message = "Admin access required"
+    throw refused
+  }
   if (!user) {
     throw new Error("Admin access required")
   }

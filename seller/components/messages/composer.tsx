@@ -1,12 +1,13 @@
 "use client"
 import * as React from "react"
-import { Send } from "@ciuna/ui-web"
+import { Pencil, Send } from "@ciuna/ui-web"
 import { Chip, Textarea, cn } from "@ciuna/ui-web"
 import { useT } from "@/lib/i18n"
-import { insertQuick, MAX_BODY } from "./format"
+import { LOCALES, type Locale } from "@/locales"
+import { insertQuick, MAX_BODY, replyText, type SavedReply } from "./format"
 
 /** Quick replies over a Message field and a round send button. Sticky above the bottom nav on phones. Enter sends; Shift+Enter adds a line. */
-export function Composer({ disabled, error, quick, onSend }: { disabled: boolean; error?: string | null; quick: string[]; onSend: (body: string) => void }) {
+export function Composer({ disabled, error, quick, language, saved, onManageSaved, onSend }: { disabled: boolean; error?: string | null; quick: string[]; language: string; saved: SavedReply[]; onManageSaved?: () => void; onSend: (body: string) => void }) {
   const { t } = useT()
   const [draft, setDraft] = React.useState("")
   const ref = React.useRef<HTMLTextAreaElement>(null)
@@ -14,6 +15,11 @@ export function Composer({ disabled, error, quick, onSend }: { disabled: boolean
   const empty = draft.trim().length === 0
   const over = length > MAX_BODY
 
+  // Quick and saved replies go into the field in the customer's language; the seller can still edit before sending.
+  function insert(text: string) {
+    setDraft((d) => insertQuick(d, text))
+    ref.current?.focus()
+  }
   // The message goes out at once and shows in the conversation as sending; a failure is retried from there.
   function submit() {
     if (empty || over || disabled) return
@@ -26,8 +32,12 @@ export function Composer({ disabled, error, quick, onSend }: { disabled: boolean
         {!disabled ? (
           <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0" role="group" aria-label={t("messages.quick.label")}>
             {quick.map((k) => (
-              <Chip key={k} className="shrink-0 whitespace-nowrap" onClick={() => { setDraft((d) => insertQuick(d, t(k))); ref.current?.focus() }}>{t(k)}</Chip>
+              <Chip key={k} className="shrink-0 whitespace-nowrap" onClick={() => insert((LOCALES[language as Locale] as Record<string, string> | undefined)?.[k] ?? t(k))}>{t(k)}</Chip>
             ))}
+            {saved.map((r) => (
+              <Chip key={r.id} className="shrink-0 whitespace-nowrap" onClick={() => insert(replyText(r, language))}>{r.title}</Chip>
+            ))}
+            {onManageSaved ? <Chip className="shrink-0 whitespace-nowrap" onClick={onManageSaved} icon={<Pencil aria-hidden />}>{t("replies.manage")}</Chip> : null}
           </div>
         ) : null}
         {error ? <p role="alert" className="mb-2 text-sm font-medium text-destructive-text">{error}</p> : null}

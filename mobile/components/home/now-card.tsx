@@ -47,7 +47,7 @@ export function NowSection({ rows }: { rows: CombinedTransaction[] }) {
                 <Icon name={iconFor(tx)} size={22} color={colors.primaryText} />
               </IconWell>
               <View style={styles.body}>
-                <AppText variant="bodyStrong" numberOfLines={1}>
+                <AppText variant="bodyStrong">
                   {title}
                 </AppText>
                 <View style={styles.meta}>

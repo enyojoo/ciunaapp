@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { check } from "@/lib/merchant/errors"
 import { isMissingSchema, slaCutoff } from "@/lib/merchant/office"
 import { loadSla, withOwnerAndSla } from "@/lib/merchant/office-data"
+import { withListFacts } from "@/lib/office/merchant-list"
 
 const NO_ROWS = "00000000-0000-0000-0000-000000000000"
 
@@ -36,5 +37,6 @@ export const GET = adminRoute("merchants.read", async (req, admin) => {
   const oldestFirst = status === "in_review" || overSla || mine
   const { data, error, count } = await q.order(oldestFirst ? "submitted_at" : "created_at", { ascending: oldestFirst }).range(offset, offset + limit - 1)
   check(error)
-  return { merchants: await withOwnerAndSla(db, (data || []) as any[], sla, admin.id), total: count ?? 0, sla: { merchant_application: sla.merchant_application } }
+  const merchants = await withListFacts(db, await withOwnerAndSla(db, (data || []) as any[], sla, admin.id))
+  return { merchants, total: count ?? 0, sla: { merchant_application: sla.merchant_application } }
 })

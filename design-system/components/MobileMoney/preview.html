@@ -28,10 +28,11 @@ var P1 = h(C.Phone, { caption: 'Recipients. Search first, grouped by country (A 
 var P2 = h(C.Phone, { caption: 'New recipient. Country comes first (country and its currency); the fields below follow from it. Save is a sticky bar. No Bank / Mobile money switch yet.' }, h(C.Header, { back: true, title: 'New recipient' }),
   Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Field, { label: 'Country', flag: 'NG', value: 'Nigeria · NGN' }), h(C.Field, { label: 'Full name', placeholder: 'As on the account' }), h(C.Field, { label: 'Bank', value: 'GTBank' }), h(C.Field, { label: 'Account number', hint: '10 digits', placeholder: '0123456789' }))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Save recipient')));
-var P3 = h(C.Phone, { caption: 'Limits. A meter for what you used this month, the raise card with Verify (hidden while a review is open), and the per-transfer minimum and maximum.' }, h(C.Header, { back: true, title: 'Limits' }),
-  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-stat', { gap: 10 }, D('cn-row-meta', null, 'Sent this month'), h(C.Amount, { value: 62000, currency: 'RUB', size: 'lg' }), D('cn-meter', null, h('i', { style: { width: '62%' } })), D('cn-row-meta', null, '₽38,000 left of ₽100,000. Resets Jan 1.')),
-   D('cn-stat is-alert', { flexDirection: 'row', alignItems: 'center', gap: 12 }, h(C.Icon, { name: 'shield', size: 24, style: { color: 'var(--primary-text)' } }), D(null, { flex: 1 }, D('cn-row-title', { fontSize: 15 }, 'Raise to ₽500,000'), D('cn-row-meta', null, 'Verify your identity')), h(C.Button, { size: 'sm' }, 'Verify')),
-   h(C.Group, { title: 'Per transfer' }, h(C.ListRow, { title: 'Minimum', value: '₽500', chevron: false }), h(C.ListRow, { title: 'Maximum', value: '₽100,000', chevron: false })))));
+var meter = function (title, pct, left, resets) { return D(null, { display: 'flex', flexDirection: 'column', gap: 8 }, D('cn-row-title', { fontSize: 15 }, title), D('cn-meter', null, h('i', { style: { width: pct } })), D(null, { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }, D('cn-row-meta', null, left), D('cn-row-meta', null, resets))); };
+var P3 = h(C.Phone, { caption: 'Limits. Daily and monthly meters, the per-transfer minimum and maximum, and a request for a higher limit, which opens Support.' }, h(C.Header, { back: true, title: 'Limits' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-stat', { gap: 20 }, meter('Daily limit · ₽20,000', '40%', '₽12,000 remaining', 'Resets in 9 h'), meter('Monthly limit · ₽50,000', '62%', '₽19,000 remaining', 'Resets in 7 days')),
+   h(C.Group, { title: 'Per transfer' }, h(C.ListRow, { title: 'Minimum', value: '₽1,000', chevron: false }), h(C.ListRow, { title: 'Maximum', value: '₽20,000', chevron: false })),
+   D(null, { fontWeight: 700, color: 'var(--primary-text)', fontSize: 15 }, 'Request a higher limit'))));
 mount(Row3(P1, P2, P3));
 
 </script>

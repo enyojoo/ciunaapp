@@ -22,6 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { officeFetch } from "@/lib/api-client"
 import { uploadHubExpertPhoto } from "@/lib/upload-hub-assets"
+import { t } from "@/lib/i18n"
 
 const DEFAULT_SERVICE_AREAS = [
   "Lagos, Nigeria",
@@ -40,6 +41,8 @@ type ExpertProfile = {
   headline: string | null
   category: string
   main_category?: string | null
+  credentials?: unknown[] | null
+  credentials_review?: string | null
   is_published: boolean
   updated_at: string
 }
@@ -84,7 +87,7 @@ export default function OfficeExpertProfilesPage() {
       setRows((j.profiles || []) as ExpertProfile[])
     } catch {
       setRows([])
-      setLoadError("Could not load expert profiles.")
+      setLoadError(t("Could not load expert profiles."))
     } finally {
       setLoading(false)
     }
@@ -139,7 +142,7 @@ export default function OfficeExpertProfilesPage() {
     if (!name) return
     const slugNorm = normalizePublicSlug(form.slug)
     if (!slugNorm) {
-      setFormError("Set a URL slug using letters, numbers and hyphens.")
+      setFormError(t("Set a URL slug using letters, numbers and hyphens."))
       return
     }
     setSaving(true)
@@ -161,13 +164,13 @@ export default function OfficeExpertProfilesPage() {
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error((err as { error?: string }).error || "create failed")
+        throw new Error((err as { error?: string }).error || t("create failed"))
       }
       setOpen(false)
       resetForm()
       await load()
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : "Create failed")
+      setFormError(e instanceof Error ? e.message : t("Create failed"))
     } finally {
       setSaving(false)
     }
@@ -177,14 +180,14 @@ export default function OfficeExpertProfilesPage() {
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Experts"
+          title={t("Experts")}
           actions={
             <>
               <Button variant="outline" className="h-10" onClick={() => void load()} disabled={loading}>
-                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />Refresh
+                <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />{t("Refresh")}
               </Button>
               <Button className="h-10" onClick={() => { resetForm(); setOpen(true) }}>
-                <Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile
+                <Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("New profile")}
               </Button>
             </>
           }
@@ -195,25 +198,25 @@ export default function OfficeExpertProfilesPage() {
         <Sheet
           open={open}
           onOpenChange={setOpen}
-          title="New expert profile"
+          title={t("New expert profile")}
           footer={
             <>
               <Button variant="outline" className="h-10" onClick={() => setOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 className="h-10"
                 onClick={() => void handleCreate()}
                 disabled={saving || !form.display_name.trim() || !normalizePublicSlug(form.slug)}
               >
-                {saving ? "Saving..." : "Create profile"}
+                {saving ? t("Saving...") : t("Create profile")}
               </Button>
             </>
           }
         >
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="ex-display">Display name</Label>
+                    <Label htmlFor="ex-display">{t("Display name")}</Label>
                     <Input
                       id="ex-display"
                       value={form.display_name}
@@ -225,12 +228,12 @@ export default function OfficeExpertProfilesPage() {
                           slug: slugTouched ? prev.slug : normalizePublicSlug(display_name),
                         }))
                       }}
-                      placeholder="Dr. Jane Smith"
+                      placeholder={t("Dr. Jane Smith")}
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-slug">URL slug</Label>
+                    <Label htmlFor="ex-slug">{t("URL slug")}</Label>
                     <Input
                       id="ex-slug"
                       value={form.slug}
@@ -241,10 +244,10 @@ export default function OfficeExpertProfilesPage() {
                       placeholder="jane-smith"
                       required
                     />
-                    <p className="text-xs text-muted-foreground">Public profile: /experts/your-slug</p>
+                    <p className="text-xs text-muted-foreground">{t("Public profile: /experts/your-slug")}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-photo">Photo</Label>
+                    <Label htmlFor="ex-photo">{t("Photo")}</Label>
                     <Input
                       id="ex-photo"
                       type="file"
@@ -257,14 +260,14 @@ export default function OfficeExpertProfilesPage() {
                           const url = await uploadHubExpertPhoto(file)
                           setForm((prev) => ({ ...prev, image_url: url }))
                         } catch (err) {
-                          setFormError(err instanceof Error ? err.message : "Image upload failed")
+                          setFormError(err instanceof Error ? err.message : t("Image upload failed"))
                         } finally {
                           setUploadingPhoto(false)
                           e.target.value = ""
                         }
                       }}
                     />
-                    {uploadingPhoto ? <p className="text-sm text-muted-foreground" role="status">Uploading...</p> : null}
+                    {uploadingPhoto ? <p className="text-sm text-muted-foreground" role="status">{t("Uploading...")}</p> : null}
                     {form.image_url ? (
                       <div className="inline-block rounded-md border p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -273,36 +276,36 @@ export default function OfficeExpertProfilesPage() {
                     ) : null}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-headline">Headline</Label>
+                    <Label htmlFor="ex-headline">{t("Headline")}</Label>
                     <Input
                       id="ex-headline"
                       value={form.headline}
                       onChange={(e) => setForm({ ...form, headline: e.target.value })}
-                      placeholder="Short tagline for listings"
+                      placeholder={t("Short tagline for listings")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-bio">Bio</Label>
+                    <Label htmlFor="ex-bio">{t("Bio")}</Label>
                     <Textarea
                       id="ex-bio"
                       value={form.bio}
                       onChange={(e) => setForm({ ...form, bio: e.target.value })}
                       rows={4}
-                      placeholder="Background, focus areas, how you help clients"
+                      placeholder={t("Background, focus areas, how you help clients")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-cat">Category</Label>
+                    <Label htmlFor="ex-cat">{t("Category")}</Label>
                     <Input
                       id="ex-cat"
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
-                      placeholder="Coaching"
+                      placeholder={t("Coaching")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-area">Location</Label>
-                    <p className="text-xs text-muted-foreground">Shown on the public profile (e.g. city &amp; country).</p>
+                    <Label htmlFor="ex-area">{t("Location")}</Label>
+                    <p className="text-xs text-muted-foreground">{t("Shown on the public profile (e.g. city & country).")}</p>
                     <div className="relative">
                       <Input
                         id="ex-area"
@@ -313,7 +316,7 @@ export default function OfficeExpertProfilesPage() {
                           setForm({ ...form, service_area: e.target.value })
                           setLocationMenuOpen(true)
                         }}
-                        placeholder="Select or type area"
+                        placeholder={t("Select or type area")}
                         autoComplete="off"
                       />
                       {locationMenuOpen ? (
@@ -335,7 +338,7 @@ export default function OfficeExpertProfilesPage() {
                             ))
                           ) : (
                             <div className="px-3 py-2 text-sm text-muted-foreground">
-                              No suggestion. Save to use your custom value.
+                              {t("No suggestion. Save to use your custom value.")}
                             </div>
                           )}
                         </div>
@@ -343,21 +346,21 @@ export default function OfficeExpertProfilesPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="ex-meeting">Meeting hint</Label>
+                    <Label htmlFor="ex-meeting">{t("Meeting hint")}</Label>
                     <Textarea
                       id="ex-meeting"
                       value={form.meeting_hint}
                       onChange={(e) => setForm({ ...form, meeting_hint: e.target.value })}
                       rows={2}
-                      placeholder="Zoom link instructions, office address note"
+                      placeholder={t("Zoom link instructions, office address note")}
                     />
                   </div>
                   <div className="flex items-center justify-between rounded-lg border p-3">
                     <div>
-                      <p className="text-sm font-medium">Published</p>
-                      <p className="text-xs text-muted-foreground">Visible on hub discovery when enabled.</p>
+                      <p className="text-sm font-medium">{t("Published##label")}</p>
+                      <p className="text-xs text-muted-foreground">{t("Visible on hub discovery when enabled.")}</p>
                     </div>
-                    <Switch checked={form.is_published} aria-label="Published" onCheckedChange={(v) => setForm({ ...form, is_published: v })} />
+                    <Switch checked={form.is_published} aria-label={t("Published##label")} onCheckedChange={(v) => setForm({ ...form, is_published: v })} />
                   </div>
                 </div>
                 {formError ? <p className="text-sm text-destructive-text" role="alert">{formError}</p> : null}
@@ -377,32 +380,33 @@ export default function OfficeExpertProfilesPage() {
         {loadError ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
             <span>{loadError}</span>
-            <Button variant="outline" className="h-9" onClick={() => void load()}>Retry</Button>
+            <Button variant="outline" className="h-9" onClick={() => void load()}>{t("Retry")}</Button>
           </div>
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
           {loading ? (
-            <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading profiles">
+            <div className="space-y-2 p-4" aria-busy="true" aria-label={t("Loading profiles")}>
               <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
             </div>
           ) : rows.length === 0 ? (
             !loadError && (
               <EmptyState
                 icon={UserRound}
-                title="No profiles yet"
-                hint="Create a profile to list an expert on the hub."
-                action={<Button className="h-10" onClick={() => { resetForm(); setOpen(true) }}><Plus className="mr-1.5 h-4 w-4" aria-hidden />New profile</Button>}
+                title={t("No profiles yet")}
+                hint={t("Create a profile to list an expert on the hub.")}
+                action={<Button className="h-10" onClick={() => { resetForm(); setOpen(true) }}><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("New profile")}</Button>}
               />
             )
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-44">Expert</TableHead>
-                  <TableHead>Category</TableHead>
-                  {counts ? <TableHead className="text-right">Services</TableHead> : null}
-                  <TableHead>Status</TableHead>
+                  <TableHead className="min-w-44">{t("Expert")}</TableHead>
+                  <TableHead>{t("Category")}</TableHead>
+                  {counts ? <TableHead className="text-right">{t("Services")}</TableHead> : null}
+                  <TableHead>{t("Credentials")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -413,15 +417,25 @@ export default function OfficeExpertProfilesPage() {
                       <div className="font-mono text-xs text-muted-foreground">{r.slug || "-"}</div>
                     </TableCell>
                     <TableCell className="text-sm">
-                      {r.main_category ? MAIN_LABEL.get(r.main_category) ?? r.main_category : <span className="text-muted-foreground">Not set</span>}
+                      {r.main_category ? t(MAIN_LABEL.get(r.main_category) ?? r.main_category) : <span className="text-muted-foreground">{t("Not set")}</span>}
                       <div className="text-xs text-muted-foreground">{r.category}</div>
                     </TableCell>
                     {counts ? <TableCell className="text-right tabular-nums">{counts[r.id] ?? 0}</TableCell> : null}
+                    <TableCell className="text-sm">
+                      {r.credentials?.length ? (
+                        <>
+                          {r.credentials.length}
+                          <div className="text-xs text-muted-foreground">
+                            {r.credentials_review === "approved" ? t("Approved##status") : r.credentials_review === "rejected" ? t("Rejected##status") : t("Waiting for review")}
+                          </div>
+                        </>
+                      ) : <span className="text-muted-foreground">{t("None##credentials")}</span>}
+                    </TableCell>
                     <TableCell>
                       {r.is_published ? (
-                        <span className="inline-flex items-center rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success-text">Published</span>
+                        <span className="inline-flex items-center rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success-text">{t("Published##status")}</span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-neutral-surface px-2.5 py-0.5 text-xs font-medium text-neutral-text">Draft</span>
+                        <span className="inline-flex items-center rounded-full bg-neutral-surface px-2.5 py-0.5 text-xs font-medium text-neutral-text">{t("Draft##status")}</span>
                       )}
                     </TableCell>
                   </RecordRow>

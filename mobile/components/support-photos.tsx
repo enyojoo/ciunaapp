@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Image } from "expo-image"
 import * as ImagePicker from "expo-image-picker"
 import { useTranslation } from "react-i18next"
-import { Camera, X } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/button"
 import { ApiError, authJson } from "@/lib/social-api"
 import { arrayBufferToBase64, readImageBytes } from "@/lib/profile-avatar-upload"
@@ -13,7 +13,7 @@ export const MAX_PHOTOS = 3
 type Photo = { id: string; uri: string }
 
 /** Photos for one support message: pick, upload at once, remove; `ids` go with the message. Hidden until the server has photos switched on. */
-export function useSupportPhotos() {
+export function useSupportPhotos(endpoint = "/api/support/attachments") {
   const { t } = useTranslation("app")
   const [enabled, setEnabled] = useState(false)
   const [photos, setPhotos] = useState<Photo[]>([])
@@ -22,13 +22,13 @@ export function useSupportPhotos() {
 
   useEffect(() => {
     let live = true
-    authJson<{ enabled?: boolean }>("/api/support/attachments")
+    authJson<{ enabled?: boolean }>(endpoint)
       .then((r) => live && setEnabled(Boolean(r.enabled)))
       .catch(() => undefined)
     return () => {
       live = false
     }
-  }, [])
+  }, [endpoint])
 
   const add = useCallback(async () => {
     if (uploading || photos.length >= MAX_PHOTOS) return
@@ -42,7 +42,7 @@ export function useSupportPhotos() {
     try {
       const mime = asset.mimeType === "image/png" || asset.mimeType === "image/webp" ? asset.mimeType : "image/jpeg"
       const imageBase64 = arrayBufferToBase64(await readImageBytes(asset.uri))
-      const res = await authJson<{ id: string }>("/api/support/attachments", { method: "POST", body: { imageBase64, mimeType: mime } })
+      const res = await authJson<{ id: string }>(endpoint, { method: "POST", body: { imageBase64, mimeType: mime } })
       setPhotos((p) => [...p, { id: res.id, uri: asset.uri }])
     } catch (e) {
       const code = e instanceof ApiError ? e.code : ""
@@ -54,7 +54,7 @@ export function useSupportPhotos() {
     } finally {
       setUploading(false)
     }
-  }, [uploading, photos.length, t])
+  }, [uploading, photos.length, t, endpoint])
 
   return {
     enabled,
@@ -80,7 +80,7 @@ export function PhotoStrip({ state }: { state: ReturnType<typeof useSupportPhoto
             <View key={p.id} style={styles.thumbWrap}>
               <Image source={{ uri: p.uri }} style={styles.thumb} contentFit="cover" />
               <Pressable onPress={() => state.remove(p.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("support.photos.remove", { defaultValue: "Remove photo" })} style={styles.x}>
-                <X size={12} color={colors.onPrimary} strokeWidth={3} />
+                <Icon name="close" size={12} color={colors.onPrimary} strokeWidth={3} />
               </Pressable>
             </View>
           ))}
@@ -92,7 +92,7 @@ export function PhotoStrip({ state }: { state: ReturnType<typeof useSupportPhoto
           variant="secondary"
           fullWidth={false}
           busy={state.uploading}
-          leading={<Camera size={16} color={colors.text} />}
+          leading={<Icon name="camera" size={16} color={colors.text} />}
           label={t("support.photos.add", { defaultValue: "Add photos" })}
           onPress={() => void state.add()}
         />

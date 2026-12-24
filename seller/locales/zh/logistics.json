@@ -203,5 +203,9 @@
   "orders.toast.out_for_delivery": "订单 {id} 已开始配送",
   "orders.outForDelivery": "配送中",
   "pickup.col.point": "自提点",
-  "pickup.col.hours": "营业时间"
+  "pickup.col.hours": "营业时间",
+  "pickup.hold.label": "备好订单保留时间",
+  "pickup.hold.hint": "顾客会看到取货截止日期。",
+  "pickup.hold.none": "不设期限",
+  "pickup.hold.days": "天数：{n}"
 }

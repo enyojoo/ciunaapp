@@ -1,5 +1,4 @@
 import { Platform, Pressable, Share, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
-import { Share2 } from "lucide-react-native"
 import * as Clipboard from "expo-clipboard"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/components/toast-provider"
@@ -45,7 +44,7 @@ export function ShareButton({
   }
   return (
     <Pressable onPress={() => void onPress()} hitSlop={7} accessibilityRole="button" accessibilityLabel={t("share.aria", { defaultValue: "Share" })} style={[styles.chip, style]}>
-      <Share2 size={18} strokeWidth={2.2} color={colors.muted} />
+      <Icon name="share" size={18} color={colors.muted} strokeWidth={2.2} />
     </Pressable>
   )
 }

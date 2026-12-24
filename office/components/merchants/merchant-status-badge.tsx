@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 const MAP: Record<string, { label: string; cls: string }> = {
   live: { label: "Live", cls: "bg-success-surface text-success-text" },
@@ -18,7 +19,7 @@ export function MerchantStatusBadge({ status, className }: { status: string; cla
   const m = MAP[status] || { label: status.replace(/_/g, " "), cls: "bg-neutral-surface text-neutral-text" }
   return (
     <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", m.cls, className)}>
-      {m.label}
+      {t(`${m.label}##status`)}
     </span>
   )
 }

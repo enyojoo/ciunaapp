@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { useCallback, useEffect, useState } from "react"
 import { ArrowDown, ArrowUp, Images, Plus, Trash2 } from "lucide-react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
@@ -74,8 +75,8 @@ export default function HomeSlidesPage() {
   const save = async () => {
     const list = slides || []
     const bad = list.find((s) => s.active && (!s.title.en?.trim() || !s.body.en?.trim()))
-    if (bad) return setMsg({ ok: false, text: "Every active slide needs an English headline and line." })
-    if (list.some((s) => s.href && !s.href.startsWith("/"))) return setMsg({ ok: false, text: "A link must start with / (an app path such as /referrals)." })
+    if (bad) return setMsg({ ok: false, text: t("Every active slide needs an English headline and line.") })
+    if (list.some((s) => s.href && !s.href.startsWith("/"))) return setMsg({ ok: false, text: t("A link must start with / (an app path such as /referrals).") })
     setSaving(true)
     const clean = list.map((s) => ({
       ...s,
@@ -85,9 +86,9 @@ export default function HomeSlidesPage() {
     }))
     try {
       await officeWrite("/api/admin/home-slides", "PUT", { slides: clean })
-      setMsg({ ok: true, text: "Saved. The app shows it within a few minutes." })
+      setMsg({ ok: true, text: t("Saved. The app shows it within a few minutes.") })
     } catch (error) {
-      setMsg({ ok: false, text: error instanceof Error ? error.message : "Could not save. Try again." })
+      setMsg({ ok: false, text: error instanceof Error ? error.message : t("Could not save. Try again.") })
     } finally {
       setSaving(false)
     }
@@ -96,41 +97,41 @@ export default function HomeSlidesPage() {
   return (
     <OfficeDashboardLayout>
       <div className="space-y-6">
-        <PageHeader title="Home slides" description="The headline and one line on the Home hero. Up to six slides; with none, the app shows its built-in three." />
+        <PageHeader title={t("Home slides")} description={t("The headline and one line on the Home hero. Up to six slides; with none, the app shows its built-in three.")} />
         {!can("settings.manage") ? (
-          <p className="text-sm text-muted-foreground" role="alert">You don't have access to change Home slides.</p>
+          <p className="text-sm text-muted-foreground" role="alert">{t("You don't have access to change Home slides.")}</p>
         ) : slides === null ? (
           <Skeleton className="h-40 w-full" />
         ) : (
           <div className="space-y-4">
             <Card className="gap-0 overflow-hidden py-0">
               {slides.length === 0 ? (
-                <EmptyState icon={Images} title="No slides" hint="The app shows its built-in three until you add one." />
+                <EmptyState icon={Images} title={t("No slides")} hint={t("The app shows its built-in three until you add one.")} />
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-16">Order</TableHead>
-                      <TableHead>Headline</TableHead>
-                      <TableHead>Opens</TableHead>
-                      <TableHead className="w-20">Active</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="w-16">{t("Order##sort")}</TableHead>
+                      <TableHead>{t("Headline")}</TableHead>
+                      <TableHead>{t("Opens")}</TableHead>
+                      <TableHead className="w-20">{t("Active##slide")}</TableHead>
+                      <TableHead className="text-right">{t("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {slides.map((s, i) => (
                       <RecordRow key={s.id} onOpen={() => setOpenId(s.id)}>
                         <TableCell className="tabular-nums">{i + 1}</TableCell>
-                        <TableCell className="max-w-[24rem] truncate font-medium">{s.title.en || <span className="text-muted-foreground">No headline yet</span>}</TableCell>
-                        <TableCell className="text-muted-foreground">{s.href || "Nothing"}</TableCell>
+                        <TableCell className="max-w-[24rem] min-w-0 break-words font-medium">{s.title.en || <span className="text-muted-foreground">{t("No headline yet")}</span>}</TableCell>
+                        <TableCell className="text-muted-foreground">{s.href || t("Nothing")}</TableCell>
                         <TableCell>
-                          <Switch checked={s.active} onCheckedChange={(v) => edit(i, { active: v })} aria-label={`Slide ${i + 1} active`} />
+                          <Switch checked={s.active} onCheckedChange={(v) => edit(i, { active: v })} aria-label={t("Slide {n} active", { n: i + 1 })} />
                         </TableCell>
                         <TableCell>
                           <div className="flex justify-end gap-1">
-                            <Button variant="outline" size="icon" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
-                            <Button variant="outline" size="icon" aria-label="Move down" disabled={i === slides.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
-                            <Button variant="outline" size="icon" aria-label="Delete slide" onClick={() => setSlides(slides.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="outline" size="icon" aria-label={t("Move up")} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
+                            <Button variant="outline" size="icon" aria-label={t("Move down")} disabled={i === slides.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
+                            <Button variant="outline" size="icon" aria-label={t("Delete slide")} onClick={() => setSlides(slides.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
                           </div>
                         </TableCell>
                       </RecordRow>
@@ -140,32 +141,32 @@ export default function HomeSlidesPage() {
               )}
             </Card>
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="outline" disabled={slides.length >= 6} onClick={add}><Plus className="mr-1.5 h-4 w-4" />Add slide</Button>
-              <Button disabled={saving} onClick={() => void save()}>{saving ? "Saving…" : "Save"}</Button>
+              <Button variant="outline" disabled={slides.length >= 6} onClick={add}><Plus className="mr-1.5 h-4 w-4" />{t("Add slide")}</Button>
+              <Button disabled={saving} onClick={() => void save()}>{saving ? t("Saving…") : t("Save")}</Button>
               {msg ? <span className={msg.ok ? "text-sm text-success-text" : "text-sm text-destructive-text"} role="status">{msg.text}</span> : null}
             </div>
             <Sheet
               open={openIndex >= 0}
               onOpenChange={(o) => { if (!o) setOpenId(null) }}
               size="lg"
-              title={openIndex >= 0 ? `Slide ${openIndex + 1}` : "Slide"}
-              description="Changes are kept when you close this. Press Save on the page to publish them."
+              title={openIndex >= 0 ? t("Slide {n}", { n: openIndex + 1 }) : t("Slide")}
+              description={t("Changes are kept when you close this. Press Save on the page to publish them.")}
               bodyClassName="space-y-3"
-              footer={<Button onClick={() => setOpenId(null)}>Done</Button>}
+              footer={<Button onClick={() => setOpenId(null)}>{t("Done")}</Button>}
             >
               {shown ? (
                 <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {LANGS.map(([code, name]) => (
                     <div key={code} className="space-y-1.5 rounded-md border p-3">
-                      <Label>{name}{code === "en" ? " (required)" : ""}</Label>
-                      <Input aria-label={`${name} headline`} placeholder="Headline" value={shown.title[code] || ""} onChange={(e) => edit(openIndex, { title: { ...shown.title, [code]: e.target.value } })} maxLength={60} />
-                      <Input aria-label={`${name} line`} placeholder="One line" value={shown.body[code] || ""} onChange={(e) => edit(openIndex, { body: { ...shown.body, [code]: e.target.value } })} maxLength={90} />
+                      <Label>{code === "en" ? t("{language} (required)", { language: name }) : name}</Label>
+                      <Input aria-label={t("{language} headline", { language: name })} placeholder={t("Headline")} value={shown.title[code] || ""} onChange={(e) => edit(openIndex, { title: { ...shown.title, [code]: e.target.value } })} maxLength={60} />
+                      <Input aria-label={t("{language} line", { language: name })} placeholder={t("One line")} value={shown.body[code] || ""} onChange={(e) => edit(openIndex, { body: { ...shown.body, [code]: e.target.value } })} maxLength={90} />
                     </div>
                   ))}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="slide-href">Opens (optional app path, e.g. /referrals or /hub/food)</Label>
+                  <Label htmlFor="slide-href">{t("Opens (optional app path, e.g. /referrals or /hub/food)")}</Label>
                   <Input id="slide-href" value={shown.href || ""} onChange={(e) => edit(openIndex, { href: e.target.value })} />
                 </div>
                 </>

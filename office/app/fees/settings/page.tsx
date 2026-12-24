@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { NoticeBanner } from "@/components/finance/finance-ui"
 import { CURRENCIES, fapi, jsonBody } from "@/components/finance/finance-lib"
+import { t } from "@/lib/i18n"
 
 interface Settings { payout_hold_days?: number; min_payout?: Record<string, number> }
 type MinRow = { currency: string; value: string }
@@ -56,7 +57,7 @@ export default function MarketplaceSettingsPage() {
     }))
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
-    setNotice(isPendingApproval(res.data) ? PENDING_TEXT : "Settings saved.")
+    setNotice(isPendingApproval(res.data) ? t(PENDING_TEXT) : t("Settings saved."))
     await load()
   }
 
@@ -64,62 +65,62 @@ export default function MarketplaceSettingsPage() {
     <OfficeDashboardLayout>
       <div className="mx-auto max-w-3xl space-y-6">
         <Link href="/fees" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" aria-hidden />Fees and commissions
+          <ArrowLeft className="h-4 w-4" aria-hidden />{t("Fees and commissions")}
         </Link>
-        <PageHeader title="Marketplace money settings" description="Rules that apply to every merchant's earnings and payouts." />
+        <PageHeader title={t("Marketplace money settings")} description={t("Rules that apply to every merchant's earnings and payouts.")} />
 
         {forbidden ? (
           <div className="rounded-lg border bg-card" role="alert">
-            <EmptyState icon={Lock} title="Super admin only" hint="These settings can only be viewed and changed by a super admin. Your role doesn't have access." />
+            <EmptyState icon={Lock} title={t("Super admin only")} hint={t("These settings can only be viewed and changed by a super admin. Your role doesn't have access.")} />
           </div>
         ) : !loaded ? (
-          <div className="space-y-6" aria-busy="true" aria-label="Loading settings"><Skeleton className="h-40" /><Skeleton className="h-56" /></div>
+          <div className="space-y-6" aria-busy="true" aria-label={t("Loading settings")}><Skeleton className="h-40" /><Skeleton className="h-56" /></div>
         ) : (
           <>
             <NoticeBanner message={notice} />
             {error && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
                 <span>{error}</span>
-                <Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button>
+                <Button variant="outline" className="h-9" onClick={() => { void load() }}>{t("Retry")}</Button>
               </div>
             )}
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Payout hold</CardTitle>
-                <p className="text-sm text-muted-foreground">Days an earning stays pending after the order is fulfilled. The hold covers refunds and disputes.</p>
+                <CardTitle className="text-base font-semibold">{t("Payout hold")}</CardTitle>
+                <p className="text-sm text-muted-foreground">{t("Days an earning stays pending after the order is fulfilled. The hold covers refunds and disputes.")}</p>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="hold">Hold days</Label>
+                  <Label htmlFor="hold">{t("Hold days")}</Label>
                   <div className="flex items-center gap-2">
                     <Input id="hold" inputMode="numeric" className="h-10 w-24 tabular-nums" value={hold} onChange={(e) => setHold(e.target.value)} aria-invalid={holdBad} aria-describedby="hold-help" />
-                    <span className="text-sm text-muted-foreground">days (0 to 60)</span>
+                    <span className="text-sm text-muted-foreground">{t("days (0 to 60)")}</span>
                   </div>
-                  <p id="hold-help" className={holdBad ? "text-sm text-destructive-text" : "text-sm text-muted-foreground"}>{holdBad ? "Enter a whole number from 0 to 60." : "Applies to earnings recorded from now on."}</p>
+                  <p id="hold-help" className={holdBad ? "text-sm text-destructive-text" : "text-sm text-muted-foreground"}>{holdBad ? t("Enter a whole number from 0 to 60.") : t("Applies to earnings recorded from now on.")}</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Minimum payout</CardTitle>
-                <p className="text-sm text-muted-foreground">The smallest amount a merchant can request, per currency.</p>
+                <CardTitle className="text-base font-semibold">{t("Minimum payout")}</CardTitle>
+                <p className="text-sm text-muted-foreground">{t("The smallest amount a merchant can request, per currency.")}</p>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-sm text-muted-foreground">Requests below it are refused. A currency without a row has no minimum.</p>
+                <p className="text-sm text-muted-foreground">{t("Requests below it are refused. A currency without a row has no minimum.")}</p>
                 <Table>
-                  <TableHeader><TableRow><TableHead>Currency</TableHead><TableHead className="text-right">Minimum</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>{t("Currency")}</TableHead><TableHead className="text-right">{t("Minimum")}</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
                   <TableBody>
-                    {mins.length === 0 && <TableRow><TableCell colSpan={3} className="p-0"><EmptyState icon={Coins} title="No minimums set" hint="Merchants can request any amount in these currencies." /></TableCell></TableRow>}
+                    {mins.length === 0 && <TableRow><TableCell colSpan={3} className="p-0"><EmptyState icon={Coins} title={t("No minimums set")} hint={t("Merchants can request any amount in these currencies.")} /></TableCell></TableRow>}
                     {mins.map((m, i) => (
                       <TableRow key={m.currency}>
                         <TableCell className="font-medium">{m.currency}</TableCell>
                         <TableCell className="text-right">
-                          <Input inputMode="decimal" className="ml-auto h-10 w-36 text-right tabular-nums" aria-label={`Minimum payout in ${m.currency}`} value={m.value}
+                          <Input inputMode="decimal" className="ml-auto h-10 w-36 text-right tabular-nums" aria-label={t("Minimum payout in {currency}", { currency: m.currency })} value={m.value}
                             onChange={(e) => setMins(mins.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} />
                         </TableCell>
-                        <TableCell><Button variant="ghost" size="icon" className="size-10" aria-label={`Remove ${m.currency}`} onClick={() => setMins(mins.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" aria-hidden /></Button></TableCell>
+                        <TableCell><Button variant="ghost" size="icon" className="size-10" aria-label={t("Remove {currency}", { currency: m.currency })} onClick={() => setMins(mins.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" aria-hidden /></Button></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -127,19 +128,19 @@ export default function MarketplaceSettingsPage() {
                 {available.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
                     <Select value={newCur} onValueChange={setNewCur}>
-                      <SelectTrigger className="h-10 w-32" aria-label="Currency to add"><SelectValue placeholder="Currency" /></SelectTrigger>
+                      <SelectTrigger className="h-10 w-32" aria-label={t("Currency to add")}><SelectValue placeholder={t("Currency")} /></SelectTrigger>
                       <SelectContent>{available.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                     <Button variant="outline" className="h-10" disabled={!newCur} onClick={() => { setMins([...mins, { currency: newCur, value: "0" }]); setNewCur("") }}>
-                      <Plus className="mr-1 h-4 w-4" />Add currency
+                      <Plus className="mr-1 h-4 w-4" />{t("Add currency")}
                     </Button>
                   </div>
                 )}
-                {minBad && <p className="text-sm text-destructive-text" role="alert">Every minimum must be a number, zero or more.</p>}
+                {minBad && <p className="text-sm text-destructive-text" role="alert">{t("Every minimum must be a number, zero or more.")}</p>}
               </CardContent>
             </Card>
 
-            <div className="flex justify-end"><Button className="h-10 bg-primary text-primary-foreground" disabled={busy || holdBad || minBad} onClick={save}>{busy ? "Saving..." : "Save settings"}</Button></div>
+            <div className="flex justify-end"><Button className="h-10 bg-primary text-primary-foreground" disabled={busy || holdBad || minBad} onClick={save}>{busy ? t("Saving...") : t("Save settings")}</Button></div>
           </>
         )}
       </div>

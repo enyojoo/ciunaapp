@@ -1,7 +1,6 @@
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
-  ActivityIndicator,
   AppState,
   KeyboardAvoidingView,
   Platform,
@@ -14,12 +13,15 @@ import {
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Send } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { MarketplaceOrder } from "@ciuna/shared"
 import { AppTextInput } from "@/components/app-text-input"
 import { LoadError } from "@/components/load-error"
 import { StatusBar } from "expo-status-bar"
 import { ApiError, authJson } from "@/lib/social-api"
+import { Image } from "expo-image"
+import { PhotoStrip, useSupportPhotos } from "@/components/support-photos"
 import { CHAT_MAX, type ChatMessage, type ChatThread } from "@/lib/order-chat"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
@@ -28,10 +30,26 @@ const RATE_LIMIT_NOTICE_MS = 30_000
 const CARD_PATTERN = /(?:\d[ -]?){13,19}/
 
 type Pending = { tempId: number; body: string; status: "sending" | "failed" }
-type Row = { key: string; kind: "message"; message: ChatMessage } | { key: string; kind: "pending"; pending: Pending }
+type Row =
+  | { key: string; kind: "message"; message: ChatMessage }
+  | { key: string; kind: "pending"; pending: Pending }
+  | { key: string; kind: "status"; label: string; at: string }
 
 const chars = (s: string) => [...s].length
 const CLOSE_AFTER_DAYS = 14
+
+/** The order events worth a line in the conversation, as `marketplace.*` wording keys. */
+function statusKey(kind: string, mode?: string, line?: string): string | null {
+  if (kind === "paid") return "paid"
+  if (kind === "accept") return "accepted"
+  if (kind === "start") return line === "mart" ? "packing" : line === "experts" ? "in_progress" : "preparing"
+  if (kind === "ready") return "ready_pickup"
+  if (kind === "delivery_arranged") return "dr_arranged"
+  if (kind === "out_for_delivery") return "out_for_delivery"
+  if (kind === "fulfill" || kind === "handed_over") return mode === "pickup" ? "collected" : mode === "delivery" || mode === "delivery_request" ? "delivered" : "fulfilled"
+  if (kind === "cancel") return "cancelled"
+  return null
+}
 
 /** When the chat closed: the server's date, else completion (or last event) date + 14 days. */
 function closedAtFor(order: { chat?: { closesAt?: string | null }; events?: { kind: string; created_at: string }[]; updated_at?: string; created_at?: string } | null): Date | null {
@@ -66,7 +84,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
   const [thread, setThread] = useState<ChatThread | null>(null)
   const [failed, setFailed] = useState(false)
   const [order, setOrder] = useState<
-    (Pick<MarketplaceOrder, "id" | "public_id" | "snapshot"> & { created_at?: string; events?: { kind: string; created_at: string }[]; payment_state?: string; fulfillment_state?: string; updated_at?: string; seller?: { name?: string }; chat?: { closesAt?: string | null } }) | null
+    (Pick<MarketplaceOrder, "id" | "public_id" | "snapshot"> & { line?: string; fulfillment_mode?: string; created_at?: string; events?: { kind: string; created_at: string }[]; payment_state?: string; fulfillment_state?: string; updated_at?: string; seller?: { name?: string }; chat?: { closesAt?: string | null } }) | null
   >(null)
   const [pending, setPending] = useState<Pending[]>([])
   const [draft, setDraft] = useState("")
@@ -108,7 +126,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
     }
   }, [orderId, markRead])
 
-  useEffect(() => {
+  const loadOrder = useCallback(() => {
     void authJson<{ order: MarketplaceOrder }>(`/api/hub/orders/${encodeURIComponent(orderId)}`)
       .then((r) => setOrder(r.order))
       .catch(() => undefined)
@@ -118,17 +136,23 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
   useFocusEffect(
     useCallback(() => {
       void load()
+      loadOrder()
       const timer = setInterval(() => {
         if (AppState.currentState === "active") void load()
       }, POLL_MS)
+      // Status lines change far less often than messages.
+      const orderTimer = setInterval(() => {
+        if (AppState.currentState === "active") loadOrder()
+      }, POLL_MS * 6)
       const sub = AppState.addEventListener("change", (s) => {
         if (s === "active") void load()
       })
       return () => {
         clearInterval(timer)
+        clearInterval(orderTimer)
         sub.remove()
       }
-    }, [load]),
+    }, [load, loadOrder]),
   )
 
   useEffect(
@@ -141,8 +165,18 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
   const rows: Row[] = useMemo(() => {
     const server: Row[] = (thread?.messages || []).map((m) => ({ key: `m${m.id}`, kind: "message", message: m }))
     const local: Row[] = pending.map((p) => ({ key: `p${p.tempId}`, kind: "pending", pending: p }))
-    return [...server, ...local]
-  }, [thread, pending])
+    // Status changes sit between the messages, in time order. Without a conversation the empty state stays.
+    if (!server.length && !local.length) return []
+    const seen = new Set<string>()
+    const status: Row[] = (order?.events || []).flatMap((e) => {
+      const key = statusKey(e.kind, order?.fulfillment_mode, order?.line)
+      if (!key || seen.has(key)) return []
+      seen.add(key)
+      return [{ key: `s${key}`, kind: "status" as const, label: t(`marketplace.${key}`, { defaultValue: key }), at: e.created_at }]
+    })
+    const at = (r: Row) => Date.parse(r.kind === "message" ? r.message.createdAt : r.kind === "status" ? r.at : "")
+    return [...[...server, ...status].sort((a, b) => at(a) - at(b)), ...local]
+  }, [thread, pending, order, t])
 
   useEffect(() => {
     const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: false }), 30)
@@ -155,6 +189,10 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
     return last && last.readAt ? last.id : null
   }, [thread])
 
+  const photos = useSupportPhotos(`/api/hub/orders/${encodeURIComponent(orderId)}/messages/attachments`)
+  // Kept by temp id so Retry sends the same photos.
+  const sentPhotos = useRef(new Map<number, string[]>())
+
   const send = useCallback(
     async (body: string, existing?: number) => {
       const temp = existing ?? ++tempId.current
@@ -163,11 +201,15 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
           ? cur.map((p) => (p.tempId === existing ? { ...p, status: "sending" } : p))
           : [...cur, { tempId: temp, body, status: "sending" }],
       )
-      if (!existing) setDraft("")
+      if (!existing) {
+        setDraft("")
+        if (photos.ids.length) sentPhotos.current.set(temp, photos.ids)
+        photos.reset()
+      }
       try {
         const res = await authJson<{ message: ChatMessage }>(`/api/hub/orders/${encodeURIComponent(orderId)}/messages`, {
           method: "POST",
-          body: { body, language: locale.slice(0, 12) },
+          body: { body, language: locale.slice(0, 12), attachmentIds: sentPhotos.current.get(temp) },
         })
         setThread((cur) =>
           cur && !cur.messages.some((m) => m.id === res.message.id)
@@ -194,18 +236,19 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
         }
       }
     },
-    [orderId, locale, load],
+    [orderId, locale, load, photos],
   )
 
   const count = chars(draft)
   const over = count > CHAT_MAX
-  const canSend = Boolean(draft.trim()) && !over && !rateLimited
+  // A photo on its own is sent with the word "Photo", since every message has text.
+  const canSend = Boolean(draft.trim() || photos.ids.length) && !over && !rateLimited && !photos.uploading
   const open = Boolean(thread && thread.available && !thread.closed)
   const closedAt = closedAtFor(order)
   const showCardHint = CARD_PATTERN.test(draft)
 
   const submit = () => {
-    if (canSend) void send(draft.trim())
+    if (canSend) void send(draft.trim() || t("chat.photo", { defaultValue: "Photo" }))
   }
 
   const time = (iso: string) => {
@@ -237,7 +280,6 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
           <View style={[styles.skel, styles.skelIn]} />
           <View style={[styles.skel, styles.skelOut]} />
           <View style={[styles.skel, styles.skelIn, { width: "40%" }]} />
-          <ActivityIndicator color={colors.primary} style={{ marginTop: 8 }} />
         </View>
       )
     }
@@ -302,6 +344,20 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
               </View>
             )
           }
+          if (row.kind === "status") {
+            const newDay = dayKey(row.at) !== prevDay
+            prevDay = dayKey(row.at)
+            return (
+              <View key={row.key}>
+                {newDay ? (
+                  <View style={styles.sep}>
+                    <Text style={styles.sepText}>{dayLabel(row.at)}</Text>
+                  </View>
+                ) : null}
+                <Text style={styles.status}>{`${row.label} · ${time(row.at)}`}</Text>
+              </View>
+            )
+          }
           const m = row.message
           const dk = dayKey(m.createdAt)
           const sep = dk !== prevDay
@@ -319,6 +375,13 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
                   <Text style={mine ? styles.textOut : styles.textIn} selectable>
                     {m.body}
                   </Text>
+                  {m.photos?.length ? (
+                    <View style={styles.photos}>
+                      {m.photos.map((a) => (
+                        <Image key={a.id} source={{ uri: a.url }} style={styles.photo} contentFit="cover" />
+                      ))}
+                    </View>
+                  ) : null}
                 </View>
                 <Text style={styles.time}>
                   {time(m.createdAt)}
@@ -344,7 +407,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
           style={styles.strip}
         >
           <Text style={styles.stripId}>{t("chat.orderStrip", { id: order.public_id, defaultValue: "Order {{id}}" })}</Text>
-          <Text style={styles.stripTitle} numberOfLines={1}>
+          <Text style={styles.stripTitle}>
             {order.snapshot?.title}
           </Text>
         </Pressable>
@@ -401,6 +464,9 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
               ))}
             </ScrollView>
           ) : null}
+          <View style={styles.photoRow}>
+            <PhotoStrip state={photos} />
+          </View>
           <View style={styles.composer}>
             <AppTextInput
               value={draft}
@@ -425,7 +491,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
               accessibilityLabel={t("chat.send", { defaultValue: "Send" })}
               style={[styles.sendBtn, !canSend && styles.sendOff]}
             >
-              <Send size={20} color={colors.onPrimary} strokeWidth={2.2} />
+              <Icon name="send" size={20} color={colors.onPrimary} strokeWidth={2.2} />
             </Pressable>
           </View>
           <Text style={[styles.counter, over && styles.counterOver]}>
@@ -438,6 +504,9 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
 }
 
 const styles = StyleSheet.create({
+  photoRow: { paddingHorizontal: 12 },
+  photos: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+  photo: { width: 140, height: 140, borderRadius: radius.row, backgroundColor: colors.paper },
   flex: { flex: 1, backgroundColor: colors.paper },
   strip: {
     marginHorizontal: 16,
@@ -463,6 +532,7 @@ const styles = StyleSheet.create({
   payBtnText: { fontSize: typeSize.body, fontWeight: "700", color: colors.onPrimary },
   centerBody: { marginTop: 8, textAlign: "center", fontSize: typeSize.body, color: colors.muted },
   sep: { alignItems: "center", marginVertical: 10 },
+  status: { alignSelf: "center", textAlign: "center", marginVertical: 6, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.neutralSurface, overflow: "hidden", fontSize: typeSize.caption, color: colors.neutralText },
   sepText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   rowIn: { alignItems: "flex-start", marginBottom: 6 },
   rowOut: { alignItems: "flex-end", marginBottom: 6 },

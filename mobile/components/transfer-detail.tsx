@@ -77,7 +77,7 @@ export function TransferDetail({ tx, locale, paySlot, receiptSlot, onChanged }: 
         : "/send") as never,
     )
   const report = () =>
-    router.push({ pathname: "/support/new", params: { topic: "transfer", subject: t("transferDetail.reportSubject", { id: tx.transaction_id }) } } as never)
+    router.push({ pathname: "/support/new", params: { topic: "transfer", subject: t("transferDetail.reportSubject", { id: tx.transaction_id }), transactionId: tx.transaction_id } } as never)
   const share = () =>
     void shareText(t("txDetail.shareText", { id: tx.transaction_id, send: formatMoney(tx.send_amount, tx.send_currency), name, date: tx.created_at ? new Date(tx.created_at).toLocaleDateString(locale, { dateStyle: "medium" }) : "", defaultValue: "Ciuna transfer {{id}}: {{send}} sent to {{name}} on {{date}}." }))
 

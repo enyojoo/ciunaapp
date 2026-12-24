@@ -4,7 +4,7 @@ import { assert, check } from "@/lib/merchant/errors"
 import { getMerchant, syncPublication } from "@/lib/merchant/service"
 import { audit } from "@/lib/merchant/audit"
 
-const ACTIONS = ["approve", "reject", "request_changes", "suspend", "reinstate"] as const
+const ACTIONS = ["approve", "reject", "request_changes", "suspend", "reinstate", "pause"] as const
 type Action = (typeof ACTIONS)[number]
 
 export const POST = adminRoute("merchants.review", async (req, admin, params) => {
@@ -56,6 +56,14 @@ export const POST = adminRoute("merchants.review", async (req, admin, params) =>
     check(m.error)
     await syncPublication(m.data)
     status = "suspended"
+  } else if (action === "pause") {
+    // Takes the store or profile off the app without suspending it: the seller can open it again.
+    assert(merchant.status === "live", "MERCHANT_STATUS_NOT_ALLOWED", 409, { status: merchant.status })
+    assert(reason.length >= 5, "REASON_REQUIRED", 422)
+    const m = await db.from("merchants").update({ status: "paused", updated_at: now }).eq("id", merchant.id).select("*").single()
+    check(m.error)
+    await syncPublication(m.data)
+    status = "paused"
   } else {
     assert(merchant.status === "suspended", "MERCHANT_STATUS_NOT_ALLOWED", 409, { status: merchant.status })
     const m = await db.from("merchants").update({ status: "paused", rejection_reason: null, updated_at: now }).eq("id", merchant.id).select("*").single()

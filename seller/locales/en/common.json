@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Only stores can set communities.",
   "errors.EMAIL_INVALID": "Enter a valid email address.",
   "errors.URL_INVALID": "Use a link that starts with https://.",
+  "errors.PROFILE_FIELDS_NOT_READY": "Name translations, cuisine and video can't be saved yet. Undo those changes to save the rest.",
   "errors.CURRENCY_INVALID": "Choose a supported currency.",
   "errors.MERCHANT_LIMIT_REACHED": "You can own up to 5 businesses.",
   "errors.UNSUPPORTED_FILE_TYPE": "Use a JPG, PNG or WebP image, or a PDF for documents.",

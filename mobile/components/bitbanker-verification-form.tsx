@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Check, ChevronDown } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { CountryPicker } from "@/components/country-picker"
 import { FlagIcon } from "@/components/flag-icon"
 import { Field } from "@/components/field"
@@ -189,7 +189,7 @@ export function BitbankerVerificationForm({ defaultEmail = "", onSubmitted }: Pr
                   : t("verification.placeholderSelectCountry")}
               </Text>
             </View>
-            <ChevronDown size={18} color={colors.muted} />
+            <Icon name="down" size={18} color={colors.muted} />
           </Pressable>
           {err("passportCountry") ? <Text style={styles.fieldError}>{err("passportCountry")}</Text> : null}
         </View>
@@ -311,7 +311,7 @@ export function BitbankerVerificationForm({ defaultEmail = "", onSubmitted }: Pr
         style={[styles.consentRow, form.consent && styles.consentRowOn]}
       >
         <View style={[styles.checkbox, form.consent && styles.checkboxOn]}>
-          {form.consent ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
+          {form.consent ? <Icon name="check" size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
         </View>
         <Text style={styles.consentText}>{t("verification.formConsentShort")}</Text>
       </Pressable>

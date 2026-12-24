@@ -48,6 +48,7 @@
         "shortDescription": "Send packages and docs"
       },
       "send": {
+        "updatingRate": "Updating rate",
         "title": "Send",
         "shortDescription": "Money home"
       },
@@ -357,7 +358,11 @@
       "show": "Show {{count}} stores",
       "reset": "Reset"
     },
-    "about": "About"
+    "about": "About",
+    "allProducts": "All Products",
+    "allStores": "All Stores",
+    "sale": "Sale",
+    "showMore": "Show more"
   },
   "assistant": {
     "title": "Assistant",
@@ -423,6 +428,7 @@
       "priceFrom": "From",
       "languages": "Speaks",
       "credentials": "Credentials",
+      "introVideo": "Watch intro video",
       "yearsExp": "{{n}} years of experience",
       "nextAvailable": "Next available: {{when}}",
       "noTimes": "No open times right now",
@@ -800,6 +806,11 @@
       "topic_booking": "Booking",
       "topic_other": "Other",
       "relatedOrder": "Related order (optional)",
+      "onOrder": "Your requests about this order",
+      "whatHappened": "What happened?",
+      "problem_not_arrived": "Did not arrive",
+      "problem_missing_or_wrong": "Something missing or wrong",
+      "problem_quality": "Quality",
       "noOrder": "None",
       "subject": "Subject",
       "subjectPlaceholder": "What do you need help with?",
@@ -816,7 +827,8 @@
       "err_GENERIC": "Something went wrong. Please try again.",
       "markResolved": "Mark resolved",
       "about": "About",
-      "threadTitle": "Request"
+      "threadTitle": "Request",
+      "aboutTransfer": "Transfer {{id}}"
     },
     "messageUs": "Message us",
     "messageUsHint": "We reply here and by push.",
@@ -1034,14 +1046,18 @@
       "copyLink": "Copy payment link",
       "copied": "Link copied",
       "waiting": "Waiting for your payment",
-      "unpaidNote": "Pay this request: several unpaid requests in a row pause SBP for you.",
+      "received": "Payment received. Opening your transfer.",
+      "unpaidNote": "Note: several unpaid requests in a row pause SBP for you.",
       "expired": "This payment request has expired. Start a new send to pay.",
       "closed": "This payment request was cancelled.",
       "openPay": "Pay by SBP"
     },
     "lastChanceTitle": "Pay this one now",
     "lastChancePay": "I'll pay now",
-    "lastChanceNo": "Not now"
+    "lastChanceNo": "Not now",
+    "loadingCorridor": "Loading",
+    "maintenance": "Sending is paused for maintenance. Try again shortly.",
+    "updatingRate": "Updating rate"
   },
   "recipients": {
     "title": "Recipients",
@@ -1102,7 +1118,12 @@
     "failedDelete": "Could not delete. Try again.",
     "addShort": "Add",
     "country": "Country",
-    "saveRecipient": "Save recipient"
+    "saveRecipient": "Save recipient",
+    "hint_routing": "9 digits, on a cheque or in your bank app",
+    "hint_sortCode": "6 digits",
+    "hint_iban": "Starts with the country code, for example DE or GB",
+    "hint_account_us": "Usually 4 to 17 digits",
+    "hint_account_uk": "8 digits"
   },
   "referrals": {
     "pageTitle": "Affiliates & Referrals",
@@ -1386,7 +1407,13 @@
     "limitLeft": "{{left}} left of {{total}}",
     "tip_corners": "All four corners visible",
     "tip_glare": "No glare or shadows",
-    "tip_readable": "Text is readable"
+    "tip_readable": "Text is readable",
+    "stepOf": "Step {{n}} of {{total}}",
+    "step_document": "Document",
+    "step_photo": "Photo",
+    "step_review": "Review",
+    "continue": "Continue",
+    "reviewHint": "Check that every corner is visible and the text is readable."
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -1479,7 +1506,7 @@
       "body": "Order food, shop, send money home and book experts. One account.",
       "whereYouAre": "Where you are",
       "regionRu": "Russia",
-      "regionRuMeta": "Rouble · cards and SBP",
+      "regionRuMeta": "Ruble · cards and SBP",
       "continue": "Continue"
     },
     "emailInvalid": "Enter a valid email, like name@example.com",
@@ -1492,7 +1519,11 @@
     "otpAria": "Verification code",
     "accountSuspended": "This account is suspended. Contact support.",
     "verify": "Verify",
-    "checkingCode": "Checking code…"
+    "checkingCode": "Checking code…",
+    "twoStepTitle": "Enter your authenticator code",
+    "twoStepBody": "Two-step sign-in is on for your account. Open your authenticator app and type the 6-digit code.",
+    "twoStepWrong": "That code did not work. Enter the newest one.",
+    "twoStepSignOut": "Sign out"
   },
   "referralLanding": {
     "redirecting": "Redirecting…",
@@ -1775,7 +1806,8 @@
       "collectedCaption": "Handed over with this code",
       "noLongerNeeded": "The code is no longer needed.",
       "waitingTitle": "Still waiting for you",
-      "waitingBody": "The seller has not marked this order as collected. Message them to agree on a new time."
+      "waitingBody": "The seller has not marked this order as collected. Message them to agree on a new time.",
+      "collectBy": "Collect by {{date}}"
     },
     "deliveryCard": {
       "title": "Delivery request",
@@ -1919,7 +1951,8 @@
       "addItem": "Please add an item"
     },
     "openUntil": "Chat with the seller stays open until {{date}}.",
-    "unreadDot": "New message from the seller"
+    "unreadDot": "New message from the seller",
+    "photo": "Photo"
   },
   "reviews": {
     "promptTitle": "Rate your order",
@@ -2167,7 +2200,8 @@
     "delete": "Delete",
     "copy": "Copy link",
     "open": "Open",
-    "close": "Close"
+    "close": "Close",
+    "copied": "Copied"
   },
   "transferDetail": {
     "headline": {
@@ -2269,7 +2303,13 @@
     "signOutOthersTitle": "Sign out of other devices?",
     "signOutOthersBody": "Every other phone or browser signed in to your account will be signed out. This one stays signed in.",
     "signOutOthersConfirm": "Sign them out",
-    "signedOutOthers": "Other devices are signed out."
+    "signedOutOthers": "Other devices are signed out.",
+    "unknownDevice": "Unknown device",
+    "thisDevice": "This device",
+    "lastActive": "Last active {{date}}",
+    "signOutOne": "Sign out",
+    "signOutOneTitle": "Sign out {{device}}?",
+    "signOutOneBody": "It will need to sign in again. This can take up to an hour."
   },
   "account": {
     "editProfile": "Edit profile",
@@ -2296,7 +2336,8 @@
     "back": "Back",
     "clear": "Clear",
     "loading": "Loading",
-    "retry": "Retry"
+    "retry": "Retry",
+    "close": "Close"
   },
   "inbox": {
     "title": "Inbox",
@@ -2336,7 +2377,8 @@
     "transfer": "Transfer",
     "order": "Order",
     "transactionId": "Transaction ID",
-    "copyId": "Copy transaction ID"
+    "copyId": "Copy transaction ID",
+    "helpOrder": "Get help with this order"
   },
   "picker": {
     "search": "Search"

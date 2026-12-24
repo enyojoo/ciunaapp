@@ -8,7 +8,7 @@ import { formatWhenZone } from "@/lib/format-date"
 import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { BRAND } from "@ciuna/shared"
-import { BadgeCheck } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
@@ -57,7 +57,7 @@ export default function ReceiptScreen() {
   if (!data) {
     const unavailable = error instanceof ApiError && error.code === "RECEIPT_UNAVAILABLE"
     return unavailable ? (
-      <EmptyState title={t("receipt.title", { defaultValue: "Receipt" })} body={t("receipt.unavailable", { defaultValue: "A receipt is available once the payment is complete." })} />
+      <EmptyState glyph="receipt" title={t("receipt.title", { defaultValue: "Receipt" })} body={t("receipt.unavailable", { defaultValue: "A receipt is available once the payment is complete." })} />
     ) : (
       <LoadError onRetry={() => void revalidate()} />
     )
@@ -95,7 +95,7 @@ export default function ReceiptScreen() {
           { label: t("receipt.total", { defaultValue: "Total paid" }), value: money(r.amounts.total), strong: true },
           ...(r.amounts.refunded != null ? [{ label: t("receipt.refunded", { defaultValue: "Refunded" }), value: `−${money(r.amounts.refunded)}` }] : []),
         ],
-        footers: [t("receipt.notTax", { defaultValue: "This is not a tax invoice." }), t("receipt.support", { email: BRAND.email, defaultValue: "Questions? Write to {{email}}" })],
+        footers: [t("receipt.notTax", { defaultValue: "This is not a tax invoice." }), t("receipt.support", { email: BRAND.email, defaultValue: "Questions? Write to {{email}}" }), ...(BRAND.legalEntity ? [BRAND.legalEntity] : [])],
       })
       if (Platform.OS === "web") {
         await Print.printAsync({ html })
@@ -121,7 +121,7 @@ export default function ReceiptScreen() {
             <Text style={styles.date}>{when(r.issuedAt)}</Text>
           </View>
           <View style={[styles.badge, r.status === "refunded" ? styles.badgeNeutral : styles.badgeOk]}>
-            <BadgeCheck size={14} color={r.status === "refunded" ? colors.neutralText : colors.success} strokeWidth={2.4} />
+            <Icon name="verified" size={14} color={r.status === "refunded" ? colors.neutralText : colors.success} strokeWidth={2.4} />
             <Text style={[styles.badgeText, { color: r.status === "refunded" ? colors.neutralText : colors.successText }]}>{t(`receipt.status_${r.status}`, { defaultValue: r.status })}</Text>
           </View>
         </View>
@@ -138,7 +138,7 @@ export default function ReceiptScreen() {
             <Text style={styles.blockTitle}>{t("receipt.items", { defaultValue: "Items" })}</Text>
             {r.lines.map((l, i) => (
               <View key={i} style={styles.line}>
-                <Text style={styles.lineTitle} numberOfLines={2}>
+                <Text style={styles.lineTitle}>
                   {l.quantity} × {l.title}
                 </Text>
                 <Text style={styles.amount}>{money(l.amount)}</Text>

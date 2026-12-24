@@ -20,9 +20,9 @@ export function useInviteForm(onSent: () => void) {
     if (!email.trim()) return
     setBusy(true); setError(null)
     try {
-      const { invite } = await api<{ invite: { token: string } }>("/api/merchant/team/invites", { method: "POST", json: { email, role } })
+      const { invite, emailed } = await api<{ invite: { token: string }; emailed?: boolean }>("/api/merchant/team/invites", { method: "POST", json: { email, role } })
       const link = `${window.location.origin}/onboarding?invite=${invite.token}`
-      try { await navigator.clipboard.writeText(link); toast.show(t("team.invite.copied")) } catch { toast.show(link) }
+      try { await navigator.clipboard.writeText(link); toast.show(t(emailed ? "team.invite.sent" : "team.invite.copied")) } catch { toast.show(emailed ? t("team.invite.sent") : link) }
       setEmail(""); setRole("staff"); setBusy(false)
       onSent()
     } catch (err) { setError(errText(err instanceof ApiError ? err.code : undefined)); setBusy(false) }

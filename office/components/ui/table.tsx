@@ -1,26 +1,33 @@
+"use client"
+
 import * as React from "react"
 
+import { ColumnChooser } from "@/components/ui/column-chooser"
 import { cn } from "@/lib/utils"
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-))
+  React.HTMLAttributes<HTMLTableElement> & { /** A stable name turns on the column chooser. */ columns?: string; /** With `columns`, offers a CSV export of what is on screen. */ exportable?: boolean }
+>(({ className, columns, exportable, ...props }, ref) => {
+  const own = React.useRef<HTMLTableElement>(null)
+  React.useImperativeHandle(ref, () => own.current as HTMLTableElement)
+  return (
+    <>
+      {columns ? <ColumnChooser name={columns} table={own} exportable={exportable} /> : null}
+      {/* Takes its parent's max height, so it is the box that scrolls and the header stays put. */}
+      <div className="relative max-h-[inherit] w-full overflow-auto">
+        <table ref={own} className={cn("w-full caption-bottom text-sm", className)} {...props} />
+      </div>
+    </>
+  )
+})
 Table.displayName = "Table"
 
 const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("bg-neutral-surface [&_tr]:border-b [&_tr:hover]:bg-transparent", className)} {...props} />
+  <thead ref={ref} className={cn("sticky top-0 z-10 bg-neutral-surface [&_tr]:border-b [&_tr:hover]:bg-transparent", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 

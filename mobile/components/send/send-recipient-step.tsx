@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
-import { Plus, Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { LinearGradient } from "expo-linear-gradient"
@@ -53,7 +53,7 @@ export function SendRecipientStep({
       <AppText variant="title">{t("send.mobile.recipientHeadline", { defaultValue: "Who receives it?" })}</AppText>
 
       <View style={[styles.searchBox, searchFocus.boxStyle]}>
-        <Search size={16} color={colors.muted} />
+        <Icon name="search" size={16} color={colors.muted} />
         <AppTextInput
           value={query}
           onChangeText={setQuery}
@@ -81,7 +81,7 @@ export function SendRecipientStep({
           <ListRow
             leading={
               <LinearGradient colors={[...illustration.addGradient]} style={styles.addIcon}>
-                <Plus size={22} color={colors.onPrimary} strokeWidth={2.5} />
+                <Icon name="plus" size={22} color={colors.onPrimary} strokeWidth={2.5} />
               </LinearGradient>
             }
             title={t("send.addNewRecipient")}
@@ -110,7 +110,7 @@ export function SendRecipientStep({
       {filtered.length === 0 ? (
         <Pressable style={styles.addStandalone} onPress={() => setAddOpen(true)} accessibilityRole="button">
           <LinearGradient colors={[...illustration.addGradient]} style={styles.addIcon}>
-            <Plus size={22} color={colors.onPrimary} strokeWidth={2.5} />
+            <Icon name="plus" size={22} color={colors.onPrimary} strokeWidth={2.5} />
           </LinearGradient>
           <AppText variant="bodyStrong" style={styles.addStandaloneLabel}>
             {t("send.addNewRecipient")}

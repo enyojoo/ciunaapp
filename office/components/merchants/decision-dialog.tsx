@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { REJECTION_TEMPLATES } from "./merchant-lib"
+import { t } from "@/lib/i18n"
 
 interface Props {
   open: boolean
@@ -34,44 +35,45 @@ export function DecisionDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description || "The merchant sees this reason exactly as written."}</DialogDescription>
+          <DialogDescription>{description || t("The merchant sees this reason exactly as written.")}</DialogDescription>
         </DialogHeader>
         {chips.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {chips.map((t) => (
+            {/* chips are the English text that gets saved and sent, so they are not translated */}
+            {chips.map((chip) => (
               <button
-                key={t}
+                key={chip}
                 type="button"
-                onClick={() => setReason(t)}
-                aria-pressed={reason === t}
-                className={cn("rounded-full border px-3 py-1 text-left text-xs hover:bg-accent hover:text-accent-foreground", reason === t ? "border-primary bg-primary-tint text-primary-text" : "text-muted-foreground")}
+                onClick={() => setReason(chip)}
+                aria-pressed={reason === chip}
+                className={cn("rounded-full border px-3 py-1 text-left text-xs hover:bg-accent hover:text-accent-foreground", reason === chip ? "border-primary bg-primary-tint text-primary-text" : "text-muted-foreground")}
               >
-                {t}
+                {chip}
               </button>
             ))}
           </div>
         )}
-        <label htmlFor="decision-reason" className="text-sm font-medium text-foreground">Reason</label>
+        <label htmlFor="decision-reason" className="text-sm font-medium text-foreground">{t("Reason")}</label>
         <Textarea
           id="decision-reason"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={4}
           maxLength={1000}
-          placeholder="Reason"
+          placeholder={t("Reason")}
           autoFocus
           onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && valid && !busy) onConfirm(reason.trim()) }}
         />
         {error && <p className="text-sm text-destructive-text" role="alert">{error}</p>}
         <DialogFooter>
-          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)} disabled={busy}>{t("Cancel")}</Button>
           <Button
             variant={destructive ? "destructive" : "default"}
             className={destructive ? "h-10" : "h-10 bg-primary text-primary-foreground"}
             disabled={!valid || busy}
             onClick={() => onConfirm(reason.trim())}
           >
-            {busy ? "Saving..." : confirmLabel}
+            {busy ? t("Saving...") : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

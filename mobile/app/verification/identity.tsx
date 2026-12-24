@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react"
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
+import { PageSkeleton } from "@/components/page-skeleton"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { ChevronDown } from "lucide-react-native"
 import { KycDocumentUploadFrame } from "@/components/kyc-document-upload-frame"
 import type { KycPickedDocument } from "@/lib/kyc-document-file"
 import { CountryPicker } from "@/components/country-picker"
 import { FlagIcon } from "@/components/flag-icon"
-import { PrimaryButton } from "@/components/primary-button"
+import { VerificationNav, VerificationProgress, VerificationReview } from "@/components/verification-steps"
 import { Icon } from "@/components/ui/icon"
 import { IconWell, ListGroup, ListRow } from "@/components/ui/list-row"
 import { ScreenScroll } from "@/components/screen"
@@ -41,6 +41,7 @@ export default function IdentityVerificationScreen() {
   const [idType, setIdType] = useState<string | null>(null)
   const [image, setImage] = useState<KycPickedDocument | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [step, setStep] = useState(0)
 
   useEffect(() => {
     void countryService.getAll().then(setCountries)
@@ -88,9 +89,7 @@ export default function IdentityVerificationScreen() {
   if (loading) {
     return (
       <ScreenScroll edges={["left", "right"]}>
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <PageSkeleton variant="form" />
       </ScreenScroll>
     )
   }
@@ -118,55 +117,76 @@ export default function IdentityVerificationScreen() {
         </View>
       ) : null}
 
-      <Text style={styles.label}>{t("verification.labelCountry")}</Text>
-      <Pressable onPress={() => setCountryOpen(true)} style={styles.selectBox}>
-        <View style={styles.selectValue}>
-          {country ? <FlagIcon code={country.code} size={18} /> : null}
+      <VerificationProgress step={step} />
+
+      {step === 0 ? (
+        <>
+        <Text style={styles.label}>{t("verification.labelCountry")}</Text>
+        <Pressable onPress={() => setCountryOpen(true)} style={styles.selectBox}>
+          <View style={styles.selectValue}>
+            {country ? <FlagIcon code={country.code} size={18} /> : null}
+            <Text style={styles.selectText}>
+              {country ? country.name : t("verification.placeholderSelectCountry")}
+            </Text>
+          </View>
+          <Icon name="down" size={18} color={colors.muted} />
+        </Pressable>
+
+        <Text style={styles.label}>{t("verification.labelIdType")}</Text>
+        <Pressable
+          onPress={() => country && setIdTypeOpen(true)}
+          style={[styles.selectBox, !country && styles.selectBoxDisabled]}
+        >
           <Text style={styles.selectText}>
-            {country ? country.name : t("verification.placeholderSelectCountry")}
+            {idType ? getIdTypeLabel(idType) : t("verification.placeholderSelectIdType")}
           </Text>
+          <Icon name="down" size={18} color={colors.muted} />
+        </Pressable>
+        </>
+      ) : null}
+
+      {step === 1 ? (
+        <>
+        {/* Guidance before the first photo, so it is usable the first time. */}
+        <View style={{ marginTop: 20 }}>
+          <ListGroup>
+            {(["corners", "glare", "readable"] as const).map((k) => (
+              <ListRow
+                key={k}
+                leading={<IconWell><Icon name="check" size={16} color={colors.success} /></IconWell>}
+                title={t(`verification.tip_${k}`)}
+                chevron={false}
+              />
+            ))}
+          </ListGroup>
         </View>
-        <ChevronDown size={18} color={colors.muted} />
-      </Pressable>
 
-      <Text style={styles.label}>{t("verification.labelIdType")}</Text>
-      <Pressable
-        onPress={() => country && setIdTypeOpen(true)}
-        style={[styles.selectBox, !country && styles.selectBoxDisabled]}
-      >
-        <Text style={styles.selectText}>
-          {idType ? getIdTypeLabel(idType) : t("verification.placeholderSelectIdType")}
-        </Text>
-        <ChevronDown size={18} color={colors.muted} />
-      </Pressable>
-
-      {/* Guidance before the first photo, so it is usable the first time. */}
-      <View style={{ marginTop: 20 }}>
-        <ListGroup>
-          {(["corners", "glare", "readable"] as const).map((k) => (
-            <ListRow
-              key={k}
-              leading={<IconWell><Icon name="check" size={16} color={colors.success} /></IconWell>}
-              title={t(`verification.tip_${k}`)}
-              chevron={false}
-            />
-          ))}
-        </ListGroup>
-      </View>
-
-      <KycDocumentUploadFrame
-        emptyTitle={t("verification.uploadIdTitle")}
-        value={image}
-        onChange={setImage}
-      />
-
-      <View style={styles.submitWrap}>
-        <PrimaryButton
-          label={submission ? t("verification.updateSubmission") : t("verification.submit")}
-          busy={submitting}
-          onPress={() => void submit()}
+        <KycDocumentUploadFrame
+          emptyTitle={t("verification.uploadIdTitle")}
+          value={image}
+          onChange={setImage}
         />
-      </View>
+        </>
+      ) : null}
+
+      {step === 2 && country && idType && image ? (
+        <VerificationReview
+          file={image}
+          rows={[
+            { title: t("verification.labelCountry"), value: country.name },
+            { title: t("verification.labelIdType"), value: getIdTypeLabel(idType) },
+          ]}
+        />
+      ) : null}
+
+      <VerificationNav
+        step={step}
+        busy={submitting}
+        canContinue={step === 0 ? Boolean(country && idType) : Boolean(image)}
+        submitLabel={submission ? t("verification.updateSubmission") : t("verification.submit")}
+        onStep={setStep}
+        onSubmit={() => void submit()}
+      />
 
       <CountryPicker
         open={countryOpen}
@@ -223,5 +243,4 @@ const styles = StyleSheet.create({
   selectBoxDisabled: { opacity: 0.5 },
   selectValue: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 },
   selectText: { fontSize: typeSize.body, color: colors.text },
-  submitWrap: { marginTop: 28 },
 })

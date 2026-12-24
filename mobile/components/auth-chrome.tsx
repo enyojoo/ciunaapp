@@ -1,8 +1,8 @@
 import { type ReactNode } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View , Platform } from "react-native"
 import { Link, useRouter, type Href } from "expo-router"
 import { prefetchRoute } from "@/lib/prefetch-route"
-import { Eye, EyeOff, HelpCircle } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { BackButton } from "@/components/ui/back-button"
 import { useTranslation } from "react-i18next"
 import Svg, { Path } from "react-native-svg"
@@ -103,10 +103,13 @@ export function SocialAuth({
   onApple: () => void
   disabled?: boolean
 }) {
+  const apple = <AppleSignInButton label={appleLabel} onPress={onApple} disabled={disabled} />
+  const google = <GoogleOutlineButton label={googleLabel} onPress={onGoogle} disabled={disabled} />
   return (
     <View>
-      <AppleSignInButton label={appleLabel} onPress={onApple} disabled={disabled} />
-      <GoogleOutlineButton label={googleLabel} onPress={onGoogle} disabled={disabled} />
+      {/* Google first on Android, Apple first everywhere else (SocialButton). */}
+      {Platform.OS === "android" ? google : apple}
+      {Platform.OS === "android" ? apple : google}
       <OrDivider label={orLabel} />
     </View>
   )
@@ -192,7 +195,7 @@ export function AuthFooter({ prompt, href, action, replace, tight }: { prompt: s
 export function PasswordEye({ show, onToggle }: { show: boolean; onToggle: () => void }) {
   return (
     <Pressable onPress={onToggle} style={styles.eye} accessibilityRole="button" accessibilityLabel={show ? "Hide password" : "Show password"}>
-      {show ? <EyeOff size={18} color={colors.muted} strokeWidth={2} /> : <Eye size={18} color={colors.muted} strokeWidth={2} />}
+      {show ? <Icon name="eyeOff" size={18} color={colors.muted} strokeWidth={2} /> : <Icon name="eye" size={18} color={colors.muted} strokeWidth={2} />}
     </Pressable>
   )
 }

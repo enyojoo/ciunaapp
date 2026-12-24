@@ -166,6 +166,7 @@
   "earnings.payoutTo": "Payout to {method}",
   "earnings.col.orderOrPayout": "Order or payout",
   "earnings.statement.period": "Statement period",
+  "earnings.statement.pdf": "Save as PDF",
   "earnings.statement.orders": "Orders ({count})",
   "earnings.statement.fees": "Ciuna fees",
   "earnings.statement.adjustments": "Refunds and adjustments",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "Amount",
   "earnings.payout.statusCol": "Status",
   "earnings.methods.col.type": "Type",
-  "earnings.item.held": "Held while a customer dispute is open"
+  "earnings.item.held": "Held while a customer dispute is open",
+  "earnings.methods.holder": "Must be in the name of {name}.",
+  "earnings.methods.holder.generic": "Must be in the name of the business owner.",
+  "payoutCode.title": "Confirm the change",
+  "payoutCode.body": "We email a code to the business owner.",
+  "payoutCode.sent": "We sent a code to {email}. It works for 10 minutes.",
+  "payoutCode.label": "Code from the email",
+  "payoutCode.confirm": "Confirm",
+  "payoutCode.resend": "Send a new code",
+  "payoutCode.note": "Changes need a code sent to the owner ({email}).",
+  "errors.CODE_REQUIRED": "Enter the code we emailed.",
+  "errors.CODE_INVALID": "That code is not right.",
+  "errors.CODE_EXPIRED": "That code no longer works. Send a new one.",
+  "errors.CODE_TOO_SOON": "A code was just sent. Wait a minute before asking again.",
+  "errors.CODE_SEND_FAILED": "The code could not be sent. Try again in a few minutes."
 }

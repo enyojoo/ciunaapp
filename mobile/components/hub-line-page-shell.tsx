@@ -12,7 +12,6 @@ import {
 import { Image } from "expo-image"
 import { StatusBar } from "expo-status-bar"
 import { useRouter } from "expo-router"
-import { MapPin } from "lucide-react-native"
 import { Icon } from "@/components/ui/icon"
 import { NavBar } from "@/components/ui/nav-bar"
 import { BackButton } from "@/components/ui/back-button"
@@ -80,7 +79,7 @@ function LineHero({
       ) : null}
       <View style={styles.copy}>
         <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title}>
             {title}
           </Text>
           {verified ? (
@@ -89,14 +88,14 @@ function LineHero({
         </View>
         {loc ? (
           <View style={styles.locRow}>
-            <MapPin size={14} color={colors.muted} strokeWidth={2} />
-            <Text style={styles.loc} numberOfLines={1}>
+            <Icon name="pin" size={14} color={colors.muted} strokeWidth={2} />
+            <Text style={styles.loc}>
               {loc}
             </Text>
           </View>
         ) : null}
         {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={2}>
+          <Text style={styles.subtitle}>
             {subtitle}
           </Text>
         ) : null}
@@ -154,7 +153,7 @@ function StorefrontHero({
           </View>
           <View style={styles.nameBlock}>
             <View style={styles.nameCluster}>
-              <Text style={styles.storeName} numberOfLines={1}>
+              <Text style={styles.storeName}>
                 {title}
               </Text>
               {verified ? (
@@ -163,8 +162,8 @@ function StorefrontHero({
             </View>
             {loc ? (
               <View style={styles.locCluster}>
-                <MapPin size={13} color={colors.muted} strokeWidth={2} />
-                <Text style={styles.storeLoc} numberOfLines={1}>
+                <Icon name="pin" size={13} color={colors.muted} strokeWidth={2} />
+                <Text style={styles.storeLoc}>
                   {loc}
                 </Text>
               </View>
@@ -172,7 +171,7 @@ function StorefrontHero({
           </View>
         </View>
         {subtitle ? (
-          <Text style={styles.storeBio} numberOfLines={4}>
+          <Text style={styles.storeBio}>
             {subtitle}
           </Text>
         ) : null}

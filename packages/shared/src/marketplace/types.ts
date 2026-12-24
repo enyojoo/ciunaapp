@@ -201,6 +201,8 @@ export interface MarketplaceOrder {
   pickup_point_id?: string | null
   pickup_slot_start?: string | null
   pickup_slot_end?: string | null
+  /** Pickup: the store keeps a ready order until then. Absent when the store states no limit. */
+  collectUntil?: string | null
   /** Delivery request: what the seller arranged, once they have. */
   delivery?: DeliveryArrangement | null
   exception_reason?: string | null

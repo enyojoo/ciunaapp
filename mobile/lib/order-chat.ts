@@ -11,6 +11,7 @@ export type ChatMessage = {
   language: string
   createdAt: string
   readAt: string | null
+  photos?: { id: string; url: string }[]
 }
 
 export type ChatThread = { messages: ChatMessage[]; closed: boolean; available: boolean; unavailable?: boolean }

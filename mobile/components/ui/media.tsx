@@ -1,11 +1,20 @@
 import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native"
 import { Image, type ImageContentFit } from "expo-image"
 import { Icon, type IconName } from "@/components/ui/icon"
+import { designColors } from "@ciuna/shared/design"
 import { colors } from "@/lib/theme"
+
+/** The service line's ground and glyph colour for a missing picture. */
+const LINE: Partial<Record<IconName, { bg: string; fg: string }>> = {
+  food: { bg: designColors.lineFood, fg: designColors.lineFoodText },
+  mart: { bg: designColors.lineMart, fg: designColors.lineMartText },
+  send: { bg: designColors.lineSend, fg: designColors.lineSendText },
+  experts: { bg: designColors.lineExperts, fg: designColors.lineExpertsText },
+}
 
 /**
  * Every product, store and banner photo goes through this. It fades the image in, keeps its frame while loading, and
- * when there is no photo draws a warm neutral plate with a category glyph instead of "No image" text.
+ * when there is no photo draws the service line's tinted plate and glyph instead of "No image" text.
  */
 export function Media({
   uri,
@@ -41,8 +50,8 @@ export function Media({
   ]
   if (!src) {
     return (
-      <View style={[frame, styles.plate]} accessibilityLabel={accessibilityLabel} accessibilityRole={accessibilityLabel ? "image" : undefined}>
-        <Icon name={fallback} size={28} color={colors.subtle} />
+      <View style={[frame, styles.plate, LINE[fallback] ? { backgroundColor: LINE[fallback]!.bg } : null]} accessibilityLabel={accessibilityLabel} accessibilityRole={accessibilityLabel ? "image" : undefined}>
+        <Icon name={fallback} size={28} color={LINE[fallback]?.fg ?? colors.subtle} />
       </View>
     )
   }
@@ -52,7 +61,8 @@ export function Media({
         source={{ uri: src }}
         placeholder={blurhash ? { blurhash } : undefined}
         contentFit={contentFit}
-        transition={200}
+        transition={160}
+        cachePolicy="memory-disk"
         style={StyleSheet.absoluteFill}
         accessibilityLabel={accessibilityLabel}
       />

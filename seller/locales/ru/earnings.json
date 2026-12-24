@@ -166,6 +166,7 @@
   "earnings.payoutTo": "Выплата на {method}",
   "earnings.col.orderOrPayout": "Заказ или выплата",
   "earnings.statement.period": "Период выписки",
+  "earnings.statement.pdf": "Сохранить в PDF",
   "earnings.statement.orders": "Заказы ({count})",
   "earnings.statement.fees": "Комиссии Ciuna",
   "earnings.statement.adjustments": "Возвраты и корректировки",
@@ -191,5 +192,19 @@
   "earnings.payout.amount": "Сумма",
   "earnings.payout.statusCol": "Статус",
   "earnings.methods.col.type": "Тип",
-  "earnings.item.held": "Удерживается, пока открыт спор"
+  "earnings.item.held": "Удерживается, пока открыт спор",
+  "earnings.methods.holder": "Получатель должен быть: {name}.",
+  "earnings.methods.holder.generic": "Получатель должен быть владельцем бизнеса.",
+  "payoutCode.title": "Подтвердите изменение",
+  "payoutCode.body": "Мы отправим код владельцу бизнеса на почту.",
+  "payoutCode.sent": "Мы отправили код на {email}. Он действует 10 минут.",
+  "payoutCode.label": "Код из письма",
+  "payoutCode.confirm": "Подтвердить",
+  "payoutCode.resend": "Отправить новый код",
+  "payoutCode.note": "Для изменений нужен код, отправленный владельцу ({email}).",
+  "errors.CODE_REQUIRED": "Введите код из письма.",
+  "errors.CODE_INVALID": "Неверный код.",
+  "errors.CODE_EXPIRED": "Код больше не действует. Отправьте новый.",
+  "errors.CODE_TOO_SOON": "Код только что отправлен. Подождите минуту.",
+  "errors.CODE_SEND_FAILED": "Не удалось отправить код. Повторите через несколько минут."
 }

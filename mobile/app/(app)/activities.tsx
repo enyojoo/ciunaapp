@@ -14,14 +14,7 @@ import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Search,
-  ShoppingBag,
-  Sparkles,
-  UtensilsCrossed,
-} from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { resolveTransactionListLine, transactionListLineIconKind } from "@ciuna/shared"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
@@ -72,11 +65,11 @@ function RowIcon({ tx }: { tx: CombinedTransaction }) {
     tx.marketplace_order?.line,
   )
   const kind = transactionListLineIconKind(line)
-  if (kind === "referral") return <ArrowDownLeft size={18} color={colors.success} />
-  if (kind === "hub_food") return <UtensilsCrossed size={18} color={colors.primary} />
-  if (kind === "experts") return <Sparkles size={18} color={colors.primary} />
-  if (kind === "hub_mart") return <ShoppingBag size={18} color={colors.primary} />
-  return <ArrowUpRight size={18} color={colors.primary} />
+  if (kind === "referral") return <Icon name="arrowIn" size={18} color={colors.success} />
+  if (kind === "hub_food") return <Icon name="food" size={18} color={colors.primary} />
+  if (kind === "experts") return <Icon name="sparkles" size={18} color={colors.primary} />
+  if (kind === "hub_mart") return <Icon name="bag" size={18} color={colors.primary} />
+  return <Icon name="arrowOut" size={18} color={colors.primary} />
 }
 
 const CHIPS: { id: FilterChip; label: string }[] = [

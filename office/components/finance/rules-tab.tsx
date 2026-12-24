@@ -14,21 +14,22 @@ import { FEE_NOT_RETROACTIVE, SERVICE_LINES, fapi, formatDate, formatMoney, json
 import { RecordRow } from "@/components/office/record-row"
 import { RuleDialog } from "./rule-dialog"
 import { SCOPE_LABEL, SCOPE_ORDER, ruleToBody, type RuleRow } from "./fee-types"
+import { t } from "@/lib/i18n"
 
-const lineLabel = (v: string | null) => SERVICE_LINES.find((l) => l.value === v)?.label || v || "-"
+const lineLabel = (v: string | null) => t(SERVICE_LINES.find((l) => l.value === v)?.label || v || "-")
 
 function appliesTo(r: RuleRow): string {
   switch (r.scope) {
-    case "merchant": return r.merchants?.display_name || "Merchant"
-    case "category": return `${lineLabel(r.service_line)} / ${r.category}`
+    case "merchant": return r.merchants?.display_name || t("Merchant")
+    case "category": return `${lineLabel(r.service_line)} / ${t(r.category || "")}`
     case "service_line": return lineLabel(r.service_line)
-    default: return "Everyone"
+    default: return t("Everyone")
   }
 }
 
 function window(r: RuleRow): string {
-  if (!r.starts_at && !r.ends_at) return "Always"
-  return `${r.starts_at ? formatDate(r.starts_at) : "Now"} to ${r.ends_at ? formatDate(r.ends_at) : "no end"}`
+  if (!r.starts_at && !r.ends_at) return t("Always")
+  return t("{from} to {to}", { from: r.starts_at ? formatDate(r.starts_at) : t("Now"), to: r.ends_at ? formatDate(r.ends_at) : t("no end") })
 }
 
 export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
@@ -56,7 +57,7 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
     const res = await fapi(`/api/admin/fee-rules/${deleting.id}`, { method: "DELETE" })
     setBusy(false)
     if (!res.ok) { setDelError(res.error); return }
-    setDeleting(null); onNotice(isPendingApproval(res.data) ? PENDING_TEXT : "Rule deleted."); onChanged()
+    setDeleting(null); onNotice(isPendingApproval(res.data) ? t(PENDING_TEXT) : t("Rule deleted.")); onChanged()
   }
 
   return (
@@ -64,12 +65,12 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           {isPayout
-            ? "Fees taken from a payout. The most specific active rule wins: merchant, then platform. Newest wins ties. "
-            : "Ciuna's commission on item totals (delivery fees are never commissioned). Order of precedence: merchant rule, merchant fee plan, category, service line, platform. Newest wins ties. "}
-          {FEE_NOT_RETROACTIVE}
+            ? t("Fees taken from a payout. The most specific active rule wins: merchant, then platform. Newest wins ties.")
+            : t("Ciuna's commission on item totals (delivery fees are never commissioned). Order of precedence: merchant rule, merchant fee plan, category, service line, platform. Newest wins ties.")}{" "}
+          {t(FEE_NOT_RETROACTIVE)}
         </p>
         <Button className="h-10 bg-primary text-primary-foreground" onClick={() => { setEditing(null); setDialogOpen(true) }}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden />New rule
+          <Plus className="mr-1 h-4 w-4" aria-hidden />{t("New rule")}
         </Button>
       </div>
 
@@ -78,26 +79,26 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-neutral-surface">
               <TableRow>
-                <TableHead className="min-w-40">Applies to</TableHead>
-                <TableHead className="text-right">Percent</TableHead>
-                <TableHead className="text-right">Fixed</TableHead>
-                <TableHead className="text-right">Min</TableHead>
-                <TableHead className="text-right">Max</TableHead>
-                {isPayout && <TableHead className="text-right">Waive above</TableHead>}
-                <TableHead>Dates</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="min-w-40">{t("Applies to")}</TableHead>
+                <TableHead className="text-right">{t("Percent")}</TableHead>
+                <TableHead className="text-right">{t("Fixed")}</TableHead>
+                <TableHead className="text-right">{t("Min")}</TableHead>
+                <TableHead className="text-right">{t("Max")}</TableHead>
+                {isPayout && <TableHead className="text-right">{t("Waive above")}</TableHead>}
+                <TableHead>{t("Dates")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {list.length === 0 && <TableRow className="hover:bg-transparent"><TableCell colSpan={cols} className="p-0"><EmptyState icon={Percent} title="No rules yet" hint="Without a rule, no fee is charged." /></TableCell></TableRow>}
+              {list.length === 0 && <TableRow className="hover:bg-transparent"><TableCell colSpan={cols} className="p-0"><EmptyState icon={Percent} title={t("No rules yet")} hint={t("Without a rule, no fee is charged.")} /></TableCell></TableRow>}
               {SCOPE_ORDER.map((scope) => {
                 const group = list.filter((r) => r.scope === scope)
                 if (!group.length) return null
                 return (
                   <Fragment key={scope}>
                     <TableRow className="bg-neutral-surface hover:bg-neutral-surface">
-                      <TableCell colSpan={cols} className="py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">{SCOPE_LABEL[scope]}</TableCell>
+                      <TableCell colSpan={cols} className="py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t(SCOPE_LABEL[scope]!)}</TableCell>
                     </TableRow>
                     {group.map((r) => {
                       const cur = r.currency || undefined
@@ -115,13 +116,13 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
                           <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{window(r)}</TableCell>
                           <TableCell>
                             <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <Switch checked={r.active} onCheckedChange={(v) => toggle(r, v)} aria-label={`Active: ${appliesTo(r)}`} />
-                              {r.active ? "Active" : "Inactive"}
+                              <Switch checked={r.active} onCheckedChange={(v) => toggle(r, v)} aria-label={t("Active: {target}", { target: appliesTo(r) })} />
+                              {r.active ? t("Active") : t("Inactive")}
                             </label>
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-right">
-                            <Button variant="ghost" size="icon" className="size-10" aria-label={`Edit rule: ${appliesTo(r)}`} onClick={() => { setEditing(r); setDialogOpen(true) }}><Pencil className="h-4 w-4" aria-hidden /></Button>
-                            <Button variant="ghost" size="icon" className="size-10" aria-label={`Delete rule: ${appliesTo(r)}`} onClick={() => { setDelError(null); setDeleting(r) }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
+                            <Button variant="ghost" size="icon" className="size-10" aria-label={t("Edit rule: {target}", { target: appliesTo(r) })} onClick={() => { setEditing(r); setDialogOpen(true) }}><Pencil className="h-4 w-4" aria-hidden /></Button>
+                            <Button variant="ghost" size="icon" className="size-10" aria-label={t("Delete rule: {target}", { target: appliesTo(r) })} onClick={() => { setDelError(null); setDeleting(r) }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
                           </TableCell>
                         </RecordRow>
                       )
@@ -140,15 +141,15 @@ export function RulesTab({ kind, rules, onChanged, onError, onNotice }: {
       <AlertDialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(null) }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this rule?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete this rule?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleting ? `${SCOPE_LABEL[deleting.scope]}: ${appliesTo(deleting)}. ` : ""}Future orders will use the next most specific rule. Orders already accepted keep their fee. To pause a rule instead, switch it off.
+              {deleting ? `${t(SCOPE_LABEL[deleting.scope]!)}: ${appliesTo(deleting)}. ` : ""}{t("Future orders will use the next most specific rule. Orders already accepted keep their fee. To pause a rule instead, switch it off.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ErrorBanner message={delError} />
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={(e) => { e.preventDefault(); remove() }}>{busy ? "Deleting..." : "Delete rule"}</AlertDialogAction>
+            <AlertDialogCancel disabled={busy}>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={(e) => { e.preventDefault(); remove() }}>{busy ? t("Deleting...") : t("Delete rule")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

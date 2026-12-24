@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n"
 import { supabase } from "@/lib/supabase"
 import { HUB_ASSETS_BUCKET } from "@/lib/hub-assets-bucket"
 
@@ -78,10 +79,10 @@ function productContentType(file: File, ext: string): string {
 /** Hub product hero/grid image (JPG, PNG, WebP, SVG). Always uploaded to the hub-assets bucket, not payment QR storage. */
 export async function uploadHubProductImage(file: File): Promise<string> {
   if (!isAllowedProductFile(file)) {
-    throw new Error("Only JPG, PNG, WebP, or SVG files are allowed.")
+    throw new Error(t("Only JPG, PNG, WebP, or SVG files are allowed."))
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Image must be 5MB or less.")
+    throw new Error(t("Image must be 5MB or less."))
   }
   const ext = productExt(file)
   const path = `hub-products/hub_${Date.now()}.${ext}`
@@ -91,10 +92,10 @@ export async function uploadHubProductImage(file: File): Promise<string> {
 /** Hub vendor logo / photo in Office admin (JPG, PNG, WebP, SVG). */
 export async function uploadHubVendorPhoto(file: File): Promise<string> {
   if (!isAllowedProductFile(file)) {
-    throw new Error("Only JPG, PNG, WebP, or SVG files are allowed.")
+    throw new Error(t("Only JPG, PNG, WebP, or SVG files are allowed."))
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Image must be 5MB or less.")
+    throw new Error(t("Image must be 5MB or less."))
   }
   const ext = productExt(file)
   const path = `hub-vendors/vendor_${Date.now()}.${ext}`
@@ -104,10 +105,10 @@ export async function uploadHubVendorPhoto(file: File): Promise<string> {
 /** Expert profile photo in Office admin (JPG, PNG, WebP, SVG). */
 export async function uploadHubExpertPhoto(file: File): Promise<string> {
   if (!isAllowedProductFile(file)) {
-    throw new Error("Only JPG, PNG, WebP, or SVG files are allowed.")
+    throw new Error(t("Only JPG, PNG, WebP, or SVG files are allowed."))
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Image must be 5MB or less.")
+    throw new Error(t("Image must be 5MB or less."))
   }
   const ext = productExt(file)
   const path = `hub-experts/expert_${Date.now()}.${ext}`
@@ -117,10 +118,10 @@ export async function uploadHubExpertPhoto(file: File): Promise<string> {
 /** Hub service line tile icon (JPG, PNG, WebP, SVG). */
 export async function uploadHubServiceLineIcon(file: File): Promise<string> {
   if (!isAllowedHubIconFile(file)) {
-    throw new Error("Only JPG, PNG, WebP, or SVG files are allowed.")
+    throw new Error(t("Only JPG, PNG, WebP, or SVG files are allowed."))
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("File must be 5MB or less.")
+    throw new Error(t("File must be 5MB or less."))
   }
   const ext = hubIconExtension(file)
   const path = `hub-service-lines/line_${Date.now()}.${ext}`

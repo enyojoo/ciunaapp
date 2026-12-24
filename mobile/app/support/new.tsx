@@ -20,17 +20,21 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const TOPICS = ["order", "payment", "transfer", "account", "booking", "other"] as const
 const MAX = 4000
+/** What went wrong with an order. Picking one writes the subject, which the customer can still change. */
+const PROBLEMS = ["not_arrived", "missing_or_wrong", "quality"] as const
 
 export default function NewSupportRequestScreen() {
   const { t } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
-  const params = useLocalSearchParams<{ topic?: string; subject?: string; orderId?: string }>()
+  const params = useLocalSearchParams<{ topic?: string; subject?: string; orderId?: string; transactionId?: string }>()
   const startTopic = (TOPICS as readonly string[]).includes(String(params.topic)) ? (params.topic as (typeof TOPICS)[number]) : "order"
   const [topic, setTopic] = useState<(typeof TOPICS)[number]>(startTopic)
   const [orderId, setOrderId] = useState(/^[0-9a-f-]{36}$/i.test(String(params.orderId || "")) ? String(params.orderId) : "")
+  const transferId = String(params.transactionId || "")
   const [subject, setSubject] = useState(String(params.subject || "").slice(0, 120))
   const [body, setBody] = useState("")
+  const [problem, setProblem] = useState<(typeof PROBLEMS)[number] | "">("")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const photos = useSupportPhotos()
@@ -61,7 +65,7 @@ export default function NewSupportRequestScreen() {
     try {
       const res = await authJson<{ id: string }>("/api/support/requests", {
         method: "POST",
-        body: { topic, subject: subject.trim(), body: body.trim(), orderId: orderId || undefined, attachmentIds: photos.ids.length ? photos.ids : undefined },
+        body: { topic, subject: subject.trim(), body: body.trim(), orderId: orderId || undefined, transactionId: transferId || undefined, attachmentIds: photos.ids.length ? photos.ids : undefined },
       })
       router.replace(`/support/${res.id}` as never)
     } catch (e) {
@@ -74,6 +78,20 @@ export default function NewSupportRequestScreen() {
   return (
     <View style={{ flex: 1 }}>
     <ScreenScroll keyboard edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 120 }}>
+      {transferId ? (
+        <ListGroup title={t("support.req.about", { defaultValue: "About" })}>
+          <ListRow
+            leading={
+              <IconWell>
+                <Icon name="send" size={18} color={colors.neutralText} />
+              </IconWell>
+            }
+            title={t("support.req.aboutTransfer", { id: transferId, defaultValue: "Transfer {{id}}" })}
+            chevron={false}
+            wrap
+          />
+        </ListGroup>
+      ) : null}
       {chosenOrder ? (
         <ListGroup title={t("support.req.about", { defaultValue: "About" })}>
           <ListRow
@@ -94,6 +112,21 @@ export default function NewSupportRequestScreen() {
         value={topic}
         onChange={setTopic}
       />
+
+      {orderId && topic === "order" ? (
+        <>
+          <Text style={styles.label}>{t("support.req.whatHappened", { defaultValue: "What happened?" })}</Text>
+          <FilterChips
+            options={PROBLEMS.map((id) => ({ id, label: t(`support.req.problem_${id}`) }))}
+            value={problem as (typeof PROBLEMS)[number]}
+            onChange={(id) => {
+              setProblem(id)
+              setSubject([t(`support.req.problem_${id}`), String(params.subject || "")].filter(Boolean).join(" · ").slice(0, 120))
+              setError(null)
+            }}
+          />
+        </>
+      ) : null}
 
       {!chosenOrder && orders && orders.length > 0 ? (
         <>

@@ -1,3 +1,4 @@
+import { CurrencyPill } from "@/components/ui/currency-pill"
 import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, type TextInput, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
@@ -16,7 +17,6 @@ import {
   sendAmountForQuotePreview,
 } from "@ciuna/shared"
 import { CurrencyFlag } from "@/components/currency-flag"
-import { InlineSkeleton } from "@/components/inline-skeleton"
 import { SendQuoteNotice } from "@/components/send/send-quote-notice"
 import { SendRateLine } from "@/components/send/send-rate-line"
 import { SheetPicker } from "@/components/sheet-picker"
@@ -74,18 +74,6 @@ function CurrencyPickerButton({
       accessibilityLabel={label}
     >
       {inner}
-    </Pressable>
-  )
-}
-
-/** Currency pill from the design: flag, code, down chevron, 40px, white with a hairline. */
-function CurrencyPill({ code, currencies, enabled, onPress, label }: { code: string; currencies: CurrencyRow[]; enabled: boolean; onPress: () => void; label: string }) {
-  const row = currencies.find((c) => c.code === code)
-  return (
-    <Pressable onPress={enabled ? onPress : undefined} disabled={!enabled} accessibilityRole="button" accessibilityLabel={`${label} ${code}`} style={styles.dPill}>
-      <CurrencyFlag code={code} flagSvg={row?.flag_svg} size={22} />
-      <Text style={styles.dPillCode}>{code}</Text>
-      {enabled ? <DesignIcon name="down" size={16} color={colors.text} /> : null}
     </Pressable>
   )
 }
@@ -353,7 +341,7 @@ export function SendAmountStep({
           </View>
         </View>
 
-        {rateLine ? <SendRateLine>{rateLine}</SendRateLine> : null}
+        {rateLine ? <SendRateLine updating={usesBitbanker && quotePreviewLoading ? t("send.updatingRate", { defaultValue: "Updating rate" }) : undefined}>{rateLine}</SendRateLine> : null}
 
         {limitText ? (
           <View style={styles.limitError} accessibilityRole="alert">
@@ -541,7 +529,7 @@ export function SendAmountStep({
           <Text style={styles.quoteLabel}>{t("send.processingFee", { defaultValue: "Processing Fee" })}</Text>
           {showProcessingFeeSkeleton ? (
             <View style={styles.feeSkeletonSlot}>
-              <InlineSkeleton width={92} height={16} />
+              <Skeleton rounded={7} width={92} height={16} />
             </View>
           ) : (
             <Text style={styles.quoteValue}>{processingFeeDisplay}</Text>
@@ -557,7 +545,7 @@ export function SendAmountStep({
           <Text style={styles.totalLabel}>{t("send.totalToPay")}</Text>
           {showProcessingFeeSkeleton ? (
             <View style={styles.feeSkeletonSlot}>
-              <InlineSkeleton width={100} height={18} />
+              <Skeleton rounded={7} width={100} height={18} />
             </View>
           ) : (
             <Text style={styles.totalValue}>{formatMoney(totalToPay, sendCurrency)}</Text>
@@ -631,8 +619,6 @@ const styles = StyleSheet.create({
     fontFamily: onestFor("700"),
     fontVariant: ["tabular-nums"],
   },
-  dPill: { flexDirection: "row", alignItems: "center", gap: 8, height: 40, paddingLeft: 8, paddingRight: 10, borderRadius: 99, backgroundColor: colors.fill },
-  dPillCode: { fontSize: 15, fontWeight: "normal", color: colors.text, fontFamily: onestFor("700") },
   dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },
   dLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" },

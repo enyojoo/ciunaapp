@@ -1,5 +1,6 @@
 "use client"
 
+import { SavedViews } from "@/components/ui/saved-views"
 import { useState, useEffect, useRef } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
@@ -40,6 +41,8 @@ import { officeDataStore, calculateUserVolume } from "@/lib/office-data-store"
 import { OfficeUsersSkeleton } from "@/components/office-users-skeleton"
 import { Label } from "@/components/ui/label"
 import { useAuth } from "@/lib/auth-context"
+import { intlLocale, t, tn } from "@/lib/i18n"
+import { localCountryName } from "@/lib/country-service"
 
 interface UserData {
   id: string
@@ -82,6 +85,21 @@ interface TransactionData {
   }
 }
 
+interface LimitUsage { currency: string; monthly: number; daily: number | null; used_month: number; used_today: number }
+
+const USER_STATUS_LABEL: Record<string, string> = { active: "Active##user", suspended: "Suspended##user", inactive: "Inactive##user" }
+// Lower case: the pill capitalises them.
+const TX_STATUS_LABEL: Record<string, string> = {
+  pending: "pending##tx",
+  processing: "processing##tx",
+  completed: "completed##tx",
+  deposited: "deposited##tx",
+  failed: "failed##tx",
+  cancelled: "cancelled##tx",
+  rejected: "rejected##tx",
+  refunded: "refunded##tx",
+}
+
 export default function AdminUsersPage() {
   const { data, loading } = useOfficeData()
   const { user } = useAuth()
@@ -103,7 +121,7 @@ export default function AdminUsersPage() {
   const [volume30, setVolume30] = useState<Map<string, any[]> | null>(null)
   const [deletionIds, setDeletionIds] = useState<Set<string>>(new Set())
   const [deletionsOnly, setDeletionsOnly] = useState(false)
-  const [limit, setLimit] = useState<{ currency: string; monthly_amount: number } | null>(null)
+  const [usage, setUsage] = useState<LimitUsage | null>(null)
   const opened = useRef(false)
 
   // completed transactions of the last 30 days, all pages (the shared store only holds the latest 200)
@@ -139,14 +157,21 @@ export default function AdminUsersPage() {
     })
   }, [user?.id])
 
-  // the plan limit is readable by roles that manage settings; plans are not sold yet, so everyone is on Standard (level 1)
   const canSettings = can("settings.manage")
+
+  // the customer's own limit and usage, as the app shows it to them
+  const openUserId = selectedUser?.id
   useEffect(() => {
-    if (!canSettings) return
-    void api<{ limits: { level: number; currency: string; monthly_amount: number }[] }>("/api/admin/send-limits").then((r) => {
-      if (r.ok) setLimit(r.data.limits?.find((l) => Number(l.level) === 1) ?? null)
+    setUsage(null)
+    if (!openUserId) return
+    let stale = false
+    void api<{ limit: LimitUsage | null }>(`/api/admin/users/${openUserId}/limits`).then((r) => {
+      if (!stale && r.ok && typeof r.data.limit?.monthly === "number") setUsage(r.data.limit)
     })
-  }, [canSettings])
+    return () => {
+      stale = true
+    }
+  }, [openUserId])
 
   // /users?user=<id> opens that record (used by links from a transaction)
   useEffect(() => {
@@ -179,14 +204,15 @@ export default function AdminUsersPage() {
   }, [data?.lastUpdated, data?.users?.length, user?.id])
 
   // Format currency using database currencies
-  const formatCurrencyFromDB = (amount: number, currencyCode: string): string => {
+  const formatCurrencyFromDB = (amount: number, currencyCode: string, locale: string = intlLocale()): string => {
     const currency = data?.currencies?.find((c: any) => c.code === currencyCode)
     const symbol = currency?.symbol || currencyCode
-    return `${symbol}${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    return `${symbol}${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
   }
 
   const formatTimestamp = (dateString: string) => {
     const date = new Date(dateString)
+    if (intlLocale() === "ru-RU") return date.toLocaleString(intlLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
     const month = date.toLocaleString("en-US", { month: "short" })
     const day = date.getDate().toString().padStart(2, "0")
     const year = date.getFullYear()
@@ -200,6 +226,12 @@ export default function AdminUsersPage() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
+    if (intlLocale() === "ru-RU") return date.toLocaleDateString(intlLocale(), { day: "2-digit", month: "short", year: "numeric" })
+    return englishDate(date)
+  }
+
+  /** "Nov 07, 2025"; the CSV export stays in English in every language. */
+  const englishDate = (date: Date) => {
     const month = date.toLocaleString("en-US", { month: "short" })
     const day = date.getDate().toString().padStart(2, "0")
     const year = date.getFullYear()
@@ -312,7 +344,7 @@ export default function AdminUsersPage() {
   if (loading && !data) {
     return (
       <OfficeDashboardLayout>
-        <div className="space-y-6" aria-busy="true" aria-label="Loading users">
+        <div className="space-y-6" aria-busy="true" aria-label={t("Loading users")}>
           <div className="space-y-2"><Skeleton className="h-8 w-48" /><Skeleton className="h-4 w-80 max-w-full" /></div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
           <Skeleton className="h-10 w-full" />
@@ -327,10 +359,10 @@ export default function AdminUsersPage() {
     return (
       <OfficeDashboardLayout>
         <div className="space-y-6">
-          <PageHeader title="Users" description="Customer accounts, their verification and their activity." />
+          <PageHeader title={t("Users")} description={t("Customer accounts, their verification and their activity.")} />
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">
-            <span>No data available. Reload the page to try again.</span>
-            <Button size="sm" variant="outline" onClick={() => window.location.reload()}>Retry</Button>
+            <span>{t("No data available. Reload the page to try again.")}</span>
+            <Button size="sm" variant="outline" onClick={() => window.location.reload()}>{t("Retry")}</Button>
           </div>
         </div>
       </OfficeDashboardLayout>
@@ -399,7 +431,7 @@ export default function AdminUsersPage() {
     return (
       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${config.color}`}>
         {config.icon}
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {t(USER_STATUS_LABEL[status] ?? status.charAt(0).toUpperCase() + status.slice(1))}
       </span>
     )
   }
@@ -409,17 +441,17 @@ export default function AdminUsersPage() {
     const status = kycStatus === "approved" ? "verified" : kycStatus === "rejected" ? "rejected" : kycStatus === "under_review" ? "in_review" : "pending"
 
     const statusConfig = {
-      verified: { color: "bg-success-surface text-success-text", text: "Verified" },
-      pending: { color: "bg-warning-surface text-warning-text", text: "Pending" },
-      rejected: { color: "bg-destructive-surface text-destructive-text", text: "Rejected" },
-      in_review: { color: "bg-warning-surface text-warning-text", text: "In review" },
+      verified: { color: "bg-success-surface text-success-text", text: "Verified##user" },
+      pending: { color: "bg-warning-surface text-warning-text", text: "Pending##verification" },
+      rejected: { color: "bg-destructive-surface text-destructive-text", text: "Rejected##verification" },
+      in_review: { color: "bg-warning-surface text-warning-text", text: "In review##verification" },
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
 
     return (
       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${config.color}`}>
-        {config.text}
+        {t(config.text)}
       </span>
     )
   }
@@ -449,7 +481,7 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user status:", err)
-      setActionError(err instanceof Error ? err.message : "Could not update the account. Try again.")
+      setActionError(err instanceof Error ? err.message : t("Could not update the account. Try again."))
     }
   }
 
@@ -471,7 +503,7 @@ export default function AdminUsersPage() {
       }
     } catch (err) {
       console.error("Error updating user verification:", err)
-      setActionError(err instanceof Error ? err.message : "Could not update the verification. Try again.")
+      setActionError(err instanceof Error ? err.message : t("Could not update the verification. Try again."))
     }
   }
 
@@ -482,7 +514,7 @@ export default function AdminUsersPage() {
       setSelectedUsers([])
     } catch (err) {
       console.error("Error bulk updating user status:", err)
-      setActionError(err instanceof Error ? err.message : "Could not update the selected accounts. Try again.")
+      setActionError(err instanceof Error ? err.message : t("Could not update the selected accounts. Try again."))
     }
   }
 
@@ -496,8 +528,8 @@ export default function AdminUsersPage() {
           u.phone || "",
           u.status,
           u.email_confirmed_at ? "verified" : "unverified",
-          formatDate(u.created_at),
-          formatCurrencyFromDB(u.totalVolume, u.base_currency),
+          englishDate(new Date(u.created_at)),
+          formatCurrencyFromDB(u.totalVolume, u.base_currency, "en-US"),
         ].join(","),
       ),
     ].join("\n")
@@ -552,14 +584,6 @@ export default function AdminUsersPage() {
   const txStatusClass = (status: string) =>
     status === "completed" ? "bg-success-surface text-success-text" : status === "processing" ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text"
 
-  // same rule as the database's send_usage: Send transfers in the limit's currency since the Moscow month began
-  const msk = new Date(Date.now() + 3 * 3600_000)
-  const monthStart = Date.UTC(msk.getUTCFullYear(), msk.getUTCMonth(), 1) - 3 * 3600_000
-  const used = limit
-    ? userTransactions
-        .filter((t) => t.transaction_source === "send" && t.send_currency === limit.currency && new Date(t.created_at).getTime() >= monthStart && !["failed", "cancelled", "rejected", "refunded"].includes(t.status))
-        .reduce((sum, t) => sum + (Number(t.send_amount) || 0), 0)
-    : 0
   const openCount = userTransactions.filter((t) => !["completed", "deposited", "failed", "cancelled", "rejected", "refunded"].includes(t.status)).length
   const shownName = shownUser ? `${shownUser.first_name ?? ""} ${shownUser.last_name ?? ""}`.trim() : ""
   const shownStats = usersWithStats.find((u: any) => u.id === shownUser?.id)
@@ -568,62 +592,67 @@ export default function AdminUsersPage() {
     <OfficeDashboardLayout>
       <div className="space-y-4">
         <PageHeader
-          title="Users"
+          title={t("Users")}
           actions={
             <Button onClick={handleExport} variant="outline">
               <Download aria-hidden />
-              Export users
+              {t("Export users")}
             </Button>
           }
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Chips
-            label="Quick filters"
+            label={t("Quick filters")}
             value={chip}
             onChange={pickChip}
             items={[
-              { value: "all", label: "All" },
-              { value: "verified", label: "Verified" },
-              { value: "unverified", label: "Unverified" },
-              { value: "blocked", label: "Blocked" },
-              { value: "deletions", label: "Deletion requests" },
+              { value: "all", label: t("All") },
+              { value: "verified", label: t("Verified##users") },
+              { value: "unverified", label: t("Unverified##users") },
+              { value: "blocked", label: t("Blocked##users") },
+              { value: "deletions", label: t("Deletion requests") },
             ]}
           />
           <div className="flex w-full flex-wrap items-center gap-2">
             <div className="relative min-w-0 flex-1 basis-56">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Label htmlFor="users-search" className="sr-only">Search</Label>
-              <Input id="users-search" placeholder="Name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
+              <Label htmlFor="users-search" className="sr-only">{t("Search")}</Label>
+              <Input id="users-search" placeholder={t("Name or email")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-10 pl-9" />
             </div>
+            <SavedViews
+              name="users"
+              current={{ searchTerm, statusFilter, verificationFilter }}
+              onApply={(v) => { setSearchTerm(v.searchTerm); setStatusFilter(v.statusFilter); setVerificationFilter(v.verificationFilter); setDeletionsOnly(false) }}
+            />
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger id="users-status" aria-label="Status" className="h-10 w-40">
-                <SelectValue placeholder="All statuses" />
+              <SelectTrigger id="users-status" aria-label={t("Status")} className="h-10 w-40">
+                <SelectValue placeholder={t("All statuses")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="all">{t("All statuses")}</SelectItem>
+                <SelectItem value="active">{t("Active##user")}</SelectItem>
+                <SelectItem value="suspended">{t("Suspended##user")}</SelectItem>
+                <SelectItem value="inactive">{t("Inactive##user")}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={verificationFilter} onValueChange={setVerificationFilter}>
-              <SelectTrigger id="users-verification" aria-label="Verification" className="h-10 w-44">
-                <SelectValue placeholder="All verification" />
+              <SelectTrigger id="users-verification" aria-label={t("Verification")} className="h-10 w-56">
+                <SelectValue placeholder={t("All verification")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All verification</SelectItem>
-                <SelectItem value="verified">Verified</SelectItem>
-                <SelectItem value="not_verified">Not verified</SelectItem>
-                <SelectItem value="in_review">In review</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-                <SelectItem value="unverified">Not started</SelectItem>
+                <SelectItem value="all">{t("All verification")}</SelectItem>
+                <SelectItem value="verified">{t("Verified##user")}</SelectItem>
+                <SelectItem value="not_verified">{t("Not verified##user")}</SelectItem>
+                <SelectItem value="in_review">{t("In review##verification")}</SelectItem>
+                <SelectItem value="pending">{t("Pending##verification")}</SelectItem>
+                <SelectItem value="rejected">{t("Rejected##verification")}</SelectItem>
+                <SelectItem value="unverified">{t("Not started")}</SelectItem>
               </SelectContent>
             </Select>
             {filtersActive && (
               <Button variant="ghost" className="h-10" onClick={clearFilters}>
-                <X aria-hidden />Clear
+                <X aria-hidden />{t("Clear")}
               </Button>
             )}
           </div>
@@ -635,34 +664,34 @@ export default function AdminUsersPage() {
         <Card className="gap-0 overflow-hidden py-0">
           {canManage && selectedUsers.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2" role="status">
-              <span className="text-sm text-foreground">{selectedUsers.length} selected</span>
+              <span className="text-sm text-foreground">{t("{n} selected", { n: selectedUsers.length })}</span>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={() => handleBulkStatusUpdate("active")}>
-                  Activate
+                  {t("Activate")}
                 </Button>
                 <Button variant="outline" className="text-destructive-text hover:text-destructive-text" onClick={() => handleBulkStatusUpdate("suspended")}>
-                  Suspend
+                  {t("Suspend")}
                 </Button>
-                <Button variant="ghost" onClick={() => setSelectedUsers([])}>Clear selection</Button>
+                <Button variant="ghost" onClick={() => setSelectedUsers([])}>{t("Clear selection")}</Button>
               </div>
             </div>
           )}
-          <Table>
+          <Table columns="users">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12">
                   <Checkbox
-                    aria-label="Select all users"
+                    aria-label={t("Select all users")}
                     checked={allSelected ? true : someSelected ? "indeterminate" : false}
                     onCheckedChange={(c) => handleSelectAll(c === true)}
                   />
                 </TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>KYC</TableHead>
-                <TableHead className="text-right">Volume 30d</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
+                <TableHead>{t("User")}</TableHead>
+                <TableHead>{t("Country")}</TableHead>
+                <TableHead>{t("KYC")}</TableHead>
+                <TableHead className="text-right">{t("Volume 30d")}</TableHead>
+                <TableHead>{t("Joined")}</TableHead>
+                <TableHead className="w-24 text-right"><span className="sr-only">{t("Actions")}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -670,21 +699,21 @@ export default function AdminUsersPage() {
                 <RecordRow key={user.id} data-state={selectedUsers.includes(user.id) ? "selected" : undefined} onOpen={() => handleUserSelect(user)}>
                   <TableCell>
                     <Checkbox
-                      aria-label={`Select ${user.first_name} ${user.last_name}`}
+                      aria-label={t("Select {name}", { name: `${user.first_name} ${user.last_name}` })}
                       checked={selectedUsers.includes(user.id)}
                       onCheckedChange={(checked) => handleSelectUser(user.id, checked === true)}
                     />
                   </TableCell>
                   <TableCell className="max-w-[18rem]">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-medium" title={`${user.first_name} ${user.last_name}`}>
+                      <span className="min-w-0 break-words font-medium" title={`${user.first_name} ${user.last_name}`}>
                         {user.first_name} {user.last_name}
                       </span>
                       {user.status !== "active" ? getStatusBadge(user.status) : null}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground" title={user.email}>{user.email}</div>
+                    <div className="min-w-0 break-words text-xs text-muted-foreground" title={user.email}>{user.email}</div>
                   </TableCell>
-                  <TableCell><Country code={user.country_code} name={countryName(user.country_code)} /></TableCell>
+                  <TableCell><Country code={user.country_code} name={localCountryName(user.country_code, countryName(user.country_code))} /></TableCell>
                   <TableCell>{getVerificationBadge(user)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{volumeOf(user)}</TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(user.created_at)}</TableCell>
@@ -692,16 +721,16 @@ export default function AdminUsersPage() {
                     <div className="flex items-center justify-end gap-2">
                       {canManage ? <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="icon" aria-label={`More actions for ${user.first_name} ${user.last_name}`}>
+                          <Button variant="outline" size="icon" aria-label={t("More actions for {name}", { name: `${user.first_name} ${user.last_name}` })}>
                             <MoreHorizontal aria-hidden />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleStatusUpdate(user.id, "active")}>
-                            Activate account
+                            {t("Activate account")}
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive-text focus:text-destructive-text" onClick={() => handleStatusUpdate(user.id, "suspended")}>
-                            Suspend account
+                            {t("Suspend account")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu> : null}
@@ -714,9 +743,9 @@ export default function AdminUsersPage() {
                   <TableCell colSpan={7}>
                     <EmptyState
                       icon={Users}
-                      title={usersWithStats.length === 0 ? "No users yet" : "No users match"}
-                      hint={usersWithStats.length === 0 ? "Customers appear here once they sign up." : "Change or clear the filters to see more."}
-                      action={filtersActive ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
+                      title={usersWithStats.length === 0 ? t("No users yet") : t("No users match")}
+                      hint={usersWithStats.length === 0 ? t("Customers appear here once they sign up.") : t("Change or clear the filters to see more.")}
+                      action={filtersActive ? <Button variant="outline" onClick={clearFilters}>{t("Clear filters")}</Button> : undefined}
                     />
                   </TableCell>
                 </TableRow>
@@ -726,9 +755,14 @@ export default function AdminUsersPage() {
           {filteredUsers.length > 0 && (
             <div className="border-t px-4 py-3 text-sm text-muted-foreground tabular-nums">
               {filteredUsers.length === usersWithStats.length
-                ? `${usersWithStats.length} ${usersWithStats.length === 1 ? "user" : "users"}`
-                : `${filteredUsers.length} of ${usersWithStats.length} users`}
-              {` · ${registrationStats.activeUsers} active · ${registrationStats.verifiedUsers} ID verified · ${registrationStats.newThisWeek} new this week`}
+                ? tn(usersWithStats.length, "{n} user", "{n} users", { n: usersWithStats.length })
+                : t("{shown} of {total} users", { shown: filteredUsers.length, total: usersWithStats.length })}
+              {[
+                "",
+                t("{n} active", { n: registrationStats.activeUsers }),
+                t("{n} ID verified", { n: registrationStats.verifiedUsers }),
+                t("{n} new this week", { n: registrationStats.newThisWeek }),
+              ].join(" · ")}
             </div>
           )}
         </Card>
@@ -755,20 +789,21 @@ export default function AdminUsersPage() {
 
               <div>
                 <Rows>
-                  {limit ? <Row label="Monthly limit" meta="Standard plan">{formatCurrencyFromDB(Number(limit.monthly_amount), limit.currency)}</Row> : null}
-                  <Row label="Open transactions">{txLoading ? "—" : openCount}</Row>
-                  <Row label="Transactions" meta="Completed">{shownStats?.totalTransactions ?? shownUser.totalTransactions}</Row>
-                  <Row label="Total volume">{formatCurrencyFromDB(shownStats?.totalVolume ?? shownUser.totalVolume, shownUser.base_currency)}</Row>
-                  <Row label="Country"><Country code={shownUser.country_code} name={countryName(shownUser.country_code)} /></Row>
-                  <Row label="Base currency">{shownUser.base_currency}</Row>
-                  <Row label="Registered">{formatDate(shownUser.created_at)}</Row>
-                  {shownUser.last_login ? <Row label="Last login">{formatTimestamp(shownUser.last_login)}</Row> : null}
+                  {usage ? <Row label={t("Monthly limit")} meta={t("Standard plan")}>{formatCurrencyFromDB(usage.monthly, usage.currency)}</Row> : null}
+                  {usage?.daily ? <Row label={t("Daily limit")} meta={t("Used today {amount}", { amount: formatCurrencyFromDB(usage.used_today, usage.currency) })}>{formatCurrencyFromDB(usage.daily, usage.currency)}</Row> : null}
+                  <Row label={t("Open transactions")}>{txLoading ? "—" : openCount}</Row>
+                  <Row label={t("Transactions")} meta={t("Completed##transactions")}>{shownStats?.totalTransactions ?? shownUser.totalTransactions}</Row>
+                  <Row label={t("Total volume")}>{formatCurrencyFromDB(shownStats?.totalVolume ?? shownUser.totalVolume, shownUser.base_currency)}</Row>
+                  <Row label={t("Country")}><Country code={shownUser.country_code} name={localCountryName(shownUser.country_code, countryName(shownUser.country_code))} /></Row>
+                  <Row label={t("Base currency")}>{shownUser.base_currency}</Row>
+                  <Row label={t("Registered")}>{formatDate(shownUser.created_at)}</Row>
+                  {shownUser.last_login ? <Row label={t("Last login")}>{formatTimestamp(shownUser.last_login)}</Row> : null}
                 </Rows>
-                {limit && !txLoading ? (
+                {usage ? (
                   <div className="mt-2 space-y-1.5">
-                    <p className="text-[13px] text-muted-foreground">Used this month {formatCurrencyFromDB(used, limit.currency)}</p>
-                    <div role="meter" aria-label="Monthly limit used" aria-valuemin={0} aria-valuemax={Number(limit.monthly_amount)} aria-valuenow={used} className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full bg-ink" style={{ width: `${Math.min(100, (used / Math.max(1, Number(limit.monthly_amount))) * 100)}%` }} />
+                    <p className="text-[13px] text-muted-foreground">{t("Used this month {amount}", { amount: formatCurrencyFromDB(usage.used_month, usage.currency) })}</p>
+                    <div role="meter" aria-label={t("Monthly limit used")} aria-valuemin={0} aria-valuemax={usage.monthly} aria-valuenow={usage.used_month} className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full bg-ink" style={{ width: `${Math.min(100, (usage.used_month / Math.max(1, usage.monthly)) * 100)}%` }} />
                     </div>
                   </div>
                 ) : null}
@@ -777,24 +812,24 @@ export default function AdminUsersPage() {
               {detailsOpen && <EmailChanges userId={shownUser.id} />}
 
               <div className="divide-y">
-                <ActionRow icon={ShieldCheck} label="Identity and address checks" href="/compliance" />
-                {canSettings ? <ActionRow icon={Gauge} label="Send limits" meta="One limit per plan, for all customers" href="/limits" /> : null}
-                {canManage ? <ActionRow icon={Lock} danger label="Suspend account" disabled={shownUser.status === "suspended"} onClick={() => handleStatusUpdate(shownUser.id, "suspended")} /> : null}
-                {canManage ? <ActionRow icon={CheckCircle} label="Activate account" disabled={shownUser.status === "active"} onClick={() => handleStatusUpdate(shownUser.id, "active")} /> : null}
-                {deletionIds.has(shownUser.id) ? <ActionRow icon={UserX} danger label="Process deletion request" href="/deletions" /> : null}
+                <ActionRow icon={ShieldCheck} label={t("Identity and address checks")} href="/compliance" />
+                {canSettings ? <ActionRow icon={Gauge} label={t("Send limits")} meta={t("One limit per plan, for all customers")} href="/limits" /> : null}
+                {canManage ? <ActionRow icon={Lock} danger label={t("Suspend account")} disabled={shownUser.status === "suspended"} onClick={() => handleStatusUpdate(shownUser.id, "suspended")} /> : null}
+                {canManage ? <ActionRow icon={CheckCircle} label={t("Activate account")} disabled={shownUser.status === "active"} onClick={() => handleStatusUpdate(shownUser.id, "active")} /> : null}
+                {deletionIds.has(shownUser.id) ? <ActionRow icon={UserX} danger label={t("Process deletion request")} href="/deletions" /> : null}
               </div>
 
               <section className="space-y-2">
-                <GroupTitle>Recent transactions</GroupTitle>
+                <GroupTitle>{t("Recent transactions")}</GroupTitle>
                 <div className="overflow-x-auto rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Transaction ID</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Currency pair</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>{t("Transaction ID")}</TableHead>
+                        <TableHead>{t("Date")}</TableHead>
+                        <TableHead>{t("Currency pair")}</TableHead>
+                        <TableHead className="text-right">{t("Amount")}</TableHead>
+                        <TableHead>{t("Status")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -817,7 +852,7 @@ export default function AdminUsersPage() {
                           </TableCell>
                           <TableCell>
                             <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${txStatusClass(transaction.status)}`}>
-                              {transaction.status}
+                              {t(TX_STATUS_LABEL[transaction.status] ?? transaction.status)}
                             </span>
                           </TableCell>
                         </TableRow>
@@ -830,7 +865,7 @@ export default function AdminUsersPage() {
                       {!txLoading && userTransactions.length === 0 && (
                         <TableRow className="hover:bg-transparent">
                           <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">
-                            No transactions yet
+                            {t("No transactions yet")}
                           </TableCell>
                         </TableRow>
                       )}

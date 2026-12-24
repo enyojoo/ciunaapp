@@ -1,6 +1,7 @@
+import { Media } from "@/components/ui/media"
 import { useEffect, useMemo } from "react"
 import { shortDay } from "@/lib/store-hours"
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -13,6 +14,7 @@ import { LoadError } from "@/components/load-error"
 import { AppText } from "@/components/ui/app-text"
 import { Button } from "@/components/ui/button"
 import { DesignIcon } from "@/components/ui/icon"
+import { Stepper } from "@/components/ui/stepper"
 import { IconButton } from "@/components/ui/icon-button"
 import { useToast } from "@/components/toast-provider"
 import { prefetchYooKassaWidgetScript } from "@/components/yookassa-checkout-widget"
@@ -121,11 +123,11 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
   const sheetHead = (
     <View style={styles.head}>
       <View style={styles.headText}>
-        <AppText variant="headline" numberOfLines={1}>
+        <AppText variant="headline">
           {t("hub.cart.title", { defaultValue: "Cart" })}
         </AppText>
         {cart?.vendor?.name ? (
-          <AppText variant="meta" tone="muted" numberOfLines={1}>
+          <AppText variant="meta" tone="muted">
             {cart.vendor.name}
           </AppText>
         ) : null}
@@ -196,7 +198,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
         {unavailableItems.map((item) => (
           <View key={item.id} style={[styles.line, styles.lineOff]}>
             <View style={styles.lineBody}>
-              <AppText variant="bodyStrong" tone="muted" numberOfLines={2} style={styles.strike}>
+              <AppText variant="bodyStrong" tone="muted" style={styles.strike}>
                 {item.product?.title || ""}
               </AppText>
               <AppText variant="meta" tone="muted">{t("hub.cart.unavailable", { defaultValue: "No longer available" })}</AppText>
@@ -211,25 +213,13 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
             <SwipeRow key={item.id} rounded={radius.card} actions={[{ label: t("hub.cart.removeShort", { defaultValue: "Remove" }), icon: "trash", onPress: () => onRemove(item.id) }]}>
               <View style={styles.line}>
                 {/* The desktop panel is narrow: the name and price need the room more than the picture does. */}
-                {panel ? null : <View style={styles.thumb}>{product.image_url ? <Image source={{ uri: product.image_url }} style={styles.thumbImg} resizeMode="cover" /> : null}</View>}
+                {panel ? null : <Media uri={product.image_url} width={56} height={56} rounded={12} />}
                 <View style={styles.lineBody}>
-                  <AppText variant="bodyStrong" numberOfLines={2}>{product.title}</AppText>
-                  {item.options?.length ? <AppText variant="meta" tone="muted" numberOfLines={2}>{optionsLabel(item.options)}</AppText> : null}
+                  <AppText variant="bodyStrong">{product.title}</AppText>
+                  {item.options?.length ? <AppText variant="meta" tone="muted">{optionsLabel(item.options)}</AppText> : null}
                   <AppText variant="meta" tone="muted" numeric>{formatMoney(unitPrice, product.fixed_currency)}</AppText>
                   <View style={styles.stepper}>
-                    <Pressable
-                      onPress={() => (item.quantity <= 1 ? onRemove(item.id) : onQuantityChange(item.id, item.quantity - 1))}
-                      hitSlop={6}
-                      style={styles.stepBtn}
-                      accessibilityRole="button"
-                      accessibilityLabel={item.quantity <= 1 ? t("hub.cart.remove", { defaultValue: "Remove item" }) : t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
-                    >
-                      <DesignIcon name={item.quantity <= 1 ? "x" : "minus"} size={14} color={colors.text} />
-                    </Pressable>
-                    <AppText variant="bodyStrong" numeric style={styles.stepValue}>{item.quantity}</AppText>
-                    <Pressable onPress={() => onQuantityChange(item.id, item.quantity + 1)} hitSlop={6} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}>
-                      <DesignIcon name="plus" size={14} color={colors.text} />
-                    </Pressable>
+                    <Stepper small value={item.quantity} onChange={(q) => onQuantityChange(item.id, q)} onRemove={() => onRemove(item.id)} />
                   </View>
                 </View>
                 <AppText variant="bodyStrong" numeric numberOfLines={1} style={{ flexShrink: 0 }}>{formatMoney(unitPrice * item.quantity, product.fixed_currency)}</AppText>
@@ -286,12 +276,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, backgroundColor: colors.surface },
   lineOff: { opacity: 0.8 },
   strike: { textDecorationLine: "line-through" },
-  thumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: colors.paper, overflow: "hidden" },
-  thumbImg: { width: "100%", height: "100%" },
   lineBody: { flex: 1, minWidth: 0, gap: 2 },
-  stepper: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", marginTop: 6, backgroundColor: colors.fill, borderRadius: radius.pill, padding: 2 },
-  stepBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
-  stepValue: { minWidth: 26, textAlign: "center" },
+  stepper: { marginTop: 6 },
   subtotal: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   center: { textAlign: "center" },
   warn: { color: colors.warningText },

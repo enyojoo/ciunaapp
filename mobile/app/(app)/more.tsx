@@ -76,7 +76,7 @@ export default function AccountScreen() {
   }
 
   return (
-    <ScreenScroll contentStyle={styles.content}>
+    <ScreenScroll contentStyle={styles.content} collapsingTitle={t("nav.account", { defaultValue: "Account" })}>
       <AppText variant="largeTitle" accessibilityRole="header" style={styles.title}>
         {t("nav.account", { defaultValue: "Account" })}
       </AppText>
@@ -86,11 +86,11 @@ export default function AccountScreen() {
         <PressableScale prefetch="/profile" onPress={() => router.push("/profile")} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={name} style={styles.identityTap}>
           <Avatar name={name} size={56} uri={profile?.avatar_url} />
           <View style={styles.identityBody}>
-            <AppText variant="title" numberOfLines={1}>
+            <AppText variant="title">
               {name}
             </AppText>
             {profile?.email ? (
-              <AppText variant="meta" tone="muted" numberOfLines={1}>
+              <AppText variant="meta" tone="muted">
                 {profile.email}
               </AppText>
             ) : null}

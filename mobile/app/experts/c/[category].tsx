@@ -1,3 +1,4 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo } from "react"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
@@ -41,7 +42,7 @@ export default function ExpertCategoryScreen() {
         <View style={styles.bandIcon}>
           <Icon name={cat.icon} size={22} color={cat.fg} />
         </View>
-        <Text style={[styles.bandText, { color: cat.fg }]} numberOfLines={2}>
+        <Text style={[styles.bandText, { color: cat.fg }]}>
           {[
             experts.length > 0 ? t("experts.cat.expertCount", { count: experts.length }) : null,
             services.length > 0 ? t("experts.discover.serviceCount", { count: services.length }) : null,
@@ -53,7 +54,7 @@ export default function ExpertCategoryScreen() {
 
       {loading || experts.length > 0 ? (
         <View style={styles.block}>
-          <Text style={styles.heading}>{t("experts.cat.whoCanHelp", { defaultValue: "Who can help" })}</Text>
+          <SectionHeader title={t("experts.cat.whoCanHelp", { defaultValue: "Who can help" })} style={styles.sectionGap} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.strip}>
             {loading ? Array.from({ length: 2 }).map((_, i) => <ExpertFeaturedSkeleton key={i} />) : experts.map((ex) => <ExpertFeaturedChip key={ex.id} expert={ex} />)}
           </ScrollView>
@@ -61,7 +62,7 @@ export default function ExpertCategoryScreen() {
       ) : null}
 
       <View style={styles.block}>
-        <Text style={styles.heading}>{t("experts.cat.whatToBook", { defaultValue: "What you can book" })}</Text>
+        <SectionHeader title={t("experts.cat.whatToBook", { defaultValue: "What you can book" })} style={styles.sectionGap} />
         {loading ? (
           <CatalogGrid style={styles.grid}>
             <ExpertServiceSkeleton />
@@ -70,7 +71,7 @@ export default function ExpertCategoryScreen() {
         ) : services.length === 0 && servicesError && !servicesData ? (
           <LoadError onRetry={() => void revalidateServices()} />
         ) : services.length === 0 ? (
-          <EmptyState title={t("experts.cat.empty", { defaultValue: "Nothing to book here yet." })} body={t("experts.cat.emptyBody", { defaultValue: "We're adding experts. Check back soon or ask support for help." })} />
+          <EmptyState glyph="expert" title={t("experts.cat.empty", { defaultValue: "Nothing to book here yet." })} body={t("experts.cat.emptyBody", { defaultValue: "We're adding experts. Check back soon or ask support for help." })} />
         ) : (
           <CatalogGrid style={styles.grid}>
             {services.map((s) => (
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   bandText: { flex: 1, fontSize: typeSize.meta, fontWeight: "700" },
   bleed: { marginHorizontal: -20 },
   block: { marginBottom: 28, gap: 12 },
-  heading: { fontSize: typeSize.headline, lineHeight: 25, fontWeight: "700", color: colors.text },
+  sectionGap: { marginBottom: 0 },
   strip: { gap: 12, paddingHorizontal: 20, paddingVertical: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
 })

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native"
-import { BadgeCheck } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { PrimaryButton } from "./primary-button"
 import { colors, radius, type as typeSize } from "@/lib/theme"
@@ -23,7 +23,7 @@ export function VerifiedBadge({ size = 14, label, kind = "vendor", tier, explain
   // The label sits on a wrapper: native screen readers ignore labels on the SVG itself.
   const icon = (
     <View accessible accessibilityRole="image" accessibilityLabel={text}>
-      <BadgeCheck size={size} color={colors.success} strokeWidth={2.2} />
+      <Icon name="verified" size={size} color={colors.success} strokeWidth={2.2} />
     </View>
   )
   if (!explain) return icon

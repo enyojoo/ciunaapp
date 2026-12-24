@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase"
 import { MerchantError } from "@/lib/merchant/errors"
+import { isMissingSchemaError } from "@/lib/safe-select"
 import { attachmentsByMessage } from "@/lib/support-attachments"
 
 export const SUPPORT_TOPICS = ["order", "payment", "transfer", "account", "booking", "other"] as const
@@ -22,14 +23,16 @@ export function validateBody(raw: unknown): string {
   return text
 }
 
-export function validateNewRequest(input: any): { topic: SupportTopic; subject: string; orderId: string | null; body: string } {
+export function validateNewRequest(input: any): { topic: SupportTopic; subject: string; orderId: string | null; transactionRef?: string; body: string } {
   const topic = String(input?.topic || "")
   if (!(SUPPORT_TOPICS as readonly string[]).includes(topic)) throw new MerchantError("SUPPORT_TOPIC_INVALID", 400)
   const subject = typeof input?.subject === "string" ? input.subject.trim() : ""
   if ([...subject].length < 3 || [...subject].length > 120) throw new MerchantError("SUPPORT_SUBJECT_INVALID", 400)
   const orderId = input?.orderId ? String(input.orderId) : null
   if (orderId && !UUID.test(orderId)) throw new MerchantError("SUPPORT_ORDER_NOT_FOUND", 404)
-  return { topic: topic as SupportTopic, subject, orderId, body: validateBody(input?.body) }
+  const ref = typeof input?.transactionId === "string" ? input.transactionId.trim() : ""
+  const transfer = /^[A-Za-z0-9_-]{4,64}$/.test(ref) ? { transactionRef: ref } : {}
+  return { topic: topic as SupportTopic, subject, orderId, ...transfer, body: validateBody(input?.body) }
 }
 
 /** Turns a database exception from the support functions into a clean API error. */
@@ -55,7 +58,23 @@ export async function listForUser(userId: string, status?: string | null) {
 export async function createRequest(userId: string, input: ReturnType<typeof validateNewRequest>) {
   const { data, error } = await db().rpc("support_create", { p_user: userId, p_topic: input.topic, p_subject: input.subject, p_order: input.orderId, p_body: input.body })
   if (error) mapSupportError(error)
-  return String(data)
+  const id = String(data)
+  if (input.transactionRef) await attachTransfer(userId, id, input.transactionRef)
+  return id
+}
+
+/** Records the customer's own transfer on the request. Before customer-screens.sql has run the subject still carries its ID. */
+async function attachTransfer(userId: string, requestId: string, ref: string) {
+  const { data } = await db().from("transactions").select("transaction_id").eq("user_id", userId).eq("transaction_id", ref).maybeSingle()
+  if (!data) return
+  const { error } = await db().from("support_requests").update({ transaction_ref: ref }).eq("id", requestId)
+  if (error && !isMissingSchemaError(error)) console.error("support transfer attach", error.message)
+}
+
+/** The attached transfer ID, or null (also before the column exists). */
+export async function transferRef(requestId: string): Promise<string | null> {
+  const { data, error } = await db().from("support_requests").select("transaction_ref").eq("id", requestId).maybeSingle()
+  return error ? null : ((data as { transaction_ref?: string | null } | null)?.transaction_ref ?? null)
 }
 
 /** The customer's own request with its messages. Anything else looks like "not found". */
@@ -67,7 +86,7 @@ export async function threadForUser(userId: string, id: string) {
   const { data: messages, error: mErr } = await db().from("support_messages").select("id,sender_kind,body,created_at").eq("request_id", id).order("id", { ascending: true }).limit(500)
   if (mErr) mapSupportError(mErr)
   const photos = await attachmentsByMessage(id)
-  return { request, messages: (messages || []).map((m: any) => ({ ...m, attachments: photos[Number(m.id)] || [] })) }
+  return { request: { ...request, transaction_ref: await transferRef(id) }, messages: (messages || []).map((m: any) => ({ ...m, attachments: photos[Number(m.id)] || [] })) }
 }
 
 export async function sendReply(kind: "customer" | "agent", requestId: string, senderId: string, body: string) {

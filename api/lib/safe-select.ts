@@ -38,6 +38,9 @@ export const NEW_COLUMNS = [
   "main_category",
   // 20261020100000_store_communities.sql
   "communities",
+  // supabase/deploy/profile-fields.sql
+  "cuisine",
+  "intro_video_url",
   // 20261117100000_pickup_and_delivery_requests.sql
   "delivery_requests_enabled",
 ] as const

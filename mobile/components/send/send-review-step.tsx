@@ -3,7 +3,7 @@ import { maskAccount } from "@/lib/mask-account"
 import { useTranslation } from "react-i18next"
 import { formatExchangeRateDisplay } from "@ciuna/shared"
 import { CurrencyFlag } from "@/components/currency-flag"
-import { InlineSkeleton } from "@/components/inline-skeleton"
+import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/lib/money"
 import type { CurrencyRow, RecipientRow } from "@/lib/types"
 import type { Quote } from "@/lib/fx"
@@ -68,7 +68,7 @@ export function SendReviewStep({
         <View style={styles.row}>
           <Text style={styles.label}>{t("send.processingFee", { defaultValue: "Processing Fee" })}</Text>
           {processingFeePending ? (
-            <InlineSkeleton width={88} height={16} />
+            <Skeleton rounded={7} width={88} height={16} />
           ) : (
             <Text style={styles.value}>
               {processingFeeAmount > 0 ? formatMoney(processingFeeAmount, sendCurrency) : t("send.free")}

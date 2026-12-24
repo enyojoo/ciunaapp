@@ -203,5 +203,9 @@
   "orders.toast.out_for_delivery": "La commande {id} est en livraison",
   "orders.outForDelivery": "En livraison",
   "pickup.col.point": "Point de retrait",
-  "pickup.col.hours": "Horaires"
+  "pickup.col.hours": "Horaires",
+  "pickup.hold.label": "Garder les commandes prêtes",
+  "pickup.hold.hint": "Le client voit la date limite de retrait.",
+  "pickup.hold.none": "Sans limite indiquée",
+  "pickup.hold.days": "Jours : {n}"
 }

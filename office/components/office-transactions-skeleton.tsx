@@ -1,10 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { t } from "@/lib/i18n"
 
 export function OfficeTransactionsSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading transactions">
+    <div className="space-y-6" aria-busy="true" aria-label={t("Loading transactions")}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

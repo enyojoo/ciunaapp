@@ -20,8 +20,8 @@ export function SearchEntryField({ line, embedded }: { line?: "food" | "mart" | 
   return (
     <View style={embedded ? styles.embedded : styles.wrap}>
       <Pressable onPress={() => router.push(searchHref(line))} accessibilityRole="search" accessibilityLabel={label} style={styles.field}>
-        <Search size={18} color={colors.muted} strokeWidth={2.2} />
-        <Text style={styles.text} numberOfLines={1}>
+        <Icon name="search" size={18} color={colors.muted} strokeWidth={2.2} />
+        <Text style={styles.text}>
           {label}
         </Text>
       </Pressable>

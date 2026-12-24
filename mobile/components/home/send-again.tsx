@@ -61,7 +61,7 @@ export function SendAgainRail({ recipients, corridor }: { recipients: RecipientR
               style={styles.person}
             >
               <Avatar name={r.full_name} size={56} />
-              <AppText variant="meta" numberOfLines={2} style={styles.name}>
+              <AppText variant="meta" style={styles.name}>
                 {r.full_name.trim()}
               </AppText>
             </PressableScale>

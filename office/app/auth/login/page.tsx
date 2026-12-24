@@ -13,6 +13,10 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { supabase } from "@/lib/supabase"
 import { officeFetch } from "@/lib/api-client"
+import { t } from "@/lib/i18n"
+import { CodeForm } from "@/components/auth/code-form"
+import { loadAdminMe } from "@/lib/permissions"
+import { needsCode, verifiedFactorId, verifyCode } from "@/lib/two-step"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -20,14 +24,46 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const router = useRouter()
-  const { user, isAdmin, loading } = useAuth()
+  const { user, isAdmin, loading, signOut } = useAuth()
+  /** Set when the password was right and the account has an authenticator. */
+  const [factorId, setFactorId] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (loading) return
-    if (user && isAdmin) {
-      router.replace("/dashboard")
-    }
+    if (loading || !user || !isAdmin) return
+    let live = true
+    void (async () => {
+      if (!(await needsCode())) {
+        if (live) router.replace("/dashboard")
+        return
+      }
+      const id = await verifiedFactorId().catch(() => null)
+      if (!live) return
+      if (id) setFactorId(id)
+      else setError(t("Could not check two-step sign-in. Reload the page."))
+    })()
+    return () => { live = false }
   }, [user, isAdmin, loading, router])
+
+  const submitCode = async (code: string) => {
+    if (!factorId) return
+    setIsLoading(true)
+    setCodeError(null)
+    const ok = await verifyCode(factorId, code)
+    if (!ok) {
+      setIsLoading(false)
+      return setCodeError(t("That code did not work. Check the newest code in your app."))
+    }
+    await loadAdminMe(true)
+    router.replace("/dashboard")
+  }
+
+  const startOver = async () => {
+    await signOut()
+    setFactorId(null)
+    setCodeError(null)
+    setPassword("")
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -48,7 +84,7 @@ export default function LoginPage() {
         const lockBody = (await statusRes.json()) as { locked?: boolean; remainingMinutes?: number }
         if (lockBody.locked) {
           const mins = lockBody.remainingMinutes ?? 0
-          setError(`Account is temporarily locked. Please try again in ${mins} minutes.`)
+          setError(t("Account is temporarily locked. Please try again in {mins} minutes.", { mins }))
           return
         }
       }
@@ -64,28 +100,26 @@ export default function LoginPage() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || "Login failed")
+        throw new Error(data.error || t("Login failed"))
       }
 
       if (!data.success) {
-        throw new Error("Login failed")
+        throw new Error(t("Login failed"))
       }
 
       if (data.session) {
         const { error: sessionError } = await supabase.auth.setSession(data.session)
         if (sessionError) {
           console.error("Session set error:", sessionError)
-          throw new Error("Failed to set session")
+          throw new Error(t("Failed to set session"))
         }
       } else {
-        throw new Error("No session returned")
+        throw new Error(t("No session returned"))
       }
 
-      setTimeout(() => {
-        router.push("/dashboard")
-      }, 500)
+      // The effect above goes on to the dashboard, or asks for the code first.
     } catch (err: any) {
-      setError(err.message || "Login failed")
+      setError(err.message || t("Login failed"))
     } finally {
       setIsLoading(false)
     }
@@ -95,10 +129,16 @@ export default function LoginPage() {
     <Card className="w-full gap-3 py-5">
       <CardHeader className="gap-2">
         <BrandLogo size="lg" className="h-7" />
-        <h1 className="sr-only">Sign in to Office</h1>
-        <CardDescription>Staff sign-in</CardDescription>
+        <h1 className="sr-only">{t("Sign in to Office")}</h1>
+        <CardDescription>{t("Staff sign-in")}</CardDescription>
       </CardHeader>
       <CardContent>
+        {factorId ? (
+          <div className="space-y-3">
+            <CodeForm submitLabel={t("Verify and sign in")} error={codeError} busy={isLoading} onSubmit={(c) => void submitCode(c)} />
+            <Button variant="ghost" className="w-full" onClick={() => void startOver()}>{t("Use a different account")}</Button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
           {error && (
             <Alert variant="destructive" role="alert" className="border-0 bg-destructive-surface text-destructive-text">
@@ -107,7 +147,7 @@ export default function LoginPage() {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="email">Work email</Label>
+            <Label htmlFor="email">{t("Work email")}</Label>
             <Input
               id="email"
               type="email"
@@ -123,7 +163,7 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("Password")}</Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input
@@ -131,7 +171,7 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder={t("Enter your password")}
               className="h-12 pl-10"
               required
               disabled={isLoading}
@@ -142,9 +182,10 @@ export default function LoginPage() {
 
           <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {isLoading ? "Signing in…" : "Sign in"}
+            {isLoading ? t("Signing in…") : t("Sign in")}
           </Button>
         </form>
+        )}
       </CardContent>
     </Card>
   )

@@ -3,11 +3,11 @@ import { Highlighted } from "@/components/highlight"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { hubMarketplaceVendorPath } from "@/lib/hub"
 import { StyleSheet, Text, View } from "react-native"
-import { Image } from "expo-image"
-import { MapPin, Star } from "lucide-react-native"
+import { Star } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { VerifiedBadge } from "@/components/verified-badge"
-import { LinearGradient } from "expo-linear-gradient"
-import { tileArtFor } from "@/components/tile"
+import { Avatar } from "@/components/avatar"
+import { Media } from "@/components/ui/media"
 import { useTranslation } from "react-i18next"
 import { storeOpenLine } from "@/lib/store-hours"
 import { formatCardPrice } from "@/lib/money"
@@ -79,7 +79,7 @@ function StoreFace({
   showLocation?: boolean
 }) {
   const { t, i18n } = useTranslation("app")
-  const art = tileArtFor(vendor.service_line_slug || "food")
+  const coverLine = vendor.service_line_slug === "mart" ? "mart" : "food"
   const loc = (vendor.location || "").trim()
   const count = Number(vendor.rating_count ?? 0)
   const avg = Number(vendor.rating_avg ?? 0)
@@ -114,16 +114,12 @@ function StoreFace({
     return (
       <View style={styles.dCard}>
         <View style={styles.dMedia}>
-          {vendor.cover_url ? (
-            <Image source={{ uri: vendor.cover_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
-          ) : (
-            <LinearGradient colors={[art.from, art.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          )}
+          <Media uri={vendor.cover_url} fallback={coverLine} style={StyleSheet.absoluteFill} />
           {closed ? <View style={styles.closedShade} pointerEvents="none" /> : null}
           {closed ? (
             <View style={styles.closedChipWrap}>
               <View style={styles.closedChip}>
-                <Text style={styles.closedText} numberOfLines={1}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+                <Text style={styles.closedText}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
               </View>
             </View>
           ) : eta ? (
@@ -132,16 +128,12 @@ function StoreFace({
             </View>
           ) : null}
         <View style={styles.dLogo}>
-          {vendor.photo_url ? (
-            <Image source={{ uri: vendor.photo_url }} style={styles.logo} contentFit="cover" />
-          ) : (
-            <Text style={styles.logoInitial}>{(vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
-          )}
+          <Avatar name={vendor.name} uri={vendor.photo_url} size={38} square />
         </View>
         </View>
         <View style={styles.dBody}>
           <View style={styles.nameRow}>
-            <Highlighted style={styles.dName} numberOfLines={1} ellipsizeMode="tail" text={vendor.name} />
+            <Highlighted style={styles.dName} text={vendor.name} />
             {vendor.is_verified ? <VerifiedBadge size={14} label={vendor.verification_tier === 2 ? undefined : verifiedLabel} tier={vendor.verification_tier} /> : null}
           </View>
           {rated ? (
@@ -151,7 +143,7 @@ function StoreFace({
             </View>
           ) : null}
           {fulfil ? (
-            <Text style={styles.rating} numberOfLines={2}>
+            <Text style={styles.rating}>
               {fulfil}
             </Text>
           ) : null}
@@ -163,17 +155,13 @@ function StoreFace({
     <View style={[styles.card, compact ? styles.cardRail : styles.cardGrid]}>
       {/* Cover: the line's art, the design's stand-in until stores upload covers. */}
       <View style={[styles.cover, compact ? styles.coverRail : styles.coverGrid]}>
-        {vendor.cover_url ? (
-          <Image source={{ uri: vendor.cover_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
-        ) : (
-          <LinearGradient colors={[art.from, art.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        )}
+        <Media uri={vendor.cover_url} fallback={coverLine} style={StyleSheet.absoluteFill} />
         {closed ? (
           <>
             <View style={styles.closedShade} pointerEvents="none" />
             <View style={styles.closedChipWrap}>
               <View style={styles.closedChip}>
-                <Text style={styles.closedText} numberOfLines={1}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+                <Text style={styles.closedText}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
               </View>
             </View>
           </>
@@ -181,19 +169,15 @@ function StoreFace({
       </View>
       {/* Logo: round, white ring, overlapping the cover. */}
       <View style={styles.logoWrap}>
-        {vendor.photo_url ? (
-          <Image source={{ uri: vendor.photo_url }} style={styles.logo} contentFit="cover" />
-        ) : (
-          <Text style={styles.logoInitial}>{(vendor.name.trim().charAt(0) || "?").toUpperCase()}</Text>
-        )}
+        <Avatar name={vendor.name} uri={vendor.photo_url} size={38} square />
       </View>
       <View style={styles.caption}>
         <View style={styles.nameRow}>
-          <Highlighted style={styles.name} numberOfLines={1} ellipsizeMode="tail" text={vendor.name} />
+          <Highlighted style={styles.name} text={vendor.name} />
           {vendor.is_verified ? <VerifiedBadge size={14} label={vendor.verification_tier === 2 ? undefined : verifiedLabel} tier={vendor.verification_tier} /> : null}
         </View>
         {/* What they sell, in the store's own words, so the card answers "is this for me" before the tap. */}
-        <Text style={styles.bio} numberOfLines={2}>
+        <Text style={styles.bio}>
           {bio || " "}
         </Text>
         <View style={styles.meta}>
@@ -204,15 +188,15 @@ function StoreFace({
             </View>
           ) : null}
           {fulfil ? (
-            <Text style={styles.rating} numberOfLines={1}>
+            <Text style={styles.rating}>
               {fulfil}
             </Text>
           ) : null}
         </View>
         {showLocation && loc ? (
           <View style={styles.locRow}>
-            <MapPin size={12} color={colors.muted} strokeWidth={2} />
-            <Text style={styles.loc} numberOfLines={1} ellipsizeMode="tail">
+            <Icon name="pin" size={12} color={colors.muted} strokeWidth={2} />
+            <Text style={styles.loc}>
               {loc}
             </Text>
           </View>
@@ -256,7 +240,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 14,
     borderWidth: 3,
     borderColor: colors.surface,
     backgroundColor: colors.paper,
@@ -264,8 +248,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  logo: { width: "100%", height: "100%" },
-  logoInitial: { fontSize: typeSize.headline, fontWeight: "700", color: colors.primaryText },
   caption: { paddingHorizontal: 12, paddingTop: 6, gap: 2 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4, minWidth: 0 },
   name: { flexShrink: 1, minWidth: 0, fontSize: typeSize.label, fontWeight: "700", color: colors.text },

@@ -7,6 +7,7 @@ import { supabase } from "./supabase"
 import { officeFetch } from "./api-client"
 import { officeWrite } from "./office-write"
 import { formatCurrency as formatMoney, roundMoney } from "@/utils/currency"
+import { t, tn } from "@/lib/i18n"
 
 interface AdminData {
   users: any[]
@@ -627,13 +628,16 @@ class OfficeDataStore {
     return transactions.map((tx) => {
       const amount = this.formatCurrency(this.totalToPaidSendAmount(tx), tx.send_currency || "")
 
+      const message = () => this.getActivityMessage(tx)
+      const time = this.getRelativeTime(tx.created_at)
+      // getters: the text follows the language chosen when it is shown, not when the data was loaded
       return {
         id: tx.id || tx.transaction_id,
         type: this.getActivityType(tx.status),
-        message: this.getActivityMessage(tx),
+        get message() { return message() },
         user: tx.user ? `${tx.user.first_name} ${tx.user.last_name}` : undefined,
         amount,
-        time: this.getRelativeTime(tx.created_at),
+        get time() { return time() },
         status: this.getActivityStatus(tx.status),
       }
     })
@@ -794,25 +798,25 @@ class OfficeDataStore {
   }
 
   private getActivityMessage(transaction: any) {
-    const title = this.getActivityServiceTitle(transaction)
+    const title = t(this.getActivityServiceTitle(transaction))
     const s = String(transaction.status || "").toLowerCase()
     switch (s) {
       case "completed":
       case "deposited":
-        return `${title} Completed`
+        return t("{title} Completed", { title })
       case "failed":
-        return `${title} Failed`
+        return t("{title} Failed", { title })
       case "cancelled":
-        return `${title} Cancelled`
+        return t("{title} Cancelled", { title })
       case "processing":
       case "converting":
       case "converted":
-        return `${title} Processing`
+        return t("{title} Processing", { title })
       case "pending":
       case "confirmed":
-        return `${title} Created`
+        return t("{title} Created", { title })
       default:
-        return `${title} is being processed`
+        return t("{title} is being processed", { title })
     }
   }
 
@@ -838,15 +842,21 @@ class OfficeDataStore {
     }
   }
 
-  private getRelativeTime(dateString: string) {
+  private getRelativeTime(dateString: string): () => string {
     const date = new Date(dateString)
     const now = new Date()
     const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
 
-    if (diffInMinutes < 1) return "Just now"
-    if (diffInMinutes < 60) return `${diffInMinutes} minutes ago`
-    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)} hours ago`
-    return `${Math.floor(diffInMinutes / 1440)} days ago`
+    return () => {
+      if (diffInMinutes < 1) return t("Just now")
+      if (diffInMinutes < 60) return tn(diffInMinutes, "{n} minutes ago", "{n} minutes ago", { n: diffInMinutes })
+      if (diffInMinutes < 1440) {
+        const hours = Math.floor(diffInMinutes / 60)
+        return tn(hours, "{n} hours ago", "{n} hours ago", { n: hours })
+      }
+      const days = Math.floor(diffInMinutes / 1440)
+      return tn(days, "{n} days ago", "{n} days ago", { n: days })
+    }
   }
 
   private formatCurrency(amount: number, currency = "NGN") {
@@ -1121,7 +1131,7 @@ class OfficeDataStore {
     })
     const result = await response.json().catch(() => ({}))
     if (!response.ok) {
-      throw new Error(result?.error || "Failed to save settlement")
+      throw new Error(result?.error || t("Failed to save settlement"))
     }
     return result
   }
@@ -1138,7 +1148,7 @@ class OfficeDataStore {
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok) {
-        throw new Error(result?.error || "Failed to update transaction")
+        throw new Error(result?.error || t("Failed to update transaction"))
       }
 
       // Update local data after successful update

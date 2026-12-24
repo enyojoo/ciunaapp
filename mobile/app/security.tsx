@@ -14,9 +14,11 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { colors, radius, type as typeSize, ui } from "@/lib/theme"
 
+type Device = { id: string; device: string | null; current: boolean; lastSeenAt: string }
+
 /** App lock settings: the optional PIN (on or off, change) and Face ID or fingerprint unlock. */
 export default function SecurityScreen() {
-  const { t } = useTranslation("app")
+  const { t, i18n } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
   const [pinOn, setPinOn] = useState(false)
@@ -26,6 +28,20 @@ export default function SecurityScreen() {
   const [confirmOthers, setConfirmOthers] = useState(false)
   const [othersBusy, setOthersBusy] = useState(false)
   const { showError, showSuccess } = useToast()
+  // Empty until the server has the device list; the sign-out-everywhere-else row works either way.
+  const [devices, setDevices] = useState<Device[]>([])
+  const [signOutOne, setSignOutOne] = useState<Device | null>(null)
+
+  const loadDevices = () =>
+    void authJson<{ sessions?: Device[] }>("/api/account/sessions")
+      .then((r) => setDevices(r.sessions || []))
+      .catch(() => undefined)
+
+  const deviceTitle = (d: Device) => d.device || t("security.unknownDevice", { defaultValue: "Unknown device" })
+  const deviceSeen = (d: Device) =>
+    d.current
+      ? t("security.thisDevice", { defaultValue: "This device" })
+      : t("security.lastActive", { date: new Date(d.lastSeenAt).toLocaleDateString(i18n.language, { day: "numeric", month: "short" }), defaultValue: "Last active {{date}}" })
 
   const load = async () => {
     if (!user) return
@@ -35,9 +51,13 @@ export default function SecurityScreen() {
   }
   useEffect(() => {
     void load()
+    loadDevices()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the signed-in user changes
   }, [user?.id])
-  useFocusRevalidate(() => void load())
+  useFocusRevalidate(() => {
+    void load()
+    loadDevices()
+  })
 
   const togglePin = (on: boolean) => {
     if (on) router.push("/pin-setup?mode=create" as never)
@@ -80,6 +100,18 @@ export default function SecurityScreen() {
         ) : null}
       </ListGroup>
       <ListGroup title={t("security.devicesTitle", { defaultValue: "Devices" })}>
+        {devices.map((d) => (
+          <ListRow
+            key={d.id}
+            leading={<RowIcon name="account" />}
+            title={deviceTitle(d)}
+            subtitle={deviceSeen(d)}
+            wrap
+            chevron={false}
+            trailing={d.current ? undefined : <Text style={styles.link}>{t("security.signOutOne", { defaultValue: "Sign out" })}</Text>}
+            onPress={d.current ? undefined : () => setSignOutOne(d)}
+          />
+        ))}
         <ListRow
           leading={<RowIcon name="account" />}
           title={t("security.signOutOthers", { defaultValue: "Sign out of other devices" })}
@@ -88,6 +120,23 @@ export default function SecurityScreen() {
           onPress={() => setConfirmOthers(true)}
         />
       </ListGroup>
+      <ConfirmDialog
+        open={Boolean(signOutOne)}
+        title={t("security.signOutOneTitle", { device: signOutOne ? deviceTitle(signOutOne) : "", defaultValue: "Sign out {{device}}?" })}
+        description={t("security.signOutOneBody", { defaultValue: "It will need to sign in again. This can take up to an hour." })}
+        confirmLabel={t("security.signOutOne", { defaultValue: "Sign out" })}
+        cancelLabel={t("security.keep")}
+        destructive
+        onCancel={() => setSignOutOne(null)}
+        onConfirm={() => {
+          const id = signOutOne?.id
+          setSignOutOne(null)
+          if (!id) return
+          authJson(`/api/account/sessions/${id}`, { method: "DELETE" })
+            .then(loadDevices)
+            .catch(() => showError(t("errors.generic", { defaultValue: "Something went wrong. Please try again." })))
+        }}
+      />
       <ConfirmDialog
         open={confirmOthers}
         title={t("security.signOutOthersTitle", { defaultValue: "Sign out of other devices?" })}
@@ -99,7 +148,10 @@ export default function SecurityScreen() {
         onConfirm={() => {
           setOthersBusy(true)
           authJson("/api/auth/sign-out-others", { method: "POST", body: {} })
-            .then(() => showSuccess(t("security.signedOutOthers", { defaultValue: "Other devices are signed out." })))
+            .then(() => {
+              showSuccess(t("security.signedOutOthers", { defaultValue: "Other devices are signed out." }))
+              loadDevices()
+            })
             .catch(() => showError(t("errors.generic", { defaultValue: "Something went wrong. Please try again." })))
             .finally(() => {
               setOthersBusy(false)

@@ -129,7 +129,7 @@ export function ActivityPhone({
         </AppText>
         <View style={styles.statusLine}>
           {unread(tx) ? <View style={styles.dot} /> : null}
-          <AppText variant="meta" style={{ color: TONE_COLOR[tone] }} numberOfLines={1}>
+          <AppText variant="meta" style={{ color: TONE_COLOR[tone] }}>
             {statusLabel(t, effectiveStatus(tx))}
           </AppText>
         </View>
@@ -150,10 +150,12 @@ export function ActivityPhone({
     return `${kind} · ${formatDateTimeLine(tx.created_at, locale)}`
   }
 
+  const [collapsed, setCollapsed] = useState(false)
+
   return (
     <View style={styles.root}>
-      <View style={styles.head}>
-        <AppText variant="largeTitle" style={styles.title} accessibilityRole="header">
+      <View style={[styles.head, collapsed && styles.headCollapsed]}>
+        <AppText variant={collapsed ? "headline" : "largeTitle"} style={styles.title} accessibilityRole="header">
           {t("transactions.title", { defaultValue: "Activity" })}
         </AppText>
         <IconButton label={t("activity.search", { defaultValue: "Search" })} onPress={toggleSearch} size={40}>
@@ -183,6 +185,12 @@ export function ActivityPhone({
         contentContainerStyle={[styles.listContent, { paddingBottom: bottomPadding }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
+        // The large title shrinks once the list moves. Two thresholds, so the height change cannot make it flicker.
+        onScroll={(e) => {
+          const y = e.nativeEvent.contentOffset.y
+          setCollapsed((cur) => (cur ? y > 4 : y > 40))
+        }}
+        scrollEventThrottle={16}
       >
         {loading && total === 0 ? (
           <ListGroup>
@@ -199,10 +207,10 @@ export function ActivityPhone({
           </AppText>
         ) : null}
         {!loading && !error && total === 0 ? (
-          <EmptyState title={t("transactions.empty", { defaultValue: "No orders found" })} body={t("transactions.emptyHint", { defaultValue: "Start by sending your first transfer" })} />
+          <EmptyState art="orders" title={t("transactions.empty", { defaultValue: "No orders found" })} body={t("transactions.emptyHint", { defaultValue: "Start by sending your first transfer" })} />
         ) : null}
         {!loading && total > 0 && shown === 0 ? (
-          <EmptyState title={t("transactions.noSearchResults", { defaultValue: "No orders match your search" })} body={t("transactions.adjustSearch", { defaultValue: "Try adjusting your search terms" })} />
+          <EmptyState art="search" title={t("transactions.noSearchResults", { defaultValue: "No orders match your search" })} body={t("transactions.adjustSearch", { defaultValue: "Try adjusting your search terms" })} />
         ) : null}
 
         {needs.length > 0 ? (
@@ -212,7 +220,7 @@ export function ActivityPhone({
                 <PressableScale onPress={() => onOpen(tx)} scaleTo={0.99} accessibilityRole="button" style={styles.needTap}>
                   <DesignIcon name="clock" size={20} color={colors.primaryText} />
                   <View style={styles.needMain}>
-                    <AppText variant="bodyStrong" numberOfLines={1}>
+                    <AppText variant="bodyStrong">
                       {t("activity.pay", { name: payName(tx, t as never), defaultValue: "Pay {{name}}" })}
                     </AppText>
                     {tx.payment_expires_at ? <Expires iso={tx.payment_expires_at} /> : <AppText variant="meta" tone="muted" numeric>{formatMoney(tx.total_amount ?? tx.send_amount, tx.send_currency)}</AppText>}
@@ -249,6 +257,7 @@ export function ActivityPhone({
 }
 
 const styles = StyleSheet.create({
+  headCollapsed: { paddingTop: 0, paddingBottom: 0 },
   root: { flex: 1 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 8 },
   title: { color: colors.text },

@@ -107,6 +107,23 @@ export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
     } else if (key === "headline") {
       assert(merchant.type === "expert", "HEADLINE_EXPERTS_ONLY")
       v = String(v ?? "").trim().slice(0, 80) || null
+    } else if (key === "name_translations") {
+      assert(v && typeof v === "object" && !Array.isArray(v), "DISPLAY_NAME_INVALID")
+      const clean: Record<string, string> = {}
+      for (const [lang, text] of Object.entries(v)) {
+        const name = String(text || "").trim()
+        if (!(SUPPORTED_LANGUAGES as readonly string[]).includes(lang) || !name) continue
+        assert(name.length >= 2 && name.length <= 80, "DISPLAY_NAME_INVALID")
+        clean[lang] = name
+      }
+      v = clean
+    } else if (key === "cuisine") {
+      assert(merchant.type === "store", "CUISINE_STORES_ONLY")
+      v = String(v ?? "").trim().slice(0, 60) || null
+    } else if (key === "intro_video_url") {
+      assert(merchant.type === "expert", "VIDEO_EXPERTS_ONLY")
+      v = String(v ?? "").trim().slice(0, 300) || null
+      assert(!v || /^https:\/\/[^\s]+$/.test(v), "URL_INVALID")
     } else if (key === "time_zone") {
       assert(isValidTimeZone(v), "TIME_ZONE_INVALID")
     } else if (key === "default_currency") {
@@ -173,20 +190,22 @@ export async function syncStorefrontFields(merchant: MerchantRow) {
   if (merchant.type === "store") {
     const { error } = await db()
       .from("hub_vendors")
-      .update({ name: merchant.display_name, photo_url: merchant.logo_url, short_bio: desc, translations: { description: merchant.description || {} }, updated_at: new Date().toISOString() })
+      .update({ name: merchant.display_name, photo_url: merchant.logo_url, short_bio: desc, translations: { description: merchant.description || {}, name: merchant.name_translations || {} }, updated_at: new Date().toISOString() })
       .eq("merchant_id", merchant.id)
     check(error)
+    if (merchant.cuisine !== undefined) await mirrorOptional("hub_vendors", merchant.id, { cuisine: merchant.cuisine })
     await mirrorOptional("hub_vendors", merchant.id, { cover_url: merchant.cover_url, time_zone: merchant.time_zone, communities: merchant.communities ?? [] })
     // Checkout reads these as "This store arranges delivery in <cities>". Skipped until seller-where-you-serve.sql has run.
     if (merchant.service_cities) await mirrorOptional("hub_vendors", merchant.id, { delivery_request_cities: merchant.service_cities })
   } else {
     const { error } = await db()
       .from("expert_profiles")
-      .update({ display_name: merchant.display_name, image_url: merchant.logo_url, bio: desc, translations: { description: merchant.description || {} }, updated_at: new Date().toISOString() })
+      .update({ display_name: merchant.display_name, image_url: merchant.logo_url, bio: desc, translations: { description: merchant.description || {}, name: merchant.name_translations || {} }, updated_at: new Date().toISOString() })
       .eq("merchant_id", merchant.id)
     check(error)
     await mirrorOptional("expert_profiles", merchant.id, { languages: merchant.languages, time_zone: merchant.time_zone })
     if (merchant.service_cities) await mirrorOptional("expert_profiles", merchant.id, { city: merchant.service_cities[0] ?? null })
+    if (merchant.intro_video_url !== undefined) await mirrorOptional("expert_profiles", merchant.id, { intro_video_url: merchant.intro_video_url })
     if (merchant.headline !== undefined) await mirrorOptional("expert_profiles", merchant.id, { headline: merchant.headline })
   }
 }

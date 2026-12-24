@@ -104,6 +104,10 @@ export function FulfilmentSection() {
 
   const hasPickup = (points ?? []).some((p) => p.active)
   const hasZone = zones.some((z) => z.active && z.city.trim() && z.district.trim())
+  // Own delivery zones and a delivery minimum are a later phase. Stores that already have them keep the controls,
+  // so nothing that affects their checkout is left without a way to change it.
+  const usesZones = (q.data?.zones.length ?? 0) > 0
+  const usesMinimum = q.data?.minOrder != null
   const touch = () => setDirty(true)
   const upd = (i: number, patch: Partial<Zone>) => { setZones((z) => z.map((x, j) => (j === i ? { ...x, ...patch } : x))); touch() }
   const key = (z: Zone) => `${z.city.trim().toLowerCase()}|${z.district.trim().toLowerCase()}`
@@ -204,6 +208,7 @@ export function FulfilmentSection() {
             </CardBody>
           </Card>
 
+          {usesMinimum ? (
           <Card>
             <CardHeader title={t("catalog.fulfilment.minOrder")} description={t("catalog.fulfilment.minOrderHint")} />
             <CardBody>
@@ -217,7 +222,9 @@ export function FulfilmentSection() {
               </div>
             </CardBody>
           </Card>
+          ) : null}
 
+          {usesZones ? (
           <Card>
             <button type="button" aria-expanded={ownOpen} aria-controls="own-delivery" onClick={() => setOwnOpen((v) => !v)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-5">
               <span className="min-w-0 flex-1"><span className="block text-base font-semibold text-ink">{t("dr.own.title")}</span><span className="block text-sm text-muted">{t("dr.own.help")}</span></span>
@@ -263,6 +270,7 @@ export function FulfilmentSection() {
             </CardBody>
             </div>
           </Card>
+          ) : null}
 
           <Card>
             <CardHeader title={t("catalog.fulfilment.unlocks")} />
@@ -270,7 +278,7 @@ export function FulfilmentSection() {
               <ul className="space-y-3">
                 {[
                   { ok: hasPickup, label: t("catalog.fulfilment.unlock.pickup"), help: t("catalog.fulfilment.unlock.pickupHelp") },
-                  { ok: hasZone || deliveryRequests, label: t("catalog.fulfilment.unlock.delivery"), help: t("catalog.fulfilment.unlock.deliveryHelp") },
+                  { ok: hasZone || deliveryRequests, label: t(usesZones ? "catalog.fulfilment.unlock.delivery" : "dr.title"), help: t(usesZones ? "catalog.fulfilment.unlock.deliveryHelp" : "dr.help") },
                   { ok: true, label: t("catalog.fulfilment.unlock.digital"), help: t("catalog.fulfilment.unlock.digitalHelp") },
                 ].map((u) => (
                   <li key={u.label} className="flex items-start gap-3">

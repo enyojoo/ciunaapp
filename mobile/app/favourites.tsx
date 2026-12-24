@@ -1,9 +1,10 @@
+import { Segmented } from "@/components/ui/segmented"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { useCallback, useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useFocusEffect, useRouter } from "expo-router"
-import { Heart } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
 import { ExpertDirectoryCard } from "@/components/expert-catalog"
@@ -44,7 +45,7 @@ export default function FavouritesScreen() {
   if (!signedIn) {
     return (
       <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-        <EmptyState
+        <EmptyState art="favourites"
           title={t("favourites.signedOutTitle", { defaultValue: "Sign in to see your favourites" })}
           body={t("favourites.signedOutBody", { defaultValue: "Your favourites follow your account across devices." })}
           actionLabel={t("favourites.signIn", { defaultValue: "Sign in" })}
@@ -102,9 +103,9 @@ export default function FavouritesScreen() {
       return (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Heart size={26} color={colors.primaryText} strokeWidth={2} />
+            <Icon name="heart" size={26} color={colors.primaryText} strokeWidth={2} />
           </View>
-          <EmptyState
+          <EmptyState art="favourites"
             title={emptyCopy.body}
             actionLabel={emptyCopy.action}
             onAction={() => router.push(emptyCopy.href as never)}
@@ -155,38 +156,14 @@ export default function FavouritesScreen() {
 
   return (
     <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {tabs.map((x) => (
-          <Pressable
-            key={x.id}
-            onPress={() => setTab(x.id)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === x.id }}
-            style={[styles.tab, tab === x.id && styles.tabOn]}
-          >
-            <Text style={[styles.tabText, tab === x.id && styles.tabTextOn]}>{x.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Segmented options={tabs} value={tab} onChange={setTab} style={styles.tabs} />
       {list}
     </ScreenScroll>
   )
 }
 
 const styles = StyleSheet.create({
-  tabs: {
-    flexDirection: "row",
-    marginTop: 0,
-    marginBottom: 16,
-    padding: 4,
-    gap: 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.cardEdge,
-  },
-  tab: { flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
-  tabOn: { backgroundColor: colors.surface },
-  tabText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
-  tabTextOn: { color: colors.text },
+  tabs: { marginBottom: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   empty: { alignItems: "center", paddingTop: 24 },
   emptyIcon: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint },

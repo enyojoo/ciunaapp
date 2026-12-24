@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Bell, BellOff, CalendarClock } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
@@ -24,7 +24,7 @@ export function ExpertAvailabilityCard({ slug }: { slug: string }) {
     const when = new Date(data.nextAvailableAt).toLocaleString(i18n.language, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
     return (
       <View style={styles.card}>
-        <CalendarClock size={18} color={colors.primaryText} strokeWidth={2.2} />
+        <Icon name="calendar" size={18} color={colors.primaryText} strokeWidth={2.2} />
         <Text style={styles.text}>{t("experts.profile.nextAvailable", { when, defaultValue: "Next available: {{when}}" })}</Text>
       </View>
     )
@@ -45,7 +45,7 @@ export function ExpertAvailabilityCard({ slug }: { slug: string }) {
   return (
     <View style={[styles.card, styles.column]}>
       <View style={styles.row}>
-        {data.alerting ? <Bell size={18} color={colors.successText} strokeWidth={2.2} /> : <BellOff size={18} color={colors.muted} strokeWidth={2.2} />}
+        {data.alerting ? <Icon name="bell" size={18} color={colors.successText} strokeWidth={2.2} /> : <Icon name="bellOff" size={18} color={colors.muted} strokeWidth={2.2} />}
         <View style={styles.flex}>
           <Text style={styles.title}>{t("experts.profile.noTimes", { defaultValue: "No open times right now" })}</Text>
           <Text style={styles.text}>{data.alerting ? t("experts.profile.notifyOn", { defaultValue: "We will tell you as soon as times open." }) : t("experts.profile.notifyHint", { defaultValue: "Get a notification when this expert opens new times." })}</Text>

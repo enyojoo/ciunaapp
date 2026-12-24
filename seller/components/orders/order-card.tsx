@@ -60,7 +60,7 @@ export function OrderCard({ order, onChanged, variant = "row", onOpen, selected 
   const openInSheet = onOpen ? (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onOpen(order.id) } : undefined
   const table = variant === "table"
   const link = (
-    <Link href={`/orders/${encodeURIComponent(order.id)}`} scroll={false} onClick={openInSheet} className={cn("min-w-0 rounded-md text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", table ? "whitespace-nowrap font-semibold hover:underline" : "truncate whitespace-nowrap text-base font-bold after:absolute after:inset-0 after:rounded-[20px]")}>
+    <Link href={`/orders/${encodeURIComponent(order.id)}`} scroll={false} onClick={openInSheet} className={cn("min-w-0 rounded-md text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", table ? "whitespace-nowrap font-semibold hover:underline" : "min-w-0 break-words text-base font-bold after:absolute after:inset-0 after:rounded-[20px]")}>
       {board || table ? t("orders.numberShort", { id: order.publicId }) : t("orders.numberCustomer", { id: order.publicId, name: customer ?? t("orders.customer.unknown") })}
     </Link>
   )

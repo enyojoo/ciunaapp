@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { ChevronDown, Globe } from "lucide-react-native"
 import i18n, { setAppLocale, SUPPORTED_LOCALES, type AppLocale } from "@/lib/i18n"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
@@ -44,12 +43,12 @@ export function LanguagePicker({ last, asListRow }: { last?: boolean; /** Render
       ) : (
       <Pressable onPress={() => setOpen(true)} style={[styles.row, !last && styles.border]}>
         <View style={styles.icon}>
-          <Globe size={16} color={colors.neutralText} strokeWidth={2.2} />
+          <Icon name="globe" size={16} color={colors.neutralText} strokeWidth={2.2} />
         </View>
         <Text style={styles.label}>{t("app.language", { defaultValue: "Language" })}</Text>
         <View style={styles.trail}>
           <Text style={styles.current}>{LANG_LABEL[current]}</Text>
-          <ChevronDown size={16} color={colors.muted} strokeWidth={2.2} />
+          <Icon name="down" size={16} color={colors.muted} strokeWidth={2.2} />
         </View>
       </Pressable>
       )}
@@ -82,7 +81,7 @@ export function LanguageChip() {
         style={styles.chip}
       >
         <Text style={styles.chipText}>{current.toUpperCase()}</Text>
-        <ChevronDown size={14} color={colors.muted} strokeWidth={2.2} />
+        <Icon name="down" size={14} color={colors.muted} strokeWidth={2.2} />
       </Pressable>
       <SheetPicker
         open={open}

@@ -45,7 +45,7 @@ export function AppHeader() {
           hitSlop={8}
         >
           <Icon name="gift" size={16} color={colors.refer} />
-          <Text style={[styles.label, { color: colors.refer }]} numberOfLines={1}>
+          <Text style={[styles.label, { color: colors.refer }]}>
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </Text>
         </PressableScale>

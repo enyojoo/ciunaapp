@@ -258,6 +258,7 @@
   "expert.services.addShort": "Adicionar",
   "expert.services.col.service": "Serviço",
   "expert.services.col.price": "Preço",
+  "expert.services.col.format": "Formato",
   "expert.services.col.duration": "Duração",
   "expert.services.col.slots": "Disponibilidade",
   "expert.services.col.published": "Publicado",

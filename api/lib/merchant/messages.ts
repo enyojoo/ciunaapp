@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase"
+import { photosForMessages, type ChatPhoto } from "@/lib/order-attachments"
 import { safeSelect } from "@/lib/safe-select"
 import { MerchantError, check } from "./errors"
 
@@ -11,7 +12,7 @@ export const RATE_LIMIT_PER_HOUR = 30
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type SenderKind = "customer" | "merchant"
-export interface ChatMessage { id: number; senderKind: SenderKind; body: string; language: string; createdAt: string; readAt: string | null }
+export interface ChatMessage { id: number; senderKind: SenderKind; body: string; language: string; createdAt: string; readAt: string | null; photos?: ChatPhoto[] }
 
 /** Trims and validates a message body; throws MESSAGE_EMPTY / MESSAGE_TOO_LONG. */
 export function cleanBody(raw: unknown): string {
@@ -79,7 +80,8 @@ export async function listMessages(orderId: string, after: number): Promise<Chat
   const { data, error } = await q.limit(200)
   check(error)
   const rows = (data || []).map(toChatMessage)
-  return after > 0 ? rows : rows.reverse()
+  const photos = await photosForMessages(rows.map((m) => m.id))
+  return (after > 0 ? rows : rows.reverse()).map((m) => (photos[m.id] ? { ...m, photos: photos[m.id] } : m))
 }
 
 export async function markRead(orderId: string, reader: SenderKind): Promise<number> {

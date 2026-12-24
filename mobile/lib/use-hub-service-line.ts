@@ -8,10 +8,15 @@ import { useCachedQuery } from "./use-cached-query"
 const SERVICE_LINES_CACHE_KEY = "ciuna_hub_service_lines_v2"
 const SERVICE_LINES_TTL_MS = 60_000
 
+/** Slugs Office marks "Soon", from the last fetch; null when the server does not say yet. */
+let comingSoon: string[] | null = null
+export const comingSoonSlugs = () => comingSoon
+
 async function fetchServiceLines(): Promise<HubServiceLineRow[]> {
   const res = await fetchWithAuth("/api/hub/service-lines")
   if (!res.ok) throw new Error("Failed to load service lines")
-  const data = (await res.json()) as { serviceLines?: HubServiceLineRow[] }
+  const data = (await res.json()) as { serviceLines?: HubServiceLineRow[]; comingSoon?: string[] }
+  comingSoon = data.comingSoon ?? null
   return data.serviceLines || []
 }
 

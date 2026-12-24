@@ -59,5 +59,21 @@
   "messages.failed": "Non envoyé",
   "messages.openOrder": "Ouvrir la commande",
   "messages.openBooking": "Ouvrir la réservation",
-  "messages.filter.reply": "À traiter"
+  "messages.filter.reply": "À traiter",
+  "messages.photo": "Ouvrir la photo",
+  "replies.manage": "Réponses enregistrées",
+  "replies.title": "Réponses enregistrées",
+  "replies.lead": "Rédigez-les dans les langues de vos clients. La discussion insère la langue du client.",
+  "replies.add": "Ajouter une réponse",
+  "replies.new": "Nouvelle réponse",
+  "replies.edit": "Modifier la réponse",
+  "replies.name": "Nom court",
+  "replies.name.hint": "Affiché sur le bouton dans les discussions. Les clients ne le voient pas.",
+  "replies.text": "Texte en {language}",
+  "replies.empty": "Aucune réponse enregistrée. Ajoutez celles que vous écrivez le plus.",
+  "replies.remove.q": "Supprimer cette réponse ?",
+  "errors.REPLY_TITLE_INVALID": "Donnez un nom court à la réponse.",
+  "errors.REPLY_TEXT_REQUIRED": "Rédigez la réponse dans au moins une langue.",
+  "errors.REPLY_TOO_LONG": "500 caractères maximum par réponse.",
+  "errors.TOO_MANY_REPLIES": "Vous pouvez en garder 30 au maximum."
 }

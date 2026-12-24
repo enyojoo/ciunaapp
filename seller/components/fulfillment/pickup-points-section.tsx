@@ -5,6 +5,7 @@ import { Group, Row } from "@/components/flow/parts"
 import { useErrorText, useT } from "@/lib/i18n"
 import { useQuery } from "@/lib/query"
 import { PickupPointEditor } from "./pickup-point-editor"
+import { PickupHold } from "./pickup-hold"
 import { useMedia } from "@/hooks/use-media"
 import { TableRow, TableShell, td, th } from "@/components/record-table"
 import { listPickupPoints, MAX_POINTS, POINTS_KEY, toSched, type PickupPoint, hoursSummary } from "./shared"
@@ -25,6 +26,7 @@ export function PickupPointsSection({ storeTimeZone, onPoints }: { storeTimeZone
   const current = editing && editing !== "new" ? editing : null
   return (
     <>
+      <PickupHold />
       {wide && points?.length ? (
         <section>
           <h2 className="px-4 pb-2 text-xs font-semibold uppercase leading-4 tracking-[.04em] text-ink-2">{t("pickup.section.title")}</h2>

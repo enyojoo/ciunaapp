@@ -18,12 +18,13 @@ const RESEND_SECONDS = 60
 export default function VerifyEmailScreen() {
   const { t } = useTranslation("app")
   const router = useRouter()
-  const { showError, showInfo } = useToast()
+  const { showInfo } = useToast()
   const { user, verifyEmailCode, resendEmailCode } = useAuth()
   const params = useLocalSearchParams<{ email?: string; kind?: string }>()
   const email = String(params.email ?? "")
   const kind: EmailCodeKind = params.kind === "signup" ? "signup" : "login"
   const [code, setCode] = useState("")
+  const [codeError, setCodeError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   /** The code was accepted: stay here, showing progress, until the session arrives, instead of bouncing through Login. */
   const [done, setDone] = useState(false)
@@ -57,7 +58,7 @@ export default function VerifyEmailScreen() {
     setBusy(false)
     if (error) {
       setCode("")
-      showError(t("auth.invalidOtp", { defaultValue: "That code is not right or has expired. Check it or ask for a new one." }))
+      setCodeError(t("auth.invalidOtp", { defaultValue: "That code is not right or has expired. Check it or ask for a new one." }))
       return
     }
     // No navigation here: the session lands a moment later and the effect above moves to Home. Going to "/" now would
@@ -69,10 +70,11 @@ export default function VerifyEmailScreen() {
     if (cooldown > 0 || busy || done) return
     const { error } = await resendEmailCode(email, kind)
     if (error) {
-      showError(t("auth.genericError", { defaultValue: "Something went wrong. Try again." }))
+      setCodeError(t("auth.genericError", { defaultValue: "Something went wrong. Try again." }))
       return
     }
     setCode("")
+    setCodeError(null)
     setCooldown(RESEND_SECONDS)
     showInfo(t("auth.newCodeSent", { defaultValue: "New code sent to your email." }))
   }
@@ -85,7 +87,7 @@ export default function VerifyEmailScreen() {
       <AuthTitle compact>{t("auth.enterCodeTitle", { defaultValue: "Enter the code" })}</AuthTitle>
       <AuthSubtitle>{t("auth.codeSentTo", { email, defaultValue: "We sent it to {{email}}." })}</AuthSubtitle>
       <View style={styles.form}>
-        <OtpCodeInput accessibilityLabel={t("auth.otpAria", { defaultValue: "Verification code" })} value={code} onChange={setCode} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy || done} />
+        <OtpCodeInput accessibilityLabel={t("auth.otpAria", { defaultValue: "Verification code" })} value={code} onChange={(v) => { setCode(v); if (v) setCodeError(null) }} error={codeError} onComplete={(d) => void onVerify(d)} autoFocus disabled={busy || done} />
         <View style={styles.cta}>
           <PrimaryButton
             size="lg"

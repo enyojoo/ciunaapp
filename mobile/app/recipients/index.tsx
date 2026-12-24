@@ -5,7 +5,7 @@ import { useInputFocusRing } from "@/lib/focused-input-box"
 import { Stack, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { Avatar } from "@/components/avatar"
 import { FlagIcon } from "@/components/flag-icon"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
@@ -89,7 +89,7 @@ export default function RecipientsScreen() {
       />
 
       <View style={[styles.searchBox, searchFocus.boxStyle]}>
-        <Search size={16} color={colors.muted} />
+        <Icon name="search" size={16} color={colors.muted} />
         <AppTextInput
           value={query}
           onChangeText={setQuery}
@@ -110,7 +110,7 @@ export default function RecipientsScreen() {
       ) : error && !data ? (
         <LoadError onRetry={() => void revalidate()} />
       ) : filtered.length === 0 ? (
-        <EmptyState
+        <EmptyState art="search"
           title={query ? t("recipients.noMatchSearch") : t("recipients.noneFound")}
           body={query ? undefined : t("recipients.emptyAddHint")}
         />

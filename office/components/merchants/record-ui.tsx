@@ -1,8 +1,14 @@
 import * as React from "react"
-import { REGIONS } from "@/components/office/region-chip"
+import { REGIONS } from "@/lib/regions"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** Small pieces shared by the record sheets and lists, as drawn on the Office design cards. */
+
+/** A translated sentence with elements in it: rich(t("Status: {status}"), { status: <Badge /> }). */
+export function rich(text: string, parts: Record<string, React.ReactNode>) {
+  return text.split(/\{(\w+)\}/g).map((s, i) => <React.Fragment key={i}>{i % 2 ? parts[s] : s}</React.Fragment>)
+}
 
 /** Footer and decision buttons share the width equally. */
 export const BLOCK = "h-12 flex-1 basis-32"
@@ -62,7 +68,7 @@ export function Country({ code }: { code?: string | null }) {
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       {region ? <img src={region.flag} alt="" className="size-4 rounded-full object-cover" /> : null}
-      {region?.name ?? code}
+      {region ? t(region.name) : code}
     </span>
   )
 }

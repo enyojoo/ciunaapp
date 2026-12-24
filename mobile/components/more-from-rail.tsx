@@ -1,5 +1,6 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { type ReactNode } from "react"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import { colors, type as typeSize } from "@/lib/theme"
 
 /** Width of one card in the rail, the same for products and services. */
@@ -14,9 +15,7 @@ const PAGE_INSET = 24
 export function MoreFromRail({ heading, children }: { heading: string; children: ReactNode }) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.heading} numberOfLines={1}>
-        {heading}
-      </Text>
+      <SectionHeader title={heading} style={styles.heading} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {children}
       </ScrollView>
@@ -26,6 +25,6 @@ export function MoreFromRail({ heading, children }: { heading: string; children:
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 32, marginHorizontal: -PAGE_INSET },
-  heading: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text, marginBottom: 14, paddingHorizontal: PAGE_INSET },
+  heading: { paddingHorizontal: PAGE_INSET },
   row: { gap: 12, paddingHorizontal: PAGE_INSET },
 })

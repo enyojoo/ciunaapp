@@ -7,6 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { officeFetch } from "@/lib/api-client"
+import { rich } from "@/components/merchants/record-ui"
+import { t } from "@/lib/i18n"
 
 const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
@@ -88,7 +90,7 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        window.alert((err as { error?: string }).error || "Save failed")
+        window.alert((err as { error?: string }).error || t("Save failed"))
         return
       }
       onScheduleSaved?.()
@@ -104,10 +106,10 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
       const res = await officeFetch(`/api/admin/expert/services/${serviceId}/schedule/regenerate`, { method: "POST" })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        window.alert((j as { error?: string }).error || "Regenerate failed")
+        window.alert((j as { error?: string }).error || t("Regenerate failed"))
         return
       }
-      window.alert(`Generated ${(j as { inserted?: number }).inserted ?? 0} slots`)
+      window.alert(t("Generated {n} slots", { n: (j as { inserted?: number }).inserted ?? 0 }))
       onScheduleSaved?.()
     } finally {
       setRegenBusy(false)
@@ -115,46 +117,45 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
   }
 
   if (!serviceId) {
-    return <p className="text-sm text-muted-foreground">Select a service above.</p>
+    return <p className="text-sm text-muted-foreground">{t("Select a service above.")}</p>
   }
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading schedule...</p>
+    return <p className="text-sm text-muted-foreground">{t("Loading schedule...")}</p>
   }
 
   return (
     <div className="max-w-2xl space-y-6">
       <p className="text-sm text-muted-foreground">
-        Set a date window and weekly hours (like Calendly). Save the schedule, then <strong>Regenerate slots</strong> to
-        create bookable time blocks. Manual one-off slots stay under the Manual tab.
+        {rich(t("Set a date window and weekly hours (like Calendly). Save the schedule, then {regenerate} to create bookable time blocks. Manual one-off slots stay under the Manual tab."), { regenerate: <strong>{t("Regenerate slots")}</strong> })}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
-          <Label>IANA timezone</Label>
+          <Label>{t("IANA timezone")}</Label>
           <Input value={timezone} onChange={(e) => setTimezone(e.target.value)} placeholder="America/New_York" />
         </div>
         <div className="space-y-2">
-          <Label>Window start (date)</Label>
+          <Label>{t("Window start (date)")}</Label>
           <Input type="date" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label>Window end (date)</Label>
+          <Label>{t("Window end (date)")}</Label>
           <Input type="date" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label>Slot length override (minutes)</Label>
+          <Label>{t("Slot length override (minutes)")}</Label>
           <Input
             type="number"
             min={5}
             step={5}
             value={slotDur}
             onChange={(e) => setSlotDur(e.target.value)}
-            placeholder="Leave empty to use service default duration"
+            placeholder={t("Leave empty to use service default duration")}
           />
         </div>
       </div>
       <div className="space-y-3">
-        <Label>Weekly hours (local time in timezone above)</Label>
+        <Label>{t("Weekly hours (local time in timezone above)")}</Label>
         <div className="space-y-2 rounded-lg border p-3">
           {DOW_LABELS.map((label, dow) => (
             <div key={dow} className="flex flex-wrap items-center gap-3 border-b border-border/60 py-2 last:border-0">
@@ -169,7 +170,7 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
                     })
                   }
                 />
-                <span className="text-sm font-medium">{label}</span>
+                <span className="text-sm font-medium">{t(label)}</span>
               </div>
               <Input
                 type="time"
@@ -184,7 +185,7 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
                   })
                 }
               />
-              <span className="text-xs text-muted-foreground">to</span>
+              <span className="text-xs text-muted-foreground">{t("to##time range")}</span>
               <Input
                 type="time"
                 className="w-36"
@@ -204,18 +205,20 @@ export function ExpertServiceScheduleEditor({ serviceId, onScheduleSaved }: Prop
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={() => void load()} disabled={saving || regenBusy}>
-          Reload
+          {t("Reload")}
         </Button>
         <Button type="button" onClick={() => void save()} disabled={saving || regenBusy}>
-          {saving ? "Saving..." : "Save schedule"}
+          {saving ? t("Saving...") : t("Save schedule")}
         </Button>
         <Button type="button" onClick={() => void regenerate()} disabled={saving || regenBusy}>
-          {regenBusy ? "Working..." : "Regenerate slots"}
+          {regenBusy ? t("Working...") : t("Regenerate slots")}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Regenerate removes future <Badge variant="outline">schedule</Badge> slots that are still{" "}
-        <Badge variant="outline">available</Badge> and re-creates them from this template. Booked slots are never deleted.
+        {rich(t("Regenerate removes future {schedule} slots that are still {available} and re-creates them from this template. Booked slots are never deleted."), {
+          schedule: <Badge variant="outline">{t("schedule##slot source")}</Badge>,
+          available: <Badge variant="outline">{t("available##slot")}</Badge>,
+        })}
       </p>
     </div>
   )

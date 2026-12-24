@@ -1,7 +1,8 @@
 "use client"
 
+import { StatusBadge as ToneBadge, type StatusTone } from "@/components/ui/status-badge"
 import { useCallback, useEffect, useState } from "react"
-import { AlertCircle, CheckCircle, Clock, XCircle } from "lucide-react"
+import { AlertCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { supabase } from "@/lib/supabase"
@@ -12,6 +13,7 @@ import {
   resolveTransactionListLine,
   transactionLinePrimaryBadge,
 } from "@ciuna/shared"
+import { intlLocale, t } from "@/lib/i18n"
 
 /**
  * Office only: exclude `transactions` mirror rows (`REFERRAL_PAYOUT:…`) so payouts are not
@@ -146,7 +148,7 @@ export function officeServiceLine(tx: CombinedTransaction) {
 }
 
 export function officeServiceBadgeLabel(tx: CombinedTransaction): string {
-  return transactionLinePrimaryBadge(officeServiceLine(tx))
+  return t(`${transactionLinePrimaryBadge(officeServiceLine(tx))}##service`)
 }
 
 export function officeServiceBadgeClass(tx: CombinedTransaction): string {
@@ -167,9 +169,9 @@ export function officeTotalToPaidSendAmount(tx: CombinedTransaction): number {
 
 export function buildTransactionsById(transactions: any[] | undefined): Map<string, any> {
   const map = new Map<string, any>()
-  for (const t of transactions || []) {
-    const id = t?.transaction_id != null ? String(t.transaction_id).trim() : ""
-    if (id) map.set(id, t)
+  for (const row of transactions || []) {
+    const id = row?.transaction_id != null ? String(row.transaction_id).trim() : ""
+    if (id) map.set(id, row)
   }
   return map
 }
@@ -250,8 +252,11 @@ export function mapPayoutRequests(
 const MOVES: Record<string, string[]> = { pending: ["processing", "failed", "cancelled"], processing: ["completed", "failed", "cancelled"], completed: [], failed: [], cancelled: [], refunded: [] }
 export const canMove = (from: string, to: string) => from === to ? false : !(from in MOVES) || MOVES[from]!.includes(to)
 
-export function formatTimestamp(dateString: string) {
+export function formatTimestamp(dateString: string, language: string = intlLocale()) {
   const date = new Date(dateString)
+  if (language === "ru-RU") {
+    return `${date.toLocaleDateString(language, { day: "2-digit", month: "short", year: "numeric" })} • ${date.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" })}`
+  }
   const month = date.toLocaleString("en-US", { month: "short" })
   const day = date.getDate().toString().padStart(2, "0")
   const year = date.getFullYear()
@@ -271,9 +276,9 @@ export function formatTimestamp(dateString: string) {
 export function getGatewayFlags(tx: { gateway_status?: string | null; settlement_metadata?: Record<string, unknown> | null }) {
   const repricing = (tx.settlement_metadata as { repricing?: { originalReceive: number; receive: number; currency: string } } | null | undefined)?.repricing
   const flags: { text: string; red: boolean }[] = []
-  if (tx.gateway_status === "amount_mismatch") flags.push({ text: "Paid less than asked", red: true })
-  if (tx.gateway_status === "usdt_shortfall") flags.push({ text: "USDT short, absorbed", red: false })
-  if (repricing) flags.push({ text: `Repriced: ${repricing.receive} ${repricing.currency} (was ${repricing.originalReceive})`, red: false })
+  if (tx.gateway_status === "amount_mismatch") flags.push({ text: t("Paid less than asked"), red: true })
+  if (tx.gateway_status === "usdt_shortfall") flags.push({ text: t("USDT short, absorbed"), red: false })
+  if (repricing) flags.push({ text: t("Repriced: {amount} {currency} (was {original})", { amount: repricing.receive, currency: repricing.currency, original: repricing.originalReceive }), red: false })
   return flags
 }
 
@@ -293,27 +298,19 @@ export function getGatewayFlag(tx: { gateway_status?: string | null; settlement_
 }
 
 export function getStatusBadge(status: string) {
-  const statusConfig = {
-    pending: { color: "bg-warning-surface text-warning-text", icon: <Clock className="h-3 w-3 mr-1" /> },
-    processing: { color: "bg-primary-tint text-primary-text", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
-    completed: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-    confirmed: { color: "bg-primary-tint text-primary-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-    converting: { color: "bg-warning-surface text-warning-text", icon: <Clock className="h-3 w-3 mr-1" /> },
-    converted: { color: "bg-primary-tint text-primary-text", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
-    deposited: { color: "bg-success-surface text-success-text", icon: <CheckCircle className="h-3 w-3 mr-1" /> },
-    failed: { color: "bg-destructive-surface text-destructive-text", icon: <XCircle className="h-3 w-3 mr-1" /> },
-    cancelled: { color: "bg-neutral-surface text-foreground", icon: <XCircle className="h-3 w-3 mr-1" /> },
-    refunded: { color: "bg-refer-surface text-refer", icon: <AlertCircle className="h-3 w-3 mr-1" /> },
+  const tones: Record<string, StatusTone> = {
+    pending: "warning",
+    processing: "warning",
+    completed: "success",
+    confirmed: "warning",
+    converting: "warning",
+    converted: "warning",
+    deposited: "success",
+    failed: "destructive",
+    cancelled: "neutral",
+    refunded: "neutral",
   }
-
-  const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
-
-  return (
-    <Badge className={`${config.color} hover:${config.color} flex items-center`}>
-      {config.icon}
-      {status.charAt(0).toUpperCase() + status.slice(1)}
-    </Badge>
-  )
+  return <ToneBadge tone={tones[status] ?? "warning"}>{t(status === "converted" ? "Converted##status" : status.charAt(0).toUpperCase() + status.slice(1))}</ToneBadge>
 }
 
 const formatTime = (seconds: number): string => {
@@ -324,20 +321,20 @@ const formatTime = (seconds: number): string => {
 }
 
 /** Time left, delay or how long it took, against the receive currency's completion timer. Send transfers only. */
-export function useTimerText(t: CombinedTransaction | null): string | null {
+export function useTimerText(tx: CombinedTransaction | null): string | null {
   const { data } = useOfficeData()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
-  if (!t || t.type !== "send" || t.status === "failed" || t.status === "cancelled") return null
-  const duration = data?.currencies?.find((c: { code: string }) => c.code === t.receive_currency)?.receive_completion_timer_seconds ?? 3600
-  const end = t.status === "completed" ? new Date(t.completed_at || t.updated_at || t.created_at).getTime() : now
-  const elapsed = Math.floor((end - new Date(t.created_at).getTime()) / 1000)
+  if (!tx || tx.type !== "send" || tx.status === "failed" || tx.status === "cancelled") return null
+  const duration = data?.currencies?.find((c: { code: string }) => c.code === tx.receive_currency)?.receive_completion_timer_seconds ?? 3600
+  const end = tx.status === "completed" ? new Date(tx.completed_at || tx.updated_at || tx.created_at).getTime() : now
+  const elapsed = Math.floor((end - new Date(tx.created_at).getTime()) / 1000)
   const delay = Math.max(0, elapsed - duration)
-  if (t.status === "completed") return delay > 0 ? `Took ${formatTime(elapsed)} • Delayed ${formatTime(delay)}` : `Took ${formatTime(elapsed)}`
-  return delay > 0 ? `Delayed ${formatTime(delay)}` : `Time left ${formatTime(Math.max(0, duration - elapsed))}`
+  if (tx.status === "completed") return delay > 0 ? t("Took {time} • Delayed {delay}", { time: formatTime(elapsed), delay: formatTime(delay) }) : t("Took {time}", { time: formatTime(elapsed) })
+  return delay > 0 ? t("Delayed {time}", { time: formatTime(delay) }) : t("Time left {time}", { time: formatTime(Math.max(0, duration - elapsed)) })
 }
 
 /** Send, Hub and referral payout rows from the shared Office data, newest first. */
@@ -363,7 +360,7 @@ export function useTransactions() {
 /** One record by its reference; older than the shared list's latest 200, it is read on its own. */
 export function useTransaction(id: string) {
   const { transactions, pending, data } = useTransactions()
-  const listed = transactions.find((t) => t.transaction_id === id) ?? null
+  const listed = transactions.find((row) => row.transaction_id === id) ?? null
   const [fetched, setFetched] = useState<CombinedTransaction | null>(null)
   const [fetching, setFetching] = useState(true)
 

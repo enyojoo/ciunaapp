@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { SlidersHorizontal } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/button"
 import { Chip } from "@/components/ui/chip"
 import { Sheet } from "@/components/ui/sheet"
@@ -44,7 +44,7 @@ export function FiltersControl({ vendors, value, onChange }: { vendors: HubVendo
         accessibilityLabel={t("hub.filters.title", { defaultValue: "Filters" })}
         style={styles.btn}
       >
-        <SlidersHorizontal size={16} color={colors.text} strokeWidth={2} />
+        <Icon name="filter" size={16} color={colors.text} strokeWidth={2} />
         <Text style={styles.btnText}>{n > 0 ? `${t("hub.filters.title", { defaultValue: "Filters" })} · ${n}` : t("hub.filters.title", { defaultValue: "Filters" })}</Text>
       </Pressable>
       <Sheet

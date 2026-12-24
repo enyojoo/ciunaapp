@@ -11,7 +11,7 @@ export function StepBar({ steps, active }: { steps: string[]; active: number }) 
       {steps.map((label, i) => (
         <View key={label} style={styles.step}>
           <View style={[styles.bar, i <= active && styles.barOn]} />
-          <Text style={[styles.label, i <= active && styles.labelOn]} numberOfLines={1}>
+          <Text style={[styles.label, i <= active && styles.labelOn]}>
             {label}
           </Text>
         </View>

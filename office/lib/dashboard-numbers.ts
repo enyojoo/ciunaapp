@@ -1,6 +1,7 @@
 import { sumCompletedVolumeInBaseCurrency } from "@ciuna/shared"
 import { resolveTransactionListLine } from "@ciuna/shared"
 import { isReferralPayoutMirrorReference } from "@ciuna/shared"
+import { intlLocale, t } from "@/lib/i18n"
 
 export type Period = "today" | "7d" | "30d"
 export const PERIODS: Array<{ key: Period; label: string; days: number }> = [
@@ -31,19 +32,19 @@ export function dashboardNumbers(transactions: any[], base: string, rates: any[]
   const before = startOfDay(2 * days - 1)
   const current = between(from, Infinity)
   const previous = between(before, from)
-  const versus = period === "today" ? "vs yesterday" : `vs previous ${days} days`
+  const versus = period === "today" ? t("vs yesterday") : t("vs previous {days} days", { days })
   const compare = (a: number, b: number) => ({ now: a, delta: b > 0 ? `${a >= b ? "+" : "−"}${Math.abs(Math.round(((a - b) / b) * 100))}% ${versus}` : null, down: a < b })
   const count = (list: any[], orders: boolean) => list.filter((t) => (lineOf(t) === "Send") !== orders).length
 
   const week = Array.from({ length: 7 }, (_, i) => {
     const day = startOfDay(6 - i)
-    return { key: day, label: new Date(day).toLocaleDateString("en-GB", { weekday: "short" }), list: between(day, startOfDay(5 - i)) }
+    return { key: day, label: new Date(day).toLocaleDateString(intlLocale("en-GB"), { weekday: "short" }), list: between(day, startOfDay(5 - i)) }
   })
   const byLine = LINES.map((line) => ({ line, volume: volume(week.flatMap((d) => d.list).filter((t) => lineOf(t) === line)) }))
   const total = byLine.reduce((s, l) => s + l.volume, 0)
 
   return {
-    volumeLabel: period === "today" ? "Volume today" : `Volume, ${days} days`,
+    volumeLabel: period === "today" ? t("Volume today") : t("Volume, {days} days", { days }),
     volume: compare(volume(current), volume(previous)),
     transfers: compare(count(current, false), count(previous, false)),
     orders: compare(count(current, true), count(previous, true)),

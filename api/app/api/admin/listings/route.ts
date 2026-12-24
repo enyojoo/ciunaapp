@@ -18,7 +18,7 @@ function byTab(q: any, tab: Tab) {
 }
 
 /**
- * Listing review queue. ?tab=pending|live|rejected|paused|all (default pending) &mine=1 &over_sla=1 &q=title &line=food|mart
+ * Listing review queue. ?tab=pending|live|rejected|paused|all (default pending) &mine=1 &unclaimed=1 &over_sla=1 &q=title &line=food|mart
  * Pending is oldest first. Each row has `owner` and `sla`; `counts` gives the tab badges.
  */
 export const GET = adminRoute("listings.review", async (req, admin) => {
@@ -31,16 +31,18 @@ export const GET = adminRoute("listings.review", async (req, admin) => {
   const line = sp.get("line")
   const mine = sp.get("mine") === "1"
   const overSla = sp.get("over_sla") === "1"
+  const unclaimed = sp.get("unclaimed") === "1"
   const limit = Math.min(Number(sp.get("limit")) || 50, 200)
   const offset = Math.max(Number(sp.get("offset")) || 0, 0)
-  const oldestFirst = tab === "pending" || mine || overSla
+  const oldestFirst = tab === "pending" || mine || unclaimed || overSla
 
   const res = await selectListings(db, (select, queueCols) => {
-    let q: any = byTab(db.from("hub_products").select(select, { count: "exact" }), mine || overSla ? "pending" : tab)
+    let q: any = byTab(db.from("hub_products").select(select, { count: "exact" }), mine || unclaimed || overSla ? "pending" : tab)
     if (text) q = q.ilike("title", `%${text}%`)
     if (line === "food" || line === "mart") q = q.eq("service_line_slug", line)
     if (queueCols) {
       if (mine) q = q.eq("review_assigned_to", admin.id)
+      if (unclaimed) q = q.is("review_assigned_to", null)
       if (overSla) q = q.lt("review_requested_at", slaCutoff(sla.listing_review))
     } else {
       if (mine) q = q.eq("id", NO_ROWS)

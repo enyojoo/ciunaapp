@@ -11,6 +11,7 @@ import { officeDataStore } from "@/lib/office-data-store"
 import { officeFetch } from "@/lib/api-client"
 import { cn } from "@/lib/utils"
 import { type CombinedTransaction, officeServiceBadgeClass, officeServiceBadgeLabel } from "@/components/transactions/transaction-lib"
+import { t } from "@/lib/i18n"
 
 /** Everything known about one record beyond the money tiles: the order, the recipient, the provider and the receipt. */
 export function TransactionDetails({ transaction, onSaved }: { transaction: CombinedTransaction; onSaved: () => void }) {
@@ -52,7 +53,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
             {officeServiceBadgeLabel(transaction)}
           </Badge>
           <p className="text-sm">
-            <span className="font-medium">Withdrawal: </span>
+            <span className="font-medium">{t("Withdrawal:")} </span>
             {formatCurrency(
               transaction.send_amount || 0,
               transaction.send_currency || "",
@@ -61,7 +62,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
           {transaction.receive_currency != null &&
             transaction.receive_amount != null && (
               <p className="text-sm">
-                <span className="font-medium">Recipient receives: </span>
+                <span className="font-medium">{t("Recipient receives:")} </span>
                 {formatCurrency(
                   transaction.receive_amount,
                   transaction.receive_currency,
@@ -69,7 +70,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
               </p>
             )}
           <p className="text-sm">
-            <span className="font-medium">Recipient: </span>
+            <span className="font-medium">{t("Recipient:")} </span>
             {transaction.recipient?.full_name} ({transaction.recipient?.bank_name})
           </p>
         </div>
@@ -102,7 +103,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
             return (
               <div className="space-y-2 text-sm">
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">{items ? "Order" : "Product"}</span>
+                  <span className="min-w-0 text-muted-foreground">{items ? t("Order") : t("Product")}</span>
                   <span className="text-right font-semibold text-foreground break-words max-w-[60%]">
                     {typeof snap?.productTitle === "string" ? snap.productTitle : "—"}
                   </span>
@@ -111,7 +112,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                   <div className="space-y-1 rounded-md bg-card/70 p-2">
                     {items.map((item, idx) => (
                       <div key={idx} className="flex min-w-0 items-start justify-between gap-2 text-xs">
-                        <span className="min-w-0 truncate text-muted-foreground">
+                        <span className="min-w-0 break-words text-muted-foreground">
                           {item.quantity} × {item.title}
                         </span>
                         <span className="shrink-0 text-right font-medium tabular-nums text-foreground">
@@ -123,42 +124,42 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                 ) : null}
                 {transaction.payment_provider === "yookassa" ? (
                   <div className="flex min-w-0 items-start justify-between gap-2">
-                    <span className="min-w-0 text-muted-foreground">Payment method</span>
-                    <span className="text-right font-semibold text-foreground">Paid online</span>
+                    <span className="min-w-0 text-muted-foreground">{t("Payment method")}</span>
+                    <span className="text-right font-semibold text-foreground">{t("Paid online")}</span>
                   </div>
                 ) : null}
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">Product price</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Product price")}</span>
                   <span className="shrink-0 text-right font-semibold tabular-nums">
                     {formatCurrency(productPrice, receiveCur)}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">Hub fee</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Hub fee")}</span>
                   <span
                     className={`shrink-0 text-right font-semibold tabular-nums ${hubFeeRecv === 0 ? "text-success-text" : "text-foreground"}`}
                   >
-                    {hubFeeRecv === 0 ? "Free" : formatCurrency(hubFeeRecv, receiveCur)}
+                    {hubFeeRecv === 0 ? t("Free") : formatCurrency(hubFeeRecv, receiveCur)}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">Exchange fee</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Exchange fee")}</span>
                   <span
                     className={`shrink-0 text-right font-semibold tabular-nums ${corridorFee === 0 ? "text-success-text" : "text-foreground"}`}
                   >
                     {corridorFee === 0
-                      ? "Free"
+                      ? t("Free")
                       : formatCurrency(corridorFee, sendCur)}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">Subtotal</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Subtotal")}</span>
                   <span className="shrink-0 text-right font-semibold tabular-nums text-foreground">
                     {formatCurrency(subtotalRecv, receiveCur)}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-start justify-between gap-2">
-                  <span className="min-w-0 text-muted-foreground">Exchange rate</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Exchange rate")}</span>
                   <span className="shrink-0 text-right text-sm tabular-nums">
                     {Number.isFinite(rate) && rate > 0
                       ? `1 ${sendCur} = ${rate.toFixed(2)} ${receiveCur}`
@@ -166,7 +167,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                   </span>
                 </div>
                 <div className="flex min-w-0 items-start justify-between gap-2 border-t border-warning/80 pt-2">
-                  <span className="min-w-0 text-muted-foreground">Total paid</span>
+                  <span className="min-w-0 text-muted-foreground">{t("Total paid")}</span>
                   <span className="shrink-0 text-right font-semibold tabular-nums">
                     {formatCurrency(
                       Number(transaction.total_amount) || 0,
@@ -178,24 +179,24 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
             )
           })()}
           <div className="space-y-1 pt-2 border-t border-warning/60">
-            <p className="text-sm font-medium text-foreground">Fulfillment</p>
+            <p className="text-sm font-medium text-foreground">{t("Fulfillment")}</p>
             <p className="text-sm text-foreground">
-              <span className="font-medium">Name: </span>
+              <span className="font-medium">{t("Name:")} </span>
               {String((transaction.hub_snapshot as { contactName?: string })?.contactName || "—")}
             </p>
             <p className="text-sm text-foreground">
-              <span className="font-medium">Phone: </span>
+              <span className="font-medium">{t("Phone:")} </span>
               {String((transaction.hub_snapshot as { contactPhone?: string })?.contactPhone || "—")}
             </p>
             {(transaction.hub_snapshot as { deliveryAddressLine?: string })?.deliveryAddressLine ? (
               <p className="text-sm text-foreground">
-                <span className="font-medium">Address: </span>
+                <span className="font-medium">{t("Address:")} </span>
                 {(transaction.hub_snapshot as { deliveryAddressLine: string }).deliveryAddressLine}
               </p>
             ) : null}
             {getHubComment(transaction) ? (
               <p className="text-sm text-foreground">
-                <span className="font-medium">Comment: </span>
+                <span className="font-medium">{t("Comment:")} </span>
                 {getHubComment(transaction)}
               </p>
             ) : null}
@@ -204,7 +205,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
     ) : transaction.type === "send" ? (
       <>
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Send Amount</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Send Amount")}</p>
           <p className="font-medium">
             {formatCurrency(
               transaction.send_amount || 0,
@@ -213,7 +214,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Receive Amount</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Receive Amount")}</p>
           <p className="font-medium">
             {formatCurrency(
               transaction.receive_amount || 0,
@@ -223,18 +224,18 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
         </div>
         {transaction.fulfillment_type === "cash_hand" ? (
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Cash at location</p>
+            <p className="text-xs font-medium text-muted-foreground">{t("Cash at location")}</p>
             <div className="text-sm text-foreground space-y-1 mt-1">
               <p>
-                <span className="text-muted-foreground">Address: </span>
+                <span className="text-muted-foreground">{t("Address:")} </span>
                 {transaction.delivery_address_line?.trim() || "—"}
               </p>
               <p>
-                <span className="text-muted-foreground">Phone: </span>
+                <span className="text-muted-foreground">{t("Phone:")} </span>
                 {transaction.delivery_phone?.trim() || "—"}
               </p>
               <p>
-                <span className="text-muted-foreground">Logistics fee: </span>
+                <span className="text-muted-foreground">{t("Logistics fee:")} </span>
                 <span className="font-medium text-foreground">
                   {formatCurrency(
                     transaction.logistics_fee_amount ?? 0,
@@ -246,7 +247,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
           </div>
         ) : (
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Recipient</p>
+            <p className="text-xs font-medium text-muted-foreground">{t("Recipient")}</p>
             <p>{transaction.recipient?.full_name}</p>
             {(() => {
               const recipient = transaction.recipient as any
@@ -262,17 +263,17 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                 <div className="text-sm text-muted-foreground space-y-1">
                   {accountType === "us" && recipient.routing_number && (
                     <p className="font-mono text-xs">
-                      Routing: {formatFieldValue(accountType, "routing_number", recipient.routing_number)}
+                      {t("Routing:")} {formatFieldValue(accountType, "routing_number", recipient.routing_number)}
                     </p>
                   )}
                   {accountType === "uk" && recipient.sort_code && (
                     <p className="font-mono text-xs">
-                      Sort Code: {formatFieldValue(accountType, "sort_code", recipient.sort_code)}
+                      {t("Sort Code:")} {formatFieldValue(accountType, "sort_code", recipient.sort_code)}
                     </p>
                   )}
                   {recipient.account_number && (
                     <p className="font-mono text-xs">
-                      {accountConfig?.fieldLabels.account_number || "Account Number"}: {recipient.account_number}
+                      {t(accountConfig?.fieldLabels.account_number || "Account Number")}: {recipient.account_number}
                     </p>
                   )}
                   {recipient.iban && (
@@ -288,17 +289,17 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                     <>
                       {recipient.transfer_type && (
                         <p className="text-xs">
-                          Transfer Type: <span className="font-medium">{recipient.transfer_type}</span>
+                          {t("Transfer Type:")} <span className="font-medium">{recipient.transfer_type}</span>
                         </p>
                       )}
                       {recipient.checking_or_savings && (
                         <p className="text-xs">
-                          Account Type: <span className="font-medium capitalize">{recipient.checking_or_savings}</span>
+                          {t("Account Type:")} <span className="font-medium capitalize">{t(`${recipient.checking_or_savings}##raw`)}</span>
                         </p>
                       )}
                       {recipient.address_line1 && (
                         <p className="text-xs">
-                          Address: {recipient.address_line1}
+                          {t("Address:")} {recipient.address_line1}
                           {recipient.address_line2 && `, ${recipient.address_line2}`}
                         </p>
                       )}
@@ -315,7 +316,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
           </div>
         )}
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Exchange Rate</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Exchange Rate")}</p>
           <p className="font-medium">
             1 {transaction.send_currency} = {transaction.exchange_rate}{" "}
             {transaction.receive_currency}
@@ -327,16 +328,16 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
 
     {transaction.type === "send" && transaction.payment_provider === "bitbanker" ? (
       <div className="rounded-lg border border-primary-border bg-primary-tint p-4 space-y-2">
-        <p className="text-sm font-medium text-foreground">Bitbanker SBP</p>
+        <p className="text-sm font-medium text-foreground">{t("Bitbanker SBP")}</p>
         <p className="text-sm text-foreground">
-          Invoice ID:{" "}
+          {t("Invoice ID:")}{" "}
           <span className="font-mono text-xs">
             {transaction.gateway_payment_id || "—"}
           </span>
         </p>
         {transaction.payment_processing_fee != null ? (
           <p className="text-sm text-foreground">
-            Payment processing fee:{" "}
+            {t("Payment processing fee:")}{" "}
             {formatCurrency(
               Number(transaction.payment_processing_fee) || 0,
               transaction.send_currency || "RUB",
@@ -354,7 +355,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
 
     {transaction.type === "send" && (
     <div>
-      <p className="text-xs font-medium text-muted-foreground">Receipt</p>
+      <p className="text-xs font-medium text-muted-foreground">{t("Receipt")}</p>
       {transaction.receipt_url ? (
         <div className="mt-1">
           <div className="flex items-center gap-2 p-2 bg-paper rounded-lg">
@@ -363,7 +364,7 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground">
-                {transaction.receipt_filename || "Receipt"}
+                {transaction.receipt_filename || t("Receipt")}
               </p>
             </div>
             <Button
@@ -384,15 +385,15 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
                       if (data.url) {
                         window.open(data.url, "_blank")
                       } else {
-                        alert("Failed to access receipt: No URL returned from server.")
+                        alert(t("Failed to access receipt: No URL returned from server."))
                       }
                     } else {
-                      const errorData = await response.json().catch(() => ({ error: "Unknown error" }))
-                      alert(`Failed to access receipt: ${errorData.error || response.statusText || "Please try again."}`)
+                      const errorData = await response.json().catch(() => ({ error: t("Unknown error") }))
+                      alert(t("Failed to access receipt: {reason}", { reason: errorData.error || response.statusText || t("Please try again.") }))
                     }
                   } catch (error: any) {
                     console.error("Error fetching signed URL:", error)
-                    alert(`Failed to access receipt: ${error.message || "Please try again."}`)
+                    alert(t("Failed to access receipt: {reason}", { reason: error.message || t("Please try again.") }))
                   }
                 } else {
                   // Public URL - open directly (backward compatibility)
@@ -401,12 +402,12 @@ const getHubFeeReceiveAmount = (tx: CombinedTransaction): number => {
               }}
             >
               <Eye className="h-4 w-4 mr-1" />
-              View
+              {t("View")}
             </Button>
           </div>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground mt-1">No receipt uploaded</p>
+        <p className="text-sm text-muted-foreground mt-1">{t("No receipt uploaded")}</p>
       )}
     </div>
     )}
@@ -432,7 +433,7 @@ function BitbankerSettlementForm({ transaction, onSaved }: { transaction: Combin
       onSaved()
     } catch (e) {
       console.error(e)
-      alert("Failed to save settlement metadata")
+      alert(t("Failed to save settlement metadata"))
     } finally {
       setSaving(false)
     }
@@ -440,21 +441,21 @@ function BitbankerSettlementForm({ transaction, onSaved }: { transaction: Combin
 
   return (
     <div className="space-y-2 border-t border-primary-border pt-3 mt-2">
-      <p className="text-xs font-medium text-foreground uppercase tracking-wide">Settlement (TRC20 / payout)</p>
+      <p className="text-xs font-medium text-foreground uppercase tracking-wide">{t("Settlement (TRC20 / payout)")}</p>
       <div className="space-y-1">
-        <label htmlFor="stl-hash" className="block text-xs text-muted-foreground">TRC20 transaction hash</label>
+        <label htmlFor="stl-hash" className="block text-xs text-muted-foreground">{t("TRC20 transaction hash")}</label>
         <Input id="stl-hash" value={trc20TxHash} onChange={(e) => setTrc20TxHash(e.target.value)} className="font-mono text-sm" />
       </div>
       <div className="space-y-1">
-        <label htmlFor="stl-ref" className="block text-xs text-muted-foreground">Recipient payout reference</label>
+        <label htmlFor="stl-ref" className="block text-xs text-muted-foreground">{t("Recipient payout reference")}</label>
         <Input id="stl-ref" value={payoutReference} onChange={(e) => setPayoutReference(e.target.value)} className="text-sm" />
       </div>
       <div className="space-y-1">
-        <label htmlFor="stl-notes" className="block text-xs text-muted-foreground">Internal notes</label>
+        <label htmlFor="stl-notes" className="block text-xs text-muted-foreground">{t("Internal notes")}</label>
         <Input id="stl-notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="text-sm" />
       </div>
       <Button type="button" onClick={() => void save()} disabled={saving}>
-        {saving ? "Saving…" : "Save settlement"}
+        {saving ? t("Saving…") : t("Save settlement")}
       </Button>
     </div>
   )

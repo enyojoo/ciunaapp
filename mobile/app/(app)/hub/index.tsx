@@ -14,7 +14,7 @@ import { Screen } from "@/components/screen"
 import { Tile, TileSkeleton } from "@/components/tile"
 import { useExternalLink } from "@/lib/external-link"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
-import { useHubServiceLines } from "@/lib/use-hub-service-line"
+import { comingSoonSlugs, useHubServiceLines } from "@/lib/use-hub-service-line"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { lineHref } from "@/lib/hub"
 import { useCatalogGridColumns } from "@/lib/responsive-layout"
@@ -50,14 +50,14 @@ export default function HomeScreen() {
   // Phones show two tiles per row; tablets and wider show three, live and "Soon" tiles flowing together.
   const wide = useCatalogGridColumns() > 2
   // Lines the design shows as "Soon" until Office switches them on: they appear dashed after the live ones.
-  const soonSlugs = (loading || (lines.length === 0)) ? [] : ((["move", "home"] as const).filter((slug) => !lines.some((l) => l.slug === slug)))
+  const soonSlugs = (loading || (lines.length === 0)) ? [] : ((comingSoonSlugs() ?? ["move", "home"]).filter((slug) => !lines.some((l) => l.slug === slug)))
   const perRow = wide ? 3 : 2
   const tiles = [
     ...lines.map((line) => {
       const { title, shortDescription } = hubServiceLineTileCopy(line, t, i18n.language)
-      return <Tile key={line.id} title={title} description={shortDescription} slug={line.slug} prefetch={lineHref(line)} onPress={() => open(line)} />
+      return <Tile key={line.id} title={title} description={shortDescription} iconUrl={line.icon_url} slug={line.slug} prefetch={lineHref(line)} onPress={() => open(line)} />
     }),
-    ...soonSlugs.map((slug) => <Tile key={slug} slug={slug} title={t(`home.soon.${slug}.title`)} description={t(`home.soon.${slug}.sub`)} soon={t("home.soon.badge")} />),
+    ...soonSlugs.map((slug) => <Tile key={slug} slug={slug} title={t(`home.soon.${slug}.title`, { defaultValue: slug.charAt(0).toUpperCase() + slug.slice(1) })} description={t(`home.soon.${slug}.sub`, { defaultValue: "" })} soon={t("home.soon.badge")} />),
   ]
   // On a phone the "Soon" tiles keep their own row, as before.
   const groups = wide ? [tiles] : [tiles.slice(0, lines.length), tiles.slice(lines.length)]
@@ -96,7 +96,7 @@ export default function HomeScreen() {
         ) : lines.length === 0 && error ? (
           <LoadError onRetry={() => void revalidate()} />
         ) : lines.length === 0 ? (
-          <EmptyState
+          <EmptyState glyph="globe"
             title={t("hub.unavailableTitle", { defaultValue: "Unavailable" })}
             body={t("hub.serviceUnavailable", { defaultValue: "This service is currently unavailable." })}
           />

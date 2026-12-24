@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Clock, House, IdCard, ShieldCheck } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { ScreenScroll } from "@/components/screen"
 import { GroupCard, Row } from "@/components/row"
 import { PrimaryButton } from "@/components/primary-button"
@@ -24,11 +24,11 @@ function StatusHero({ status, t }: { status: HubStatus; t: (key: string) => stri
   const checking = status === "checking"
 
   const icon = verified ? (
-    <ShieldCheck size={28} color={colors.refer} strokeWidth={2.2} />
+    <Icon name="shield" size={28} color={colors.refer} strokeWidth={2.2} />
   ) : checking ? (
-    <Clock size={28} color={colors.warning} strokeWidth={2.2} />
+    <Icon name="clock" size={28} color={colors.warning} strokeWidth={2.2} />
   ) : (
-    <ShieldCheck size={28} color={colors.primaryDeep} strokeWidth={2.2} />
+    <Icon name="shield" size={28} color={colors.primaryDeep} strokeWidth={2.2} />
   )
 
   const titleKey = verified
@@ -131,13 +131,13 @@ export default function VerificationHubScreen() {
       <Text style={styles.sectionLabel}>{t("verification.optionalSection")}</Text>
       <GroupCard>
         <Row
-          icon={<IdCard size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
+          icon={<Icon name="idCard" size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
           label={t("verification.identityTitle")}
           onPress={() => router.push("/verification/identity")}
           trailing={<View style={[styles.badge, { backgroundColor: idBadge.bg }]}><Text style={[styles.badgeText, { color: idBadge.fg }]}>{idBadge.text}</Text></View>}
         />
         <Row
-          icon={<House size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
+          icon={<Icon name="home" size={16} color={colors.primaryDeep} strokeWidth={2.2} />}
           label={t("verification.addressInformation")}
           onPress={() => router.push("/verification/address")}
           trailing={<View style={[styles.badge, { backgroundColor: addrBadge.bg }]}><Text style={[styles.badgeText, { color: addrBadge.fg }]}>{addrBadge.text}</Text></View>}

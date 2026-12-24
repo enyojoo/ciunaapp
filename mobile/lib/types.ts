@@ -94,6 +94,9 @@ export type HubOrderItem = {
 }
 
 export type HubVendor = {
+  name_translations?: Record<string, string> | null
+  /** What a Food store cooks, in the seller's words. */
+  cuisine?: string | null
   id: string
   name: string
   slug: string
@@ -214,6 +217,8 @@ export type RecipientRow = {
 }
 
 export type ExpertProfile = {
+  name_translations?: Record<string, string> | null
+  intro_video_url?: string | null
   id: string
   slug: string | null
   display_name: string

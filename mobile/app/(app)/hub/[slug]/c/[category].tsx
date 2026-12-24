@@ -69,7 +69,7 @@ export default function HubCategoryScreen() {
         {!loading && shown.length === 0 && error && !data ? (
           <LoadError onRetry={() => void revalidate()} />
         ) : !loading && shown.length === 0 ? (
-          <EmptyState title={t("hub.cat.empty", { defaultValue: "Nothing here yet." })} body={t("hub.cat.emptyBody", { defaultValue: "Stores are adding products. Check back soon." })} />
+          <EmptyState glyph="box" title={t("hub.cat.empty", { defaultValue: "Nothing here yet." })} body={t("hub.cat.emptyBody", { defaultValue: "Stores are adding products. Check back soon." })} />
         ) : (
           <CatalogProducts
             products={shown}

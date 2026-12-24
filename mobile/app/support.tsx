@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Minus, Plus, Search } from "lucide-react-native"
+import { Search } from "lucide-react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -65,7 +65,7 @@ export default function SupportScreen() {
       </HeroCard>
 
       <View style={styles.search}>
-        <Search size={16} color={colors.muted} />
+        <Icon name="search" size={16} color={colors.muted} />
         <AppTextInput value={query} onChangeText={setQuery} placeholder={t("support.searchHelp", { defaultValue: "Search help" })} placeholderTextColor={colors.subtle} style={styles.searchInput} />
       </View>
 
@@ -78,7 +78,7 @@ export default function SupportScreen() {
                 <View key={i} style={[styles.faqItem, i < found.length - 1 && styles.border]}>
                   <Pressable style={styles.faqHead} onPress={() => setExpanded(open ? null : i)}>
                     <Text style={styles.faqQ}>{item.q}</Text>
-                    {open ? <Minus size={16} color={colors.muted} strokeWidth={2} /> : <Plus size={16} color={colors.muted} strokeWidth={2} />}
+                    {open ? <Icon name="minus" size={16} color={colors.muted} strokeWidth={2} /> : <Icon name="plus" size={16} color={colors.muted} strokeWidth={2} />}
                   </Pressable>
                   {open ? <Text style={styles.faqA}>{item.a}</Text> : null}
                 </View>
@@ -114,7 +114,7 @@ export default function SupportScreen() {
                 <View key={i} style={[styles.faqItem, i < faqItems.length - 1 && styles.border]}>
                   <Pressable style={styles.faqHead} onPress={() => setExpanded(open ? null : i)}>
                     <Text style={styles.faqQ}>{item.q}</Text>
-                    {open ? <Minus size={16} color={colors.muted} strokeWidth={2} /> : <Plus size={16} color={colors.muted} strokeWidth={2} />}
+                    {open ? <Icon name="minus" size={16} color={colors.muted} strokeWidth={2} /> : <Icon name="plus" size={16} color={colors.muted} strokeWidth={2} />}
                   </Pressable>
                   {open ? <Text style={styles.faqA}>{item.a}</Text> : null}
                 </View>

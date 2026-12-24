@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Image } from "expo-image"
-import { MapPin } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import { VerifiedBadge } from "@/components/verified-badge"
@@ -37,18 +37,18 @@ export function StoreRow({ vendor, onPress }: { vendor: HubVendor; onPress: () =
         <Thumb url={vendor.photo_url} name={vendor.name} />
         <View style={styles.body}>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+            <Text style={styles.name}>
               {vendor.name}
             </Text>
             {vendor.is_verified ? <VerifiedBadge size={15} tier={vendor.verification_tier} /> : null}
           </View>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={styles.meta}>
             {[rated ? `★ ${avg.toFixed(1)} (${count})` : null, closed ? open.text : null].filter(Boolean).join(" · ") || " "}
           </Text>
           {location ? (
             <View style={styles.locRow}>
-              <MapPin size={12} color={colors.muted} strokeWidth={2} />
-              <Text style={styles.loc} numberOfLines={1} ellipsizeMode="tail">
+              <Icon name="pin" size={12} color={colors.muted} strokeWidth={2} />
+              <Text style={styles.loc}>
                 {location}
               </Text>
             </View>
@@ -74,17 +74,17 @@ export function ExpertRow({ expert, onPress }: { expert: ExpertProfile; onPress:
         <Thumb url={expert.image_url} name={expert.display_name} />
         <View style={styles.body}>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+            <Text style={styles.name}>
               {expert.display_name}
             </Text>
             {expert.is_verified ? <VerifiedBadge size={15} kind="expert" tier={expert.verification_tier} /> : null}
           </View>
           {role ? (
-            <Text style={styles.meta} numberOfLines={1}>
+            <Text style={styles.meta}>
               {role}
             </Text>
           ) : null}
-          <Text style={styles.loc} numberOfLines={1}>
+          <Text style={styles.loc}>
             {[rated ? `★ ${avg.toFixed(1)} (${count})` : null, languages].filter(Boolean).join(" · ") || " "}
           </Text>
         </View>

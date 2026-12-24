@@ -27,12 +27,17 @@ export interface SellerMerchant {
   service_cities?: string[]
   /** One line under an expert's name (max 80). Experts only. */
   headline?: string | null
+  name_translations?: Record<string, string> | null
+  cuisine?: string | null
+  intro_video_url?: string | null
   website: string | null
   service_line: "food" | "mart" | null
   role: "owner" | "manager" | "staff" | "finance"
   permissions: string[]
   rejection_reason: string | null
   kyb_tier: number
+  /** The owner requires two-step sign-in for everyone in this business. */
+  two_step_required?: boolean
 }
 
 interface Me {

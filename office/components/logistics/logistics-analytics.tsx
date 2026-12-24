@@ -1,5 +1,6 @@
 "use client"
 
+import { t, tn } from "@/lib/i18n"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -46,13 +47,13 @@ export function LogisticsAnalytics({ days }: { days: number }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <ErrorBanner message={error} />
-        <Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
+        <Button size="sm" variant="outline" onClick={() => void load()}>{t("Retry")}</Button>
       </div>
     )
   }
   if (loading || !data) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="Loading analytics">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label={t("Loading analytics")}>
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}
       </div>
     )
@@ -75,34 +76,34 @@ export function LogisticsAnalytics({ days }: { days: number }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Delivery request share" value={pct(o?.deliveryRequest ?? 0, total)} hint={`${o?.deliveryRequest ?? 0} of ${total} paid Food and Mart orders`} />
-        <Tile label="Median time paid to arranged" value={s?.medianMinutesToArranged == null ? "—" : `${s.medianMinutesToArranged} min`} hint={`${arranged} delivery requests arranged`} />
-        <Tile label="Uncollected rate" value={pct(s?.notCollected ?? 0, closedPickups)} hint={`${s?.notCollected ?? 0} not collected of ${closedPickups} pickups that ended`} />
+        <Tile label={t("Delivery request share")} value={pct(o?.deliveryRequest ?? 0, total)} hint={t("{count} of {total} paid Food and Mart orders", { count: o?.deliveryRequest ?? 0, total })} />
+        <Tile label={t("Median time paid to arranged")} value={s?.medianMinutesToArranged == null ? "—" : t("{m} min", { m: s.medianMinutesToArranged })} hint={tn(arranged, "{n} delivery requests arranged", "{n} delivery requests arranged")} />
+        <Tile label={t("Uncollected rate")} value={pct(s?.notCollected ?? 0, closedPickups)} hint={t("{count} not collected of {total} pickups that ended", { count: s?.notCollected ?? 0, total: closedPickups })} />
         <Tile
-          label="Checkout drop, delivery request"
+          label={t("Checkout drop, delivery request")}
           value={pct(checkoutDrop(funnel.deliveryRequest), funnel.deliveryRequest.started)}
-          hint={`${funnel.deliveryRequest.started} buyers opened checkout with it, ${funnel.deliveryRequest.placed} placed an order (approximate)`}
+          hint={t("{started} buyers opened checkout with it, {placed} placed an order (approximate)", { started: funnel.deliveryRequest.started, placed: funnel.deliveryRequest.placed })}
         />
       </div>
 
       <Card className="gap-3 p-4">
-        <h2 className="text-base font-semibold">Way of receiving</h2>
+        <h2 className="text-base font-semibold">{t("Way of receiving")}</h2>
         {total === 0 ? (
-          <EmptyState icon={Truck} title="No paid pickup or delivery orders" hint="The split appears once orders are paid in this period." className="py-6" />
+          <EmptyState icon={Truck} title={t("No paid pickup or delivery orders")} hint={t("The split appears once orders are paid in this period.")} className="py-6" />
         ) : (
           <>
-            <div role="img" aria-label={`Share of orders: ${mix.map((m) => `${m.key} ${pct(m.n, total)}`).join(", ")}`} className="flex h-8 overflow-hidden rounded-md">
+            <div role="img" aria-label={t("Share of orders: {list}", { list: mix.map((m) => `${t(m.key)} ${pct(m.n, total)}`).join(", ") })} className="flex h-8 overflow-hidden rounded-md">
               {mix.filter((m) => m.n > 0).map((m) => (
                 <div key={m.key} className={`${m.cls} flex items-center px-2 text-xs`} style={{ width: `${(m.n / total) * 100}%` }}>
-                  <span className="truncate">{m.key} {pct(m.n, total)}</span>
+                  <span className="min-w-0 break-words">{t(m.key)} {pct(m.n, total)}</span>
                 </div>
               ))}
             </div>
             <Table>
-              <TableHeader><TableRow><TableHead>Way of receiving</TableHead><TableHead className="text-right">Orders</TableHead><TableHead className="text-right">Share</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>{t("Way of receiving")}</TableHead><TableHead className="text-right">{t("Orders")}</TableHead><TableHead className="text-right">{t("Share")}</TableHead></TableRow></TableHeader>
               <TableBody>
                 {mix.map((m) => (
-                  <TableRow key={m.key}><TableCell>{m.key}</TableCell><TableCell className="text-right tabular-nums">{m.n}</TableCell><TableCell className="text-right tabular-nums">{pct(m.n, total)}</TableCell></TableRow>
+                  <TableRow key={m.key}><TableCell>{t(m.key)}</TableCell><TableCell className="text-right tabular-nums">{m.n}</TableCell><TableCell className="text-right tabular-nums">{pct(m.n, total)}</TableCell></TableRow>
                 ))}
               </TableBody>
             </Table>
@@ -112,15 +113,15 @@ export function LogisticsAnalytics({ days }: { days: number }) {
 
       <Card className="gap-3 p-4">
         <div>
-          <h2 className="text-base font-semibold">Checkout funnel</h2>
-          <p className="text-xs text-muted-foreground">Buyers who opened checkout with each way of receiving, against buyers who placed an order with it. Approximate: a buyer who placed one order and abandoned another counts as placed.</p>
+          <h2 className="text-base font-semibold">{t("Checkout funnel")}</h2>
+          <p className="text-xs text-muted-foreground">{t("Buyers who opened checkout with each way of receiving, against buyers who placed an order with it. Approximate: a buyer who placed one order and abandoned another counts as placed.")}</p>
         </div>
         <Table>
-          <TableHeader><TableRow><TableHead>Way of receiving</TableHead><TableHead className="text-right">Opened checkout</TableHead><TableHead className="text-right">Placed an order</TableHead><TableHead className="text-right">Drop</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>{t("Way of receiving")}</TableHead><TableHead className="text-right">{t("Opened checkout")}</TableHead><TableHead className="text-right">{t("Placed an order")}</TableHead><TableHead className="text-right">{t("Drop")}</TableHead></TableRow></TableHeader>
           <TableBody>
             {([["Pickup", funnel.pickup], ["Delivery request", funnel.deliveryRequest], ["Zone delivery", funnel.zoneDelivery]] as const).map(([label, c]) => (
               <TableRow key={label}>
-                <TableCell>{label}</TableCell>
+                <TableCell>{t(label)}</TableCell>
                 <TableCell className="text-right tabular-nums">{c.started}</TableCell>
                 <TableCell className="text-right tabular-nums">{c.placed}</TableCell>
                 <TableCell className="text-right tabular-nums">{pct(checkoutDrop(c), c.started)}</TableCell>
@@ -131,14 +132,13 @@ export function LogisticsAnalytics({ days }: { days: number }) {
       </Card>
 
       <Card className="gap-2 p-4 text-sm">
-        <h2 className="text-base font-semibold">Signals</h2>
+        <h2 className="text-base font-semibold">{t("Signals")}</h2>
         <ul className="space-y-1">
-          <li>{waiting} delivery request{waiting === 1 ? "" : "s"} waiting for the seller to arrange a carrier.</li>
-          <li>{data.exceptions.length} open exception{data.exceptions.length === 1 ? "" : "s"} (delivery not arranged, not collected, slot conflict).</li>
+          <li>{tn(waiting, "{n} delivery request waiting for the seller to arrange a carrier.", "{n} delivery requests waiting for the seller to arrange a carrier.")}</li>
+          <li>{tn(data.exceptions.length, "{n} open exception (delivery not arranged, not collected, slot conflict).", "{n} open exceptions (delivery not arranged, not collected, slot conflict).")}</li>
         </ul>
         <p className="pt-2 text-muted-foreground">
-          These numbers inform the go or no-go on courier integration. Thresholds are not set; the numbers are inputs, not a verdict.
-          Delivery-related support requests and time to arranged by carrier are not available yet.
+          {t("These numbers inform the go or no-go on courier integration. Thresholds are not set; the numbers are inputs, not a verdict. Delivery-related support requests and time to arranged by carrier are not available yet.")}
         </p>
       </Card>
     </div>

@@ -6,13 +6,13 @@
     "hub": "Главная",
     "recipients": "Получатели",
     "transactions": "Активность",
-    "activities": "Активность",
+    "activities": "История",
     "more": "Ещё",
     "logout": "Выйти",
     "login": "Войти",
     "orders": "Заказы",
     "account": "Аккаунт",
-    "inbox": "Сообщения"
+    "inbox": "Входящие"
   },
   "more": {
     "title": "Ещё",

@@ -11,6 +11,7 @@ import { AppState, Platform, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { Check } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { BitbankerKycSheet } from "@/components/bitbanker-kyc-sheet"
 import { useToast } from "@/components/toast-provider"
@@ -264,7 +265,7 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
               <Text style={styles.readyTitle}>{t("verification.kycBridge.readyTitle", { defaultValue: "Have ready" })}</Text>
               {(["ready1", "ready2", "ready3"] as const).map((k) => (
                 <View key={k} style={styles.readyRow}>
-                  <Check size={16} color={colors.success} strokeWidth={2.6} />
+                  <Icon name="check" size={16} color={colors.success} strokeWidth={2.6} />
                   <Text style={styles.readyText}>{t(`verification.kycBridge.${k}`)}</Text>
                 </View>
               ))}

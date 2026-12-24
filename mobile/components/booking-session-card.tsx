@@ -1,5 +1,5 @@
 import { Linking, StyleSheet, Text, View } from "react-native"
-import { CalendarClock, Video } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { PrimaryButton } from "@/components/primary-button"
 import { meetingFromEvents } from "@/lib/booking-meeting"
@@ -29,7 +29,7 @@ export function BookingSessionCard({ order }: Props) {
     <View style={styles.card}>
       <View style={styles.head}>
         <View style={styles.icon}>
-          <CalendarClock size={18} color={colors.primaryText} strokeWidth={2.2} />
+          <Icon name="calendar" size={18} color={colors.primaryText} strokeWidth={2.2} />
         </View>
         <Text style={styles.title}>{t("marketplace.session.title", { defaultValue: "Your session" })}</Text>
       </View>
@@ -43,7 +43,7 @@ export function BookingSessionCard({ order }: Props) {
         />
       ) : (
         <View style={styles.pending}>
-          <Video size={16} color={colors.muted} strokeWidth={2} />
+          <Icon name="video" size={16} color={colors.muted} strokeWidth={2} />
           <Text style={styles.sub}>{t("marketplace.session.noLink", { defaultValue: "The expert will add the meeting link here before your session." })}</Text>
         </View>
       )}

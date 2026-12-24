@@ -54,13 +54,30 @@ export function CollapsedProgress({ steps }: { steps: ProgressStep[] }) {
   if (steps.length === 0) return null
   let nowIdx = steps.findIndex((s) => s.state === "current" || s.state === "stopped" || s.state === "failed")
   if (nowIdx < 0) nowIdx = steps.length - 1
-  const shown = open ? steps : [steps[nowIdx]!]
+  const now = steps[nowIdx]!
+  const shown = open ? steps : []
   return (
     <View style={styles.groupWrap}>
       <AppText variant="caption" tone="muted" style={styles.groupTitle} accessibilityRole="header">
         {t("detail.progress", { defaultValue: "Progress" }).toUpperCase()}
       </AppText>
       <View style={styles.card}>
+        {open ? null : (
+          // Collapsed (design card OrderTimeline): the steps side by side, with the current one named under them.
+          <View style={styles.across}>
+            <View style={styles.acrossRow} accessibilityRole="progressbar" accessibilityLabel={now.label} accessibilityValue={{ min: 1, max: steps.length, now: nowIdx + 1 }}>
+              {steps.map((s, i) => (
+                <View key={s.key} style={[styles.acrossStep, i === steps.length - 1 && styles.acrossLast]}>
+                  <View style={[styles.dot, dotStyle(s.state)]}>{s.state === "done" ? <DesignIcon name="check" size={11} color={colors.onPrimary} strokeWidth={3} /> : null}</View>
+                  {i < steps.length - 1 ? <View style={[styles.acrossLine, s.state === "done" && styles.lineDone]} /> : null}
+                </View>
+              ))}
+            </View>
+            <Text style={[styles.stepLabel, (now.state === "failed" || now.state === "stopped") && styles.bad]}>{now.label}</Text>
+            {now.time ? <Text style={styles.muted}>{now.time}</Text> : null}
+            {now.note ? <Text style={[styles.muted, now.noteWarn && styles.warn]}>{now.note}</Text> : null}
+          </View>
+        )}
         {shown.map((s, i) => (
           <View key={s.key} style={styles.stepRow}>
             <View style={styles.rail}>
@@ -127,6 +144,11 @@ export function DetailStack({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  across: { gap: 4, paddingBottom: 4 },
+  acrossRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
+  acrossStep: { flex: 1, flexDirection: "row", alignItems: "center" },
+  acrossLast: { flex: 0 },
+  acrossLine: { flex: 1, height: 2, backgroundColor: colors.cardEdge },
   heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: designColors.onHero },
   heroBig: { fontSize: 34, lineHeight: 40, fontWeight: "700", color: designColors.onHero, fontVariant: ["tabular-nums"] },
   heroBigSmall: { fontSize: 28, lineHeight: 34 },

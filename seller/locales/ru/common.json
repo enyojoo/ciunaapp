@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Сообщества могут задавать только магазины.",
   "errors.EMAIL_INVALID": "Введите действующий адрес электронной почты.",
   "errors.URL_INVALID": "Укажите ссылку, которая начинается с https://.",
+  "errors.PROFILE_FIELDS_NOT_READY": "Переводы названия, кухню и видео пока нельзя сохранить. Отмените эти изменения, чтобы сохранить остальное.",
   "errors.CURRENCY_INVALID": "Выберите доступную валюту.",
   "errors.MERCHANT_LIMIT_REACHED": "Можно владеть не более чем 5 бизнесами.",
   "errors.UNSUPPORTED_FILE_TYPE": "Загрузите изображение JPG, PNG или WebP либо PDF для документов.",

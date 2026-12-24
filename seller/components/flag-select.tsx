@@ -88,7 +88,7 @@ export function FlagSelect({ value, onChange, options, title, disabled, searchab
     <div ref={root} className="relative" onKeyDown={open ? key : undefined}>
       <button type="button" id={id} disabled={disabled} onClick={() => (open ? close() : show())} aria-haspopup="listbox" aria-expanded={open} {...aria} className={cn("flex h-12 w-full items-center gap-2 rounded-[14px] border border-input-edge bg-white px-3.5 text-left text-base text-ink outline-none transition-shadow focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary-tint disabled:cursor-not-allowed disabled:bg-neutral-surface aria-[invalid=true]:border-destructive-text", open && "border-primary ring-[3px] ring-primary-tint", className)}>
         {cur?.flag !== undefined ? <Flag code={cur.flag ?? ""} size={20} /> : null}
-        <span className={cn("min-w-0 flex-1 truncate", !cur && placeholder && "text-subtle")}>{cur ? cur.label : placeholder ?? value}{cur?.hint ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
+        <span className={cn("min-w-0 flex-1 break-words", !cur && placeholder && "text-subtle")}>{cur ? cur.label : placeholder ?? value}{cur?.hint ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
         <Icon name="down" size={16} className={cn("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} />
       </button>
       {open && box ? (
@@ -103,7 +103,7 @@ export function FlagSelect({ value, onChange, options, title, disabled, searchab
             {list.map((o, i) => (
               <button key={o.value} type="button" role="option" aria-selected={o.value === value} data-active={i === active} disabled={o.disabled} onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)} className={cn("flex min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left outline-none disabled:opacity-50", i === active && "bg-plate-quiet")}>
                 {o.flag !== undefined ? <Flag code={o.flag ?? ""} size={20} /> : null}
-                <span className="min-w-0 flex-1 truncate text-base text-ink"><span className="font-semibold">{o.label}</span>{o.hint ? <span className="ml-2 text-ink-2">{o.hint}</span> : null}</span>
+                <span className="min-w-0 flex-1 break-words text-base text-ink"><span className="font-semibold">{o.label}</span>{o.hint ? <span className="ml-2 text-ink-2">{o.hint}</span> : null}</span>
                 {o.value === value ? <Check className="size-[18px] shrink-0 text-primary-text" aria-hidden /> : null}
               </button>
             ))}

@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
-import { FilterChips } from "@/components/filter-chips"
+import { Segmented } from "@/components/ui/segmented"
 import { LoadError } from "@/components/load-error"
 import { RowSkeleton } from "@/components/list-rows"
 import { ScreenScroll } from "@/components/screen"
@@ -103,12 +103,12 @@ export default function InboxScreen() {
   )
 
   return (
-    <ScreenScroll contentStyle={NARROW_COLUMN}>
+    <ScreenScroll contentStyle={NARROW_COLUMN} collapsingTitle={t("inbox.title", { defaultValue: "Inbox" })}>
       <AppText variant="largeTitle" accessibilityRole="header" style={styles.title}>
         {t("inbox.title", { defaultValue: "Inbox" })}
       </AppText>
       <View style={styles.chips}>
-        <FilterChips<Tab>
+        <Segmented<Tab>
           options={[
             { id: "chats", label: t("inbox.chats", { defaultValue: "Chats" }) },
             { id: "notifications", label: t("inbox.notifications", { defaultValue: "Notifications" }) },
@@ -129,17 +129,17 @@ export default function InboxScreen() {
         <LoadError onRetry={() => void active.revalidate()} />
       ) : empty ? (
         tab === "chats" ? (
-          <EmptyState
+          <EmptyState glyph="chat"
             title={t("inbox.noChatsTitle", { defaultValue: "No chats yet" })}
             body={t("inbox.noChatsBody", { defaultValue: "Messages from sellers about your paid orders appear here." })}
           />
         ) : tab === "notifications" ? (
-          <EmptyState
+          <EmptyState glyph="bell"
             title={t("inbox.noNotificationsTitle", { defaultValue: "No notifications yet" })}
             body={t("inbox.noNotificationsBody", { defaultValue: "Updates about your orders, transfers and requests appear here." })}
           />
         ) : (
-          <EmptyState
+          <EmptyState glyph="support"
             title={t("inbox.noSupportTitle", { defaultValue: "No support requests" })}
             body={t("inbox.noSupportBody", { defaultValue: "Ask us anything. Replies appear here." })}
             actionLabel={t("support.req.newRequest", { defaultValue: "New request" })}

@@ -1,6 +1,7 @@
+import { SectionHeader } from "@/components/ui/section-header"
 import { CatalogGrid } from "@/components/catalog-grid"
 import { FilterChips } from "@/components/filter-chips"
-import { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
@@ -10,6 +11,10 @@ import type { HubProduct } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const ALL_VALUE = "__all__"
+
+function List({ menu, children }: { menu?: boolean; children: React.ReactNode }) {
+  return menu ? <View>{children}</View> : <CatalogGrid style={styles.grid}>{children}</CatalogGrid>
+}
 
 export function CatalogProducts({
   products,
@@ -24,6 +29,7 @@ export function CatalogProducts({
   onCategoryChange,
   hideChips,
   hideHeading,
+  menu,
 }: {
   products: HubProduct[]
   loading?: boolean
@@ -42,6 +48,8 @@ export function CatalogProducts({
   hideChips?: boolean
   /** The parent renders its own heading row (e.g. with a See all link). */
   hideHeading?: boolean
+  /** Menu rows in one column instead of the card grid. */
+  menu?: boolean
 }) {
   const { t } = useTranslation("app")
   const [innerCategory, setInnerCategory] = useState("")
@@ -64,9 +72,7 @@ export function CatalogProducts({
   const toolbar = (
     <View style={[styles.toolbar, hideHeading && hideChips && { marginBottom: 0, gap: 0 }]}>
       {hideHeading ? null : (
-        <Text style={styles.heading} numberOfLines={1}>
-          {heading}
-        </Text>
+        <SectionHeader title={heading ?? ""} style={styles.heading} />
       )}
       {options.length > 0 && !hideChips ? (
         <FilterChips
@@ -96,20 +102,20 @@ export function CatalogProducts({
   }
 
   if (products.length === 0) {
-    return <EmptyState title={t("hub.noProducts", { defaultValue: "No products available yet." })} />
+    return <EmptyState glyph="box" title={t("hub.noProducts", { defaultValue: "No products available yet." })} />
   }
 
   return (
     <View>
       {toolbar}
       {visible.length === 0 ? (
-        <EmptyState
+        <EmptyState glyph="box"
           title={t("hub.noProductsInCategory", { defaultValue: "No products in this category." })}
           actionLabel={allLabel}
           onAction={() => setCategory("")}
         />
       ) : (
-        <CatalogGrid style={styles.grid}>
+        <List menu={menu}>
           {visible.slice(0, shown).map((p) => (
             <ProductCard
               key={p.id}
@@ -120,6 +126,7 @@ export function CatalogProducts({
               onPress={onProductPress ? () => onProductPress(p) : undefined}
               onVendorPress={onVendorPress ? () => onVendorPress(p) : undefined}
               cartLineSlug={cartLineSlug}
+              row={menu}
             />
           ))}
           {visible.length > shown ? (
@@ -127,14 +134,14 @@ export function CatalogProducts({
               <Text style={styles.moreText}>{t("hub.showMore", { defaultValue: "Show more" })}</Text>
             </Pressable>
           ) : null}
-        </CatalogGrid>
+        </List>
       )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text, letterSpacing: -0.2 },
+  heading: { marginBottom: 0 },
   toolbar: {
     gap: 12,
     marginBottom: 16,

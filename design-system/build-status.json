@@ -22,75 +22,75 @@
   },
   {
    "card": "Amount",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/amount.tsx",
-   "note": "App screens call formatMoney directly and Seller/Office use a second, English-only formatter."
+   "note": ""
   },
   {
    "card": "AppResponsive",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/layout/desktop-shell.tsx",
-   "note": "No 3-column Home tiles, 1120px store grid cap or persistent cart panel; the sidebar simply starts at 600px."
+   "note": ""
   },
   {
    "card": "AppResponsiveMore",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/send.tsx",
-   "note": "No tablet or desktop Activity master-detail; desktop Send is not a 520px column and uses a side panel, not a dialog."
+   "note": ""
   },
   {
    "card": "Avatar",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/avatar.tsx",
-   "note": "App: round only, no square business variant or verified check; store logos are ad-hoc copies."
+   "note": ""
   },
   {
    "card": "BrandAssets",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/assets/images/icon.png",
-   "note": "App: no empty-state illustrations and Office tile artwork (icon_url) is never shown."
+   "note": ""
   },
   {
    "card": "Button",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/button.tsx",
-   "note": "App lacks ink and quiet variants; Office uses its own button without them."
+   "note": ""
   },
   {
    "card": "Cards",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/product-card.tsx",
-   "note": "App: ProductCard add button scales 70-100% and becomes a stepper, not +N; missing image not line-tinted."
+   "note": ""
   },
   {
    "card": "Chip",
    "status": "partial",
    "code": "mobile/components/ui/chip.tsx",
-   "note": "App Chip has no icon or flag support and there is no RegionChip."
+   "note": "The region chip is not shown while Russia is the only live country."
   },
   {
    "card": "CurrencyPill",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/send/send-amount-step.tsx",
-   "note": "App: pill is a local copy (plus an unused one), not shared, and RegionChip does not exist."
+   "note": ""
   },
   {
    "card": "Documents",
-   "status": "partial",
+   "status": "built",
    "code": "api/lib/email-generator.ts",
-   "note": "App receipt PDF shows the brand as text, with no Ciuna logo."
+   "note": ""
   },
   {
    "card": "EmptyState",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/empty-state.tsx",
-   "note": "App: most uses have no glyph, no illustrations, and no distinct offline-with-cache design."
+   "note": ""
   },
   {
    "card": "Field",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/field.tsx",
-   "note": "App: phone is a plain field with a hardcoded +7 example; no region-pack masks."
+   "note": ""
   },
   {
    "card": "Flag",
@@ -100,15 +100,15 @@
   },
   {
    "card": "Group",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/list-row.tsx",
-   "note": "App ListGroup has no footer text, and several screens still use the older GroupCard/Row."
+   "note": ""
   },
   {
    "card": "Header",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/nav-bar.tsx",
-   "note": "App: no large title that collapses on scroll for root screens."
+   "note": ""
   },
   {
    "card": "HeroCard",
@@ -118,15 +118,15 @@
   },
   {
    "card": "Icon",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/icon.tsx",
-   "note": "App: many screens import Lucide icons directly instead of the shared Icon set."
+   "note": ""
   },
   {
    "card": "Keypad",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/pin-keypad.tsx",
-   "note": "App: no haptics or shake on wrong PIN, and one-time codes use the system keyboard."
+   "note": ""
   },
   {
    "card": "ListRow",
@@ -142,15 +142,15 @@
   },
   {
    "card": "Logo",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/brand-logo.tsx",
-   "note": "App and web have only the full logo, in two separate components; no mark-only or white variant."
+   "note": ""
   },
   {
    "card": "Media",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/media.tsx",
-   "note": "App: Media is barely used; product, store and expert images are ad-hoc with untinted fallbacks."
+   "note": ""
   },
   {
    "card": "MobileAccount",
@@ -178,9 +178,9 @@
   },
   {
    "card": "MobileBrowse",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/legal.tsx",
-   "note": "No in-app legal reading view with contents and version date; README says it was dropped by decision."
+   "note": ""
   },
   {
    "card": "MobileCart",
@@ -220,21 +220,21 @@
   },
   {
    "card": "MobileHome",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/(app)/hub/index.tsx",
-   "note": "Activity tab has no count of active orders; only Inbox has a badge."
+   "note": ""
   },
   {
    "card": "MobileInbox",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/(app)/inbox.tsx",
-   "note": "Order chat has no photo attach and no inline system messages for status changes."
+   "note": ""
   },
   {
    "card": "MobileLargeText",
    "status": "partial",
    "code": "mobile/components/ui/list-row.tsx",
-   "note": "Chips scroll in one row instead of wrapping; large-text reflow is mostly only in shared components (not device-tested)."
+   "note": "Large-text reflow is mostly in shared components and was not device-tested."
   },
   {
    "card": "MobileLocation",
@@ -244,27 +244,27 @@
   },
   {
    "card": "MobileLongText",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/(app)/_layout.tsx",
-   "note": "Tab labels break the eight-character rule (ru Активность, Сообщения; es Actividad, Mensagens in pt)."
+   "note": ""
   },
   {
    "card": "MobileMarket",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/(app)/hub/[slug]/v/[vendor].tsx",
-   "note": "No menu rows, sticky categories or product sheet; README notes say these were dropped."
+   "note": ""
   },
   {
    "card": "MobileMartOrder",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/marketplace-checkout.tsx",
-   "note": "Hero gives no expected ready time or collect-until day, and items sit below progress rather than under the store row."
+   "note": ""
   },
   {
    "card": "MobileMoney",
    "status": "partial",
    "code": "mobile/app/limits.tsx",
-   "note": "Limits has no per-transfer min/max or raise-limit card; recipient form has no bank/mobile money switch or account hints."
+   "note": "Recipient form has no bank or mobile money switch: there is no mobile money payout on the server."
   },
   {
    "card": "MobileOrderDelivery",
@@ -274,15 +274,15 @@
   },
   {
    "card": "MobileOrderHelp",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/marketplace-checkout.tsx",
-   "note": "Report a problem has no what-happened choices and its thread is not shown back on the order."
+   "note": ""
   },
   {
    "card": "MobilePay",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/marketplace-pay-step.tsx",
-   "note": "Store-build pay step has no total hero or sticky Pay bar, and checkout review shows no pay-by deadline."
+   "note": ""
   },
   {
    "card": "MobilePayOnline",
@@ -316,51 +316,51 @@
   },
   {
    "card": "MobileSecurity",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/security.tsx",
-   "note": "No signed-in devices list; replaced by a single Sign out of other devices row."
+   "note": ""
   },
   {
    "card": "MobileSend",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/send/sbp-pay-sheet.tsx",
-   "note": "SBP sheet does not auto-close into the order; phones embed the bank page instead of Open my bank app plus QR."
+   "note": ""
   },
   {
    "card": "MobileSignup",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/auth/forgot-password.tsx",
-   "note": "Wrong-code and send errors appear as toasts, not under the field."
+   "note": ""
   },
   {
    "card": "MobileStates",
    "status": "partial",
    "code": "mobile/lib/receipt-html.ts",
-   "note": "Exported PDF receipt has only the brand name as text: no logo or legal entity details."
+   "note": "PDF receipts print the company's legal details once they are filled in (BRAND.legalEntity is empty)."
   },
   {
    "card": "MobileSupport",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/support/new.tsx",
-   "note": "A transfer is not attached to its request; only its ID is put in the subject."
+   "note": ""
   },
   {
    "card": "MobileVerify",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/verification/identity.tsx",
-   "note": "No camera guidance, live quality check or three-step progress; it is a single upload form."
+   "note": ""
   },
   {
    "card": "OfficeAudit",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/audit/page.tsx",
-   "note": "No IP address or Refunds filter."
+   "note": ""
   },
   {
    "card": "OfficeAuth",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/auth/login/page.tsx",
-   "note": "No second sign-in step."
+   "note": ""
   },
   {
    "card": "OfficeCompliance",
@@ -372,55 +372,55 @@
    "card": "OfficeDashboard",
    "status": "built",
    "code": "office/app/dashboard/page.tsx",
-   "note": "The region control shows Russia, the only region."
+   "note": ""
   },
   {
    "card": "OfficeExperts",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/experts/profiles/[id]/page.tsx",
-   "note": "No credential documents or credentials column."
+   "note": ""
   },
   {
    "card": "OfficeHubServices",
    "status": "partial",
    "code": "office/components/settings/hub-service-lines-manager.tsx",
-   "note": "No region or Soon state."
+   "note": "Soon switch built; no per-region setting."
   },
   {
    "card": "OfficeKyc",
    "status": "partial",
    "code": "office/app/kyc/page.tsx",
-   "note": "No selfie, document checks, internal note, second reviewer or claim."
+   "note": "Claim and internal notes built; no selfie, document checks or second reviewer (no data for them)."
   },
   {
    "card": "OfficeLimits",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/limits/page.tsx",
-   "note": "Limits are per plan, not per verification level; no effect counts or reason."
+   "note": ""
   },
   {
    "card": "OfficeMarketplace",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/catalog-review/page.tsx",
-   "note": "No automated listing checks or per-language verification."
+   "note": ""
   },
   {
    "card": "OfficeMerchants",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/merchants/[id]/page.tsx",
-   "note": "No per-merchant orders, line or city in the list, or seller view."
+   "note": ""
   },
   {
    "card": "OfficeModeration",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/reviews/page.tsx",
-   "note": "No flagging, so no In review state."
+   "note": ""
   },
   {
    "card": "OfficeOrders",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/marketplace/page.tsx",
-   "note": "No merchant column or Food/Mart filter; assistant requests and bookings stay on their own page."
+   "note": ""
   },
   {
    "card": "OfficePaymentMethods",
@@ -430,9 +430,9 @@
   },
   {
    "card": "OfficePayouts",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/finance/payouts/page.tsx",
-   "note": "No hold, export, bulk approve or note."
+   "note": ""
   },
   {
    "card": "OfficeRatesFees",
@@ -442,57 +442,57 @@
   },
   {
    "card": "OfficeReferrals",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/settings/page.tsx",
-   "note": "No fraud flags; programme rules are edited in Settings."
+   "note": ""
   },
   {
    "card": "OfficeReview",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/merchants/[id]/page.tsx",
-   "note": "Records open in a sheet; no unclaimed filter."
+   "note": ""
   },
   {
    "card": "OfficeRoles",
    "status": "partial",
    "code": "office/components/settings/office-admin-users-panel.tsx",
-   "note": "No region scope, two-step code or last active."
+   "note": "Last active and staff authenticator built; no region scope (only one region, and it would not be enforced)."
   },
   {
    "card": "OfficeSupport",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/support/page.tsx",
-   "note": "Requests have no SLA."
+   "note": ""
   },
   {
    "card": "OfficeTransactions",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/transactions/page.tsx",
-   "note": "No hold status or saved views; route shows currencies."
+   "note": ""
   },
   {
    "card": "OfficeTransfer",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/transactions/page.tsx",
-   "note": "No holds, margin or transfer note."
+   "note": ""
   },
   {
    "card": "OfficeUsers",
-   "status": "partial",
+   "status": "built",
    "code": "office/app/users/page.tsx",
-   "note": "No KYC levels or per-customer limit change: limits are per plan."
+   "note": ""
   },
   {
    "card": "OrderTimeline",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/order-timeline.tsx",
-   "note": "App collapses vertically, not horizontally; Seller lists events; bookings have no timeline."
+   "note": ""
   },
   {
    "card": "PaymentMethodRow",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/payment-method-row.tsx",
-   "note": "App uses it only on Send review; checkout pay rails are separate orange toggle buttons."
+   "note": ""
   },
   {
    "card": "Phone",
@@ -502,39 +502,39 @@
   },
   {
    "card": "RateLine",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/send/send-rate-line.tsx",
-   "note": "App shows the rate only; no hold time, amber dot or Updating rate state."
+   "note": ""
   },
   {
    "card": "Regions",
-   "status": "not-built",
+   "status": "partial",
    "code": "mobile/components/region-language-sheet.tsx",
-   "note": "No region pack anywhere; the app hardcodes Russia, +7 and Russian cities."
+   "note": "The Russia pack drives phone formatting; address, documents and cities are not read from it yet, and no second country is live."
   },
   {
    "card": "SectionHeader",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/section-header.tsx",
-   "note": "App: used on very few screens; most headings are ad-hoc styles."
+   "note": ""
   },
   {
    "card": "Segmented",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/catalog/ui.tsx",
-   "note": "No shared Segmented: App Inbox uses chips and Seller has only a local language switch."
+   "note": ""
   },
   {
    "card": "SellerAuth",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(auth)/login/page.tsx",
-   "note": "No two-step code at sign-in (SMS or authenticator), and owners cannot require it for staff."
+   "note": ""
   },
   {
    "card": "SellerCatalog",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/catalog/page.tsx",
-   "note": "The product form has no autosave."
+   "note": ""
   },
   {
    "card": "SellerDesktop",
@@ -544,9 +544,9 @@
   },
   {
    "card": "SellerDesktopCatalog",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/catalog/page.tsx",
-   "note": "The product editor is a slide-over, not a persistent side panel."
+   "note": ""
   },
   {
    "card": "SellerDesktopEarnings",
@@ -556,9 +556,9 @@
   },
   {
    "card": "SellerExperts",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/services/page.tsx",
-   "note": "The services table does not show the format (online or in person)."
+   "note": ""
   },
   {
    "card": "SellerFulfilment",
@@ -568,9 +568,9 @@
   },
   {
    "card": "SellerMessages",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/messages/layout.tsx",
-   "note": "Card is out of date (redesigned split chat); saved replies per language are not built."
+   "note": ""
   },
   {
    "card": "SellerMobile",
@@ -580,9 +580,9 @@
   },
   {
    "card": "SellerMoney",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/earnings/page.tsx",
-   "note": "The payout sheet shows a general timing line, not the date the money lands."
+   "note": ""
   },
   {
    "card": "SellerOnboarding",
@@ -604,9 +604,9 @@
   },
   {
    "card": "SellerPartnerProfile",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/settings/profile.tsx",
-   "note": "No store name per language and no cuisine field for Food."
+   "note": ""
   },
   {
    "card": "SellerPartnerVerification",
@@ -616,9 +616,9 @@
   },
   {
    "card": "SellerProfile",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/settings/profile.tsx",
-   "note": "No cuisine, expert intro video or name per language."
+   "note": ""
   },
   {
    "card": "SellerResponsiveBookings",
@@ -628,9 +628,9 @@
   },
   {
    "card": "SellerResponsiveCatalog",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/catalog/page.tsx",
-   "note": "Desktop uses a slide-over editor instead of a persistent editor panel."
+   "note": ""
   },
   {
    "card": "SellerResponsiveOrders",
@@ -640,21 +640,21 @@
   },
   {
    "card": "SellerSettings",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/settings/page.tsx",
-   "note": "Card is out of date (now Settings tabs); no repeat order alerts, payout-change code or account name match."
+   "note": ""
   },
   {
    "card": "SellerSetup",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/settings/fulfilment.tsx",
-   "note": "Now a Settings section, and still shows own delivery zones, fees and minimum order the card defers."
+   "note": ""
   },
   {
    "card": "SellerStatement",
-   "status": "partial",
+   "status": "built",
    "code": "seller/app/(shell)/earnings/statement/page.tsx",
-   "note": "Statement export is CSV only, with no PDF."
+   "note": ""
   },
   {
    "card": "SellerStates",
@@ -664,51 +664,51 @@
   },
   {
    "card": "SellerTeam",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/settings/team.tsx",
-   "note": "Invites are by email only (no phone), and the onboarding page ignores the invite link token."
+   "note": ""
   },
   {
    "card": "ServiceTile",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/tile.tsx",
-   "note": "App ignores Office icon_url and hardcodes the soon tiles instead of using coming_soon."
+   "note": "Needs supabase/deploy/service-line-soon.sql run and the API deployed; until then Soon tiles are fixed in the app."
   },
   {
    "card": "Sheet",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/sheet.tsx",
-   "note": "App: several sheets are hand-built on WebAwareModal or Modal instead of the shared Sheet."
+   "note": ""
   },
   {
    "card": "Skeleton",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/skeleton.tsx",
-   "note": "App still shows centred spinners for content on many screens and has a second skeleton component."
+   "note": ""
   },
   {
    "card": "SocialButton",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/auth-chrome.tsx",
-   "note": "App renders Apple first on Android too; the card wants Google first there."
+   "note": ""
   },
   {
    "card": "StatTile",
-   "status": "partial",
+   "status": "built",
    "code": "seller/components/home/stat-tile.tsx",
-   "note": "Office dashboard uses its own StatCard, and there is no alert variant."
+   "note": ""
   },
   {
    "card": "StatusBadge",
-   "status": "partial",
+   "status": "built",
    "code": "packages/ui-web/src/status.tsx",
-   "note": "Office mostly uses its own badges; App has separate StatusChip and support badges."
+   "note": ""
   },
   {
    "card": "Stepper",
-   "status": "partial",
-   "code": "mobile/components/product-card.tsx",
-   "note": "App has three ad-hoc quantity steppers (card, product, cart); no shared component."
+   "status": "built",
+   "code": "mobile/components/ui/stepper.tsx",
+   "note": ""
   },
   {
    "card": "StickyBar",
@@ -718,21 +718,21 @@
   },
   {
    "card": "TabBar",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/(app)/_layout.tsx",
-   "note": "App: no primary-tint active pill or ink label, and no open-order count on Activity."
+   "note": ""
   },
   {
    "card": "Table",
-   "status": "partial",
+   "status": "built",
    "code": "office/components/ui/table.tsx",
-   "note": "Office: no sticky header or column chooser; bulk actions and export only on some tables."
+   "note": ""
   },
   {
    "card": "Toast",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/toast.tsx",
-   "note": "App toast drops from the top, not above the tab bar; Office has no toast."
+   "note": ""
   },
   {
    "card": "AppProductOptions",

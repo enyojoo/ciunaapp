@@ -48,6 +48,7 @@
         "shortDescription": "寄送包裹和文件"
       },
       "send": {
+        "updatingRate": "正在更新汇率",
         "title": "汇款",
         "shortDescription": "汇钱回家"
       },
@@ -357,7 +358,11 @@
       "show": "显示 {{count}} 家店铺",
       "reset": "重置"
     },
-    "about": "详情"
+    "about": "详情",
+    "allProducts": "全部商品",
+    "allStores": "全部店铺",
+    "sale": "特价",
+    "showMore": "显示更多"
   },
   "assistant": {
     "title": "助手",
@@ -423,6 +428,7 @@
       "priceFrom": "起价",
       "languages": "使用语言",
       "credentials": "资质",
+      "introVideo": "观看介绍视频",
       "yearsExp": "{{n}} 年经验",
       "nextAvailable": "最近可约：{{when}}",
       "noTimes": "目前没有空闲时间",
@@ -800,6 +806,11 @@
       "topic_booking": "预约",
       "topic_other": "其他",
       "relatedOrder": "相关订单（可选）",
+      "onOrder": "关于此订单的求助",
+      "whatHappened": "发生了什么？",
+      "problem_not_arrived": "未送达",
+      "problem_missing_or_wrong": "缺少或错发",
+      "problem_quality": "质量问题",
       "noOrder": "无",
       "subject": "标题",
       "subjectPlaceholder": "您需要什么帮助？",
@@ -816,7 +827,8 @@
       "err_GENERIC": "出了点问题，请重试。",
       "markResolved": "标记为已解决",
       "about": "关于",
-      "threadTitle": "请求"
+      "threadTitle": "请求",
+      "aboutTransfer": "转账 {{id}}"
     },
     "messageUs": "联系我们",
     "messageUsHint": "我们会在此处和通过推送回复。",
@@ -1034,14 +1046,18 @@
       "copyLink": "复制付款链接",
       "copied": "链接已复制",
       "waiting": "正在等待您付款",
-      "unpaidNote": "请完成此笔付款：连续多笔未支付会让 SBP 对您暂停。",
+      "received": "已收到付款，正在打开您的转账。",
+      "unpaidNote": "注意：连续多笔请求未付款，您的 SBP 会被暂停。",
       "expired": "此付款请求已过期。请重新发起汇款再支付。",
       "closed": "此付款请求已取消。",
       "openPay": "通过 SBP 支付"
     },
     "lastChanceTitle": "请现在完成这笔付款",
     "lastChancePay": "我现在就付",
-    "lastChanceNo": "暂不"
+    "lastChanceNo": "暂不",
+    "loadingCorridor": "加载中",
+    "maintenance": "系统维护中，暂停转账。请稍后再试。",
+    "updatingRate": "正在更新汇率"
   },
   "recipients": {
     "title": "收款人",
@@ -1102,7 +1118,12 @@
     "failedDelete": "无法删除，请重试。",
     "addShort": "添加",
     "country": "国家",
-    "saveRecipient": "保存收款人"
+    "saveRecipient": "保存收款人",
+    "hint_routing": "9 位数字，见支票或银行应用",
+    "hint_sortCode": "6 位数字",
+    "hint_iban": "以国家代码开头，例如 DE 或 GB",
+    "hint_account_us": "通常为 4 至 17 位数字",
+    "hint_account_uk": "8 位数字"
   },
   "referrals": {
     "pageTitle": "合作伙伴与推荐",
@@ -1386,7 +1407,13 @@
     "limitLeft": "{{total}} 中还剩 {{left}}",
     "tip_corners": "四个角都可见",
     "tip_glare": "没有反光或阴影",
-    "tip_readable": "文字清晰可读"
+    "tip_readable": "文字清晰可读",
+    "stepOf": "第 {{n}} 步，共 {{total}} 步",
+    "step_document": "证件",
+    "step_photo": "照片",
+    "step_review": "确认",
+    "continue": "继续",
+    "reviewHint": "请确认四角完整、文字清晰。"
   },
   "auth": {
     "welcomeBack": "欢迎回来",
@@ -1492,7 +1519,11 @@
     "otpAria": "验证码",
     "accountSuspended": "此账户已被停用，请联系客服。",
     "verify": "验证",
-    "checkingCode": "正在验证验证码…"
+    "checkingCode": "正在验证验证码…",
+    "twoStepTitle": "请输入身份验证器中的验证码",
+    "twoStepBody": "您的账户已开启两步验证。请打开身份验证器应用并输入 6 位数字。",
+    "twoStepWrong": "验证码无效，请输入最新的验证码。",
+    "twoStepSignOut": "退出登录"
   },
   "referralLanding": {
     "redirecting": "正在跳转…",
@@ -1775,7 +1806,8 @@
       "collectedCaption": "已凭此码交付",
       "noLongerNeeded": "此码已不再需要。",
       "waitingTitle": "订单仍在等您取货",
-      "waitingBody": "卖家尚未将此订单标记为已取货。请联系卖家约定新的时间。"
+      "waitingBody": "卖家尚未将此订单标记为已取货。请联系卖家约定新的时间。",
+      "collectBy": "请于 {{date}} 前取货"
     },
     "deliveryCard": {
       "title": "配送申请",
@@ -1919,7 +1951,8 @@
       "addItem": "请再加一件商品"
     },
     "openUntil": "与卖家的聊天将开放至 {{date}}。",
-    "unreadDot": "卖家的新消息"
+    "unreadDot": "卖家的新消息",
+    "photo": "照片"
   },
   "reviews": {
     "promptTitle": "为您的订单评分",
@@ -2167,7 +2200,8 @@
     "delete": "删除",
     "copy": "复制链接",
     "open": "打开",
-    "close": "关闭"
+    "close": "关闭",
+    "copied": "已复制"
   },
   "transferDetail": {
     "headline": {
@@ -2269,7 +2303,13 @@
     "signOutOthersTitle": "退出其他设备？",
     "signOutOthersBody": "你账户上其他所有手机和浏览器都将退出登录，当前设备保持登录。",
     "signOutOthersConfirm": "退出它们",
-    "signedOutOthers": "其他设备已退出。"
+    "signedOutOthers": "其他设备已退出。",
+    "unknownDevice": "未知设备",
+    "thisDevice": "本设备",
+    "lastActive": "最近活动：{{date}}",
+    "signOutOne": "退出",
+    "signOutOneTitle": "要在 {{device}} 上退出登录吗？",
+    "signOutOneBody": "该设备需要重新登录。最长可能需要一小时生效。"
   },
   "account": {
     "editProfile": "编辑资料",
@@ -2296,7 +2336,8 @@
     "back": "返回",
     "clear": "清除",
     "loading": "加载中",
-    "retry": "重试"
+    "retry": "重试",
+    "close": "关闭"
   },
   "inbox": {
     "title": "消息",
@@ -2336,7 +2377,8 @@
     "transfer": "汇款",
     "order": "订单",
     "transactionId": "交易编号",
-    "copyId": "复制交易编号"
+    "copyId": "复制交易编号",
+    "helpOrder": "获取此订单的帮助"
   },
   "picker": {
     "search": "搜索"

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router"
 import { LinearGradient } from "expo-linear-gradient"
-import { BadgeDollarSign } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Avatar } from "@/components/avatar"
@@ -31,8 +31,8 @@ export function DesktopHeader() {
             end={{ x: 1, y: 0.5 }}
             style={styles.refer}
           >
-            <BadgeDollarSign size={14} color={colors.referIcon} strokeWidth={2.25} />
-            <Text style={styles.referLabel} numberOfLines={1}>
+            <Icon name="payout" size={14} color={colors.referIcon} strokeWidth={2.25} />
+            <Text style={styles.referLabel}>
               {t("dashboard.referEarn", { defaultValue: "Refer & Earn" })}
             </Text>
           </LinearGradient>

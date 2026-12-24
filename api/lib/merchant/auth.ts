@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server"
+import { assertTwoStep } from "./two-step"
 import { requireAuth, type AuthenticatedUser } from "@/lib/auth-utils"
 import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "./errors"
@@ -19,6 +20,9 @@ export interface MerchantRow {
   service_cities?: string[]
   /** One line under an expert's name. */
   headline?: string | null
+  name_translations?: Record<string, string> | null
+  cuisine?: string | null
+  intro_video_url?: string | null
   default_language: string
   default_currency: string
   status: string
@@ -80,6 +84,8 @@ export async function requireMerchant(
     assert(mine.length === 1, "MERCHANT_REQUIRED", 400)
     pick = mine[0]
   }
+  // A password alone is not enough for someone with an authenticator, or for a business that requires one.
+  await assertTwoStep(request, user.id, pick.merchant.id)
   if (permission) assert(can(pick.role, permission), "FORBIDDEN", 403, { permission })
   if (opts.allowStatuses) assert(opts.allowStatuses.includes(pick.merchant.status), "MERCHANT_STATUS_NOT_ALLOWED", 409, { status: pick.merchant.status })
   return { user, merchant: pick.merchant, role: pick.role }

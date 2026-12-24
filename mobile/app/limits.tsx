@@ -86,6 +86,22 @@ export default function LimitsScreen() {
             {c.daily ? meter(t("limits.daily"), c.daily.amount, c.daily.remaining, c.daily.resetsAt, c.currency) : null}
             {meter(t("limits.monthly"), c.monthly_amount, c.remaining, c.resetsAt, c.currency)}
           </View>
+          {c.min_per_transfer != null || c.max_per_transfer != null ? (
+            <View style={[styles.plate, styles.perTransfer]}>
+              <Text style={styles.label} accessibilityRole="header">{t("limits.perTransfer")}</Text>
+              {[
+                { name: t("limits.minimum"), value: c.min_per_transfer },
+                { name: t("limits.maximum"), value: c.max_per_transfer },
+              ].map((row) =>
+                row.value == null ? null : (
+                  <View key={row.name} style={styles.meterFoot}>
+                    <Text style={styles.meta}>{row.name}</Text>
+                    <Text style={styles.value}>{formatCardPrice(row.value, c.currency)}</Text>
+                  </View>
+                ),
+              )}
+            </View>
+          ) : null}
           <Pressable
             accessibilityRole="link"
             style={styles.request}
@@ -110,7 +126,9 @@ const styles = StyleSheet.create({
   skeleton: { margin: 16, height: 240, borderRadius: radius.card, backgroundColor: colors.paper },
   banner: { marginBottom: 12, padding: 12, borderRadius: radius.row, backgroundColor: colors.warningSurface },
   bannerText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.warningText },
+  value: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   plate: { padding: 20, gap: 24, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  perTransfer: { marginTop: 12, gap: 12 },
   meter: { gap: 10 },
   meterFoot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
   label: { fontSize: typeSize.body, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },

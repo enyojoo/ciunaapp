@@ -1,5 +1,6 @@
 "use client"
 
+import { Toast } from "@/components/ui/toast"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { AlertCircle, ArrowLeft } from "lucide-react"
@@ -18,8 +19,11 @@ import { PickupPointsCard } from "@/components/logistics/pickup-points-card"
 import { usePermissions } from "@/lib/permissions"
 import { Sheet } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { BLOCK, DANGER_QUIET, Fact, Group, Item, TitleWithStatus, rich } from "@/components/merchants/record-ui"
+import { words } from "@/components/marketplace/order-summary"
+import { formatMoney } from "@/components/finance/finance-lib"
 import { cn } from "@/lib/utils"
+import { t, tn } from "@/lib/i18n"
 
 interface Detail {
   merchant: MerchantRow
@@ -31,7 +35,7 @@ interface Detail {
 }
 
 type Pending =
-  | { kind: "decision"; action: "reject" | "request_changes" | "suspend" }
+  | { kind: "decision"; action: "reject" | "request_changes" | "suspend" | "pause" }
   | { kind: "document"; docId: string }
   | null
 
@@ -39,6 +43,7 @@ const DIALOG_COPY = {
   reject: { title: "Reject application", confirm: "Reject", destructive: true },
   request_changes: { title: "Request changes", confirm: "Request changes", destructive: false },
   suspend: { title: "Suspend merchant", confirm: "Suspend", destructive: true },
+  pause: { title: "Pause merchant", confirm: "Pause", destructive: false },
 } as const
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -54,6 +59,40 @@ type Props =
   | { id: string; variant: "page" }
   | { id: string | null; variant: "sheet"; onClose: () => void; onChanged: () => void }
 
+interface MerchantOrder { id: string; public_id: string; line: string; payment_state: string; fulfillment_state: string; created_at: string; amount: number | null; currency: string | null }
+
+/** The merchant's newest orders and bookings; each opens on the Orders page. */
+function MerchantOrders({ merchantId }: { merchantId: string }) {
+  const [data, setData] = useState<{ total: number; orders: MerchantOrder[] } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    void api<{ total: number; orders: MerchantOrder[] }>(`/api/admin/merchants/${merchantId}/orders`).then((r) => {
+      if (r.ok) setData(r.data); else setError(r.error)
+    })
+  }, [merchantId])
+  if (error) return <p role="alert" className="text-sm text-destructive-text">{error}</p>
+  if (!data) return <Skeleton className="h-24" />
+  if (!data.orders?.length) return <p className="py-4 text-center text-sm text-muted-foreground">{t("No orders yet.")}</p>
+  return (
+    <div className="space-y-2">
+      <ul className="divide-y">
+        {data.orders.map((o) => (
+          <li key={o.id}>
+            <Link href={`/marketplace?order=${o.id}`} className="block rounded-md py-2.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+              <Item
+                title={<span className="font-mono">{o.public_id}</span>}
+                meta={`${formatDateTime(o.created_at)} · ${words(o.payment_state)} · ${words(o.fulfillment_state)}`}
+                end={<span className="text-sm font-semibold tabular-nums">{formatMoney(o.amount, o.currency)}</span>}
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {data.total > data.orders.length ? <p className="text-xs text-muted-foreground">{t("Newest {shown} of {total}.", { shown: data.orders.length, total: data.total })}</p> : null}
+    </div>
+  )
+}
+
 /** Pickup points and delivery requests at a glance; they are changed on the Pickup and delivery tab. */
 function StoreFacts({ merchantId }: { merchantId: string }) {
   const [facts, setFacts] = useState<{ live: number; requests: boolean } | null>(null)
@@ -65,8 +104,8 @@ function StoreFacts({ merchantId }: { merchantId: string }) {
   if (!facts) return null
   return (
     <>
-      <Fact label="Pickup points">{`${facts.live} live`}</Fact>
-      <Fact label="Delivery requests">{facts.requests ? "On" : "Off"}</Fact>
+      <Fact label={t("Pickup points")}>{t("{n} live", { n: facts.live })}</Fact>
+      <Fact label={t("Delivery requests")}>{facts.requests ? t("On") : t("Off")}</Fact>
     </>
   )
 }
@@ -118,7 +157,7 @@ export function MerchantRecord(props: Props) {
   }
 
   const docAction = async (docId: string, status: "approved" | "rejected", reason: string) => {
-    const ok = await run(`/api/admin/merchants/${id}/documents/${docId}`, jsonBody("POST", { status, reason }), status === "approved" ? "Document approved." : "Document rejected.")
+    const ok = await run(`/api/admin/merchants/${id}/documents/${docId}`, jsonBody("POST", { status, reason }), status === "approved" ? t("Document approved.") : t("Document rejected."))
     if (ok) setPending(null)
   }
 
@@ -130,10 +169,10 @@ export function MerchantRecord(props: Props) {
           {error ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert">
               <span>{error}</span>
-              <Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button>
+              <Button variant="outline" className="h-9" onClick={() => { void load() }}>{t("Retry")}</Button>
             </div>
           ) : (
-            <div className="space-y-4" aria-busy="true" aria-label="Loading merchant">
+            <div className="space-y-4" aria-busy="true" aria-label={t("Loading merchant")}>
               <Skeleton className="h-8 w-64" />
               <div className={props.variant === "page" ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "space-y-4"}>
                 <Skeleton className="h-72 lg:col-span-2" />
@@ -144,12 +183,12 @@ export function MerchantRecord(props: Props) {
       </>
     )
     if (props.variant === "sheet") {
-      return <Sheet open={!!id} onOpenChange={(o) => { if (!o) props.onClose() }} size="lg" title="Merchant">{state}</Sheet>
+      return <Sheet open={!!id} onOpenChange={(o) => { if (!o) props.onClose() }} size="lg" title={t("Merchant")}>{state}</Sheet>
     }
     return (
       <div className="space-y-6">
         <Link href="/merchants" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" aria-hidden />Merchants
+          <ArrowLeft className="h-4 w-4" aria-hidden />{t("Merchants")}
         </Link>
         {state}
       </div>
@@ -167,31 +206,31 @@ export function MerchantRecord(props: Props) {
   const inReview = m.status === "in_review"
   const missingAnswers = fieldDefs.filter((f) => f.required && !String(answers.fields?.[f.key] ?? "").trim())
   const approveBlock = !allApproved
-    ? d.documents.length === 0 ? "Approve is off: no documents uploaded." : "Approve is off: approve every document first."
+    ? d.documents.length === 0 ? t("Approve is off: no documents uploaded.") : t("Approve is off: approve every document first.")
     : missingDocs.length > 0
-      ? `Approve is off: required document missing (${missingDocs.map((x) => x.label).join(", ")}).`
+      ? t("Approve is off: required document missing ({list}).", { list: missingDocs.map((x) => x.label).join(", ") })
       : missingAnswers.length > 0
-        ? `Approve is off: required answer not provided (${missingAnswers.map((x) => x.label).join(", ")}).`
+        ? t("Approve is off: required answer not provided ({list}).", { list: missingAnswers.map((x) => x.label).join(", ") })
         : null
 
   const profileCard = (
             <Card>
-              <CardHeader><CardTitle className="text-base font-semibold">Profile</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">{t("Profile")}</CardTitle></CardHeader>
               <CardContent>
                 <dl>
-                  <Row label="Display name">{m.display_name}</Row>
-                  <Row label="Legal name">{m.legal_name}</Row>
-                  <Row label="Based in">{m.country}</Row>
-                  <Row label="Operates in">{m.operating_country}</Row>
-                  <Row label="Languages">{m.languages?.join(", ")}</Row>
-                  <Row label="Service cities">{m.service_cities?.join(", ")}</Row>
-                  <Row label="Email">{m.contact_email}</Row>
-                  <Row label="Phone">{m.contact_phone}</Row>
-                  <Row label="Website">{m.website}</Row>
-                  <Row label="Created">{formatDateTime(m.created_at)}</Row>
-                  <Row label="Submitted">{m.submitted_at ? <>{formatDateTime(m.submitted_at)} (<RelativeAge iso={m.submitted_at} warn={inReview} /> ago)</> : null}</Row>
-                  <Row label="Approved">{m.approved_at ? formatDateTime(m.approved_at) : null}</Row>
-                  {m.rejection_reason && <Row label="Last reason">{m.rejection_reason}</Row>}
+                  <Row label={t("Display name")}>{m.display_name}</Row>
+                  <Row label={t("Legal name")}>{m.legal_name}</Row>
+                  <Row label={t("Based in")}>{m.country}</Row>
+                  <Row label={t("Operates in")}>{m.operating_country}</Row>
+                  <Row label={t("Languages")}>{m.languages?.join(", ")}</Row>
+                  <Row label={t("Service cities")}>{m.service_cities?.join(", ")}</Row>
+                  <Row label={t("Email")}>{m.contact_email}</Row>
+                  <Row label={t("Phone")}>{m.contact_phone}</Row>
+                  <Row label={t("Website")}>{m.website}</Row>
+                  <Row label={t("Created")}>{formatDateTime(m.created_at)}</Row>
+                  <Row label={t("Submitted")}>{m.submitted_at ? <>{formatDateTime(m.submitted_at)} ({rich(t("{age} ago"), { age: <RelativeAge iso={m.submitted_at} warn={inReview} /> })})</> : null}</Row>
+                  <Row label={t("Approved##date")}>{m.approved_at ? formatDateTime(m.approved_at) : null}</Row>
+                  {m.rejection_reason && <Row label={t("Last reason")}>{m.rejection_reason}</Row>}
                 </dl>
               </CardContent>
             </Card>
@@ -200,25 +239,25 @@ export function MerchantRecord(props: Props) {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
-                  Application{d.kyb?.label ? ` • ${d.kyb.label}` : ""}
+                  {t("Application")}{d.kyb?.label ? ` • ${d.kyb.label}` : ""}
                   {app && <span className="ml-2 align-middle"><MerchantStatusBadge status={app.status} /></span>}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {!app ? <p className="py-4 text-center text-sm text-muted-foreground">No application submitted yet.</p> : (
+                {!app ? <p className="py-4 text-center text-sm text-muted-foreground">{t("No application submitted yet.")}</p> : (
                   <dl>
-                    <Row label="Tier">{answers.tier ? `Tier ${answers.tier}` : null}</Row>
+                    <Row label={t("Tier")}>{answers.tier ? t("Tier {n}", { n: answers.tier }) : null}</Row>
                     {fieldDefs.map((f) => {
                       const v = String(answers.fields?.[f.key] ?? "").trim()
                       return (
                         <Row key={f.key} label={f.label}>
-                          {v || (f.required ? <span className="inline-flex items-center gap-1 font-medium text-destructive-text"><AlertCircle className="h-3.5 w-3.5" aria-hidden />Required, not provided</span> : null)}
+                          {v || (f.required ? <span className="inline-flex items-center gap-1 font-medium text-destructive-text"><AlertCircle className="h-3.5 w-3.5" aria-hidden />{t("Required, not provided")}</span> : null)}
                         </Row>
                       )
                     })}
                     {fieldDefs.length === 0 && Object.entries(answers.fields || {}).map(([k, v]) => <Row key={k} label={k}>{String(v)}</Row>)}
                     {missingDocs.length > 0 && (
-                      <Row label="Missing documents">
+                      <Row label={t("Missing documents")}>
                         <span className="font-medium text-destructive-text">{missingDocs.map((x) => x.label).join(", ")}</span>
                       </Row>
                     )}
@@ -229,9 +268,9 @@ export function MerchantRecord(props: Props) {
   )
   const documentsCard = (
             <Card>
-              <CardHeader><CardTitle className="text-base font-semibold">Documents</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">{t("Documents")}</CardTitle></CardHeader>
               <CardContent>
-                {d.documents.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No documents uploaded yet.</p>}
+                {d.documents.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("No documents uploaded yet.")}</p>}
                 <div className="divide-y">
                   {d.documents.map((doc) => (
                     <DocumentRow
@@ -251,16 +290,16 @@ export function MerchantRecord(props: Props) {
   const pickupCard = m.type === "store" ? <PickupPointsCard merchantId={m.id} canManage={manage} /> : null
   const teamCard = (
             <Card>
-              <CardHeader><CardTitle className="text-base font-semibold">Team</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">{t("Team")}</CardTitle></CardHeader>
               <CardContent>
-                {d.members.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No team members yet.</p>}
+                {d.members.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("No team members yet.")}</p>}
                 <ul className="divide-y text-sm">
                   {d.members.map((mem) => {
                     const name = [mem.users?.first_name, mem.users?.last_name].filter(Boolean).join(" ")
                     return (
                       <li key={mem.user_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                         <span className="min-w-0 break-words">{name || mem.users?.email || mem.user_id}{name && mem.users?.email ? <span className="text-muted-foreground"> {"•"} {mem.users.email}</span> : null}</span>
-                        <span className="capitalize text-muted-foreground">{mem.role}</span>
+                        <span className="capitalize text-muted-foreground">{t(`${mem.role}##role`)}</span>
                       </li>
                     )
                   })}
@@ -270,15 +309,15 @@ export function MerchantRecord(props: Props) {
   )
   const auditCard = (
             <Card>
-              <CardHeader><CardTitle className="text-base font-semibold">Audit trail</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">{t("Audit trail")}</CardTitle></CardHeader>
               <CardContent>
-                {d.audit.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No activity yet.</p>}
+                {d.audit.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">{t("No activity yet.")}</p>}
                 <ul className="divide-y text-sm">
                   {d.audit.map((a) => (
                     <li key={a.id} className="py-2">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span><span className="font-mono text-xs">{a.action}</span>
-                          <span className="text-muted-foreground"> by {a.actor_kind}{a.actor_role ? ` (${a.actor_role})` : ""}{a.actor_id ? ` ${a.actor_id.slice(0, 8)}` : ""}</span>
+                          <span className="text-muted-foreground"> {t("by {who}", { who: `${t(`${a.actor_kind}##actor`)}${a.actor_role ? ` (${a.actor_role})` : ""}${a.actor_id ? ` ${a.actor_id.slice(0, 8)}` : ""}` })}</span>
                         </span>
                         <span className="text-xs text-muted-foreground">{formatDateTime(a.created_at)}</span>
                       </div>
@@ -286,7 +325,7 @@ export function MerchantRecord(props: Props) {
                     </li>
                   ))}
                 </ul>
-                <Link href={`/audit`} className="mt-3 inline-flex min-h-8 items-center text-sm text-primary-text hover:underline">Open the full audit log</Link>
+                <Link href={`/audit`} className="mt-3 inline-flex min-h-8 items-center text-sm text-primary-text hover:underline">{t("Open the full audit log")}</Link>
               </CardContent>
             </Card>
   )
@@ -294,37 +333,37 @@ export function MerchantRecord(props: Props) {
     <>
               {manage && (
                 <Card>
-                  <CardHeader><CardTitle className="text-base font-semibold">Owner team</CardTitle></CardHeader>
+                  <CardHeader><CardTitle className="text-base font-semibold">{t("Owner team")}</CardTitle></CardHeader>
                   <CardContent className="flex gap-2">
-                    <Input className="h-10" value={team} maxLength={40} onChange={(e) => setTeam(e.target.value)} aria-label="Owner team" />
+                    <Input className="h-10" value={team} maxLength={40} onChange={(e) => setTeam(e.target.value)} aria-label={t("Owner team")} />
                     <Button variant="outline" className="h-10" disabled={busy || !team.trim() || team.trim() === m.owner_team}
-                      onClick={() => run(`/api/admin/merchants/${id}`, jsonBody("PATCH", { owner_team: team.trim() }), "Owner team updated.")}>
-                      Save
+                      onClick={() => run(`/api/admin/merchants/${id}`, jsonBody("PATCH", { owner_team: team.trim() }), t("Owner team updated."))}>
+                      {t("Save")}
                     </Button>
                   </CardContent>
                 </Card>
               )}
-              {!manage && <p className="text-xs text-muted-foreground">Owner team: {m.owner_team || "-"}</p>}
+              {!manage && <p className="text-xs text-muted-foreground">{t("Owner team: {team}", { team: m.owner_team || "-" })}</p>}
 
     </>
   )
   const moneyCard = (
               <Card>
-                <CardHeader><CardTitle className="text-base font-semibold">Money</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">{t("Money")}</CardTitle></CardHeader>
                 <CardContent>
-                  <Link href={`/finance/merchants/${id}`} className="inline-flex min-h-10 items-center text-sm text-primary-text hover:underline">Balances, earnings and payouts</Link>
+                  <Link href={`/finance/merchants/${id}`} className="inline-flex min-h-10 items-center text-sm text-primary-text hover:underline">{t("Balances, earnings and payouts")}</Link>
                 </CardContent>
               </Card>
   )
   const banners = (
     <>
-      {notice && <p className="rounded-md bg-success-surface px-3 py-2 text-sm text-success-text" role="status">{notice}</p>}
-      {error && <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert"><span>{error}</span><Button variant="outline" className="h-9" onClick={() => { void load() }}>Retry</Button></div>}
+      <Toast message={notice} />
+      {error && <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text" role="alert"><span>{error}</span><Button variant="outline" className="h-9" onClick={() => { void load() }}>{t("Retry")}</Button></div>}
     </>
   )
   const badges = <>
-    <span className="capitalize">{m.type}</span>{m.kyb_tier ? ` • Tier ${m.kyb_tier}` : ""}
-    {m.office_managed && <span className="ml-2 rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">Office-managed</span>}
+    <span className="capitalize">{t(`${m.type}##type`)}</span>{m.kyb_tier ? ` • ${t("Tier {n}", { n: m.kyb_tier })}` : ""}
+    {m.office_managed && <span className="ml-2 rounded-full bg-neutral-surface px-2 py-0.5 text-xs text-neutral-text">{t("Office-managed")}</span>}
   </>
   const dialogs = (
     <>
@@ -332,21 +371,23 @@ export function MerchantRecord(props: Props) {
         <DecisionDialog
           open
           onOpenChange={(o) => { if (!o) setPending(null) }}
-          title={DIALOG_COPY[pending.action].title}
-          confirmLabel={DIALOG_COPY[pending.action].confirm}
+          title={t(DIALOG_COPY[pending.action].title)}
+          description={pending.action === "pause" ? t("It leaves the app until the seller opens it again. Use Suspend to keep it closed. The reason is kept in the audit log.") : undefined}
+          templates={pending.action === "pause" ? false : undefined}
+          confirmLabel={t(DIALOG_COPY[pending.action].confirm)}
           destructive={DIALOG_COPY[pending.action].destructive}
           busy={busy}
           error={dialogError}
           onConfirm={(reason) => decision(pending.action, reason,
-            pending.action === "reject" ? "Application rejected." : pending.action === "suspend" ? "Merchant suspended." : "Changes requested.")}
+            pending.action === "reject" ? t("Application rejected.") : pending.action === "suspend" ? t("Merchant suspended.") : pending.action === "pause" ? t("Merchant paused.") : t("Changes requested."))}
         />
       )}
       {pending?.kind === "document" && (
         <DecisionDialog
           open
           onOpenChange={(o) => { if (!o) setPending(null) }}
-          title="Reject document"
-          confirmLabel="Reject document"
+          title={t("Reject document")}
+          confirmLabel={t("Reject document")}
           destructive
           minLength={3}
           busy={busy}
@@ -367,10 +408,10 @@ export function MerchantRecord(props: Props) {
         .filter((x) => x.expires_at && x.status !== "rejected" && Date.parse(`${x.expires_at}T23:59:59Z`) <= soon)
         .map((x) => {
           const days = Math.ceil((Date.parse(`${x.expires_at}T23:59:59Z`) - Date.now()) / 86_400_000)
-          return { id: `exp-${x.id}`, text: days <= 0 ? `${docLabel(x.kind)} has expired` : `${docLabel(x.kind)} expires in ${days} ${days === 1 ? "day" : "days"}` }
+          return { id: `exp-${x.id}`, text: days <= 0 ? t("{doc} has expired", { doc: docLabel(x.kind) }) : tn(days, "{doc} expires in {n} day", "{doc} expires in {n} days", { doc: docLabel(x.kind) }) }
         }),
-      ...d.documents.filter((x) => x.status === "rejected").map((x) => ({ id: `rej-${x.id}`, text: `${docLabel(x.kind)} was rejected` })),
-      ...missingDocs.map((x) => ({ id: `miss-${x.kind}`, text: `${x.label} is missing` })),
+      ...d.documents.filter((x) => x.status === "rejected").map((x) => ({ id: `rej-${x.id}`, text: t("{doc} was rejected", { doc: docLabel(x.kind) }) })),
+      ...missingDocs.map((x) => ({ id: `miss-${x.kind}`, text: t("{doc} is missing", { doc: x.label }) })),
     ]
     return (
       <>
@@ -379,25 +420,28 @@ export function MerchantRecord(props: Props) {
           onOpenChange={(o) => { if (!o) props.onClose() }}
           size="md"
           title={<TitleWithStatus title={m.display_name} status={<MerchantStatusBadge status={m.status} />} />}
-          description={<>{badges}{inReview && m.submitted_at ? <> {"·"} applied <RelativeAge iso={m.submitted_at} warn /> ago</> : null}</>}
+          description={<>{badges}{inReview && m.submitted_at ? <> {"·"} {rich(t("applied {age} ago"), { age: <RelativeAge iso={m.submitted_at} warn /> })}</> : null}</>}
           footer={
             <>
-              <Button asChild variant="outline" className={BLOCK}><Link href={`/merchants/${m.id}`}>Open full page</Link></Button>
+              <Button asChild variant="outline" className={BLOCK}><Link href={`/merchants/${m.id}`}>{t("Open full page")}</Link></Button>
               {decide && inReview && (
                 <>
-                  <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "reject" }) }}>Reject</Button>
-                  <Button variant="outline" className={BLOCK} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "request_changes" }) }}>Request changes</Button>
-                  <Button className={BLOCK} disabled={busy || !!approveBlock} onClick={() => decision("approve", "", "Merchant approved and live.")}>Approve</Button>
+                  <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "reject" }) }}>{t("Reject")}</Button>
+                  <Button variant="outline" className={BLOCK} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "request_changes" }) }}>{t("Request changes")}</Button>
+                  <Button className={BLOCK} disabled={busy || !!approveBlock} onClick={() => decision("approve", "", t("Merchant approved and live."))}>{t("Approve")}</Button>
                 </>
               )}
+              {decide && m.status === "live" && (
+                <Button variant="outline" className={BLOCK} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "pause" }) }}>{t("Pause")}</Button>
+              )}
               {decide && live && (
-                <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>Suspend</Button>
+                <Button variant="ghost" className={cn(BLOCK, DANGER_QUIET)} disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>{t("Suspend")}</Button>
               )}
               {decide && m.status === "suspended" && (
-                <Button className={BLOCK} disabled={busy} onClick={() => decision("reinstate", "", "Merchant reinstated (paused).")}>Reinstate</Button>
+                <Button className={BLOCK} disabled={busy} onClick={() => decision("reinstate", "", t("Merchant reinstated (paused)."))}>{t("Reinstate")}</Button>
               )}
               {decide && inReview && approveBlock && <p className="w-full text-xs text-warning-text" role="status">{approveBlock}</p>}
-              {decide && inReview && <p className="w-full text-center text-xs text-muted-foreground">Every decision is logged: who, when, why.</p>}
+              {decide && inReview && <p className="w-full text-center text-xs text-muted-foreground">{t("Every decision is logged: who, when, why.")}</p>}
             </>
           }
         >
@@ -405,27 +449,28 @@ export function MerchantRecord(props: Props) {
             {banners}
             <Tabs defaultValue="overview" key={m.id}>
               <div className="max-w-full overflow-x-auto">
-                <TabsList aria-label="Merchant record" className="flex-nowrap">
-                  <TabsTrigger value="overview">Overview</TabsTrigger>
-                  <TabsTrigger value="documents">Documents</TabsTrigger>
-                  {m.type === "store" && <TabsTrigger value="pickup">Pickup and delivery</TabsTrigger>}
-                  <TabsTrigger value="payouts">Payouts</TabsTrigger>
-                  <TabsTrigger value="activity">Activity</TabsTrigger>
+                <TabsList aria-label={t("Merchant record")} className="flex-nowrap">
+                  <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
+                  <TabsTrigger value="documents">{t("Documents")}</TabsTrigger>
+                  {m.type === "store" && <TabsTrigger value="pickup">{t("Pickup and delivery")}</TabsTrigger>}
+                  <TabsTrigger value="orders">{t("Orders")}</TabsTrigger>
+                  <TabsTrigger value="payouts">{t("Payouts")}</TabsTrigger>
+                  <TabsTrigger value="activity">{t("Activity")}</TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent value="overview" className="mt-4 space-y-4">
-                {!decide && <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">Your role can view this merchant and its trail but not decide.</p>}
+                {!decide && <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">{t("Your role can view this merchant and its trail but not decide.")}</p>}
                 {m.rejection_reason && ["rejected", "suspended"].includes(m.status) && (
-                  <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">Merchant sees: {m.rejection_reason}</p>
+                  <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">{t("Merchant sees: {reason}", { reason: m.rejection_reason })}</p>
                 )}
                 <Group>
-                  <Fact label="Owner">{ownerName}</Fact>
-                  <Fact label="Verification">{m.kyb_tier ? `Tier ${m.kyb_tier}` : "Not verified"}</Fact>
-                  <Fact label="Service cities">{m.service_cities?.join(", ") || "None listed"}</Fact>
+                  <Fact label={t("Owner")}>{ownerName}</Fact>
+                  <Fact label={t("Verification")}>{m.kyb_tier ? t("Tier {n}", { n: m.kyb_tier }) : t("Not verified##merchant")}</Fact>
+                  <Fact label={t("Service cities")}>{m.service_cities?.join(", ") || t("None listed")}</Fact>
                   {m.type === "store" && <StoreFacts key={m.id} merchantId={m.id} />}
                 </Group>
                 {attention.length > 0 && (
-                  <Group title="Needs attention">
+                  <Group title={t("Needs attention")}>
                     {attention.map((a) => (
                       <p key={a.id} className="flex items-center gap-3 py-2.5 text-sm font-semibold">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted"><AlertCircle className="size-4" aria-hidden /></span>
@@ -435,8 +480,8 @@ export function MerchantRecord(props: Props) {
                   </Group>
                 )}
                 {inReview && (
-                  <Group title="Documents">
-                    {d.documents.length === 0 && <p className="py-3 text-sm text-muted-foreground">No documents uploaded yet.</p>}
+                  <Group title={t("Documents")}>
+                    {d.documents.length === 0 && <p className="py-3 text-sm text-muted-foreground">{t("No documents uploaded yet.")}</p>}
                     {d.documents.map((doc) => (
                       <DocumentRow
                         key={doc.id}
@@ -459,6 +504,7 @@ export function MerchantRecord(props: Props) {
                 {documentsCard}
               </TabsContent>
               {m.type === "store" && <TabsContent value="pickup" className="mt-4">{pickupCard}</TabsContent>}
+              <TabsContent value="orders" className="mt-4"><MerchantOrders key={m.id} merchantId={m.id} /></TabsContent>
               <TabsContent value="payouts" className="mt-4">{moneyCard}</TabsContent>
               <TabsContent value="activity" className="mt-4">{auditCard}</TabsContent>
             </Tabs>
@@ -473,7 +519,7 @@ export function MerchantRecord(props: Props) {
     <>
       <div className="space-y-6">
         <Link href="/merchants" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" aria-hidden />Merchants
+          <ArrowLeft className="h-4 w-4" aria-hidden />{t("Merchants")}
         </Link>
         <PageHeader
           title={<span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 break-words">{m.display_name}<MerchantStatusBadge status={m.status} className="align-middle" /></span>}
@@ -488,6 +534,10 @@ export function MerchantRecord(props: Props) {
             {applicationCard}
             {documentsCard}
             {pickupCard}
+            <Card>
+              <CardHeader><CardTitle className="text-base font-semibold">{t("Orders")}</CardTitle></CardHeader>
+              <CardContent><MerchantOrders key={m.id} merchantId={m.id} /></CardContent>
+            </Card>
             {teamCard}
             {auditCard}
           </div>
@@ -496,40 +546,43 @@ export function MerchantRecord(props: Props) {
             <div className="space-y-6 lg:sticky lg:top-4">
               {!decide ? (
                 <p className="rounded-md bg-neutral-surface px-3 py-2 text-xs text-neutral-text">
-                  Your role can view this merchant and its trail but not decide. Status: <MerchantStatusBadge status={m.status} />
+                  {rich(t("Your role can view this merchant and its trail but not decide. Status: {status}"), { status: <MerchantStatusBadge status={m.status} /> })}
                 </p>
               ) : (
               <Card>
-                <CardHeader><CardTitle className="text-base font-semibold">Decision</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">{t("Decision")}</CardTitle></CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Status</span>
+                    <span className="text-muted-foreground">{t("Status")}</span>
                     <MerchantStatusBadge status={m.status} />
                   </div>
                   {m.rejection_reason && ["rejected", "suspended"].includes(m.status) && (
-                    <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">Merchant sees: {m.rejection_reason}</p>
+                    <p className="rounded-md bg-neutral-surface p-2 text-xs text-neutral-text">{t("Merchant sees: {reason}", { reason: m.rejection_reason })}</p>
                   )}
 
                   {decide && inReview && (
                     <div className="space-y-2">
                       <Button className="w-full bg-primary text-primary-foreground" disabled={busy || !!approveBlock}
-                        onClick={() => decision("approve", "", "Merchant approved and live.")}>
-                        Approve
+                        onClick={() => decision("approve", "", t("Merchant approved and live."))}>
+                        {t("Approve")}
                       </Button>
                       {approveBlock && <p className="text-xs text-warning-text" role="status">{approveBlock}</p>}
-                      <Button variant="outline" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "request_changes" }) }}>Request changes</Button>
-                      <Button variant="destructive" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "reject" }) }}>Reject</Button>
+                      <Button variant="outline" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "request_changes" }) }}>{t("Request changes")}</Button>
+                      <Button variant="destructive" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "reject" }) }}>{t("Reject")}</Button>
                     </div>
                   )}
 
+                  {decide && m.status === "live" && (
+                    <Button variant="outline" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "pause" }) }}>{t("Pause")}</Button>
+                  )}
                   {decide && (m.status === "live" || m.status === "paused") && (
-                    <Button variant="destructive" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>Suspend</Button>
+                    <Button variant="destructive" className="w-full" disabled={busy} onClick={() => { setDialogError(null); setPending({ kind: "decision", action: "suspend" }) }}>{t("Suspend")}</Button>
                   )}
                   {decide && m.status === "suspended" && (
-                    <Button className="w-full bg-primary text-primary-foreground" disabled={busy} onClick={() => decision("reinstate", "", "Merchant reinstated (paused).")}>Reinstate</Button>
+                    <Button className="w-full bg-primary text-primary-foreground" disabled={busy} onClick={() => decision("reinstate", "", t("Merchant reinstated (paused)."))}>{t("Reinstate")}</Button>
                   )}
                   {decide && !inReview && !["live", "paused", "suspended"].includes(m.status) && (
-                    <p className="text-xs text-muted-foreground">No decision is pending.</p>
+                    <p className="text-xs text-muted-foreground">{t("No decision is pending.")}</p>
                   )}
                 </CardContent>
               </Card>

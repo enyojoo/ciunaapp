@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
-import { ChevronRight, Search } from "lucide-react-native"
+import { Search } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
 import { EmptyState } from "@/components/empty-state"
@@ -43,7 +44,7 @@ type Props = {
 /** Desktop Orders (design card CustomerActivityWeb): title and search, filter chips, a table grouped by day, and a totals aside. */
 export function OrdersDesktop(p: Props) {
   const { t } = useTranslation("app")
-  const roomy = useWindowDimensions().width >= 1360
+  const roomy = useWindowDimensions().width >= 1280
   const time = (iso: string) => new Date(iso).toLocaleTimeString(p.locale, { hour: "numeric", minute: "2-digit" })
   const first = p.total === 0
   return (
@@ -53,7 +54,7 @@ export function OrdersDesktop(p: Props) {
           {t("transactions.title", { defaultValue: "Activities" })}
         </Text>
         <View style={styles.search}>
-          <Search size={18} color={colors.muted} />
+          <Icon name="search" size={18} color={colors.muted} />
           <AppTextInput
             value={p.query}
             onChangeText={p.onQuery}
@@ -80,11 +81,11 @@ export function OrdersDesktop(p: Props) {
           {!p.loading && p.error && first ? <LoadError onRetry={p.onRetry} /> : null}
           {!p.loading && p.error && !first ? <Text style={styles.offline}>{t("transactions.offline", { defaultValue: "Showing your saved orders. Reload when you are back online." })}</Text> : null}
           {!p.loading && !p.error && first ? (
-            <EmptyState title={t("transactions.empty", { defaultValue: "No orders found" })} body={t("transactions.emptyHint", { defaultValue: "Start by sending your first transfer" })} />
+            <EmptyState art="orders" title={t("transactions.empty", { defaultValue: "No orders found" })} body={t("transactions.emptyHint", { defaultValue: "Start by sending your first transfer" })} />
           ) : null}
           {!p.loading && !first && p.groups.length === 0 ? (
             <View>
-              <EmptyState title={t("transactions.noSearchResults", { defaultValue: "No orders match your search" })} body={t("transactions.adjustSearch", { defaultValue: "Try adjusting your search terms" })} />
+              <EmptyState art="search" title={t("transactions.noSearchResults", { defaultValue: "No orders match your search" })} body={t("transactions.adjustSearch", { defaultValue: "Try adjusting your search terms" })} />
               <View style={styles.clear}>
                 <PrimaryButton label={t("orders.clearSearch", { defaultValue: "Clear search" })} variant="secondary" onPress={p.onClear} />
               </View>
@@ -110,8 +111,8 @@ export function OrdersDesktop(p: Props) {
                     <Pressable key={tx.transaction_id || tx.id} onPress={() => p.onOpen(tx)} style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover, String(tx.transaction_id).toLowerCase() === p.selectedId && styles.rowSelected]} accessibilityRole="link">
                       <View style={styles.icon}>{p.icon(tx)}</View>
                       <View style={styles.cName}>
-                        <Text style={styles.name} numberOfLines={1}>{p.nameOf(tx)}</Text>
-                        <Text style={styles.sub} numberOfLines={1}>{p.lineOf(tx)}</Text>
+                        <Text style={styles.name}>{p.nameOf(tx)}</Text>
+                        <Text style={styles.sub}>{p.lineOf(tx)}</Text>
                       </View>
                       <Text style={[styles.date, styles.cDate]}>{time(tx.created_at || "")}</Text>
                       <View style={[styles.cStatus, styles.statusCell]}>
@@ -123,7 +124,7 @@ export function OrdersDesktop(p: Props) {
                         {formatMoney(amount, tx.send_currency)}
                       </Text>
                       <View style={styles.cChev}>
-                        <ChevronRight size={18} color={colors.subtle} />
+                        <Icon name="chevronRight" size={18} color={colors.subtle} />
                       </View>
                     </Pressable>
                   )

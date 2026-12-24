@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
     await requireAdmin(request)
     const server = createServerClient()
     const list = (cols: string) => server.from("expert_profiles").select(cols).order("updated_at", { ascending: false }).limit(500)
-    let { data, error } = await list(PROFILE_SELECT)
+    // Credentials come from later SQL files; without them the list still loads.
+    let { data, error } = await list(`${PROFILE_SELECT}, credentials, credentials_review`)
+    if (error && isMissingSchemaError(error)) ({ data, error } = await list(PROFILE_SELECT))
     if (error && isMissingSchemaError(error)) ({ data, error } = await list(PROFILE_SELECT_BASE))
     if (error) throw error
     return NextResponse.json({ profiles: data || [] })

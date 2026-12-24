@@ -3,4 +3,4 @@
 
 **Upgrade:** price is first on every product card, no tab bar inside flows, designed fallbacks for missing images.
 
-**As built (card notes).** Food and Mart share one two-column product grid; the Food menu-row layout and the product-as-sheet are not used (the product opens as a full page, MobileCatalog). The order note ("Note for the kitchen") is asked at checkout, not on the product page. The store header is a plain top bar with the cover below it. Category chips scroll with the page.
+**As built.** Phones: the header is clear over the cover and turns solid with the store name on scroll, and the category chips stay under it. Food uses menu rows; Mart uses the two-column grid. Desktop keeps the plain bar beside the cart panel. **Decided:** the product opens as a full page rather than a sheet, so it has its own link and room for options and reviews. The order note is asked at checkout.

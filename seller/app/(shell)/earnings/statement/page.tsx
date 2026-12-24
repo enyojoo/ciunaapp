@@ -36,7 +36,7 @@ export default function StatementPage() {
   const available = balances[0]?.available
 
   const picker = (
-    <label className="relative inline-flex">
+    <label className="relative inline-flex print:hidden">
       <span className="sr-only">{t("earnings.statement.period")}</span>
       <select value={idx} onChange={(e) => setIdx(Number(e.target.value))} className="h-9 appearance-none rounded-full bg-ink pl-3.5 pr-4 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {months.map((m, i) => <option key={monthKey(m)} value={i}>{monthName(m.year, m.month)}</option>)}
@@ -47,6 +47,7 @@ export default function StatementPage() {
   return (
     <>
       <PageHeader back={<BackLink href="/earnings" label={t("action.back")} />} title={t("earnings.statement")} action={picker} />
+      <p className="hidden pb-3 text-base font-semibold print:block">{merchant.display_name} · {monthName(month.year, month.month)}</p>
       <div className="space-y-3.5 pb-20 md:pb-0">
         {error ? <Banner tone="destructive" title={errText(error)} /> : null}
         {!items && !error ? <Skeleton className="h-72 rounded-[20px]" /> : null}
@@ -60,9 +61,11 @@ export default function StatementPage() {
             {available !== undefined ? <ListRow title={t("earnings.statement.availableNow")} value={<Amount value={available} currency={currency} />} /> : null}
           </Group>
         ) : null}
-        <StickyBar>
+        <div className="print:hidden"><StickyBar>
           <Button size="lg" variant="secondary" className="flex-1 md:flex-none" onClick={() => router.push(`/earnings/export?month=${monthKey(month)}`)}><Upload aria-hidden />{t("earnings.export.cta")}</Button>
-        </StickyBar>
+          {/* The browser's print dialog saves the statement as a PDF. */}
+          <Button size="lg" variant="secondary" className="flex-1 md:flex-none" disabled={!sum} onClick={() => window.print()}>{t("earnings.statement.pdf")}</Button>
+        </StickyBar></div>
       </div>
     </>
   )

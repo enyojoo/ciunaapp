@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api"
 import { useErrorText, useT } from "@/lib/i18n"
 import { BackLink, Group, ListRow, Note } from "@/components/money/ui"
 import { SectionHeader } from "@/components/settings/section-header"
+import { TwoStepGroup } from "@/components/settings/two-step"
 
 /** Security for a web account: sign out of other devices. PIN and Face ID belong to the phone app. Closing a business goes through support. */
 export function SecuritySection() {
@@ -29,6 +30,7 @@ export function SecuritySection() {
     <div className="w-full">
       <SectionHeader back={<BackLink href="/settings" label={t("action.back")} />} title={t("security.title")} description={t("security.lead")} />
       <div className="space-y-6">
+        <TwoStepGroup />
         <Group title={t("security.devicesTitle")}>
           <ListRow icon={<LogOut aria-hidden />} title={t("security.signOutOthers")} meta={t("security.signOutOthersHint")} onClick={() => setConfirm(true)} chevron />
         </Group>

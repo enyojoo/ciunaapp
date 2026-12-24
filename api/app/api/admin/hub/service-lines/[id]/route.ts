@@ -23,6 +23,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (body.short_description !== undefined) patch.short_description = body.short_description
     if (body.sort_order != null) patch.sort_order = Number(body.sort_order)
     if (body.is_enabled != null) patch.is_enabled = Boolean(body.is_enabled)
+    // Only sent once the column exists (Office reads it from the row).
+    if (body.coming_soon != null) patch.coming_soon = Boolean(body.coming_soon)
     if (body.icon_url !== undefined) patch.icon_url = body.icon_url
     if (body.icon_key !== undefined) patch.icon_key = body.icon_key
     if (body.grid_kind != null) {

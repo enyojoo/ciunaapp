@@ -26,6 +26,7 @@ import { ExpertServiceScheduleEditor } from "@/components/experts/expert-service
 import { officeFetch } from "@/lib/api-client"
 import { useOfficeData } from "@/hooks/use-office-data"
 import { formatCurrencySymbolOnly } from "@/utils/currency"
+import { intlLocale, t } from "@/lib/i18n"
 
 type Profile = {
   id: string
@@ -200,7 +201,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
     if (!id || !profile) return
     const slugNorm = normalizePublicSlug(String(form.slug ?? ""))
     if (!slugNorm) {
-      setProfileError("Set a URL slug.")
+      setProfileError(t("Set a URL slug."))
       return
     }
     setSavingProfile(true)
@@ -227,7 +228,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
       setProfileSaved(true)
       sheet?.onChanged()
     } catch {
-      setProfileError("Could not save the profile. Try again.")
+      setProfileError(t("Could not save the profile. Try again."))
     } finally {
       setSavingProfile(false)
     }
@@ -290,7 +291,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         setServiceDialog(false)
         await loadServices()
       } catch {
-        setSvcError("Could not save the service. Try again.")
+        setSvcError(t("Could not save the service. Try again."))
       } finally {
         setSavingService(false)
       }
@@ -299,39 +300,39 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
     return (
       <div className="space-y-4 py-2">
         <div className="space-y-2">
-          <Label htmlFor="sf-title">Title</Label>
+          <Label htmlFor="sf-title">{t("Title")}</Label>
           <Input id="sf-title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sf-desc">Short description</Label>
+          <Label htmlFor="sf-desc">{t("Short description")}</Label>
           <Textarea id="sf-desc" value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} rows={2} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sf-ful">Fulfillment</Label>
+          <Label htmlFor="sf-ful">{t("Fulfillment##format")}</Label>
           <Select value={fulfillmentType} onValueChange={setFulfillmentType}>
             <SelectTrigger id="sf-ful">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="online">Online</SelectItem>
-              <SelectItem value="in_person">In person</SelectItem>
-              <SelectItem value="both">Both</SelectItem>
+              <SelectItem value="online">{t("Online")}</SelectItem>
+              <SelectItem value="in_person">{t("In person")}</SelectItem>
+              <SelectItem value="both">{t("Both")}</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">How this session is delivered.</p>
+          <p className="text-xs text-muted-foreground">{t("How this session is delivered.")}</p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="sf-sort">Sort order</Label>
+            <Label htmlFor="sf-sort">{t("Sort order")}</Label>
             <Input id="sf-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
           </div>
           <div className="flex items-center justify-between rounded-md border p-3 sm:self-end">
-            <span className="text-sm font-medium">Published</span>
-            <Switch aria-label="Published" checked={pub} onCheckedChange={setPub} disabled={pricingType === "quote"} />
+            <span className="text-sm font-medium">{t("Published##label")}</span>
+            <Switch aria-label={t("Published##label")} checked={pub} onCheckedChange={setPub} disabled={pricingType === "quote"} />
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sf-ptype">Pricing type</Label>
+          <Label htmlFor="sf-ptype">{t("Pricing type")}</Label>
           <Select
             value={pricingType}
             onValueChange={(v) => {
@@ -343,28 +344,28 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="hourly">Hourly</SelectItem>
-              <SelectItem value="fixed">Fixed package</SelectItem>
-              <SelectItem value="quote">Quote (not bookable online)</SelectItem>
+              <SelectItem value="hourly">{t("Hourly")}</SelectItem>
+              <SelectItem value="fixed">{t("Fixed package")}</SelectItem>
+              <SelectItem value="quote">{t("Quote (not bookable online)")}</SelectItem>
             </SelectContent>
           </Select>
           {pricingType === "quote" ? (
             <p className="text-xs text-muted-foreground">
-              Quote services stay draft and have no online payment CTA.
+              {t("Quote services stay draft and have no online payment CTA.")}
             </p>
           ) : null}
         </div>
         {pricingType === "hourly" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sf-rate">Hourly rate</Label>
+              <Label htmlFor="sf-rate">{t("Hourly rate")}</Label>
               <Input id="sf-rate" type="number" min={0} step="0.01" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sf-hcur">Currency</Label>
+              <Label htmlFor="sf-hcur">{t("Currency")}</Label>
               <Select value={hourlyCur} onValueChange={setHourlyCur}>
                 <SelectTrigger id="sf-hcur">
-                  <SelectValue placeholder="Select currency" />
+                  <SelectValue placeholder={t("Select currency")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-[220px] overflow-y-auto">
                   {currencyList.map((c: { code: string; name?: string; flag_svg?: string }) => (
@@ -386,14 +387,14 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         {pricingType === "fixed" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sf-amt">Amount</Label>
+              <Label htmlFor="sf-amt">{t("Amount")}</Label>
               <Input id="sf-amt" type="number" min={0} step="0.01" value={fixedAmt} onChange={(e) => setFixedAmt(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sf-fcur">Currency</Label>
+              <Label htmlFor="sf-fcur">{t("Currency")}</Label>
               <Select value={fixedCur} onValueChange={setFixedCur}>
                 <SelectTrigger id="sf-fcur">
-                  <SelectValue placeholder="Select currency" />
+                  <SelectValue placeholder={t("Select currency")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-[220px] overflow-y-auto">
                   {currencyList.map((c: { code: string; name?: string; flag_svg?: string }) => (
@@ -411,7 +412,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
               </Select>
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="sf-pkg">Package label</Label>
+              <Label htmlFor="sf-pkg">{t("Package label")}</Label>
               <Input id="sf-pkg" value={packageLabel} onChange={(e) => setPackageLabel(e.target.value)} />
             </div>
           </div>
@@ -419,10 +420,10 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         {svcError ? <p className="text-sm text-destructive-text" role="alert">{svcError}</p> : null}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" className="h-10" onClick={() => setServiceDialog(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button className="h-10" onClick={() => void submit()} disabled={savingService || !title.trim()}>
-            {savingService ? "Saving..." : editingService ? "Save service" : "Create service"}
+            {savingService ? t("Saving...") : editingService ? t("Save service") : t("Create service")}
           </Button>
         </div>
       </div>
@@ -460,7 +461,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
       setSlotEndLocal("")
       await loadSlots()
     } catch {
-      setSlotError("Could not create the slot. Check the times and try again.")
+      setSlotError(t("Could not create the slot. Check the times and try again."))
     } finally {
       setSavingSlot(false)
     }
@@ -476,9 +477,9 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
 
   const deleteProfile = () =>
     setConfirmAction({
-      title: "Delete this expert?",
-      message: "This deletes the profile and all its services, slots and booking links. It cannot be undone.",
-      label: "Delete profile",
+      title: t("Delete this expert?"),
+      message: t("This deletes the profile and all its services, slots and booking links. It cannot be undone."),
+      label: t("Delete profile"),
       run: async () => {
         const res = await officeFetch(`/api/admin/expert/profiles/${id}`, { method: "DELETE" })
         if (!res.ok) return
@@ -494,22 +495,22 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         <Tabs value={tab} onValueChange={setTab}>
           <div className="max-w-full overflow-x-auto">
             <TabsList>
-              <TabsTrigger value="credentials">Credentials</TabsTrigger>
-              <TabsTrigger value="profile">Profile</TabsTrigger>
-              <TabsTrigger value="services">Services</TabsTrigger>
-              <TabsTrigger value="slots">Slots</TabsTrigger>
+              <TabsTrigger value="credentials">{t("Credentials")}</TabsTrigger>
+              <TabsTrigger value="profile">{t("Profile")}</TabsTrigger>
+              <TabsTrigger value="services">{t("Services")}</TabsTrigger>
+              <TabsTrigger value="slots">{t("Slots")}</TabsTrigger>
             </TabsList>
           </div>
 
           <TabsContent value="profile" className="mt-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Identity and discovery</CardTitle>
-                <p className="text-sm text-muted-foreground">What people see on the hub and in search.</p>
+                <CardTitle className="text-base font-semibold">{t("Identity and discovery")}</CardTitle>
+                <p className="text-sm text-muted-foreground">{t("What people see on the hub and in search.")}</p>
               </CardHeader>
               <CardContent className="max-w-xl space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="pf-name">Display name</Label>
+                  <Label htmlFor="pf-name">{t("Display name")}</Label>
                   <Input
                     id="pf-name"
                     value={form.display_name ?? ""}
@@ -524,7 +525,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-slug">URL slug</Label>
+                  <Label htmlFor="pf-slug">{t("URL slug")}</Label>
                   <Input
                     id="pf-slug"
                     value={form.slug ?? ""}
@@ -534,66 +535,66 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                     }}
                     className="font-mono text-sm"
                   />
-                  <p className="text-xs text-muted-foreground">Public URL: /experts/{normalizePublicSlug(String(form.slug ?? "")) || "your-slug"}</p>
+                  <p className="text-xs text-muted-foreground">{t("Public URL: /experts/{slug}", { slug: normalizePublicSlug(String(form.slug ?? "")) || "your-slug" })}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-head">Headline</Label>
+                  <Label htmlFor="pf-head">{t("Headline")}</Label>
                   <Input id="pf-head" value={form.headline ?? ""} onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-bio">Bio</Label>
+                  <Label htmlFor="pf-bio">{t("Bio")}</Label>
                   <Textarea id="pf-bio" value={form.bio ?? ""} onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))} rows={4} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-main">Main category</Label>
+                  <Label htmlFor="pf-main">{t("Main category")}</Label>
                   {"main_category" in profile ? (
                     <Select value={form.main_category || ""} onValueChange={(v) => setForm((f) => ({ ...f, main_category: v }))}>
                       <SelectTrigger id="pf-main">
-                        <SelectValue placeholder="Choose where this expert appears" />
+                        <SelectValue placeholder={t("Choose where this expert appears")} />
                       </SelectTrigger>
                       <SelectContent>
                         {EXPERT_MAIN_CATEGORIES.map((c) => (
                           <SelectItem key={c.id} value={c.id}>
-                            {c.label}
+                            {t(c.label)}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   ) : (
-                    <p className="text-sm text-muted-foreground">Run expert-main-category.sql to turn this on.</p>
+                    <p className="text-sm text-muted-foreground">{t("Run expert-main-category.sql to turn this on.")}</p>
                   )}
-                  <p className="text-xs text-muted-foreground">Where the expert appears in the apps (Experts, then What do you need?).</p>
+                  <p className="text-xs text-muted-foreground">{t("Where the expert appears in the apps (Experts, then What do you need?).")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-spec">Specialty</Label>
+                  <Label htmlFor="pf-spec">{t("Specialty")}</Label>
                   <Input id="pf-spec" value={form.category ?? ""} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
-                  <p className="text-xs text-muted-foreground">Free text, for example &quot;Immigration consulting&quot;. Used in search; not a category.</p>
+                  <p className="text-xs text-muted-foreground">{t("Free text, for example \"Immigration consulting\". Used in search; not a category.")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-img">Image URL</Label>
+                  <Label htmlFor="pf-img">{t("Image URL")}</Label>
                   <Input id="pf-img" value={form.image_url ?? ""} onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-loc">Location</Label>
+                  <Label htmlFor="pf-loc">{t("Location")}</Label>
                   <Input id="pf-loc" value={form.service_area ?? ""} onChange={(e) => setForm((f) => ({ ...f, service_area: e.target.value }))} />
-                  <p className="text-xs text-muted-foreground">Shown on the public profile (no &quot;Area:&quot; prefix).</p>
+                  <p className="text-xs text-muted-foreground">{t("Shown on the public profile (no \"Area:\" prefix).")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pf-meet">Meeting hint</Label>
+                  <Label htmlFor="pf-meet">{t("Meeting hint")}</Label>
                   <Textarea id="pf-meet" value={form.meeting_hint ?? ""} onChange={(e) => setForm((f) => ({ ...f, meeting_hint: e.target.value }))} rows={2} />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border p-3">
                   <div>
-                    <p className="text-sm font-medium">Published</p>
-                    <p className="text-xs text-muted-foreground">Experts must be published to appear on the hub.</p>
+                    <p className="text-sm font-medium">{t("Published##label")}</p>
+                    <p className="text-xs text-muted-foreground">{t("Experts must be published to appear on the hub.")}</p>
                   </div>
-                  <Switch aria-label="Published" checked={Boolean(form.is_published)} onCheckedChange={(v) => setForm((f) => ({ ...f, is_published: v }))} />
+                  <Switch aria-label={t("Published##label")} checked={Boolean(form.is_published)} onCheckedChange={(v) => setForm((f) => ({ ...f, is_published: v }))} />
                 </div>
                 {profileError ? <p className="text-sm text-destructive-text" role="alert">{profileError}</p> : null}
-                {profileSaved && !profileError ? <p className="text-sm text-success-text" role="status">Profile saved.</p> : null}
+                {profileSaved && !profileError ? <p className="text-sm text-success-text" role="status">{t("Profile saved.")}</p> : null}
                 <div className="flex justify-end">
                   <Button className="h-10" onClick={() => void saveProfile()} disabled={savingProfile}>
-                    {savingProfile ? "Saving..." : "Save profile"}
+                    {savingProfile ? t("Saving...") : t("Save profile")}
                   </Button>
                 </div>
               </CardContent>
@@ -610,30 +611,30 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                   setServiceDialog(true)
                 }}
               >
-                <Plus className="mr-1.5 h-4 w-4" aria-hidden />Add service
+                <Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("Add service")}
               </Button>
-              <Sheet open={serviceDialog} onOpenChange={setServiceDialog} title={editingService ? "Edit service" : "New service"}>
+              <Sheet open={serviceDialog} onOpenChange={setServiceDialog} title={editingService ? t("Edit service") : t("New service")}>
                 {serviceDialog ? <StableServiceForm key={editingService?.id ?? "new"} /> : null}
               </Sheet>
             </div>
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Services</CardTitle>
+                <CardTitle className="text-base font-semibold">{t("Services")}</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 {loadingServices ? (
-                  <div className="space-y-2 p-4" aria-busy="true" aria-label="Loading services"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
+                  <div className="space-y-2 p-4" aria-busy="true" aria-label={t("Loading services")}><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
                 ) : services.length === 0 ? (
-                  <EmptyState icon={Plus} title="No services yet" hint="Add a service to say what this expert offers." />
+                  <EmptyState icon={Plus} title={t("No services yet")} hint={t("Add a service to say what this expert offers.")} />
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Title</TableHead>
-                        <TableHead>Fulfillment</TableHead>
-                        <TableHead>Pricing</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead>{t("Title")}</TableHead>
+                        <TableHead>{t("Fulfillment##format")}</TableHead>
+                        <TableHead>{t("Pricing")}</TableHead>
+                        <TableHead>{t("Status")}</TableHead>
+                        <TableHead className="text-right">{t("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -641,36 +642,36 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                         <RecordRow key={s.id} onOpen={() => openEditService(s)}>
                           <TableCell className="font-medium" title={s.title}>{s.title}</TableCell>
                           <TableCell className="whitespace-nowrap text-sm capitalize text-muted-foreground">
-                            {(s.fulfillment_type || "online").replace("_", " ")}
+                            {t(`${(s.fulfillment_type || "online").replace("_", " ")}##fulfillment`)}
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-sm tabular-nums">
                             {s.pricing_type === "hourly" && s.hourly_rate != null && s.hourly_currency
-                              ? `${formatCurrencySymbolOnly(Number(s.hourly_rate), s.hourly_currency)}/hr`
+                              ? t("{price}/hr", { price: formatCurrencySymbolOnly(Number(s.hourly_rate), s.hourly_currency) })
                               : s.pricing_type === "fixed" && s.fixed_amount != null && s.fixed_currency
                                 ? formatCurrencySymbolOnly(Number(s.fixed_amount), s.fixed_currency)
-                                : s.pricing_type}
+                                : t(`${s.pricing_type}##pricing`)}
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-wrap gap-1">
-                              {s.is_published ? <Pill tone="success">Published</Pill> : <Pill>Draft</Pill>}
-                              {s.pricing_type === "quote" ? <Pill>Not bookable online</Pill> : null}
+                              {s.is_published ? <Pill tone="success">{t("Published##status")}</Pill> : <Pill>{t("Draft##status")}</Pill>}
+                              {s.pricing_type === "quote" ? <Pill>{t("Not bookable online")}</Pill> : null}
                             </div>
                           </TableCell>
                           <TableCell className="space-x-2 whitespace-nowrap text-right">
                             <Button
                               variant="ghost"
                               className="h-10 text-destructive-text"
-                              aria-label={`Delete ${s.title}`}
+                              aria-label={t("Delete {name}", { name: s.title })}
                               onClick={() =>
                                 setConfirmAction({
-                                  title: "Delete this service?",
-                                  message: "This also deletes all its slots. It cannot be undone.",
-                                  label: "Delete service",
+                                  title: t("Delete this service?"),
+                                  message: t("This also deletes all its slots. It cannot be undone."),
+                                  label: t("Delete service"),
                                   run: () => deleteService(s.id),
                                 })
                               }
                             >
-                              Delete
+                              {t("Delete")}
                             </Button>
                           </TableCell>
                         </RecordRow>
@@ -689,18 +690,18 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
           <TabsContent value="slots" className="mt-6 space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Offered times</CardTitle>
+                <CardTitle className="text-base font-semibold">{t("Offered times")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="space-y-2">
-                    <Label htmlFor="sl-service">Service</Label>
+                    <Label htmlFor="sl-service">{t("Service")}</Label>
                     <Select value={selectedServiceId || "__none__"} onValueChange={(v) => setSelectedServiceId(v === "__none__" ? "" : v)}>
                       <SelectTrigger id="sl-service" className="w-full sm:w-[280px]">
-                        <SelectValue placeholder="Choose a service" />
+                        <SelectValue placeholder={t("Choose a service")} />
                       </SelectTrigger>
                       <SelectContent>
-                        {services.length === 0 ? <SelectItem value="__none__">No services</SelectItem> : null}
+                        {services.length === 0 ? <SelectItem value="__none__">{t("No services")}</SelectItem> : null}
                         {services.map((s) => (
                           <SelectItem key={s.id} value={s.id}>
                             {s.title}
@@ -710,16 +711,16 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                     </Select>
                   </div>
                   <Button variant="outline" className="h-10" onClick={() => void loadSlots()} disabled={!selectedServiceId || loadingSlots}>
-                    <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />Refresh
+                    <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden />{t("Refresh")}
                   </Button>
                 </div>
                 {!selectedServiceId ? (
-                  <EmptyState icon={CalendarClock} title="No service selected" hint="Add a service first, then pick it here to manage its slots." />
+                  <EmptyState icon={CalendarClock} title={t("No service selected")} hint={t("Add a service first, then pick it here to manage its slots.")} />
                 ) : (
                   <Tabs value={slotSubTab} onValueChange={(v) => setSlotSubTab(v as "schedule" | "manual")}>
                     <TabsList>
-                      <TabsTrigger value="schedule">Weekly schedule</TabsTrigger>
-                      <TabsTrigger value="manual">Manual slots</TabsTrigger>
+                      <TabsTrigger value="schedule">{t("Weekly schedule")}</TabsTrigger>
+                      <TabsTrigger value="manual">{t("Manual slots")}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="schedule" className="mt-4">
                       <ExpertServiceScheduleEditor
@@ -730,77 +731,77 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                     <TabsContent value="manual" className="mt-4 space-y-4">
                       <div className="flex flex-wrap items-end gap-3">
                         <Button type="button" className="h-10" disabled={!selectedServiceId} onClick={() => { setSlotError(null); setSlotDialog(true) }}>
-                          <Plus className="mr-1.5 h-4 w-4" aria-hidden />Add one-off slot
+                          <Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("Add one-off slot")}
                         </Button>
                         <Dialog open={slotDialog} onOpenChange={setSlotDialog}>
                           <DialogContent>
                             <DialogHeader>
-                              <DialogTitle>New slot{selectedService ? `: ${selectedService.title}` : ""}</DialogTitle>
+                              <DialogTitle>{t("New slot")}{selectedService ? `: ${selectedService.title}` : ""}</DialogTitle>
                             </DialogHeader>
                             <div className="space-y-3 py-2">
                               <div className="space-y-2">
-                                <Label htmlFor="sl-start">Start (local time)</Label>
+                                <Label htmlFor="sl-start">{t("Start (local time)")}</Label>
                                 <Input id="sl-start" type="datetime-local" value={slotStartLocal} onChange={(e) => setSlotStartLocal(e.target.value)} />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="sl-end">End (local time)</Label>
+                                <Label htmlFor="sl-end">{t("End (local time)")}</Label>
                                 <Input id="sl-end" type="datetime-local" value={slotEndLocal} onChange={(e) => setSlotEndLocal(e.target.value)} />
                               </div>
                             </div>
                             {slotError ? <p className="text-sm text-destructive-text" role="alert">{slotError}</p> : null}
                             <DialogFooter>
                               <Button variant="outline" className="h-10" onClick={() => setSlotDialog(false)}>
-                                Cancel
+                                {t("Cancel")}
                               </Button>
                               <Button className="h-10" onClick={() => void createSlot()} disabled={savingSlot || !slotStartLocal || !slotEndLocal}>
-                                {savingSlot ? "Saving..." : "Create slot"}
+                                {savingSlot ? t("Saving...") : t("Create slot")}
                               </Button>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
                       </div>
                       {loadingSlots ? (
-                        <div className="space-y-2" aria-busy="true" aria-label="Loading slots"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
+                        <div className="space-y-2" aria-busy="true" aria-label={t("Loading slots")}><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
                       ) : slots.length === 0 ? (
-                        <EmptyState icon={CalendarClock} title="No slots yet" hint="Use the weekly schedule or add a one-off slot." />
+                        <EmptyState icon={CalendarClock} title={t("No slots yet")} hint={t("Use the weekly schedule or add a one-off slot.")} />
                       ) : (
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Start</TableHead>
-                              <TableHead>End</TableHead>
-                              <TableHead>Source</TableHead>
-                              <TableHead>Status</TableHead>
-                              <TableHead className="text-right">Actions</TableHead>
+                              <TableHead>{t("Start")}</TableHead>
+                              <TableHead>{t("End")}</TableHead>
+                              <TableHead>{t("Source")}</TableHead>
+                              <TableHead>{t("Status")}</TableHead>
+                              <TableHead className="text-right">{t("Actions")}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {slots.map((sl) => (
                               <TableRow key={sl.id}>
-                                <TableCell className="whitespace-nowrap text-xs">{new Date(sl.slot_start).toLocaleString()}</TableCell>
-                                <TableCell className="whitespace-nowrap text-xs">{new Date(sl.slot_end).toLocaleString()}</TableCell>
+                                <TableCell className="whitespace-nowrap text-xs">{new Date(sl.slot_start).toLocaleString(intlLocale())}</TableCell>
+                                <TableCell className="whitespace-nowrap text-xs">{new Date(sl.slot_end).toLocaleString(intlLocale())}</TableCell>
                                 <TableCell>
-                                  <Pill>{sl.source || "manual"}</Pill>
+                                  <Pill>{t(`${sl.source || "manual"}##slot source`)}</Pill>
                                 </TableCell>
                                 <TableCell>
-                                  <Pill tone={sl.status === "booked" ? "success" : "neutral"}>{sl.status}</Pill>
+                                  <Pill tone={sl.status === "booked" ? "success" : "neutral"}>{t(`${sl.status}##slot`)}</Pill>
                                 </TableCell>
                                 <TableCell className="text-right">
                                   <Button
                                     variant="ghost"
                                     className="h-10 text-destructive-text"
-                                    aria-label={`Delete slot ${new Date(sl.slot_start).toLocaleString()}`}
+                                    aria-label={t("Delete slot {time}", { time: new Date(sl.slot_start).toLocaleString(intlLocale()) })}
                                     disabled={sl.status === "booked"}
                                     onClick={() =>
                                       setConfirmAction({
-                                        title: "Remove this offered time?",
-                                        message: "The slot will no longer be offered for booking.",
-                                        label: "Remove slot",
+                                        title: t("Remove this offered time?"),
+                                        message: t("The slot will no longer be offered for booking."),
+                                        label: t("Remove slot"),
                                         run: () => deleteSlot(sl.id),
                                       })
                                     }
                                   >
-                                    Delete
+                                    {t("Delete")}
                                   </Button>
                                 </TableCell>
                               </TableRow>
@@ -825,7 +826,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
               <AlertDialogDescription>{confirmAction?.message}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={confirmBusy}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={confirmBusy}>{t("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 disabled={confirmBusy}
                 onClick={(e) => {
@@ -836,7 +837,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                   void a.run().finally(() => { setConfirmBusy(false); setConfirmAction(null) })
                 }}
               >
-                {confirmBusy ? "Working..." : confirmAction?.label}
+                {confirmBusy ? t("Working...") : confirmAction?.label}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -844,7 +845,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
   )
 
   const loadingBlock = (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading profile">
+    <div className="space-y-6" aria-busy="true" aria-label={t("Loading profile")}>
       <Skeleton className="h-8 w-64" />
       <Skeleton className="h-10 w-80" />
       <Skeleton className="h-96 w-full" />
@@ -861,22 +862,22 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
           title={profile ? (
             <TitleWithStatus
               title={profile.display_name}
-              status={<Pill tone={profile.is_published ? "success" : "neutral"}>{profile.is_published ? "Published" : "Draft"}</Pill>}
+              status={<Pill tone={profile.is_published ? "success" : "neutral"}>{profile.is_published ? t("Published##status") : t("Draft##status")}</Pill>}
             />
-          ) : "Expert profile"}
+          ) : t("Expert profile")}
           description={profile ? [profile.headline, profile.category, profile.service_area].filter(Boolean).join(" · ") || undefined : undefined}
           footer={profile ? (
             <>
               <Button variant="destructive" className={BLOCK} onClick={deleteProfile}>
-                <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />Delete profile
+                <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />{t("Delete profile")}
               </Button>
               <Button variant="outline" className={BLOCK} asChild>
-                <Link href={`/experts/profiles/${id}`}>Open full page</Link>
+                <Link href={`/experts/profiles/${id}`}>{t("Open full page")}</Link>
               </Button>
             </>
           ) : undefined}
         >
-          {loading ? loadingBlock : profile ? tabs : <p className="text-sm text-muted-foreground">This expert profile could not be loaded.</p>}
+          {loading ? loadingBlock : profile ? tabs : <p className="text-sm text-muted-foreground">{t("This expert profile could not be loaded.")}</p>}
         </Sheet>
         {confirmDialog}
       </>
@@ -888,9 +889,9 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
   if (!profile) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Profile not found" description="This expert profile does not exist or was deleted." />
+        <PageHeader title={t("Profile not found")} description={t("This expert profile does not exist or was deleted.")} />
         <Button variant="outline" className="h-10" asChild>
-          <Link href="/experts/profiles"><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />Back to profiles</Link>
+          <Link href="/experts/profiles"><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />{t("Back to profiles")}</Link>
         </Button>
       </div>
     )
@@ -899,14 +900,14 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
   return (
     <div className="space-y-6">
       <Link href="/experts/profiles" className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden />Profiles
+        <ArrowLeft className="h-4 w-4" aria-hidden />{t("Profiles")}
       </Link>
       <PageHeader
         title={<span className="break-words">{profile.display_name}</span>}
         description={profile.headline || undefined}
         actions={
           <Button variant="destructive" className="h-10" onClick={deleteProfile}>
-            <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />Delete profile
+            <Trash2 className="mr-1.5 h-4 w-4" aria-hidden />{t("Delete profile")}
           </Button>
         }
       />

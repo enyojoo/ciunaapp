@@ -1,5 +1,6 @@
 "use client"
 
+import { t, tn } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
 import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent } from "@/components/ui/card"
@@ -240,7 +241,7 @@ export function OfficeHubProductsView({
     return products.filter((p) => hubProductBelongsToServiceLine(p, fixedLineSlug))
   }, [products, fixedLineSlug])
 
-  const lineTitle = fixedLineSlug === "food" ? "Food" : "Mart"
+  const lineTitle = t(fixedLineSlug === "food" ? "Food" : "Mart")
   const lineVendors = useMemo(
     () => hubVendors.filter((v) => v.service_line_slug === fixedLineSlug),
     [hubVendors, fixedLineSlug],
@@ -315,7 +316,7 @@ export function OfficeHubProductsView({
 
   const loadProducts = async () => {
     const res = await officeFetch("/api/admin/hub/products")
-    if (!res.ok) throw new Error("Failed to load")
+    if (!res.ok) throw new Error(t("Failed to load"))
     const data = await res.json()
     const nextProducts = data.products || []
     setProducts(nextProducts)
@@ -334,7 +335,7 @@ export function OfficeHubProductsView({
       try {
         await loadProducts()
       } catch (e) {
-        if (!cancelled) setError("Could not load Hub products")
+        if (!cancelled) setError(t("Could not load Hub products"))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -348,7 +349,7 @@ export function OfficeHubProductsView({
     setError(null)
     setLoading(true)
     loadProducts()
-      .catch(() => setError("Could not load Hub products"))
+      .catch(() => setError(t("Could not load Hub products")))
       .finally(() => setLoading(false))
   }
 
@@ -362,7 +363,7 @@ export function OfficeHubProductsView({
   const openEdit = async (id: string) => {
     try {
       const res = await officeFetch(`/api/admin/hub/products/${id}`)
-      if (!res.ok) throw new Error("Failed to load product")
+      if (!res.ok) throw new Error(t("Failed to load product"))
       const { product } = await res.json()
       setFormError("")
       setEditingId(id)
@@ -410,27 +411,27 @@ export function OfficeHubProductsView({
       setSlaTimer(parseSlaTextToTimer(product.sla_text))
       setDialogOpen(true)
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Could not load product")
+      alert(e instanceof Error ? e.message : t("Could not load product"))
     }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (form.fulfillment_type === "vendor" && !String(form.vendor_id || "").trim()) {
-      setFormError("Choose a vendor for Vendor fulfillment.")
+      setFormError(t("Choose a vendor for Vendor fulfillment."))
       return
     }
     if (form.pricing_type === "fixed") {
       const list = Number(form.list_price)
       if (!Number.isFinite(list) || list <= 0) {
-        setFormError("List price is required and must be greater than zero.")
+        setFormError(t("List price is required and must be greater than zero."))
         return
       }
       const saleRaw = String(form.sale_price || "").trim()
       if (saleRaw) {
         const sale = Number(saleRaw)
         if (!Number.isFinite(sale) || sale <= 0) {
-          setFormError("Sale price must be greater than zero when provided.")
+          setFormError(t("Sale price must be greater than zero when provided."))
           return
         }
       }
@@ -474,14 +475,14 @@ export function OfficeHubProductsView({
       const res = await officeFetch(path, { method, body: JSON.stringify(body) })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || (editingId ? "Update failed" : "Create failed"))
+        throw new Error(err.error || (editingId ? t("Update failed") : t("Create failed")))
       }
       await loadProducts()
       setDialogOpen(false)
       setEditingId(null)
       resetForm()
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "Save failed")
+      setFormError(err instanceof Error ? err.message : t("Save failed"))
     } finally {
       setSaving(false)
     }
@@ -516,7 +517,7 @@ export function OfficeHubProductsView({
   })
 
   const priceCell = (p: HubProduct) => {
-    if (p.pricing_type !== "fixed") return `Fee ${p.fee_percent ?? 0}%`
+    if (p.pricing_type !== "fixed") return t("Fee {percent}%", { percent: p.fee_percent ?? 0 })
     const list = p.list_price != null ? Number(p.list_price) : p.fixed_amount != null ? Number(p.fixed_amount) : null
     const sale = p.sale_price != null ? Number(p.sale_price) : null
     const cur = p.fixed_currency ?? ""
@@ -526,7 +527,7 @@ export function OfficeHubProductsView({
         <span>
           <span className="font-medium">{sale}</span> {cur}
           <span className="block text-xs text-muted-foreground">
-            list {list} {cur}
+            {t("list {amount}", { amount: `${list} ${cur}` })}
           </span>
         </span>
       )
@@ -538,12 +539,12 @@ export function OfficeHubProductsView({
     <OfficeDashboardLayout>
       <div className="space-y-6">
         <PageHeader
-          title={`${lineTitle} products`}
-          description={`What customers can order from ${lineTitle}. Draft products stay hidden in the app.`}
+          title={t("{line} products", { line: lineTitle })}
+          description={t("What customers can order from {line}. Draft products stay hidden in the app.", { line: lineTitle })}
           actions={
             <Button className="h-10" onClick={openCreate}>
               <Plus className="h-4 w-4" aria-hidden />
-              New product
+              {t("New product")}
             </Button>
           }
         />
@@ -552,17 +553,17 @@ export function OfficeHubProductsView({
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           size="lg"
-          title={editingId ? `Edit ${lineTitle} product` : `New ${lineTitle} product`}
-          description="Fill in the basics first. You can change anything later."
+          title={editingId ? t("Edit {line} product", { line: lineTitle }) : t("New {line} product", { line: lineTitle })}
+          description={t("Fill in the basics first. You can change anything later.")}
           bodyClassName="[&_input[type=number]]:[-moz-appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none"
           footer={
             <>
               <Button type="button" variant="outline" className="h-10" onClick={() => setDialogOpen(false)} disabled={saving}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" form="product-form" className="h-10" disabled={saving || uploadingImage}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                {editingId ? "Save changes" : "Create product"}
+                {editingId ? t("Save changes") : t("Create product")}
               </Button>
             </>
           }
@@ -574,32 +575,32 @@ export function OfficeHubProductsView({
                   </p>
                 ) : null}
 
-                <FormSection title="Basics" help="The name and short line customers see first.">
-                  <Field label="Title" htmlFor="title">
+                <FormSection title={t("Basics")} help={t("The name and short line customers see first.")}>
+                  <Field label={t("Title")} htmlFor="title">
                     <Input id="title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
                   </Field>
-                  <Field label="Short description" htmlFor="short">
+                  <Field label={t("Short description")} htmlFor="short">
                     <Input id="short" value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} />
                   </Field>
-                  <Field label="Full description" htmlFor="long-desc">
+                  <Field label={t("Full description")} htmlFor="long-desc">
                     <Textarea id="long-desc" rows={4} value={form.long_description} onChange={(e) => setForm({ ...form, long_description: e.target.value })} />
                   </Field>
                 </FormSection>
 
-                <FormSection title="Image" help="One photo, shown 4:3 in the app.">
+                <FormSection title={t("Image")} help={t("One photo, shown 4:3 in the app.")}>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label htmlFor="image">Product image</Label>
+                      <Label htmlFor="image">{t("Product image")}</Label>
                       <label
                         htmlFor="image"
                         className="flex h-[200px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-paper px-4 py-5 text-center transition-colors hover:bg-neutral-surface focus-within:ring-2 focus-within:ring-ring"
                       >
                         <ImagePlus className="h-5 w-5 text-muted-foreground" aria-hidden />
                         <span className="text-sm font-medium text-foreground">
-                          {uploadingImage ? "Uploading…" : "Click to upload product image"}
+                          {uploadingImage ? t("Uploading…") : t("Click to upload product image")}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          PNG, JPG, WEBP, max 5MB. Recommended 4:3 ratio (1200 x 900px), not square.
+                          {t("PNG, JPG, WEBP, max 5MB. Recommended 4:3 ratio (1200 x 900px), not square.")}
                         </span>
                       </label>
                       <Input
@@ -615,7 +616,7 @@ export function OfficeHubProductsView({
                             const url = await uploadHubProductImage(file)
                             setForm((prev) => ({ ...prev, image_url: url }))
                           } catch (err) {
-                            setFormError(err instanceof Error ? err.message : "Image upload failed")
+                            setFormError(err instanceof Error ? err.message : t("Image upload failed"))
                           } finally {
                             setUploadingImage(false)
                           }
@@ -623,14 +624,14 @@ export function OfficeHubProductsView({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Preview</Label>
+                      <Label>{t("Preview")}</Label>
                       <div className="h-[200px] w-full overflow-hidden rounded-lg border bg-neutral-surface">
                         {form.image_url ? (
-                          <img src={form.image_url} alt="Product preview" className="h-full w-full object-contain" />
+                          <img src={form.image_url} alt={t("Product preview")} className="h-full w-full object-contain" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center p-2">
                             <div className="flex aspect-[4/3] max-h-full w-full items-center justify-center rounded-md border border-dashed border-border bg-paper text-xs text-muted-foreground">
-                              4:3 preview area
+                              {t("4:3 preview area")}
                             </div>
                           </div>
                         )}
@@ -639,27 +640,27 @@ export function OfficeHubProductsView({
                   </div>
                 </FormSection>
 
-                <FormSection title="Where it shows" help="How customers find the product and who sells it.">
+                <FormSection title={t("Where it shows")} help={t("How customers find the product and who sells it.")}>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <Field
-                      label="Shows in the app under"
+                      label={t("Shows in the app under")}
                       htmlFor="main-category"
-                      hint={`Where customers find it when they browse ${lineTitle}.`}
+                      hint={t("Where customers find it when they browse {line}.", { line: lineTitle })}
                     >
                       <Select value={form.main_category || ""} onValueChange={(v) => setForm({ ...form, main_category: v })}>
                         <SelectTrigger id="main-category">
-                          <SelectValue placeholder={fixedLineSlug === "food" ? "Choose a meal type" : "Choose an aisle"} />
+                          <SelectValue placeholder={fixedLineSlug === "food" ? t("Choose a meal type") : t("Choose an aisle")} />
                         </SelectTrigger>
                         <SelectContent>
                           {HUB_PRODUCT_MAIN_CATEGORIES[fixedLineSlug].map((c) => (
                             <SelectItem key={c.id} value={c.id}>
-                              {c.label}
+                              {t(c.label)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </Field>
-                    <Field label="Category" htmlFor="category" hint="The store's own menu section. Pick one or type your own.">
+                    <Field label={t("Category")} htmlFor="category" hint={t("The store's own menu section. Pick one or type your own.")}>
                       <div className="relative">
                         <Input
                           id="category"
@@ -671,7 +672,7 @@ export function OfficeHubProductsView({
                             setForm({ ...form, category: e.target.value })
                             setCategoryMenuOpen(true)
                           }}
-                          placeholder="Select or type category"
+                          placeholder={t("Select or type category")}
                         />
                         {categoryMenuOpen ? (
                           <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
@@ -691,26 +692,26 @@ export function OfficeHubProductsView({
                                 </button>
                               ))
                             ) : (
-                              <div className="px-3 py-2 text-sm text-muted-foreground">No suggestion. Save to use your own value.</div>
+                              <div className="px-3 py-2 text-sm text-muted-foreground">{t("No suggestion. Save to use your own value.")}</div>
                             )}
                           </div>
                         ) : null}
                       </div>
                     </Field>
-                    <Field label="Status" htmlFor="status">
+                    <Field label={t("Status")} htmlFor="status">
                       <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
                         <SelectTrigger id="status">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="draft">Draft</SelectItem>
-                          <SelectItem value="live">Live</SelectItem>
-                          <SelectItem value="archived">Archived</SelectItem>
+                          <SelectItem value="draft">{t("Draft##product")}</SelectItem>
+                          <SelectItem value="live">{t("Live##product")}</SelectItem>
+                          <SelectItem value="archived">{t("Archived##product")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
                     <Field
-                      label={form.fulfillment_type === "vendor" ? "Vendor" : "Storefront vendor (optional)"}
+                      label={form.fulfillment_type === "vendor" ? t("Vendor") : t("Storefront vendor (optional)")}
                       htmlFor="vendor-search"
                     >
                       <div className="relative">
@@ -725,7 +726,7 @@ export function OfficeHubProductsView({
                             setVendorMenuOpen(true)
                             setForm({ ...form, vendor_id: "" })
                           }}
-                          placeholder="Search vendors…"
+                          placeholder={t("Search vendors…")}
                         />
                         {vendorMenuOpen ? (
                           <div className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
@@ -746,7 +747,7 @@ export function OfficeHubProductsView({
                                 </button>
                               ))
                             ) : (
-                              <div className="px-3 py-2 text-sm text-muted-foreground">No matching vendors.</div>
+                              <div className="px-3 py-2 text-sm text-muted-foreground">{t("No matching vendors.")}</div>
                             )}
                           </div>
                         ) : null}
@@ -756,40 +757,40 @@ export function OfficeHubProductsView({
                   <div className="flex items-center gap-2 rounded-md border border-border bg-paper px-3 py-2.5">
                     <Checkbox id="hub-featured" checked={form.is_featured} onCheckedChange={(v) => setForm({ ...form, is_featured: v === true })} />
                     <Label htmlFor="hub-featured" className="cursor-pointer text-sm font-normal">
-                      Featured (shows first in the {lineTitle} catalog in the app)
+                      {t("Featured (shows first in the {line} catalog in the app)", { line: lineTitle })}
                     </Label>
                   </div>
                 </FormSection>
 
-                <FormSection title="Pricing" help="Fixed price, or let the customer enter an amount.">
+                <FormSection title={t("Pricing")} help={t("Fixed price, or let the customer enter an amount.")}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field label="Pricing type" htmlFor="pricing-type">
+                    <Field label={t("Pricing type")} htmlFor="pricing-type">
                       <Select value={form.pricing_type} onValueChange={(v) => setForm({ ...form, pricing_type: v })}>
                         <SelectTrigger id="pricing-type">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="fixed">Fixed amount</SelectItem>
-                          <SelectItem value="user_input">User input amount</SelectItem>
+                          <SelectItem value="fixed">{t("Fixed amount")}</SelectItem>
+                          <SelectItem value="user_input">{t("User input amount")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
-                    <Field label="Fee %" htmlFor="fee-percent">
+                    <Field label={t("Fee %")} htmlFor="fee-percent">
                       <Input id="fee-percent" type="number" step="0.01" min={0} value={form.fee_percent} onChange={(e) => setForm({ ...form, fee_percent: e.target.value })} />
                     </Field>
                   </div>
                   {form.pricing_type === "fixed" ? (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      <Field label="List price" htmlFor="list-price">
+                      <Field label={t("List price")} htmlFor="list-price">
                         <Input id="list-price" type="number" step="0.01" min={0.01} value={form.list_price} onChange={(e) => setForm({ ...form, list_price: e.target.value })} required />
                       </Field>
-                      <Field label="Sale price (optional)" htmlFor="sale-price">
-                        <Input id="sale-price" type="number" step="0.01" min={0.01} value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} placeholder="Same as list if empty" />
+                      <Field label={t("Sale price (optional)")} htmlFor="sale-price">
+                        <Input id="sale-price" type="number" step="0.01" min={0.01} value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} placeholder={t("Same as list if empty")} />
                       </Field>
-                      <Field label="Currency" htmlFor="fixed-currency">
+                      <Field label={t("Currency")} htmlFor="fixed-currency">
                         <Select value={form.fixed_currency} onValueChange={(v) => setForm({ ...form, fixed_currency: v })}>
                           <SelectTrigger id="fixed-currency">
-                            <SelectValue placeholder="Select currency" />
+                            <SelectValue placeholder={t("Select currency")} />
                           </SelectTrigger>
                           <SelectContent className="max-h-[220px] overflow-y-auto">{renderCurrencyItems()}</SelectContent>
                         </Select>
@@ -797,27 +798,27 @@ export function OfficeHubProductsView({
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      <Field label="Default input currency" htmlFor="input-currency">
+                      <Field label={t("Default input currency")} htmlFor="input-currency">
                         <Select value={form.default_input_currency} onValueChange={(v) => setForm({ ...form, default_input_currency: v })}>
                           <SelectTrigger id="input-currency">
-                            <SelectValue placeholder="Select currency" />
+                            <SelectValue placeholder={t("Select currency")} />
                           </SelectTrigger>
                           <SelectContent className="max-h-[220px] overflow-y-auto">{renderCurrencyItems()}</SelectContent>
                         </Select>
                       </Field>
-                      <Field label="Funded min (optional)" htmlFor="funded-min">
+                      <Field label={t("Funded min (optional)")} htmlFor="funded-min">
                         <Input id="funded-min" type="number" step="0.01" value={form.funded_min} onChange={(e) => setForm({ ...form, funded_min: e.target.value })} />
                       </Field>
-                      <Field label="Funded max (optional)" htmlFor="funded-max">
+                      <Field label={t("Funded max (optional)")} htmlFor="funded-max">
                         <Input id="funded-max" type="number" step="0.01" value={form.funded_max} onChange={(e) => setForm({ ...form, funded_max: e.target.value })} />
                       </Field>
                     </div>
                   )}
                 </FormSection>
 
-                <FormSection title="Fulfilment and stock" help="How the order is delivered and how many are left.">
+                <FormSection title={t("Fulfilment and stock")} help={t("How the order is delivered and how many are left.")}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field label="Fulfillment" htmlFor="fulfillment-mode">
+                    <Field label={t("Fulfillment##method")} htmlFor="fulfillment-mode">
                       <Select
                         value={form.fulfillment_mode}
                         onValueChange={(v: "digital" | "delivery" | "pickup") =>
@@ -833,44 +834,44 @@ export function OfficeHubProductsView({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="digital">Digital: Office delivers privately</SelectItem>
-                          <SelectItem value="delivery">Delivery: eligible address required</SelectItem>
-                          <SelectItem value="pickup">Pickup: vendor location</SelectItem>
+                          <SelectItem value="digital">{t("Digital: Office delivers privately")}</SelectItem>
+                          <SelectItem value="delivery">{t("Delivery: eligible address required")}</SelectItem>
+                          <SelectItem value="pickup">{t("Pickup: vendor location")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
-                    <Field label="Stock quantity (optional)" htmlFor="stock">
-                      <Input id="stock" type="number" min={0} step={1} value={form.stock_quantity} onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })} placeholder="Unlimited if empty" />
+                    <Field label={t("Stock quantity (optional)")} htmlFor="stock">
+                      <Input id="stock" type="number" min={0} step={1} value={form.stock_quantity} onChange={(e) => setForm({ ...form, stock_quantity: e.target.value })} placeholder={t("Unlimited if empty")} />
                     </Field>
                   </div>
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
                     <div className="flex items-center gap-2">
                       <Checkbox id="require-phone" checked={form.require_phone} onCheckedChange={(v) => setForm({ ...form, require_phone: v === true })} />
-                      <Label htmlFor="require-phone" className="cursor-pointer text-sm font-normal">Require phone at checkout</Label>
+                      <Label htmlFor="require-phone" className="cursor-pointer text-sm font-normal">{t("Require phone at checkout")}</Label>
                     </div>
                     <div className="flex items-center gap-2">
                       <Checkbox id="sold-out" checked={form.sold_out} onCheckedChange={(v) => setForm({ ...form, sold_out: v === true })} />
-                      <Label htmlFor="sold-out" className="cursor-pointer text-sm font-normal">Mark sold out</Label>
+                      <Label htmlFor="sold-out" className="cursor-pointer text-sm font-normal">{t("Mark sold out")}</Label>
                     </div>
                   </div>
                   <fieldset>
-                    <legend className="text-sm font-medium leading-none">Delivery time</legend>
+                    <legend className="text-sm font-medium leading-none">{t("Delivery time")}</legend>
                     <div className="mt-2 grid max-w-sm grid-cols-3 gap-2">
-                      <Field label="Hours" htmlFor="sla-h" small>
+                      <Field label={t("Hours")} htmlFor="sla-h" small>
                         <Input id="sla-h" type="number" min={0} value={slaTimer.hours} onChange={(e) => setSlaTimer((prev) => ({ ...prev, hours: Math.max(0, Number.parseInt(e.target.value, 10) || 0) }))} />
                       </Field>
-                      <Field label="Minutes" htmlFor="sla-m" small>
+                      <Field label={t("Minutes")} htmlFor="sla-m" small>
                         <Input id="sla-m" type="number" min={0} max={59} value={slaTimer.minutes} onChange={(e) => setSlaTimer((prev) => ({ ...prev, minutes: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)) }))} />
                       </Field>
-                      <Field label="Seconds" htmlFor="sla-s" small>
+                      <Field label={t("Seconds")} htmlFor="sla-s" small>
                         <Input id="sla-s" type="number" min={0} max={59} value={slaTimer.seconds} onChange={(e) => setSlaTimer((prev) => ({ ...prev, seconds: Math.max(0, Math.min(59, Number.parseInt(e.target.value, 10) || 0)) }))} />
                       </Field>
                     </div>
                   </fieldset>
                 </FormSection>
 
-                <FormSection title="Checkout fields" help="Extra questions asked at checkout, as JSON: key, label, type, required, options.">
-                  <Field label="Checkout fields (JSON)" htmlFor="form-schema">
+                <FormSection title={t("Checkout fields")} help={t("Extra questions asked at checkout, as JSON: key, label, type, required, options.")}>
+                  <Field label={t("Checkout fields (JSON)")} htmlFor="form-schema">
                     <Textarea id="form-schema" rows={5} className="font-mono text-xs" value={form.form_schema_text} onChange={(e) => setForm({ ...form, form_schema_text: e.target.value })} />
                   </Field>
                 </FormSection>
@@ -879,7 +880,7 @@ export function OfficeHubProductsView({
 
         {loading && products.length === 0 ? (
           <Card>
-            <CardContent className="space-y-3 py-2" aria-busy="true" aria-label="Loading products">
+            <CardContent className="space-y-3 py-2" aria-busy="true" aria-label={t("Loading products")}>
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
@@ -891,7 +892,7 @@ export function OfficeHubProductsView({
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-destructive-text">
                 <span>{error}</span>
                 <Button variant="outline" className="h-10" onClick={retryLoad}>
-                  Retry
+                  {t("Retry")}
                 </Button>
               </div>
             </CardContent>
@@ -900,12 +901,12 @@ export function OfficeHubProductsView({
           <Card>
             <EmptyState
               icon={Package}
-              title={`No ${lineTitle} products yet`}
-              hint="Create the first one. It stays hidden until you set it to Live."
+              title={t("No {line} products yet", { line: lineTitle })}
+              hint={t("Create the first one. It stays hidden until you set it to Live.")}
               action={
                 <Button className="h-10" onClick={openCreate}>
                   <Plus className="h-4 w-4" aria-hidden />
-                  New product
+                  {t("New product")}
                 </Button>
               }
             />
@@ -914,49 +915,49 @@ export function OfficeHubProductsView({
           <div className="space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[14rem] flex-1 space-y-1 sm:max-w-sm">
-                <Label htmlFor="product-search" className="text-xs text-muted-foreground">Search</Label>
+                <Label htmlFor="product-search" className="text-xs text-muted-foreground">{t("Search")}</Label>
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <Input id="product-search" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Title or category" />
+                  <Input id="product-search" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Title or category")} />
                 </div>
               </div>
               <div className="w-40 space-y-1">
-                <Label htmlFor="product-status" className="text-xs text-muted-foreground">Status</Label>
+                <Label htmlFor="product-status" className="text-xs text-muted-foreground">{t("Status")}</Label>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger id="product-status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All statuses</SelectItem>
-                    <SelectItem value="live">Live</SelectItem>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                    <SelectItem value="all">{t("All statuses")}</SelectItem>
+                    <SelectItem value="live">{t("Live##product")}</SelectItem>
+                    <SelectItem value="draft">{t("Draft##product")}</SelectItem>
+                    <SelectItem value="archived">{t("Archived##product")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {filtersActive ? (
                 <Button variant="ghost" className="h-10" onClick={() => { setSearch(""); setStatusFilter("all") }}>
                   <X className="h-4 w-4" aria-hidden />
-                  Clear
+                  {t("Clear")}
                 </Button>
               ) : null}
             </div>
             <Card className="gap-0 overflow-hidden py-0">
               {shownProducts.length === 0 ? (
-                <EmptyState icon={Search} title="No products match" hint="Try a different search or status." />
+                <EmptyState icon={Search} title={t("No products match")} hint={t("Try a different search or status.")} />
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-16 pl-4">Image</TableHead>
-                      <TableHead>Title</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Fulfillment</TableHead>
-                      <TableHead>Featured</TableHead>
-                      <TableHead className="text-right">Price / fee</TableHead>
-                      <TableHead className="pr-4 text-right">Actions</TableHead>
+                      <TableHead className="w-16 pl-4">{t("Image")}</TableHead>
+                      <TableHead>{t("Title")}</TableHead>
+                      <TableHead>{t("Category")}</TableHead>
+                      <TableHead>{t("Type")}</TableHead>
+                      <TableHead>{t("Status")}</TableHead>
+                      <TableHead>{t("Fulfillment##method")}</TableHead>
+                      <TableHead>{t("Featured")}</TableHead>
+                      <TableHead className="text-right">{t("Price / fee")}</TableHead>
+                      <TableHead className="pr-4 text-right">{t("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -967,13 +968,13 @@ export function OfficeHubProductsView({
                             {p.image_url ? <img src={p.image_url} alt="" className="h-full w-full object-cover" /> : null}
                           </div>
                         </TableCell>
-                        <TableCell className="max-w-[16rem] truncate font-medium" title={p.title}>{p.title}</TableCell>
+                        <TableCell className="max-w-[16rem] min-w-0 break-words font-medium" title={p.title}>{p.title}</TableCell>
                         <TableCell>
-                          {p.main_category ? MAIN_LABEL[fixedLineSlug].get(p.main_category) ?? p.main_category : <span className="text-muted-foreground">Not set</span>}
+                          {p.main_category ? t(MAIN_LABEL[fixedLineSlug].get(p.main_category) ?? p.main_category) : <span className="text-muted-foreground">{t("Not set")}</span>}
                           <div className="text-xs text-muted-foreground">{p.category}</div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline">{p.pricing_type === "user_input" ? "User input" : "Fixed"}</Badge>
+                          <Badge variant="outline">{p.pricing_type === "user_input" ? t("User input") : t("Fixed##product")}</Badge>
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -985,21 +986,21 @@ export function OfficeHubProductsView({
                                   : "bg-warning-surface text-warning-text"
                             }
                           >
-                            {p.status === "live" ? "Live" : p.status === "archived" ? "Archived" : p.status === "draft" ? "Draft" : p.status}
+                            {p.status === "live" ? t("Live##product") : p.status === "archived" ? t("Archived##product") : p.status === "draft" ? t("Draft##product") : p.status}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           {!p.fulfillment_type ? (
-                            <Badge className="bg-destructive-surface text-destructive-text">Needs review</Badge>
+                            <Badge className="bg-destructive-surface text-destructive-text">{t("Needs review")}</Badge>
                           ) : (
-                            <span className="text-sm capitalize">{String(p.fulfillment_type).replace(/_/g, " ")}</span>
+                            <span className="text-sm capitalize">{t(`${String(p.fulfillment_type).replace(/_/g, " ")}##hub`)}</span>
                           )}
                         </TableCell>
                         <TableCell>
                           {p.is_featured ? (
-                            <Badge className="bg-warning-surface text-warning-text">Featured</Badge>
+                            <Badge className="bg-warning-surface text-warning-text">{t("Featured")}</Badge>
                           ) : (
-                            <span className="text-sm text-muted-foreground">No</span>
+                            <span className="text-sm text-muted-foreground">{t("No")}</span>
                           )}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-right text-sm tabular-nums">{priceCell(p)}</TableCell>
@@ -1010,9 +1011,9 @@ export function OfficeHubProductsView({
                                 href={`${process.env.NEXT_PUBLIC_APP_URL || "https://app.ciuna.com"}/hub/checkout/${p.id}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                aria-label={`Preview ${p.title} in the app (opens in a new tab)`}
+                                aria-label={t("Preview {title} in the app (opens in a new tab)", { title: p.title })}
                               >
-                                Preview
+                                {t("Preview##open")}
                                 <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                               </a>
                             </Button>
@@ -1025,7 +1026,7 @@ export function OfficeHubProductsView({
               )}
               {shownProducts.length > 0 ? (
                 <p className="border-t px-4 py-3 text-sm text-muted-foreground">
-                  Showing {shownProducts.length} of {displayedProducts.length} {displayedProducts.length === 1 ? "product" : "products"}
+                  {tn(displayedProducts.length, "Showing {shown} of {n} product", "Showing {shown} of {n} products", { shown: shownProducts.length })}
                 </p>
               ) : null}
             </Card>
