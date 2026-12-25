@@ -50,6 +50,19 @@ test("service row: invalid input becomes SERVICE_INVALID, patch merges existing"
   assert.equal(serviceContentChanged({ ...row, translations: {} }, existing), true)
 })
 
+test("service photo: sent back for review when changed, untouched when the same, https only", () => {
+  const existing = { ...base, meeting_instructions: "Zoom", fixed_currency: "USD", expert_profile_id: "p1", image_url: null }
+  const url = "https://x.supabase.co/storage/v1/object/public/merchant-assets/m/services/a.jpg"
+  const row = buildSellerService({ image_url: url }, "p1", existing)
+  assert.equal(row.image_url, url)
+  assert.equal(serviceContentChanged(row, existing), true)
+  assert.equal(buildSellerService({ image_url: null }, "p1", { ...existing, image_url: url }).image_url, null)
+  // Before service-photos.sql runs there is no column: nothing is written unless a photo is really added.
+  assert.equal("image_url" in buildSellerService({ image_url: null }, "p1", existing), false)
+  assert.equal("image_url" in buildSellerService({ title: "New" }, "p1", existing), false)
+  assert.throws(() => buildSellerService({ image_url: "http://x/a.jpg" }, "p1", existing), code("URL_INVALID"))
+})
+
 test("window: caps at 120 days and validates order/format", () => {
   assert.equal(validateWindow("2026-11-01", "2026-11-30").days, 30)
   assert.equal(validateWindow("2026-01-01", "2026-04-30").days, 120)

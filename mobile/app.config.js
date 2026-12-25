@@ -21,6 +21,10 @@ function pickLanIpv4() {
  */
 function resolveDevApiUrl() {
   const explicit = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:3002").trim().replace(/\/+$/, "")
+  // A store build with a development address would open to nothing: stop it here instead.
+  if (process.env.EAS_BUILD_PROFILE === "production" && !/^https:\/\//i.test(explicit)) {
+    throw new Error(`EXPO_PUBLIC_API_URL must be the live https address for a production build (got ${explicit}). Set it in the EAS production environment.`)
+  }
   if (process.env.EXPO_PUBLIC_DEV_USE_LOCALHOST === "1") return explicit
   if (process.env.EXPO_PUBLIC_DEV_WEB === "1") return explicit
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(explicit)) {

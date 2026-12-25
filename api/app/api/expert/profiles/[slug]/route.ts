@@ -14,7 +14,7 @@ const SERVICE_FIELDS_BASE =
   "id, title, short_description, sort_order, is_published, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency, package_label, default_duration_minutes, min_session_minutes, max_session_minutes"
 
 /** Includes fulfillment_type when the column exists (after docs/sql/expert-services-fulfillment.sql). */
-const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type`
+const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type, image_url`
 
 function isMissingFulfillmentColumnError(err: { message?: string } | null): boolean {
   const m = String(err?.message || "").toLowerCase()
@@ -58,7 +58,7 @@ export const GET = withErrorHandling(async (_request: NextRequest, context?: { p
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
 
-  let { data: services, error: sErr } = await fetchPublishedServices(SERVICE_FIELDS_WITH_FULFILLMENT)
+  let { data: services, error: sErr } = await safeSelect("expert_services.photo", SERVICE_FIELDS_WITH_FULFILLMENT, fetchPublishedServices, Date.now(), ["image_url"])
 
   if (sErr && isMissingFulfillmentColumnError(sErr)) {
     const retry = await fetchPublishedServices(SERVICE_FIELDS_BASE)

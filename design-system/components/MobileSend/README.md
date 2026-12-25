@@ -15,3 +15,11 @@ Same fee numbers as the website.
 **Not reaching the block (walk-around).** We cannot cancel a QR or undo a block, so Send avoids creating unpaid ones: (1) the same send to the same person while a request is still open reuses that QR instead of creating another; (2) a request left pending past its payment window counts as unpaid; (3) at 3 unpaid in a row, Pay asks for a confirmation before creating the fourth (screen 7); (4) at 4 Send stops and says SBP is paused and to contact support; (5) the sheet says plainly that unpaid requests pause SBP. We never route around a block that already happened.
 
 **As built.** The 3-unpaid confirmation and the 4-unpaid stop ("new ones are paused, contact support") are enforced by the server and shown in the app as messages; returning from the bank app lands on the same Pay by SBP sheet, which keeps polling and opens the order when confirmed (no separate return screen).
+
+**Messages have fixed places.** Nothing on the amount screen moves when a message comes or goes; each one uses a line that is always kept.
+- **Limits:** one small line inside the amount card, under They get: "Min ₽500 · Max ₽20,000 per transfer". Over a limit the same line turns red with the short reason ("₽5,000 left today") and See limits.
+- **Fee:** one small line at the foot of the Breakdown. "Couldn't confirm the fee." The fee row itself offers Try again, and the total says what is known ("₽1,000 + fee"). A bare dash is never shown; when there is nothing to retry the fee row says "Not available yet". Both small lines are 12px.
+- **Rate:** the rate pill always shows. While loading it says Updating rate; without a rate it says so.
+- **Long amounts:** the digits get smaller (36 down to 14) so the whole amount shows, and the row keeps its height.
+
+**Office sets the limits.** The minimum and maximum come from Office (Limits), kept inside what the bank takes in one SBP payment (₽1,000 to ₽500,000). The line in the card, the amount Send opens with, the red message, Continue, the fee request and the server all use that one range. What the customer typed is never changed to fit it.

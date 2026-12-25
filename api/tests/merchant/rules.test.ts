@@ -5,7 +5,7 @@ import { canSelfTransition } from "../../lib/merchant/status"
 import { adminCan, normalizeAdminRole } from "../../lib/admin-roles"
 import { slugify, withSuffix } from "../../lib/merchant/slug"
 import { pathBelongsTo } from "../../lib/merchant/storage"
-import { pickEditable } from "../../lib/merchant/service"
+import { parseCommunities, pickEditable } from "../../lib/merchant/service"
 import { MerchantError } from "../../lib/merchant/errors"
 
 const merchant: any = { id: "m1", languages: ["en", "ru"], default_language: "en" }
@@ -95,6 +95,15 @@ test("communities: a store can set up to five known ids; anything else is reject
   assert.equal(code(() => pickEditable({ communities: ["nigerian", "african", "chinese", "indian", "arab", "turkish"] }, store)), "COMMUNITIES_INVALID")
   assert.equal(code(() => pickEditable({ communities: "nigerian" }, store)), "COMMUNITIES_INVALID")
   assert.equal(code(() => pickEditable({ communities: ["nigerian"] }, { ...merchant, type: "expert" })), "COMMUNITIES_STORES_ONLY")
+})
+
+test("a new store's communities follow the same rules, and only stores have them", () => {
+  const code = (fn: () => unknown) => { try { fn() } catch (e) { return (e as MerchantError).code } return null }
+  assert.deepEqual(parseCommunities("store", ["african", "nigerian"]), ["african", "nigerian"])
+  assert.deepEqual(parseCommunities("store", []), [])
+  assert.equal(code(() => parseCommunities("store", ["african", "african"])), "COMMUNITIES_INVALID")
+  assert.equal(code(() => parseCommunities("store", ["martian"])), "COMMUNITIES_INVALID")
+  assert.equal(code(() => parseCommunities("expert", ["african"])), "COMMUNITIES_STORES_ONLY")
 })
 
 test("service cities are trimmed and de-duplicated; the headline is for experts only", () => {

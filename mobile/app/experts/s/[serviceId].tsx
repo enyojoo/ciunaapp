@@ -12,6 +12,8 @@ import { VerifiedBadge } from "@/components/verified-badge"
 import { EmptyState } from "@/components/empty-state"
 import {
   ExpertServiceCard,
+  expertQuoteRoute,
+  ServiceHero,
   ServicePriceRow,
   expertBookPath,
   expertProfilePath,
@@ -106,6 +108,7 @@ function ExpertServiceDetailBody() {
     <View style={{ flex: 1 }}>
       <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 112 }}>
         <StatusBar style="dark" />
+        <ServiceHero service={service} />
         <Text style={styles.title}>{service.title}</Text>
         <Pressable
           onPress={() => router.push(expertProfilePath(expert) as never)}
@@ -174,7 +177,7 @@ function ExpertServiceDetailBody() {
             size="lg"
             label={t("experts.service.askQuote", { defaultValue: "Ask for a quote" })}
             onPress={() =>
-              router.push({ pathname: "/support/new", params: { topic: "booking", subject: `${t("experts.service.quoteSubject", { defaultValue: "Quote" })}: ${service.title} · ${expert.display_name}`.slice(0, 120) } } as never)
+              router.push(expertQuoteRoute(service, t("experts.service.quoteSubject", { defaultValue: "Quote" })) as never)
             }
           />
         </StickyActionBar>

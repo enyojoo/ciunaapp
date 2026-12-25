@@ -8,6 +8,7 @@ import { formatCardPrice } from "@/lib/money"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import { Avatar, monogramColors } from "@/components/avatar"
 import { Icon } from "@/components/ui/icon"
+import { Button } from "@/components/ui/button"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { mainCategory, serviceMainCategory } from "@/lib/expert-category"
 import type { ExpertCatalogService, ExpertProfile, ExpertService } from "@/lib/types"
@@ -29,11 +30,17 @@ export function expertServicePath(serviceId: string): string {
   return `/experts/s/${encodeURIComponent(serviceId)}`
 }
 
+/** Ask for a price: a support request already titled with the service and the expert. */
+export function expertQuoteRoute(service: ExpertCatalogService, quoteWord: string) {
+  return { pathname: "/support/new", params: { topic: "booking", subject: `${quoteWord}: ${service.title} · ${service.expert.display_name}`.slice(0, 120) } }
+}
+
 export function expertServiceToCatalog(s: ExpertService, expert: ExpertProfile): ExpertCatalogService {
   return {
     id: s.id,
     title: s.title,
     short_description: s.short_description,
+    image_url: s.image_url,
     fulfillment_type: s.fulfillment_type,
     pricing_type: s.pricing_type,
     hourly_rate: s.hourly_rate,
@@ -48,6 +55,8 @@ export function expertServiceToCatalog(s: ExpertService, expert: ExpertProfile):
       display_name: expert.display_name,
       image_url: expert.image_url,
       category: expert.category,
+      main_category: expert.main_category,
+      is_verified: expert.is_verified,
     },
   }
 }
@@ -184,10 +193,43 @@ export function ExpertDirectoryCard({ expert, onBeforeNavigate }: { expert: Expe
   )
 }
 
+/** The service's own photo, or its need's glyph, large and soft in the corner. Fills its frame. */
+function ServicePicture({ service, size }: { service: ExpertCatalogService; size: number }) {
+  const cat = mainCategory(serviceMainCategory(service))
+  const photo = service.image_url?.trim()
+  if (photo) return <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} cachePolicy="memory-disk" />
+  return (
+    <View style={styles.svcGlyph} pointerEvents="none">
+      <Icon name={cat.icon} size={size} color={cat.fg} strokeWidth={1.5} />
+    </View>
+  )
+}
+
+/** The service's picture as a small square, beside its name. */
+export function ServiceThumb({ service, size }: { service: ExpertCatalogService; size: number }) {
+  const cat = mainCategory(serviceMainCategory(service))
+  const photo = service.image_url?.trim()
+  return (
+    <View style={{ width: size, height: size, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: cat.bg }}>
+      {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} cachePolicy="memory-disk" /> : <Icon name={cat.icon} size={size / 2} color={cat.fg} strokeWidth={1.7} />}
+    </View>
+  )
+}
+
+/** The same picture as the service's card, across the top of the open service, where a product shows its photo. */
+export function ServiceHero({ service }: { service: ExpertCatalogService }) {
+  const cat = mainCategory(serviceMainCategory(service))
+  return (
+    <View style={[styles.svcHero, service.image_url ? styles.svcHeroPhoto : null, { backgroundColor: cat.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ServicePicture service={service} size={150} />
+    </View>
+  )
+}
+
 /**
  * A bookable service, laid out like a Mart product card: a picture block (the need's colour and glyph, with duration
- * and online or in person on it), then the title, who gives it, and the price with a small Book button. The whole
- * card opens the service; Book goes straight to picking a time.
+ * and online or in person on it), then the price, the title and who gives it. The card opens the service. The button at
+ * its foot goes straight to picking a time, or to asking for a price when the expert agrees one with you.
  */
 export function ExpertServiceCard({
   service,
@@ -221,13 +263,17 @@ export function ExpertServiceCard({
     router.push(expertServicePath(service.id) as never)
   }
 
+  const act = () => {
+    seedExpertCatalogService(service)
+    if (quote) router.push(expertQuoteRoute(service, t("experts.service.quoteSubject", { defaultValue: "Quote" })) as never)
+    else router.push(expertBookPath(service.id) as never)
+  }
+
   return (
-    <View style={[styles.svcHit, { width: cell ?? catalogCardWidth(columns) }, style]}>
-      <PressableScale prefetch={expertServicePath(service.id)} onPress={openDetail} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcCard}>
+    <View style={[styles.svcHit, styles.svcCard, { width: cell ?? catalogCardWidth(columns) }, style]}>
+      <PressableScale prefetch={expertServicePath(service.id)} onPress={openDetail} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${service.title}. ${expert.display_name}`} style={styles.svcOpen}>
         <View style={[styles.svcMedia, { backgroundColor: cat.bg }]}>
-          <View style={styles.svcGlyph} pointerEvents="none">
-            <Icon name={cat.icon} size={64} color={cat.fg} strokeWidth={1.5} />
-          </View>
+          <ServicePicture service={service} size={64} />
           <View style={styles.svcTags}>
             {minutes > 0 ? (
               <View style={styles.svcTag}>
@@ -258,6 +304,15 @@ export function ExpertServiceCard({
           ) : null}
         </View>
       </PressableScale>
+      <View style={styles.svcAction}>
+        <Button
+          size="sm"
+          variant="tinted"
+          label={quote ? t("experts.card.askPrice", { defaultValue: "Ask price" }) : t("experts.card.book", { defaultValue: "Book" })}
+          accessibilityHint={service.title}
+          onPress={act}
+        />
+      </View>
     </View>
   )
 }
@@ -303,10 +358,10 @@ export function ServicePriceRow({ service: s }: { service: ExpertCatalogService 
 }
 
 const styles = StyleSheet.create({
-  featHit: { width: 168 },
+  featHit: { width: 176 },
   featGrid: { width: "48.5%" },
   featSkeleton: { height: 236, borderRadius: radius.card, backgroundColor: colors.fill },
-  featCard: { borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  featCard: { flexGrow: 1, borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   featPhoto: { width: "100%", aspectRatio: 1.15, alignItems: "center", justifyContent: "center" },
   featInitials: { fontSize: typeSize.largeTitle, fontWeight: "700", letterSpacing: -0.5 },
   featBody: { padding: 10, gap: 3 },
@@ -346,13 +401,20 @@ const styles = StyleSheet.create({
   svcRowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   dirNameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   dirName: { flexShrink: 1, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
-  ratingRow: { marginTop: 2, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4, minHeight: 16 },
+  ratingRow: { marginTop: 2, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: 4, minHeight: 16 },
   rating: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   hint: { marginTop: 4, fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },
   svcHit: { width: "48.5%" },
   svcSkeleton: { height: 236, borderRadius: radius.card, backgroundColor: colors.fill },
-  svcCard: { flex: 1, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  svcOpen: { flexGrow: 1 },
+  // One line at the foot of every card, so buttons in a row sit level.
+  svcAction: { paddingHorizontal: 12, paddingBottom: 12 },
+  svcCard: { borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   svcMedia: { width: "100%", aspectRatio: 4 / 3, justifyContent: "space-between", overflow: "hidden" },
+  // Wider than a product photo: a drawn picture needs less height, and the times stay close to the top.
+  svcHero: { width: "100%", aspectRatio: 16 / 9, borderRadius: radius.card, overflow: "hidden", marginBottom: 16 },
+  // A real photo gets the product photo's 4:3; the drawn picture stays shallower.
+  svcHeroPhoto: { aspectRatio: 4 / 3 },
   svcGlyph: { position: "absolute", right: -6, bottom: -8, opacity: 0.35 },
   svcTags: { flexDirection: "row", flexWrap: "wrap", gap: 4, padding: 8 },
   svcTag: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(255,255,255,0.94)", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },

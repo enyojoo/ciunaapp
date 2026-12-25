@@ -5,7 +5,7 @@ import {
 } from "../../packages/shared/src/bitbanker/quote-preview-match"
 import {
   bitbankerQuotePreviewAmount,
-  minSendAmountForCurrency,
+  type SendRange,
 } from "../../packages/shared/src/money/send-amount-limits"
 import {
   noticeForQuotePreviewFailure,
@@ -31,15 +31,18 @@ export function useBitbankerQuotePreview(opts: {
   sendAmount: string
   sendCurrency: string
   receiveCurrency: string
+  /** The smallest and largest transfer: outside it no fee is asked for. */
+  range: SendRange
 }) {
   const [preview, setPreview] = useState<BitbankerQuotePreview | null>(null)
   const [notice, setNotice] = useState<SendQuotePreviewNotice | null>(null)
   const [loading, setLoading] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const requestId = useRef(0)
   const hasPreviewRef = useRef(false)
   hasPreviewRef.current = Boolean(preview)
 
-  const previewAmount = bitbankerQuotePreviewAmount(opts.sendAmount, opts.sendCurrency)
+  const previewAmount = bitbankerQuotePreviewAmount(opts.sendAmount, opts.range)
 
   const inputKey = useMemo(
     () => `${opts.sendCurrency}:${opts.receiveCurrency}:${previewAmount ?? "idle"}`,
@@ -115,7 +118,7 @@ export function useBitbankerQuotePreview(opts: {
     return () => {
       clearTimeout(timer)
     }
-  }, [opts.enabled, inputKey, previewAmount, opts.sendCurrency, opts.receiveCurrency])
+  }, [opts.enabled, attempt, inputKey, previewAmount, opts.sendCurrency, opts.receiveCurrency])
 
   const previewForDisplay = useMemo(() => {
     if (!preview || previewAmount == null) return null
@@ -135,15 +138,11 @@ export function useBitbankerQuotePreview(opts: {
   }, [preview, previewAmount, loading, opts.sendCurrency, opts.receiveCurrency])
 
   const parsedSend = Number(opts.sendAmount)
-  const minSend = minSendAmountForCurrency(opts.sendCurrency)
-  const sendMeetsMin =
-    minSend == null || (Number.isFinite(parsedSend) && parsedSend >= minSend)
 
   const feesConfirmed = Boolean(
     preview &&
       !loading &&
       !notice &&
-      sendMeetsMin &&
       bitbankerQuotePreviewMatchesInput(preview, {
         sendAmount: parsedSend,
         sendCurrency: opts.sendCurrency,
@@ -159,5 +158,7 @@ export function useBitbankerQuotePreview(opts: {
     feesPending,
     feesConfirmed,
     hasFreshPreview: feesConfirmed,
+    /** Ask again for the same amount. */
+    retry: () => setAttempt((n) => n + 1),
   }
 }

@@ -1,4 +1,4 @@
-/** Minimum send amount for RUB (Bitbanker SBP and product rule). */
+/** The smallest RUB payment Bitbanker takes over SBP. Ciuna's own minimum is set in Office (see sendRange). */
 export const MIN_RUB_SEND_AMOUNT = 1000
 
 /**
@@ -23,21 +23,24 @@ export const SBP_LIMITS = {
   unpaidWarnAt: 3,
 } as const
 
-export function minSendAmountForCurrency(code: string | null | undefined): number | null {
-  const c = String(code || "")
-    .trim()
-    .toUpperCase()
-  if (c === "RUB") return MIN_RUB_SEND_AMOUNT
-  return null
+/** What one transfer may be, in the send currency. Null means no limit on that side. */
+export type SendRange = { min: number | null; max: number | null }
+
+/** What the bank takes in one payment (RUB: one SBP QR). */
+export function bankSendRange(code: string | null | undefined): SendRange {
+  const c = String(code || "").trim().toUpperCase()
+  return c === "RUB" ? { min: SBP_LIMITS.minQr, max: SBP_LIMITS.maxQr } : { min: null, max: null }
 }
 
-/** Per-transfer ceiling for send currency (RUB: one SBP QR). */
-export function maxSendAmountForCurrency(code: string | null | undefined): number | null {
-  const c = String(code || "")
-    .trim()
-    .toUpperCase()
-  if (c === "RUB") return SBP_LIMITS.maxQr
-  return null
+/**
+ * The one rule for how much a transfer can be: the minimum and maximum set in Office, kept inside what the bank takes.
+ * Without an Office limit on a side, the bank's applies. The app and the server both use this.
+ */
+export function sendRange(code: string | null | undefined, office?: Partial<SendRange> | null): SendRange {
+  const bank = bankSendRange(code)
+  const min = Math.max(office?.min ?? 0, bank.min ?? 0)
+  const max = Math.min(office?.max ?? Infinity, bank.max ?? Infinity)
+  return { min: min > 0 ? min : null, max: Number.isFinite(max) ? max : null }
 }
 
 export function sanitizeSendAmountInput(raw: string): string {
@@ -54,61 +57,27 @@ export function sanitizeSendAmountInput(raw: string): string {
   return out
 }
 
-/** Parses and cleans send amount input; snaps to max while typing (min is applied on blur). */
-export function applySendAmountInput(raw: string, code: string | null | undefined): string {
-  const cleaned = sanitizeSendAmountInput(raw)
-  if (!cleaned || cleaned === ".") return cleaned
-  const n = Number(cleaned)
-  if (!Number.isFinite(n)) return cleaned
-  const max = maxSendAmountForCurrency(code)
-  if (max != null && n > max) return String(max)
-  return cleaned
+/** The amount Send opens with, and returns to when the field is left empty: the smallest transfer allowed. */
+export function defaultSendAmount(range: SendRange): string {
+  return String(range.min ?? 10)
 }
 
-export function defaultSendAmountForCurrency(code: string | null | undefined): string {
-  const min = minSendAmountForCurrency(code)
-  return min != null ? String(min) : "10"
+/** FX / "they get" line while typing: follows the digits; an empty field uses the smallest transfer. */
+export function sendAmountForQuotePreview(raw: string, range: SendRange): number {
+  const n = Number(sanitizeSendAmountInput(raw))
+  return Number.isFinite(n) && n > 0 ? n : Number(defaultSendAmount(range))
 }
 
-/** FX / “they get” line while typing — follows digits; empty field uses the currency minimum. */
-export function sendAmountForQuotePreview(raw: string, code: string | null | undefined): number {
-  const min = minSendAmountForCurrency(code)
-  const fallback = min ?? 10
-  const cleaned = sanitizeSendAmountInput(raw)
-  if (!cleaned || cleaned === ".") return fallback
-  const n = Number(cleaned)
-  if (!Number.isFinite(n) || n <= 0) return fallback
-  const max = maxSendAmountForCurrency(code)
-  if (max != null && n > max) return max
-  return n
-}
-
-/** Bitbanker fee preview runs only at or above the minimum; idle empty field uses the minimum. */
-export function bitbankerQuotePreviewAmount(raw: string, code: string | null | undefined): number | null {
-  const min = minSendAmountForCurrency(code)
-  const fallback = min ?? 10
-  const cleaned = sanitizeSendAmountInput(raw)
-  if (!cleaned || cleaned === ".") return fallback
-  const n = Number(cleaned)
-  if (!Number.isFinite(n) || n <= 0) return fallback
-  if (min != null && n < min) return null
-  const max = maxSendAmountForCurrency(code)
-  if (max != null && n > max) return max
+/** The amount to ask the provider's fee for, or null when it is outside the limits and could not be sent. */
+export function bitbankerQuotePreviewAmount(raw: string, range: SendRange): number | null {
+  const n = sendAmountForQuotePreview(raw, range)
+  if (range.min != null && n < range.min) return null
+  if (range.max != null && n > range.max) return null
   return n
 }
 
 /** True when the send field has no amount yet (quote UI keeps the minimum preview). */
-export function isSendAmountEditing(raw: string, _code?: string | null | undefined): boolean {
+export function isSendAmountEditing(raw: string): boolean {
   const cleaned = sanitizeSendAmountInput(raw)
   return !cleaned || cleaned === "."
-}
-
-export function clampSendAmountForCurrency(amount: number, code: string | null | undefined): number {
-  if (!Number.isFinite(amount)) return amount
-  let n = amount
-  const min = minSendAmountForCurrency(code)
-  const max = maxSendAmountForCurrency(code)
-  if (min != null && n < min) n = min
-  if (max != null && n > max) n = max
-  return n
 }

@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { getPublishedHubVendorForLine } from "@/lib/hub-vendor-resolve"
-import { storefrontFields } from "@/lib/merchant/storefront"
+import { loadStoreLanguages, storefrontFields } from "@/lib/merchant/storefront"
 import { loadDeliveryInfo, noDelivery } from "@/lib/delivery-info"
 import { loadActivePoints, toPointInfo } from "@/lib/marketplace/pickup-points"
 
@@ -36,7 +36,7 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
     return createErrorResponse("Vendor not found", 404)
   }
 
-  const delivery = await loadDeliveryInfo(server, [String(vendor.id)])
+  const [delivery, languages] = await Promise.all([loadDeliveryInfo(server, [String(vendor.id)]), loadStoreLanguages(server, vendor.merchant_id)])
   // A database without the pickup tables yet simply has no points.
   const pickupPoints = await loadActivePoints(String(vendor.id)).then((rows) => rows.map(toPointInfo)).catch(() => [])
   const res = NextResponse.json({
@@ -58,6 +58,7 @@ export const GET = withErrorHandling(async (request: NextRequest, context?: { pa
       rating_count: Number(vendor.rating_count) || 0,
       created_at: String(vendor.created_at || ""),
       updated_at: String(vendor.updated_at || ""),
+      languages,
       ...storefrontFields(vendor),
       ...(delivery.get(String(vendor.id)) ?? noDelivery()),
     },

@@ -68,7 +68,8 @@ export function ListRow({
           {value}
         </AppText>
       ) : null}
-      {trailing}
+      {/* Wrapped so a badge or switch that aligns itself to the top still sits in the middle of the row. */}
+      {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
     </>
   )
   const content = (
@@ -133,11 +134,12 @@ const styles = StyleSheet.create({
   row: { minHeight: space.tap + 8, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   rowSelected: { backgroundColor: colors.primaryTint },
   leading: { flexShrink: 0 },
+  trailing: { flexShrink: 0 },
   title: { fontSize: 16, lineHeight: 22, fontWeight: "normal", fontFamily: onestFor("600") },
   sub: { fontSize: 13, lineHeight: 18, fontWeight: "normal", fontFamily: onestFor("500") },
   valueText: { fontSize: 15, fontWeight: "normal", fontFamily: onestFor("600") },
   text: { flex: 1, minWidth: 0, gap: 2 },
-  value: { flexShrink: 0, maxWidth: "45%" },
+  value: { flexShrink: 0, maxWidth: "62%", textAlign: "right" },
   groupWrap: { marginBottom: space.xl },
   groupFooter: { marginTop: space.sm, marginHorizontal: space.xs },
   groupTitle: { marginBottom: space.sm, marginLeft: space.xs, letterSpacing: 0.6 },

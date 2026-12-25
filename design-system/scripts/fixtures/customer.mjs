@@ -31,13 +31,15 @@ const soonLines = [
 ]
 
 const hours = { hours_configured: true, is_open: true, is_paused: false }
-const vendor = (id, slug, name, lineSlug, extra) => ({ id, slug, name, service_line_slug: lineSlug, photo_url: null, cover_url: null, is_verified: true, verification_tier: 2, rating_avg: 4.8, rating_count: 126, location: "Moscow", short_bio: "Cooked and packed the same day.", delivery_zone_count: 2, delivery_fee_from: 150, delivery_fee_currency: "RUB", delivery_eta_min: 35, delivery_eta_max: 60, min_order_amount: 500, min_order_currency: "RUB", pickup_point_count: 1, pickup_location: "Tverskaya ul. 12, Moscow", pickup_hours: "Mon to Sat, 10:00 to 20:00", fulfillment_notes: "Orders before 17:00 go out the same day.", communities: [], delivery_areas: [{ city: "Moscow", district: "Center" }], closes_at: "21:00", pickup_points: [{ id: "pp1", name: "Tverskaya 12", address: "Tverskaya ul. 12, Moscow 125009", note: "Ring at the green door.", hoursText: "Mon to Sat, 10:00 to 21:00", slotsRequired: true, timeZone: "Europe/Moscow" }], ...hours, ...extra })
+const vendor = (id, slug, name, lineSlug, extra) => ({ id, slug, name, service_line_slug: lineSlug, photo_url: null, cover_url: null, is_verified: true, verification_tier: 2, rating_avg: 4.8, rating_count: 126, location: "Moscow", short_bio: "Cooked and packed the same day.", languages: ["en", "ru"], delivery_zone_count: 2, delivery_fee_from: 150, delivery_fee_currency: "RUB", delivery_eta_min: 35, delivery_eta_max: 60, min_order_amount: 500, min_order_currency: "RUB", pickup_point_count: 1, pickup_location: "Tverskaya ul. 12, Moscow", pickup_hours: "Mon to Sat, 10:00 to 20:00", fulfillment_notes: "Orders before 17:00 go out the same day.", communities: [], delivery_areas: [{ city: "Moscow", district: "Center" }], closes_at: "21:00", pickup_points: [{ id: "pp1", name: "Tverskaya 12", address: "Tverskaya ul. 12, Moscow 125009", note: "Ring at the green door.", hoursText: "Mon to Sat, 10:00 to 21:00", slotsRequired: true, timeZone: "Europe/Moscow" }], ...hours, ...extra })
 const vendors = [
-  vendor("v1", "mama-ts-kitchen", "Mama T's Kitchen", "food"),
-  vendor("v2", "accra-pot", "Accra Pot", "food", { rating_avg: 4.6, rating_count: 58, delivery_fee_from: 200 }),
-  vendor("v3", "lagos-grill", "Lagos Grill", "food", { rating_avg: 4.5, rating_count: 33, is_open: false, opens_at: { day: "fri", time: "11:00" } }),
-  vendor("v4", "baraka-mart", "Baraka Mart", "mart", { short_bio: "African and Caribbean groceries.", rating_avg: 4.7, rating_count: 91 }),
+  vendor("v1", "mama-ts-kitchen", "Mama T's Kitchen", "food", { communities: ["nigerian", "african"] }),
+  vendor("v2", "accra-pot", "Accra Pot", "food", { rating_avg: 4.6, rating_count: 58, delivery_fee_from: 200, communities: ["african"] }),
+  vendor("v3", "lagos-grill", "Lagos Grill", "food", { rating_avg: 4.5, rating_count: 33, communities: ["nigerian"], is_open: false, opens_at: { day: "fri", time: "11:00" } }),
+  vendor("v4", "baraka-mart", "Baraka Mart", "mart", { short_bio: "African and Caribbean groceries.", rating_avg: 4.7, rating_count: 91, communities: ["nigerian", "african", "arab"] }),
   vendor("v5", "digital-desk", "Digital Desk", "mart", { short_bio: "Top-ups and subscriptions.", pickup_points: [], pickup_point_count: 0 }),
+  vendor("v6", "golden-wok", "Golden Wok", "food", { short_bio: "Hand-pulled noodles and dumplings.", rating_avg: 4.7, rating_count: 64, communities: ["chinese"] }),
+  vendor("v7", "samarkand-kitchen", "Samarkand Kitchen", "food", { short_bio: "Plov, samsa and lagman.", rating_avg: 4.9, rating_count: 120, communities: ["central_asian"] }),
 ]
 const vendorRef = (v) => ({ ...v, service_line_slug: v.service_line_slug })
 const product = (id, title, price, v, extra) => ({ id, title, short_description: "Made fresh to order.", long_description: "Prepared in small batches. Ask the seller about allergens before ordering.", category: v.service_line_slug === "food" ? "Meals" : "Groceries", service_line_slug: v.service_line_slug, image_url: null, gallery: [], list_price: price, sale_price: null, fixed_amount: price, fixed_currency: "RUB", default_input_currency: "RUB", pricing_type: "fixed", fulfillment_mode: "delivery", fulfillment_type: "delivery", vendor_id: v.id, stock_quantity: 20, sold_out: false, is_featured: false, updated_at: iso(-DAY), vendor: vendorRef(v), ...extra })
@@ -106,7 +108,7 @@ const orders = [
   order({ id: "o2", tx: "CIU-MART1002", publicId: "CIU-1002", lineSlug: "mart", fulfilled: "fulfilled", title: "Baraka Mart", lines: [{ id: "a", productId: "m1", title: "Ofada rice 2 kg", quantity: 1, unitPrice: 650, feePercent: 0, fields: [] }], total: 800, extra: { nextAction: "none" } }),
   order({ id: "o3", tx: "CIU-BOOK1003", publicId: "CIU-1003", lineSlug: "experts", fulfilled: "accepted", mode: "online_appointment", title: "Residence permit consultation", lines: [{ id: "a", title: "Residence permit consultation", quantity: 1, unitPrice: 3000, feePercent: 0, fields: [] }], total: 3000, extra: { created_at: iso(-DAY) } }),
 ]
-const marketTx = (o, ago, status) => ({ id: o.transaction_id, transaction_id: o.transaction_id, user_id: USER_ID, type: "hub", transaction_source: "hub", status, created_at: iso(-ago), updated_at: iso(-ago), total_amount: o.snapshot.totals.total, send_amount: o.snapshot.totals.total, send_currency: "RUB", receive_amount: o.snapshot.totals.total, receive_currency: "RUB", payment_provider: "yookassa", hub_snapshot: { productTitle: o.snapshot.title, vendorName: o.snapshot.title, items: o.snapshot.lines.map((l) => ({ title: l.title, quantity: l.quantity })) }, marketplace_order: { id: o.id, line: o.line, payment_state: o.payment_state, fulfillment_state: o.fulfillment_state, fulfillment_mode: o.fulfillment_mode, booking_start: o.line === "experts" ? slots[0].slot_start : null, booking_zone: "Europe/Moscow" } })
+const marketTx = (o, ago, status) => ({ id: o.transaction_id, transaction_id: o.transaction_id, user_id: USER_ID, type: "hub", transaction_source: "hub", status, created_at: iso(-ago), updated_at: iso(-ago), total_amount: o.snapshot.totals.total, send_amount: o.snapshot.totals.total, send_currency: "RUB", receive_amount: o.snapshot.totals.total, receive_currency: "RUB", payment_provider: "yookassa", hub_snapshot: { productTitle: o.snapshot.title, vendorName: o.snapshot.title, items: o.snapshot.lines.map((l) => ({ productId: l.productId, title: l.title, quantity: l.quantity })) }, marketplace_order: { id: o.id, line: o.line, payment_state: o.payment_state, fulfillment_state: o.fulfillment_state, fulfillment_mode: o.fulfillment_mode, booking_start: o.line === "experts" ? slots[0].slot_start : null, booking_zone: "Europe/Moscow" } })
 const transfer = (id, ago, status, extra) => ({ id, transaction_id: id, user_id: USER_ID, type: "send", status, created_at: iso(-ago), updated_at: iso(-ago), send_amount: 15000, send_currency: "RUB", receive_amount: 250500, receive_currency: "NGN", total_amount: 15000, fee_amount: 0, fee_type: "free", exchange_rate: 16.7, payment_provider: "bitbanker", recipient_id: "r1", recipient: { full_name: "Chidi Okafor", account_number: "0123456789", bank_name: "GTBank" }, events: [{ status: "pending", created_at: iso(-ago) }], ...extra })
 const transactions = [
   transfer("CIU-SEND2001", 10 * MIN, "pending", { payment_expires_at: iso(45 * MIN) }),
@@ -241,11 +243,20 @@ export function respond(method, url, postData) {
   if (p === "/api/recipients") return ok({ recipients })
   if (p === "/api/limits") return ok(limits)
   if (p === "/api/referrals/me") return ok(referrals)
+  if (p === "/api/auth/login") return ok({ success: true, user: { id: USER_ID, email: profile.email } })
   if (p === "/api/bitbanker/eligibility") return ok({ status: "verified", isVerifiedForSbp: true, clientId: "capture" })
   if (p === "/api/bitbanker/kyc/session") return ok({ session: null, eligibility: { status: "verified", isVerifiedForSbp: true, clientId: "capture" } })
   if (p === "/api/kyc/submissions") return ok({ submissions: [] })
   if (p === "/api/push/preferences") return ok({ transfers: true, orders: true, messages: true, support: true, announcements: true, quiet: { enabled: false, start: 22, end: 7 } })
   if (p === "/api/push/register") return ok({ ok: true })
+  if (p === "/api/account/sessions") return method === "POST" ? ok({ ok: true }) : ok({ enabled: true, sessions: [
+    { id: "ses1", device: "iPhone 17", kind: "phone", country: "RU", place: "Moscow, Russia", current: true, lastSeenAt: iso() },
+    { id: "ses2", device: "Pixel 9", kind: "phone", country: "RU", place: "Kazan, Russia", current: false, lastSeenAt: iso(-3 * HOUR) },
+    { id: "ses3", device: "Chrome · macOS", kind: "computer", country: "LT", place: "Vilnius, Lithuania", current: false, lastSeenAt: iso(-30 * HOUR) },
+    { id: "ses4", device: "Safari · iPhone", kind: "phone", country: null, place: null, current: false, lastSeenAt: iso(-9 * DAY) },
+  ] })
+  if (p.startsWith("/api/account/sessions/")) return ok({ ok: true })
+  if (p === "/api/auth/sign-out-others") return ok({ ok: true })
   if (p === "/api/account/delete") return ok({ blockers: { orders: 1, transfers: 0, refunds: 0 }, waitDays: 30 })
   if (p === "/api/account/email") return ok({ email: profile.email, pending: null })
   if (p === "/api/account/addresses") return ok({ addresses, max: 20 })

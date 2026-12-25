@@ -107,6 +107,8 @@ export const merchants: Record<string, string | string[]> = {
   "Loading the listing": "Загрузка объявления",
   "As customers will see it": "Как увидят клиенты",
   "{title}, photo {n}": "{title}, фото {n}",
+  "No photo. Customers see the standard picture.": "Фото нет. Клиенты видят стандартную картинку.",
+  "Only JPG, PNG or WebP files are allowed.": "Можно загружать только файлы JPG, PNG или WebP.",
   "This listing has no photos.": "У этого объявления нет фото.",
   "Photo {n}": "Фото {n}",
   "Content by language": "Тексты по языкам",

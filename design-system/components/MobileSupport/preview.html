@@ -24,7 +24,7 @@ var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 
 
 mount(Row3(
  h(C.Phone, { caption: 'Support home. Lead with Message us, then search the help centre; contact options last.' }, h(C.Header, { back: true, title: 'Support' }),
-  Sc({ gap: 16 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'We reply in about 5 minutes' }, h('div', { style: { fontSize: 22, lineHeight: '28px', fontWeight: 700 } }, 'Need a hand?'), D(null, { margin: '12px 0 0' }, h(C.Button, { size: 'sm', icon: 'chat' }, 'Message us'))), h(C.Field, { icon: 'search', placeholder: 'Search help' }),
+  Sc({ gap: 16 }, Pad({ gap: 14 }, h(C.HeroCard, { eyebrow: 'We reply in about 5 minutes' }, h('div', { style: { fontSize: 22, lineHeight: '28px', fontWeight: 700 } }, 'Need a hand?'), D(null, { margin: '12px 0 0' }, h(C.Button, { size: 'sm', icon: 'chat' }, 'Message us'))),
    h(C.Group, { title: 'Topics' }, h(C.ListRow, { icon: 'send', line: 'send', title: 'Sending money' }), h(C.ListRow, { icon: 'bag', line: 'food', title: 'Orders and delivery' }), h(C.ListRow, { icon: 'expert', line: 'experts', title: 'Experts and bookings' }), h(C.ListRow, { icon: 'shield', title: 'Verification and limits' })),
    h(C.Group, null, h(C.ListRow, { icon: 'list', title: 'My requests', badge: h(C.StatusBadge, null, 'Pending') })))), h(C.TabBar, { active: 3 })),
  h(C.Phone, { caption: 'New request. Pick what it is about; the order or transfer is attached automatically. Photos are optional, up to three.' }, h(C.Header, { back: true, title: 'New request' }),

@@ -13,3 +13,5 @@ The **Region and language** row opens one sheet, shown as the last phone: the **
 **As built.** One **Region and language** row (value "Russia · English") opens the sheet: a Region group with flag rows, then Language with a search field and each language in its own name with the English name beneath and a check on the current one.
 
 **As built, matching the card.** Identity is a left-aligned row (56px avatar, name, email, a status badge: Verified, In review or Not verified; tapping the badge opens verification, tapping the row opens Profile). The nudge ("Verify to raise your limit / Takes about 3 minutes", Start button) hides once verified or in review. Groups: **Money** (Recipients, Limits with the monthly limit as its value), **App** (Region and language with the flag and "Russia · Русский", Notifications, Security with On or Off, Favourites), **Help** (Support, Invite friends with the reward when it is a fixed amount, Legal), then Log out (always asks first) and the version line.
+
+**My communities** sits under Region and language in the App group, with the first choice and "+N" as its value. It opens a sheet of chips (any number, or none) and Save.

@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { DirectoryCount, DirectorySearch, directoryStyles } from "@/components/directory-filters"
+import { NoStoresHere } from "@/components/no-stores-here"
 import { EmptyState } from "@/components/empty-state"
 import { FilterChips } from "@/components/filter-chips"
 import { LoadError } from "@/components/load-error"
@@ -25,7 +26,7 @@ export default function StoresScreen() {
   const marketplace = isHubMarketplaceSlug(line)
   const { data, loading, error, revalidate } = useHubCatalog(marketplace ? line : "", marketplace)
   const allVendors = data?.vendors || []
-  const { vendors } = useLocationFilter(allVendors, [])
+  const { vendors } = useLocationFilter(allVendors, data?.products || [])
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<"" | "open" | "delivers">("")
   const canOpen = vendors.some((v) => v.hours_configured)
@@ -83,7 +84,7 @@ export default function StoresScreen() {
         ) : null}
         {!loading && vendors.length === 0 && error && allVendors.length === 0 ? <LoadError onRetry={() => void revalidate()} /> : null}
         {!loading && vendors.length === 0 && !(error && allVendors.length === 0) ? (
-          <EmptyState art="search" title={allVendors.length > 0 ? t("hub.noStoresForFilter") : t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })} />
+          allVendors.length > 0 ? <NoStoresHere /> : <EmptyState art="search" title={t("hub.marketplaceNoVendors", { defaultValue: "No stores yet. Check back soon." })} />
         ) : null}
         {vendors.length > 0 && filtered.length === 0 ? (
           <EmptyState art="search"

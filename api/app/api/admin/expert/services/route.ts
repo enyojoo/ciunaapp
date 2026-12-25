@@ -2,16 +2,13 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
 
-const SERVICE_SELECT =
-  "id, expert_profile_id, title, short_description, sort_order, is_published, fulfillment_type, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency, package_label, default_duration_minutes, min_session_minutes, max_session_minutes, created_at, updated_at"
-
 export async function GET(request: NextRequest) {
   try {
     await requireAdmin(request)
     const server = createServerClient()
     const { data: services, error } = await server
       .from("expert_services")
-      .select(SERVICE_SELECT)
+      .select("*")
       .order("updated_at", { ascending: false })
       .limit(500)
     if (error) throw error

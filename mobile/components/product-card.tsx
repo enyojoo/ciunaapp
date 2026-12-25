@@ -1,11 +1,11 @@
 import { Media } from "@/components/ui/media"
-import { useEffect, useState } from "react"
 import { Highlighted } from "@/components/highlight"
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 import { Image } from "expo-image"
 import { Icon } from "@/components/ui/icon"
 import { formatCardPrice } from "@/lib/money"
 import { Avatar } from "@/components/avatar"
+import { useLargeText } from "@/lib/use-large-text"
 import { VerifiedBadge } from "@/components/verified-badge"
 import { PriceTag } from "@/components/price-tag"
 import { useTranslation } from "react-i18next"
@@ -26,13 +26,16 @@ import { FavouriteHeart } from "@/components/favourite-heart"
 import { prefetchRoute } from "@/lib/prefetch-route"
 import { hubProductDetailPath } from "@/lib/hub"
 
+/** Taps just outside the small buttons count too, but never cross into the other button. */
+const MINUS_SLOP = { top: 10, bottom: 10, left: 10, right: 0 }
+const PLUS_SLOP = { top: 10, bottom: 10, left: 0, right: 10 }
+
 export function ProductCard({
   product,
   cta,
   onPress,
   onVendorPress,
   showVendor = true,
-  showCategory = false,
   cartLineSlug,
   style,
   row = false,
@@ -43,7 +46,6 @@ export function ProductCard({
   onPress?: () => void
   onVendorPress?: () => void
   showVendor?: boolean
-  showCategory?: boolean
   /**
    * Cart mode (Food/Mart, any listing — vendor storefront or the mixed catalog): when set, this
    * card owns its own cart lookup for `product.vendor_id` and the CTA becomes a quick Add-to-cart/
@@ -53,7 +55,7 @@ export function ProductCard({
   cartLineSlug?: "food" | "mart"
   /** Overrides the default `48.5%` grid-cell width — e.g. a fixed pixel width in a horizontal rail. */
   style?: StyleProp<ViewStyle>
-  /** A menu row (Food storefront): name, two lines of description and price, with the picture at the right. */
+  /** A menu card (Food storefront): name, two lines of description and price, with the picture at the right. */
   row?: boolean
 }) {
   const { t } = useTranslation("app")
@@ -65,7 +67,6 @@ export function ProductCard({
   const strike = hubProductShowListStrike(product)
   const currency = product.fixed_currency || product.default_input_currency || ""
   const vendor = product.vendor
-  const category = (product.category || "").trim() || "Other"
   const userInput = product.pricing_type === "user_input"
   const min = product.funded_min
   const hasMin = typeof min === "number" && Number.isFinite(min)
@@ -80,17 +81,12 @@ export function ProductCard({
   // With options there can be several lines of one product: the card shows the total, and changes happen on the product page.
   const cartQuantity = hasOptions ? (cart?.items.reduce((n, i) => (i.hub_product_id === product.id ? n + i.quantity : n), 0) ?? 0) : (cartItem?.quantity ?? 0)
 
-  // One size everywhere (design card Cards): a 32px button 8px in from the corner. In the cart it shows "+N"; a tap
-  // opens the stepper, which folds away again when left alone.
-  const fabBox = { minWidth: 32, height: 32, borderRadius: 16, right: 8, bottom: 8 }
-  const stepBox = { width: 30, height: 32 }
-  const ic = 16
-  const [stepping, setStepping] = useState(false)
-  useEffect(() => {
-    if (!stepping) return
-    const id = setTimeout(() => setStepping(false), 4000)
-    return () => clearTimeout(id)
-  }, [stepping, cartQuantity])
+  // One quiet control with a fixed place: a round + that becomes "- 2 +" while the product is in the cart. The +
+  // never moves, so tapping it again always adds one more. In the grid it sits on the picture's corner; in a menu row it
+  // ends the price line, so nothing covers the dish.
+  const ic = row ? 14 : 12
+  const box = row ? styles.fabRow : styles.fab
+  const step = row ? styles.fabStepRow : styles.fabStep
 
   const guard = useGuardedAdd()
   const handleAddToCart = () => {
@@ -116,13 +112,6 @@ export function ProductCard({
       {strike && !soldOut ? (
         <View style={styles.saleBadge}>
           <Text style={styles.saleBadgeText}>{t("hub.sale", { defaultValue: "Sale" })}</Text>
-        </View>
-      ) : null}
-      {showCategory ? (
-        <View style={styles.catBadge}>
-          <Text style={styles.catBadgeText}>
-            {category}
-          </Text>
         </View>
       ) : null}
     </View>
@@ -185,35 +174,31 @@ export function ProductCard({
   // MobileCatalog product card: round fab on the picture (+N once in the cart), then price first, name, store as plain text.
   const fab =
     cartMode && !soldOut && hasOptions ? (
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("options.choose")} style={[styles.fab, fabBox, cartQuantity > 0 && styles.fabOn]}>
-        {cartQuantity > 0 ? <Text style={styles.fabQty}>{cartQuantity}</Text> : <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("options.choose")} hitSlop={10} style={box}>
+        {cartQuantity > 0 ? <Text style={styles.fabQty} maxFontSizeMultiplier={1.2}>{cartQuantity}</Text> : <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />}
       </Pressable>
     ) : cartMode && !soldOut ? (
-      cartQuantity > 0 && !stepping ? (
-        <Pressable onPress={() => setStepping(true)} accessibilityRole="button" accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })} style={[styles.fab, styles.fabOn, fabBox]} hitSlop={6}>
-          <Text style={styles.fabQty}>{`+${cartQuantity}`}</Text>
-        </Pressable>
-      ) : cartQuantity > 0 ? (
+      cartQuantity > 0 ? (
         // In the cart: a small stepper right on the picture, so it can be changed or removed without opening the product.
-        <View style={[styles.fab, styles.fabOn, styles.fabStepper, fabBox, styles.fabPad]}>
+        <View style={[box, styles.fabStepper]}>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity - 1)}
-            hitSlop={6}
+            hitSlop={MINUS_SLOP}
             accessibilityRole="button"
             accessibilityLabel={t("hub.cart.decrease", { defaultValue: "Decrease quantity" })}
-            style={[styles.fabStep, stepBox]}
+            style={step}
           >
-            <Icon name="minus" size={ic} color={colors.onPrimary} strokeWidth={2.6} />
+            <Icon name="minus" size={ic} color={colors.text} strokeWidth={2.4} />
           </Pressable>
-          <Text style={styles.fabQty}>{cartQuantity}</Text>
+          <Text style={styles.fabQty} maxFontSizeMultiplier={1.2}>{cartQuantity}</Text>
           <Pressable
             onPress={() => handleQuantityChange(cartQuantity + 1)}
-            hitSlop={6}
+            hitSlop={PLUS_SLOP}
             accessibilityRole="button"
             accessibilityLabel={t("hub.cart.increase", { defaultValue: "Increase quantity" })}
-            style={[styles.fabStep, stepBox]}
+            style={step}
           >
-            <Icon name="plus" size={ic} color={colors.onPrimary} strokeWidth={2.6} />
+            <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />
           </Pressable>
         </View>
       ) : (
@@ -221,14 +206,16 @@ export function ProductCard({
           onPress={() => handleAddToCart()}
           accessibilityRole="button"
           accessibilityLabel={t("hub.cart.addToCart", { defaultValue: "Add to cart" })}
-          style={[styles.fab, fabBox]}
+          hitSlop={10}
+          style={box}
         >
           <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />
         </Pressable>
       )
     ) : userInput && !soldOut ? (
       // Pay-any-amount items can't be added in one tap: the plus opens the page where the amount is set.
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} style={[styles.fab, fabBox]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t("hub.setAmount", { defaultValue: "Set amount" })} hitSlop={10}
+          style={box}>
         <Icon name="plus" size={ic} color={colors.text} strokeWidth={2.4} />
       </Pressable>
     ) : null
@@ -243,26 +230,30 @@ export function ProductCard({
     const about = (product.short_description || product.long_description || "").trim()
     return (
       <View style={[styles.menuRow, style]}>
-        <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title} style={styles.menuText}>
-          <Highlighted style={styles.menuTitle} text={product.title} />
-          {about ? <Text style={styles.menuAbout} numberOfLines={2}>{about}</Text> : null}
-          <View style={styles.priceLine}>
-            <Text style={styles.priceNow}>{priceText}</Text>
-            {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}
-          </View>
-          {soldOut ? <Text style={styles.soldTagText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text> : null}
-          {lowStock ? <Text style={styles.lowStock}>{t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })}</Text> : null}
-        </Pressable>
-        <View style={styles.menuThumb}>
-          <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title} style={styles.menuPhoto}>
-            {product.image_url ? (
-              <Image source={{ uri: product.image_url }} style={[styles.image, soldOut && styles.imageSold]} contentFit="cover" cachePolicy="memory-disk" />
-            ) : (
-              <Media fallback="food" style={{ height: "100%" }} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })} />
-            )}
+        <View style={styles.menuText}>
+          <Pressable onPress={onPress} onHoverIn={warmDetail} onPressIn={warmDetail} accessibilityRole="button" accessibilityLabel={product.title} style={styles.menuOpen}>
+            <Highlighted style={styles.menuTitle} text={product.title} />
+            {about ? <Text style={styles.menuAbout} numberOfLines={2}>{about}</Text> : null}
           </Pressable>
-          {fab}
+          <View style={styles.menuFoot}>
+            <Pressable onPress={onPress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" tabIndex={-1} style={styles.menuPrice}>
+              <View style={[styles.priceLine, styles.priceWrap]}>
+                <Text style={[styles.priceNow, soldOut && styles.priceSold]}>{priceText}</Text>
+                {strike && list != null && !userInput ? <Text style={styles.priceWas}>{formatCardPrice(list, currency)}</Text> : null}
+              </View>
+              {soldOut ? <Text style={styles.soldTagText}>{t("hub.soldOut", { defaultValue: "Sold out" })}</Text> : null}
+              {lowStock ? <Text style={styles.lowStock}>{t("hub.stock.onlyLeft", { n: Number(product.stock_quantity), defaultValue: "Only {{n}} left" })}</Text> : null}
+            </Pressable>
+            {fab}
+          </View>
         </View>
+        <Pressable onPress={onPress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" tabIndex={-1} style={styles.menuPhoto}>
+          {product.image_url ? (
+            <Image source={{ uri: product.image_url }} style={[styles.image, soldOut && styles.imageSold]} contentFit="cover" cachePolicy="memory-disk" />
+          ) : (
+            <Media fallback="food" style={{ height: "100%" }} accessibilityLabel={t("hub.noImage", { defaultValue: "No image" })} />
+          )}
+        </Pressable>
         {guard.dialog}
       </View>
     )
@@ -307,10 +298,12 @@ export function VendorChip({ vendor, detail }: { vendor: NonNullable<HubProduct[
   const extra = detail
     ? [rated ? `★ ${vendor.rating_avg!.toFixed(1)} (${vendor.rating_count})` : "", vendor.city || ""].filter(Boolean).join(" · ")
     : ""
+  // Cards: one line like the store cards. The product page has room for the full name, and large text wraps.
+  const large = useLargeText()
   return (
     <View style={styles.vendorRow}>
       <Avatar name={vendor.name} uri={vendor.photo_url} size={20} square />
-      <Text style={styles.vendorName}>
+      <Text style={styles.vendorName} numberOfLines={large || detail ? undefined : 1}>
         {vendor.name}
       </Text>
       {vendor.is_verified ? <VerifiedBadge size={12} /> : null}
@@ -340,12 +333,16 @@ export function ProductCardSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  menuRow: { width: "100%", flexDirection: "row", gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  menuText: { flex: 1, minWidth: 0, gap: 4 },
-  menuTitle: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
+  menuRow: { width: "100%", flexDirection: "row", gap: 12, padding: 12, paddingLeft: 16, borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, ...shadow({ opacity: 0.08, radius: 10, offsetY: 3, elevation: 2 }) },
+  menuText: { flex: 1, minWidth: 0, justifyContent: "space-between", gap: 8 },
+  menuOpen: { gap: 2 },
+  menuTitle: { fontSize: typeSize.body, lineHeight: 22, fontWeight: "600", color: colors.text },
   menuAbout: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted },
-  menuThumb: { width: 104, height: 104 },
-  menuPhoto: { width: "100%", height: "100%", borderRadius: radius.row, overflow: "hidden", backgroundColor: colors.fill },
+  menuFoot: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 },
+  menuPrice: { flex: 1, minWidth: 0 },
+  menuPhoto: { width: 96, height: 96, borderRadius: radius.row, overflow: "hidden", backgroundColor: colors.fill },
+  priceWrap: { flexWrap: "wrap" },
+  priceSold: { color: colors.muted },
   hit: { width: "48.5%", borderRadius: radius.card, backgroundColor: colors.surface, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow({ opacity: 0.08, radius: 10, offsetY: 3, elevation: 2 }) },
   card: {
     overflow: "hidden",
@@ -358,12 +355,12 @@ const styles = StyleSheet.create({
   skeleton: { borderColor: colors.border, ...shadowNone },
   imageWrap: { width: "100%", aspectRatio: 4 / 3, backgroundColor: colors.fill },
   mediaBox: { position: "relative" },
-  fab: { position: "absolute", right: 8, bottom: 8, minWidth: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 7, ...shadow({ opacity: 0.16, radius: 6, offsetY: 2, elevation: 3 }) },
-  fabOn: { backgroundColor: colors.primary, paddingHorizontal: 10 },
-  fabPad: { paddingHorizontal: 2 },
-  fabStepper: { flexDirection: "row", gap: 2, paddingHorizontal: 2 },
-  fabStep: { width: 30, height: 32, alignItems: "center", justifyContent: "center" },
-  fabQty: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
+  fab: { position: "absolute", right: 8, bottom: 8, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", ...shadow({ opacity: 0.16, radius: 6, offsetY: 2, elevation: 3 }) },
+  fabRow: { minWidth: 28, height: 28, borderRadius: 14, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" },
+  fabStepper: { flexDirection: "row" },
+  fabStep: { width: 22, height: 24, alignItems: "center", justifyContent: "center" },
+  fabStepRow: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  fabQty: { minWidth: 14, textAlign: "center", fontSize: typeSize.caption, fontWeight: "700", color: colors.primaryText, fontVariant: ["tabular-nums"] },
   soldTag: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   soldTagText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
   info: { flex: 1, gap: 2, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
@@ -385,17 +382,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   saleBadgeText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.onPrimary },
-  catBadge: {
-    position: "absolute",
-    left: 8,
-    bottom: 8,
-    maxWidth: "78%",
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  catBadgeText: { fontSize: typeSize.caption, fontWeight: "600", color: colors.neutralText },
   body: { paddingHorizontal: 10, paddingTop: 0, paddingBottom: 10 },
   bodyTop: { paddingHorizontal: 10, paddingTop: 8 },
   title: { fontSize: typeSize.meta, fontWeight: "600", lineHeight: 17, minHeight: 17, color: colors.text },
@@ -412,7 +398,7 @@ const styles = StyleSheet.create({
   vendorHit: { marginTop: 6, alignSelf: "flex-start", maxWidth: "100%" },
   vendorRow: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
   vendorExtra: { flexShrink: 1, fontSize: typeSize.caption, color: colors.muted },
-  vendorName: { flexShrink: 1, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
+  vendorName: { flexShrink: 1, minWidth: 0, fontSize: typeSize.caption, fontWeight: "500", color: colors.text },
   priceBlock: { marginTop: 4, gap: 8, minHeight: 40, justifyContent: "flex-end" },
   cta: {
     minHeight: 44,

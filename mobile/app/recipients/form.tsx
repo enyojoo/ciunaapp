@@ -21,6 +21,7 @@ import {
   type RecipientFormData,
 } from "@/lib/recipient-form-data"
 import { colors } from "@/lib/theme"
+import { countryNameOf } from "@/lib/language-name"
 import { flagCountryForCurrency } from "@/lib/currency-flag-country"
 import { Button } from "@/components/ui/button"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
@@ -54,11 +55,7 @@ export default function RecipientFormScreen() {
 
   const countryLabel = (code: string) => {
     const c = flagCountryForCurrency(code)
-    try {
-      return (c && new Intl.DisplayNames([i18n.language || "en"], { type: "region" }).of(c)) || code
-    } catch {
-      return code
-    }
+    return c ? countryNameOf(c, i18n.language || "en") : code
   }
 
   const isValid = isRecipientFormValid(form, submitting)

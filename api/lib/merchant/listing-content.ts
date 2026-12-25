@@ -35,7 +35,7 @@ export function productContentChanged(next: Record<string, any>, existing: Recor
   return fieldsChanged(PRODUCT_CONTENT_FIELDS, next, existing)
 }
 
-export const SERVICE_CONTENT_FIELDS = ["title", "short_description", "translations", "meeting_instructions", "package_label", "pricing_type", "fulfillment_type", "default_duration_minutes"] as const
+export const SERVICE_CONTENT_FIELDS = ["title", "short_description", "image_url", "translations", "meeting_instructions", "package_label", "pricing_type", "fulfillment_type", "default_duration_minutes"] as const
 
 export function serviceContentChanged(next: Record<string, any>, existing: Record<string, any>) {
   return fieldsChanged(SERVICE_CONTENT_FIELDS, next, existing)

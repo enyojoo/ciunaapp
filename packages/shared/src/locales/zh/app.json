@@ -1,4 +1,9 @@
 {
+  "missingPage": {
+    "title": "找不到此页面",
+    "body": "链接可能已过期，或页面已移动。",
+    "home": "返回首页"
+  },
   "layout": {
     "back": "返回",
     "accessDenied": "访问被拒绝",
@@ -105,6 +110,17 @@
     "communityTitle": "选择社群",
     "communityAll": "所有社群",
     "communityHint": "显示服务某个社群的商店，例如尼日利亚或中国的美食和食品杂货。",
+    "communitySearch": "搜索社群",
+    "communityMore": "更多社群",
+    "myCommunities": "我的社群",
+    "myCommunitiesTitle": "您常光顾哪些社群的店铺？",
+    "myCommunitiesBody": "优先显示这些店铺，其他店铺仍会显示。",
+    "myCommunitiesHint": "可多选。仅保存在此设备上，卖家看不到。",
+    "myCommunitiesChoose": "选择",
+    "myCommunitiesLater": "暂不",
+    "myCommunitiesSave": "保存",
+    "discoverCommunities": "发现其他社群",
+    "noCommunityTitle": "未找到社群",
     "community_nigerian": "尼日利亚",
     "community_african": "非洲",
     "community_chinese": "中国",
@@ -240,7 +256,8 @@
       "openUntil": "营业至 {{time}}",
       "closed": "已打烊",
       "closedOpens": "已打烊 · {{day}} {{time}} 开门",
-      "minOrder": "配送起送金额：{{min}}",
+      "minOrderLabel": "配送起送金额",
+      "moreDetails": "自提与店铺信息",
       "paused": "暂时不可用",
       "pickupOnly": "仅限自取",
       "deliveryFree": "免费配送",
@@ -364,6 +381,7 @@
       "recommended": "推荐",
       "rating": "评分最高",
       "show": "显示 {{count}} 家店铺",
+      "showResults": "显示结果（{{count}}）",
       "reset": "重置"
     },
     "about": "详情",
@@ -422,7 +440,13 @@
     "submitFailed": "无法提交，请重试。"
   },
   "experts": {
+    "filters": {
+      "how": "见面方式",
+      "language": "语言"
+    },
     "profile": {
+      "about": "关于",
+      "speaks": "使用语言",
       "bookSession": "预约咨询",
       "notBookableOnline": "暂不支持在线预约",
       "servicesHeading": "服务",
@@ -451,6 +475,7 @@
       "statYears": "年"
     },
     "booking": {
+      "theirTime": "专家时间：{{time}}（{{zone}}）",
       "title": "预约专家",
       "intro": "请选择一位已上线的专家并提出时间。Ciuna 将与您确认详情。",
       "loading": "正在加载专家…",
@@ -590,6 +615,7 @@
       "minutes_one": "{{count}} 分钟",
       "minutes_other": "{{count}} 分钟",
       "book": "预约",
+      "askPrice": "询价",
       "perHour": "/小时"
     },
     "service": {
@@ -786,15 +812,8 @@
     "emailSupport": "邮件客服",
     "telegramChat": "Telegram 在线咨询",
     "telegramSubtitle": "通过 Telegram 与我们聊天",
-    "faqTitle": "常见问题",
     "hoursTitle": "客服时间",
     "hoursBody": "每天 8:00 至 23:00（GMT+3）",
-    "faq1q": "如何汇款？",
-    "faq1a": "汇款时，请点击首页上的“汇款”按钮，输入金额并选择币种，选择收款人，使用显示的付款方式完成付款，然后确认您的交易。",
-    "faq2q": "手续费是多少？",
-    "faq2a": "我们对所有交易均不收取任何手续费。通过 Ciuna 向全球汇款，完全免费。",
-    "faq3q": "需要多长时间？",
-    "faq3a": "所有交易均在几分钟内完成，确保您的款项快速、高效地到达目的地。",
     "req": {
       "myRequests": "我的请求",
       "myRequestsHint": "给我们留言，并在此查看回复",
@@ -843,10 +862,6 @@
     "topicsTitle": "需要帮助",
     "replyTime": "我们在此处并通过推送回复",
     "needHand": "需要帮助吗？",
-    "searchHelp": "搜索帮助",
-    "results": "结果",
-    "noResults": "没有匹配的文章",
-    "noResultsHint": "给我们留言，我们会帮你。",
     "topicsShort": "主题",
     "newReply": "新回复",
     "topicRows": {
@@ -889,7 +904,7 @@
       "verifyBannerAction": "开始",
       "swapCurrencies": "交换币种",
       "verifyRequired": "请先完成身份验证，再进行汇款。",
-      "quoteFeesUnavailable": "无法确认手续费，请重试。",
+      "quoteFeesUnavailable": "无法确认手续费。",
       "quoteBelowMinRub": "汇款金额不得低于 1,000 RUB。",
       "quoteMinContribution": "请提高汇款金额后继续。",
       "verifyCta": "验证身份",
@@ -1003,6 +1018,8 @@
     "limitHint": "单笔最低 {{min}} · 最高 {{max}}",
     "limitHintMax": "单笔最高 {{max}}",
     "limitHintMin": "单笔最低 {{min}}",
+    "limitLeftToday": "今日剩余 {{remaining}}",
+    "limitLeftMonth": "本月剩余 {{remaining}}",
     "seeLimits": "查看限额",
     "payAmount": "支付 {{amount}}",
     "change": "更改",
@@ -1044,6 +1061,9 @@
     "methodBankHint": "付款后上传收据",
     "theyGet": "对方收到",
     "youPayTotal": "你共需支付",
+    "totalPlusFee": "{{amount}} + 手续费",
+    "notYet": "暂不可用",
+    "retryFee": "重试",
     "quoteSbpWeeklyLimit": "您已达到最近 7 天的付款上限，额度释放后再试。",
     "quoteSbpLastChance": "您最近的付款请求未支付。再有一次未支付，SBP 将对您暂停。仅在现在就付款时再继续。",
     "sbp": {
@@ -2294,7 +2314,6 @@
     "off": "已关闭",
     "devicesTitle": "设备",
     "signOutOthers": "退出其他设备",
-    "signOutOthersHint": "这部手机保持登录，其他设备将被退出。",
     "signOutOthersTitle": "退出其他设备？",
     "signOutOthersBody": "你账户上其他所有手机和浏览器都将退出登录，当前设备保持登录。",
     "signOutOthersConfirm": "退出它们",
@@ -2304,7 +2323,16 @@
     "lastActive": "最近活动：{{date}}",
     "signOutOne": "退出",
     "signOutOneTitle": "要在 {{device}} 上退出登录吗？",
-    "signOutOneBody": "该设备需要重新登录。最长可能需要一小时生效。"
+    "signOutOneBody": "该设备需要重新登录。",
+    "signedInTitle": "已登录设备",
+    "signedInHint": "查看你的账户在哪些设备上登录，并可逐个退出。",
+    "devicesLead": "你的账户登录的位置。地点为大致位置。",
+    "otherDevices": "其他设备",
+    "activeNow": "当前在线",
+    "noOthers": "没有其他已登录设备。",
+    "signOutCancel": "取消",
+    "devicesNotReady": "设备列表暂不可用，但你可以退出所有其他设备。",
+    "signedOutOne": "{{device}} 已退出。"
   },
   "account": {
     "editProfile": "编辑资料",

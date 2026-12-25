@@ -8,6 +8,7 @@ import { api, ApiError } from "@/lib/api"
 import { useSeller } from "@/lib/session"
 import { useErrorText, useT, LOCALE_LIST } from "@/lib/i18n"
 import { RegionLanguageRow } from "@/components/region-language"
+import { CommunityChips } from "@/components/community-chips"
 import { countryOptions } from "@/lib/countries"
 
 export default function OnboardingPage() {
@@ -23,6 +24,7 @@ export default function OnboardingPage() {
   const [country, setCountry] = React.useState("RU")
   const [operating, setOperating] = React.useState("RU")
   const [languages, setLanguages] = React.useState<string[]>([locale])
+  const [communities, setCommunities] = React.useState<string[]>([])
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const countries = React.useMemo(() => countryOptions(locale), [locale])
@@ -40,7 +42,7 @@ export default function OnboardingPage() {
     setBusy(true)
     setError(null)
     try {
-      await api("/api/merchant/merchants", { method: "POST", merchantId: null, json: { type, displayName: name, country, operatingCountry: operating, languages, line: type === "store" ? line : undefined } })
+      await api("/api/merchant/merchants", { method: "POST", merchantId: null, json: { type, displayName: name, country, operatingCountry: operating, languages, ...(type === "store" ? { line, communities } : {}) } })
       await refresh()
       router.replace("/settings?tab=business&section=verification")
     } catch (err) {
@@ -113,6 +115,7 @@ export default function OnboardingPage() {
                 {LOCALE_LIST.map((l) => <Chip key={l} selected={languages.includes(l)} onClick={() => toggle(l)}>{LANGUAGE_LABELS[l]}</Chip>)}
               </div>
             </div>
+            {type === "store" ? <CommunityChips value={communities} onChange={setCommunities} /> : null}
             <StickyBar note={t("onb.foot")}><Button type="submit" size="lg" busy={busy} disabled={name.trim().length < 2}>{t(type === "store" ? "onb.create.store" : "onb.create.expert")}</Button></StickyBar>
           </>
         )}

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Security settings, PIN creation with confirmation, delete account with consequences" -->
+<!-- @dsCard group="Mobile" height=1010 width=1800 subtitle="Security settings, PIN creation with confirmation, delete account with consequences" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileSecurity — preview</title></head><body>
 <div id="root"></div>
@@ -22,15 +22,22 @@ var Me = function (t, tm) { return D('cn-bub is-me', null, t, h('small', null, t
 var Them = function (t, tm) { return D('cn-bub is-them', null, t, h('small', null, tm)); };
 var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 1], ['user', 'Account']];
 
-var P1 = h(C.Phone, { caption: 'Security. App PIN with an On/Off switch, Face ID when the device has it, and one Devices row that signs out every other device after asking.' }, h(C.Header, { back: true, title: 'Security' }),
-  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Group, null, h(C.ListRow, { icon: 'lock', title: 'App PIN', meta: 'Ask for Face ID, fingerprint or a PIN when you open the app', trail: D(null, { display: 'flex' }, h('span', { className: 'cn-toggle is-on' })), chevron: false }), h(C.ListRow, { icon: 'lock', title: 'Change PIN' }), h(C.ListRow, { icon: 'user', title: 'Face ID', trail: D(null, { display: 'flex' }, h('span', { className: 'cn-toggle is-on' })), chevron: false })), h(C.Group, { title: 'Devices' }, h(C.ListRow, { icon: 'user', title: 'Sign out of other devices', meta: 'This phone stays signed in. Anyone using your account elsewhere is signed out.' })))));
+var P1 = h(C.Phone, { caption: 'Security. App PIN with an On/Off switch, Face ID when the device has it, and a Devices row that opens Signed-in devices.' }, h(C.Header, { back: true, title: 'Security' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, h(C.Group, null, h(C.ListRow, { icon: 'lock', title: 'App PIN', meta: 'Ask for Face ID, fingerprint or a PIN when you open the app', trail: D(null, { display: 'flex' }, h('span', { className: 'cn-toggle is-on' })), chevron: false }), h(C.ListRow, { icon: 'lock', title: 'Change PIN' }), h(C.ListRow, { icon: 'user', title: 'Face ID', trail: D(null, { display: 'flex' }, h('span', { className: 'cn-toggle is-on' })), chevron: false })), h(C.Group, { title: 'Devices' }, h(C.ListRow, { icon: 'phone', title: 'Signed-in devices', meta: 'See where your account is open and sign out any device.' })))));
+var Dev = function (ic, name, cc, place, seen, out) { return h('div', { key: name, style: { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' } },
+  h('span', { style: { width: 40, height: 40, flex: 'none', borderRadius: 12, background: 'var(--plate-quiet)', display: 'grid', placeItems: 'center' } }, h(C.Icon, { name: ic, size: 20 })),
+  h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { style: { fontWeight: 600 } }, name), h('div', { className: 'cn-row-meta', style: { display: 'flex', alignItems: 'center', gap: 6 } }, h(C.Flag, { code: cc, size: 16 }), place), h('div', { className: 'cn-row-meta' }, seen)),
+  out && h(C.Button, { size: 'sm', variant: 'secondary' }, 'Sign out')); };
+var PD = h(C.Phone, { caption: 'Signed-in devices. This device first, then the others: model or browser, flag and rough place, last use, and a Sign out for each. The bar signs out all the others at once. Both ask first. No place is shown when it is not known.' }, h(C.Header, { back: true, title: 'Signed-in devices' }),
+  Sc({ gap: 14 }, Pad({ gap: 14 }, D('cn-row-meta', { fontSize: 15 }, 'Where your account is signed in. Places are approximate.'), h(C.Group, { title: 'This device' }, Dev('phone', 'iPhone 17', 'RU', 'Moscow, Russia', 'Active now')), h(C.Group, { title: 'Other devices' }, Dev('phone', 'Pixel 9', 'RU', 'Kazan, Russia', 'Active Dec 25, 6:13 AM', true), Dev('laptop', 'Chrome · macOS', 'NG', 'Lagos, Nigeria', 'Active Dec 24, 2:05 AM', true)))),
+  h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Sign out other devices')));
 var P2 = h(C.Phone, { caption: 'Create PIN. Same fixed keypad; confirm step; no shuffling.' }, Sc({ alignItems: 'center', justifyContent: 'center', gap: 26, paddingBottom: 40 },
   D(null, { textAlign: 'center' }, h('h1', { style: { fontSize: 24, fontWeight: 700 } }, 'Create a PIN'), D('cn-row-meta', { marginTop: 4 }, 'Step 1 of 2 · Choose 4 digits')),
   D(null, { display: 'flex', gap: 18 }, [1, 1, 0, 0].map(function (a, i) { return h('i', { key: i, style: { width: 16, height: 16, borderRadius: 8, background: a ? 'var(--ink)' : 'transparent', border: '2px solid ' + (a ? 'var(--ink)' : 'var(--input-edge)') } }); })), h(C.Keypad, null)));
 var P3 = h(C.Phone, { caption: 'Delete account. Says what is removed, what is kept by law, and blocks on open money.' }, h(C.Header, { back: true, title: 'Delete account' }),
   Sc({ gap: 14 }, H1('Delete your Ciuna account?', 'This cannot be undone.'), Pad({ gap: 14 }, h(C.Group, { title: 'What happens' }, h(C.ListRow, { icon: 'x', title: 'Your profile, recipients and favourites are deleted', chevron: false }), h(C.ListRow, { icon: 'receipt', title: 'Transaction records are kept as the law requires', chevron: false })), D('cn-banner', { borderRadius: 14, background: 'var(--warning-surface)', color: 'var(--warning-text)' }, h(C.Icon, { name: 'clock', size: 18 }), 'You have 1 order in progress. Finish it first.'))),
   h(C.StickyBar, null, h(C.Button, { size: 'lg', variant: 'secondary' }, 'Keep account'), h(C.Button, { size: 'lg', disabled: true }, 'Delete')));
-mount(Row3(P1, P2, P3));
+mount(Row3(P1, PD, P2, P3));
 
 </script>
 </body></html>

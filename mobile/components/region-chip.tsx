@@ -6,6 +6,7 @@ import { DEFAULT_REGION, LIVE_REGIONS, REGION_PACKS, type RegionCode } from "@ci
 import { CurrencyFlag } from "@/components/currency-flag"
 import { SheetPicker } from "@/components/sheet-picker"
 import { PressableScale } from "@/components/ui/pressable-scale"
+import { countryNameOf } from "@/lib/language-name"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const KEY = "ciuna.region"
@@ -21,7 +22,7 @@ export function RegionChip() {
     })
   }, [])
   if (LIVE_REGIONS.length < 2) return null
-  const name = (c: RegionCode) => new Intl.DisplayNames([i18n.language || "en"], { type: "region" }).of(c) || c
+  const name = (c: RegionCode) => countryNameOf(c, i18n.language || "en")
   const label = `${name(code)} · ${REGION_PACKS[code].currency}`
   return (
     <>

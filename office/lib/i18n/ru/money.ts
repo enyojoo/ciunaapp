@@ -175,6 +175,7 @@ export const money: Record<string, string | string[]> = {
   "Everyone who can send": "Все, кому доступны переводы",
   "Paid plan, not sold yet: applies to no one": "Платный тариф, пока не продаётся: ни на кого не действует",
   "Max per transfer": "Максимум за перевод",
+  "The bank takes 1,000 to 500,000 RUB in one SBP payment. Set the minimum and maximum inside that.": "Банк принимает от 1 000 до 500 000 RUB в одном платеже СБП. Укажите минимум и максимум в этих пределах.",
   "Min per transfer": "Минимум за перевод",
   "Optional": "Необязательно",
   "50000": "50000",

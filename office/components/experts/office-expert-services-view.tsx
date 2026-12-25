@@ -19,6 +19,7 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ServicePhoto, ServicePhotoField } from "@/components/experts/service-photo-field"
 import { ExpertServiceScheduleEditor } from "@/components/experts/expert-service-schedule-editor"
 import { ExpertsTabs } from "@/components/experts/experts-tabs"
 import { officeFetch } from "@/lib/api-client"
@@ -34,6 +35,7 @@ type ExpertServiceRow = {
   expert_profile_id: string
   title: string
   short_description: string | null
+  image_url?: string | null
   fulfillment_type?: string | null
   sort_order: number
   is_published: boolean
@@ -84,6 +86,7 @@ export function OfficeExpertServicesView() {
 
   const [title, setTitle] = useState("")
   const [shortDescription, setShortDescription] = useState("")
+  const [image, setImage] = useState<string | null>(null)
   const [fulfillmentType, setFulfillmentType] = useState("online")
   const [sortOrder, setSortOrder] = useState("0")
   const [pub, setPub] = useState(false)
@@ -140,6 +143,7 @@ export function OfficeExpertServicesView() {
     setActiveProfileId(null)
     setTitle("")
     setShortDescription("")
+    setImage(null)
     setFulfillmentType("online")
     setSortOrder("0")
     setPub(false)
@@ -165,6 +169,7 @@ export function OfficeExpertServicesView() {
     setProfileIdDraft(s.expert_profile_id)
     setTitle(s.title)
     setShortDescription(s.short_description ?? "")
+    setImage(s.image_url ?? null)
     setFulfillmentType(s.fulfillment_type ?? "online")
     setSortOrder(String(s.sort_order ?? 0))
     setPub(Boolean(s.is_published))
@@ -194,6 +199,7 @@ export function OfficeExpertServicesView() {
       const body: Record<string, unknown> = {
         title: title.trim(),
         short_description: shortDescription.trim() || null,
+        image_url: image,
         fulfillment_type: fulfillmentType,
         sort_order: Number(sortOrder) || 0,
         is_published: pub,
@@ -318,7 +324,7 @@ export function OfficeExpertServicesView() {
               <TableBody>
                 {services.map((s) => (
                   <RecordRow key={s.id} data-state={dialogOpen && activeServiceId === s.id ? "selected" : undefined} onOpen={() => openEdit(s)}>
-                    <TableCell className="font-medium" title={s.title}>{s.title}</TableCell>
+                    <TableCell className="font-medium" title={s.title}><div className="flex items-center gap-3"><ServicePhoto src={s.image_url} /><span className="min-w-0 break-words">{s.title}</span></div></TableCell>
                     <TableCell>
                       {s.expert_profile?.display_name ?? "-"}
                       {s.expert_profile?.slug ? (
@@ -422,6 +428,7 @@ export function OfficeExpertServicesView() {
                   <Label htmlFor="sv-title">{t("Title")}</Label>
                   <Input id="sv-title" value={title} onChange={(e) => setTitle(e.target.value)} />
                 </div>
+                <ServicePhotoField id="sv-photo" value={image} onChange={setImage} />
                 <div className="space-y-2">
                   <Label htmlFor="sv-desc">{t("Short description")}</Label>
                   <Textarea id="sv-desc" rows={2} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} />

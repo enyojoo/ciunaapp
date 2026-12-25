@@ -6,7 +6,7 @@ Cart as a sheet (`MobileCart`), then **Details**: Pickup or Delivery request (Pi
 **One-time online purchases skip Details.** A digital item, a plan or an appointment needs no pickup, no delivery and no extra answers, and the name and phone come from the profile, so checkout opens on **Review and pay** (summary, then the online payment). Details appear only for an order that needs Pickup or a Delivery request, extra answers for the seller, or when the profile has no name (or no phone the store requires). Items priced in another currency are paid in rubles at the active rate, and the Summary shows both.
 
 **Expert checkout, by kind of service.** The time comes first (booking). Then:
-- **Online service** (one way): opens on Review and pay. The review shows "Online appointment: the meeting link arrives after payment".
+- **Online service** (one way): opens on Review and pay. The review is the booking card (see MobileExperts): service, expert, day and time, "Online appointment: the meeting link arrives after payment", total.
 - **In-person service** (one way): opens on Review and pay. The review shows "In-person appointment" with the place from the service's meeting instructions, or "the expert shares the place after payment".
 - **Both online and in person:** Details shows "How you get it" with the two rows so the buyer picks one; then Review and pay.
 - Name and phone come from the profile. If the profile has no name, or no phone (experts require one), Details asks for them first.

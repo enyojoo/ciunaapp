@@ -7,41 +7,20 @@ import { ListGroup, ListRow, IconWell } from "@/components/ui/list-row"
 import { Icon, type IconName } from "@/components/ui/icon"
 import { ScreenScroll } from "@/components/screen"
 import { useAuth } from "@/lib/auth-context"
-import { useToast } from "@/components/toast-provider"
-import { authJson } from "@/lib/social-api"
 import { biometricAvailable, biometricEnabled, clearPin, hasPin, setBiometricEnabled } from "@/lib/pin"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
 import { colors, radius, type as typeSize, ui } from "@/lib/theme"
 
-type Device = { id: string; device: string | null; current: boolean; lastSeenAt: string }
-
-/** App lock settings: the optional PIN (on or off, change) and Face ID or fingerprint unlock. */
+/** App lock settings: the optional PIN (on or off, change), Face ID or fingerprint unlock, and the way to the signed-in devices. */
 export default function SecurityScreen() {
-  const { t, i18n } = useTranslation("app")
+  const { t } = useTranslation("app")
   const router = useRouter()
   const { user } = useAuth()
   const [pinOn, setPinOn] = useState(false)
   const [bio, setBio] = useState(false)
   const [bioAvail, setBioAvail] = useState(false)
   const [confirmOff, setConfirmOff] = useState(false)
-  const [confirmOthers, setConfirmOthers] = useState(false)
-  const [othersBusy, setOthersBusy] = useState(false)
-  const { showError, showSuccess } = useToast()
-  // Empty until the server has the device list; the sign-out-everywhere-else row works either way.
-  const [devices, setDevices] = useState<Device[]>([])
-  const [signOutOne, setSignOutOne] = useState<Device | null>(null)
-
-  const loadDevices = () =>
-    void authJson<{ sessions?: Device[] }>("/api/account/sessions")
-      .then((r) => setDevices(r.sessions || []))
-      .catch(() => undefined)
-
-  const deviceTitle = (d: Device) => d.device || t("security.unknownDevice", { defaultValue: "Unknown device" })
-  const deviceSeen = (d: Device) =>
-    d.current
-      ? t("security.thisDevice", { defaultValue: "This device" })
-      : t("security.lastActive", { date: new Date(d.lastSeenAt).toLocaleDateString(i18n.language, { day: "numeric", month: "short" }), defaultValue: "Last active {{date}}" })
 
   const load = async () => {
     if (!user) return
@@ -51,12 +30,10 @@ export default function SecurityScreen() {
   }
   useEffect(() => {
     void load()
-    loadDevices()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the signed-in user changes
   }, [user?.id])
   useFocusRevalidate(() => {
     void load()
-    loadDevices()
   })
 
   const togglePin = (on: boolean) => {
@@ -100,65 +77,15 @@ export default function SecurityScreen() {
         ) : null}
       </ListGroup>
       <ListGroup title={t("security.devicesTitle", { defaultValue: "Devices" })}>
-        {devices.map((d) => (
-          <ListRow
-            key={d.id}
-            leading={<RowIcon name="account" />}
-            title={deviceTitle(d)}
-            subtitle={deviceSeen(d)}
-            wrap
-            chevron={false}
-            trailing={d.current ? undefined : <Text style={styles.link}>{t("security.signOutOne", { defaultValue: "Sign out" })}</Text>}
-            onPress={d.current ? undefined : () => setSignOutOne(d)}
-          />
-        ))}
         <ListRow
-          leading={<RowIcon name="account" />}
-          title={t("security.signOutOthers", { defaultValue: "Sign out of other devices" })}
-          subtitle={t("security.signOutOthersHint", { defaultValue: "This phone stays signed in. Anyone using your account elsewhere is signed out." })}
+          leading={<RowIcon name="laptop" />}
+          title={t("security.signedInTitle", { defaultValue: "Signed-in devices" })}
+          subtitle={t("security.signedInHint", { defaultValue: "See where your account is open and sign out any device." })}
           wrap
-          onPress={() => setConfirmOthers(true)}
+          prefetch="/devices"
+          onPress={() => router.push("/devices" as never)}
         />
       </ListGroup>
-      <ConfirmDialog
-        open={Boolean(signOutOne)}
-        title={t("security.signOutOneTitle", { device: signOutOne ? deviceTitle(signOutOne) : "", defaultValue: "Sign out {{device}}?" })}
-        description={t("security.signOutOneBody", { defaultValue: "It will need to sign in again. This can take up to an hour." })}
-        confirmLabel={t("security.signOutOne", { defaultValue: "Sign out" })}
-        cancelLabel={t("security.keep")}
-        destructive
-        onCancel={() => setSignOutOne(null)}
-        onConfirm={() => {
-          const id = signOutOne?.id
-          setSignOutOne(null)
-          if (!id) return
-          authJson(`/api/account/sessions/${id}`, { method: "DELETE" })
-            .then(loadDevices)
-            .catch(() => showError(t("errors.generic", { defaultValue: "Something went wrong. Please try again." })))
-        }}
-      />
-      <ConfirmDialog
-        open={confirmOthers}
-        title={t("security.signOutOthersTitle", { defaultValue: "Sign out of other devices?" })}
-        description={t("security.signOutOthersBody", { defaultValue: "Every other phone or browser signed in to your account will be signed out. This one stays signed in." })}
-        confirmLabel={othersBusy ? "…" : t("security.signOutOthersConfirm", { defaultValue: "Sign them out" })}
-        cancelLabel={t("security.keep")}
-        destructive
-        onCancel={() => setConfirmOthers(false)}
-        onConfirm={() => {
-          setOthersBusy(true)
-          authJson("/api/auth/sign-out-others", { method: "POST", body: {} })
-            .then(() => {
-              showSuccess(t("security.signedOutOthers", { defaultValue: "Other devices are signed out." }))
-              loadDevices()
-            })
-            .catch(() => showError(t("errors.generic", { defaultValue: "Something went wrong. Please try again." })))
-            .finally(() => {
-              setOthersBusy(false)
-              setConfirmOthers(false)
-            })
-        }}
-      />
       <ConfirmDialog
         open={confirmOff}
         title={t("security.offTitle")}
@@ -191,5 +118,4 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   label: { fontSize: typeSize.body, fontWeight: "600", color: colors.text },
   hint: { marginTop: 2, fontSize: typeSize.meta, color: colors.muted },
-  link: { minHeight: 44, textAlignVertical: "center", fontSize: typeSize.body, fontWeight: "700", color: colors.primaryText },
 })

@@ -77,6 +77,7 @@ export default function HubCategoryScreen() {
             category=""
             onCategoryChange={() => {}}
             hideChips
+            firstStores={located.first}
             heading={t("hub.cat.productCount", { count: shown.length })}
             showVendor
             onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}

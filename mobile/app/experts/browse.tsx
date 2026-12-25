@@ -1,7 +1,8 @@
 import { CatalogGrid } from "@/components/catalog-grid"
-import { FilterChips } from "@/components/filter-chips"
+import { ExpertFiltersControl, NO_EXPERT_FILTERS, applyExpertFilters, expertFiltersFromParams, type ExpertFilters } from "@/components/expert-filters"
 import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
+import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Search } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
@@ -12,51 +13,36 @@ import { HubLinePageShell } from "@/components/hub-line-page-shell"
 import { LoadError } from "@/components/load-error"
 import { useExpertAreaFilter } from "@/lib/location"
 import { useExpertProfiles } from "@/lib/use-expert-profiles"
-import { languageName } from "@/lib/language-name"
+import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 export default function ExpertsBrowseScreen() {
-  const { t, i18n } = useTranslation("app")
+  const { t } = useTranslation("app")
   const { data, loading, error, revalidate } = useExpertProfiles()
-  const profiles = useExpertAreaFilter(data || [], []).profiles
+  const { data: servicesData } = useExpertCatalogServices()
+  const { profiles, services } = useExpertAreaFilter(data || [], servicesData || [])
   const [query, setQuery] = useState("")
-  const [category, setCategory] = useState<string | null>(null)
-  const [language, setLanguage] = useState("")
+  const params = useLocalSearchParams<Record<string, string>>()
+  const [filters, setFilters] = useState<ExpertFilters>(() => expertFiltersFromParams(params))
 
   useFocusRevalidate(revalidate)
   useRevalidateOnForeground(revalidate)
 
-  const categories = useMemo(
-    () => [...new Set(profiles.map((p) => (p.category || "").trim()).filter(Boolean))].sort(),
+  const newest = useMemo(
+    () => [...profiles].sort((a, b) => (b.created_at ? new Date(b.created_at).getTime() : 0) - (a.created_at ? new Date(a.created_at).getTime() : 0)),
     [profiles],
   )
-
-  const languages = useMemo(() => [...new Set(profiles.flatMap((p) => p.languages ?? []))].sort(), [profiles])
-
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return [...profiles]
-      .filter((p) => !category || (p.category || "").trim() === category)
-      .filter((p) => !language || (p.languages ?? []).includes(language))
-      .filter(
-        (p) =>
-          !needle ||
-          [p.display_name, p.headline, p.category].some((v) => (v || "").toLowerCase().includes(needle)),
-      )
-      .sort((a, b) => {
-        const ta = a.created_at ? new Date(a.created_at).getTime() : 0
-        const tb = b.created_at ? new Date(b.created_at).getTime() : 0
-        return tb - ta
-      })
-  }, [profiles, query, category, language])
+    return applyExpertFilters(newest, services, filters).profiles.filter((p) => !needle || [p.display_name, p.headline, p.category].some((v) => (v || "").toLowerCase().includes(needle)))
+  }, [newest, services, query, filters])
 
-  const filtering = Boolean(query.trim() || category || language)
+  const filtering = Boolean(query.trim()) || Object.values(filters).some(Boolean)
   const clear = () => {
     setQuery("")
-    setCategory(null)
-    setLanguage("")
+    setFilters(NO_EXPERT_FILTERS)
   }
 
   return (
@@ -84,23 +70,9 @@ export default function ExpertsBrowseScreen() {
         ) : null}
       </View>
 
-      {categories.length > 0 ? (
+      {profiles.length > 0 ? (
         <View style={styles.chips}>
-          <FilterChips
-            options={[{ id: "", label: t("experts.directory.all", { defaultValue: "All" }) }, ...categories.map((c) => ({ id: c, label: c }))]}
-            value={category ?? ""}
-            onChange={(id) => setCategory(id || null)}
-          />
-        </View>
-      ) : null}
-
-      {languages.length > 1 ? (
-        <View style={styles.chips}>
-          <FilterChips
-            options={[{ id: "", label: t("experts.directory.allLanguages", { defaultValue: "All languages" }) }, ...languages.map((l) => ({ id: l, label: languageName(l, i18n.language) }))]}
-            value={language}
-            onChange={setLanguage}
-          />
+          <ExpertFiltersControl profiles={newest} services={services} value={filters} onChange={setFilters} count="experts" />
         </View>
       ) : null}
 

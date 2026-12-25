@@ -4,10 +4,12 @@ import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import * as Notifications from "expo-notifications"
 import { useAuth } from "@/lib/auth-context"
+import { reportDevice } from "@/lib/device-seen"
+import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 import { useToast } from "@/components/toast-provider"
 import { joinUrlFromNotification, registerBookingActions, registerForPush, registerNotificationActions, routeForNotification, sendChatReply } from "@/lib/push-registration"
 
-/** Registers this phone for notifications once signed in, and opens the right screen when one is tapped. Renders nothing. */
+/** Registers this phone for notifications and in the signed-in devices list once signed in, and opens the right screen when one is tapped. Renders nothing. */
 export function PushRegistration() {
   const { user } = useAuth()
   const router = useRouter()
@@ -16,7 +18,11 @@ export function PushRegistration() {
 
   useEffect(() => {
     if (user?.id) void registerForPush()
+    if (user?.id) void reportDevice(user.id)
   }, [user?.id])
+  useRevalidateOnForeground(() => {
+    if (user?.id) void reportDevice(user.id)
+  })
 
   useEffect(() => {
     void registerNotificationActions({

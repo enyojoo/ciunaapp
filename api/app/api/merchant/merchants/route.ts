@@ -11,6 +11,7 @@ export const POST = authedRoute(async (req, user) => {
     operatingCountry: body.operatingCountry,
     languages: body.languages,
     line: body.line,
+    communities: body.communities,
     email: body.email || user.email,
   })
   await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "merchant.created", entityType: "merchant", entityId: merchant.id })

@@ -1,15 +1,14 @@
 import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
 import { StyleSheet, View } from "react-native"
+import { useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { DirectoryCount, DirectorySearch, directoryStyles } from "@/components/directory-filters"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
-import { FilterChips } from "@/components/filter-chips"
 import { ExpertServiceCard, ExpertServiceSkeleton } from "@/components/expert-catalog"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
-import { mainCategories, mainCategoryTitle, serviceMainCategory } from "@/lib/expert-category"
-import { usePlatformCategories } from "@/lib/platform-lists"
+import { ExpertFiltersControl, NO_EXPERT_FILTERS, applyExpertFilters, expertFiltersFromParams, type ExpertFilters } from "@/components/expert-filters"
 import { useExpertAreaFilter } from "@/lib/location"
 import { useExpertProfiles } from "@/lib/use-expert-profiles"
 import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
@@ -17,30 +16,21 @@ import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
 
 export default function ExpertsServicesScreen() {
-  const { t, i18n } = useTranslation("app")
+  const { t } = useTranslation("app")
   const { data, loading, error, revalidate } = useExpertCatalogServices()
   const { data: profilesData } = useExpertProfiles()
-  const { services } = useExpertAreaFilter(profilesData || [], data || [])
+  const { profiles, services } = useExpertAreaFilter(profilesData || [], data || [])
   const [query, setQuery] = useState("")
-  const [category, setCategory] = useState("")
-  const [mode, setMode] = useState("")
-  const lists = usePlatformCategories()
-  const categories = useMemo(() => {
-    const present = new Set(services.map((s) => serviceMainCategory(s)))
-    return mainCategories().filter((c) => present.has(c.id))
-  }, [services, lists])
+  const params = useLocalSearchParams<Record<string, string>>()
+  const [filters, setFilters] = useState<ExpertFilters>(() => expertFiltersFromParams(params))
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return services
-      .filter((s) => !category || serviceMainCategory(s) === category)
-      .filter((s) => !mode || s.fulfillment_type === mode || s.fulfillment_type === "both")
-      .filter((s) => !needle || [s.title, s.short_description, s.expert?.display_name].some((x) => (x || "").toLowerCase().includes(needle)))
-  }, [services, query, category, mode])
-  const filtering = Boolean(query.trim() || category || mode)
+    return applyExpertFilters(profiles, services, filters).services.filter((s) => !needle || [s.title, s.short_description, s.expert?.display_name].some((x) => (x || "").toLowerCase().includes(needle)))
+  }, [profiles, services, query, filters])
+  const filtering = Boolean(query.trim()) || Object.values(filters).some(Boolean)
   const clear = () => {
     setQuery("")
-    setCategory("")
-    setMode("")
+    setFilters(NO_EXPERT_FILTERS)
   }
 
   useFocusRevalidate(revalidate)
@@ -55,25 +45,8 @@ export default function ExpertsServicesScreen() {
       {services.length > 0 ? (
         <>
           <DirectorySearch value={query} onChange={setQuery} placeholder={t("hub.searchServices", { defaultValue: "Search services" })} />
-          {categories.length > 1 ? (
-            <View style={directoryStyles.chips}>
-              <FilterChips
-                options={[{ id: "", label: t("hub.filterAll", { defaultValue: "All" }) }, ...categories.map((c) => ({ id: c.id as string, label: mainCategoryTitle(t, c.id, i18n.language) }))]}
-                value={category}
-                onChange={setCategory}
-              />
-            </View>
-          ) : null}
           <View style={directoryStyles.chips}>
-            <FilterChips
-              options={[
-                { id: "", label: t("hub.filterAll", { defaultValue: "All" }) },
-                { id: "online", label: t("hub.filterOnline", { defaultValue: "Online" }) },
-                { id: "in_person", label: t("hub.filterInPerson", { defaultValue: "In person" }) },
-              ]}
-              value={mode}
-              onChange={setMode}
-            />
+            <ExpertFiltersControl profiles={profiles} services={services} value={filters} onChange={setFilters} count="services" />
           </View>
           <DirectoryCount count={filtered.length} filtering={filtering} onClear={clear} />
         </>

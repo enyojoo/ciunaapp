@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react"
-import { areaMatches, normalizeRuCity, vendorServesCity } from "@ciuna/shared"
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { areaMatches, normalizeRuCity, rankStores, servesAnyCommunity, vendorServesCity } from "@ciuna/shared"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { useCommunity, vendorServesCommunity } from "@/lib/community"
+import { useCommunity, useMyCommunities, vendorServesCommunity } from "@/lib/community"
+import { useAuth } from "@/lib/auth-context"
+import { useFavourites } from "@/lib/favourites"
+import { useCachedQuery } from "@/lib/use-cached-query"
+import { fetchTransactions } from "@/lib/use-transactions"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
 import type { ExpertCatalogService, ExpertProfile, HubProduct, HubVendor } from "@/lib/types"
 
@@ -74,24 +78,65 @@ export function useDeliveryCities(): string[] {
   }, [food, mart])
 }
 
+const ORDERS_TTL_MS = 10 * 60_000
+/** Orders that never went through say nothing about where someone shops. */
+const NOT_BOUGHT = new Set(["pending", "failed", "cancelled", "expired"])
+
 /**
- * Stores and their products narrowed to the chosen city and community. A city keeps stores that deliver there, plus
- * pickup-only and digital sellers; a community keeps only stores that serve it, so digital items without a store drop out.
+ * Stores the shopper has paid for something in, or saved with a heart. Hearts are read as they were when the screen
+ * opened, so a card never moves under the finger that saves it.
+ */
+function useKnownStoreIds(products: HubProduct[]): ReadonlySet<string> {
+  const { data: favourites } = useFavourites()
+  const { user } = useAuth()
+  // The same saved list Activity shows.
+  const orders = useCachedQuery(user ? `ciuna_transactions_${user.id}` : null, fetchTransactions, { ttlMs: ORDERS_TTL_MS }).data
+  const [saved, setSaved] = useState<string[]>()
+  useEffect(() => {
+    if (favourites && !saved) setSaved(favourites.keys.filter((k) => k.startsWith("vendor:")).map((k) => k.slice(7)))
+  }, [favourites, saved])
+  return useMemo(() => {
+    const bought = new Set<string>()
+    for (const o of orders || []) {
+      if (NOT_BOUGHT.has(String(o.status))) continue
+      if (o.hub_product_id) bought.add(o.hub_product_id)
+      // The lines kept with the order when it was placed.
+      const lines = o.hub_snapshot?.items
+      for (const i of Array.isArray(lines) ? (lines as { productId?: unknown }[]) : []) if (typeof i?.productId === "string") bought.add(i.productId)
+    }
+    const ids = new Set(saved)
+    for (const p of products) if (p.vendor_id && bought.has(p.id)) ids.add(p.vendor_id)
+    return ids
+  }, [orders, products, saved])
+}
+
+/**
+ * Stores and their products narrowed to the chosen city and community, stores in the recommended order. A city keeps
+ * stores that deliver there, plus pickup-only and digital sellers; a community chosen in the header keeps only stores that
+ * serve it, so digital items without a store drop out. The shopper's own communities hide nothing: they come first, and
+ * `first` holds those stores so product lists can start with them too.
  */
 export function useLocationFilter(vendors: HubVendor[], products: HubProduct[]) {
   const { city } = useLocationCity()
   const { community } = useCommunity()
+  const { mine } = useMyCommunities()
+  const known = useKnownStoreIds(products)
   return useMemo(() => {
-    if (!city && !community) return { city, community, vendors, products }
-    const ok = new Set(vendors.filter((v) => vendorServesCity(v, city) && vendorServesCommunity(v, community)).map((v) => v.id))
-    const known = new Set(vendors.map((v) => v.id))
+    const kept = !city && !community ? vendors : vendors.filter((v) => vendorServesCity(v, city) && vendorServesCommunity(v, community))
+    const ranked = rankStores(kept, mine, known)
+    const first: ReadonlySet<string> = new Set(kept.filter((v) => servesAnyCommunity(v, mine)).map((v) => v.id))
+    if (!city && !community) return { city, community, mine, vendors: ranked, products, first }
+    const ok = new Set(kept.map((v) => v.id))
+    const listed = new Set(vendors.map((v) => v.id))
     return {
       city,
       community,
-      vendors: vendors.filter((v) => ok.has(v.id)),
-      products: products.filter((p) => (p.vendor_id ? ok.has(p.vendor_id) || (!known.has(p.vendor_id) && !community) : !community)),
+      mine,
+      vendors: ranked,
+      products: products.filter((p) => (p.vendor_id ? ok.has(p.vendor_id) || (!listed.has(p.vendor_id) && !community) : !community)),
+      first,
     }
-  }, [city, community, vendors, products])
+  }, [city, community, mine, known, vendors, products])
 }
 
 export { areaMatches, vendorServesCity }

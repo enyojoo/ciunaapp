@@ -23,6 +23,7 @@ import { ApiError, authJson } from "@/lib/social-api"
 import { Image } from "expo-image"
 import { PhotoStrip, useSupportPhotos } from "@/components/support-photos"
 import { CHAT_MAX, type ChatMessage, type ChatThread } from "@/lib/order-chat"
+import { useFollowKeyboard } from "@/lib/use-follow-keyboard"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const POLL_MS = 5000
@@ -80,6 +81,7 @@ export function OrderChat({ orderId, embedded }: { orderId: string; embedded?: b
   const navigation = useNavigation()
   const router = useRouter()
   const scroller = useRef<ScrollView>(null)
+  useFollowKeyboard(scroller)
 
   const [thread, setThread] = useState<ChatThread | null>(null)
   const [failed, setFailed] = useState(false)

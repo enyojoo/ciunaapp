@@ -78,7 +78,7 @@ export function ProductOptionsPicker({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.lg, marginTop: space.sm, marginBottom: space.sm },
+  wrap: { gap: space.lg, marginTop: space.sm, marginBottom: space.lg },
   group: { gap: space.sm },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: space.sm },
   name: { fontSize: typeSize.headline, fontWeight: "600", color: colors.text, flexShrink: 1 },
@@ -86,7 +86,8 @@ const styles = StyleSheet.create({
   ruleMissing: { color: colors.dangerText, fontWeight: "600" },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: "hidden" },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: space.lg },
-  row: { minHeight: space.tap + 4, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  // alignContent keeps a single line in the middle: a wrapping row otherwise starts at the top on iPhone and Android.
+  row: { minHeight: space.tap + 4, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
   rowOff: { opacity: 0.45 },
   mark: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.inputEdge, alignItems: "center", justifyContent: "center" },
   markRound: { borderRadius: 11 },

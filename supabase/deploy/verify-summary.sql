@@ -175,6 +175,14 @@ with checks as (
   union all
   select 'mobile-money.sql', 'column currencies.mobile_money_payouts', (to_regclass('public.currencies') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'currencies' and column_name = 'mobile_money_payouts'))
   union all
+  select 'signed-in-devices.sql', 'table user_session_devices', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'user_session_devices')
+  union all
+  select 'signed-in-devices.sql', 'column user_session_devices.net', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_session_devices' and column_name = 'net')
+  union all
+  select 'signed-in-devices.sql', 'function user_devices_list', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'user_devices_list')
+  union all
+  select 'service-photos.sql', 'column expert_services.image_url', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'expert_services' and column_name = 'image_url')
+  union all
   select 'office-controls.sql', 'table compliance_rules', (to_regclass('public.admin_users') is null or to_regclass('public.compliance_rules') is not null)
   union all
   select 'office-controls.sql', 'table compliance_alerts', (to_regclass('public.admin_users') is null or to_regclass('public.compliance_alerts') is not null)

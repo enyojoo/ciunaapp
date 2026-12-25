@@ -15,6 +15,7 @@
   "profile.phone": "Phone",
   "profile.website": "Website",
   "profile.currency": "Default currency",
+  "profile.languages.hint": "Shown on your page as “Speaks”. You also write your listings in these languages.",
   "profile.communities": "Communities you serve",
   "profile.communities.hint": "Shoppers can filter Food and Mart by community. Pick up to {max}.",
   "profile.communities.count": "{n} of {max} selected",

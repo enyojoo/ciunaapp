@@ -15,6 +15,7 @@
   "profile.phone": "Teléfono",
   "profile.website": "Sitio web",
   "profile.currency": "Moneda predeterminada",
+  "profile.languages.hint": "Se muestran en tu página. También escribes tus anuncios en estos idiomas.",
   "profile.communities": "Comunidades que atiendes",
   "profile.communities.hint": "Los compradores pueden filtrar Comida y Mart por comunidad. Elige hasta {max}.",
   "profile.communities.count": "{n} de {max} seleccionadas",

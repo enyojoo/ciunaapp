@@ -2,9 +2,7 @@ import { type ReactNode } from "react"
 import { Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { AppText } from "@/components/ui/app-text"
-import { Icon } from "@/components/ui/icon"
 import { BackButton } from "@/components/ui/back-button"
-import { IconButton } from "@/components/ui/icon-button"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { colors, space, type as typeSize } from "@/lib/theme"
 
@@ -63,7 +61,7 @@ const ios = Platform.OS === "ios"
 
 /**
  * Top bar for screens that draw their own header (store, product, expert, checkout). It matches the native stack
- * header: 44 pt, plain back chevron, title centred on iOS and left-aligned on Android, actions on the right, no
+ * header: 44 pt, plain back chevron, title centred on iOS (beside Back on Android, and wherever there are actions), actions on the right, no
  * hairline unless the content has scrolled under it.
  *
  * `overlay` floats the bar over a photo: transparent, with the back and actions on white discs. Render it inside an
@@ -93,15 +91,10 @@ export function NavBar({
 }) {
   const insets = useSafeAreaInsets()
   const overlay = variant === "overlay"
-  const back = onBack ? (
-    overlay ? (
-      <IconButton label={backLabel} onPress={onBack} tone="overlay" size={36}>
-        <Icon name="back" size={ios ? 17 : 20} color={colors.text} strokeWidth={2.4} />
-      </IconButton>
-    ) : (
-      <BackButton onPress={onBack} label={backLabel} />
-    )
-  ) : null
+  // With actions on the right the title sits between Back and them, so a long store name can never run under an icon.
+  const centred = Boolean(title) && ios && !trailing
+  // One Back for both forms, so it does not change size when the bar turns solid.
+  const back = onBack ? <BackButton onPress={onBack} label={backLabel} /> : null
 
   return (
     <View
@@ -114,16 +107,16 @@ export function NavBar({
       pointerEvents="box-none"
     >
       <View style={styles.bar} pointerEvents="box-none">
-        {title && ios ? (
+        {centred ? (
           <View style={styles.centerTitle} pointerEvents="none">
-            <AppText variant="headline" accessibilityRole="header">
+            <AppText variant="headline" accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.2}>
               {title}
             </AppText>
           </View>
         ) : null}
         <View style={styles.side}>{back}</View>
-        {title && !ios ? (
-          <AppText variant="headline" accessibilityRole="header" style={styles.leftTitle}>
+        {title && !centred ? (
+          <AppText variant="headline" accessibilityRole="header" style={styles.leftTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {title}
           </AppText>
         ) : (
@@ -136,13 +129,14 @@ export function NavBar({
 }
 
 const styles = StyleSheet.create({
-  solid: { backgroundColor: colors.paper },
+  // The 6 pt keep the 40 pt Back circle off the edge of the bar.
+  solid: { backgroundColor: colors.paper, paddingBottom: 6 },
   clear: { backgroundColor: "transparent" },
   hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   floating: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
   bar: { height: NAV_BAR_HEIGHT, flexDirection: "row", alignItems: "center", paddingHorizontal: space.sm },
   side: { minWidth: 44, flexDirection: "row", alignItems: "center" },
-  trailing: { justifyContent: "flex-end", flexShrink: 1 },
+  trailing: { justifyContent: "flex-end", flexShrink: 0 },
   action: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   // A 10 pt dot (plus a 2 pt ring in the page colour) centred on the glyph's top-right corner.
   dot: { position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: 7, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.paper },
@@ -151,6 +145,6 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: typeSize.caption, lineHeight: 12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   spacer: { flex: 1 },
-  leftTitle: { flex: 1, marginLeft: space.xs },
-  centerTitle: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: 96 },
+  leftTitle: { flex: 1, minWidth: 0, marginHorizontal: space.sm },
+  centerTitle: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: 60 },
 })

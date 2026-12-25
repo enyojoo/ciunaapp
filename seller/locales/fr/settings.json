@@ -15,6 +15,7 @@
   "profile.phone": "Téléphone",
   "profile.website": "Site web",
   "profile.currency": "Devise par défaut",
+  "profile.languages.hint": "Affichées sur votre page. Vous rédigez aussi vos annonces dans ces langues.",
   "profile.communities": "Communautés que vous servez",
   "profile.communities.hint": "Les clients peuvent filtrer Food et Mart par communauté. Choisissez-en jusqu'à {max}.",
   "profile.communities.count": "{n} sur {max} sélectionnées",

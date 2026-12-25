@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { countryNameOf } from "@/lib/language-name"
 import { flagCountryForCurrency } from "@/lib/currency-flag-country"
 import { Icon } from "@/components/ui/icon"
 import { accountFieldLabel, accountFieldPlaceholder } from "@/lib/account-field-i18n"
@@ -52,11 +53,7 @@ export function RecipientFormFields({
   /** The country the money goes to, named in the app language; the currency follows from it. */
   const countryName = (code: string) => {
     const c = flagCountryForCurrency(code)
-    try {
-      return (c && new Intl.DisplayNames([i18n.language || "en"], { type: "region" }).of(c)) || code
-    } catch {
-      return code
-    }
+    return c ? countryNameOf(c, i18n.language || "en") : code
   }
 
   const mobileCurrencies = useMobileMoneyCurrencies()

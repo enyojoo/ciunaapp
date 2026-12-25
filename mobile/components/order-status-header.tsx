@@ -33,7 +33,7 @@ const TONE: Record<string, { bg: string; fg: string; Icon: typeof Package }> = {
 }
 
 /** One icon, one status badge and a plain sentence: where this order is right now. */
-export function OrderStatusHeader({ order, reason, onChat }: { order: OrderLike; /** Why it was cancelled, when known. */ reason?: string; /** The hero's one action: open the chat with the seller. */ onChat?: () => void }) {
+export function OrderStatusHeader({ order, reason }: { order: OrderLike; /** Why it was cancelled, when known. */ reason?: string }) {
   const { t } = useTranslation("app")
   // An unpaid order whose payment window closed stays `awaiting_payment` on fulfilment; show it as expired so the
   // header and the payment line below never disagree.
@@ -55,7 +55,6 @@ export function OrderStatusHeader({ order, reason, onChat }: { order: OrderLike;
       eyebrow={t(`marketplace.${state}`, { defaultValue: state })}
       title={t(`marketplace.statusLine.${state}`, { defaultValue: "" })}
       sub={reason}
-      action={onChat ? { label: t("chat.messageSeller", { defaultValue: "Message seller" }), onPress: onChat } : undefined}
     />
   )
 }

@@ -3,6 +3,7 @@
  * validated, audited with the old and new value, and, when the maker-checker setting is on, held until a second
  * person with the same permission approves it. The setting is off unless a super admin switches it on.
  */
+import { bankSendRange } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
 import { MerchantError, assert, check } from "@/lib/merchant/errors"
 import { audit } from "@/lib/merchant/audit"
@@ -349,6 +350,9 @@ export const OPERATIONS = {
       assert(daily == null || (Number.isFinite(daily) && daily > 0 && daily <= monthly), "LIMIT_AMOUNT_INVALID")
       assert(min == null || (Number.isFinite(min) && min >= 0), "LIMIT_AMOUNT_INVALID")
       assert(max == null || (Number.isFinite(max) && max > 0 && (min == null || max >= min)), "LIMIT_AMOUNT_INVALID")
+      const bank = bankSendRange(currency)
+      const inBank = (v: number | null) => v == null || ((bank.min == null || v >= bank.min) && (bank.max == null || v <= bank.max))
+      assert(inBank(min) && inBank(max), "LIMIT_OUTSIDE_BANK")
       const row = { level, currency, monthly_amount: monthly, daily_amount: daily, min_per_transfer: min, max_per_transfer: max }
       return { payload: { level, row }, summary: `Send limit level ${level}: ${monthly} ${currency} a month${daily ? `, ${daily} a day` : ""}` }
     },

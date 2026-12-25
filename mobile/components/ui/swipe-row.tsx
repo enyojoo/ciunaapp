@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react"
-import { Platform, StyleSheet, View } from "react-native"
+import { useRef, useState, type ReactNode } from "react"
+import { PanResponder, Platform, StyleSheet, View } from "react-native"
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable"
 import { AppText } from "@/components/ui/app-text"
 import { Icon, type IconName } from "@/components/ui/icon"
@@ -20,6 +20,8 @@ export type SwipeAction = {
  */
 export function SwipeRow({ children, actions, rounded = 0 }: { children: ReactNode; actions: SwipeAction[]; /** Corner radius of the row, so the revealed actions match its right edge. */ rounded?: number }) {
   const ref = useRef<SwipeableMethods>(null)
+  // A sideways drag takes the touch away from the row, or letting go would also count as a tap and open it.
+  const [dragGuard] = useState(() => PanResponder.create({ onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy) }))
   if (actions.length === 0) return <>{children}</>
   // No swipe on web (the revealed actions would sit open beside the row): the actions become small buttons at the end of the row.
   if (Platform.OS === "web") {
@@ -66,13 +68,15 @@ export function SwipeRow({ children, actions, rounded = 0 }: { children: ReactNo
       )}
     >
       {/* A plain View child: gesture-handler is hoisted and types `children` with the root's React 18 ReactNode. */}
-      <View>{children}</View>
+      {/* Solid: the actions are always drawn underneath, so a see-through row would show them at rest. */}
+      <View style={styles.front} {...dragGuard.panHandlers}>{children}</View>
     </ReanimatedSwipeable>
   )
 }
 
 const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
+  front: { backgroundColor: colors.surface },
   webRow: { flexDirection: "row", alignItems: "center" },
   webBody: { flex: 1, minWidth: 0 },
   webAction: { width: 36, height: 44, alignItems: "center", justifyContent: "center" },

@@ -3,6 +3,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Banner, Button, Chip, ConfirmDialog, Field, Input, LanguageTabs, PageHeader, Select, StatusBadge, Tabs, Textarea, useToast } from "@ciuna/ui-web"
 import { FlagSelect, useCurrencyOptions } from "@/components/flag-select"
+import { ImageUpload } from "@/components/image-upload"
 import { BackButton, BoxedInput, FieldLabel, Group, StickyBar } from "@/components/flow/parts"
 import { api } from "@/lib/api"
 import { invalidate } from "@/lib/query"
@@ -15,6 +16,7 @@ import { UnitInput } from "./unit-input"
 interface FormState {
   title: string
   short: string
+  image: string | null
   pricing: "hourly" | "fixed"
   amount: string
   currency: string
@@ -34,6 +36,7 @@ function initial(s: ExpertService | null, defaultCurrency: string): FormState {
   return {
     title: s?.title ?? "",
     short: s?.short_description ?? "",
+    image: s?.image_url ?? null,
     pricing,
     amount: s ? String((pricing === "fixed" ? s.fixed_amount : s.hourly_rate) ?? "") : "",
     currency: (s ? (pricing === "fixed" ? s.fixed_currency : s.hourly_currency) : null) ?? defaultCurrency,
@@ -116,6 +119,7 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
     return {
       title: f.title.trim(),
       short_description: f.short.trim() || null,
+      image_url: f.image,
       pricing_type: f.pricing,
       ...(f.pricing === "hourly" ? { hourly_rate: amountNum, hourly_currency: f.currency } : { fixed_amount: amountNum, fixed_currency: f.currency }),
       default_duration_minutes: f.duration,
@@ -183,7 +187,7 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
   // Review state from the last save (a save of new content puts the service back to pending).
   const [{ review, note }, setReview] = React.useState({ review: service?.review_status ?? null, note: service?.review_note ?? null })
   // Mirrors serviceContentChanged in the API.
-  const contentOf = (x: FormState) => JSON.stringify([x.title.trim(), x.short.trim(), x.instructions.trim(), x.pricing, x.fulfillment, x.duration, Object.entries(x.translations).filter(([, v]) => v.title.trim() || v.short_description.trim())])
+  const contentOf = (x: FormState) => JSON.stringify([x.title.trim(), x.short.trim(), x.image, x.instructions.trim(), x.pricing, x.fulfillment, x.duration, Object.entries(x.translations).filter(([, v]) => v.title.trim() || v.short_description.trim())])
   const willReview = review === "approved" && contentOf(f) !== contentOf(startRef.current)
 
   const actions = (
@@ -212,6 +216,14 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
           <Banner tone="destructive" title={t("expert.form.rejected")}>{note ? t("catalog.review.rejected", { note }) : null}</Banner>
         ) : review === "pending" ? <Banner tone="warning" title={t("expert.form.review")} /> : null}
 
+        <section aria-label={t("expert.form.photo")} className="flex items-center gap-4">
+          <ImageUpload compact className="w-36 shrink-0" value={f.image} onChange={(u) => set("image", u)} folder="services" label={t(f.image ? "image.replace" : "expert.form.photo.add")} />
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-ink">{t("expert.form.photo")}</p>
+            <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t("expert.form.photo.hint")}</p>
+          </div>
+        </section>
+
         <LanguageTabs languages={languages} defaultLanguage={defaultLang} active={lang} onChange={setLang} filled={filled} />
         <Field key={`t-${lang}`} label={t("expert.form.title")} required={lang === defaultLang} error={lang === defaultLang ? show("title") : null}>
           <Input value={tr(lang).title} onChange={(e) => setTr(lang, { title: e.target.value })} maxLength={200} placeholder={t("expert.form.title.ph")} />
@@ -226,7 +238,7 @@ export function ServiceForm({ service, embedded, onDirtyChange, onSaved }: { ser
             <BoxedInput prefix={symbol} inputMode="decimal" value={f.amount} onChange={(e) => set("amount", e.target.value)} />
           </Field>
           <Field label={t("expert.form.currency")}>
-            <FlagSelect title={t("expert.form.currency")} value={f.currency} onChange={(v) => set("currency", v)} options={currencyOpts} />
+            <FlagSelect short title={t("expert.form.currency")} value={f.currency} onChange={(v) => set("currency", v)} options={currencyOpts} />
           </Field>
         </div>
         <p className="text-[13px] font-medium leading-[18px] text-ink-2">{t("expert.form.quote.note")}</p>

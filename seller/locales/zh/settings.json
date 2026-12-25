@@ -15,6 +15,7 @@
   "profile.phone": "电话",
   "profile.website": "网站",
   "profile.currency": "默认币种",
+  "profile.languages.hint": "会显示在您的页面上。您也用这些语言填写商品和服务信息。",
   "profile.communities": "你服务的社群",
   "profile.communities.hint": "顾客可以按社群筛选美食和 Mart。最多选择 {max} 个。",
   "profile.communities.count": "已选 {n}/{max}",

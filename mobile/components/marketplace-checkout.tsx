@@ -39,7 +39,10 @@ import { PickupCodeCard } from "@/components/pickup-code-card"
 import { DeliveryRequestForm } from "@/components/delivery-request-form"
 import { DeliveryRequestCard } from "@/components/delivery-request-card"
 import { pickupSlotLine, pickupWhen } from "@/lib/pickup-when"
+import { BookingCard } from "@/components/booking-card"
 import { StepBar } from "@/components/step-bar"
+import { sessionWhen } from "@/lib/session-time"
+import type { ExpertCatalogService } from "@/lib/types"
 import { OrderPlaceCard, OrderStatusHeader } from "@/components/order-status-header"
 import { BookingSessionCard } from "@/components/booking-session-card"
 import { SellerChatCard, StickyMessageSeller } from "@/components/seller-chat-card"
@@ -85,15 +88,10 @@ function isOpenPay(order: MarketplaceOrder) {
   return order.nextAction === "pay" || order.nextAction === "checking"
 }
 
+/** In the buyer's own time, as they picked it. */
 function formatSlot(slot: { start: string; end?: string; timezone?: string }, locale: string): string {
-  try {
-    const tz = slot.timezone ? { timeZone: slot.timezone } : {}
-    const start = new Date(slot.start).toLocaleString(locale, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...tz })
-    const end = slot.end ? new Date(slot.end).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", ...tz }) : ""
-    return [end ? start + " – " + end : start, slot.timezone ? "(" + slot.timezone + ")" : ""].filter(Boolean).join(" ")
-  } catch {
-    return ""
-  }
+  const when = sessionWhen(slot, locale)
+  return when ? `${when.day}, ${when.time}` : ""
 }
 
 function SummaryCard({
@@ -140,7 +138,7 @@ function SummaryCard({
   const row = (key: string, title: string, value: string, subtitle?: string) => <ListRow key={key} title={title} subtitle={subtitle} value={value} chevron={false} />
   return (
     <ListGroup title={t("detail.summary", { defaultValue: "Summary" })}>
-      {slotText ? row("slot", title, slotText) : null}
+      {slotText ? row("slot", label("request.when", "When"), slotText) : null}
       {collapse && lines.length > 1 ? (
         <ListRow
           title={t("marketplace.itemsCount", { count: lines.reduce((n, l) => n + l.quantity, 0), defaultValue: "{{count}} items" })}
@@ -184,6 +182,7 @@ export function MarketplaceCheckout({
   customAmount = false,
   seed,
   onSlotUnavailable,
+  service,
   vendorSlug,
   lineSlug,
   onCartGone,
@@ -192,6 +191,8 @@ export function MarketplaceCheckout({
   customAmount?: boolean
   /** The store's slug: the pickup-slots endpoint is addressed by it (the quote does not carry it). */
   vendorSlug?: string
+  /** Booking: the service, for the booking card. */
+  service?: ExpertCatalogService | null
   /** Booking: the chosen time was taken by someone else; the caller returns to the time picker. */
   onSlotUnavailable?: () => void
   /** Food or Mart: where "back to the store" goes when the cart was already ordered. */
@@ -308,6 +309,8 @@ export function MarketplaceCheckout({
   const title = snap?.title || q?.title || seed?.title || ""
   // An empty array is truthy, so pick the first source that actually has lines.
   const lines = (snap?.lines?.length ? snap.lines : q?.lines?.length ? q.lines : seed?.lines) || []
+  const timed = snap?.slotStart ? snap : q
+  const slotTime = timed?.slotStart ? { start: timed.slotStart, end: timed.slotEnd, timezone: timed.timezone } : undefined
   const destHeading =
     fulfillmentMode === "delivery" || fulfillmentMode === "delivery_request"
       ? label("deliveryDetails", "Delivery details")
@@ -532,7 +535,28 @@ export function MarketplaceCheckout({
   }
 
 
-  const summaryEl = totals ? (
+  /** A booking says what, when, where and how much on one card. Price lines show only when they add up to something else. */
+  const online = fulfillmentMode !== "in_person_appointment"
+  const bookingEl = totals && source.kind === "expert" ? (
+    <BookingCard
+      service={service}
+      title={title}
+      slot={slotTime}
+      meet={fulfillmentMode && (inReview || modes.length <= 1) ? { online, title: t(`marketplace.${fulfillmentMode}`, { defaultValue: online ? "Online appointment" : "In-person appointment" }), note: modeHint(fulfillmentMode) } : undefined}
+      rows={
+        totals.corridorFee || totals.marketplaceFee > 0 || totals.productCurrency !== totals.payCurrency
+          ? [
+              { label: label("subtotal", "Subtotal"), value: formatMoney(lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0), totals.productCurrency) },
+              ...(totals.marketplaceFee > 0 ? [{ label: label("serviceFee", "Service fee"), value: formatMoney(totals.marketplaceFee, totals.productCurrency) }] : []),
+              ...(totals.corridorFee ? [{ label: label("conversionFee", "Conversion fee"), value: formatMoney(totals.corridorFee, totals.payCurrency) }] : []),
+            ]
+          : []
+      }
+      total={{ label: label("total", "Total to pay"), value: moneyLabel }}
+    />
+  ) : null
+
+  const summaryEl = bookingEl ? bookingEl : totals ? (
     <SummaryCard
       title={title}
       publicId={c.order?.public_id}
@@ -541,7 +565,7 @@ export function MarketplaceCheckout({
       fulfillmentMode={fulfillmentMode}
       paymentState={paying && c.order ? c.order.payment_state : undefined}
       label={label}
-      slot={q?.slotStart ? { start: q.slotStart, end: q.slotEnd, timezone: q.timezone } : undefined}
+      slot={slotTime}
     />
   ) : null
   const detailsBar = !inReview && !restored && !!(q || seed) && !!totals && !doneOrder
@@ -883,15 +907,6 @@ export function MarketplaceCheckout({
           )}
 
 
-          {inReview && q && skipDetails && source.kind === "expert" && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{t(`marketplace.${q.fulfillmentMode}`, { defaultValue: q.fulfillmentMode })}</Text>
-              <View style={styles.sectionCard}>
-                <Text style={styles.infoValue}>{modeHint(q.fulfillmentMode)}</Text>
-              </View>
-            </View>
-          )}
-
           {inReview && (q || seed) && !skipDetails && (
             <View style={styles.section}>
               <View style={styles.recapHead}>
@@ -977,6 +992,7 @@ export function MarketplaceCheckout({
     {detailsBar ? (
       <StickyActionBar hint={continueHint}>
         <Button
+          size="lg"
           label={continueLabel}
           disabled={!detailsReady || c.busy}
           onPress={() => {
@@ -1167,7 +1183,7 @@ export function MarketplaceOrderView({
   const chatClosesRaw = (order as { chat?: { closesAt?: string | null } }).chat?.closesAt
   const chatClosesAt = chatClosesRaw && !Number.isNaN(new Date(chatClosesRaw).getTime()) ? new Date(chatClosesRaw) : null
 
-  /** While the seller is still working on it, Message seller also sits in a bar at the bottom. */
+  /** While the seller is still working on it, Message seller is the page's one action, in the bar at the bottom. */
   const live = order.payment_state === "paid" && ["awaiting_acceptance", "accepted", "in_progress"].includes(order.fulfillment_state)
 
   const pay =
@@ -1196,10 +1212,12 @@ export function MarketplaceOrderView({
     />
   )
   const stickyPay = pay && methods.length > 0 && Platform.OS !== "web" && attempt?.rail === "yookassa" && order.nextAction !== "checking"
+  // The bar owns the space at the bottom of the phone, so the page above it does not add it again.
+  const barShown = Boolean(stickyPay || (live && !chatInline))
 
   return (
     <View style={{ flex: 1 }}>
-    <ScreenScroll keyboard edges={["left", "right", "bottom"]} contentStyle={live || stickyPay ? { ...styles.scroll, paddingBottom: 96 } : styles.scroll}>
+    <ScreenScroll keyboard edges={barShown ? ["left", "right"] : ["left", "right", "bottom"]} contentStyle={barShown ? { ...styles.scroll, paddingBottom: 24 } : styles.scroll}>
       <View style={styles.stack}>
         {order.nextAction === "checking" ? (
           <View style={styles.zoneBanner} accessibilityRole="alert">
@@ -1220,7 +1238,6 @@ export function MarketplaceOrderView({
         ) : null}
         <OrderStatusHeader
           order={order}
-          onChat={live && !chatInline ? () => router.push(`/orders/${order.id}/chat` as never) : undefined}
           reason={
             order.fulfillment_state === "cancelled"
               ? // Only a reason that says something new: "Order cancelled." under "Cancelled" is the same thing again.
@@ -1365,7 +1382,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.row,
     backgroundColor: colors.dangerSurface,
     padding: 14,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   errorText: { fontSize: typeSize.meta, color: colors.danger, fontWeight: "600" },
   timelineCard: { backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },

@@ -1,3 +1,4 @@
+import { sendRange } from "@ciuna/shared"
 import { createServerClient } from "@/lib/supabase"
 import { MerchantError } from "@/lib/merchant/errors"
 import { mskPeriodStarts } from "@/lib/bitbanker/sbp-limits"
@@ -20,6 +21,12 @@ export function limitWindows(now: Date = new Date()) {
 
 const n = (v: unknown) => (v == null ? null : Number(v))
 export const normalizeLimit = (r: any): LimitRow => ({ level: Number(r.level), currency: String(r.currency), monthly_amount: Number(r.monthly_amount), daily_amount: n(r.daily_amount), min_per_transfer: n(r.min_per_transfer), max_per_transfer: n(r.max_per_transfer) })
+
+/** Office's per-transfer limits, kept inside what the bank takes, so the app shows and applies one rule. */
+export function withBankRange(limit: LimitRow): LimitRow {
+  const r = sendRange(limit.currency, { min: limit.min_per_transfer, max: limit.max_per_transfer })
+  return { ...limit, min_per_transfer: r.min, max_per_transfer: r.max }
+}
 
 const left = (cap: number, used: number) => Math.max(0, Math.round((cap - used) * 100) / 100)
 
@@ -57,7 +64,8 @@ export async function loadLimitState(userId: string, now: Date = new Date()) {
     if (tableMissing(error)) return { configured: false as const, level, levels: [], current: null }
     throw new MerchantError("DATABASE_ERROR", 500)
   }
-  const limit = (rows || []).map(normalizeLimit)[0]
+  const row = (rows || []).map(normalizeLimit)[0]
+  const limit = row && withBankRange(row)
   if (!limit) return { configured: false as const, level, levels: [], current: null }
 
   const w = limitWindows(now)

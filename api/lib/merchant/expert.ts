@@ -1,7 +1,7 @@
 import { addDays } from "date-fns"
 import { toDate } from "date-fns-tz"
 import { createServerClient } from "@/lib/supabase"
-import { buildExpertServiceRow } from "@/lib/expert-admin-validation"
+import { servicePhotoPatch, buildExpertServiceRow } from "@/lib/expert-admin-validation"
 import { computeMaterializedSlots, type WeeklyRuleInput } from "@/lib/expert-schedule-materialize"
 import { assert, check, MerchantError } from "./errors"
 import type { MerchantRow } from "./auth"
@@ -70,6 +70,9 @@ export function buildSellerService(body: Record<string, any>, profileId: string,
   const { row, error } = buildExpertServiceRow(merged)
   if (error) throw new MerchantError("SERVICE_INVALID", 400, { message: error })
   const out: Record<string, any> = { ...row, expert_profile_id: profileId }
+  const photo = servicePhotoPatch(body, existing)
+  assert(!photo.error, "URL_INVALID", 400)
+  Object.assign(out, photo.patch)
   out.translations = body.translations !== undefined ? sanitizeTranslations(body.translations) : existing?.translations ?? {}
   return out
 }

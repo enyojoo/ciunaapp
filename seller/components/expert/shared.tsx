@@ -12,6 +12,7 @@ export interface ExpertService {
   id: string
   title: string
   short_description: string | null
+  image_url?: string | null
   pricing_type: "hourly" | "fixed" | "quote"
   hourly_rate: number | null
   hourly_currency: string | null

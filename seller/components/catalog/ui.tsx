@@ -32,10 +32,10 @@ export function AmountRange({ p }: { p: Pick<Product, "funded_min" | "funded_max
 }
 
 /** Square product image on a quiet tile; the box icon when there is no photo. */
-export function Thumb({ src, className, iconClass = "size-5" }: { src: string | null | undefined; className?: string; iconClass?: string }) {
+export function Thumb({ src, className, iconClass = "size-5", icon: Glyph = Package }: { src: string | null | undefined; className?: string; iconClass?: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
     <div className={cn("shrink-0 overflow-hidden rounded-[12px] bg-plate-quiet", className)}>
-      {src ? <img src={src} alt="" className="aspect-square size-full object-cover" /> : <div className="flex aspect-square size-full items-center justify-center text-ink-2"><Package className={iconClass} aria-hidden /></div>}
+      {src ? <img src={src} alt="" className="aspect-square size-full object-cover" /> : <div className="flex aspect-square size-full items-center justify-center text-ink-2"><Glyph className={iconClass} aria-hidden /></div>}
     </div>
   )
 }

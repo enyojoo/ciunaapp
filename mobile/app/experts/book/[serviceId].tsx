@@ -1,9 +1,13 @@
 import { useState } from "react"
 import { NARROW_COLUMN } from "@/lib/layout-metrics"
-import { StyleSheet, Text, View } from "react-native"
-import { useLocalSearchParams } from "expo-router"
+import { StyleSheet, View } from "react-native"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useExpertSlots } from "@/lib/use-expert-slots"
+import { BookingCard } from "@/components/booking-card"
+import { expertBookPath } from "@/components/expert-catalog"
+import { SectionHeader } from "@/components/ui/section-header"
+import { useAuth } from "@/lib/auth-context"
 import { ScreenScroll } from "@/components/screen"
 import { HubTopBar } from "@/components/hub-top-bar"
 import { SlotPicker } from "@/components/slot-picker"
@@ -13,11 +17,8 @@ import { StepBar } from "@/components/step-bar"
 import { MarketplaceCheckout } from "@/components/marketplace-checkout"
 import { Button } from "@/components/ui/button"
 import { StickyActionBar } from "@/components/ui/sticky-action-bar"
-import { ListGroup, ListRow } from "@/components/ui/list-row"
-import { formatCardPrice } from "@/lib/money"
 import type { ExpertSlot } from "@/lib/types"
 import { useExpertCatalogService } from "@/lib/use-expert-catalog-services"
-import { colors, type as typeSize } from "@/lib/theme"
 
 function ExpertBookBody() {
   const { serviceId } = useLocalSearchParams<{ serviceId: string; slot?: string }>(),
@@ -27,11 +28,16 @@ function ExpertBookBody() {
     [chosen, setChosen] = useState<ExpertSlot | null>(null),
     svc = useExpertCatalogService(serviceId).data,
     { showError } = useToast(),
+    { profile } = useAuth(),
+    router = useRouter(),
     { t, i18n } = useTranslation("app")
+  // Checkout opens as its own screen, so Back (button, swipe or browser) returns to the times.
+  const openCheckout = (id: string) => router.push(`${expertBookPath(serviceId)}?slot=${encodeURIComponent(id)}` as never)
   if (slotId) {
     return (
       <MarketplaceCheckout
         source={{ kind: "expert", expertServiceSlotId: slotId }}
+        service={svc}
         onSlotUnavailable={() => {
           setSlotId("")
           void revalidate()
@@ -42,41 +48,36 @@ function ExpertBookBody() {
   }
   if (error && !data) {
     return (
-      <ScreenScroll contentStyle={NARROW_COLUMN}>
+      <ScreenScroll edges={["left", "right"]} contentStyle={NARROW_COLUMN}>
         <LoadError onRetry={() => void revalidate()} />
       </ScreenScroll>
     )
   }
-  const price =
-    svc?.pricing_type === "fixed" && svc.fixed_amount != null
-      ? formatCardPrice(svc.fixed_amount, svc.fixed_currency)
-      : svc?.pricing_type === "hourly" && svc.hourly_rate != null
-        ? formatCardPrice(svc.hourly_rate, svc.hourly_currency) + t("experts.card.perHour", { defaultValue: "/hr" })
-        : ""
-  const minutes = Number(svc?.default_duration_minutes) || 0
-  const meta = [minutes > 0 ? t("experts.card.minutes", { count: minutes, defaultValue: "{{count}} min" }) : "", svc?.fulfillment_type === "in_person" ? t("experts.profile.fulfillmentInPerson", { defaultValue: "In person" }) : svc?.fulfillment_type === "both" ? t("experts.profile.fulfillmentBoth", { defaultValue: "Online or in person" }) : t("experts.profile.fulfillmentOnline", { defaultValue: "Online" })].filter(Boolean).join(" · ")
   const when = chosen
     ? new Date(chosen.slot_start).toLocaleString(i18n.language, { weekday: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : ""
+  // The same steps checkout will show: Details only when there is something to ask, so the bar never promises a step
+  // that is then skipped.
+  const asksDetails = svc?.fulfillment_type === "both" || !(profile?.first_name || profile?.last_name) || !profile?.phone
+  const steps = [
+    t("marketplace.progressTime", { defaultValue: "Time" }),
+    ...(asksDetails ? [t("marketplace.progressDetails", { defaultValue: "Details" })] : []),
+    t("marketplace.progressReview", { defaultValue: "Review" }),
+  ]
   return (
     <View style={{ flex: 1 }}>
-      <ScreenScroll contentStyle={{ ...NARROW_COLUMN, paddingBottom: 112 }}>
-        <StepBar steps={[t("marketplace.progressTime", { defaultValue: "Time" }), t("marketplace.progressDetails", { defaultValue: "Details" }), t("marketplace.progressReview", { defaultValue: "Review" })]} active={0} />
-        <SlotPicker slots={data?.slots || []} loading={loading && !data} onConfirm={setSlotId} onChosen={setChosen} hideConfirm expertZone={data?.expertTimeZone} />
-        {svc ? (
-          <View style={styles.summary}>
-            <ListGroup>
-              <ListRow title={svc.title} subtitle={meta} value={price} chevron={false} />
-            </ListGroup>
-          </View>
-        ) : null}
+      <ScreenScroll edges={["left", "right"]} contentStyle={{ ...NARROW_COLUMN, paddingBottom: 112 }}>
+        <StepBar steps={steps} active={0} />
+        {svc ? <BookingCard service={svc} /> : null}
+        <SectionHeader title={t("experts.service.pickTime", { defaultValue: "Pick a time" })} style={styles.sectionHead} />
+        <SlotPicker slots={data?.slots || []} loading={loading && !data} onConfirm={openCheckout} onChosen={setChosen} hideConfirm expertZone={data?.expertTimeZone} />
       </ScreenScroll>
       <StickyActionBar hint={chosen ? null : t("experts.slots.pickTimeHint", { defaultValue: "Pick a time to continue" })}>
         <Button
           size="lg"
           label={chosen ? t("experts.slots.continueAt", { when, defaultValue: "Continue · {{when}}" }) : t("experts.slots.pickTime", { defaultValue: "Choose a time" })}
           disabled={!chosen}
-          onPress={() => chosen && setSlotId(chosen.id)}
+          onPress={() => chosen && openCheckout(chosen.id)}
         />
       </StickyActionBar>
     </View>
@@ -95,7 +96,5 @@ export default function ExpertBookScreen() {
 }
 
 const styles = StyleSheet.create({
-  summary: { marginTop: 20 },
-  title: { fontSize: typeSize.title, fontWeight: "700", letterSpacing: -0.3, color: colors.text, marginBottom: 4 },
-  sub: { fontSize: typeSize.body, color: colors.muted, marginBottom: 16 },
+  sectionHead: { marginTop: 24 },
 })

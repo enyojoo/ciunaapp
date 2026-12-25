@@ -97,6 +97,8 @@ export type HubVendor = {
   name_translations?: Record<string, string> | null
   /** What a Food store cooks, in the seller's words. */
   cuisine?: string | null
+  /** Languages the store serves customers in (`merchants.languages`). */
+  languages?: string[]
   id: string
   name: string
   slug: string
@@ -249,6 +251,7 @@ export type ExpertCatalogService = {
   id: string
   title: string
   short_description?: string | null
+  image_url?: string | null
   fulfillment_type?: string | null
   meeting_instructions?: string | null
   pricing_type?: string
@@ -274,6 +277,7 @@ export type ExpertService = {
   id: string
   title: string
   short_description?: string | null
+  image_url?: string | null
   fulfillment_type?: string | null
   pricing_type?: string
   hourly_rate?: number | null

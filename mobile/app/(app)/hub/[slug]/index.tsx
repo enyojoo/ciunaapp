@@ -5,8 +5,10 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
-import { hubServiceLineShellLabels, ruCityLabel } from "@ciuna/shared"
+import { hubServiceLineShellLabels, ruCityLabel, splitForDiscovery } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
+import { MyCommunitiesPrompt } from "@/components/my-communities"
+import { NoStoresHere } from "@/components/no-stores-here"
 import { CatalogProducts } from "@/components/catalog-products"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
@@ -30,7 +32,6 @@ import {
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useLocationCity, useLocationFilter } from "@/lib/location"
 import { useHubCatalog } from "@/lib/use-hub-catalog"
-import { CommunityChips } from "@/components/community-chips"
 import { prefetchRoute } from "@/lib/prefetch-route"
 import { FiltersControl, NO_FILTERS, applyStoreFilters, type CatalogFilters } from "@/components/catalog-filters"
 import { HubCategoryRow, useHubCategoryCounts } from "@/components/hub-categories"
@@ -71,17 +72,26 @@ export default function HubLineCatalog() {
 
   const catalogProducts = useMemo(() => attachVendorsToProducts(products, vendors, line), [products, vendors, line])
   const previewProducts = useMemo(
-    () => (marketplace ? sortHubCatalogProducts(catalogProducts).slice(0, PRODUCTS_PREVIEW) : catalogProducts),
-    [catalogProducts, marketplace],
+    () => (marketplace ? sortHubCatalogProducts(catalogProducts, located.first).slice(0, PRODUCTS_PREVIEW) : catalogProducts),
+    [catalogProducts, marketplace, located.first],
   )
   const previewVendors = vendors.slice(0, STORES_PREVIEW)
   const categoryCounts = useHubCategoryCounts(catalogProducts, line === "mart" ? "mart" : "food")
   const [category, setCategory] = useState("")
   const storesLoading = loading && vendors.length === 0
+  // The shopper's communities get the Stores row; the rest get their own row below. Not while looking at one community or sorting by rating.
+  const today = new Date().toDateString()
+  const rows = useMemo(
+    () => (located.community || filters.sort !== "recommended" ? { main: vendors, discover: [] } : splitForDiscovery(vendors, located.mine, today)),
+    [vendors, located.community, located.mine, filters.sort, today],
+  )
 
   const city = useLocationCity().city
   const { i18n: i18nx } = useTranslation()
   const cityName = city ? ruCityLabel(city, i18nx.language || "en") : ""
+
+  // Stores exist, but none for the chosen city and community.
+  const nothingHere = marketplace && !loading && allVendors.length > 0 && located.vendors.length === 0
 
   const storesGrid = storesLoading ? (
     <CatalogGrid style={styles.storesGrid}>
@@ -112,8 +122,9 @@ export default function HubLineCatalog() {
           <HubCategoryRow line={line as "food" | "mart"} counts={categoryCounts} />
         </View>
       ) : null}
-      {marketplace ? <CommunityChips /> : null}
-      {marketplace ? (
+      {marketplace && !nothingHere ? <MyCommunitiesPrompt line={line as "food" | "mart"} /> : null}
+      {nothingHere ? <NoStoresHere /> : null}
+      {marketplace && !nothingHere ? (
         <View style={styles.filtersRow}>
           <FiltersControl vendors={located.vendors} value={filters} onChange={setFilters} />
         </View>
@@ -143,11 +154,29 @@ export default function HubLineCatalog() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRail} style={styles.storesBleed}>
             {storesLoading
               ? Array.from({ length: 3 }).map((_, i) => <View key={i} style={{ width: 176 }}><StoreGridSkeleton /></View>)
-              : vendors.slice(0, STORES_PREVIEW).map((v) => <StoreGridCard key={v.id} rail vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />)}
+              : rows.main.slice(0, STORES_PREVIEW).map((v) => <StoreGridCard key={v.id} rail vendor={v} onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)} />)}
           </ScrollView>
         </View>
       ) : null}
-      {marketplace ? (
+      {rows.discover.length > 0 ? (
+        <View style={styles.storesBlock}>
+          <View style={styles.storesHead}>
+            <Text style={styles.storesTitle}>{t("hub.discoverCommunities", { defaultValue: "Discover other communities" })}</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storesRail} style={styles.storesBleed}>
+            {rows.discover.map((v) => (
+              <StoreGridCard
+                key={v.id}
+                rail
+                vendor={v}
+                note={(v.communities || []).map((c) => t(`hub.community_${c}`, { defaultValue: c })).join(", ")}
+                onPress={() => router.push(hubMarketplaceVendorPath(line, v.slug) as never)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+      {marketplace && !nothingHere ? (
         <View style={[styles.storesHead, { marginTop: 8 }]}>
           <Text style={styles.storesTitle}>{t("hub.marketplaceProductsHeading", { defaultValue: "Products" })}</Text>
           <Pressable
@@ -163,7 +192,7 @@ export default function HubLineCatalog() {
           </Pressable>
         </View>
       ) : null}
-      {true ? (
+      {!nothingHere ? (
         <CatalogProducts
           products={marketplace ? catalogProducts : previewProducts}
           hideHeading={marketplace}
@@ -171,6 +200,7 @@ export default function HubLineCatalog() {
           category={category}
           onCategoryChange={setCategory}
           hideChips={marketplace}
+          firstStores={located.first}
           showVendor
           onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
           onVendorPress={(p) => {
@@ -204,8 +234,9 @@ export default function HubLineCatalog() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />
         }
+        communityPicker={marketplace ? (line as "food" | "mart") : undefined}
         locationPicker={marketplace}
-                trailingAction={marketplace ? <HubCartHeaderButton lineSlug={line as "food" | "mart"} /> : undefined}
+        trailingAction={marketplace ? <HubCartHeaderButton lineSlug={line as "food" | "mart"} /> : undefined}
       >
         {catalog}
       </HubLinePageShell>

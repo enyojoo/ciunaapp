@@ -1,90 +1,71 @@
-import { useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Icon } from "@/components/ui/icon"
+import { useMemo, useState } from "react"
+import { Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import type { CommunityId } from "@ciuna/shared"
-import { PressableScale } from "@/components/ui/pressable-scale"
+import { COMMUNITY_IDS, type CommunityId } from "@ciuna/shared"
+import { DirectorySearch } from "@/components/directory-filters"
+import { HeaderPill, PickerEmpty, PickerRow, pickerStyles } from "@/components/header-picker"
 import { Sheet } from "@/components/ui/sheet"
-import { useAvailableCommunities, useCommunity } from "@/lib/community"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { useAvailableCommunities, useCommunity, useMyCommunities } from "@/lib/community"
+
+const fold = (v: string) => v.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
 
 /**
- * Header control for Food and Mart: filter stores by the community they serve (Nigerian, Chinese, ...). Shows
- * "Community" until one is chosen, then its name. Only communities that at least one store serves are listed, and the
- * control stays hidden until stores have set any.
+ * Header control for Food and Mart, beside the city: the community the shopper is browsing for (or "Community"). Its
+ * sheet works like the city one: search, All communities, the shopper's own, then those with stores here, then the rest. It is a look for
+ * now: the saved communities do not change.
  */
-export function CommunityPill() {
+export function CommunityPill({ line }: { line: "food" | "mart" }) {
   const { t } = useTranslation("app")
   const { community, setCommunity } = useCommunity()
-  const available = useAvailableCommunities()
+  const available = useAvailableCommunities(line)
+  const { mine } = useMyCommunities()
   const [open, setOpen] = useState(false)
-  if (available.length === 0 && !community) return null
+  const [query, setQuery] = useState("")
 
   const name = (id: CommunityId) => t(`hub.community_${id}`, { defaultValue: id })
-  const choose = (next: CommunityId | null) => {
-    void setCommunity(next)
+  const label = t("hub.communityLabel", { defaultValue: "Community" })
+  const all = t("hub.communityAll", { defaultValue: "All communities" })
+  const close = () => {
     setOpen(false)
+    setQuery("")
   }
-  const options = community && !available.includes(community) ? [community, ...available] : available
+  const choose = (next: CommunityId | null) => {
+    setCommunity(next)
+    close()
+  }
+
+  const q = fold(query)
+  const sections = useMemo(() => {
+    // Found by its name in the app language or in English.
+    if (q) return [{ key: "results", title: "", ids: COMMUNITY_IDS.filter((id) => fold(t(`hub.community_${id}`, { defaultValue: id })).includes(q) || id.replace(/_/g, " ").includes(q)) }]
+    return [
+      { key: "mine", title: t("hub.myCommunities", { defaultValue: "My communities" }), ids: mine },
+      { key: "stores", title: t("hub.locationDelivering", { defaultValue: "Stores available" }), ids: available.filter((id) => !mine.includes(id)) },
+      { key: "more", title: t("hub.communityMore", { defaultValue: "More communities" }), ids: COMMUNITY_IDS.filter((id) => !available.includes(id) && !mine.includes(id)) },
+    ].filter((s) => s.ids.length > 0)
+  }, [q, available, mine, t])
 
   return (
     <>
-      <PressableScale
-        onPress={() => setOpen(true)}
-        haptics
-        scaleTo={0.96}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("hub.communityLabel", { defaultValue: "Community" })}: ${community ? name(community) : t("hub.communityAll", { defaultValue: "All communities" })}`}
-        hitSlop={6}
-        style={styles.pill}
-      >
-        <Icon name="users" size={16} color={colors.text} strokeWidth={2.2} />
-        <Text style={styles.label}>
-          {community ? name(community) : t("hub.communityLabel", { defaultValue: "Community" })}
-        </Text>
-        <Icon name="down" size={14} color={colors.muted} strokeWidth={2.4} />
-      </PressableScale>
-      <Sheet open={open} title={t("hub.communityTitle", { defaultValue: "Choose a community" })} onClose={() => setOpen(false)}>
-        <Text style={styles.hint}>
+      <HeaderPill icon="users" label={community ? name(community) : label} accessibilityLabel={`${label}: ${community ? name(community) : all}`} onPress={() => setOpen(true)} />
+      <Sheet open={open} title={t("hub.communityTitle", { defaultValue: "Choose a community" })} onClose={close} size="tall">
+        <Text style={pickerStyles.hint}>
           {t("hub.communityHint", { defaultValue: "Show stores that serve a community, such as Nigerian or Chinese food and groceries." })}
         </Text>
-        <Row label={t("hub.communityAll", { defaultValue: "All communities" })} selected={!community} onPress={() => choose(null)} />
-        {options.map((id) => (
-          <Row key={id} label={name(id)} selected={community === id} onPress={() => choose(id)} />
+        <DirectorySearch value={query} onChange={setQuery} placeholder={t("hub.communitySearch", { defaultValue: "Search communities" })} />
+        {!q ? <PickerRow label={all} selected={!community} onPress={() => choose(null)} /> : null}
+        {sections.map((sec) => (
+          <View key={sec.key}>
+            {sec.title ? <Text style={pickerStyles.section}>{sec.title}</Text> : null}
+            {sec.ids.map((id) => (
+              <PickerRow key={id} label={name(id)} selected={community === id} onPress={() => choose(id)} />
+            ))}
+          </View>
         ))}
+        {q && sections[0].ids.length === 0 ? (
+          <PickerEmpty title={t("hub.noCommunityTitle", { defaultValue: "No community found" })} clear={t("hub.clearSearch", { defaultValue: "Clear search" })} onClear={() => setQuery("")} />
+        ) : null}
       </Sheet>
     </>
   )
 }
-
-function Row({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} style={styles.row}>
-      <Text style={[styles.rowLabel, selected && styles.rowLabelOn]}>{label}</Text>
-      {selected ? <Icon name="check" size={20} color={colors.primary} strokeWidth={2.4} /> : <View style={styles.checkSpace} />}
-    </Pressable>
-  )
-}
-
-const styles = StyleSheet.create({
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    height: 36,
-    width: 142,
-    flexShrink: 1,
-    paddingHorizontal: 10,
-    marginRight: 6,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  label: { flex: 1, minWidth: 0, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
-  hint: { fontSize: typeSize.meta, lineHeight: 18, color: colors.muted, marginBottom: 8 },
-  row: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowLabel: { fontSize: typeSize.body, color: colors.text },
-  rowLabelOn: { fontWeight: "700" },
-  checkSpace: { width: 20 },
-})

@@ -23,7 +23,7 @@ export default function LegalScreen() {
     />
   )
   return (
-    <ScreenScroll>
+    <ScreenScroll edges={["left", "right"]}>
       <View>
         <ListGroup>
           {row(t("more.termsOfService"), LEGAL_URLS.terms)}

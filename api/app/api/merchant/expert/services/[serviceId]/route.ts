@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { assertServiceOwned, buildSellerService, serviceContentChanged } from "@/lib/merchant/expert"
 import { audit } from "@/lib/merchant/audit"
+import { isMissingServicePhoto } from "@/lib/expert-admin-validation"
 
 export const GET = merchantRoute("catalog", async (_req, { merchant }, params) => ({ service: await assertServiceOwned(merchant.id, params.serviceId, merchant.type) }))
 
@@ -17,6 +18,7 @@ export const PATCH = merchantRoute("catalog", async (req, { user, merchant }, pa
     assert(existing.review_status !== "rejected" || contentChanged, "LISTING_REJECTED", 409)
   }
   const { data, error } = await createServerClient().from("expert_services").update(row).eq("id", existing.id).select("*").single()
+  assert(!isMissingServicePhoto(error), "SERVICE_PHOTO_NOT_READY", 409)
   check(error)
   await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "expert_service.updated", entityType: "expert_service", entityId: existing.id, details: { published: row.is_published, contentChanged } })
   return { service: data }

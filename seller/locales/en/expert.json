@@ -35,6 +35,9 @@
   "expert.form.basics.hint": "Write in the language you serve. Other languages are optional.",
   "expert.form.title": "Service title",
   "expert.form.title.ph": "For example, Career coaching session",
+  "expert.form.photo": "Photo",
+  "expert.form.photo.add": "Add a photo",
+  "expert.form.photo.hint": "Clients see it on your service. Without one, we show a simple picture.",
   "expert.form.short": "Short description",
   "expert.form.lang.hint": "If you leave this empty, customers see the default language.",
   "expert.form.err.title": "Enter a title.",
@@ -267,6 +270,6 @@
   "expert.bookings.col.when": "When",
   "expert.services.full": "Open full page",
   "expert.form.discard.body": "What you changed on this service has not been saved.",
-  "expert.form.review.hint": "Changing the title, description, instructions, format, duration or pricing type sends the service back for review, and it is hidden until approved.",
+  "expert.form.review.hint": "Changing the photo, title, description, instructions, format, duration or pricing type sends the service back for review, and it is hidden until approved.",
   "expert.form.review.will": "Saving will send this service back for review. Customers will not see it until it is approved."
 }

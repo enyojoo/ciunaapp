@@ -20,7 +20,7 @@ export async function getMerchant(id: string): Promise<MerchantRow> {
 /** Create a draft merchant plus its (unpublished) storefront / profile row, and make the user its owner. */
 export async function createMerchant(
   userId: string,
-  input: { type: "store" | "expert"; displayName: string; country: string; operatingCountry?: string; languages?: string[]; line?: string; email?: string },
+  input: { type: "store" | "expert"; displayName: string; country: string; operatingCountry?: string; languages?: string[]; line?: string; email?: string; communities?: unknown },
 ) {
   const type = input.type
   assert(type === "store" || type === "expert", "INVALID_TYPE")
@@ -34,6 +34,7 @@ export async function createMerchant(
   assert(languages.length > 0, "LANGUAGE_INVALID")
   const line = input.line
   if (type === "store") assert(line === "food" || line === "mart", "SERVICE_LINE_REQUIRED")
+  const communities = input.communities === undefined ? [] : parseCommunities(type, input.communities)
 
   const { count } = await db().from("merchant_members").select("merchant_id", { count: "exact", head: true }).eq("user_id", userId).eq("role", "owner")
   assert((count ?? 0) < 5, "MERCHANT_LIMIT_REACHED", 409)
@@ -47,6 +48,7 @@ export async function createMerchant(
       .insert({
         type, slug, display_name: displayName, country, operating_country: operating, languages,
         default_language: languages[0], contact_email: input.email || null, created_by: userId,
+        ...(communities.length ? { communities } : {}),
       })
       .select("*")
       .single()
@@ -65,6 +67,7 @@ export async function createMerchant(
       const { error } = await db().from("hub_vendors").insert({
         service_line_slug: line, name: displayName, slug: withSuffix(base, i), merchant_id: merchant.id,
         is_published: false, is_verified: false,
+        ...(communities.length ? { communities } : {}),
       })
       if (error?.code === "23505") continue
       check(error)
@@ -85,6 +88,13 @@ export async function createMerchant(
 
 const MAX_SERVICE_CITIES = 20
 
+/** Communities a store says it serves: known ids, once each, up to MAX_STORE_COMMUNITIES. Stores only. */
+export function parseCommunities(type: string, v: unknown): string[] {
+  assert(type === "store", "COMMUNITIES_STORES_ONLY")
+  assert(Array.isArray(v) && v.length <= MAX_STORE_COMMUNITIES && v.every(isCommunityId) && new Set(v).size === v.length, "COMMUNITIES_INVALID")
+  return v
+}
+
 export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
   const patch: Record<string, any> = {}
   for (const key of MERCHANT_EDITABLE_FIELDS) {
@@ -96,8 +106,7 @@ export function pickEditable(body: Record<string, any>, merchant: MerchantRow) {
     } else if (key === "default_language") {
       assert((SUPPORTED_LANGUAGES as readonly string[]).includes(v), "LANGUAGE_INVALID")
     } else if (key === "communities") {
-      assert(merchant.type === "store", "COMMUNITIES_STORES_ONLY")
-      assert(Array.isArray(v) && v.length <= MAX_STORE_COMMUNITIES && v.every(isCommunityId) && new Set(v).size === v.length, "COMMUNITIES_INVALID")
+      v = parseCommunities(merchant.type, v)
     } else if (key === "service_cities") {
       assert(Array.isArray(v) && v.length <= MAX_SERVICE_CITIES, "CITIES_INVALID")
       const cleaned = v.map((c: unknown) => String(c ?? "").trim().replace(/\s+/g, " ")).filter(Boolean)
@@ -264,6 +273,8 @@ export async function applicationChecklist(merchant: MerchantRow, answers: Recor
   const cities = merchant.service_cities
   if (merchant.type === "store") items.push({ key: "service_cities", done: cities === undefined || cities.length > 0 })
   else items.push({ key: "service_cities", done: true, optional: true } as any)
+  // Shoppers who choose a community only see stores that serve it, so stores are asked; a store may serve everyone.
+  if (merchant.type === "store") items.push({ key: "communities", done: (merchant.communities ?? []).length > 0, optional: true } as any)
   // A payout account is needed to withdraw, not to be reviewed: shown, but it does not block submitting.
   const payout = await db().from("merchant_payout_methods").select("id", { count: "exact", head: true }).eq("merchant_id", merchant.id)
   items.push({ key: "payout", done: (payout.count ?? 0) > 0, optional: true } as any)

@@ -35,6 +35,9 @@
   "expert.form.basics.hint": "请使用您提供服务的语言填写，其他语言为选填。",
   "expert.form.title": "服务名称",
   "expert.form.title.ph": "例如：职业辅导课程",
+  "expert.form.photo": "照片",
+  "expert.form.photo.add": "添加照片",
+  "expert.form.photo.hint": "客户会在您的服务中看到这张照片。没有照片时显示默认图片。",
   "expert.form.short": "简短描述",
   "expert.form.lang.hint": "留空时，客户将看到默认语言的内容。",
   "expert.form.err.title": "请输入名称。",
@@ -267,6 +270,6 @@
   "expert.bookings.col.when": "时间",
   "expert.services.full": "打开完整页面",
   "expert.form.discard.body": "你对此服务所做的更改尚未保存。",
-  "expert.form.review.hint": "修改名称、描述、说明、形式、时长或计价方式后，服务将重新审核，通过前不对顾客显示。",
+  "expert.form.review.hint": "修改照片、名称、描述、说明、形式、时长或计价方式后，服务将重新审核，通过前不对顾客显示。",
   "expert.form.review.will": "保存后该服务将重新审核，通过前顾客看不到。"
 }

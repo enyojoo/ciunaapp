@@ -21,6 +21,7 @@ import { AuthProvider, useAuth } from "@/lib/auth-context"
 import { PushRegistration } from "@/components/push-registration"
 import { ExternalLinkProvider } from "@/lib/external-link"
 import { installErrorReporting, reportClientError } from "@/lib/error-reporting"
+import { plainHeaderItem } from "@/lib/header-items"
 import { BackButton } from "@/components/ui/back-button"
 import { fontFiles, installOnestEverywhere, onestFor } from "@/lib/fonts"
 import i18n, { hydrateLocale } from "@/lib/i18n"
@@ -122,6 +123,7 @@ export default function RootLayout() {
                         headerTintColor: colors.text,
                         headerBackVisible: false,
                         headerLeft: () => <StackBack />,
+                        unstable_headerLeftItems: plainHeaderItem(<StackBack />),
                         headerTitleStyle: { fontSize: 17, fontWeight: "normal", color: colors.text, fontFamily: onestFor("600") },
                         headerTitleAlign: "center",
                         // Screens that show a header get the native one (system back, swipe, iOS glass). Screens with a
@@ -138,6 +140,7 @@ export default function RootLayout() {
                       <Stack.Screen name="mart" />
                       <Stack.Screen name="experts" />
                       <Stack.Screen name="security" options={{ headerShown: true, title: t("security.title") }} />
+                      <Stack.Screen name="devices" options={{ headerShown: true, title: t("security.signedInTitle") }} />
                       <Stack.Screen name="notifications" options={{ headerShown: true, title: t("notifications.title") }} />
                       <Stack.Screen name="delete-account" options={{ headerShown: true, title: t("deleteAccount.title") }} />
                       <Stack.Screen name="support" options={{ headerShown: true, title: t("support.title") }} />

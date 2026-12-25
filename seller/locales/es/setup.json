@@ -117,6 +117,8 @@
   "setup.item.serve": "Dónde atiende",
   "setup.meta.serve.store": "Ciudades donde los clientes le encuentran",
   "setup.meta.serve.expert": "Dónde se reúne con clientes en persona",
+  "setup.item.communities": "Comunidades que atiendes",
+  "setup.meta.communities": "Para que te encuentren los clientes de esas comunidades",
   "setup.item.payout": "Cuenta de cobro",
   "setup.meta.payout": "Opcional para la revisión. Necesaria para retirar."
 }

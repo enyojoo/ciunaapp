@@ -10,6 +10,7 @@ import { useSeller } from "@/lib/session"
 import { useT } from "@/lib/i18n"
 import { Chip, ExpertOnly, FULFILLMENT_KEYS, useExpertError, useServices, type ExpertService } from "@/components/expert/shared"
 import { formatDuration } from "@/components/expert/logic"
+import { Thumb } from "@/components/catalog/ui"
 import { ServiceForm } from "@/components/expert/service-form"
 import { useRecordSheet } from "@/hooks/use-record-sheet"
 import { useMedia } from "@/hooks/use-media"
@@ -125,12 +126,15 @@ function Services() {
             <ul className="overflow-hidden rounded-[20px] bg-white">
               {services.map((s) => (
                 <li key={s.id} className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:inset-x-4 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-hairline">
-                  <Link href={`/services/${s.id}`} scroll={false} onClick={(e) => { e.preventDefault(); sheet.open(s.id) }} className="min-w-0 flex-1 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <p className="min-w-0 break-words text-base font-semibold leading-[22px] text-ink">{s.title}</p>
-                    <p className="text-[13px] font-medium leading-[18px] text-ink-2">{priceOf(s)}{durationOf(s) ? ` · ${durationOf(s)}` : ""} · {t(FULFILLMENT_KEYS[s.fulfillment_type])}</p>
-                    <p className="text-[13px] font-medium leading-[18px] text-ink-2">{(s.upcoming_slots ?? 0) === 0 ? t("expert.services.slots.none") : t("expert.services.slots", { count: s.upcoming_slots ?? 0 })}</p>
+                  <Link href={`/services/${s.id}`} scroll={false} onClick={(e) => { e.preventDefault(); sheet.open(s.id) }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Thumb src={s.image_url} icon={Briefcase} className="size-12" />
+                    <span className="block min-w-0">
+                    <span className="block min-w-0 break-words text-base font-semibold leading-[22px] text-ink">{s.title}</span>
+                    <span className="block text-[13px] font-medium leading-[18px] text-ink-2">{priceOf(s)}{durationOf(s) ? ` · ${durationOf(s)}` : ""} · {t(FULFILLMENT_KEYS[s.fulfillment_type])}</span>
+                    <span className="block text-[13px] font-medium leading-[18px] text-ink-2">{(s.upcoming_slots ?? 0) === 0 ? t("expert.services.slots.none") : t("expert.services.slots", { count: s.upcoming_slots ?? 0 })}</span>
+                      <span className="mt-1 block">{badgeOf(s)}</span>
+                    </span>
                   </Link>
-                  {badgeOf(s)}
                   {toggleOf(s)}
                 </li>
               ))}
@@ -151,7 +155,7 @@ function Services() {
               <tbody>
                 {services.map((s) => (
                   <TableRow key={s.id} onOpen={() => sheet.open(s.id)}>
-                    <td className={cn(td, "w-full min-w-40")}><RecordLink href={`/services/${s.id}`} onOpen={() => sheet.open(s.id)}>{s.title}</RecordLink></td>
+                    <td className={cn(td, "w-full min-w-40")}><div className="flex items-center gap-3"><Thumb src={s.image_url} icon={Briefcase} className="size-12" /><RecordLink href={`/services/${s.id}`} onOpen={() => sheet.open(s.id)}>{s.title}</RecordLink></div></td>
                     <td className={cn(td, "hidden whitespace-nowrap text-ink-2 lg:table-cell")}>{t(FULFILLMENT_KEYS[s.fulfillment_type])}</td>
                     <td className={cn(td, "whitespace-nowrap text-right tabular-nums")}>{priceOf(s)}</td>
                     <td className={cn(td, "hidden whitespace-nowrap text-ink-2 xl:table-cell")}>{durationOf(s)}</td>

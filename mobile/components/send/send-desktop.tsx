@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next"
 import { Icon } from "@/components/ui/icon"
 import { formatExchangeRateDisplay } from "@ciuna/shared"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatMoney } from "@/lib/money"
+import { SendFeeUnknown, SendQuoteNotice } from "@/components/send/send-quote-notice"
+import type { SendQuotePreviewNotice } from "@/lib/bitbanker-quote-notice"
+import { formatCardPrice, formatMoney } from "@/lib/money"
 import type { SendFlowStep } from "@/components/send/send-step-progress"
 import { colors, radius, shadows, type as typeSize } from "@/lib/theme"
 
@@ -58,6 +60,8 @@ export function SendQuoteAside({
   processingFeeAmount,
   feePending,
   hidden,
+  notice,
+  onRetryQuote,
   limit,
   onSeeLimits,
   locale,
@@ -68,38 +72,39 @@ export function SendQuoteAside({
   quote: { rate: number; receiveAmount: number; totalAmount: number } | null
   processingFeeAmount: number
   feePending?: boolean
-  /** True while the amount cannot be sent (a limit): the quote is hidden and says why. */
+  /** True while the amount cannot be sent (a limit). The rows stay; the fee waits. */
   hidden?: boolean
+  /** Why the fee could not be confirmed. */
+  notice?: SendQuotePreviewNotice | null
+  onRetryQuote?: () => void
   limit: AsideLimit | null
   onSeeLimits: () => void
   locale: string
 }) {
   const { t } = useTranslation("app")
   const show = Boolean(quote) && !hidden
+  const feeKnown = show && !notice
+  const notYet = t("send.notYet", { defaultValue: "Not available yet" })
+  const typed = Number(sendAmount) || 0
   const used = limit ? Math.min(100, Math.round((limit.used / limit.monthly_amount) * 100)) : 0
   return (
     <>
       <View style={styles.plate}>
-        {show && quote ? (
-          <>
-            <Row label={t("send.aside.rate", { defaultValue: "Exchange rate" })} value={`1 ${sendCurrency} = ${formatExchangeRateDisplay(quote.rate)} ${receiveCurrency}`} />
-            <Text style={styles.live}>{t("send.aside.live", { defaultValue: "Live rate" })}</Text>
-            <View style={styles.rule} />
-            <Row label={t("send.aside.sent", { defaultValue: "You send" })} value={formatMoney(Number(sendAmount) || 0, sendCurrency)} />
-            <View style={styles.row}>
-              <Text style={styles.label}>{t("send.aside.fee", { defaultValue: "Processing fee" })}</Text>
-              {feePending ? <Skeleton rounded={7} width={72} height={16} /> : <Text style={styles.value}>{processingFeeAmount > 0 ? formatMoney(processingFeeAmount, sendCurrency) : t("send.free", { defaultValue: "Free" })}</Text>}
-            </View>
-            <Row label={t("send.aside.gets", { defaultValue: "Recipient gets" })} value={formatMoney(quote.receiveAmount, receiveCurrency)} />
-            <View style={styles.rule} />
-            <View style={styles.row}>
-              <Text style={styles.totalLabel}>{t("send.aside.total", { defaultValue: "Total to pay" })}</Text>
-              <Text style={styles.totalValue}>{formatMoney(quote.totalAmount, sendCurrency)}</Text>
-            </View>
-          </>
-        ) : (
-          <Text style={styles.empty}>{t("send.aside.enter", { defaultValue: "Enter an amount within your limit to see the fee and total." })}</Text>
-        )}
+        <Row label={t("send.aside.rate", { defaultValue: "Exchange rate" })} value={quote ? `1 ${sendCurrency} = ${formatExchangeRateDisplay(quote.rate)} ${receiveCurrency}` : notYet} />
+        <Text style={styles.live}>{t("send.aside.live", { defaultValue: "Live rate" })}</Text>
+        <View style={styles.rule} />
+        <Row label={t("send.aside.sent", { defaultValue: "You send" })} value={formatMoney(typed, sendCurrency)} />
+        <View style={styles.row}>
+          <Text style={styles.label}>{t("send.aside.fee", { defaultValue: "Processing fee" })}</Text>
+          {show && feePending && !notice ? <Skeleton rounded={7} width={72} height={16} /> : !feeKnown ? <SendFeeUnknown notice={show ? notice : null} onRetry={onRetryQuote} /> : <Text style={styles.value}>{processingFeeAmount > 0 ? formatMoney(processingFeeAmount, sendCurrency) : t("send.free", { defaultValue: "Free" })}</Text>}
+        </View>
+        <Row label={t("send.aside.gets", { defaultValue: "Recipient gets" })} value={quote ? formatMoney(quote.receiveAmount, receiveCurrency) : notYet} />
+        <View style={styles.rule} />
+        <View style={styles.row}>
+          <Text style={styles.totalLabel}>{t("send.aside.total", { defaultValue: "Total to pay" })}</Text>
+          <Text style={styles.totalValue}>{feeKnown && quote ? formatMoney(quote.totalAmount, sendCurrency) : t("send.totalPlusFee", { amount: formatCardPrice(typed, sendCurrency), defaultValue: "{{amount}} + fee" })}</Text>
+        </View>
+        <SendQuoteNotice notice={show ? notice ?? null : null} />
       </View>
 
       {limit ? (
@@ -156,7 +161,6 @@ const styles = StyleSheet.create({
   rule: { height: 1, backgroundColor: colors.border },
   totalLabel: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
   totalValue: { fontSize: typeSize.headline, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
-  empty: { fontSize: typeSize.body, color: colors.muted, lineHeight: 22 },
   barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.neutralSurface, overflow: "hidden" },
   barFill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
   barFull: { backgroundColor: colors.danger },

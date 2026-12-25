@@ -5,4 +5,6 @@ Services are a table from 768px; a service, and Add, open the editor in the shee
 
 **Layout:** lists of records are a full-width table from 768px and list rows on phones. A row opens the record in a sheet from the right (`Drawer`), the whole screen on phones; the page stays dimmed behind it, and Back, close or Escape returns to the same place.
 
-**Review:** a service shows In review or Rejected (with the reason in the editor). Changing the title, description, instructions, format, duration or pricing type sends an approved service back to review, hidden until approved; the editor says so before saving.
+**Photo:** one optional 4:3 photo at the top of the editor, with a thumbnail in the list. Without one, clients see the standard picture.
+
+**Review:** a service shows In review or Rejected (with the reason in the editor). Changing the photo, title, description, instructions, format, duration or pricing type sends an approved service back to review, hidden until approved; the editor says so before saving.

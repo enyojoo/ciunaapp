@@ -4,6 +4,33 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 
 ## December 25, 2026
 
+- **iPhone app, first full run on the native build:** checkout opens as its own screen instead of a card stacked on the cart; a link or notification opened over the cart is no longer hidden behind it; the cart shows its title and close button; swiping a recipient shows Edit and Delete instead of opening the form; delivery time on store cards moved to the right, clear of the logo, and is no longer repeated under the name; store names stay on one line with the checkmark beside them, on store and product cards, and a closed store just says "Closed" (its page says when it opens); countries and languages show their names instead of codes.
+- **Communities:** chosen from a pill in the Food and Mart header beside the city, with a searchable sheet, instead of a row of chips. New stores are asked which communities they serve when they join, and the setup checklist reminds those that skip it.
+- **Web app on the home screen:** Add to Home Screen gives the Ciuna icon and opens in its own window without browser bars.
+- **Support:** the common questions and the help search are gone. It is now Message us, topics, My requests and how to reach us.
+- **Signed-in devices:** a screen of its own, opened from Security. Each phone or browser shows its name, flag and rough place, last use and its own Sign out, with one button for all the others.
+- **Send without dashes:** when the fee can't be confirmed, its row offers Try again and the total reads "₽1,000 + fee". The limits and fee lines are smaller.
+- **Send messages stay put:** the transfer limits sit in the amount card under They get, fee messages sit inside the Breakdown, and both keep their space so the screen never jumps. Long amounts shrink to fit.
+- **Experts home:** Featured is one sliding row, and the category chips moved into the same Filters sheet Food and Mart use, on All experts and All services too.
+- **Expert page header:** the same as a storefront. A band in the colour of their field runs under a clear bar with Share and favourite, the photo overlaps it, and on scroll the bar turns solid with the expert's name.
+- **Expert page:** one About card says which languages they speak, how you meet and their credentials, each with a label.
+- **Storefront products:** each dish is its own white card instead of a line on the page colour. In a Food menu the + sits at the end of the price line, so nothing covers the dish; on cards it is smaller and white. The category label that sat under the + in Mart is gone, as the chips already say it.
+- **Storefront facts:** one card with the store's own words, the languages it speaks and its minimum order. Pickup place, hours and notes open from one row, so products start higher. Sellers can now change their languages after joining.
+- **Service photos:** an expert can add a photo to each service. It shows on the card, the service page and the booking card, and Office reviews it. Services without one keep the drawn picture.
+- **Storefront header:** once scrolled, the store name starts beside Back on one line and no longer runs under Share.
+- **Booking card:** one card on the time and Review steps. Review shows the time you picked in your own zone; it used to switch to the expert's.
+- **Booking a session:** what you are booking comes first, then the time. The step bar shows only real steps, and Back from Review returns to the times.
+- **Open service:** starts with the same picture as its card, where a product shows its photo.
+- **Service cards:** each expert service has its own Book button, or Ask price when the price is agreed later.
+- **Header buttons on iPhone:** Back and Add show as one button; iOS no longer draws a second circle behind them.
+- **Bottom bars:** every screen uses the one bar with proper space under the button and one button height. On a live order, Message seller is there once, with a chat icon that carries the unread dot.
+- **Send follows Office's limits:** the minimum and maximum set in Office drive the whole amount step, and Office refuses a limit outside what the bank takes.
+- **Order progress:** the last step no longer runs past the card on iPhone and Android.
+- **Product options:** option rows are centred on iPhone and Android.
+- **My communities:** shoppers can say which communities they shop from. Those stores come first, a daily Discover other communities row shows the rest, and nothing is hidden. Kept on the device only.
+- **Product card quantity:** smaller (28px) and always in place: – 2 + stays while the item is in the cart instead of folding into +2.
+- **App icon and launch screen:** the four-circle mark replaces the placeholder on iPhone, Android and the browser tab (`design-system/scripts/build-app-icons.mjs`).
+- **Missing page:** an old or wrong link now shows a designed page with a way home, in all six languages.
 - **Service line icons:** Assistant, Insurance, Experiences, Gift Packs, Move and Home have their own drawn icons, and the four new lines their own tints. Same drawings in the app, Office and BrandAssets, with SVG files.
 - **Verification:** one card, one line and one button per state. The limit card, repeated intro, Refresh button and link expiry are gone, and the page updates by itself while checking.
 - **Office menu:** five groups that open and close, with related pages as tabs. Pages and tabs stay loaded, so switching is instant.

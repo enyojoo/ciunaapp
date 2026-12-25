@@ -1,12 +1,13 @@
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Avatar } from "@/components/avatar"
-import { PrimaryButton } from "@/components/primary-button"
+import { Button } from "@/components/ui/button"
 import { DesignIcon } from "@/components/ui/icon"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
+import { StickyActionBar } from "@/components/ui/sticky-action-bar"
 import { useChatUnread } from "@/lib/order-chat"
-import { colors, radius, type as typeSize } from "@/lib/theme"
+import { colors } from "@/lib/theme"
 
 /** The vendor row (MobileActivity order detail): photo, name, a line under it, a chat icon. A dot shows new messages. */
 export function SellerChatCard({ orderId, sellerName, photoUrl, meta }: { orderId: string; sellerName?: string | null; photoUrl?: string | null; meta?: string | null }) {
@@ -35,44 +36,35 @@ export function SellerChatCard({ orderId, sellerName, photoUrl, meta }: { orderI
   )
 }
 
-/** Bottom bar with the same Message seller action, shown while an order is live. */
+/** The order page's one action while an order is live. The dot on the chat icon means the seller has written. */
 export function StickyMessageSeller({ orderId }: { orderId: string }) {
   const { t } = useTranslation("app")
   const router = useRouter()
   const { unread, unavailable } = useChatUnread(orderId)
   if (unavailable) return null
   return (
-    <View style={styles.sticky}>
-      <View style={styles.stickyInner}>
-        <PrimaryButton
-          label={(unread > 0 ? "● " : "") + t("chat.messageSeller", { defaultValue: "Message seller" })}
-          onPress={() => router.push(`/orders/${orderId}/chat` as never)}
-        />
-      </View>
-    </View>
+    <StickyActionBar>
+      <Button
+        size="lg"
+        leading={
+          <View>
+            <DesignIcon name="chat" size={20} color={colors.onPrimary} />
+            {unread > 0 ? <View style={[styles.dot, styles.dotOnPrimary]} /> : null}
+          </View>
+        }
+        label={t("chat.messageSeller", { defaultValue: "Message seller" })}
+        accessibilityHint={unread > 0 ? t("chat.unreadAria", { defaultValue: "New messages" }) : undefined}
+        onPress={() => router.push(`/orders/${orderId}/chat` as never)}
+      />
+    </StickyActionBar>
   )
 }
 
 const styles = StyleSheet.create({
-  sticky: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  stickyInner: { width: "100%", maxWidth: 672, alignSelf: "center" },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 64,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: 14,
-  },
-  icon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint },
-  photo: { width: 40, height: 40, borderRadius: 20 },
   dot: {
     position: "absolute",
-    top: 2,
-    right: 2,
+    top: -3,
+    right: -4,
     width: 11,
     height: 11,
     borderRadius: 6,
@@ -80,7 +72,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.surface,
   },
-  body: { flex: 1, minWidth: 0 },
-  title: { fontSize: typeSize.body, fontWeight: "700", color: colors.text },
-  hint: { marginTop: 2, fontSize: typeSize.meta, color: colors.muted },
+  dotOnPrimary: { backgroundColor: colors.onPrimary, borderColor: colors.primary },
 })

@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Seules les boutiques peuvent définir des communautés.",
   "errors.EMAIL_INVALID": "Saisissez une adresse e-mail valide.",
   "errors.URL_INVALID": "Utilisez un lien commençant par https://.",
+  "errors.SERVICE_PHOTO_NOT_READY": "Les photos de service ne peuvent pas encore être enregistrées. Retirez la photo pour enregistrer le reste.",
   "errors.PROFILE_FIELDS_NOT_READY": "Les traductions du nom, la cuisine et la vidéo ne peuvent pas encore être enregistrées. Annulez ces changements pour enregistrer le reste.",
   "errors.CURRENCY_INVALID": "Choisissez une devise prise en charge.",
   "errors.MERCHANT_LIMIT_REACHED": "Vous pouvez posséder jusqu'à 5 activités.",

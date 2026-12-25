@@ -117,6 +117,8 @@
   "setup.item.serve": "Where you serve",
   "setup.meta.serve.store": "Service cities shoppers can find you in",
   "setup.meta.serve.expert": "Where you meet clients in person",
+  "setup.item.communities": "Communities you serve",
+  "setup.meta.communities": "So shoppers from those communities find you",
   "setup.item.payout": "Payout account",
   "setup.meta.payout": "Optional for review. Needed to withdraw."
 }

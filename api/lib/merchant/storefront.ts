@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { cleanCommunities } from "@ciuna/shared"
 import { openState, type Schedule } from "./hours"
 
@@ -5,6 +6,13 @@ import { openState, type Schedule } from "./hours"
 function nameTranslations(row: Record<string, any>): Record<string, string> {
   const names = row.translations?.name
   return names && typeof names === "object" ? (names as Record<string, string>) : {}
+}
+
+/** Languages a store serves customers in, set by the seller. Empty for a store without a seller account, or when they can't be read. */
+export async function loadStoreLanguages(db: SupabaseClient, merchantId: unknown): Promise<string[]> {
+  if (!merchantId) return []
+  const { data, error } = await db.from("merchants").select("languages").eq("id", String(merchantId)).maybeSingle()
+  return !error && Array.isArray(data?.languages) ? data.languages.map(String) : []
 }
 
 /** Public storefront fields derived from a hub_vendors row: hours state, minimum order, cover, verification tier. */

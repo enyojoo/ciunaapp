@@ -1,5 +1,6 @@
+import { plainHeaderItem } from "@/lib/header-items"
 import { useMemo, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { Stack, useRouter } from "expo-router"
@@ -10,6 +11,7 @@ import { Avatar } from "@/components/avatar"
 import { FlagIcon } from "@/components/flag-icon"
 import { ListGroup, ListRow } from "@/components/ui/list-row"
 import { SwipeRow } from "@/components/ui/swipe-row"
+import { countryNameOf } from "@/lib/language-name"
 import { flagCountryForCurrency } from "@/lib/currency-flag-country"
 import type { RecipientRow } from "@/lib/types"
 import { EmptyState } from "@/components/empty-state"
@@ -66,25 +68,22 @@ export default function RecipientsScreen() {
       const key = flagCountryForCurrency(r.currency || "") || "_"
       byCountry.set(key, [...(byCountry.get(key) || []), r])
     }
-    const name = (code: string) => {
-      try {
-        return code === "_" ? "" : new Intl.DisplayNames([lang], { type: "region" }).of(code) || code
-      } catch {
-        return code
-      }
-    }
+    const name = (code: string) => (code === "_" ? "" : countryNameOf(code, lang))
     return [...byCountry.entries()].map(([code, list]) => ({ code, name: name(code), list })).sort((x, y) => x.name.localeCompare(y.name, lang))
   }, [filtered, lang])
+
+  const addPill = (
+    <Pressable onPress={() => router.push("/recipients/form")} accessibilityRole="button" style={styles.addPill}>
+      <Text style={styles.addPillText}>{t("recipients.addShort", { defaultValue: "Add" })}</Text>
+    </Pressable>
+  )
 
   return (
     <ScreenScroll edges={["left", "right"]}>
       <Stack.Screen
         options={{
-          headerRight: () => (
-            <Pressable onPress={() => router.push("/recipients/form")} accessibilityRole="button" style={styles.addPill}>
-              <Text style={styles.addPillText}>{t("recipients.addShort", { defaultValue: "Add" })}</Text>
-            </Pressable>
-          ),
+          headerRight: () => addPill,
+          unstable_headerRightItems: plainHeaderItem(addPill),
         }}
       />
 
@@ -162,7 +161,7 @@ export default function RecipientsScreen() {
 
 const styles = StyleSheet.create({
   rowBg: { backgroundColor: colors.surface },
-  addPill: { height: 34, paddingHorizontal: 16, borderRadius: 17, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginRight: 12 },
+  addPill: { height: 34, paddingHorizontal: 16, borderRadius: 17, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginRight: Platform.OS === "ios" ? 0 : 12 },
   addPillText: { fontSize: typeSize.meta, fontWeight: "700", color: colors.onPrimary },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, marginBottom: 6 },
   groupTitle: { fontSize: typeSize.caption, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", color: colors.muted },

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { ServicePhoto, ServicePhotoField } from "@/components/experts/service-photo-field"
 import { EXPERT_MAIN_CATEGORIES, normalizePublicSlug } from "@ciuna/shared"
 import Link from "next/link"
 import { ArrowLeft, CalendarClock, Plus, RefreshCw, Trash2 } from "lucide-react"
@@ -47,6 +48,7 @@ type Service = {
   id: string
   title: string
   short_description: string | null
+  image_url?: string | null
   fulfillment_type?: string
   sort_order: number
   is_published: boolean
@@ -249,6 +251,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
 
     const [title, setTitle] = useState(editingService?.title ?? "")
     const [shortDescription, setShortDescription] = useState(editingService?.short_description ?? "")
+    const [image, setImage] = useState<string | null>(editingService?.image_url ?? null)
     const [fulfillmentType, setFulfillmentType] = useState(editingService?.fulfillment_type ?? "online")
     const [sortOrder, setSortOrder] = useState(String(editingService?.sort_order ?? 0))
     const [pub, setPub] = useState(Boolean(editingService?.is_published))
@@ -266,6 +269,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
         const body: Record<string, unknown> = {
           title: title.trim() || "Service",
           short_description: shortDescription.trim() || null,
+          image_url: image,
           fulfillment_type: fulfillmentType,
           sort_order: Number(sortOrder) || 0,
           is_published: pub,
@@ -287,7 +291,11 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
           method: editingService ? "PATCH" : "POST",
           body: JSON.stringify(body),
         })
-        if (!res.ok) throw new Error("svc save")
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as { error?: string }
+          setSvcError(err.error || t("Could not save the service. Try again."))
+          return
+        }
         setServiceDialog(false)
         await loadServices()
       } catch {
@@ -303,6 +311,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
           <Label htmlFor="sf-title">{t("Title")}</Label>
           <Input id="sf-title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
+        <ServicePhotoField id="sf-photo" value={image} onChange={setImage} />
         <div className="space-y-2">
           <Label htmlFor="sf-desc">{t("Short description")}</Label>
           <Textarea id="sf-desc" value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} rows={2} />
@@ -640,7 +649,7 @@ export function ExpertProfileRecord(props: ExpertProfileRecordProps) {
                     <TableBody>
                       {services.map((s) => (
                         <RecordRow key={s.id} onOpen={() => openEditService(s)}>
-                          <TableCell className="font-medium" title={s.title}>{s.title}</TableCell>
+                          <TableCell className="font-medium" title={s.title}><div className="flex items-center gap-3"><ServicePhoto src={s.image_url} /><span className="min-w-0 break-words">{s.title}</span></div></TableCell>
                           <TableCell className="whitespace-nowrap text-sm capitalize text-muted-foreground">
                             {t(`${(s.fulfillment_type || "online").replace("_", " ")}##fulfillment`)}
                           </TableCell>

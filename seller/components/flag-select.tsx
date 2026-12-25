@@ -30,7 +30,7 @@ export function useCurrencyOptions(codes: readonly string[]): PickOption[] {
  * A form control that looks like a Select, shows the flag and opens a dropdown right under it, with a search box inside.
  * No overlay: the list sits on the page like a native select. It takes the id / aria props that Field passes to its child.
  */
-export function FlagSelect({ value, onChange, options, title, disabled, searchable, placeholder, className, id, ...aria }: { placeholder?: string; value: string; onChange: (v: string) => void; options: PickOption[]; title: string; disabled?: boolean; searchable?: boolean; className?: string; id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) {
+export function FlagSelect({ value, onChange, options, title, disabled, searchable, short, placeholder, className, id, ...aria }: { /** Narrow control: show only the flag and code when closed; the list keeps the names. */ short?: boolean; placeholder?: string; value: string; onChange: (v: string) => void; options: PickOption[]; title: string; disabled?: boolean; searchable?: boolean; className?: string; id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) {
   const { t } = useT()
   const [open, setOpen] = React.useState(false)
   const [q, setQ] = React.useState("")
@@ -53,7 +53,10 @@ export function FlagSelect({ value, onChange, options, title, disabled, searchab
     const below = window.innerHeight - r.bottom - 12
     const above = r.top - 12
     const up = below < 280 && above > below
-    setBox(up ? { left: r.left, width: r.width, bottom: window.innerHeight - r.top + 6, max: Math.min(340, above) } : { left: r.left, width: r.width, top: r.bottom + 6, max: Math.min(340, below) })
+    // A narrow control still opens a list wide enough for the names.
+    const width = Math.min(Math.max(r.width, 260), window.innerWidth - 24)
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - 12 - width))
+    setBox(up ? { left, width, bottom: window.innerHeight - r.top + 6, max: Math.min(340, above) } : { left, width, top: r.bottom + 6, max: Math.min(340, below) })
   }, [])
   const show = () => {
     place()
@@ -88,7 +91,7 @@ export function FlagSelect({ value, onChange, options, title, disabled, searchab
     <div ref={root} className="relative" onKeyDown={open ? key : undefined}>
       <button type="button" id={id} disabled={disabled} onClick={() => (open ? close() : show())} aria-haspopup="listbox" aria-expanded={open} {...aria} className={cn("flex h-12 w-full items-center gap-2 rounded-[14px] border border-input-edge bg-white px-3.5 text-left text-base text-ink outline-none transition-shadow focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary-tint disabled:cursor-not-allowed disabled:bg-neutral-surface aria-[invalid=true]:border-destructive-text", open && "border-primary ring-[3px] ring-primary-tint", className)}>
         {cur?.flag !== undefined ? <Flag code={cur.flag ?? ""} size={20} /> : null}
-        <span className={cn("min-w-0 flex-1 break-words", !cur && placeholder && "text-subtle")}>{cur ? cur.label : placeholder ?? value}{cur?.hint ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
+        <span className={cn("min-w-0 flex-1 break-words", !cur && placeholder && "text-subtle")}>{cur ? cur.label : placeholder ?? value}{cur?.hint && !short ? <span className="ml-2 text-ink-2">{cur.hint}</span> : null}</span>
         <Icon name="down" size={16} className={cn("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} />
       </button>
       {open && box ? (

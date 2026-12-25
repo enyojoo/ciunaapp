@@ -15,6 +15,7 @@ var Search = function () { return h('button', { className: 'cn-iconbtn', 'aria-l
 var TabsRU = [['home', 'Главная'], ['activity', 'Активность', 2], ['inbox', 'Сообщения'], ['user', 'Профиль']];
 
 
+var Hero = function (icon) { return D('cn-pad', null, h('div', { style: { position: 'relative', aspectRatio: '16 / 9', borderRadius: 20, overflow: 'hidden' } }, h(C.Media, { line: 'experts', icon: icon, ratio: '16/9', className: 'is-fill', glyph: 110 }))); };
 var Head = function (title, expert) { return D(null, { display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 20px 0' }, h('h1', { style: { fontSize: 22, fontWeight: 700, margin: 0 } }, title), D(null, { display: 'flex', alignItems: 'center', gap: 8 }, h(C.Avatar, { name: expert, size: 28 }), h('span', { style: { fontSize: 15, fontWeight: 500 } }, expert), h(C.Icon, { name: 'check', size: 14 }))); };
 var Price = function (p, meta) { return D(null, { padding: '4px 20px 0' }, h('div', { style: { fontSize: 24, fontWeight: 700 } }, p), h('div', { className: 'cn-row-meta' }, meta)); };
 var H2 = function (t) { return D('cn-sh', null, h('h2', null, t)); };
@@ -24,20 +25,20 @@ var More = function (name) { return h(React.Fragment, null, H2('More from ' + na
 var How = function (title, body) { return Pad(null, h(C.Group, null, h(C.ListRow, { title: title, meta: body, chevron: false }))); };
 
 mount(Row3(
- h(C.Phone, { caption: 'Online, fixed price. Title and expert, the price with the session length, a short description, How it works (the meeting link arrives after payment), then the times on the page, then More from the expert as a sideways row of service cards. The sticky bar names the time and books it.' }, h(C.Header, { back: true, title: '' }),
-  Sc({ gap: 14 }, Head('Residence permit consultation', 'Anna Petrova'), Price('₽2,400', '60 min'), Pad(null, D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, 'A video call to review your documents and plan the steps.')), H2('How it works'), How('Online', 'The meeting link arrives after payment.'), H2('Pick a time'), Days(1), Times(0), More('Anna Petrova')),
+ h(C.Phone, { caption: 'Online, fixed price. The same picture as the service card, then title and expert, the price with the session length, a short description, How it works (the meeting link arrives after payment), then the times on the page, then More from the expert as a sideways row of service cards. The sticky bar names the time and books it.' }, h(C.Header, { back: true, title: '' }),
+  Sc({ gap: 14 }, Hero('shield'), Head('Residence permit consultation', 'Anna Petrova'), Price('₽2,400', '60 min'), Pad(null, D(null, { fontSize: 15, lineHeight: '22px', color: 'var(--ink-2)' }, 'A video call to review your documents and plan the steps.')), H2('How it works'), How('Online', 'The meeting link arrives after payment.'), H2('Pick a time'), Days(1), Times(0), More('Anna Petrova')),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Book · Tue 9, 10:00'))),
  h(C.Phone, { caption: 'In person. How it works says where: the expert\'s city and the meeting instructions, or that the expert shares the place after payment. No address is asked from the buyer.' }, h(C.Header, { back: true, title: '' }),
-  Sc({ gap: 14 }, Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'Meets in Moscow · Ring the bell, second floor.'), H2('Pick a time'), Days(2), Times(1)),
+  Sc({ gap: 14 }, Hero('expert'), Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'Meets in Moscow · Ring the bell, second floor.'), H2('Pick a time'), Days(2), Times(1)),
   h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Book · Wed 10, 11:30'))),
  h(C.Phone, { caption: 'Hourly. The price is per hour and the page says it follows the length of the time chosen. After a time is picked the bar hint shows that time\'s price. A service offering both ways says the buyer chooses online or in person at checkout.' }, h(C.Header, { back: true, title: '' }),
-  Sc({ gap: 14 }, Head('Immigration consultation', 'Anna Petrova'), Price('₽1,500/hr', '60 min · Price follows the length of the time you pick'), H2('How it works'), How('Online or in person', 'You choose online or in person when you check out. Meets in Moscow.'), H2('Pick a time'), Days(1), Times(2)),
+  Sc({ gap: 14 }, Hero('shield'), Head('Immigration consultation', 'Anna Petrova'), Price('₽1,500/hr', '60 min · Price follows the length of the time you pick'), H2('How it works'), How('Online or in person', 'You choose online or in person when you check out. Meets in Moscow.'), H2('Pick a time'), Days(1), Times(2)),
   h(C.StickyBar, { note: '₽1,500 for 60 min' }, h(C.Button, { size: 'lg' }, 'Book · Tue 9, 14:00'))),
  h(C.Phone, { caption: 'No open times: the times area becomes "No open times right now" with Notify me (one push when times appear; it turns into Stop notifying me once on) and the bar stays disabled with no hint.' }, h(C.Header, { back: true, title: '' }),
-  Sc({ gap: 14 }, Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'The expert shares the place after payment.'), H2('Pick a time'), Pad(null, D('cn-note', null, h('b', null, 'No open times right now'), h('span', null, 'Get a notification when this expert opens new times.')), h(C.Button, { size: 'lg' }, 'Notify me')), More('The Lab Cut')),
+  Sc({ gap: 14 }, Hero('expert'), Head('Barbering', 'The Lab Cut'), Price('₽500', '45 min'), H2('How it works'), How('In person', 'The expert shares the place after payment.'), H2('Pick a time'), Pad(null, D('cn-note', null, h('b', null, 'No open times right now'), h('span', null, 'Get a notification when this expert opens new times.')), h(C.Button, { size: 'lg' }, 'Notify me')), More('The Lab Cut')),
   h(C.StickyBar, null, h(C.Button, { size: 'lg', disabled: true }, 'Choose a time'))),
  h(C.Phone, { caption: 'Price on request. No times: a Price row says the expert agrees the price and that it cannot be booked online yet. The bar asks for a quote; the question goes to the expert and the reply comes back in the app.' }, h(C.Header, { back: true, title: '' }),
-  Sc({ gap: 14 }, Head('Wedding styling', 'The Lab Cut'), Price('Price on request', '90 min'), H2('How it works'), How('In person', 'Meets in Moscow.'), H2('Price'), How('Price on request', 'The expert agrees the price with you. This service cannot be booked online yet.')),
+  Sc({ gap: 14 }, Hero('expert'), Head('Wedding styling', 'The Lab Cut'), Price('Price on request', '90 min'), H2('How it works'), How('In person', 'Meets in Moscow.'), H2('Price'), How('Price on request', 'The expert agrees the price with you. This service cannot be booked online yet.')),
   h(C.StickyBar, { note: 'We pass your question to the expert and reply here.' }, h(C.Button, { size: 'lg' }, 'Ask for a quote')))
 ));
 

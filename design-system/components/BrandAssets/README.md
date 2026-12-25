@@ -8,4 +8,4 @@ The brand finish, all derived from the four-circle mark so nothing needs an illu
 - **Uploading your own:** Office may replace an icon with an SVG or PNG: a 96×96 artboard, the glyph in the central 60%, one colour, transparent background. Removing the upload brings the drawn icon back.
 - **Logo rules** are in `assets/Logos/README.md`.
 
-The source files (SVG for icon, splash and illustrations) are exported from this card when the build starts.
+The icon and splash files are drawn by `design-system/scripts/build-app-icons.mjs` (SVG in `design-system/assets/AppIcon/`, PNG in `mobile/assets/images/`). Run it after changing the mark or the brand colour, then rebuild the native apps.

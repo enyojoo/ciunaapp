@@ -117,6 +117,8 @@
   "setup.item.serve": "Où vous servez",
   "setup.meta.serve.store": "Villes où les clients vous trouvent",
   "setup.meta.serve.expert": "Où vous rencontrez des clients en personne",
+  "setup.item.communities": "Communautés que vous servez",
+  "setup.meta.communities": "Pour que les clients de ces communautés vous trouvent",
   "setup.item.payout": "Compte de versement",
   "setup.meta.payout": "Facultatif pour la validation. Requis pour retirer."
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { limitMessage } from "@/lib/limit-message"
+import { limitMessage, limitShortMessage } from "@/lib/limit-message"
 import { checkAmount, limitRange, type CurrentLimit } from "@/lib/limit-check"
 import { authJson } from "@/lib/social-api"
 import { useCachedQuery } from "@/lib/use-cached-query"
@@ -15,16 +15,14 @@ import {
   applySendCurrencyChange,
   ensureValidReceiveCurrency,
   hubServiceLineShellLabels,
-  clampSendAmountForCurrency,
-  defaultSendAmountForCurrency,
+  defaultSendAmount,
   initialSendReceivePair,
-  minSendAmountForCurrency,
   sendAmountForQuotePreview,
   i18nKeyForSendQuoteErrorCode,
 } from "@ciuna/shared"
 import { Icon } from "@/components/ui/icon"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
-import { SEND_DEFAULT_AMOUNT, SendAmountStep } from "@/components/send/send-amount-step"
+import { SendAmountStep } from "@/components/send/send-amount-step"
 import { SendRecipientStep } from "@/components/send/send-recipient-step"
 import { SendStepProgress, type SendFlowStep } from "@/components/send/send-step-progress"
 import { PrimaryButton } from "@/components/primary-button"
@@ -86,7 +84,7 @@ export default function SendScreen() {
   const maintenance = Boolean(flags?.maintenanceMode)
   const params = useLocalSearchParams<{ from?: string; to?: string; amount?: string; recipient?: string }>()
   const [step, setStep] = useState<SendFlowStep>("amount")
-  const [sendAmount, setSendAmount] = useState(SEND_DEFAULT_AMOUNT)
+  const [sendAmount, setSendAmount] = useState("")
   const [sendCurrency, setSendCurrency] = useState("")
   const [receiveCurrency, setReceiveCurrency] = useState("")
   const { data: recipientsData, mutate: mutateRecipients } = useRecipients(user?.id)
@@ -102,6 +100,11 @@ export default function SendScreen() {
   const [lastChanceOpen, setLastChanceOpen] = useState(false)
   const { data: limitState } = useCachedQuery<{ current: CurrentLimit | null }>(user ? `ciuna_limits_${user.id}` : null, () => authJson<{ current: CurrentLimit | null }>("/api/limits"), { ttlMs: 60_000 })
   const prevSendCurrencyRef = useRef("")
+  // The smallest and largest transfer, set in Office. Everything on the amount step follows it.
+  const range = limitRange(limitState?.current, sendCurrency)
+  const startAmount = defaultSendAmount(range)
+  /** The amount Send filled in itself: it follows the limits until the customer types their own. */
+  const filledAmountRef = useRef("")
 
   useEffect(() => {
     if (currencies.length === 0) return
@@ -112,7 +115,7 @@ export default function SendScreen() {
         setSendCurrency(String(params.from))
         setReceiveCurrency(String(params.to))
         if (Number(params.amount) > 0) {
-          setSendAmount(String(clampSendAmountForCurrency(Number(params.amount), String(params.from))))
+          setSendAmount(String(Number(params.amount)))
         }
         if (params.recipient) setRecipientId(String(params.recipient))
         return
@@ -122,7 +125,6 @@ export default function SendScreen() {
         prevSendCurrencyRef.current = pair.sendCurrency
         setSendCurrency(pair.sendCurrency)
         setReceiveCurrency(pair.receiveCurrency)
-        setSendAmount(defaultSendAmountForCurrency(pair.sendCurrency))
       }
       return
     }
@@ -152,7 +154,7 @@ export default function SendScreen() {
 
   const quoteSendAmount = useDebouncedValue(sendAmount, 300)
   const rate = findRate(rates, sendCurrency, receiveCurrency)
-  const quote = quoteSend(sendAmountForQuotePreview(quoteSendAmount, sendCurrency), rate)
+  const quote = quoteSend(sendAmountForQuotePreview(quoteSendAmount, range), rate)
   const selected = recipients.find((r) => r.id === recipientId)
 
   const defaultMethod = sendMethods.find((m) => m.isDefault) || sendMethods[0]
@@ -163,8 +165,7 @@ export default function SendScreen() {
     usesBitbanker || (sendCurrency === "RUB" && sendMethodsLoading)
 
   const sendNum = Number(sendAmount)
-  const minSend = minSendAmountForCurrency(sendCurrency)
-  const meetsMin = minSend == null || (Number.isFinite(sendNum) && sendNum >= minSend)
+  const hasAmount = Number.isFinite(sendNum) && sendNum > 0
 
   const bitbankerQuotePreviewActive = Boolean(
     bitbankerLiveFees && user?.id && sendCurrency && receiveCurrency,
@@ -175,11 +176,13 @@ export default function SendScreen() {
     notice: quoteNotice,
     loading: quotePreviewLoading,
     feesConfirmed,
+    retry: retryQuote,
   } = useBitbankerQuotePreview({
     enabled: bitbankerQuotePreviewActive,
     sendAmount: quoteSendAmount,
     sendCurrency,
     receiveCurrency,
+    range,
   })
 
   const bitbankerGateActive =
@@ -206,17 +209,21 @@ export default function SendScreen() {
   // The same limit rule the server applies, shown under the amount before the last tap.
   const limitIssue = checkAmount(limitState?.current, sendCurrency, Number(sendAmount))
   const limitText = limitIssue ? limitMessage(limitIssue, t, i18n.language) : null
-  const range = limitRange(limitState?.current, sendCurrency)
 
   const canAmount = Boolean(
-    displayQuote && meetsMin && !limitIssue && (!bitbankerLiveFees || feesConfirmed),
+    displayQuote && hasAmount && !limitIssue && (!bitbankerLiveFees || feesConfirmed),
   )
 
   useEffect(() => {
-    if (!sendCurrency || sendCurrency === prevSendCurrencyRef.current) return
+    if (!sendCurrency) return
+    const switched = sendCurrency !== prevSendCurrencyRef.current
     prevSendCurrencyRef.current = sendCurrency
-    setSendAmount(defaultSendAmountForCurrency(sendCurrency))
-  }, [sendCurrency])
+    setSendAmount((typed) => {
+      if (!switched && typed && typed !== filledAmountRef.current) return typed
+      filledAmountRef.current = startAmount
+      return startAmount
+    })
+  }, [sendCurrency, startAmount])
 
   const sendCorridorReady = Boolean(sendCurrency && receiveCurrency && !fxLoading)
 
@@ -448,8 +455,10 @@ export default function SendScreen() {
               quotePreviewLoading={bitbankerLiveFees ? quotePreviewLoading : false}
               bitbankerFeesConfirmed={bitbankerLiveFees ? feesConfirmed : true}
               ratesLoading={fxLoading}
-              limitRange={range && sendCurrency ? { min: range.min != null ? formatCardPrice(range.min, sendCurrency) : null, max: range.max != null ? formatCardPrice(range.max, sendCurrency) : null } : null}
+              range={range}
               limitText={limitText}
+              limitShort={limitIssue ? limitShortMessage(limitIssue, t) : null}
+              onRetryQuote={retryQuote}
               onSeeLimits={() => router.push("/limits" as never)}
               recipient={selected}
               onOpenRecipient={() => setPanelOpen(true)}
@@ -510,6 +519,8 @@ export default function SendScreen() {
             processingFeeAmount={processingFeeAmount}
             feePending={bitbankerLiveFees && !feesConfirmed}
             hidden={Boolean(limitIssue)}
+            notice={bitbankerLiveFees && !quotePreviewLoading ? quoteNotice : null}
+            onRetryQuote={retryQuote}
             limit={limitState?.current && limitState.current.currency === sendCurrency ? limitState.current : null}
             onSeeLimits={() => router.push("/limits" as never)}
             locale={i18n.language}
@@ -559,9 +570,11 @@ export default function SendScreen() {
             quotePreviewLoading={bitbankerLiveFees ? quotePreviewLoading : false}
             bitbankerFeesConfirmed={bitbankerLiveFees ? feesConfirmed : true}
             ratesLoading={fxLoading}
-            limitRange={range && sendCurrency ? { min: range.min != null ? formatCardPrice(range.min, sendCurrency) : null, max: range.max != null ? formatCardPrice(range.max, sendCurrency) : null } : null}
+            range={range}
             hideQuote={desktop}
             limitText={limitText}
+            limitShort={limitIssue ? limitShortMessage(limitIssue, t) : null}
+            onRetryQuote={retryQuote}
             onSeeLimits={() => router.push("/limits" as never)}
             recipient={selected}
             onOpenRecipient={() => setPanelOpen(true)}

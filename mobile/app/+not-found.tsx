@@ -1,16 +1,23 @@
-import { Link, Stack } from "expo-router"
-import { Text, View } from "react-native"
+import { Stack, useRouter } from "expo-router"
+import { useTranslation } from "react-i18next"
+import { EmptyState } from "@/components/empty-state"
+import { ScreenScroll } from "@/components/screen"
 
 export default function NotFoundScreen() {
+  const { t } = useTranslation("app")
+  const router = useRouter()
   return (
     <>
-      <Stack.Screen options={{ title: "Not found", headerShown: true }} />
-      <View className="flex-1 items-center justify-center bg-white p-5">
-        <Text className="text-xl font-bold">This screen doesn't exist.</Text>
-        <Link href="/" className="mt-4 py-3">
-          <Text className="text-primary">Go home</Text>
-        </Link>
-      </View>
+      <Stack.Screen options={{ title: "" }} />
+      <ScreenScroll edges={["left", "right"]}>
+        <EmptyState
+          art="search"
+          title={t("missingPage.title", { defaultValue: "This page isn't here" })}
+          body={t("missingPage.body", { defaultValue: "The link may be old, or the page has moved." })}
+          actionLabel={t("missingPage.home", { defaultValue: "Go to Home" })}
+          onAction={() => router.replace("/")}
+        />
+      </ScreenScroll>
     </>
   )
 }

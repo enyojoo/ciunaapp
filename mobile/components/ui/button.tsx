@@ -56,7 +56,7 @@ export function Button({
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: Boolean(dimmed), busy: Boolean(busy) }}
-      style={[styles.base, { minHeight: HEIGHT[size] }, size === "lg" && styles.lgRadius, fullWidth ? styles.full : styles.hug, neutral ? styles.neutral : BG[variant], dimmed && !neutral && styles.dimmed]}
+      style={[styles.base, { minHeight: HEIGHT[size] }, size === "lg" && styles.lgRadius, size === "sm" && styles.smPad, fullWidth ? styles.full : styles.hug, neutral ? styles.neutral : BG[variant], dimmed && !neutral && styles.dimmed]}
     >
       {busy ? <ActivityIndicator color={fg} /> : null}
       <View style={[styles.content, busy && styles.hidden]}>
@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     paddingHorizontal: space.xl,
   },
+  smPad: { paddingHorizontal: 14 },
   lgRadius: { borderRadius: 16 },
   full: { width: "100%" },
   hug: { alignSelf: "flex-start" },

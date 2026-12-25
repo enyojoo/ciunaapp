@@ -37,6 +37,7 @@ Missing from `env.example` today (add placeholders, no values): `MERCHANT_PAYOUT
 | `INTERNAL_API_SECRET`, `WEBHOOK_SECRET`, `JWT_SECRET` | api | Distinct random values, not reused. |
 | `SUPABASE_SERVICE_ROLE_KEY` | api only | Never in `NEXT_PUBLIC_*`, Seller, Office client bundles, or Expo. Grep the built bundles for the key prefix before release. |
 | `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY` | api | Sandbox keys on staging, live on production. YooKassa does not sign webhooks; the code re-fetches the payment (correct); keep an IP allow-list as defence in depth (**confirm** YooKassa published ranges). |
+| `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` | api | Rough place of signed-in devices that connect through the proxy. The visitor's IP address is sent to MaxMind, so the privacy policy must say so. The free GeoLite licence also asks for a credit; it goes on the website (privacy policy), not in the app. Optional `MAXMIND_HOST=geoip.maxmind.com` for the paid service. |
 | `BITBANKER_*` | api | `BITBANKER_ENVIRONMENT` explicit per environment; `webhooks/bitbanker/*` verify signatures. |
 | `TELEGRAM_*` | api | Register webhook with `secret_token`; webhook route rejects empty secret. |
 | `SES_*`, `AWS_*` | api | SES out of sandbox; SPF, DKIM, DMARC on the sending domain. |

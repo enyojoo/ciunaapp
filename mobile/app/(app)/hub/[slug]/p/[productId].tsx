@@ -263,7 +263,7 @@ export default function HubProductDetailScreen() {
         ) : cartQuantity > 0 ? (
           <View style={styles.actionRow}>
             <View style={styles.stepper}>
-              <Stepper value={cartQuantity} onChange={handleQuantityChange} />
+              <Stepper large value={cartQuantity} onChange={handleQuantityChange} />
             </View>
             <View style={styles.viewCart}>
               <Button size="lg" label={t("hub.cart.viewCart", { defaultValue: "View cart" })} onPress={() => router.push(hubCartPath(line) as never)} />

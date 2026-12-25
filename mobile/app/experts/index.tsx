@@ -3,31 +3,25 @@ import { CatalogGrid } from "@/components/catalog-grid"
 import { useMemo, useState } from "react"
 import { ScrollView, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router"
-import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { hubServiceLineShellLabels } from "@ciuna/shared"
 import { useHubServiceLine } from "@/lib/use-hub-service-line"
 import { EmptyState } from "@/components/empty-state"
-import { ExpertFeaturedChip, ExpertServiceCard } from "@/components/expert-catalog"
-import { useCategoryCounts } from "@/components/expert-categories"
-import { mainCategories, mainCategoryTitle, expertMainCategory, serviceMainCategory, type MainCategoryId } from "@/lib/expert-category"
-import { usePlatformCategories } from "@/lib/platform-lists"
-import { ChipRow } from "@/components/ui/chip"
+import { ExpertFeaturedChip, ExpertFeaturedSkeleton, ExpertServiceCard, ExpertServiceSkeleton } from "@/components/expert-catalog"
+import { ExpertFiltersControl, NO_EXPERT_FILTERS, applyExpertFilters, expertFilterParams, type ExpertFilters } from "@/components/expert-filters"
 import { HubLinePageShell } from "@/components/hub-line-page-shell"
-import { Skeleton } from "@/components/ui"
 import { useExpertCatalogServices } from "@/lib/use-expert-catalog-services"
 import { useExpertProfiles } from "@/lib/use-expert-profiles"
 import { useExpertAreaFilter } from "@/lib/location"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
-import { colors, radius, type as typeSize } from "@/lib/theme"
 
 const FEATURED_PREVIEW = 8
 const SERVICES_PREVIEW = 8
 
 /**
- * Experts home: start from the need ("Documents and visas", "Study and language", …), then meet featured experts.
- * Each need opens a page with its experts and services, so nobody has to guess what an expert does from a name.
+ * Experts home, built like Food and Mart: one Filters button (what you need, how you meet, language, sort), a sliding
+ * row of featured experts, then services.
  */
 export default function ExpertsDirectory() {
   const router = useRouter()
@@ -37,7 +31,6 @@ export default function ExpertsDirectory() {
   const { data: profilesData, loading: loadingProfiles, revalidate: revalidateProfiles } = useExpertProfiles()
   const { data: servicesData, loading: loadingServices, revalidate: revalidateServices } = useExpertCatalogServices()
   const { profiles, services } = useExpertAreaFilter(profilesData || [], servicesData || [])
-  const counts = useCategoryCounts(profiles, services)
 
   const revalidateAll = () => {
     revalidateProfiles()
@@ -46,26 +39,18 @@ export default function ExpertsDirectory() {
   useFocusRevalidate(revalidateAll)
   useRevalidateOnForeground(revalidateAll)
 
-  const featured = useMemo(
-    () =>
-      [...profiles]
-        .sort((a, b) => (b.created_at ? new Date(b.created_at).getTime() : 0) - (a.created_at ? new Date(a.created_at).getTime() : 0))
-        .slice(0, FEATURED_PREVIEW),
+  const newest = useMemo(
+    () => [...profiles].sort((a, b) => (b.created_at ? new Date(b.created_at).getTime() : 0) - (a.created_at ? new Date(a.created_at).getTime() : 0)),
     [profiles],
   )
   const loading = (loadingProfiles && profiles.length === 0) || (loadingServices && services.length === 0)
 
-  const lists = usePlatformCategories()
-  const [cat, setCat] = useState<MainCategoryId | "all">("all")
-  const chips = useMemo(
-    () => [
-      { id: "all" as const, label: t("experts.discover.all", { defaultValue: "All" }) },
-      ...mainCategories().filter((c) => { const n = counts.get(c.id); return n && (n.experts > 0 || n.services > 0) }).map((c) => ({ id: c.id, label: mainCategoryTitle(t, c.id, i18n.language) })),
-    ],
-    [counts, t, i18n.language, lists],
-  )
-  const shownFeatured = cat === "all" ? featured : featured.filter((p) => expertMainCategory(p) === cat)
-  const shownServices = (cat === "all" ? services : services.filter((s) => serviceMainCategory(s) === cat)).slice(0, SERVICES_PREVIEW)
+  const [filters, setFilters] = useState<ExpertFilters>(NO_EXPERT_FILTERS)
+  const shown = useMemo(() => applyExpertFilters(newest, services, filters), [newest, services, filters])
+  const shownFeatured = shown.profiles.slice(0, FEATURED_PREVIEW)
+  const shownServices = shown.services.slice(0, SERVICES_PREVIEW)
+  // "All experts" and "All services" keep what was chosen here.
+  const openList = (pathname: string) => router.push({ pathname, params: expertFilterParams(filters) } as never)
 
   return (
     <HubLinePageShell
@@ -74,33 +59,49 @@ export default function ExpertsDirectory() {
       searchLine="experts"
       locationPicker
     >
-      {/* MobileExperts: need chips, featured people, then services as rows. */}
+      {/* MobileExperts: Filters, one sliding row of featured people, then services. */}
       {loading ? (
-        <View style={styles.block}>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} width="100%" height={84} rounded={radius.card} />
-          ))}
-        </View>
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <ExpertFeaturedSkeleton key={i} />
+            ))}
+          </ScrollView>
+          <CatalogGrid style={styles.grid}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <ExpertServiceSkeleton key={i} />
+            ))}
+          </CatalogGrid>
+        </>
       ) : profiles.length === 0 && services.length === 0 ? (
         <EmptyState glyph="expert" title={t("hub.expertsServicesEmpty", { defaultValue: "No services listed yet." })} />
       ) : (
         <>
-          <View style={styles.bleed}>
-            <ChipRow inset={20} options={chips} value={cat} onChange={setCat} accessibilityLabel={t("experts.discover.needHeading", { defaultValue: "What do you need?" })} />
+          <View style={styles.filters}>
+            <ExpertFiltersControl profiles={newest} services={services} value={filters} onChange={setFilters} count="all" />
           </View>
+          {shownFeatured.length === 0 && shownServices.length === 0 ? (
+            <EmptyState
+              art="search"
+              title={t("hub.noMatch", { defaultValue: "No matches" })}
+              body={t("hub.noMatchBody", { defaultValue: "Try another name or filter." })}
+              actionLabel={t("hub.clearFilters", { defaultValue: "Clear filters" })}
+              onAction={() => setFilters(NO_EXPERT_FILTERS)}
+            />
+          ) : null}
           {shownFeatured.length > 0 ? (
             <View style={styles.block}>
-              <SectionHeader title={t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })} actionLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })} onAction={() => router.push("/experts/browse" as never)} />
-              <CatalogGrid style={styles.grid}>
-                {shownFeatured.slice(0, 4).map((ex) => (
-                  <ExpertFeaturedChip key={ex.id} expert={ex} grid />
+              <SectionHeader title={t("hub.expertsFeaturedHeading", { defaultValue: "Featured" })} actionLabel={t("hub.expertsSeeAll", { defaultValue: "All experts" })} onAction={() => openList("/experts/browse")} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
+                {shownFeatured.map((ex) => (
+                  <ExpertFeaturedChip key={ex.id} expert={ex} />
                 ))}
-              </CatalogGrid>
+              </ScrollView>
             </View>
           ) : null}
           {shownServices.length > 0 ? (
             <View style={styles.block}>
-              <SectionHeader title={t("experts.discover.servicesHeading", { defaultValue: "Services" })} actionLabel={t("experts.discover.allServices", { defaultValue: "All services" })} onAction={() => router.push("/experts/services" as never)} />
+              <SectionHeader title={t("experts.discover.servicesHeading", { defaultValue: "Services" })} actionLabel={t("experts.discover.allServices", { defaultValue: "All services" })} onAction={() => openList("/experts/services")} />
               <CatalogGrid style={styles.grid}>
                 {shownServices.map((s) => (
                   <ExpertServiceCard key={s.id} service={s} />
@@ -116,11 +117,9 @@ export default function ExpertsDirectory() {
 
 const styles = StyleSheet.create({
   block: { marginBottom: 28, gap: 12 },
-  // Rows that run to the screen edge inside the padded page.
-  bleed: { marginHorizontal: -20, marginBottom: 12 },
-  people: { gap: 10 },
-  svcGroup: { borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden" },
-  strip: { gap: 12, paddingHorizontal: 20, paddingVertical: 2 },
+  filters: { marginBottom: 16 },
+  // Runs to the screen edges inside the padded page, like the Stores row in Food and Mart.
+  rail: { marginHorizontal: -20 },
+  railContent: { gap: 12, paddingHorizontal: 20, paddingBottom: 4 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
-  skeletonGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
 })

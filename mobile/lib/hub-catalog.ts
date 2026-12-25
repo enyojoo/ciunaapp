@@ -1,7 +1,11 @@
 import type { HubProduct, HubVendor } from "@/lib/types"
 
-export function sortHubCatalogProducts(list: HubProduct[]): HubProduct[] {
+/** Products of the `first` stores (the shopper's communities) lead, then featured, then the newest. */
+export function sortHubCatalogProducts(list: HubProduct[], first?: ReadonlySet<string>): HubProduct[] {
+  const lead = (p: HubProduct) => (first && p.vendor_id && first.has(p.vendor_id) ? 1 : 0)
   return [...list].sort((a, b) => {
+    const l = lead(b) - lead(a)
+    if (l !== 0) return l
     const fa = a.is_featured ? 1 : 0
     const fb = b.is_featured ? 1 : 0
     if (fb !== fa) return fb - fa

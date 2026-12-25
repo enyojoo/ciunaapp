@@ -1,8 +1,26 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { hubProductImageUrlPaymentQrBucketError } from "@/lib/hub-product-image-url"
+import { isMissingSchemaError } from "@/lib/safe-select"
 
 export type ExpertPricingType = "hourly" | "fixed" | "quote"
 
 export type ExpertFulfillmentType = "online" | "in_person" | "both"
+
+/**
+ * The photo part of a service write, with the same address rules as a product photo. It is empty when the photo is not
+ * sent or has not changed, so a database without the column still saves everything else.
+ */
+export function servicePhotoPatch(body: Record<string, any>, existing: Record<string, any> | null): { patch: { image_url?: string | null }; error?: string } {
+  if (body.image_url === undefined) return { patch: {} }
+  const image = String(body.image_url ?? "").trim() || null
+  if (image === (existing?.image_url ?? null)) return { patch: {} }
+  if (image && !/^https:\/\//.test(image)) return { patch: {}, error: "Photo must be an https link" }
+  const bucket = hubProductImageUrlPaymentQrBucketError(image)
+  return bucket ? { patch: {}, error: bucket } : { patch: { image_url: image } }
+}
+
+/** True when a write failed because service-photos.sql has not run. */
+export const isMissingServicePhoto = (e: { code?: string; message?: string } | null | undefined) => isMissingSchemaError(e) && /image_url/.test(String(e?.message || ""))
 
 export function parseExpertFulfillment(v: unknown): ExpertFulfillmentType {
   const s = String(v ?? "online")

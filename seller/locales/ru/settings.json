@@ -15,6 +15,7 @@
   "profile.phone": "Телефон",
   "profile.website": "Сайт",
   "profile.currency": "Валюта по умолчанию",
+  "profile.languages.hint": "Показываются на вашей странице. На этих языках вы также заполняете свои объявления.",
   "profile.communities": "Сообщества, которым вы служите",
   "profile.communities.hint": "Покупатели могут фильтровать Еду и Mart по сообществу. Выберите не более {max}.",
   "profile.communities.count": "Выбрано {n} из {max}",

@@ -12,6 +12,7 @@ import { SupportStatusBadge, supportErrorText, type SupportStatus } from "@/comp
 import { ApiError, authJson } from "@/lib/social-api"
 import { Image } from "expo-image"
 import { PhotoStrip, useSupportPhotos } from "@/components/support-photos"
+import { useFollowKeyboard } from "@/lib/use-follow-keyboard"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 
 type Message = { id: number; sender_kind: "customer" | "agent" | "system"; body: string; created_at: string; attachments?: { id: string; url: string }[] }
@@ -34,6 +35,7 @@ export default function SupportThreadScreen() {
   const photos = useSupportPhotos()
   const [error, setError] = useState<string | null>(null)
   const scroller = useRef<ScrollView>(null)
+  useFollowKeyboard(scroller)
   const readFor = useRef(0)
 
   const load = useCallback(async () => {

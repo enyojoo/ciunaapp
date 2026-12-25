@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Choosing a city: a pill in the header, a sheet of cities stores deliver to, communities, and the empty state" -->
+<!-- @dsCard group="Mobile" height=1010 width=1800 subtitle="Choosing a city: a pill in the header, a sheet of cities stores deliver to, communities, and the empty state" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileLocation — preview</title></head><body>
 <div id="root"></div>
@@ -48,6 +48,7 @@ var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-
 
 var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
 var Pill = function (c) { return h(C.LocationPill, { city: c }); };
+var Comm = function (n) { return h(C.CommunityPill, { name: n }); };
 var CommRow = function (sel) { return D('cn-hscroll', null, ['All communities', 'Nigerian', 'African', 'Chinese', 'Indian', 'Arab'].map(function (t, i) { return h(C.Chip, { key: i, selected: t === sel }, t); })); };
 var ZoneRow = function (city, dist, fee, eta, sel) { return h(C.PaymentMethodRow, { icon: 'pin', title: city + ' · ' + dist, meta: fee + ' · ' + eta, selected: sel }); };
 
@@ -57,8 +58,11 @@ var P1 = h(C.Phone, { caption: 'Location sheet. The shopper picks a city, never 
    D(null, { display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 420, overflow: 'hidden' }, h(C.ListRow, { title: 'All areas', chevron: false }), D('cn-eyebrow', { padding: '8px 16px 0' }, 'Stores available'), city('Moscow', 'Москва', true), city('Saint Petersburg', 'Санкт-Петербург'), city('Kazan', 'Казань'), D('cn-eyebrow', { padding: '8px 16px 0' }, 'Popular'), city('Novosibirsk', 'Новосибирск'), city('Yekaterinburg', 'Екатеринбург'))));
 var P2 = h(C.Phone, { caption: 'Search works in English or Russian and ignores case, accents and spelling variants ("Piter" finds Saint Petersburg). Names show in the app language, with the other name as a small second line.' }, h(C.Header, { large: true, title: 'Food', end: [Pill('Saint Petersburg')] }), Sc(null, D('cn-pad', null, h(C.Skeleton, { h: 160 }))),
   h(C.Sheet, { title: 'Choose your area' }, h(C.Field, { icon: 'search', value: 'piter' }), h(C.Group, null, h(C.ListRow, { title: 'Saint Petersburg', meta: 'Санкт-Петербург', trail: h(C.Icon, { name: 'check', size: 20, stroke: 2.5 }), chevron: false })), D('cn-row-meta', null, 'Cities are Russian cities of 100,000+ kept in the app (Russia only today).')));
-var P3 = h(C.Phone, { caption: 'No match. Say what happened, keep pickup-only and digital sellers visible, and offer another city or community.' }, h(C.Header, { large: true, title: 'Food', end: [Pill('Tomsk')] }), Sc({ gap: 12 }, CommRow('Nigerian'), h(C.EmptyState, { icon: 'pin', title: 'No stores match this city or community', action: 'Choose another area' }, 'No Nigerian store serves Tomsk yet. Try All communities or another city.'), Pad({ gap: 8 }, h(C.Button, { variant: 'secondary', block: true }, 'Show all communities'))), h(C.TabBar, { active: 0 }));
-mount(Row3(P1, P2, P3));
+var P3 = h(C.Phone, { caption: 'No match. Say what happened, with one button that widens the search: All communities first, then All areas.' }, h(C.Header, { large: true, title: 'Food', end: [Comm('Nigerian'), Pill('Tomsk')] }), Sc({ gap: 12 }, h(C.EmptyState, { icon: 'pin', title: 'No stores match this city or community', action: 'All communities' }, 'Try another.')), h(C.TabBar, { active: 0 }));
+var P4 = h(C.Phone, { caption: 'Community sheet, the same pattern as the city: search, All communities, then those with stores in this line, then the rest.' }, h(C.Header, { large: true, title: 'Food', end: [Comm('Nigerian'), Pill('Moscow')] }), Sc(null, D('cn-pad', null, h(C.Skeleton, { h: 160 }))),
+  h(C.Sheet, { title: 'Choose a community', style: { maxHeight: 680 } }, D('cn-row-meta', null, 'Show stores that serve a community, such as Nigerian or Chinese food and groceries.'), h(C.Field, { icon: 'search', placeholder: 'Search communities' }),
+   D(null, { display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 420, overflow: 'hidden' }, h(C.ListRow, { title: 'All communities', chevron: false }), D('cn-eyebrow', { padding: '8px 16px 0' }, 'Stores available'), city('Nigerian', null, true), city('African'), D('cn-eyebrow', { padding: '8px 16px 0' }, 'More communities'), city('Chinese'), city('Indian'), city('Arab'))));
+mount(Row3(P1, P2, P4, P3));
 
 </script>
 </body></html>

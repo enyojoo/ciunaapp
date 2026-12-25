@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { goBack } from "@/components/hub-line-page-shell"
 import { View } from "react-native"
 import { NavBar } from "@/components/ui/nav-bar"
-import { colors, space } from "@/lib/theme"
+import { colors } from "@/lib/theme"
 
 /**
  * The top bar of the hub detail screens (store, product, cart, checkout, expert). It is the shared `NavBar`: 44 pt,
@@ -36,7 +36,7 @@ export function HubTopBar({
   if (variant === "overlay") return bar
   // A little canvas under the bar so screens need no top padding of their own.
   return (
-    <View style={{ backgroundColor: colors.paper, paddingBottom: space.sm }}>
+    <View style={{ backgroundColor: colors.paper, paddingBottom: 2 }}>
       {bar}
     </View>
   )

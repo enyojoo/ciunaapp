@@ -1,6 +1,7 @@
 import { visibleListings } from "@/lib/listing-gate"
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
+import { safeSelect } from "@/lib/safe-select"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 import { EXPERT_CATALOG_JSON_CACHE_CONTROL } from "@/lib/expert-http-cache"
 
@@ -10,7 +11,10 @@ const PROFILE_FIELDS_BASE = "id, slug, display_name, image_url, category, is_pub
 const SERVICE_FIELDS_BASE =
   "id, expert_profile_id, title, short_description, sort_order, is_published, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency, package_label, default_duration_minutes, min_session_minutes, max_session_minutes, created_at"
 
-const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type, meeting_instructions`
+/** The photo column comes from supabase/deploy/service-photos.sql; `safeSelect` leaves it out until that has run. */
+const PHOTO = ["image_url"] as const
+
+const SERVICE_FIELDS_WITH_FULFILLMENT = `${SERVICE_FIELDS_BASE}, fulfillment_type, meeting_instructions, image_url`
 
 function isMissingFulfillmentColumnError(err: { message?: string } | null): boolean {
   const m = String(err?.message || "").toLowerCase()
@@ -42,6 +46,7 @@ type CatalogServiceRow = {
   expert_profile_id: string
   title: string
   short_description: string | null
+  image_url: string | null
   sort_order: number | null
   fulfillment_type?: string | null
   meeting_instructions?: string | null
@@ -83,7 +88,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
     if (id) profileById.set(id, row)
   }
 
-  let { data: svcRows, error: sErr } = await server.from("expert_services").select(SERVICE_FIELDS_WITH_FULFILLMENT).eq("is_published", true)
+  let { data: svcRows, error: sErr } = await safeSelect("expert_services.photo", SERVICE_FIELDS_WITH_FULFILLMENT, (cols) => server.from("expert_services").select(cols as typeof SERVICE_FIELDS_WITH_FULFILLMENT).eq("is_published", true), Date.now(), PHOTO)
 
   if (sErr && isMissingFulfillmentColumnError(sErr)) {
     const retry = await server.from("expert_services").select(SERVICE_FIELDS_BASE).eq("is_published", true)
@@ -109,6 +114,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
       expert_profile_id: pid,
       title: String(r.title ?? ""),
       short_description: r.short_description != null ? String(r.short_description) : null,
+      image_url: r.image_url != null ? String(r.image_url) : null,
       sort_order: r.sort_order != null ? Number(r.sort_order) : null,
       fulfillment_type: r.fulfillment_type != null ? String(r.fulfillment_type) : "online",
       meeting_instructions: r.meeting_instructions != null ? String(r.meeting_instructions) : null,

@@ -48,10 +48,11 @@ var Doc = function (t, ic) { return D(null, { flex: 1, background: 'var(--plate-
 
 var Cat = function (ic, l, line) { return D('cn-cat', null, h('span', { style: { background: 'var(--line-' + line + ')', color: 'var(--line-' + line + '-text)' } }, h(C.Icon, { name: ic, size: 26, stroke: 1.5 })), l); };
 var Pill = function (c) { return h(C.LocationPill, { city: c }); };
+var Comm = function (n) { return h(C.CommunityPill, { name: n }); };
 var CommRow = function (sel) { return D('cn-hscroll', null, ['All communities', 'Nigerian', 'African', 'Chinese', 'Indian', 'Arab'].map(function (t, i) { return h(C.Chip, { key: i, selected: t === sel }, t); })); };
 var ZoneRow = function (city, dist, fee, eta, sel) { return h(C.PaymentMethodRow, { icon: 'pin', title: city + ' · ' + dist, meta: fee + ' · ' + eta, selected: sel }); };
 
-mount(D('cn-stack',null,D('cn-row-flex',{gap:12},h(C.LocationPill,{city:'Moscow'}),h(C.LocationPill,{city:'Saint Petersburg'}),h(C.LocationPill,{city:'Нижний Новгород'}),h(C.LocationPill,{})),D('cn-row-meta',null,'Empty shows "Location" (all areas). Long names truncate with an ellipsis.')));
+mount(D('cn-stack',null,D('cn-row-flex',{gap:12},h(C.LocationPill,{city:'Moscow'}),h(C.LocationPill,{city:'Saint Petersburg'}),h(C.LocationPill,{city:'Нижний Новгород'}),h(C.LocationPill,{})),D('cn-row-flex',{gap:12},Comm(),Comm('Nigerian'),Comm('Latin American')),D('cn-row-meta',null,'Empty shows "Location" (all areas). Long names truncate with an ellipsis.')));
 
 </script>
 </body></html>

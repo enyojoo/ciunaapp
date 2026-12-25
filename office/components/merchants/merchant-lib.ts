@@ -115,6 +115,7 @@ export const ERROR_TEXT: Record<string, string> = {
   SLIDE_TEXT_REQUIRED: "Every active slide needs an English headline and line.",
   SLIDE_LINK_INVALID: "A link must start with / (an app path such as /referrals).",
   USER_NOT_FOUND: "User not found.",
+  LIMIT_OUTSIDE_BANK: "The bank takes 1,000 to 500,000 RUB in one SBP payment. Set the minimum and maximum inside that.",
   LIMIT_AMOUNT_INVALID: "Amounts must be positive numbers, and the maximum cannot be below the minimum.",
 }
 

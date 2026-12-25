@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Only stores can set communities.",
   "errors.EMAIL_INVALID": "Enter a valid email address.",
   "errors.URL_INVALID": "Use a link that starts with https://.",
+  "errors.SERVICE_PHOTO_NOT_READY": "Service photos can't be saved yet. Remove the photo to save the rest.",
   "errors.PROFILE_FIELDS_NOT_READY": "Name translations, cuisine and video can't be saved yet. Undo those changes to save the rest.",
   "errors.CURRENCY_INVALID": "Choose a supported currency.",
   "errors.MERCHANT_LIMIT_REACHED": "You can own up to 5 businesses.",

@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/supabase"
 import { assert, check } from "@/lib/merchant/errors"
 import { buildSellerService, requireExpertProfile } from "@/lib/merchant/expert"
 import { audit } from "@/lib/merchant/audit"
+import { isMissingServicePhoto } from "@/lib/expert-admin-validation"
 
 export const GET = merchantRoute("catalog", async (_req, { merchant }) => {
   const profile = await requireExpertProfile(merchant)
@@ -32,6 +33,7 @@ export const POST = merchantRoute("catalog", async (req, { user, merchant }) => 
   const row: Record<string, any> = { ...buildSellerService(await readJson(req), profile.id, null), review_status: "pending" }
   if (row.is_published) assert(merchant.status === "live", "MERCHANT_NOT_LIVE", 409)
   const { data, error } = await createServerClient().from("expert_services").insert(row).select("*").single()
+  assert(!isMissingServicePhoto(error), "SERVICE_PHOTO_NOT_READY", 409)
   check(error)
   await audit({ actorKind: "merchant", actorId: user.id, merchantId: merchant.id, action: "expert_service.created", entityType: "expert_service", entityId: data!.id, details: { published: row.is_published } })
   return { service: data }

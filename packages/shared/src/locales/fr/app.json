@@ -1,4 +1,9 @@
 {
+  "missingPage": {
+    "title": "Cette page n'existe pas",
+    "body": "Le lien est peut-être ancien, ou la page a changé d'adresse.",
+    "home": "Aller à l'accueil"
+  },
   "layout": {
     "back": "Retour",
     "accessDenied": "Accès refusé",
@@ -105,6 +110,17 @@
     "communityTitle": "Choisissez une communauté",
     "communityAll": "Toutes les communautés",
     "communityHint": "Affiche les magasins qui servent une communauté, comme la cuisine et l'épicerie nigérianes ou chinoises.",
+    "communitySearch": "Rechercher une communauté",
+    "communityMore": "Autres communautés",
+    "myCommunities": "Mes communautés",
+    "myCommunitiesTitle": "Dans quelles communautés achetez-vous ?",
+    "myCommunitiesBody": "Leurs boutiques s'affichent en premier. Vous voyez toujours les autres.",
+    "myCommunitiesHint": "Choisissez-en autant que vous voulez. Conservé sur cet appareil uniquement ; les vendeurs ne le voient pas.",
+    "myCommunitiesChoose": "Choisir",
+    "myCommunitiesLater": "Pas maintenant",
+    "myCommunitiesSave": "Enregistrer",
+    "discoverCommunities": "Découvrir d'autres communautés",
+    "noCommunityTitle": "Aucune communauté trouvée",
     "community_nigerian": "Nigériane",
     "community_african": "Africaine",
     "community_chinese": "Chinoise",
@@ -240,7 +256,8 @@
       "openUntil": "Ouvert jusqu’à {{time}}",
       "closed": "Fermé",
       "closedOpens": "Fermé · ouvre {{day}} {{time}}",
-      "minOrder": "Commande minimale pour la livraison : {{min}}",
+      "minOrderLabel": "Commande minimale pour la livraison",
+      "moreDetails": "Retrait et infos du magasin",
       "paused": "Temporairement indisponible",
       "pickupOnly": "Retrait uniquement",
       "deliveryFree": "Livraison gratuite",
@@ -364,6 +381,7 @@
       "recommended": "Recommandés",
       "rating": "Les mieux notés",
       "show": "Afficher {{count}} boutiques",
+      "showResults": "Voir les résultats ({{count}})",
       "reset": "Réinitialiser"
     },
     "about": "À propos",
@@ -595,15 +613,8 @@
     "emailSupport": "Assistance par e-mail",
     "telegramChat": "Chat Telegram",
     "telegramSubtitle": "Écrivez-nous sur Telegram",
-    "faqTitle": "Questions fréquentes",
     "hoursTitle": "Horaires",
     "hoursBody": "Toute la semaine de 8 h à 23 h GMT+3",
-    "faq1q": "Comment envoyer de l’argent ?",
-    "faq1a": "Cliquez sur « Envoyer de l’argent » sur votre tableau de bord, indiquez le montant et les devises, choisissez un bénéficiaire, payez selon la méthode affichée et confirmez.",
-    "faq2q": "Quels sont les frais ?",
-    "faq2a": "Nous ne prélevons aucun frais. Envoyez de l’argent dans le monde entier gratuitement avec Ciuna.",
-    "faq3q": "Combien de temps cela prend-il ?",
-    "faq3a": "Les transactions sont généralement finalisées en quelques minutes.",
     "req": {
       "myRequests": "Mes demandes",
       "myRequestsHint": "Écrivez-nous et suivez les réponses ici",
@@ -652,10 +663,6 @@
     "topicsTitle": "De l’aide pour",
     "replyTime": "Nous répondons ici et par notification",
     "needHand": "Besoin d'aide ?",
-    "searchHelp": "Rechercher dans l'aide",
-    "results": "Résultats",
-    "noResults": "Aucun article trouvé",
-    "noResultsHint": "Écrivez-nous, nous vous aiderons.",
     "topicsShort": "Sujets",
     "newReply": "Nouvelle réponse",
     "topicRows": {
@@ -700,7 +707,7 @@
       "verifyBannerTitle": "Vérifiez votre identité pour envoyer de l'argent",
       "verifyBannerAction": "Commencer",
       "verifyRequired": "Complétez la vérification d'identité pour envoyer de l'argent.",
-      "quoteFeesUnavailable": "Impossible de confirmer les frais. Réessayez.",
+      "quoteFeesUnavailable": "Frais non confirmés.",
       "quoteBelowMinRub": "Envoyez au moins 1 000 RUB.",
       "quoteMinContribution": "Augmentez le montant pour continuer.",
       "swapCurrencies": "Inverser les devises",
@@ -812,6 +819,8 @@
     "limitHint": "Min {{min}} · Max {{max}} par transfert",
     "limitHintMax": "Max {{max}} par transfert",
     "limitHintMin": "Min {{min}} par transfert",
+    "limitLeftToday": "Reste {{remaining}} aujourd'hui",
+    "limitLeftMonth": "Reste {{remaining}} ce mois-ci",
     "seeLimits": "Voir les limites",
     "payAmount": "Payer {{amount}}",
     "change": "Modifier",
@@ -853,6 +862,9 @@
     "methodBankHint": "Téléversez un reçu après le paiement",
     "theyGet": "Ils reçoivent",
     "youPayTotal": "Total à payer",
+    "totalPlusFee": "{{amount}} + frais",
+    "notYet": "Pas encore disponible",
+    "retryFee": "Réessayer",
     "quoteSbpWeeklyLimit": "Vous avez atteint la limite de paiements des 7 derniers jours. Réessayez quand elle se libérera.",
     "quoteSbpLastChance": "Vos dernières demandes de paiement sont restées impayées. Une de plus suspendrait le SBP pour vous. Continuez seulement si vous payez maintenant.",
     "sbp": {
@@ -1338,7 +1350,13 @@
     "twoStepSignOut": "Se déconnecter"
   },
   "experts": {
+    "filters": {
+      "how": "Comment se rencontrer",
+      "language": "Langue"
+    },
     "profile": {
+      "about": "À propos",
+      "speaks": "Parle",
       "bookSession": "Réserver une session",
       "notBookableOnline": "Réservation en ligne indisponible",
       "servicesHeading": "Services",
@@ -1367,6 +1385,7 @@
       "statYears": "Années"
     },
     "booking": {
+      "theirTime": "Pour l’expert : {{time}} ({{zone}})",
       "title": "Réserver un expert",
       "intro": "Choisissez un expert publié et proposez un créneau. Ciuna confirmera les détails avec vous.",
       "loading": "Chargement des experts…",
@@ -1506,6 +1525,7 @@
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "book": "Réserver",
+      "askPrice": "Devis",
       "perHour": "/h"
     },
     "service": {
@@ -2293,8 +2313,7 @@
     "on": "Activé",
     "off": "Désactivé",
     "devicesTitle": "Appareils",
-    "signOutOthers": "Se déconnecter des autres appareils",
-    "signOutOthersHint": "Ce téléphone reste connecté. Les autres appareils sont déconnectés.",
+    "signOutOthers": "Déconnecter les autres appareils",
     "signOutOthersTitle": "Se déconnecter des autres appareils ?",
     "signOutOthersBody": "Tous les autres téléphones et navigateurs connectés à votre compte seront déconnectés. Celui-ci reste connecté.",
     "signOutOthersConfirm": "Les déconnecter",
@@ -2304,7 +2323,16 @@
     "lastActive": "Dernière activité le {{date}}",
     "signOutOne": "Déconnecter",
     "signOutOneTitle": "Déconnecter {{device}} ?",
-    "signOutOneBody": "Il faudra s'y reconnecter. Cela peut prendre jusqu'à une heure."
+    "signOutOneBody": "Il faudra s'y reconnecter.",
+    "signedInTitle": "Appareils connectés",
+    "signedInHint": "Voyez où votre compte est ouvert et déconnectez un appareil.",
+    "devicesLead": "Où votre compte est connecté. Les lieux sont approximatifs.",
+    "otherDevices": "Autres appareils",
+    "activeNow": "Actif maintenant",
+    "noOthers": "Aucun autre appareil connecté.",
+    "signOutCancel": "Annuler",
+    "devicesNotReady": "La liste des appareils n'est pas encore disponible. Vous pouvez déjà déconnecter tous les autres.",
+    "signedOutOne": "{{device}} est déconnecté."
   },
   "account": {
     "editProfile": "Modifier le profil",

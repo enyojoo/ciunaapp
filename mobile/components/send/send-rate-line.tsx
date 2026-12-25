@@ -6,7 +6,7 @@ import { colors, radius, space } from "@/lib/theme"
 /** Green-dot rate chip from MobileSend (`cn-rate`). */
 export function SendRateLine({ children, hold, updating }: { children: ReactNode; hold?: string; /** Set while a new rate is being fetched, so amounts never change silently. */ updating?: string }) {
   return (
-    <View style={styles.wrap}>
+    <View>
       <View style={styles.pill}>
         <View style={[styles.dot, updating ? styles.dotUpdating : null]} />
         <AppText variant="label" style={styles.rate}>
@@ -23,7 +23,6 @@ export function SendRateLine({ children, hold, updating }: { children: ReactNode
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: space.gutter, paddingTop: space.md },
   pill: {
     flexDirection: "row",
     alignItems: "center",

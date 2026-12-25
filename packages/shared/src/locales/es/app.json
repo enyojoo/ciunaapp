@@ -1,4 +1,9 @@
 {
+  "missingPage": {
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace sea antiguo o que la página se haya movido.",
+    "home": "Ir al inicio"
+  },
   "layout": {
     "back": "Atrás",
     "accessDenied": "Acceso denegado",
@@ -105,6 +110,17 @@
     "communityTitle": "Elige una comunidad",
     "communityAll": "Todas las comunidades",
     "communityHint": "Muestra tiendas que sirven a una comunidad, como comida y productos nigerianos o chinos.",
+    "communitySearch": "Buscar comunidades",
+    "communityMore": "Más comunidades",
+    "myCommunities": "Mis comunidades",
+    "myCommunitiesTitle": "¿En qué comunidades compras?",
+    "myCommunitiesBody": "Mostraremos primero sus tiendas. Seguirás viendo las demás.",
+    "myCommunitiesHint": "Elige las que quieras. Se guarda solo en este dispositivo; los vendedores no lo ven.",
+    "myCommunitiesChoose": "Elegir",
+    "myCommunitiesLater": "Ahora no",
+    "myCommunitiesSave": "Guardar",
+    "discoverCommunities": "Descubre otras comunidades",
+    "noCommunityTitle": "No se encontró la comunidad",
     "community_nigerian": "Nigeriana",
     "community_african": "Africana",
     "community_chinese": "China",
@@ -240,7 +256,8 @@
       "openUntil": "Abierto hasta las {{time}}",
       "closed": "Cerrado",
       "closedOpens": "Cerrado · abre {{day}} {{time}}",
-      "minOrder": "Pedido mínimo para entrega: {{min}}",
+      "minOrderLabel": "Pedido mínimo para entrega",
+      "moreDetails": "Recogida y datos de la tienda",
       "paused": "No disponible por ahora",
       "pickupOnly": "Solo recogida",
       "deliveryFree": "Envío gratis",
@@ -364,6 +381,7 @@
       "recommended": "Recomendados",
       "rating": "Mejor valorados",
       "show": "Mostrar {{count}} tiendas",
+      "showResults": "Ver resultados ({{count}})",
       "reset": "Restablecer"
     },
     "about": "Acerca de",
@@ -595,15 +613,8 @@
     "emailSupport": "Soporte por correo",
     "telegramChat": "Chat de Telegram",
     "telegramSubtitle": "Escríbenos en Telegram",
-    "faqTitle": "Preguntas frecuentes",
     "hoursTitle": "Horario",
     "hoursBody": "Todos los días de 8:00 a 23:00 GMT+3",
-    "faq1q": "¿Cómo envío dinero?",
-    "faq1a": "Toca «Enviar dinero» en tu panel, indica el monto y las monedas, elige un beneficiario, paga con el método mostrado y confirma.",
-    "faq2q": "¿Cuáles son las comisiones?",
-    "faq2a": "No cobramos comisiones. Envía dinero por el mundo gratis con Ciuna.",
-    "faq3q": "¿Cuánto tarda?",
-    "faq3a": "Las transacciones suelen completarse en minutos.",
     "req": {
       "myRequests": "Mis solicitudes",
       "myRequestsHint": "Escríbenos y sigue las respuestas aquí",
@@ -652,10 +663,6 @@
     "topicsTitle": "Ayuda con",
     "replyTime": "Respondemos aquí y por notificación",
     "needHand": "¿Necesitas ayuda?",
-    "searchHelp": "Buscar en la ayuda",
-    "results": "Resultados",
-    "noResults": "Ningún artículo coincide",
-    "noResultsHint": "Escríbenos y te ayudaremos.",
     "topicsShort": "Temas",
     "newReply": "Nueva respuesta",
     "topicRows": {
@@ -700,7 +707,7 @@
       "verifyBannerTitle": "Verifica tu identidad para enviar dinero",
       "verifyBannerAction": "Empezar",
       "verifyRequired": "Completa la verificación de identidad para enviar dinero.",
-      "quoteFeesUnavailable": "No pudimos confirmar la comisión. Inténtalo de nuevo.",
+      "quoteFeesUnavailable": "Comisión sin confirmar.",
       "quoteBelowMinRub": "Envía al menos 1.000 RUB.",
       "quoteMinContribution": "Envía un importe mayor para continuar.",
       "swapCurrencies": "Intercambiar monedas",
@@ -812,6 +819,8 @@
     "limitHint": "Mín. {{min}} · Máx. {{max}} por transferencia",
     "limitHintMax": "Máx. {{max}} por transferencia",
     "limitHintMin": "Mín. {{min}} por transferencia",
+    "limitLeftToday": "Te quedan {{remaining}} hoy",
+    "limitLeftMonth": "Te quedan {{remaining}} este mes",
     "seeLimits": "Ver límites",
     "payAmount": "Pagar {{amount}}",
     "change": "Cambiar",
@@ -853,6 +862,9 @@
     "methodBankHint": "Sube un comprobante después de pagar",
     "theyGet": "Reciben",
     "youPayTotal": "Pagas en total",
+    "totalPlusFee": "desde {{amount}}",
+    "notYet": "Pendiente",
+    "retryFee": "Reintentar",
     "quoteSbpWeeklyLimit": "Alcanzaste el límite de pagos de los últimos 7 días. Inténtalo de nuevo cuando se libere.",
     "quoteSbpLastChance": "Tus últimas solicitudes de pago quedaron sin pagar. Otra más sin pagar pausaría el SBP para ti. Continúa solo si vas a pagar ahora.",
     "sbp": {
@@ -1338,7 +1350,13 @@
     "twoStepSignOut": "Cerrar sesión"
   },
   "experts": {
+    "filters": {
+      "how": "Cómo reunirse",
+      "language": "Idioma"
+    },
     "profile": {
+      "about": "Acerca de",
+      "speaks": "Habla",
       "bookSession": "Reservar una sesión",
       "notBookableOnline": "No reservable en línea",
       "servicesHeading": "Servicios",
@@ -1367,6 +1385,7 @@
       "statYears": "Años"
     },
     "booking": {
+      "theirTime": "Para el experto: {{time}} ({{zone}})",
       "title": "Reservar un experto",
       "intro": "Elige un experto publicado y propón un horario. Ciuna confirmará los detalles contigo.",
       "loading": "Cargando expertos…",
@@ -1506,6 +1525,7 @@
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "book": "Reservar",
+      "askPrice": "Pedir precio",
       "perHour": "/h"
     },
     "service": {
@@ -2293,8 +2313,7 @@
     "on": "Activado",
     "off": "Desactivado",
     "devicesTitle": "Dispositivos",
-    "signOutOthers": "Cerrar sesión en otros dispositivos",
-    "signOutOthersHint": "Este teléfono sigue con la sesión iniciada. En los demás se cierra la sesión.",
+    "signOutOthers": "Cerrar las demás sesiones",
     "signOutOthersTitle": "¿Cerrar sesión en otros dispositivos?",
     "signOutOthersBody": "Se cerrará la sesión de todos los demás teléfonos y navegadores de tu cuenta. Este sigue conectado.",
     "signOutOthersConfirm": "Cerrar sus sesiones",
@@ -2304,7 +2323,16 @@
     "lastActive": "Última actividad el {{date}}",
     "signOutOne": "Cerrar sesión",
     "signOutOneTitle": "¿Cerrar la sesión en {{device}}?",
-    "signOutOneBody": "Habrá que volver a iniciar sesión. Puede tardar hasta una hora."
+    "signOutOneBody": "Habrá que volver a iniciar sesión.",
+    "signedInTitle": "Dispositivos conectados",
+    "signedInHint": "Mira dónde está abierta tu cuenta y cierra la sesión en cualquiera.",
+    "devicesLead": "Dónde está abierta tu cuenta. Los lugares son aproximados.",
+    "otherDevices": "Otros dispositivos",
+    "activeNow": "Activo ahora",
+    "noOthers": "No hay otros dispositivos conectados.",
+    "signOutCancel": "Cancelar",
+    "devicesNotReady": "La lista de dispositivos aún no está disponible. Ya puedes cerrar todas las demás sesiones.",
+    "signedOutOne": "Sesión cerrada en {{device}}."
   },
   "account": {
     "editProfile": "Editar perfil",

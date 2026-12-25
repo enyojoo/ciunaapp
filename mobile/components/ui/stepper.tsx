@@ -7,12 +7,12 @@ import { colors, radius } from "@/lib/theme"
 
 /**
  * Quantity control for cart lines and the product bar. At 1 the minus becomes an x that removes the line.
- * `small` sits inside list rows. Each button keeps a 48px target and the new quantity is announced.
+ * `small` sits inside list rows; `large` is as tall as the button beside it in a bottom bar. Each button keeps a 48px target and the new quantity is announced.
  */
-export function Stepper({ value, onChange, onRemove, small }: { value: number; onChange: (next: number) => void; onRemove?: () => void; small?: boolean }) {
+export function Stepper({ value, onChange, onRemove, small, large }: { value: number; onChange: (next: number) => void; onRemove?: () => void; small?: boolean; large?: boolean }) {
   const { t } = useTranslation("app")
-  const size = small ? 30 : 36
-  const slop = (48 - size) / 2
+  const size = small ? 30 : large ? 46 : 36
+  const slop = Math.max(0, (48 - size) / 2)
   const button = [styles.button, { width: size, height: size, borderRadius: size / 2 }]
   const last = value <= 1
   const step = (next: number) => {

@@ -13,14 +13,13 @@ import { colors, radius, type as typeSize } from "@/lib/theme"
 const ALL_VALUE = "__all__"
 
 function List({ menu, children }: { menu?: boolean; children: React.ReactNode }) {
-  return menu ? <View>{children}</View> : <CatalogGrid style={styles.grid}>{children}</CatalogGrid>
+  return menu ? <View style={styles.menu}>{children}</View> : <CatalogGrid style={styles.grid}>{children}</CatalogGrid>
 }
 
 export function CatalogProducts({
   products,
   loading,
   showVendor = true,
-  showCategory = false,
   onProductPress,
   onVendorPress,
   cartLineSlug,
@@ -30,11 +29,11 @@ export function CatalogProducts({
   hideChips,
   hideHeading,
   menu,
+  firstStores,
 }: {
   products: HubProduct[]
   loading?: boolean
   showVendor?: boolean
-  showCategory?: boolean
   onProductPress?: (product: HubProduct) => void
   onVendorPress?: (product: HubProduct) => void
   /** Food/Mart, any listing: fixed-price cards render Add-to-cart/stepper (each card owns its own cart lookup by `product.vendor_id`) instead of navigating. */
@@ -48,6 +47,8 @@ export function CatalogProducts({
   hideChips?: boolean
   /** The parent renders its own heading row (e.g. with a See all link). */
   hideHeading?: boolean
+  /** Stores whose products come first (the shopper's communities). */
+  firstStores?: ReadonlySet<string>
   /** Menu rows in one column instead of the card grid. */
   menu?: boolean
 }) {
@@ -57,7 +58,7 @@ export function CatalogProducts({
   const controlled = categoryProp !== undefined && onCategoryChange !== undefined
   const category = controlled ? categoryProp : innerCategory
   const setCategory = controlled ? onCategoryChange : setInnerCategory
-  const ordered = useMemo(() => sortHubCatalogProducts(products), [products])
+  const ordered = useMemo(() => sortHubCatalogProducts(products, firstStores), [products, firstStores])
   const options = useMemo(() => catalogCategories(ordered, category), [ordered, category])
   const visible = useMemo(() => filterCatalogByCategory(ordered, category), [ordered, category])
   useEffect(() => { setShown(24) }, [category])
@@ -122,7 +123,6 @@ export function CatalogProducts({
               product={p}
               cta={p.pricing_type === "user_input" ? order : buy}
               showVendor={showVendor}
-              showCategory={showCategory}
               onPress={onProductPress ? () => onProductPress(p) : undefined}
               onVendorPress={onVendorPress ? () => onVendorPress(p) : undefined}
               cartLineSlug={cartLineSlug}
@@ -168,6 +168,7 @@ const styles = StyleSheet.create({
   },
   more: { width: "100%", minHeight: 44, alignItems: "center", justifyContent: "center" },
   moreText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.primary },
+  menu: { gap: 12 },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",

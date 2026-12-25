@@ -19,8 +19,9 @@ export function coverHeight(windowWidth: number): number {
 }
 
 /**
- * Store header with fixed slots, so two stores always have the same header height: cover, round logo
- * overlapping it, then one line each for the name (ellipsis), the location and a status line that
+ * Store header with one slot per fact, so two stores normally have the same header height (a long name takes more lines
+ * and pushes the rest down): cover, logo
+ * overlapping it, then one line each for the name, the location and a status line that
  * holds the open state, rating and product count. A slot with nothing to show stays empty.
  */
 export function StoreHeader({
@@ -148,11 +149,11 @@ const styles = StyleSheet.create({
   },
   // Starts below the cover edge: only the logo overlaps the cover.
   body: { flex: 1, minWidth: 0, marginTop: OVERLAP + 4 },
-  nameSlot: { height: 28, flexDirection: "row", alignItems: "center", gap: 6 },
+  nameSlot: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 6 },
   name: { flexShrink: 1, fontSize: typeSize.headline, fontWeight: "700", letterSpacing: -0.3, color: colors.text },
-  locSlot: { height: 20, flexDirection: "row", alignItems: "center", gap: 5 },
+  locSlot: { minHeight: 20, flexDirection: "row", alignItems: "center", gap: 5 },
   loc: { flexShrink: 1, fontSize: typeSize.meta, color: colors.muted },
-  statusSlot: { height: 22, flexDirection: "row", alignItems: "center" },
+  statusSlot: { minHeight: 22, flexDirection: "row", alignItems: "center" },
   coverChip: { position: "absolute", right: 10, bottom: 10, maxWidth: "70%", borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { fontSize: typeSize.caption, fontWeight: "600" },
   chipTextOn: { color: colors.successText },

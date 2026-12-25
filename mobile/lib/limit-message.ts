@@ -23,3 +23,21 @@ export function limitMessage(body: Body, t: T, locale: string): string | null {
       return null
   }
 }
+
+/** The same reason in a few words, for the one line in the Send amount card. "See limits" beside it has the rest. */
+export function limitShortMessage(body: Body, t: T): string | null {
+  const d = body?.details || {}
+  const money = (v: unknown) => formatMoney(Number(v) || 0, String(d.currency || ""))
+  switch (body?.errorCode) {
+    case "LIMIT_EXCEEDED":
+      return t("send.limitLeftMonth", { remaining: money(d.remaining), defaultValue: "{{remaining}} left this month" })
+    case "DAILY_LIMIT_EXCEEDED":
+      return t("send.limitLeftToday", { remaining: money(d.remaining), defaultValue: "{{remaining}} left today" })
+    case "ABOVE_MAX_TRANSFER":
+      return t("send.limitHintMax", { max: money(d.max), defaultValue: "Max {{max}} per transfer" })
+    case "BELOW_MIN_TRANSFER":
+      return t("send.limitHintMin", { min: money(d.min), defaultValue: "Min {{min}} per transfer" })
+    default:
+      return null
+  }
+}

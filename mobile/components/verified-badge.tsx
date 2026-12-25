@@ -22,7 +22,7 @@ export function VerifiedBadge({ size = 14, label, kind = "vendor", tier, explain
       : t("hub.verifiedVendor", { defaultValue: "Verified vendor" }))
   // The label sits on a wrapper: native screen readers ignore labels on the SVG itself.
   const icon = (
-    <View accessible accessibilityRole="image" accessibilityLabel={text}>
+    <View accessible accessibilityRole="image" accessibilityLabel={text} style={styles.mark}>
       <Icon name="verified" size={size} color={colors.success} strokeWidth={2.2} />
     </View>
   )
@@ -53,6 +53,8 @@ export function VerifiedBadge({ size = 14, label, kind = "vendor", tier, explain
 }
 
 const styles = StyleSheet.create({
+  // A long name gives way; the mark never does.
+  mark: { flexShrink: 0 },
   scrim: { flex: 1, backgroundColor: "rgba(17,24,39,0.55)", justifyContent: "center", padding: 24 },
   card: { backgroundColor: colors.surface, borderRadius: radius.card + 4, padding: 20, gap: 8 },
   title: { fontSize: typeSize.headline, fontWeight: "700", color: colors.text },

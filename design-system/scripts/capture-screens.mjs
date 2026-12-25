@@ -332,7 +332,8 @@ function contextState(app, mode) {
     state.respond = (method, url) => ({ status: 200, body: url.includes("/auth/v1/") ? {} : [] })
   } else {
     state.respond = () => null // the mock answers inside the page; anything that slips past it gets a 404 here
-    if (app.key === "office") state.devMock = async (route) => (await (await route.fetch()).text()) + "\n" + fs.readFileSync(officeFixtures, "utf8")
+    // The production server drops an idle connection now and then; asking again is enough.
+    if (app.key === "office") state.devMock = async (route) => (await (await route.fetch({ maxRetries: 3 })).text()) + "\n" + fs.readFileSync(officeFixtures, "utf8")
   }
   return state
 }
@@ -387,7 +388,7 @@ async function shoot(context, app, screen, w, origin) {
     const landed = new URL(page.url()).pathname // before any click, which may move on to the record's own page
     if (screen.click) {
       const target = screen.click === "row"
-        ? page.locator('main tbody tr[aria-haspopup="dialog"]').first()
+        ? page.locator('main tbody tr[aria-haspopup="dialog"]:visible').first() // the other tabs are loaded too, hidden
         : page.getByText(screen.click, { exact: false }).first()
       if (!(await target.count())) return { none: screen.optional ? "optional" : "Nothing to open" }
       await target.click({ position: screen.click === "row" ? { x: 8, y: 12 } : undefined, timeout: 8000 })

@@ -184,6 +184,7 @@ export default function SendLimitsPage() {
                 </div>
               ))}
             </div>
+            {sheetDraft.currency.toUpperCase() === "RUB" ? <p className="text-sm text-muted-foreground">{t("The bank takes 1,000 to 500,000 RUB in one SBP payment. Set the minimum and maximum inside that.")}</p> : null}
             {effect ? (
               <div className="rounded-md bg-neutral-surface px-3 py-2 text-sm text-neutral-text" role="status">
                 <p className="font-semibold">{tn(effect.senders, "{n} customer sent {currency} this month", "{n} customers sent {currency} this month", { currency: effect.currency })}</p>

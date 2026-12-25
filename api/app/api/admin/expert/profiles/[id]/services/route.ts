@@ -1,10 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { requireAdmin, AdminForbiddenError } from "@/lib/admin-auth-utils"
-import { buildExpertServiceRow } from "@/lib/expert-admin-validation"
+import { buildExpertServiceRow, isMissingServicePhoto, servicePhotoPatch } from "@/lib/expert-admin-validation"
 
-const SERVICE_SELECT =
-  "id, expert_profile_id, title, short_description, sort_order, is_published, fulfillment_type, pricing_type, hourly_rate, hourly_currency, fixed_amount, fixed_currency, package_label, default_duration_minutes, min_session_minutes, max_session_minutes, booking_lead_minutes, payment_cutoff_minutes, timezone, meeting_instructions, created_at, updated_at"
+const PHOTO_NOT_READY = "Service photos need supabase/deploy/service-photos.sql to run first."
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -20,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (pe || !prof) return NextResponse.json({ error: "Profile not found" }, { status: 404 })
     const { data, error } = await server
       .from("expert_services")
-      .select(SERVICE_SELECT)
+      .select("*")
       .eq("expert_profile_id", profileId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
@@ -51,8 +50,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const built = buildExpertServiceRow(body as Record<string, unknown>)
     if (built.error) return NextResponse.json({ error: built.error }, { status: 400 })
 
-    const row = { ...built.row, expert_profile_id: profileId }
-    const { data, error } = await server.from("expert_services").insert(row).select(SERVICE_SELECT).single()
+    const photo = servicePhotoPatch(body, null)
+    if (photo.error) return NextResponse.json({ error: photo.error }, { status: 400 })
+
+    const row = { ...built.row, ...photo.patch, expert_profile_id: profileId }
+    const { data, error } = await server.from("expert_services").insert(row).select("*").single()
+    if (isMissingServicePhoto(error)) return NextResponse.json({ error: PHOTO_NOT_READY }, { status: 409 })
     if (error) throw error
     return NextResponse.json({ service: data })
   } catch (e) {

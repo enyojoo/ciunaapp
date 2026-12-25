@@ -14,7 +14,7 @@ This is how place works in Ciuna, taken from the codebase (`mobile/lib/location.
 
 - **City:** the header pill on Food, Mart and Experts (`LocationPill`) opens the location sheet. Sections: All areas, Stores available (cities where at least one store serves), Popular, All cities. Search in English or Russian, tolerant of case, accents and spellings. The empty state offers another area or all communities.
 - **Rule:** a city keeps stores that list it as a **service city**, plus digital sellers. For Experts, online services always show and in-person ones show when the expert lists the city. (Today the code matches on a store's own delivery zones; with Own delivery postponed, service cities replace that.)
-- **Community:** Nigerian, African, Chinese, Indian, Arab, Latin American, Turkish, Vietnamese, Korean, Central Asian. A store lists the communities it serves; choosing one narrows stores and their products.
+- **Community:** Nigerian, African, Chinese, Indian, Arab, Latin American, Turkish, Vietnamese, Korean, Central Asian. A store lists the communities it serves; choosing one narrows stores and their products. Chosen from the community pill beside the city on Food and Mart, in the same kind of searchable sheet; stores are asked for theirs when they join. That pill is a look for now; the communities a shopper saves in **My communities** change the order of stores and hide nothing (see `MobileCatalog`).
 - **Not on Home.** Home keeps the slider and tiles; the pill lives on the three service lines.
 
 ## Checkout: how you get it

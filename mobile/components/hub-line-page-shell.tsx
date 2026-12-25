@@ -222,14 +222,14 @@ export function HubLinePageShell({
   searchLine?: "food" | "mart" | "experts"
   /** Shows the location pill in the bar, before the other actions (Food, Mart and Experts homes). */
   locationPicker?: boolean
-  /** Shows the community filter before the location pill (Food and Mart homes). */
-  communityPicker?: boolean
+  /** Shows the community pill for this line before the location pill (Food and Mart homes). */
+  communityPicker?: "food" | "mart"
 }) {
   const router = useRouter()
   const trailingAction =
     searchLine || trailingProp || locationPicker || communityPicker ? (
       <View style={styles.trailing}>
-        {communityPicker ? <CommunityPill /> : null}
+        {communityPicker ? <CommunityPill line={communityPicker} /> : null}
         {locationPicker ? <LocationPill /> : null}
         {searchLine ? <SearchHeroButton line={searchLine} /> : null}
         {trailingProp}

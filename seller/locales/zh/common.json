@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "只有商店可以设置社群。",
   "errors.EMAIL_INVALID": "请输入有效的电子邮箱地址。",
   "errors.URL_INVALID": "请使用以 https:// 开头的链接。",
+  "errors.SERVICE_PHOTO_NOT_READY": "服务照片暂时无法保存。请移除照片以保存其他内容。",
   "errors.PROFILE_FIELDS_NOT_READY": "名称翻译、菜系和视频暂时无法保存。撤销这些更改即可保存其余内容。",
   "errors.CURRENCY_INVALID": "请选择支持的币种。",
   "errors.MERCHANT_LIMIT_REACHED": "您最多可拥有 5 个业务。",

@@ -5,13 +5,21 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" />
     <title>Ciuna</title>
+    <!-- Add to Home Screen: Ciuna icon, own window. Icons come from design-system/scripts/build-app-icons.mjs. -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F6F4EF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ciuna" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <style>
       html, body, #root { height: 100%; }
-      html, body { margin: 0; background-color: #FAFAF8; }
+      html, body { margin: 0; background-color: #F6F4EF; }
       #root { display: flex; flex-direction: column; min-height: 100%; }
       #ciuna-boot {
         position: fixed; inset: 0; z-index: 2147483646;
-        background: #FAFAF8;
+        background: #F6F4EF;
         pointer-events: none;
       }
       body:has(#root *) #ciuna-boot { display: none; }

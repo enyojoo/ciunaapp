@@ -1,4 +1,9 @@
 {
+  "missingPage": {
+    "title": "Esta página não existe",
+    "body": "O link pode ser antigo ou a página mudou de lugar.",
+    "home": "Ir para o início"
+  },
   "layout": {
     "back": "Voltar",
     "accessDenied": "Acesso negado",
@@ -105,6 +110,17 @@
     "communityTitle": "Escolha uma comunidade",
     "communityAll": "Todas as comunidades",
     "communityHint": "Mostra lojas que atendem a uma comunidade, como comida e mercearia nigeriana ou chinesa.",
+    "communitySearch": "Buscar comunidades",
+    "communityMore": "Mais comunidades",
+    "myCommunities": "Minhas comunidades",
+    "myCommunitiesTitle": "De quais comunidades você compra?",
+    "myCommunitiesBody": "Mostramos as lojas delas primeiro. Você continua vendo as outras.",
+    "myCommunitiesHint": "Escolha quantas quiser. Fica só neste dispositivo; os vendedores não veem.",
+    "myCommunitiesChoose": "Escolher",
+    "myCommunitiesLater": "Agora não",
+    "myCommunitiesSave": "Salvar",
+    "discoverCommunities": "Descubra outras comunidades",
+    "noCommunityTitle": "Comunidade não encontrada",
     "community_nigerian": "Nigeriana",
     "community_african": "Africana",
     "community_chinese": "Chinesa",
@@ -240,7 +256,8 @@
       "openUntil": "Aberto até {{time}}",
       "closed": "Fechado",
       "closedOpens": "Fechado · abre {{day}} {{time}}",
-      "minOrder": "Pedido mínimo para entrega: {{min}}",
+      "minOrderLabel": "Pedido mínimo para entrega",
+      "moreDetails": "Retirada e dados da loja",
       "paused": "Temporariamente indisponível",
       "pickupOnly": "Somente retirada",
       "deliveryFree": "Entrega grátis",
@@ -364,6 +381,7 @@
       "recommended": "Recomendados",
       "rating": "Mais bem avaliados",
       "show": "Mostrar {{count}} lojas",
+      "showResults": "Ver resultados ({{count}})",
       "reset": "Redefinir"
     },
     "about": "Sobre",
@@ -422,7 +440,13 @@
     "submitFailed": "Não foi possível enviar. Tente novamente."
   },
   "experts": {
+    "filters": {
+      "how": "Como se encontrar",
+      "language": "Idioma"
+    },
     "profile": {
+      "about": "Sobre",
+      "speaks": "Fala",
       "bookSession": "Reservar uma sessão",
       "notBookableOnline": "Reserva online indisponível",
       "servicesHeading": "Serviços",
@@ -451,6 +475,7 @@
       "statYears": "Anos"
     },
     "booking": {
+      "theirTime": "Para o especialista: {{time}} ({{zone}})",
       "title": "Reservar um especialista",
       "intro": "Escolha um especialista publicado e sugira um horário. A Ciuna confirmará os detalhes com você.",
       "loading": "Carregando especialistas…",
@@ -590,6 +615,7 @@
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "book": "Reservar",
+      "askPrice": "Pedir preço",
       "perHour": "/h"
     },
     "service": {
@@ -786,15 +812,8 @@
     "emailSupport": "Suporte por e-mail",
     "telegramChat": "Chat no Telegram",
     "telegramSubtitle": "Converse conosco no Telegram",
-    "faqTitle": "Perguntas frequentes",
     "hoursTitle": "Horário do suporte",
     "hoursBody": "Todos os dias, das 8h às 23h (GMT+3)",
-    "faq1q": "Como envio dinheiro?",
-    "faq1a": "Para enviar dinheiro, toque no botão “Enviar dinheiro” no seu painel, informe o valor e selecione as moedas, escolha um destinatário, faça o pagamento pela forma exibida e confirme sua transação.",
-    "faq2q": "Quais são as taxas?",
-    "faq2a": "Não cobramos nenhuma taxa em nenhuma transação. Envie dinheiro para o mundo todo sem custo com a Ciuna.",
-    "faq3q": "Quanto tempo leva?",
-    "faq3a": "Todas as transações são concluídas em minutos, para que seu dinheiro chegue ao destino de forma rápida e eficiente.",
     "req": {
       "myRequests": "Meus pedidos",
       "myRequestsHint": "Escreva para nós e acompanhe as respostas aqui",
@@ -843,10 +862,6 @@
     "topicsTitle": "Ajuda com",
     "replyTime": "Respondemos aqui e por notificação",
     "needHand": "Precisa de ajuda?",
-    "searchHelp": "Buscar na ajuda",
-    "results": "Resultados",
-    "noResults": "Nenhum artigo encontrado",
-    "noResultsHint": "Escreva para nós e vamos ajudar.",
     "topicsShort": "Tópicos",
     "newReply": "Nova resposta",
     "topicRows": {
@@ -889,7 +904,7 @@
       "verifyBannerAction": "Começar",
       "swapCurrencies": "Inverter moedas",
       "verifyRequired": "Conclua a verificação de identidade para enviar dinheiro.",
-      "quoteFeesUnavailable": "Não foi possível confirmar a taxa. Tente novamente.",
+      "quoteFeesUnavailable": "Taxa não confirmada.",
       "quoteBelowMinRub": "Envie pelo menos 1.000 RUB.",
       "quoteMinContribution": "Envie um valor maior para continuar.",
       "verifyCta": "Verificar identidade",
@@ -1003,6 +1018,8 @@
     "limitHint": "Mín. {{min}} · Máx. {{max}} por transferência",
     "limitHintMax": "Máx. {{max}} por transferência",
     "limitHintMin": "Mín. {{min}} por transferência",
+    "limitLeftToday": "Restam {{remaining}} hoje",
+    "limitLeftMonth": "Restam {{remaining}} este mês",
     "seeLimits": "Ver limites",
     "payAmount": "Pagar {{amount}}",
     "change": "Alterar",
@@ -1043,7 +1060,10 @@
     "methodBank": "Transferência bancária",
     "methodBankHint": "Envie um comprovante após pagar",
     "theyGet": "Recebem",
-    "youPayTotal": "Você paga no total",
+    "youPayTotal": "Total a pagar",
+    "totalPlusFee": "{{amount}} + taxa",
+    "notYet": "Pendente",
+    "retryFee": "Tentar novamente",
     "quoteSbpWeeklyLimit": "Você atingiu o limite de pagamentos dos últimos 7 dias. Tente de novo quando ele liberar.",
     "quoteSbpLastChance": "Seus últimos pedidos de pagamento ficaram sem pagar. Mais um sem pagar pausaria o SBP para você. Continue só se for pagar agora.",
     "sbp": {
@@ -2294,7 +2314,6 @@
     "off": "Desativado",
     "devicesTitle": "Dispositivos",
     "signOutOthers": "Sair dos outros dispositivos",
-    "signOutOthersHint": "Este celular continua conectado. Os outros são desconectados.",
     "signOutOthersTitle": "Sair dos outros dispositivos?",
     "signOutOthersBody": "Todos os outros celulares e navegadores conectados à sua conta serão desconectados. Este continua conectado.",
     "signOutOthersConfirm": "Desconectá-los",
@@ -2304,7 +2323,16 @@
     "lastActive": "Última atividade em {{date}}",
     "signOutOne": "Terminar sessão",
     "signOutOneTitle": "Terminar a sessão em {{device}}?",
-    "signOutOneBody": "Será preciso iniciar sessão novamente. Pode demorar até uma hora."
+    "signOutOneBody": "Será preciso entrar novamente.",
+    "signedInTitle": "Dispositivos conectados",
+    "signedInHint": "Veja onde sua conta está aberta e saia de qualquer dispositivo.",
+    "devicesLead": "Onde sua conta está conectada. Os locais são aproximados.",
+    "otherDevices": "Outros dispositivos",
+    "activeNow": "Ativo agora",
+    "noOthers": "Nenhum outro dispositivo conectado.",
+    "signOutCancel": "Cancelar",
+    "devicesNotReady": "A lista de dispositivos ainda não está disponível. Você já pode sair de todos os outros.",
+    "signedOutOne": "{{device}} foi desconectado."
   },
   "account": {
     "editProfile": "Editar perfil",

@@ -9,11 +9,11 @@ import { VerifiedBadge } from "@/components/verified-badge"
 import { Avatar } from "@/components/avatar"
 import { Media } from "@/components/ui/media"
 import { useTranslation } from "react-i18next"
-import { storeOpenLine } from "@/lib/store-hours"
 import { formatCardPrice } from "@/lib/money"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
 import { FavouriteHeart } from "@/components/favourite-heart"
 import { RatingStars } from "@/components/rating-stars"
+import { useLargeText } from "@/lib/use-large-text"
 import type { HubVendor } from "@/lib/types"
 
 export function StoreChip({
@@ -39,11 +39,14 @@ export function StoreGridCard({
   vendor,
   onPress,
   rail,
+  note,
 }: {
   vendor: HubVendor
   onPress: () => void
   /** A fixed-width card for a sideways row (Mart home) instead of a grid cell. */
   rail?: boolean
+  /** One line under the name: the communities it serves, in the discovery row. */
+  note?: string
 }) {
   const { t } = useTranslation("app")
   const href = hubMarketplaceVendorPath(vendor.service_line_slug || "food", vendor.slug)
@@ -51,7 +54,7 @@ export function StoreGridCard({
   return (
     <View style={rail ? styles.railHit : [styles.gridHit, cell ? { width: cell } : null]}>
       <PressableScale prefetch={href} onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={vendor.name}>
-        <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} showLocation />
+        <StoreFace vendor={vendor} verifiedLabel={t("hub.verifiedVendor", { defaultValue: "Verified vendor" })} showLocation note={note} />
       </PressableScale>
       <FavouriteHeart type="vendor" id={vendor.id} />
     </View>
@@ -72,13 +75,17 @@ function StoreFace({
   verifiedLabel,
   compact,
   showLocation,
+  note,
 }: {
   vendor: HubVendor
   verifiedLabel: string
   compact?: boolean
   showLocation?: boolean
+  note?: string
 }) {
-  const { t, i18n } = useTranslation("app")
+  const { t } = useTranslation("app")
+  // One line so cards in a row stay level: a very long name is cut (iPhone ignores a shrink limit). Large text wraps.
+  const oneLine = useLargeText() ? {} : ({ numberOfLines: 1 } as const)
   const coverLine = vendor.service_line_slug === "mart" ? "mart" : "food"
   const loc = (vendor.location || "").trim()
   const count = Number(vendor.rating_count ?? 0)
@@ -98,7 +105,8 @@ function StoreFace({
           fee != null
             ? t("hub.store.deliveryFee", { fee: formatCardPrice(fee, vendor.delivery_fee_currency), defaultValue: "Delivery from {{fee}}" })
             : t("hub.store.delivers", { defaultValue: "Delivery" }),
-          eta,
+          // The full card has the time in its badge; only the small card, which has no badge, says it here.
+          compact ? eta : null,
         ]
           .filter(Boolean)
           .join(" · ")
@@ -119,7 +127,7 @@ function StoreFace({
           {closed ? (
             <View style={styles.closedChipWrap}>
               <View style={styles.closedChip}>
-                <Text style={styles.closedText}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+                <Text style={styles.closedText}>{t("hub.store.closed", { defaultValue: "Closed" })}</Text>
               </View>
             </View>
           ) : eta ? (
@@ -133,9 +141,10 @@ function StoreFace({
         </View>
         <View style={styles.dBody}>
           <View style={styles.nameRow}>
-            <Highlighted style={styles.dName} text={vendor.name} />
+            <Highlighted {...oneLine} style={styles.dName} text={vendor.name} />
             {vendor.is_verified ? <VerifiedBadge size={14} label={vendor.verification_tier === 2 ? undefined : verifiedLabel} tier={vendor.verification_tier} /> : null}
           </View>
+          {note ? <Text {...oneLine} style={styles.rating}>{note}</Text> : null}
           {rated ? (
             <View style={styles.ratingRow}>
               <Star size={12} color={colors.warningText} fill={colors.warningText} strokeWidth={0} />
@@ -161,7 +170,7 @@ function StoreFace({
             <View style={styles.closedShade} pointerEvents="none" />
             <View style={styles.closedChipWrap}>
               <View style={styles.closedChip}>
-                <Text style={styles.closedText}>{(storeOpenLine(vendor, t, i18n.language)?.text) || t("hub.store.closed", { defaultValue: "Closed" })}</Text>
+                <Text style={styles.closedText}>{t("hub.store.closed", { defaultValue: "Closed" })}</Text>
               </View>
             </View>
           </>
@@ -173,7 +182,7 @@ function StoreFace({
       </View>
       <View style={styles.caption}>
         <View style={styles.nameRow}>
-          <Highlighted style={styles.name} text={vendor.name} />
+          <Highlighted {...oneLine} style={styles.name} text={vendor.name} />
           {vendor.is_verified ? <VerifiedBadge size={14} label={vendor.verification_tier === 2 ? undefined : verifiedLabel} tier={vendor.verification_tier} /> : null}
         </View>
         {/* What they sell, in the store's own words, so the card answers "is this for me" before the tap. */}
@@ -211,11 +220,12 @@ const styles = StyleSheet.create({
   dMedia: { width: "100%", overflow: "visible", aspectRatio: 4 / 3, backgroundColor: colors.fill },
   dLogo: { position: "absolute", left: 12, bottom: -22, width: 44, height: 44, borderRadius: 14, borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.paper, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   dBody: { paddingHorizontal: 12, paddingTop: 28, paddingBottom: 12, gap: 2 },
-  dName: { flexShrink: 1, fontSize: typeSize.body, lineHeight: 20, fontWeight: "600", color: colors.text },
-  etaChip: { position: "absolute", left: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
+  dName: { flexShrink: 1, minWidth: 0, fontSize: typeSize.label, lineHeight: 20, fontWeight: "600", color: colors.text },
+  // Right side: the logo sits over the picture's lower left corner.
+  etaChip: { position: "absolute", right: 8, bottom: 8, borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   closedShade: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim, opacity: 0.35 },
   closedChipWrap: { position: "absolute", right: 8, bottom: 8 },
-  closedChip: { borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 3 },
+  closedChip: { borderRadius: radius.pill, backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3 },
   closedText: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
   stripHit: { width: 220 },
   stripSkeleton: { height: 210, borderRadius: radius.card, backgroundColor: colors.paper },

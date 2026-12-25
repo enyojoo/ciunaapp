@@ -4,3 +4,5 @@ Choosing a city. The pill in the header opens a sheet: a hint ("We show stores t
 **As built.** Each city shows its name in the app language with the other-language name as a small second line.
 
 **As built.** Cities are Russian cities of 100,000+ kept in the app (Russia only today; a region pack would replace the list). The sheet says stores that serve the chosen city plus digital items, and the section is Stores available.
+
+**Community sheet.** Opens from the community pill on Food and Mart: search (app language or English), **All communities**, **My communities**, **Stores available** (communities a store in this line serves), then **More communities**. If nothing matches the city and community, the page shows one button that clears the community first, then the city.

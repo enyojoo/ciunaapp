@@ -1,6 +1,5 @@
 "use client"
 import * as React from "react"
-import { COMMUNITY_IDS, MAX_STORE_COMMUNITIES } from "@ciuna/shared"
 import { Button, Chip, Field, Icon, Input,  Select, Sheet, Tabs, Textarea, useToast, Banner, LANGUAGE_LABELS } from "@ciuna/ui-web"
 import { FieldLabel, FieldRow, Group, Row, StickyBar } from "@/components/flow/parts"
 import { RequirePermission } from "@/components/no-access"
@@ -10,6 +9,8 @@ import { useErrorText, useT } from "@/lib/i18n"
 import { ImageUpload } from "@/components/image-upload"
 import { countryOptions } from "@/lib/countries"
 import { FlagSelect, useCountryOptions, useCurrencyOptions } from "@/components/flag-select"
+import { LOCALE_LIST } from "@/locales"
+import { CommunityChips } from "@/components/community-chips"
 import { CityChips } from "@/components/profile/city-chips"
 import { CredentialsCard } from "@/components/expert/credentials-card"
 import { SectionHeader } from "@/components/settings/section-header"
@@ -47,7 +48,7 @@ function ProfilePageContent() {
   async function save() {
     setBusy(true); setError(null)
     try {
-      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, ...(["draft", "rejected"].includes(merchant?.status ?? "") ? { country: f.country } : {}), ...(merchant?.type === "store" ? { communities: f.communities } : {}), ...(JSON.stringify(f.name_translations) !== JSON.stringify(merchant?.name_translations ?? {}) ? { name_translations: f.name_translations } : {}), ...(merchant?.type === "store" && f.cuisine.trim() !== (merchant.cuisine ?? "") ? { cuisine: f.cuisine.trim() } : {}), ...(merchant?.type === "expert" && f.intro_video_url.trim() !== (merchant.intro_video_url ?? "") ? { intro_video_url: f.intro_video_url.trim() } : {}), ...(merchant?.type === "expert" ? { ...(f.headline.trim() !== (merchant.headline ?? "") ? { headline: f.headline.trim() } : {}), ...(JSON.stringify(f.service_cities) !== JSON.stringify(merchant.service_cities ?? []) ? { service_cities: f.service_cities } : {}) } : {}) } })
+      await api("/api/merchant/profile", { method: "PATCH", json: { display_name: f.display_name, languages: f.languages, default_language: f.languages.includes(merchant!.default_language) ? merchant!.default_language : f.languages[0], description: f.description, contact_email: f.contact_email, contact_phone: f.contact_phone, website: f.website, logo_url: f.logo_url, cover_url: f.cover_url, default_currency: f.default_currency, operating_country: f.operating_country, ...(["draft", "rejected"].includes(merchant?.status ?? "") ? { country: f.country } : {}), ...(merchant?.type === "store" ? { communities: f.communities } : {}), ...(JSON.stringify(f.name_translations) !== JSON.stringify(merchant?.name_translations ?? {}) ? { name_translations: f.name_translations } : {}), ...(merchant?.type === "store" && f.cuisine.trim() !== (merchant.cuisine ?? "") ? { cuisine: f.cuisine.trim() } : {}), ...(merchant?.type === "expert" && f.intro_video_url.trim() !== (merchant.intro_video_url ?? "") ? { intro_video_url: f.intro_video_url.trim() } : {}), ...(merchant?.type === "expert" ? { ...(f.headline.trim() !== (merchant.headline ?? "") ? { headline: f.headline.trim() } : {}), ...(JSON.stringify(f.service_cities) !== JSON.stringify(merchant.service_cities ?? []) ? { service_cities: f.service_cities } : {}) } : {}) } })
       dirty.current = false
       await refresh(); toast.show(t("state.saved"))
     } catch (e) { setError(errText(e instanceof ApiError ? e.code : undefined)) } finally { setBusy(false) }
@@ -69,7 +70,28 @@ function ProfilePageContent() {
             <Input disabled={!editable} value={f.headline} maxLength={80} onChange={(e) => set({ headline: e.target.value })} />
           </Field>
         ) : null}
-        {merchant.languages.length > 1 ? <Tabs value={lang} onChange={setLang} items={merchant.languages.map((l) => ({ value: l, label: LANGUAGE_LABELS[l] ?? l }))} /> : null}
+        <div>
+          <FieldLabel>{t("onb.languages")}</FieldLabel>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("onb.languages")}>
+            {LOCALE_LIST.map((l) => {
+              const on = f.languages.includes(l)
+              // At least one stays chosen.
+              const locked = !editable || (on && f.languages.length === 1)
+              return (
+                <span key={l} className={locked ? "pointer-events-none" + (editable ? "" : " opacity-50") : undefined}>
+                  <Chip selected={on} onClick={() => {
+                    if (locked) return
+                    const next = on ? f.languages.filter((x) => x !== l) : [...f.languages, l]
+                    set({ languages: next })
+                    if (!next.includes(lang)) setLang(next[0])
+                  }}>{LANGUAGE_LABELS[l]}</Chip>
+                </span>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-[13px] font-medium leading-[18px] text-ink-2">{t("profile.languages.hint")}</p>
+        </div>
+        {f.languages.length > 1 ? <Tabs value={lang} onChange={setLang} items={f.languages.map((l) => ({ value: l, label: LANGUAGE_LABELS[l] ?? l }))} /> : null}
         {lang !== merchant.default_language ? (
           <Field label={t("profile.nameIn", { language: LANGUAGE_LABELS[lang] ?? lang })} hint={t("profile.nameIn.hint")}>
             <Input disabled={!editable} value={f.name_translations[lang] || ""} maxLength={80} onChange={(e) => set({ name_translations: { ...f.name_translations, [lang]: e.target.value } })} />
@@ -89,21 +111,7 @@ function ProfilePageContent() {
           </Field>
         ) : null}
         {merchant.type === "store" ? (
-          <div>
-            <FieldLabel>{t("profile.communities")}</FieldLabel>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t("profile.communities")}>
-              {COMMUNITY_IDS.map((id) => {
-                const on = f.communities.includes(id)
-                const full = !on && f.communities.length >= MAX_STORE_COMMUNITIES
-                return (
-                  <span key={id} className={editable && !full ? undefined : "pointer-events-none opacity-50"}>
-                    <Chip selected={on} onClick={() => set({ communities: on ? f.communities.filter((c) => c !== id) : [...f.communities, id] })}>{t(`community.${id}`)}</Chip>
-                  </span>
-                )
-              })}
-            </div>
-            <p className="mt-2 text-[13px] font-medium leading-[18px] text-ink-2">{t("profile.communities.hint", { max: MAX_STORE_COMMUNITIES })} {t("profile.communities.count", { n: f.communities.length, max: MAX_STORE_COMMUNITIES })}</p>
-          </div>
+          <CommunityChips value={f.communities} onChange={(n) => set({ communities: n })} disabled={!editable} />
         ) : null}
         {merchant.type === "expert" ? (
           <div>
@@ -166,6 +174,7 @@ function PreviewCard({ f, lang, type, defaultLang }: { f: ReturnType<typeof seed
 function seed(m: ReturnType<typeof useSeller>["merchant"]) {
   return {
     display_name: m?.display_name || "",
+    languages: (m?.languages?.length ? m.languages : ["en"]) as string[],
     description: (m?.description || {}) as Record<string, string>,
     contact_email: m?.contact_email || "",
     contact_phone: m?.contact_phone || "",

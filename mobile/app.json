@@ -80,7 +80,13 @@
       "expo-localization",
       "expo-web-browser",
       "expo-local-authentication",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#F97316"
+        }
+      ],
       [
         "expo-image-picker",
         {
@@ -91,8 +97,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96,
           "resizeMode": "contain",
-          "backgroundColor": "#F97316"
+          "backgroundColor": "#F6F4EF"
         }
       ],
       "expo-image",

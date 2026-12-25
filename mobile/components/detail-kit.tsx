@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { useTranslation } from "react-i18next"
@@ -67,10 +67,10 @@ export function CollapsedProgress({ steps }: { steps: ProgressStep[] }) {
           <View style={styles.across}>
             <View style={styles.acrossRow} accessibilityRole="progressbar" accessibilityLabel={now.label} accessibilityValue={{ min: 1, max: steps.length, now: nowIdx + 1 }}>
               {steps.map((s, i) => (
-                <View key={s.key} style={[styles.acrossStep, i === steps.length - 1 && styles.acrossLast]}>
+                <Fragment key={s.key}>
                   <View style={[styles.dot, dotStyle(s.state)]}>{s.state === "done" ? <DesignIcon name="check" size={11} color={colors.onPrimary} strokeWidth={3} /> : null}</View>
                   {i < steps.length - 1 ? <View style={[styles.acrossLine, s.state === "done" && styles.lineDone]} /> : null}
-                </View>
+                </Fragment>
               ))}
             </View>
             <Text style={[styles.stepLabel, (now.state === "failed" || now.state === "stopped") && styles.bad]}>{now.label}</Text>
@@ -146,9 +146,7 @@ export function DetailStack({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   across: { gap: 4, paddingBottom: 4 },
   acrossRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
-  acrossStep: { flex: 1, flexDirection: "row", alignItems: "center" },
-  // Its own width: "flex: 0" collapses to nothing on web and pushed the last dot out of the card.
-  acrossLast: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
+  // Dots and lines sit in one row and only the lines stretch, so the last dot always ends at the card's padding.
   acrossLine: { flex: 1, height: 2, backgroundColor: colors.cardEdge },
   heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: designColors.onHero },
   heroBig: { fontSize: 34, lineHeight: 40, fontWeight: "700", color: designColors.onHero, fontVariant: ["tabular-nums"] },
@@ -160,7 +158,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: 0 },
   stepRow: { flexDirection: "row", gap: 12, minHeight: 44 },
   rail: { width: 18, alignItems: "center" },
-  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  dot: { flexShrink: 0, width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   line: { flex: 1, width: 2, backgroundColor: colors.cardEdge, marginVertical: 2 },
   lineDone: { backgroundColor: colors.success },
   stepBody: { flex: 1, paddingBottom: 12, gap: 2 },

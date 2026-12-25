@@ -1,27 +1,25 @@
 import { CurrencyPill } from "@/components/ui/currency-pill"
 import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, type TextInput, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native"
 import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { useTranslation } from "react-i18next"
 import {
-  applySendAmountInput,
-  clampSendAmountForCurrency,
   currenciesForReceivePicker,
   currenciesForSendPicker,
-  defaultSendAmountForCurrency,
+  defaultSendAmount,
   formatExchangeRateDisplay,
   isSendAmountEditing,
-  minSendAmountForCurrency,
   sanitizeSendAmountInput,
+  type SendRange,
   sendAmountForQuotePreview,
 } from "@ciuna/shared"
 import { CurrencyFlag } from "@/components/currency-flag"
-import { SendQuoteNotice } from "@/components/send/send-quote-notice"
+import { SendFeeUnknown, SendQuoteNotice, quoteNoticeUnderRow, smallNote } from "@/components/send/send-quote-notice"
 import { SendRateLine } from "@/components/send/send-rate-line"
 import { SheetPicker } from "@/components/sheet-picker"
 import type { SendQuotePreviewNotice } from "@/lib/bitbanker-quote-notice"
-import { formatMoney, getCurrencyNarrowSymbol, roundMoney } from "@/lib/money"
+import { formatCardPrice, formatMoney, getCurrencyNarrowSymbol, roundMoney } from "@/lib/money"
 import { findRate, quoteSend, type RateRow } from "@/lib/fx"
 import type { BitbankerQuotePreview } from "@/lib/use-bitbanker-quote-preview"
 import type { CurrencyRow } from "@/lib/types"
@@ -35,8 +33,6 @@ import { maskAccount } from "@/lib/mask-account"
 import type { RecipientRow } from "@/lib/types"
 import { colors, elevation, radius, space, type as typeSize } from "@/lib/theme"
 
-/** RUB SBP minimum; keep in sync with {@link MIN_RUB_SEND_AMOUNT} until send currency is known. */
-export const SEND_DEFAULT_AMOUNT = "1000"
 
 function CurrencyPickerButton({
   code,
@@ -82,13 +78,14 @@ const DesignSendAmountInput = forwardRef<
   TextInput,
   {
     value: string
+    size: number
     placeholder: string
     onChangeText: (v: string) => void
     onBlur: () => void
     accessibilityLabel: string
   }
 >(function DesignSendAmountInput(
-  { value, placeholder, onChangeText, onBlur, accessibilityLabel },
+  { value, size, placeholder, onChangeText, onBlur, accessibilityLabel },
   ref,
 ) {
   return (
@@ -103,18 +100,29 @@ const DesignSendAmountInput = forwardRef<
       scrollEnabled={false}
       maxLength={14}
       accessibilityLabel={accessibilityLabel}
-      style={styles.dAmountDigitsInput}
+      style={[styles.dAmountDigitsInput, { fontSize: size }]}
     />
   )
 })
 
-/** Currency symbol stays fixed; only the amount scrolls when it is longer than the lane. */
-function DesignAmountRow({ symbol, pill, children }: { symbol: string; pill: ReactNode; children: ReactNode }) {
+const AMOUNT_SIZE = 36
+const AMOUNT_MIN_SIZE = 14
+
+/**
+ * Currency symbol stays fixed. A long amount gets smaller so all of it shows (the row keeps its height), and only
+ * scrolls when it is still too long at the smallest size.
+ */
+function DesignAmountRow({ symbol, digits, pill, children }: { symbol: string; digits: number; pill: ReactNode; children: (size: number) => ReactNode }) {
+  const { fontScale } = useWindowDimensions()
+  const [lane, setLane] = useState(0)
+  // A digit is about 0.6 of the text size wide.
+  const fits = lane && digits ? Math.floor(lane / (digits * 0.61 * fontScale)) : AMOUNT_SIZE
+  const size = Math.max(AMOUNT_MIN_SIZE, Math.min(AMOUNT_SIZE, fits))
   return (
     <View style={styles.dRow}>
       <View style={styles.dAmountWrap}>
         {symbol ? <Text style={styles.dSymbol}>{symbol}</Text> : null}
-        <View style={styles.dAmountScrollSlot}>
+        <View style={styles.dAmountScrollSlot} onLayout={(e) => setLane(e.nativeEvent.layout.width)}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -124,7 +132,7 @@ function DesignAmountRow({ symbol, pill, children }: { symbol: string; pill: Rea
             bounces
             contentContainerStyle={styles.dAmountScrollContent}
           >
-            {children}
+            {children(size)}
           </ScrollView>
         </View>
       </View>
@@ -149,9 +157,11 @@ export function SendAmountStep({
   bitbankerFeesConfirmed,
   quoteSendAmount,
   ratesLoading,
-  limitRange,
+  range,
   limitText,
+  limitShort,
   onSeeLimits,
+  onRetryQuote,
   hideQuote,
   design,
   recipient,
@@ -175,11 +185,15 @@ export function SendAmountStep({
   quoteSendAmount?: string
   /** Office FX still loading — suppress false "rate unavailable" warnings. */
   ratesLoading?: boolean
-  /** Per-transfer limits for the customer's level (already formatted), or null when there are none. */
-  limitRange?: { min: string | null; max: string | null } | null
+  /** The smallest and largest transfer, set in Office. */
+  range: SendRange
   /** Why the amount cannot be sent (a limit), or null. */
   limitText?: string | null
+  /** The same reason in a few words, for the one line in the amount card. */
+  limitShort?: string | null
   onSeeLimits?: () => void
+  /** Ask for the fee again after it could not be confirmed. */
+  onRetryQuote?: () => void
   /** Wide screens show the quote in the side column, so it is not repeated under the lanes. */
   hideQuote?: boolean
   /** Phone layout from the design system: numbers on the canvas, rate line, breakdown group, Recipient group. */
@@ -217,18 +231,15 @@ export function SendAmountStep({
   const amtNum = Number(sendAmount)
   const hasSendAmount = Number.isFinite(amtNum) && amtNum > 0
   const amountForQuote = quoteSendAmount ?? sendAmount
-  const amountEditing = isSendAmountEditing(amountForQuote, sendCurrency)
-  const quoteAmount = sendAmountForQuotePreview(amountForQuote, sendCurrency)
-  const minSend = minSendAmountForCurrency(sendCurrency)
-  const belowMin = minSend != null && hasSendAmount && amtNum > 0 && amtNum < minSend
+  const amountEditing = isSendAmountEditing(amountForQuote)
+  const quoteAmount = sendAmountForQuotePreview(amountForQuote, range)
+  const inRange = hasSendAmount && (range.min == null || amtNum >= range.min) && (range.max == null || amtNum <= range.max)
+  const limitRange = { min: range.min != null ? formatCardPrice(range.min, sendCurrency) : null, max: range.max != null ? formatCardPrice(range.max, sendCurrency) : null }
   const quoteNoticeToShow =
-    quoteNotice && !quotePreviewLoading && quoteNotice.messageKey !== "send.mobile.quoteBelowMinRub"
-      ? quoteNotice
-      : null
+    quoteNotice && !quotePreviewLoading ? quoteNotice : null
   const fxQuote = quoteSend(quoteAmount, rate)
   const corridorFee = fxQuote?.feeAmount ?? 0
-  const sendMeetsMin = minSend == null || (hasSendAmount && amtNum >= minSend)
-  const useBitbankerQuote = Boolean(usesBitbanker && bitbankerPreview && sendMeetsMin)
+  const useBitbankerQuote = Boolean(usesBitbanker && bitbankerPreview && inRange)
   const processingFeeAmount = useBitbankerQuote
     ? roundMoney(bitbankerPreview!.feeAmount + bitbankerPreview!.paymentProcessingFee)
     : corridorFee
@@ -251,10 +262,9 @@ export function SendAmountStep({
       !ratesLoading &&
       !rateReady &&
       !amountEditing &&
-      !belowMin &&
       !awaitingBitbankerQuote,
   )
-  const showProcessingFeeSkeleton = bitbankerFeesIndeterminate && !amountEditing && !useBitbankerQuote
+  const showProcessingFeeSkeleton = Boolean(usesBitbanker && inRange && !useBitbankerQuote && !quoteNoticeToShow)
   const processingFeeDisplay = (() => {
     if (showProcessingFeeSkeleton) return ""
     if (!usesBitbanker) {
@@ -274,25 +284,32 @@ export function SendAmountStep({
   })
 
   const changeAmount = (raw: string) => {
-    onChangeAmount(applySendAmountInput(raw, sendCurrency))
+    onChangeAmount(sanitizeSendAmountInput(raw))
   }
 
   const commitAmount = (raw: string) => {
     const cleaned = sanitizeSendAmountInput(raw)
     if (!cleaned || cleaned === ".") {
-      onChangeAmount(defaultSendAmountForCurrency(sendCurrency))
+      onChangeAmount(defaultSendAmount(range))
       return
     }
-    const n = Number(cleaned)
-    if (Number.isFinite(n)) {
-      onChangeAmount(String(clampSendAmountForCurrency(n, sendCurrency)))
-      return
-    }
-    onChangeAmount(cleaned)
+    // Never change what they typed to fit a limit: the line in the card says what is wrong.
+    onChangeAmount(String(Number(cleaned)))
   }
 
   if (design) {
-    const rateLine = rateReady ? `${getCurrencyNarrowSymbol(sendCurrency)}1 = ${getCurrencyNarrowSymbol(receiveCurrency)}${formatExchangeRateDisplay(displayRate)}` : null
+    // The rate does not depend on the amount, so it stays while the field is empty.
+    const lineRate = displayRate || Number(rate?.rate) || 0
+    const rateLine = lineRate > 0 ? `${getCurrencyNarrowSymbol(sendCurrency)}1 = ${getCurrencyNarrowSymbol(receiveCurrency)}${formatExchangeRateDisplay(lineRate)}` : null
+    const limitLine = limitRange.min && limitRange.max
+        ? t("send.limitHint", { min: limitRange.min, max: limitRange.max, defaultValue: "Min {{min}} · Max {{max}} per transfer" })
+        : limitRange.max
+          ? t("send.limitHintMax", { max: limitRange.max, defaultValue: "Max {{max}} per transfer" })
+          : limitRange.min
+            ? t("send.limitHintMin", { min: limitRange.min, defaultValue: "Min {{min}} per transfer" })
+            : ""
+    // Never show a fee or total the provider did not confirm.
+    const feeUnknown = Boolean(usesBitbanker && !useBitbankerQuote && (quoteNoticeToShow || !inRange))
     const canSwap = sendable.some((c) => c.code === receiveCurrency)
     return (
       <View style={styles.dRoot}>
@@ -301,18 +318,22 @@ export function SendAmountStep({
             <AppText variant="meta" tone="muted">{t("send.youSendLabel", { defaultValue: "You send" })}</AppText>
             <DesignAmountRow
               symbol={sendSymbol}
+              digits={sendAmount.length}
               pill={
                 <CurrencyPill code={sendCurrency} currencies={currencies} enabled={sendPickerEnabled} onPress={() => setOpenSend(true)} label={t("send.youSend")} />
               }
             >
-              <DesignSendAmountInput
-                ref={sendAmountInputRef}
-                value={sendAmount}
-                placeholder={amountPlaceholder}
-                onChangeText={changeAmount}
-                onBlur={() => commitAmount(sendAmount)}
-                accessibilityLabel={t("send.youSend")}
-              />
+              {(size) => (
+                <DesignSendAmountInput
+                  ref={sendAmountInputRef}
+                  value={sendAmount}
+                  size={size}
+                  placeholder={amountPlaceholder}
+                  onChangeText={changeAmount}
+                  onBlur={() => commitAmount(sendAmount)}
+                  accessibilityLabel={t("send.youSend")}
+                />
+              )}
             </DesignAmountRow>
           </Pressable>
           <View style={styles.dDivider}>
@@ -332,54 +353,61 @@ export function SendAmountStep({
             <AppText variant="meta" tone="muted">{t("send.theyGet", { defaultValue: "They get" })}</AppText>
             <DesignAmountRow
               symbol={recvSymbol}
+              digits={(rateReady ? receiveDigits : "0.00").length}
               pill={
                 <CurrencyPill code={receiveCurrency} currencies={currencies} enabled={receivePickerEnabled} onPress={() => setOpenRecv(true)} label={t("send.receiverGets")} />
               }
             >
-              <Text style={styles.dAmountDigits}>{rateReady ? receiveDigits : "0.00"}</Text>
+              {(size) => <Text style={[styles.dAmountDigits, { fontSize: size }]}>{rateReady ? receiveDigits : "0.00"}</Text>}
             </DesignAmountRow>
+            {/* One line with its space always kept: the limits, or why this amount is over them. */}
+            <View style={styles.dNote} accessibilityRole={limitText ? "alert" : undefined}>
+              <AppText variant="caption" tone={limitText ? "danger" : "muted"} style={[smallNote, styles.dNoteText]} accessibilityLabel={limitText ?? undefined}>
+                {limitText ? limitShort ?? limitText : limitLine}
+              </AppText>
+              {limitText && onSeeLimits ? (
+                <Pressable onPress={onSeeLimits} accessibilityRole="link" hitSlop={13}>
+                  <AppText variant="caption" style={styles.dNoteLink}>{t("send.seeLimits", { defaultValue: "See limits" })}</AppText>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         </View>
 
-        {rateLine ? <SendRateLine updating={usesBitbanker && quotePreviewLoading ? t("send.updatingRate", { defaultValue: "Updating rate" }) : undefined}>{rateLine}</SendRateLine> : null}
-
-        {limitText ? (
-          <View style={styles.limitError} accessibilityRole="alert">
-            <Text style={styles.limitErrorText}>{limitText}</Text>
-            {onSeeLimits ? (
-              <Pressable onPress={onSeeLimits} accessibilityRole="link" hitSlop={8} style={styles.limitLinkHit}>
-                <Text style={styles.limitLink}>{t("send.seeLimits", { defaultValue: "See limits" })}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : limitRange ? (
-          <Text style={styles.limitHint}>
-            {limitRange.min && limitRange.max
-              ? t("send.limitHint", { min: limitRange.min, max: limitRange.max, defaultValue: "Min {{min}} · Max {{max}} per transfer" })
-              : limitRange.max
-                ? t("send.limitHintMax", { max: limitRange.max, defaultValue: "Max {{max}} per transfer" })
-                : t("send.limitHintMin", { min: limitRange.min, defaultValue: "Min {{min}} per transfer" })}
-          </Text>
-        ) : null}
+        {/* Always here, so the breakdown below never jumps: the rate, or why there is none. */}
+        <SendRateLine
+          updating={
+            showRateUnavailableNotice && !rateLine
+              ? t("send.rateUnavailable", { defaultValue: "No exchange rate for this pair." })
+              : !rateLine || (usesBitbanker && quotePreviewLoading)
+                ? t("send.updatingRate", { defaultValue: "Updating rate" })
+                : undefined
+          }
+        >
+          {rateLine}
+        </SendRateLine>
 
         {hideQuote ? null : (
           <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
             <ListRow
               title={t("send.transferFee", { defaultValue: "Send fee" })}
-              value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
-              trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
+              value={showProcessingFeeSkeleton || feeUnknown ? undefined : processingFeeDisplay}
+              trailing={feeUnknown ? <SendFeeUnknown notice={quoteNoticeToShow} onRetry={onRetryQuote} /> : showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
               chevron={false}
             />
-            <ListRow
-              title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
-              value={showProcessingFeeSkeleton ? undefined : formatMoney(totalToPay, sendCurrency)}
-              trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
-              chevron={false}
-            />
+            <View>
+              <ListRow
+                title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
+                value={showProcessingFeeSkeleton ? undefined : feeUnknown ? t("send.totalPlusFee", { amount: formatCardPrice(hasSendAmount ? amtNum : 0, sendCurrency), defaultValue: "{{amount}} + fee" }) : formatMoney(totalToPay, sendCurrency)}
+                trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
+                chevron={false}
+              />
+              <View style={quoteNoticeUnderRow}>
+                <SendQuoteNotice notice={quoteNoticeToShow} />
+              </View>
+            </View>
           </ListGroup>
         )}
-        {showRateUnavailableNotice ? <SendQuoteNotice notice={{ kind: "warning", messageKey: "send.rateUnavailable" }} /> : null}
-        {quoteNoticeToShow ? <SendQuoteNotice notice={quoteNoticeToShow} /> : null}
 
         <ListGroup title={t("send.recipientLabel", { defaultValue: "Recipient" })}>
           {recipient ? (
@@ -619,6 +647,9 @@ const styles = StyleSheet.create({
     fontFamily: onestFor("700"),
     fontVariant: ["tabular-nums"],
   },
+  dNote: { minHeight: 16, flexDirection: "row", alignItems: "center", gap: space.sm },
+  dNoteText: { flexShrink: 1 },
+  dNoteLink: { color: colors.primaryText, fontWeight: "700", textDecorationLine: "underline" },
   dDivider: { flexDirection: "row", alignItems: "center", gap: 12 },
   dLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dSwap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" },

@@ -31,6 +31,8 @@ import { hubLineHomePath, hubProductDetailPath, isHubMarketplaceSlug } from "@/l
 import { HubTopBar } from "@/components/hub-top-bar"
 import { useFocusRevalidate } from "@/lib/use-focus-revalidate"
 import { useHubVendorStorefront } from "@/lib/use-hub-vendor"
+import { AboutCard } from "@/components/about-card"
+import { languageName } from "@/lib/language-name"
 import { StoreHeader } from "@/components/store-header"
 import { formatCardPrice } from "@/lib/money"
 import { useRevalidateOnForeground } from "@/lib/use-revalidate-on-foreground"
@@ -73,7 +75,7 @@ export default function VendorScreen() {
   const categories = useMemo(() => catalogCategories(products, category), [products, category])
   const onScrollY = (y: number) => {
     if (overCover) setSolid(y > coverHeight(width) - NAV_BAR_HEIGHT)
-    setPinned(chipsAt > 0 && y > chipsAt - (overCover ? insets.top + NAV_BAR_HEIGHT : 0))
+    setPinned(chipsAt > 0 && y > chipsAt - (overCover ? insets.top + NAV_BAR_HEIGHT + 6 : 0))
   }
   const chips = (
     <FilterChips
@@ -135,12 +137,13 @@ export default function VendorScreen() {
 
   const bio = (vendor?.short_bio || "").trim()
   const location = (vendor?.location || "").trim()
+  const languages = vendor?.languages ?? []
   const notes = (vendor?.fulfillment_notes || "").trim()
   const pickupLocation = (vendor?.pickup_location || "").trim()
   const pickupHours = (vendor?.pickup_hours || "").trim()
   const minOrder =
     vendor?.min_order_amount != null && vendor.min_order_currency
-      ? t("hub.store.minOrder", { min: formatCardPrice(vendor.min_order_amount, vendor.min_order_currency), defaultValue: "Minimum order for delivery: {{min}}" })
+      ? formatCardPrice(vendor.min_order_amount, vendor.min_order_currency)
       : ""
 
   const actions = (
@@ -163,59 +166,19 @@ export default function VendorScreen() {
       >
         <StoreHeader vendor={vendor} line={line} summary={reviews.summary} productCount={products.length} bleed={overCover ? insets.top : undefined} />
 
-        {bio ? (
-          <View style={styles.bioFrame}>
-            <Text style={styles.bio}>{bio}</Text>
-          </View>
-        ) : null}
-
-        {notes || pickupLocation || pickupHours || minOrder ? (
-          <View style={styles.infoPlate}>
-            {minOrder ? (
-              <View style={styles.infoRow}>
-                <View style={styles.infoIcon}>
-                  <Icon name="bag" size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </View>
-                <View style={styles.infoBody}>
-                  <Text style={styles.infoValue}>{minOrder}</Text>
-                </View>
-              </View>
-            ) : null}
-            {pickupLocation ? (
-              <View style={styles.infoRow}>
-                <View style={styles.infoIcon}>
-                  <Icon name="pin" size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </View>
-                <View style={styles.infoBody}>
-                  <Text style={styles.infoLabel}>{t("marketplace.pickupLocation", { defaultValue: "Pickup location" })}</Text>
-                  <Text style={styles.infoValue}>{pickupLocation}</Text>
-                </View>
-              </View>
-            ) : null}
-            {pickupHours ? (
-              <View style={styles.infoRow}>
-                <View style={styles.infoIcon}>
-                  <Icon name="clock" size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </View>
-                <View style={styles.infoBody}>
-                  <Text style={styles.infoLabel}>{t("marketplace.pickupHours", { defaultValue: "Pickup hours" })}</Text>
-                  <Text style={styles.infoValue}>{pickupHours}</Text>
-                </View>
-              </View>
-            ) : null}
-            {notes ? (
-              <View style={styles.infoRow}>
-                <View style={styles.infoIcon}>
-                  <Icon name="info" size={16} color={colors.primaryText} strokeWidth={2.2} />
-                </View>
-                <View style={styles.infoBody}>
-                  <Text style={styles.infoLabel}>{t("marketplace.fulfillmentNotes", { defaultValue: "Fulfillment notes" })}</Text>
-                  <Text style={styles.infoValue}>{notes}</Text>
-                </View>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+        <AboutCard
+          bio={bio}
+          facts={[
+            { icon: "translate", label: t("experts.profile.speaks", { defaultValue: "Speaks" }), lines: languages.length ? [languages.map((l) => languageName(l, i18n.language)).join(", ")] : [] },
+            { icon: "bag", label: t("hub.store.minOrderLabel", { defaultValue: "Minimum order for delivery" }), lines: minOrder ? [minOrder] : [] },
+          ]}
+          moreLabel={t("hub.store.moreDetails", { defaultValue: "Pickup and store details" })}
+          more={[
+            { icon: "pin", label: t("marketplace.pickupLocation", { defaultValue: "Pickup location" }), lines: pickupLocation ? [pickupLocation] : [] },
+            { icon: "clock", label: t("marketplace.pickupHours", { defaultValue: "Pickup hours" }), lines: pickupHours ? [pickupHours] : [] },
+            { icon: "info", label: t("marketplace.fulfillmentNotes", { defaultValue: "Fulfillment notes" }), lines: notes ? [notes] : [] },
+          ]}
+        />
 
         {notFound && !vendor ? null : (
           <View onLayout={(e) => { setChipsAt(e.nativeEvent.layout.y) }}>
@@ -228,7 +191,6 @@ export default function VendorScreen() {
             products={products}
             loading={loading}
             showVendor={false}
-            showCategory
             onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
             cartLineSlug={cartMode ? (line as "food" | "mart") : undefined}
           />
@@ -243,6 +205,7 @@ export default function VendorScreen() {
             <NavBar
               title={solid ? vendor?.name : undefined}
               variant={solid ? "default" : "overlay"}
+              hairline={solid && !(pinned && categories.length > 1)}
               onBack={() => goBack(router, hubLineHomePath(line))}
               backLabel={t("common.back", { defaultValue: "Back" })}
               trailing={solid ? actions : <View style={styles.actionsPlate}>{actions}</View>}
@@ -262,39 +225,11 @@ const styles = StyleSheet.create({
   page: { flex: 1, ...STORE_COLUMN },
   floating: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 },
   actionsPlate: { flexDirection: "row", borderRadius: radius.pill, backgroundColor: colors.surface },
-  pinned: { backgroundColor: colors.paper, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  pinned: { backgroundColor: colors.paper, paddingHorizontal: 24, paddingTop: 4, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   chips: { marginBottom: 12 },
-  infoPlate: { marginTop: 16, marginBottom: 20, backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 14 },
-  infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  infoIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
-  infoBody: { flex: 1, minWidth: 0, gap: 2 },
-  infoLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
-  infoValue: { fontSize: typeSize.label, lineHeight: 21, color: colors.text },
   cover: { height: 128, borderRadius: 20, overflow: "hidden", backgroundColor: colors.paper },
   // A plain 40px icon button in the top bar, the same size as the back chip and the cart button.
   skelFill: { backgroundColor: colors.paper, borderColor: colors.paper },
   skelBar: { height: 14, borderRadius: 7, backgroundColor: colors.paper },
   contentWithCartBar: { paddingBottom: 56 },
-  bioFrame: {
-    marginBottom: 24,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  bio: { fontSize: typeSize.body, lineHeight: 22, color: colors.text },
-  notesFrame: {
-    marginBottom: 24,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.paper,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 6,
-  },
-  notesLabel: { fontSize: typeSize.caption, fontWeight: "700", color: colors.text },
-  notesBody: { fontSize: typeSize.meta, lineHeight: 18, color: colors.text },
 })

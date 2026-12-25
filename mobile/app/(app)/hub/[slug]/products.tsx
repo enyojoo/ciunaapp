@@ -53,6 +53,7 @@ export default function ProductsScreen() {
           category={category}
           onCategoryChange={setCategory}
           hideHeading
+          firstStores={located.first}
           showVendor
           onProductPress={(p) => router.push(hubProductDetailPath(line, p.id) as never)}
           onVendorPress={(p) => {

@@ -16,6 +16,7 @@ import { api, jsonBody } from "@/components/merchants/merchant-lib"
 import { formatMoney } from "@/components/finance/finance-lib"
 import { DecisionFields, useReasons } from "@/components/catalog/decision-fields"
 import { BLOCK, DANGER_QUIET, Fact, Group, TitleWithStatus } from "@/components/merchants/record-ui"
+import { ServicePhoto } from "@/components/experts/service-photo-field"
 import { cn } from "@/lib/utils"
 import { refreshQueues } from "@/lib/office-queues"
 import { t, tn } from "@/lib/i18n"
@@ -32,6 +33,7 @@ interface Service {
   id: string
   title: string
   short_description: string | null
+  image_url?: string | null
   pricing_type: string | null
   hourly_rate: number | null
   hourly_currency: string | null
@@ -127,7 +129,7 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
               {rows.map((r) => (
                 <RecordRow key={r.id} data-state={openId === r.id ? "selected" : undefined} onOpen={() => { reset(); setDecideError(null); setOpenId(r.id) }}>
                   <TableCell className="max-w-[22rem]">
-                    <div className="min-w-0 break-words font-medium" title={r.title}>{r.title}</div>
+                    <div className="flex items-center gap-3"><ServicePhoto src={r.image_url} /><div className="min-w-0 break-words font-medium" title={r.title}>{r.title}</div></div>
                   </TableCell>
                   <TableCell>{expertOf(r)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{priceOf(r)}</TableCell>
@@ -170,6 +172,9 @@ export function ServiceReview({ canReview }: { canReview: boolean }) {
         {s ? (
           <>
             {decideError ? <p role="alert" className="rounded-md bg-destructive-surface px-3 py-2 text-sm text-destructive-text">{decideError}</p> : null}
+            {s.image_url ? (
+              <img src={s.image_url} alt={t("{title}, photo {n}", { title: s.title, n: 1 })} className="aspect-[4/3] w-full max-w-64 rounded-2xl border bg-muted object-cover" />
+            ) : <p className="text-sm text-muted-foreground">{t("No photo. Customers see the standard picture.")}</p>}
             <Group>
               <Fact label={t("Price")}>{priceOf(s)}{s.package_label ? ` · ${s.package_label}` : ""}</Fact>
               <Fact label={t("Delivered##how")}><span className="capitalize">{s.fulfillment_type ? t(`${s.fulfillment_type.replace(/_/g, " ")}##fulfillment`) : "-"}</span></Fact>

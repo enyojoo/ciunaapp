@@ -51,6 +51,8 @@ export function MarketplacePayStep({
   const { t } = useTranslation("app")
   const m = (key: string, fallback: string) => t(`marketplace.${key}`, { defaultValue: fallback })
   const hasOnline = methods.some((x) => x.rail === "yookassa")
+  // The frame is for the payment form. A single button (Pay, Try again) stands on its own.
+  const bareButton = !onlinePayment?.confirmationToken && Boolean((showNativePay && onNativePay) || (onCreate && !onlineCreating))
 
   return (
     <View style={styles.wrap}>
@@ -59,7 +61,7 @@ export function MarketplacePayStep({
           <Text style={styles.secureNote}>{m("onlineUnavailable", "Online payment is not available right now. Please try again in a little while.")}</Text>
         </View>
       ) : (
-        <View style={[styles.panel, styles.onlinePanel]}>
+        <View style={bareButton ? undefined : [styles.panel, styles.onlinePanel]}>
           {onlinePayment?.confirmationToken ? (
             <YooKassaCheckoutWidget
               transactionId={onlinePayment.transactionId}

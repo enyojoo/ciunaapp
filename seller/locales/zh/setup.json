@@ -117,6 +117,8 @@
   "setup.item.serve": "服务范围",
   "setup.meta.serve.store": "顾客可找到你的服务城市",
   "setup.meta.serve.expert": "与客户线下见面的城市",
+  "setup.item.communities": "你服务的社群",
+  "setup.meta.communities": "让这些社群的顾客找到你",
   "setup.item.payout": "收款账户",
   "setup.meta.payout": "审核时可不填，提现时需要。"
 }

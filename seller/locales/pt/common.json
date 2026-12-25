@@ -61,6 +61,7 @@
   "errors.COMMUNITIES_STORES_ONLY": "Somente lojas podem definir comunidades.",
   "errors.EMAIL_INVALID": "Informe um e-mail válido.",
   "errors.URL_INVALID": "Use um link que comece com https://.",
+  "errors.SERVICE_PHOTO_NOT_READY": "As fotos de serviços ainda não podem ser guardadas. Remova a foto para guardar o resto.",
   "errors.PROFILE_FIELDS_NOT_READY": "As traduções do nome, a cozinha e o vídeo ainda não podem ser guardados. Anule essas alterações para guardar o resto.",
   "errors.CURRENCY_INVALID": "Escolha uma moeda compatível.",
   "errors.MERCHANT_LIMIT_REACHED": "Você pode ter até 5 negócios.",

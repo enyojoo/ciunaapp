@@ -1,4 +1,9 @@
 {
+  "missingPage": {
+    "title": "This page isn't here",
+    "body": "The link may be old, or the page has moved.",
+    "home": "Go to Home"
+  },
   "layout": {
     "back": "Back",
     "accessDenied": "Access Denied",
@@ -105,6 +110,17 @@
     "communityTitle": "Choose a community",
     "communityAll": "All communities",
     "communityHint": "Show stores that serve a community, such as Nigerian or Chinese food and groceries.",
+    "communitySearch": "Search communities",
+    "communityMore": "More communities",
+    "myCommunities": "My communities",
+    "myCommunitiesTitle": "Which communities do you shop from?",
+    "myCommunitiesBody": "We'll show their stores first. You still see everyone else's.",
+    "myCommunitiesHint": "Pick as many as you like. Kept on this device only; sellers never see it.",
+    "myCommunitiesChoose": "Choose",
+    "myCommunitiesLater": "Not now",
+    "myCommunitiesSave": "Save",
+    "discoverCommunities": "Discover other communities",
+    "noCommunityTitle": "No community found",
     "community_nigerian": "Nigerian",
     "community_african": "African",
     "community_chinese": "Chinese",
@@ -240,7 +256,8 @@
       "openUntil": "Open until {{time}}",
       "closed": "Closed",
       "closedOpens": "Closed · opens {{day}} {{time}}",
-      "minOrder": "Minimum order for delivery: {{min}}",
+      "minOrderLabel": "Minimum order for delivery",
+      "moreDetails": "Pickup and store details",
       "paused": "Temporarily unavailable",
       "pickupOnly": "Pickup only",
       "deliveryFree": "Free delivery",
@@ -364,6 +381,7 @@
       "recommended": "Recommended",
       "rating": "Top rated",
       "show": "Show {{count}} stores",
+      "showResults": "Show results ({{count}})",
       "reset": "Reset"
     },
     "about": "About",
@@ -422,7 +440,13 @@
     "submitFailed": "Could not submit. Try again."
   },
   "experts": {
+    "filters": {
+      "how": "How you meet",
+      "language": "Language"
+    },
     "profile": {
+      "about": "About",
+      "speaks": "Speaks",
       "bookSession": "Book a session",
       "notBookableOnline": "Not bookable online",
       "servicesHeading": "Services",
@@ -451,6 +475,7 @@
       "statYears": "Years"
     },
     "booking": {
+      "theirTime": "For the expert: {{time}} ({{zone}})",
       "title": "Book an expert",
       "intro": "Pick a published expert and suggest a time. Ciuna will confirm details with you.",
       "loading": "Loading experts…",
@@ -590,6 +615,7 @@
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "book": "Book",
+      "askPrice": "Ask price",
       "perHour": "/hr"
     },
     "service": {
@@ -786,15 +812,8 @@
     "emailSupport": "Email Support",
     "telegramChat": "Telegram Chat",
     "telegramSubtitle": "Chat with us on Telegram",
-    "faqTitle": "Frequently Asked Questions",
     "hoursTitle": "Support Hours",
     "hoursBody": "All week from 8 am to 11pm GMT+3",
-    "faq1q": "How do I send money?",
-    "faq1a": "To send money, click the \"Send Money\" button on your dashboard, enter the amount and select currencies, choose a recipient, make payment using the displayed method, and confirm your transaction.",
-    "faq2q": "What are the fees?",
-    "faq2a": "We charge absolutely no fees on any transaction. Send money worldwide completely free with Ciuna.",
-    "faq3q": "How long does it take?",
-    "faq3a": "All transactions are completed within minutes, ensuring your money reaches its destination quickly and efficiently.",
     "req": {
       "myRequests": "My requests",
       "myRequestsHint": "Write to us and follow the answers here",
@@ -843,10 +862,6 @@
     "topicsTitle": "Help with",
     "replyTime": "We reply here and by push",
     "needHand": "Need a hand?",
-    "searchHelp": "Search help",
-    "results": "Results",
-    "noResults": "No help article matches",
-    "noResultsHint": "Message us and we will help.",
     "topicsShort": "Topics",
     "newReply": "New reply",
     "topicRows": {
@@ -889,7 +904,7 @@
       "verifyBannerAction": "Begin",
       "swapCurrencies": "Swap currencies",
       "verifyRequired": "Complete identity verification to send money.",
-      "quoteFeesUnavailable": "Couldn't confirm the fee. Try again.",
+      "quoteFeesUnavailable": "Couldn't confirm the fee.",
       "quoteBelowMinRub": "Send at least 1,000 RUB.",
       "quoteMinContribution": "Send a higher amount to continue.",
       "verifyCta": "Verify identity",
@@ -1003,6 +1018,8 @@
     "limitHint": "Min {{min}} · Max {{max}} per transfer",
     "limitHintMax": "Max {{max}} per transfer",
     "limitHintMin": "Min {{min}} per transfer",
+    "limitLeftToday": "{{remaining}} left today",
+    "limitLeftMonth": "{{remaining}} left this month",
     "seeLimits": "See limits",
     "payAmount": "Pay {{amount}}",
     "change": "Change",
@@ -1044,6 +1061,9 @@
     "methodBankHint": "Upload a receipt after you pay",
     "theyGet": "They get",
     "youPayTotal": "You pay in total",
+    "totalPlusFee": "{{amount}} + fee",
+    "notYet": "Not available yet",
+    "retryFee": "Try again",
     "quoteSbpWeeklyLimit": "You've reached the payment limit for the last 7 days. Try again when it frees up.",
     "quoteSbpLastChance": "Your last payment requests were left unpaid. Another unpaid one would pause SBP for you. Continue only if you will pay now.",
     "sbp": {
@@ -2293,18 +2313,26 @@
     "on": "On",
     "off": "Off",
     "devicesTitle": "Devices",
-    "signOutOthers": "Sign out of other devices",
-    "signOutOthersHint": "This phone stays signed in. Anyone using your account elsewhere is signed out.",
+    "signOutOthers": "Sign out other devices",
     "signOutOthersTitle": "Sign out of other devices?",
     "signOutOthersBody": "Every other phone or browser signed in to your account will be signed out. This one stays signed in.",
     "signOutOthersConfirm": "Sign them out",
     "signedOutOthers": "Other devices are signed out.",
     "unknownDevice": "Unknown device",
     "thisDevice": "This device",
-    "lastActive": "Last active {{date}}",
+    "lastActive": "Active {{date}}",
     "signOutOne": "Sign out",
     "signOutOneTitle": "Sign out {{device}}?",
-    "signOutOneBody": "It will need to sign in again. This can take up to an hour."
+    "signOutOneBody": "It will need to sign in again.",
+    "signedInTitle": "Signed-in devices",
+    "signedInHint": "See where your account is open and sign out any device.",
+    "devicesLead": "Where your account is signed in. Places are approximate.",
+    "otherDevices": "Other devices",
+    "activeNow": "Active now",
+    "noOthers": "No other device is signed in.",
+    "signOutCancel": "Cancel",
+    "devicesNotReady": "The device list isn't available yet. You can still sign out all other devices.",
+    "signedOutOne": "{{device}} is signed out."
   },
   "account": {
     "editProfile": "Edit profile",

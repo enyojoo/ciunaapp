@@ -115,6 +115,14 @@ export async function uploadHubExpertPhoto(file: File): Promise<string> {
   return uploadToHubAssets(path, file, productContentType(file, ext))
 }
 
+/** A photo for one expert service. */
+export async function uploadHubServicePhoto(file: File): Promise<string> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error(t("Only JPG, PNG or WebP files are allowed."))
+  if (file.size > 5 * 1024 * 1024) throw new Error(t("Image must be 5MB or less."))
+  const ext = productExt(file)
+  return uploadToHubAssets(`hub-experts/service_${Date.now()}.${ext}`, file, productContentType(file, ext))
+}
+
 /** Hub service line tile icon (JPG, PNG, WebP, SVG). */
 export async function uploadHubServiceLineIcon(file: File): Promise<string> {
   if (!isAllowedHubIconFile(file)) {

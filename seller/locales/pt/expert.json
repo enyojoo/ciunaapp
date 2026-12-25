@@ -35,6 +35,9 @@
   "expert.form.basics.hint": "Escreva no idioma em que você atende. Os outros idiomas são opcionais.",
   "expert.form.title": "Título do serviço",
   "expert.form.title.ph": "Por exemplo, sessão de coaching de carreira",
+  "expert.form.photo": "Foto",
+  "expert.form.photo.add": "Adicionar uma foto",
+  "expert.form.photo.hint": "Os clientes veem-na no seu serviço. Sem foto, mostramos uma imagem simples.",
   "expert.form.short": "Descrição curta",
   "expert.form.lang.hint": "Se deixar em branco, os clientes verão o idioma padrão.",
   "expert.form.err.title": "Informe um título.",
@@ -267,6 +270,6 @@
   "expert.bookings.col.when": "Quando",
   "expert.services.full": "Abrir página completa",
   "expert.form.discard.body": "As alterações neste serviço não foram salvas.",
-  "expert.form.review.hint": "Alterar o título, a descrição, as instruções, o formato, a duração ou o tipo de preço envia o serviço para análise e fica oculto até ser aprovado.",
+  "expert.form.review.hint": "Alterar a foto, o título, a descrição, as instruções, o formato, a duração ou o tipo de preço envia o serviço para análise e fica oculto até ser aprovado.",
   "expert.form.review.will": "Ao guardar, o serviço volta para análise. Os clientes não o verão até ser aprovado."
 }

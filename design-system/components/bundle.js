@@ -26,11 +26,16 @@
     expert: 'M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20a7 7 0 0 1 14 0M17 5.5l1.2 1.2L20.5 4',
     cart: 'M3 4h2.5l2 11h10l2-8H7M9.5 20h.01M17 20h.01',
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.2a6.5 6.5 0 0 1 3 5.8',
     pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     shield: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
     verified: 'M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9L3.3 14.7l1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2zM8.5 12.2l2.4 2.4 4.6-4.8',
     globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z',
     card: 'M3.5 6.5h17v11h-17zM3.5 10h17M7 14.5h3',
+    phone: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+    laptop: 'M5 5h14v10H5zM2 19h20',
+    share: 'M15 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+    translate: 'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6',
     gift: 'M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8c-1-3-5-3.5-5-1s3 1 5 1zM12 8c1-3 5-3.5 5-1s-3 1-5 1z',
     chat: 'M4 5h16v11H9l-5 4z',
     support: 'M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v5H5a1 1 0 0 1-1-1zM20 13h-3v5h2a1 1 0 0 0 1-1zM17 18c0 1.5-2 2.5-5 2.5',
@@ -201,7 +206,8 @@
   }
   function ExpertService(p) {
     return h('article', { className: 'cn-pcard' }, h('div', { className: 'cn-pcard-m' }, h(Media, { line: 'experts', icon: p.icon || 'expert', ratio: '4/3', className: 'is-fill', glyph: 56 }), h('div', { className: 'cn-tags' }, p.minutes && h('span', null, h(Icon, { name: 'clock', size: 11 }), ' ', p.minutes + ' min'), p.where && h('span', null, p.where))),
-      h('div', { className: 'cn-pcard-p' }, h(Amount, { value: p.price, currency: p.currency || 'RUB', size: 'md' })), h('div', { className: 'cn-pcard-t' }, p.title), h('div', { className: 'cn-pcard-v' }, h(Avatar, { name: p.expert || '?', size: 20 }), h('span', null, p.expert), p.verified !== false && h(Icon, { name: 'verified', size: 14, className: 'cn-ver' })));
+      h('div', { className: 'cn-pcard-p' }, h(Amount, { value: p.price, currency: p.currency || 'RUB', size: 'md' })), h('div', { className: 'cn-pcard-t' }, p.title), h('div', { className: 'cn-pcard-v' }, h(Avatar, { name: p.expert || '?', size: 20 }), h('span', null, p.expert), p.verified !== false && h(Icon, { name: 'verified', size: 14, className: 'cn-ver' })),
+      h('div', { style: { padding: '8px 12px 12px', marginTop: 'auto' } }, h('button', { type: 'button', className: 'cn-btn cn-btn-sm cn-block', style: { background: 'var(--primary-tint)', color: 'var(--primary-text)' } }, p.quote ? 'Ask price' : 'Book')));
   }
   function StoreCard(p) {
     var c = p.compact;
@@ -223,6 +229,9 @@
   function Toast(p) { return h('div', { className: cx('cn-toast', 'is-' + (p.tone || 'neutral')) }, h(Icon, { name: p.tone === 'danger' ? 'info' : 'check', size: 18, stroke: 2.2 }), h('span', null, p.children), p.action && h('b', null, p.action)); }
   function LocationPill(p) {
     return h('button', { type: 'button', className: 'cn-locpill', 'aria-label': 'Location: ' + (p.city || 'All areas') }, h(Icon, { name: 'pin', size: 16, stroke: 2.2 }), h('span', null, p.city || 'Location'), h(Icon, { name: 'down', size: 14, stroke: 2.4, className: 'cn-chev' }));
+  }
+  function CommunityPill(p) {
+    return h('button', { type: 'button', className: 'cn-locpill', 'aria-label': 'Community: ' + (p.name || 'All communities') }, h(Icon, { name: 'users', size: 16, stroke: 2.2 }), h('span', null, p.name || 'Community'), h(Icon, { name: 'down', size: 14, stroke: 2.4, className: 'cn-chev' }));
   }
   function RegionChip(p) { return h('button', { type: 'button', className: 'cn-region' }, h(Flag, { code: p.flag, size: 18 }), h('span', null, p.children), h(Icon, { name: 'down', size: 14 })); }
 
@@ -269,5 +278,5 @@
     return h(React.Fragment, null, h('div', { className: 'cn-scrim' }), h('aside', { className: cx('cn-drawer', p.className), style: p.style, role: 'dialog', 'aria-label': p.label || 'Details' },
       h('div', { className: 'cn-drawer-head' }, h('button', { className: 'cn-iconbtn', 'aria-label': 'Close' }, h(Icon, { name: 'x', size: 18 }))), p.children));
   }
-  window.Ciuna = { iconNames: Object.keys(P), Icon: Icon, Logo: Logo, Button: Button, Chip: Chip, SocialButton: SocialButton, StatusBadge: StatusBadge, Amount: Amount, fmt: fmt, Avatar: Avatar, Flag: Flag, Field: Field, Group: Group, ListRow: ListRow, SectionHeader: SectionHeader, ServiceTile: ServiceTile, Segmented: Segmented, Stepper: Stepper, CurrencyPill: CurrencyPill, RateLine: RateLine, PaymentMethodRow: PaymentMethodRow, OrderTimeline: OrderTimeline, StatTile: StatTile, ProductCard: ProductCard, ExpertTile: ExpertTile, ExpertService: ExpertService, StoreCard: StoreCard, ExpertCard: ExpertCard, Media: Media, Skeleton: Skeleton, EmptyState: EmptyState, Toast: Toast, RegionChip: RegionChip, LocationPill: LocationPill, Phone: Phone, Browser: Browser, Rail: Rail, Header: Header, TabBar: TabBar, StickyBar: StickyBar, Sheet: Sheet, Drawer: Drawer, HeroCard: HeroCard, Keypad: Keypad, Table: Table };
+  window.Ciuna = { iconNames: Object.keys(P), Icon: Icon, Logo: Logo, Button: Button, Chip: Chip, SocialButton: SocialButton, StatusBadge: StatusBadge, Amount: Amount, fmt: fmt, Avatar: Avatar, Flag: Flag, Field: Field, Group: Group, ListRow: ListRow, SectionHeader: SectionHeader, ServiceTile: ServiceTile, Segmented: Segmented, Stepper: Stepper, CurrencyPill: CurrencyPill, RateLine: RateLine, PaymentMethodRow: PaymentMethodRow, OrderTimeline: OrderTimeline, StatTile: StatTile, ProductCard: ProductCard, ExpertTile: ExpertTile, ExpertService: ExpertService, StoreCard: StoreCard, ExpertCard: ExpertCard, Media: Media, Skeleton: Skeleton, EmptyState: EmptyState, Toast: Toast, RegionChip: RegionChip, LocationPill: LocationPill, CommunityPill: CommunityPill, Phone: Phone, Browser: Browser, Rail: Rail, Header: Header, TabBar: TabBar, StickyBar: StickyBar, Sheet: Sheet, Drawer: Drawer, HeroCard: HeroCard, Keypad: Keypad, Table: Table };
 })();

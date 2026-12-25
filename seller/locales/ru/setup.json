@@ -117,6 +117,8 @@
   "setup.item.serve": "Где вы работаете",
   "setup.meta.serve.store": "Города, где вас находят покупатели",
   "setup.meta.serve.expert": "Где вы встречаетесь с клиентами лично",
+  "setup.item.communities": "Сообщества, которым вы служите",
+  "setup.meta.communities": "Чтобы покупатели из этих сообществ находили вас",
   "setup.item.payout": "Счёт для выплат",
   "setup.meta.payout": "Не нужен для проверки. Нужен для вывода денег."
 }

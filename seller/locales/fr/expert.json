@@ -35,6 +35,9 @@
   "expert.form.basics.hint": "Rédigez dans la langue que vous utilisez. Les autres langues sont facultatives.",
   "expert.form.title": "Titre du service",
   "expert.form.title.ph": "Par exemple, séance de coaching de carrière",
+  "expert.form.photo": "Photo",
+  "expert.form.photo.add": "Ajouter une photo",
+  "expert.form.photo.hint": "Les clients la voient sur votre service. Sans photo, une image simple s'affiche.",
   "expert.form.short": "Description courte",
   "expert.form.lang.hint": "Si vous laissez vide, les clients verront la langue par défaut.",
   "expert.form.err.title": "Saisissez un titre.",
@@ -267,6 +270,6 @@
   "expert.bookings.col.when": "Date et heure",
   "expert.services.full": "Ouvrir en pleine page",
   "expert.form.discard.body": "Vos modifications de ce service ne sont pas enregistrées.",
-  "expert.form.review.hint": "Modifier le titre, la description, les instructions, le format, la durée ou le type de tarif renvoie le service en vérification ; il est masqué jusqu’à approbation.",
+  "expert.form.review.hint": "Modifier la photo, le titre, la description, les instructions, le format, la durée ou le type de tarif renvoie le service en vérification ; il est masqué jusqu’à approbation.",
   "expert.form.review.will": "L’enregistrement renverra ce service en vérification. Les clients ne le verront pas avant son approbation."
 }

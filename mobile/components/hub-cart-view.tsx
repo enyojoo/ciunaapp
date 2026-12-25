@@ -114,14 +114,16 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
       contactName,
       contactPhone: profile?.phone || "",
     })
-    router.push(hubCartCheckoutPath(line) as never)
+    // On a phone the cart is a sheet: checkout takes its place, or it would open as a card stacked on the sheet.
+    if (Platform.OS === "web" || panel) router.push(hubCartCheckoutPath(line) as never)
+    else router.replace(hubCartCheckoutPath(line) as never)
   }
 
   // Opened as its own screen on a wide window, the cart keeps a readable column.
   const sheetStyle = [styles.sheet, !panel && styles.sheetColumn]
   const close = () => (router.canGoBack() ? router.back() : router.replace(hubLineHomePath(line) as never))
   const sheetHead = (
-    <View style={styles.head}>
+    <View style={styles.head} collapsable={false}>
       <View style={styles.headText}>
         <AppText variant="headline">
           {t("hub.cart.title", { defaultValue: "Cart" })}
@@ -187,6 +189,9 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
   return (
     <View style={sheetStyle}>
       {sheetHead}
+      {/* The iPhone sheet stretches a list that sits directly beside the header until it covers the header and the
+          button below. Inside its own real view (never flattened) the list keeps the space we give it. */}
+      <View style={styles.scroll} collapsable={false}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.pad} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="automatic">
         {unavailableItems.length > 0 ? (
           <View style={styles.notice}>
@@ -259,6 +264,7 @@ export function HubCartView({ line, panel = false }: { line: "food" | "mart"; pa
             <AppText variant="meta" style={styles.addMoreText}>{t("hub.cart.addMore", { defaultValue: "Add more" })}</AppText>
           </Pressable>
         )}
+      </View>
       </View>
     </View>
   )
