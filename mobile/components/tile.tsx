@@ -2,9 +2,8 @@ import { StyleSheet, Text, View } from "react-native"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { Image } from "expo-image"
 import { Briefcase, Gift, House, Truck, GraduationCap, Send, ShoppingBasket, Sparkles, Utensils, type LucideIcon } from "lucide-react-native"
-import { DesignIcon } from "@/components/ui/icon"
-import type { DesignIconName } from "@/components/ui/design-icon-paths"
-import { designColors } from "@ciuna/shared/design"
+import Svg, { Path } from "react-native-svg"
+import { serviceLineArt } from "@ciuna/shared/design"
 import { onestFor } from "@/lib/fonts"
 import { colors, elevation, illustration, radius, space, type as typeSize } from "@/lib/theme"
 
@@ -34,29 +33,6 @@ export function tileArtFor(slug: string): TileArt {
   return TILE_ART[key] ?? { ...illustration.tile.fallback, icon: Briefcase }
 }
 
-/** Service-line tint, icon colour and shape from the design system (`--line-<name>`, `--line-<name>-text`). */
-const LINE_TINT: Record<string, { bg: string; fg: string }> = {
-  food: { bg: designColors.lineFood, fg: designColors.lineFoodText },
-  mart: { bg: designColors.lineMart, fg: designColors.lineMartText },
-  send: { bg: designColors.lineSend, fg: designColors.lineSendText },
-  experts: { bg: designColors.lineExperts, fg: designColors.lineExpertsText },
-  move: { bg: designColors.lineMove, fg: designColors.lineMoveText },
-  home: { bg: designColors.lineHome, fg: designColors.lineHomeText },
-}
-
-/** Design icon for a service line (`ServiceTile` icon in the design). */
-const LINE_ICON: Record<string, DesignIconName> = { food: "food", mart: "bag", send: "send", experts: "expert", move: "truck", home: "home" }
-
-function lineIconFor(slug: string): DesignIconName | null {
-  const key = slug.trim().toLowerCase().replace(/_/g, "-")
-  return LINE_ICON[key === "send-money" ? "send" : key] ?? null
-}
-
-function tintFor(slug: string) {
-  const key = slug.trim().toLowerCase().replace(/_/g, "-")
-  return LINE_TINT[key === "send-money" ? "send" : key] ?? { bg: colors.primaryTint, fg: colors.primaryText }
-}
-
 /** Home service tile (`ServiceTile` in the design): tinted 56px art, title 17/650, one line of subtext, white plate. */
 export function Tile({
   title,
@@ -79,8 +55,8 @@ export function Tile({
   soon?: string
 }) {
   const art = tileArtFor(slug ?? "")
-  const tint = tintFor(slug ?? "")
-  const lineIcon = lineIconFor(slug ?? "")
+  const line = serviceLineArt(slug ?? "")
+  const tint = line ?? { bg: colors.primaryTint, fg: colors.primaryText }
   const Icon = art.icon
   const inner = (
     <View style={[styles.card, soon ? styles.soonCard : null]}>
@@ -88,7 +64,7 @@ export function Tile({
         {iconUrl ? (
           <Image source={{ uri: iconUrl }} style={styles.artImage} contentFit="contain" />
         ) : (
-          lineIcon ? <DesignIcon name={lineIcon} size={30} color={tint.fg} strokeWidth={1.6} /> : <Icon size={30} color={tint.fg} strokeWidth={1.6} />
+          line ? <Svg width={30} height={30} viewBox="0 0 24 24" fill="none"><Path d={line.path} stroke={line.fg} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /></Svg> : <Icon size={30} color={tint.fg} strokeWidth={1.6} />
         )}
       </View>
       <Text style={styles.title}>

@@ -24,6 +24,10 @@ import { Plus, Trash2, Loader2, Users, Check, Minus } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { useAuth } from "@/lib/auth-context"
 import { intlLocale, t } from "@/lib/i18n"
+import { localCountryName } from "@/lib/country-service"
+import { LIVE_REGIONS } from "@ciuna/shared"
+import { Switch } from "@/components/ui/switch"
+import { AuthenticatorReset } from "@/components/settings/authenticator-reset"
 import { SUPER_ADMIN_ROLE } from "@/lib/admin-role"
 // The API's own role table, so the matrix cannot drift from what the server enforces. The file has no imports.
 import { ADMIN_ROLE_PERMISSIONS, type AdminPermission } from "../../../api/lib/admin-roles"
@@ -58,6 +62,7 @@ const PERMISSION_LABELS: Record<AdminPermission, string> = {
   "finance.manage": "Payouts and finance",
   "fees.manage": "Change fees",
   "kyb.manage": "Verification requirements",
+  "compliance.manage": "Decide compliance alerts and rules",
   "notifications.broadcast": "Send announcements",
   "settings.manage": "Edit settings##permission",
   "audit.read": "View the audit log",
@@ -75,7 +80,12 @@ export type AdminUserRow = {
   created_at: string | null
   /** Absent until the database records it. */
   last_active_at?: string | null
+  /** Countries this person works in; null is all. Absent until office-controls.sql has run. */
+  regions?: string[] | null
 }
+
+const REGION_NAMES: Record<string, string> = { RU: "Russia" }
+const regionName = (code: string) => localCountryName(code, REGION_NAMES[code] ?? code)
 
 function formatAdminRole(role: string): string {
   if (role === SUPER_ADMIN_ROLE) return "Super admin"
@@ -179,6 +189,8 @@ export function OfficeAdminUsersPanel({
 
   const showSkeleton = !settingsBootComplete
   const hasActivity = adminUsers.some((u) => u.last_active_at !== undefined)
+  const hasRegions = adminUsers.some((u) => u.regions !== undefined)
+  const scope = (r: string[] | null | undefined) => (r ? r.map(regionName).join(", ") : t("All countries"))
   const lastActive = (v: string | null | undefined) => (v ? new Date(v).toLocaleString(intlLocale(), { dateStyle: "medium", timeStyle: "short" }) : t("Never##active"))
   const showEmpty = settingsBootComplete && adminUsers.length === 0
   const showTable = settingsBootComplete && adminUsers.length > 0
@@ -212,6 +224,18 @@ export function OfficeAdminUsersPanel({
       const j = await res.json().catch(() => ({}))
       if (!res.ok) setPanelError(j?.error || t("Could not change the role. Try again."))
       else setPanelError("")
+      await onReloadAdminUsers()
+    } finally {
+      setActionSaving(false)
+    }
+  }
+
+  const handleRegions = async (id: string, regions: string[] | null) => {
+    setActionSaving(true)
+    try {
+      const res = await officeFetch(`/api/admin/admin-users/${id}`, { method: "PATCH", body: JSON.stringify({ regions }) })
+      const j = await res.json().catch(() => ({}))
+      setPanelError(res.ok ? "" : j?.error || t("Could not change the countries. Try again."))
       await onReloadAdminUsers()
     } finally {
       setActionSaving(false)
@@ -321,6 +345,7 @@ export function OfficeAdminUsersPanel({
                   <TableHead>{t("Staff")}</TableHead>
                   <TableHead>{t("Role")}</TableHead>
                   <TableHead>{t("Email")}</TableHead>
+                  {hasRegions ? <TableHead>{t("Countries")}</TableHead> : null}
                   {hasActivity ? <TableHead>{t("Last active")}</TableHead> : null}
                   <TableHead>{t("Status")}</TableHead>
                 </TableRow>
@@ -331,6 +356,7 @@ export function OfficeAdminUsersPanel({
                     <TableCell className="font-medium">{r.name?.trim() || "—"}</TableCell>
                     <TableCell>{t(formatAdminRole(r.role))}</TableCell>
                     <TableCell className="text-muted-foreground">{r.email}</TableCell>
+                    {hasRegions ? <TableCell>{scope(r.regions)}</TableCell> : null}
                     {hasActivity ? <TableCell className="whitespace-nowrap text-muted-foreground">{lastActive(r.last_active_at)}</TableCell> : null}
                     <TableCell><StaffStatus status={r.status} /></TableCell>
                   </RecordRow>
@@ -430,6 +456,27 @@ export function OfficeAdminUsersPanel({
         {shown && hasActivity ? (
           <p className="flex justify-between gap-4 text-sm"><span className="font-semibold">{t("Last active")}</span><span className="text-muted-foreground">{lastActive(shown.last_active_at)}</span></p>
         ) : null}
+        {shown && hasRegions ? (
+          <section className="space-y-1 border-t pt-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Countries")}</h3>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <Label htmlFor="staff-all-regions" className="text-sm font-semibold">{t("All countries")}</Label>
+              <Switch id="staff-all-regions" checked={!shown.regions} disabled={actionSaving || shown.id === user?.id} onCheckedChange={(v) => void handleRegions(shown.id, v ? null : [...LIVE_REGIONS])} />
+            </div>
+            {shown.regions ? LIVE_REGIONS.map((code) => {
+              const on = shown.regions!.includes(code)
+              return (
+                <div key={code} className="flex items-center justify-between gap-3 py-2">
+                  <Label htmlFor={`staff-region-${code}`} className="flex items-center gap-2 text-sm"><img src={`/flags/${code.toLowerCase()}.svg`} alt="" className="size-4 rounded-full object-cover" />{regionName(code)}</Label>
+                  {/* The last country cannot be switched off: deactivate the person instead. */}
+                  <Switch id={`staff-region-${code}`} checked={on} disabled={actionSaving || shown.id === user?.id || (on && shown.regions!.length === 1)} onCheckedChange={(v) => void handleRegions(shown.id, LIVE_REGIONS.filter((r) => (r === code ? v : shown.regions!.includes(r))))} />
+                </div>
+              )
+            }) : null}
+            <p className="text-xs text-muted-foreground">{t("New countries open only to people with all countries, or with that country switched on.")}</p>
+          </section>
+        ) : null}
+        {shown && shown.id !== user?.id ? <AuthenticatorReset key={shown.id} userId={shown.id} name={shown.name?.trim() || shown.email} /> : null}
       </Sheet>
       <AlertDialog open={!!deactivating} onOpenChange={(o) => { if (!o) setDeactivating(null) }}>
         <AlertDialogContent>

@@ -16,10 +16,18 @@ export const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b
 
 const line = (id, slug, title, short_description, sort_order) => ({ id, slug, title, short_description, sort_order, is_enabled: true, icon_url: null, icon_key: null, grid_kind: slug === "send" ? "app_link" : "hub_category", route_path: null, href: null, created_at: iso(-90 * DAY), updated_at: iso(-DAY) })
 const serviceLines = [
-  line("l1", "food", "Food", "Home cooking, delivered or picked up", 1),
-  line("l2", "mart", "Mart", "Groceries and digital goods", 2),
-  line("l3", "experts", "Experts", "Book people who can help", 3),
-  line("l4", "send", "Send money", "To family and friends abroad", 4),
+  line("l1", "food", "Food", "Restaurants near you", 1),
+  line("l2", "mart", "Mart", "Foodstuffs and more", 2),
+  line("l3", "send", "Send", "Money home", 3),
+  line("l4", "assistant", "Assistant", "Send packages and docs", 4),
+  line("l5", "experts", "Experts", "Hire stylist, tutor", 5),
+  line("l6", "insurance", "Insurance", "Get everyday protection", 6),
+  line("l7", "experiences", "Experiences", "Find your next adventure", 7),
+  line("l8", "gift-packs", "Gift Packs", "Send gifts to someone", 8),
+]
+const soonLines = [
+  { slug: "move", title: "Move", short_description: "Rides and relocation", icon_url: null },
+  { slug: "home", title: "Home", short_description: "Renting, utilities", icon_url: null },
 ]
 
 const hours = { hours_configured: true, is_open: true, is_paused: false }
@@ -176,7 +184,7 @@ export function respond(method, url, postData) {
   if (p === "/api/platform/cities") return ok({ cities: [] })
   if (p === "/api/platform/categories") return ok({ categories: [] })
   if (p === "/api/client-errors") return ok({ ok: true })
-  if (p === "/api/hub/service-lines") return ok({ serviceLines })
+  if (p === "/api/hub/service-lines") return ok({ serviceLines, comingSoon: soonLines.map((x) => x.slug), comingSoonLines: soonLines })
   if (p === "/api/hub/home-slides") return ok({ slides: [] })
   if (p === "/api/hub/popular") return ok({ terms: ["jollof", "palm oil", "translation", "braids"] })
   if (p === "/api/hub/products") return ok({ products: products.filter((x) => x.service_line_slug === q.get("service_line")) })
@@ -234,7 +242,7 @@ export function respond(method, url, postData) {
   if (p === "/api/limits") return ok(limits)
   if (p === "/api/referrals/me") return ok(referrals)
   if (p === "/api/bitbanker/eligibility") return ok({ status: "verified", isVerifiedForSbp: true, clientId: "capture" })
-  if (p === "/api/bitbanker/kyc/session") return ok({ status: "verified", url: null })
+  if (p === "/api/bitbanker/kyc/session") return ok({ session: null, eligibility: { status: "verified", isVerifiedForSbp: true, clientId: "capture" } })
   if (p === "/api/kyc/submissions") return ok({ submissions: [] })
   if (p === "/api/push/preferences") return ok({ transfers: true, orders: true, messages: true, support: true, announcements: true, quiet: { enabled: false, start: 22, end: 7 } })
   if (p === "/api/push/register") return ok({ ok: true })

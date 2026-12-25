@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
 import { withErrorHandling, createErrorResponse } from "@/lib/auth-utils"
 
-type SoonRow = { slug: string; title: string; short_description: string | null; icon_url?: string | null; coming_soon?: boolean }
+type SoonRow = { slug: string; title: string; short_description: string | null; icon_url?: string | null; coming_soon?: boolean; translations?: unknown }
 
 const BUILT_IN_SOON: SoonRow[] = [
   { slug: "move", title: "Move", short_description: "Rides and relocation" },
@@ -32,7 +32,7 @@ export const GET = withErrorHandling(async (_request: NextRequest) => {
   const comingSoonLines = [
     ...hidden.filter((r) => r.coming_soon),
     ...BUILT_IN_SOON.filter((r) => !known.has(r.slug)),
-  ].map(({ slug, title, short_description, icon_url }) => ({ slug, title, short_description, icon_url: icon_url ?? null }))
+  ].map(({ slug, title, short_description, icon_url, translations }) => ({ slug, title, short_description, icon_url: icon_url ?? null, translations: translations ?? null }))
 
   const res = NextResponse.json({
     serviceLines: data || [],

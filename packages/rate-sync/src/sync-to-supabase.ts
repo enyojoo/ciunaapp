@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
-import { buildCiunaLegs, crossRate, type LegMap } from "./build-legs"
+import { buildCiunaLegs, crossRate, marketRate, type LegMap } from "./build-legs"
 
 export interface SyncResult {
   /** Rows with a computed rate (candidate upsert). Equals DB rows written when dryRun is false and upsert succeeds. */
@@ -85,6 +85,17 @@ export async function syncExchangeRatesFromModel(options: {
       onConflict: "from_currency,to_currency",
     })
     if (upErr) throw upErr
+
+    // Office compares against this. Written on its own, so a database without the column (office-controls.sql) still gets its rates.
+    const at = new Date().toISOString()
+    const market = updates.flatMap((u) => {
+      const m = marketRate(u.from_currency, u.to_currency, legs)
+      return m ? [{ from_currency: u.from_currency, to_currency: u.to_currency, rate: u.rate, market_rate: m, market_rate_at: at }] : []
+    })
+    if (market.length) {
+      const { error } = await supabase.from("exchange_rates").upsert(market, { onConflict: "from_currency,to_currency" })
+      if (error) console.error("sync-exchange-rates: market rate not saved:", error.message)
+    }
   }
 
   return {

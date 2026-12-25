@@ -206,6 +206,12 @@ h1, h2, h3, p { margin: 0; }
 .cn-side { width: var(--sidebar); flex: none; background: var(--plate); border-right: 1px solid var(--hairline); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
 .cn-side a { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .cn-side a.is-on { background: var(--ink); color: #fff; }
+.cn-side .cn-side-g { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin-top: 4px; padding: 0 12px; border: 0; background: none; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); text-align: left; }
+.cn-side .cn-side-g span { flex: 1; }
+.cn-nbadge { min-width: 20px; height: 20px; padding: 0 4px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 11px; line-height: 20px; text-align: center; font-weight: 700; }
+.cn-otabs { display: flex; gap: 24px; border-bottom: 1px solid var(--hairline); flex: none; }
+.cn-otabs a { display: inline-flex; align-items: center; height: 40px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.cn-otabs a.is-on { border-color: var(--primary); color: var(--ink); }
 .cn-side .cn-side-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 14px 12px 6px; }
 .cn-main { flex: 1; min-width: 0; padding: var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
 .cn-topbar { display: flex; align-items: center; gap: 12px; }

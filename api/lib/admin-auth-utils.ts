@@ -5,6 +5,7 @@ import { getAccessTokenFromRequest } from "@/lib/supabase-server-helpers"
 import { adminCanLegacy, legacyAdminPermission } from "@/lib/admin-roles"
 import { needsSecondStep } from "@/lib/office/two-step"
 import { MerchantError } from "@/lib/merchant/errors"
+import { inRegion } from "@/lib/office/regions"
 
 export const SUPER_ADMIN_ROLE = "super_admin" as const
 
@@ -67,6 +68,11 @@ async function authenticateAdmin(request: NextRequest): Promise<AdminUser | "two
     // Check if admin user is active (if status field exists)
     if (adminUser.status && adminUser.status !== "active") {
       console.log("Admin user is not active:", adminUser.status)
+      return null
+    }
+
+    if (!inRegion(adminUser.regions)) {
+      console.log("Admin user has no access to this country")
       return null
     }
 

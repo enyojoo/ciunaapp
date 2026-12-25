@@ -5,10 +5,15 @@ import * as React from "react"
 // confirm opened over a sheet closed the sheet and never ran.
 import * as AlertDialogPrimitive from "@radix-ui/react-dialog"
 
+import { PageShown } from "@/components/office/page-shown"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
-const AlertDialog = AlertDialogPrimitive.Root
+/** Closes with its page when the page is left (kept-pages.tsx). */
+function AlertDialog({ open, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  const shown = React.useContext(PageShown)
+  return <AlertDialogPrimitive.Root open={open === undefined ? undefined : open && shown} {...props} />
+}
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 

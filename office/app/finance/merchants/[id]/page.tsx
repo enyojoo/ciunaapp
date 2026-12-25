@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { ArrowLeft, Landmark, Receipt, Wallet } from "lucide-react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -57,7 +56,7 @@ export default function MerchantMoneyPage() {
   }
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-6">
         <Link href={`/merchants/${id}`} className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" aria-hidden /><span className="min-w-0 break-words">{name ? t("{name} review page", { name }) : t("Merchant review page")}</span>
@@ -188,6 +187,6 @@ export default function MerchantMoneyPage() {
           </>
         )}
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

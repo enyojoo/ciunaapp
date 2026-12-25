@@ -63,6 +63,18 @@ export const designColors = {
   "lineHome": "#FFE3EA",
   "lineHomeText": "#8C1D3A",
   "lineHomeSolid": "#D6416A",
+  "lineAssistant": "#FFF3C4",
+  "lineAssistantText": "#6A4700",
+  "lineAssistantSolid": "#C2930A",
+  "lineInsurance": "#DCF1FB",
+  "lineInsuranceText": "#0B4766",
+  "lineInsuranceSolid": "#2B8DC0",
+  "lineExperiences": "#EDF5D2",
+  "lineExperiencesText": "#3D4D0A",
+  "lineExperiencesSolid": "#7C9A1C",
+  "lineGifts": "#FAE4F6",
+  "lineGiftsText": "#7A1766",
+  "lineGiftsSolid": "#C044A6",
   "focus": "#CD4B0E",
 } as const
 

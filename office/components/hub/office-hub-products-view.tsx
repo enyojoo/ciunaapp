@@ -2,7 +2,6 @@
 
 import { t, tn } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -536,7 +535,7 @@ export function OfficeHubProductsView({
   }
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title={t("{line} products", { line: lineTitle })}
@@ -1033,7 +1032,7 @@ export function OfficeHubProductsView({
           </div>
         )}
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }
 

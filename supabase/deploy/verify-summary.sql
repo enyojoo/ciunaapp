@@ -175,6 +175,30 @@ with checks as (
   union all
   select 'mobile-money.sql', 'column currencies.mobile_money_payouts', (to_regclass('public.currencies') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'currencies' and column_name = 'mobile_money_payouts'))
   union all
+  select 'office-controls.sql', 'table compliance_rules', (to_regclass('public.admin_users') is null or to_regclass('public.compliance_rules') is not null)
+  union all
+  select 'office-controls.sql', 'table compliance_alerts', (to_regclass('public.admin_users') is null or to_regclass('public.compliance_alerts') is not null)
+  union all
+  select 'office-controls.sql', 'table kyc_first_approvals', (to_regclass('public.admin_users') is null or to_regclass('public.kyc_first_approvals') is not null)
+  union all
+  select 'office-controls.sql', 'column exchange_rates.market_rate', (to_regclass('public.exchange_rates') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'exchange_rates' and column_name = 'market_rate'))
+  union all
+  select 'office-controls.sql', 'column exchange_rates.market_rate_at', (to_regclass('public.exchange_rates') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'exchange_rates' and column_name = 'market_rate_at'))
+  union all
+  select 'office-controls.sql', 'column payment_methods.reference_format', (to_regclass('public.payment_methods') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'payment_methods' and column_name = 'reference_format'))
+  union all
+  select 'office-controls.sql', 'column payment_methods.regions', (to_regclass('public.payment_methods') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'payment_methods' and column_name = 'regions'))
+  union all
+  select 'office-controls.sql', 'column hub_service_lines.translations', (to_regclass('public.hub_service_lines') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_service_lines' and column_name = 'translations'))
+  union all
+  select 'office-controls.sql', 'column hub_service_lines.region_states', (to_regclass('public.hub_service_lines') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hub_service_lines' and column_name = 'region_states'))
+  union all
+  select 'office-controls.sql', 'column admin_users.regions', (to_regclass('public.admin_users') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'admin_users' and column_name = 'regions'))
+  union all
+  select 'office-controls.sql', 'function compliance_scan', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'compliance_scan')
+  union all
+  select 'office-controls.sql', 'function office_second_step_done', (to_regclass('public.admin_users') is null or to_regclass('auth.mfa_factors') is null or exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'office_second_step_done'))
+  union all
   select 'office-screens.sql', 'table office_notes', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_notes')
   union all
   select 'office-screens.sql', 'table office_claims', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_claims')

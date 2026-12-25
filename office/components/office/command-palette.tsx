@@ -1,21 +1,24 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Building2, Package, Search, Wallet } from "lucide-react"
+import { Building2, FileText, Package, Search, Wallet } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { api } from "@/components/merchants/merchant-lib"
+import { NAV_GROUPS } from "@/lib/office-nav"
+import { usePermissions } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { t } from "@/lib/i18n"
 
-interface Hit { kind: "merchant" | "order" | "payout"; id: string; title: string; subtitle: string; href: string }
-const ICON = { merchant: Building2, order: Package, payout: Wallet } as const
-const GROUP = { merchant: "Merchants", order: "Orders", payout: "Payouts" } as const
+interface Hit { kind: "page" | "merchant" | "order" | "payout"; id: string; title: string; subtitle: string; href: string }
+const ICON = { page: FileText, merchant: Building2, order: Package, payout: Wallet } as const
+const GROUP = { page: "Pages", merchant: "Merchants", order: "Orders", payout: "Payouts" } as const
 
 /** Opens with Cmd/Ctrl-K. Searches merchants, orders and payouts by id or name; results are limited to what the role may read. */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter()
   const [q, setQ] = useState("")
-  const [hits, setHits] = useState<Hit[]>([])
+  const [found, setHits] = useState<Hit[]>([])
+  const { can } = usePermissions()
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [active, setActive] = useState(0)
@@ -38,6 +41,11 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     }, 200)
     return () => clearTimeout(timer)
   }, [q])
+
+  const term = q.trim().toLowerCase()
+  const pages: Hit[] = term.length < 2 ? [] : NAV_GROUPS.flatMap((g) => g.items.flatMap((i) => i.pages.filter((p) => can(p.permission)).map((p) => ({ kind: "page" as const, id: p.href, title: t(p.name), subtitle: [t(g.name), i.name === p.name ? null : t(i.name)].filter(Boolean).join(" · "), href: p.href }))))
+    .filter((h) => `${h.title} ${h.subtitle}`.toLowerCase().includes(term)).slice(0, 6)
+  const hits = [...pages, ...found]
 
   const go = useCallback((h: Hit) => { onOpenChange(false); router.push(h.href) }, [onOpenChange, router])
 
@@ -73,7 +81,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         <div id="office-search-results" role="listbox" className="max-h-80 overflow-y-auto p-2">
           {q.trim().length < 2 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Type at least 2 characters.")}</p> : null}
           {q.trim().length >= 2 && loading && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Searching...")}</p> : null}
-          {q.trim().length >= 2 && !loading && failed ? <p className="px-3 py-6 text-center text-sm text-destructive-text">{t("Search is not available right now. Try again.")}</p> : null}
+          {q.trim().length >= 2 && !loading && failed && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-destructive-text">{t("Search is not available right now. Try again.")}</p> : null}
           {q.trim().length >= 2 && !loading && !failed && ordered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Nothing found.")}</p> : null}
           {kinds.map((k) => (
             <div key={k} role="group" aria-label={t(GROUP[k])}>
@@ -94,7 +102,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                     <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0">
                       <span className="block min-w-0 break-words text-sm font-medium">{h.title}</span>
-                      <span className="block min-w-0 break-words text-xs capitalize text-muted-foreground">{h.subtitle}</span>
+                      <span className="block min-w-0 break-words text-xs text-muted-foreground">{h.subtitle}</span>
                     </span>
                   </button>
                 )

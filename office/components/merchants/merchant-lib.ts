@@ -4,6 +4,10 @@ import { intlLocale, t } from "@/lib/i18n"
 export const ERROR_TEXT: Record<string, string> = {
   DOCUMENTS_NOT_APPROVED: "Approve every document before approving the merchant.",
   REASON_REQUIRED: "A reason is required.",
+  NEEDS_OTHER_REVIEWER: "Someone else has to make this decision.",
+  RULE_VALUE_INVALID: "Check the numbers: one of them is outside what this rule can use.",
+  REFERENCE_FORMAT_INVALID: "The reference must contain {order}.",
+  NOT_YOURSELF: "You cannot do this on your own account.",
   TRANSFER_NOT_FOUND: "This transfer no longer exists.",
   NOT_A_TRANSFER: "Only a transfer can be put on hold.",
   HOLDS_UNAVAILABLE: "Holds are not available on this database yet.",

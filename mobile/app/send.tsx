@@ -305,6 +305,11 @@ export default function SendScreen() {
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
+        if ((body as { errorCode?: string }).errorCode === "RATE_CHANGED") {
+          void reloadFx()
+          showError(t("send.rateChanged", { defaultValue: "The exchange rate changed. Check the new amount and try again." }))
+          return
+        }
         showError((body as { error?: string }).error || t("send.failedCreateTxn"))
         return
       }

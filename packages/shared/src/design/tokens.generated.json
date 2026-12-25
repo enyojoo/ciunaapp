@@ -63,6 +63,18 @@
     "line-home": "#FFE3EA",
     "line-home-text": "#8C1D3A",
     "line-home-solid": "#D6416A",
+    "line-assistant": "#FFF3C4",
+    "line-assistant-text": "#6A4700",
+    "line-assistant-solid": "#C2930A",
+    "line-insurance": "#DCF1FB",
+    "line-insurance-text": "#0B4766",
+    "line-insurance-solid": "#2B8DC0",
+    "line-experiences": "#EDF5D2",
+    "line-experiences-text": "#3D4D0A",
+    "line-experiences-solid": "#7C9A1C",
+    "line-gifts": "#FAE4F6",
+    "line-gifts-text": "#7A1766",
+    "line-gifts-solid": "#C044A6",
     "focus": "#CD4B0E"
   },
   "radius": {

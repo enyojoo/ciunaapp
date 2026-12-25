@@ -65,8 +65,12 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     return createErrorResponse("Exchange rate not available", 400)
   }
 
-  const receiveAmount =
-    body.receiveAmount != null ? Number(body.receiveAmount) : sendAmount * rateData.rate
+  // The payout is always worked out here. The app's figure is only used to spot a rate that changed under the customer.
+  const receiveAmount = roundMoney(sendAmount * Number(rateData.rate))
+  const shown = Number(body.receiveAmount)
+  if (body.receiveAmount != null && !(Math.abs(shown - receiveAmount) <= Math.max(1, receiveAmount * 0.005))) {
+    return createErrorResponse("The exchange rate changed. Check the amount and try again.", 409, "RATE_CHANGED")
+  }
 
   const fulfillmentCheck = resolveFulfillment(receiveAmount, rateData)
   const fulfillment =

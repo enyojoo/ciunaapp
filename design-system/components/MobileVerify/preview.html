@@ -1,4 +1,4 @@
-<!-- @dsCard group="Mobile" height=1010 width=1360 subtitle="Verification hub with Identity and Address, the one-form identity upload with photo guidance, and a rejection with its reason" -->
+<!-- @dsCard group="Mobile" height=1980 width=1360 subtitle="Verification: one task with three things to have ready, its three other states, and the optional document upload in steps" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>MobileVerify — preview</title></head><body>
 <div id="root"></div>
@@ -25,20 +25,25 @@ var TabsEN = [['home', 'Home'], ['activity', 'Activity', 2], ['inbox', 'Inbox', 
 var Tips = function () { return h(C.Group, null, h(C.ListRow, { icon: 'check', title: 'All four corners visible', chevron: false }), h(C.ListRow, { icon: 'check', title: 'No glare or shadows', chevron: false }), h(C.ListRow, { icon: 'check', title: 'Text is readable', chevron: false })); };
 var Picked = function () { return h(C.Media, { line: 'send', icon: 'card', ratio: '4/3', style: { borderRadius: 20 }, glyph: 48 }); };
 
-mount(Row3(
- h(C.Phone, { caption: 'Verification hub. A status card, one action, your limit, then Identity and Address each with a badge (Not started, In review, Done, Rejected).' }, h(C.Header, { back: true, title: 'Verification' }),
-  Sc({ gap: 16 }, Pad({ gap: 16 }, D(null, { textAlign: 'center', padding: '24px 20px', borderRadius: 20, border: '1px solid var(--hairline)', background: 'var(--plate)' }, h('div', { style: { fontSize: 20, lineHeight: '26px', fontWeight: 700 } }, 'Confirm your identity'), D('cn-row-meta', { marginTop: 8 }, 'Sending money by SBP needs a one-time identity check. It takes a few minutes.')),
-   h(C.Button, { size: 'lg' }, 'Verify identity'),
-   D('cn-row is-tap', { background: 'var(--plate)', borderRadius: 16, minHeight: 64 }, D('cn-row-main', null, D('cn-row-title', { fontSize: 15 }, 'Your monthly limit'), D('cn-row-meta', null, '₽180,000 left of ₽200,000')), h('b', { style: { fontSize: 13, color: 'var(--primary-text)' } }, 'See limits')),
-   h(C.Group, { title: 'Upload documents' }, h(C.ListRow, { icon: 'user', title: 'Identity verification', badge: h(C.StatusBadge, { tone: 'warning' }, 'In review') }), h(C.ListRow, { icon: 'home', title: 'Address information', badge: h(C.StatusBadge, { tone: 'neutral' }, 'Not started') }))))),
- h(C.Phone, { caption: 'Identity: one form. Country, document type, a short checklist, then the photo (Take photo, Choose from library or a file).' }, h(C.Header, { back: true, title: 'Identity Verification' }),
-  Sc({ gap: 16 }, Pad({ gap: 12 }, h(C.Field, { label: 'Country', value: 'Nigeria', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), h(C.Field, { label: 'Document type', placeholder: 'Select document type', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), Tips(), D('cn-photo', { aspectRatio: '4/3', flexDirection: 'column', gap: 8 }, h(C.Icon, { name: 'camera', size: 32 }), D('cn-row-meta', null, 'Upload ID document')))),
-  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Submit'))),
- h(C.Phone, { caption: 'Rejected: the reason is shown plainly above the same form. The chosen photo previews and can be changed before Update Submission.' }, h(C.Header, { back: true, title: 'Identity Verification' }),
-  Sc({ gap: 16 }, Pad({ gap: 12 }, D('cn-banner', { borderRadius: 14, background: 'var(--destructive-surface)', color: 'var(--destructive-text)', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }, h('b', null, 'Rejected'), D(null, { fontSize: 14 }, 'The photo is blurry. Take it again in good light.')), h(C.Field, { label: 'Country', value: 'Nigeria', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), h(C.Field, { label: 'Document type', value: 'International passport', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), Picked(), h(C.Button, { size: 'sm', variant: 'secondary' }, 'Change photo'))),
-  h(C.StickyBar, null, h(C.Button, { size: 'lg' }, 'Update Submission')))
-));
-
+var Hub = function (icon, tone, title, lines, ready, action, note) { return Sc({ gap: 16 }, Pad({ gap: 16 },
+  D(null, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', padding: '24px 20px', borderRadius: 20, background: 'var(--plate)' },
+   D(null, { width: 56, height: 56, borderRadius: '50%', marginBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--' + tone + ')', color: 'var(--' + (tone === 'primary-tint' ? 'primary-text' : tone.replace('-surface', '-text')) + ')' }, h(C.Icon, { name: icon, size: 28 })),
+   D(null, { fontSize: 20, lineHeight: '26px', fontWeight: 700 }, title),
+   lines.map(function (l) { return D(null, { key: l, color: 'var(--ink-2)', fontSize: 16, lineHeight: '22px' }, l); }),
+   ready && D(null, { alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12, paddingTop: 20, borderTop: '1px solid var(--hairline)', textAlign: 'left' }, [['card', 'Your passport'], ['mobile', 'A +7 phone number'], ['camera', 'Good light for a photo and a selfie']].map(function (r) { return D(null, { key: r[1], display: 'flex', alignItems: 'center', gap: 12 }, h('span', { style: { width: 36, height: 36, borderRadius: 11, background: 'var(--plate-quiet)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, h(C.Icon, { name: r[0], size: 18 })), r[1]); }))),
+  action && h(C.Button, { size: 'lg' }, action),
+  note && D('cn-row-meta', { textAlign: 'center' }, "Opens our verification partner's secure page."),
+  h(C.Group, { title: 'Other documents (optional)' }, h(C.ListRow, { icon: 'card', title: 'ID document' }), h(C.ListRow, { icon: 'home', title: 'Proof of address' })))); };
+var Steps = function (n, name) { return D(null, { display: 'flex', flexDirection: 'column', gap: 8 }, D(null, { display: 'flex', gap: 6 }, [1, 2, 3].map(function (i) { return D(null, { key: i, flex: 1, height: 4, borderRadius: 2, background: i <= n ? 'var(--primary)' : 'var(--hairline)' }); })), D('cn-row-meta', { fontWeight: 600 }, 'Step ' + n + ' of 3 · ' + name)); };
+var Top = function (t) { return h(C.Header, { back: true, title: t }); };
+mount(D(null, null, Row3(
+ h(C.Phone, { caption: 'One task: what it is for, three things to have ready, one button.' }, Top('Verification'), Hub('shield', 'primary-tint', 'Confirm your identity', ['You do this once to send money. It takes a few minutes.'], true, 'Start verification', true)),
+ h(C.Phone, { caption: 'Checking. The page asks for the answer itself; Continue verification shows only while the link can still be finished.' }, Top('Verification'), Hub('clock', 'warning-surface', 'Verification in progress', ['Usually a few minutes. This page updates by itself.'])),
+ h(C.Phone, { caption: 'Not accepted: each reason says what to change, then the same one button.' }, Top('Verification'), Hub('info', 'destructive-surface', "We couldn't confirm your identity", ["The passport photo or details didn't match. Use a clear, uncropped photo of the main page."], false, 'Start again', true))),
+ Row3(
+ h(C.Phone, { caption: 'Verified: the way on to Send.' }, Top('Verification'), Hub('shield', 'success-surface', "You're ready to send", [], false, 'Go to Send')),
+ h(C.Phone, { caption: 'An optional document goes in three steps: Document, Photo, Review. The tips sit beside the photo.' }, Top('ID document'), Sc({ gap: 16 }, Pad({ gap: 16 }, Steps(2, 'Photo'), Tips(), D('cn-photo', { aspectRatio: '4/3', flexDirection: 'column', gap: 8 }, h(C.Icon, { name: 'camera', size: 32 }), D('cn-row-meta', null, 'Upload ID document')), h(C.Button, { size: 'lg' }, 'Continue'), h(C.Button, { size: 'lg', variant: 'secondary' }, 'Back')))),
+ h(C.Phone, { caption: 'Rejected document: the reason above the same steps.' }, Top('ID document'), Sc({ gap: 16 }, Pad({ gap: 16 }, D('cn-banner', { borderRadius: 14, background: 'var(--destructive-surface)', color: 'var(--destructive-text)', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }, h('b', null, 'Rejected'), D(null, { fontSize: 14 }, 'The photo is blurry. Take it again in good light.')), Steps(1, 'Document'), h(C.Field, { label: 'Country', value: 'Nigeria', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), h(C.Field, { label: 'Document type', value: 'International passport', suffix: h(C.Icon, { name: 'chevron', size: 18 }) }), h(C.Button, { size: 'lg' }, 'Continue')))))));
 
 </script>
 </body></html>

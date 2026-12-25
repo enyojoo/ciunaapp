@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Ciuna","components":[{"name":"Icon"},{"name":"Logo"},{"name":"Button"},{"name":"Chip"},{"name":"SocialButton"},{"name":"StatusBadge"},{"name":"Amount"},{"name":"Avatar"},{"name":"Flag"},{"name":"Field"},{"name":"Group"},{"name":"ListRow"},{"name":"SectionHeader"},{"name":"ServiceTile"},{"name":"Segmented"},{"name":"Stepper"},{"name":"CurrencyPill"},{"name":"RateLine"},{"name":"PaymentMethodRow"},{"name":"OrderTimeline"},{"name":"StatTile"},{"name":"ProductCard"},{"name":"ExpertTile"},{"name":"ServiceTile"},{"name":"StoreCard"},{"name":"ExpertCard"},{"name":"Media"},{"name":"Skeleton"},{"name":"EmptyState"},{"name":"Toast"},{"name":"RegionChip"},{"name":"LocationPill"},{"name":"Phone"},{"name":"Browser"},{"name":"Rail"},{"name":"Header"},{"name":"TabBar"},{"name":"StickyBar"},{"name":"Sheet"},{"name":"HeroCard"},{"name":"Keypad"},{"name":"Table"},{"name":"Drawer"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Ciuna","components":[{"name":"Icon"},{"name":"Logo"},{"name":"Button"},{"name":"Chip"},{"name":"SocialButton"},{"name":"StatusBadge"},{"name":"Amount"},{"name":"Avatar"},{"name":"Flag"},{"name":"Field"},{"name":"Group"},{"name":"ListRow"},{"name":"SectionHeader"},{"name":"ServiceTile"},{"name":"Segmented"},{"name":"Stepper"},{"name":"CurrencyPill"},{"name":"RateLine"},{"name":"PaymentMethodRow"},{"name":"OrderTimeline"},{"name":"StatTile"},{"name":"ProductCard"},{"name":"ExpertTile"},{"name":"ExpertService"},{"name":"StoreCard"},{"name":"ExpertCard"},{"name":"Media"},{"name":"Skeleton"},{"name":"EmptyState"},{"name":"Toast"},{"name":"RegionChip"},{"name":"LocationPill"},{"name":"Phone"},{"name":"Browser"},{"name":"Rail"},{"name":"Header"},{"name":"TabBar"},{"name":"StickyBar"},{"name":"Sheet"},{"name":"HeroCard"},{"name":"Keypad"},{"name":"Table"},{"name":"Drawer"}]} */
 (function () {
   var React = window.React, h = React.createElement;
   var cx = function () { return Array.prototype.filter.call(arguments, Boolean).join(' '); };
@@ -54,7 +54,14 @@
     info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
     bolt: 'M13 3 5 13h6l-1 8 8-10h-6z',
     flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
-    edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'
+    edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+    ride: 'M3 17.5v-3.2a2 2 0 0 1 1.5-1.9l1.3-.4 1.6-2.7a2 2 0 0 1 1.7-1h5.3a2 2 0 0 1 1.6.8l2.2 2.9 1.4.4a2 2 0 0 1 1.4 1.9v3.2h-2M15 17.5H9M5 17.5H3M7 19.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM6 12h12M9 8.3V4h6v4.3',
+    rental: 'M4 11 12 4.5l8 6.5v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM12 13.2a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM12 13.2v4M12 15.6h1.8',
+    parcel: 'M3.5 9.5h11v9.8h-11zM7.3 9.5v3h3.4v-3M9 6.5v-3h7.5l4 4V17H17.5M16.5 3.5v4h4',
+    umbrella: 'M12 3.5v1M3.5 12.5a8.5 8 0 0 1 17 0c-1.4-1.3-4.2-1.3-5.6 0-1.5-1.3-4.3-1.3-5.8 0-1.4-1.3-4.2-1.3-5.6 0zM12 11.6v6.9a2 2 0 0 0 4 0',
+    mobile: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
+    mountains: 'M2.5 19.5 9 8.5l3.7 6.2M10.8 19.5l4.9-7.6 5.8 7.6zM2.5 19.5h8.3M17.3 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7.2 11.6l1.8 1.2 1.6-1.4',
+    giftpack: 'M4 13.5h16V20a.5.5 0 0 1-.5.5h-15A.5.5 0 0 1 4 20zM6.5 8h11v5.5h-11zM12 8v12.5M12 8C11 4.9 7.7 4 7.7 6.2 7.7 7.7 10 8 12 8zM12 8c1-3.1 4.3-4 4.3-1.8C16.3 7.7 14 8 12 8z'
   };
   function Icon(p) {
     var s = p.size || 24;
@@ -192,7 +199,7 @@
     return h('article', { className: 'cn-pcard cn-xtile' }, h('div', { className: 'cn-pcard-m' }, h('div', { className: 'cn-xtile-m', style: { background: 'var(--line-experts)', color: 'var(--line-experts-text)' } }, init), h('button', { type: 'button', className: 'cn-fab is-heart', 'aria-label': 'Save' }, h(Icon, { name: 'heart', size: 16 }))),
       h('div', { className: 'cn-xtile-b' }, h('div', { className: 'cn-row-title' }, p.name, p.verified !== false && h(Icon, { name: 'verified', size: 14, className: 'cn-ver' })), h('div', { className: 'cn-row-meta cn-xtile-r' }, p.role), h('div', { className: 'cn-xtile-p' }, p.from)));
   }
-  function ServiceTile(p) {
+  function ExpertService(p) {
     return h('article', { className: 'cn-pcard' }, h('div', { className: 'cn-pcard-m' }, h(Media, { line: 'experts', icon: p.icon || 'expert', ratio: '4/3', className: 'is-fill', glyph: 56 }), h('div', { className: 'cn-tags' }, p.minutes && h('span', null, h(Icon, { name: 'clock', size: 11 }), ' ', p.minutes + ' min'), p.where && h('span', null, p.where))),
       h('div', { className: 'cn-pcard-p' }, h(Amount, { value: p.price, currency: p.currency || 'RUB', size: 'md' })), h('div', { className: 'cn-pcard-t' }, p.title), h('div', { className: 'cn-pcard-v' }, h(Avatar, { name: p.expert || '?', size: 20 }), h('span', null, p.expert), p.verified !== false && h(Icon, { name: 'verified', size: 14, className: 'cn-ver' })));
   }
@@ -262,5 +269,5 @@
     return h(React.Fragment, null, h('div', { className: 'cn-scrim' }), h('aside', { className: cx('cn-drawer', p.className), style: p.style, role: 'dialog', 'aria-label': p.label || 'Details' },
       h('div', { className: 'cn-drawer-head' }, h('button', { className: 'cn-iconbtn', 'aria-label': 'Close' }, h(Icon, { name: 'x', size: 18 }))), p.children));
   }
-  window.Ciuna = { iconNames: Object.keys(P), Icon: Icon, Logo: Logo, Button: Button, Chip: Chip, SocialButton: SocialButton, StatusBadge: StatusBadge, Amount: Amount, fmt: fmt, Avatar: Avatar, Flag: Flag, Field: Field, Group: Group, ListRow: ListRow, SectionHeader: SectionHeader, ServiceTile: ServiceTile, Segmented: Segmented, Stepper: Stepper, CurrencyPill: CurrencyPill, RateLine: RateLine, PaymentMethodRow: PaymentMethodRow, OrderTimeline: OrderTimeline, StatTile: StatTile, ProductCard: ProductCard, ExpertTile: ExpertTile, ServiceTile: ServiceTile, StoreCard: StoreCard, ExpertCard: ExpertCard, Media: Media, Skeleton: Skeleton, EmptyState: EmptyState, Toast: Toast, RegionChip: RegionChip, LocationPill: LocationPill, Phone: Phone, Browser: Browser, Rail: Rail, Header: Header, TabBar: TabBar, StickyBar: StickyBar, Sheet: Sheet, Drawer: Drawer, HeroCard: HeroCard, Keypad: Keypad, Table: Table };
+  window.Ciuna = { iconNames: Object.keys(P), Icon: Icon, Logo: Logo, Button: Button, Chip: Chip, SocialButton: SocialButton, StatusBadge: StatusBadge, Amount: Amount, fmt: fmt, Avatar: Avatar, Flag: Flag, Field: Field, Group: Group, ListRow: ListRow, SectionHeader: SectionHeader, ServiceTile: ServiceTile, Segmented: Segmented, Stepper: Stepper, CurrencyPill: CurrencyPill, RateLine: RateLine, PaymentMethodRow: PaymentMethodRow, OrderTimeline: OrderTimeline, StatTile: StatTile, ProductCard: ProductCard, ExpertTile: ExpertTile, ExpertService: ExpertService, StoreCard: StoreCard, ExpertCard: ExpertCard, Media: Media, Skeleton: Skeleton, EmptyState: EmptyState, Toast: Toast, RegionChip: RegionChip, LocationPill: LocationPill, Phone: Phone, Browser: Browser, Rail: Rail, Header: Header, TabBar: TabBar, StickyBar: StickyBar, Sheet: Sheet, Drawer: Drawer, HeroCard: HeroCard, Keypad: Keypad, Table: Table };
 })();

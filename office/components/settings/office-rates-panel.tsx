@@ -2,7 +2,11 @@
 
 import { Sheet } from "@/components/ui/sheet"
 import { RecordRow } from "@/components/office/record-row"
-import { useMemo, useState } from "react"
+import type React from "react"
+import Link from "next/link"
+import { useEffect, useMemo, useState } from "react"
+import { api } from "@/components/merchants/merchant-lib"
+import { ago } from "@/components/records/record-ui"
 import { Card } from "@/components/ui/card"
 import { Panel } from "@/components/office/panel"
 import { Button } from "@/components/ui/button"
@@ -22,6 +26,15 @@ import { usePermissions } from "@/lib/permissions"
 import { OfficeRatesTabSkeleton } from "@/components/office-rates-skeleton"
 import { intlLocale, t } from "@/lib/i18n"
 import { MOBILE_MONEY } from "@ciuna/shared"
+
+/** What Ciuna keeps against the market, as a share of the market rate. Negative means a loss. */
+export function rateMargin(rate: unknown, market: unknown): number | null {
+  const r = Number(rate), m = Number(market)
+  return r > 0 && m > 0 ? 1 - r / m : null
+}
+interface ProposedRate { from_currency: string; to_currency: string; rate: number; requested_at: string; mine: boolean }
+const percent = (v: number, signed = false) => v.toLocaleString(intlLocale("en-US"), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 2, ...(signed ? { signDisplay: "exceptZero" as const } : {}) })
+const rateText = (v: unknown) => Number(v).toLocaleString(intlLocale(), { maximumFractionDigits: 6 })
 
 export type OfficeRatesPanelProps = {
   /** Matches other settings tabs: wait until `loadAllData` finishes before showing live data. */
@@ -83,6 +96,23 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     }
     return maxMs > 0 ? new Date(maxMs) : null
   }, [exchangeRates])
+
+  /** New rates waiting for a second person, by corridor. */
+  const [proposed, setProposed] = useState<Record<string, ProposedRate>>({})
+  useEffect(() => {
+    if (!canRates) return
+    void api<{ requests: { kind: string; payload: any; requested_at: string; mine: boolean }[] }>("/api/admin/approvals?status=pending").then((r) => {
+      if (!r.ok || !Array.isArray(r.data.requests)) return
+      const next: Record<string, ProposedRate> = {}
+      // Newest first, so the first one seen for a corridor is the current proposal.
+      for (const q of r.data.requests) if (q.kind === "exchange_rates.upsert") for (const x of q.payload?.rates || []) {
+        const now = exchangeRates.find((e: any) => e.from_currency === x.from_currency && e.to_currency === x.to_currency)
+        if (Number(now?.rate) !== Number(x.rate)) next[`${x.from_currency}>${x.to_currency}`] ??= { ...x, requested_at: q.requested_at, mine: q.mine === true }
+      }
+      setProposed(next)
+    })
+  }, [canRates, exchangeRates, saving])
+  const waiting = Object.keys(proposed).length
 
   const showSkeleton = !settingsBootComplete || (loading && !data)
 
@@ -312,6 +342,11 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
       ? "Suspended"
       : r.status === "active" ? "Live" : String(r.status ?? "-")
 
+  const hasMarket = corridors.some((r: any) => r.market_rate)
+  const marketAt = corridors.map((r: any) => r.market_rate_at).filter(Boolean).sort().pop() as string | undefined
+  const focus = selectedCurrency ? corridors.find((r: any) => r.from_currency === selectedCurrency.code && r.to_currency === focusTo) : null
+  const focusProposal = focus ? proposed[`${focus.from_currency}>${focus.to_currency}`] : undefined
+
   const lastUpdate = lastRatesUpdateAt ? lastRatesUpdateAt.toLocaleString(intlLocale(), { dateStyle: "medium", timeStyle: "short" }) : "—"
   const addCurrency = canRates ? (
           <Dialog open={isAddingCurrency} onOpenChange={setIsAddingCurrency}>
@@ -410,13 +445,22 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
           <OfficeRatesTabSkeleton />
         ) : (
           <>
+            {waiting ? (
+              <p role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning-surface px-4 py-3 text-sm text-warning-text">
+                <span>{t("New rates are waiting for a second person: {n}.", { n: waiting })}</span>
+                <Button asChild size="sm" variant="outline"><Link href="/approvals">{t("Open approvals")}</Link></Button>
+              </p>
+            ) : null}
+            {hasMarket && marketAt ? <p className="text-sm text-muted-foreground">{t("Market is the middle of buy and sell offers, before our margin. Checked {age} ago.", { age: ago(marketAt) })}</p> : null}
             {corridors.length > 0 ? (
               <Card className="gap-0 overflow-hidden py-0">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t("Corridor")}</TableHead>
+                      {hasMarket ? <TableHead className="text-right">{t("Market")}</TableHead> : null}
                       <TableHead className="text-right">{t("Our rate")}</TableHead>
+                      {hasMarket ? <TableHead className="text-right">{t("Margin")}</TableHead> : null}
                       <TableHead className="text-right">{t("Fee")}</TableHead>
                       <TableHead className="text-right">{t("Per transfer")}</TableHead>
                       <TableHead>{t("Status")}</TableHead>
@@ -434,11 +478,13 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                             {flag(r.from_currency)}{r.from_currency}<span aria-hidden>→</span><span className="sr-only">{t("to##corridor")}</span>{flag(r.to_currency)}{r.to_currency}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{Number(r.rate).toLocaleString(intlLocale(), { maximumFractionDigits: 6 })}</TableCell>
+                        {hasMarket ? <TableCell className="text-right tabular-nums text-muted-foreground">{r.market_rate ? rateText(r.market_rate) : "—"}</TableCell> : null}
+                        <TableCell className="text-right tabular-nums">{rateText(r.rate)}</TableCell>
+                        {hasMarket ? <MarginCell rate={r.rate} market={r.market_rate} /> : null}
                         <TableCell className="whitespace-nowrap text-right tabular-nums">{feeText(r)}</TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums">{Number(r.min_amount || 0).toLocaleString(intlLocale())} – {Number(r.max_amount || 1000000).toLocaleString(intlLocale())}</TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={corridorStatus(r) === "Live" ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-destructive-surface text-destructive-text"}>{t(corridorStatus(r))}</Badge>
+                          {proposed[`${r.from_currency}>${r.to_currency}`] ? <Badge variant="outline" className="border-transparent bg-warning-surface text-warning-text">{t("Pending##change")}</Badge> : <Badge variant="outline" className={corridorStatus(r) === "Live" ? "border-transparent bg-success-surface text-success-text" : "border-transparent bg-destructive-surface text-destructive-text"}>{t(corridorStatus(r))}</Badge>}
                         </TableCell>
                       </RecordRow>
                     ))}
@@ -575,6 +621,25 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                 </>
               }
             >
+              {focus && (focus.market_rate || focusProposal) ? (
+                <dl className="grid gap-x-6 gap-y-2 rounded-xl bg-muted px-4 py-3 text-sm sm:grid-cols-2" data-testid="corridor-summary">
+                  <Fact label={t("Corridor")}>{focus.from_currency} → {focus.to_currency}</Fact>
+                  <Fact label={t("Current")}>{rateText(focus.rate)}</Fact>
+                  {focus.market_rate ? <Fact label={t("Market")}>{rateText(focus.market_rate)}</Fact> : null}
+                  {rateMargin(focus.rate, focus.market_rate) !== null ? <Fact label={t("Margin")}>{percent(rateMargin(focus.rate, focus.market_rate)!)}</Fact> : null}
+                  {focusProposal ? (
+                    <>
+                      <Fact label={t("Proposed")}>{rateText(focusProposal.rate)}</Fact>
+                      <Fact label={t("Change")}>{percent(Number(focusProposal.rate) / Number(focus.rate) - 1, true)}</Fact>
+                      {rateMargin(focusProposal.rate, focus.market_rate) !== null ? <Fact label={t("Margin after")}>{percent(rateMargin(focusProposal.rate, focus.market_rate)!)}</Fact> : null}
+                      <p className="text-muted-foreground sm:col-span-2">
+                        {focusProposal.mine ? t("You proposed this {age} ago. Someone else has to approve it.", { age: ago(focusProposal.requested_at) }) : t("Proposed {age} ago. Needs a second approver.", { age: ago(focusProposal.requested_at) })}{" "}
+                        <Link href="/approvals" className="font-semibold text-primary-text underline">{t("Open approvals")}</Link>
+                      </p>
+                    </>
+                  ) : null}
+                </dl>
+              ) : null}
               <div className="flex flex-wrap items-end gap-4 border-b pb-4">
               <div className="flex shrink-0 items-center gap-2">
                 <Checkbox
@@ -853,4 +918,13 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
         )}
     </div>
   )
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{label}</dt><dd className="font-semibold tabular-nums">{children}</dd></div>
+}
+
+function MarginCell({ rate, market }: { rate: unknown; market: unknown }) {
+  const m = rateMargin(rate, market)
+  return <TableCell className={`text-right tabular-nums ${m !== null && m < 0 ? "font-semibold text-destructive-text" : ""}`}>{m === null ? "—" : percent(m)}</TableCell>
 }

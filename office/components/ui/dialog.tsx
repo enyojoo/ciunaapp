@@ -5,9 +5,14 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
+import { PageShown } from "@/components/office/page-shown"
 import { cn } from "@/lib/utils"
 
-const Dialog = DialogPrimitive.Root
+/** Closes with its page when the page is left (kept-pages.tsx). */
+function Dialog({ open, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const shown = React.useContext(PageShown)
+  return <DialogPrimitive.Root open={open === undefined ? undefined : open && shown} {...props} />
+}
 
 const DialogTrigger = DialogPrimitive.Trigger
 

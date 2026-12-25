@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
+import { cleanRegionStates, cleanTranslations } from "@/lib/office/service-lines"
 import { requireSuperAdmin, SuperAdminRequiredError } from "@/lib/admin-auth-utils"
 
 function adminRouteErrorStatus(e: unknown): number {
@@ -54,6 +55,8 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
       // Only sent once the column exists (Office reads it from the rows).
       ...(body.coming_soon != null ? { coming_soon: Boolean(body.coming_soon) } : {}),
+      ...(body.translations != null ? { translations: cleanTranslations(body.translations) } : {}),
+      ...(body.region_states != null ? { region_states: cleanRegionStates(body.region_states) } : {}),
     }
 
     if (!row.slug) {

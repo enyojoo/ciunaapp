@@ -42,7 +42,6 @@ export function VerificationReview({ rows, file }: { rows: { title: string; valu
           <ListRow leading={<IconWell><Icon name="fileCheck" size={18} color={colors.neutralText} /></IconWell>} title={file.name} wrap chevron={false} />
         )}
       </ListGroup>
-      <Text style={styles.hint}>{t("verification.reviewHint", { defaultValue: "Check that every corner is visible and the text is readable." })}</Text>
     </View>
   )
 }
@@ -72,6 +71,5 @@ const styles = StyleSheet.create({
   label: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
   review: { gap: 14 },
   photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, backgroundColor: colors.surface },
-  hint: { fontSize: typeSize.meta, color: colors.muted },
   nav: { marginTop: 28, gap: 10 },
 })

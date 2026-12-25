@@ -1,2 +1,4 @@
 # OfficeDashboard
 What needs attention first (queues over SLA, transfers on hold, compliance alerts, unanswered support), then volume by line. Scoped by a period control. Office covers every region, so the top bar has no region switcher. The top bar has a language switcher for the staff member's own Office language. Numbers are tabular; deltas have a sign.
+
+**Menu:** five groups that open and close (Daily work, Accounts, Orders and money, Catalog and content, Business) under Dashboard. Daily work starts open, the group of the current page opens by itself, and the choice is remembered. A closed group shows how much is waiting inside. Related pages share one entry and show as underlined tabs; filters inside a page stay as pills, so the two never look alike. Tabs and pages stay loaded once opened, so switching is instant and keeps filters and scroll.

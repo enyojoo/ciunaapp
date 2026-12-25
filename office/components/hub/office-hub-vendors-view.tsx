@@ -2,7 +2,6 @@
 
 import { t, tn } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -290,7 +289,7 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
   const lineTitle = t(fixedLineSlug === "food" ? "Food" : "Mart")
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title={t("{line} vendors", { line: lineTitle })}
@@ -571,6 +570,6 @@ export function OfficeHubVendorsView({ fixedLineSlug }: { fixedLineSlug: HubMark
           )}
         </Card>
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

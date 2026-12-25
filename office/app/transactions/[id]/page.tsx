@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { AlertCircle, ArrowLeft, Clock, Receipt, ShieldCheck } from "lucide-react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/office/page-header"
@@ -64,7 +63,7 @@ export default function TransactionPage() {
 
   if (!tx) {
     return (
-      <OfficeDashboardLayout>
+      <>
         <div className="space-y-4">
           <PageHeader title={t("Transaction")} actions={back} />
           {loading ? (
@@ -76,7 +75,7 @@ export default function TransactionPage() {
             <Panel><EmptyState icon={Receipt} title={t("Transaction not found")} hint={t("Nothing has the reference {id}.", { id })} /></Panel>
           )}
         </div>
-      </OfficeDashboardLayout>
+      </>
     )
   }
 
@@ -99,7 +98,7 @@ export default function TransactionPage() {
   const steps = [derived[0]!, ...recorded, ...derived.slice(1)]
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-4">
         <PageHeader
           title={<span className="break-all">{tx.transaction_id}</span>}
@@ -145,7 +144,7 @@ export default function TransactionPage() {
                 ) : (
                   <p className="py-3 text-[15px] font-semibold">{customer}<span className="block text-[13px] font-normal text-muted-foreground">{tx.user?.email}</span></p>
                 )}
-                {kycText && can("users.read") ? <ActionRow icon={ShieldCheck} label={t("KYC")} meta={kycText} href="/compliance" /> : null}
+                {kycText && can("users.read") ? <ActionRow icon={ShieldCheck} label={t("KYC")} meta={kycText} href="/compliance?tab=files" /> : null}
               </div>
             </div>
             {recipient?.full_name ? (
@@ -166,6 +165,6 @@ export default function TransactionPage() {
           </div>
         </Split>
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

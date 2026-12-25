@@ -1,3 +1,4 @@
+import { inRegion } from "@/lib/office/regions"
 import { isListingVisible, visibleListings } from "@/lib/listing-gate"
 import { createHash } from "node:crypto"
 import { storeClosedState } from "@/lib/merchant/storefront"
@@ -104,7 +105,7 @@ export async function methods(
     .eq("status", "active")
     .eq("currency", currency)
   check(error)
-  const rows = (data || []).filter((m) => !m.provider || m.provider === "manual")
+  const rows = (data || []).filter((m) => (!m.provider || m.provider === "manual") && inRegion(m.regions))
   const options: MarketplaceMethod[] = rows.map((m) => ({
     id: m.id,
     rail: "manual",
@@ -123,6 +124,7 @@ export async function methods(
         "iban",
         "swift_bic",
         "qr_code_data",
+        "reference_format",
         "crypto_asset",
         "crypto_network",
         "wallet_address",

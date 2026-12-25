@@ -64,6 +64,18 @@
     "line-home": "@line-home",
     "line-home-text": "@line-home-text",
     "line-home-solid": "@line-home-solid",
+    "line-assistant": "@line-assistant",
+    "line-assistant-text": "@line-assistant-text",
+    "line-assistant-solid": "@line-assistant-solid",
+    "line-insurance": "@line-insurance",
+    "line-insurance-text": "@line-insurance-text",
+    "line-insurance-solid": "@line-insurance-solid",
+    "line-experiences": "@line-experiences",
+    "line-experiences-text": "@line-experiences-text",
+    "line-experiences-solid": "@line-experiences-solid",
+    "line-gifts": "@line-gifts",
+    "line-gifts-text": "@line-gifts-text",
+    "line-gifts-solid": "@line-gifts-solid",
     "focus": "@focus"
   },
   "radius": {
@@ -312,6 +324,30 @@
       "bg": "line-home",
       "min": 4.5,
       "label": "home glyph on its tint"
+    },
+    {
+      "fg": "line-assistant-text",
+      "bg": "line-assistant",
+      "min": 4.5,
+      "label": "assistant glyph on its tint"
+    },
+    {
+      "fg": "line-insurance-text",
+      "bg": "line-insurance",
+      "min": 4.5,
+      "label": "insurance glyph on its tint"
+    },
+    {
+      "fg": "line-experiences-text",
+      "bg": "line-experiences",
+      "min": 4.5,
+      "label": "experiences glyph on its tint"
+    },
+    {
+      "fg": "line-gifts-text",
+      "bg": "line-gifts",
+      "min": 4.5,
+      "label": "gifts glyph on its tint"
     }
   ]
 }

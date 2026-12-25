@@ -3,6 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { useTopbar, useWide } from "@/components/office/topbar"
+import { PageShown } from "@/components/office/page-shown"
 import { cn } from "@/lib/utils"
 
 /**
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils"
 export function PageHeader({ title, description, actions, className }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   const slots = useTopbar()
   const wide = useWide()
+  const shown = React.useContext(PageShown)
   const heading = <h1 className="text-2xl font-bold tracking-tight text-foreground lg:min-w-0 lg:break-words lg:text-[22px]">{title}</h1>
   const buttons = actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null
   const about = description ? <p className="max-w-2xl text-[15px] text-muted-foreground">{description}</p> : null
@@ -19,8 +21,8 @@ export function PageHeader({ title, description, actions, className }: { title: 
   if (wide && slots.title && slots.actions) {
     return (
       <>
-        {createPortal(heading, slots.title)}
-        {createPortal(buttons, slots.actions)}
+        {shown ? createPortal(heading, slots.title) : null}
+        {shown ? createPortal(buttons, slots.actions) : null}
         {about ? <header className={className}>{about}</header> : null}
       </>
     )

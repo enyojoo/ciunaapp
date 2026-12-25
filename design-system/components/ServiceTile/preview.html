@@ -1,4 +1,4 @@
-<!-- @dsCard group="Home" height=360 subtitle="Home grid: office artwork, title, one line. Each service line has its own tint" -->
+<!-- @dsCard group="Home" height=860 subtitle="Home grid: office artwork, title, one line. Each service line has its own tint" -->
 <!doctype html>
 <html><head><meta charset="utf-8"><title>ServiceTile — preview</title></head><body>
 <div id="root"></div>
@@ -11,10 +11,14 @@ mount(D('cn-page',{maxWidth:430},
  D('cn-grid',{gridTemplateColumns:'1fr 1fr'},
   h(C.ServiceTile,{line:'food',icon:'food',title:'Food',sub:'Restaurants near you'}),
   h(C.ServiceTile,{line:'mart',icon:'bag',title:'Mart',sub:'Foodstuffs and more'}),
-  h(C.ServiceTile,{line:'send',icon:'send',title:'Send',sub:'Money home in minutes'}),
+  h(C.ServiceTile,{line:'send',icon:'send',title:'Send',sub:'Money home'}),
   h(C.ServiceTile,{line:'experts',icon:'expert',title:'Experts',sub:'Hire stylist, tutor'}),
-  h(C.ServiceTile,{line:'move',icon:'truck',title:'Move',sub:'Rides and relocation',soon:'Soon'}),
-  h(C.ServiceTile,{line:'home',icon:'home',title:'Home',sub:'Housing and utilities',soon:'Soon'}))));
+  h(C.ServiceTile,{line:'assistant',icon:'parcel',title:'Assistant',sub:'Send packages and docs'}),
+  h(C.ServiceTile,{line:'insurance',icon:'umbrella',title:'Insurance',sub:'Get everyday protection'}),
+  h(C.ServiceTile,{line:'experiences',icon:'mountains',title:'Experiences',sub:'Find your next adventure'}),
+  h(C.ServiceTile,{line:'gifts',icon:'giftpack',title:'Gift Packs',sub:'Send gifts to someone'}),
+  h(C.ServiceTile,{line:'move',icon:'ride',title:'Move',sub:'Rides and relocation',soon:'Soon'}),
+  h(C.ServiceTile,{line:'home',icon:'rental',title:'Home',sub:'Renting, utilities',soon:'Soon'}))));
 
 </script>
 </body></html>

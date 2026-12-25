@@ -9,7 +9,7 @@ const SERVICE_LINES_CACHE_KEY = "ciuna_hub_service_lines_v3"
 const SERVICE_LINES_TTL_MS = 60_000
 
 /** A tile for a line that is not open yet. */
-export type SoonLine = { slug: string; title: string; short_description: string | null; icon_url: string | null }
+export type SoonLine = { slug: string; title: string; short_description: string | null; icon_url: string | null; translations?: HubServiceLineRow["translations"] }
 type Payload = { lines: HubServiceLineRow[]; soon: SoonLine[] }
 
 /** What Home shows as "Soon" when the server does not say. */

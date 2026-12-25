@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { PageShown } from "@/components/office/page-shown"
 import { DialogOverlay } from "@/components/ui/dialog"
 
 const WIDTH = { md: "sm:max-w-xl", lg: "sm:max-w-3xl", xl: "sm:max-w-4xl" } as const
@@ -36,9 +37,11 @@ export interface SheetProps {
  * bottom. Close or Escape returns focus to whatever opened it. Full width on small screens.
  */
 export function Sheet({ open, onOpenChange, title, description, footer, size = "md", bodyClassName, onKeyDown, children }: SheetProps) {
+  // A sheet closes with its page when the page is left, and is there again on return.
+  const shown = React.useContext(PageShown)
   const opener = React.useRef<HTMLElement | null>(null)
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open && shown} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogOverlay />
         <DialogPrimitive.Content

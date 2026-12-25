@@ -8,6 +8,7 @@ import { MerchantError, assert, check } from "@/lib/merchant/errors"
 import { audit } from "@/lib/merchant/audit"
 import { isMissingSchemaError } from "@/lib/safe-select"
 import type { AdminPermission } from "@/lib/admin-roles"
+import { cleanRegions } from "@/lib/office/regions"
 
 export const MAKER_CHECKER_KEY = "maker_checker"
 
@@ -99,13 +100,15 @@ function currencyFields(input: Row): Row {
 
 const PM_TEXT: Record<string, number> = {
   name: 120, account_name: 200, account_number: 80, bank_name: 200, routing_number: 40, sort_code: 40, iban: 60, swift_bic: 40,
-  qr_code_data: 2000, crypto_asset: 40, crypto_network: 40, wallet_address: 200, instructions: 4000, provider: 40, type: 40,
+  qr_code_data: 2000, crypto_asset: 40, crypto_network: 40, wallet_address: 200, instructions: 4000, provider: 40, type: 40, reference_format: 60,
 }
 
 function paymentMethodFields(input: Row): Row {
   const row: Row = {}
   for (const [k, max] of Object.entries(PM_TEXT)) if (input[k] !== undefined) row[k] = text(input[k], max)
   if (input.currency !== undefined) row.currency = code(input.currency)
+  if (row.reference_format) assert(String(row.reference_format).includes("{order}"), "REFERENCE_FORMAT_INVALID", 422)
+  if (input.regions !== undefined) row.regions = cleanRegions(input.regions)
   if (input.is_default !== undefined) row.is_default = Boolean(input.is_default)
   if (input.status !== undefined) {
     assert(["active", "inactive"].includes(input.status), "STATUS_INVALID", 422)

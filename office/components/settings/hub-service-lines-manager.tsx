@@ -21,7 +21,17 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { officeFetch } from "@/lib/api-client"
 import { t } from "@/lib/i18n"
 import { uploadHubServiceLineIcon } from "@/lib/upload-hub-assets"
-import { Plus, Loader2, Store } from "lucide-react"
+import { Plus, Loader2, Store, Trash2 } from "lucide-react"
+import { ServiceLineIcon, ServiceTilePreview } from "@/components/settings/service-line-icon"
+import { DEFAULT_REGION, LIVE_REGIONS, hubServiceLineState } from "@ciuna/shared"
+import { Chips, Country } from "@/components/records/record-ui"
+import { localCountryName } from "@/lib/country-service"
+
+type Translations = Record<string, { title?: string; short_description?: string }>
+const LANGUAGES: [string, string][] = [["en", "English"], ["ru", "Русский"], ["fr", "Français"], ["es", "Español"], ["pt", "Português"], ["zh", "中文"]]
+const DEFAULT = DEFAULT_REGION.code as string
+const REGIONS = LIVE_REGIONS as readonly string[]
+const REGION_NAMES: Record<string, string> = { RU: "Russia" }
 
 export type HubServiceLine = {
   id: string
@@ -32,6 +42,9 @@ export type HubServiceLine = {
   is_enabled: boolean
   /** Present once service-line-soon.sql has run. */
   coming_soon?: boolean
+  /** Both present once office-controls.sql has run. */
+  translations?: Translations | null
+  region_states?: Record<string, string> | null
   grid_kind: string
   route_path: string | null
   href: string | null
@@ -51,6 +64,8 @@ const emptyForm = {
   route_path: "",
   href: "",
   icon_url: "",
+  translations: {} as Translations,
+  region_states: {} as Record<string, string>,
 }
 
 function lineToForm(line: HubServiceLine) {
@@ -65,6 +80,8 @@ function lineToForm(line: HubServiceLine) {
     route_path: line.route_path ?? "",
     href: line.href ?? "",
     icon_url: line.icon_url ?? "",
+    translations: line.translations ?? {},
+    region_states: line.region_states ?? {},
   }
 }
 
@@ -83,7 +100,7 @@ function stateFields(state: LineState, soonReady: boolean) {
 function StateSelect({ id, value, soonReady, disabled, label, onChange }: { id?: string; value: LineState; soonReady: boolean; disabled?: boolean; label?: string; onChange: (s: LineState) => void }) {
   return (
     <Select value={value} disabled={disabled} onValueChange={(v) => onChange(v as LineState)}>
-      <SelectTrigger id={id} aria-label={label} className="h-9 w-[132px]">
+      <SelectTrigger id={id} aria-label={label} className="h-9 w-[156px] whitespace-nowrap">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -141,6 +158,8 @@ export type HubServiceLinesManagerProps = {
 export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }: HubServiceLinesManagerProps) {
   const [editOpen, setEditOpen] = useState(false)
   const soonReady = lines.some((l) => typeof l.coming_soon === "boolean")
+  const wordsReady = lines.some((l) => l.translations !== undefined)
+  const [lang, setLang] = useState("en")
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -169,6 +188,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   }
 
   const openEdit = (line: HubServiceLine) => {
+    setLang("en")
     setFormError(null)
     setEditingId(line.id)
     setForm(lineToForm(line))
@@ -176,6 +196,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
   }
 
   const openAdd = () => {
+    setLang("en")
     setFormError(null)
     setEditingId(null)
     setForm({ ...emptyForm })
@@ -201,6 +222,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         short_description: form.short_description.trim() || null,
         sort_order: Number.isFinite(n) ? n : 0,
         ...stateFields(stateOf(form), soonReady),
+        ...(wordsReady ? { translations: form.translations, region_states: form.region_states } : {}),
         grid_kind: form.grid_kind,
         route_path: form.route_path.trim() || null,
         href: form.href.trim() || null,
@@ -231,6 +253,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           short_description: form.short_description.trim() || null,
           sort_order: Number.isFinite(n) ? n : 0,
           ...stateFields(stateOf(form), soonReady),
+        ...(wordsReady ? { translations: form.translations, region_states: form.region_states } : {}),
           grid_kind: form.grid_kind,
           route_path: form.route_path.trim() || null,
           href: form.href.trim() || null,
@@ -265,31 +288,30 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
     }
   }
 
+  const words = (field: "title" | "short_description") => (lang === "en" ? form[field] : form.translations[lang]?.[field] ?? "")
+  const setWords = (field: "title" | "short_description", value: string) =>
+    setForm((f) => (lang === "en" ? { ...f, [field]: value } : { ...f, translations: { ...f.translations, [lang]: { ...f.translations[lang], [field]: value } } }))
+
   const formFields = (
     <div className="grid gap-4 sm:grid-cols-2">
+      {wordsReady ? (
+        <div className="space-y-2 sm:col-span-2">
+          <Chips label={t("Language of the wording")} value={lang} onChange={setLang} items={LANGUAGES.map(([value, label]) => ({ value, label }))} />
+          {lang !== "en" ? <p className="text-xs text-muted-foreground">{t("Leave empty to use the app's own translation.")}</p> : null}
+        </div>
+      ) : null}
       <div className="space-y-2 sm:col-span-2">
-        <Label>{t("Title")}</Label>
-        <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+        <Label htmlFor="hub-line-title">{t("Title")}</Label>
+        <Input id="hub-line-title" lang={lang} maxLength={60} value={words("title")} onChange={(e) => setWords("title", e.target.value)} />
       </div>
       <div className="space-y-2 sm:col-span-2">
-        <Label>{t("Short description")}</Label>
-        <Textarea
-          rows={3}
-          value={form.short_description}
-          onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))}
-          placeholder={t("Shown under the title on the customer hub.")}
-        />
+        <Label htmlFor="hub-line-description">{t("Short description")}</Label>
+        <Textarea id="hub-line-description" lang={lang} rows={3} maxLength={160} value={words("short_description")} onChange={(e) => setWords("short_description", e.target.value)} placeholder={t("Shown under the title on the customer hub.")} />
       </div>
       <div className="space-y-2 sm:col-span-2">
         <Label>{t("Icon image")}</Label>
         <div className="flex flex-wrap items-center gap-3">
-          {form.icon_url ? (
-            <img src={form.icon_url} alt="" className="h-14 w-14 rounded-lg border object-cover" />
-          ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground">
-              {t("None##image")}
-            </div>
-          )}
+          <ServiceLineIcon slug={form.slug} iconUrl={form.icon_url.trim()} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Input
               className="font-mono text-xs"
@@ -297,7 +319,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
               value={form.icon_url}
               onChange={(e) => setForm((f) => ({ ...f, icon_url: e.target.value }))}
             />
-            <div>
+            <div className="flex flex-wrap gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -324,14 +346,26 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                   t("Upload JPG, PNG, WebP, or SVG")
                 )}
               </Button>
+              {form.icon_url ? (
+                <Button type="button" variant="outline" size="sm" className="text-destructive-text" disabled={uploading} onClick={() => setForm((f) => ({ ...f, icon_url: "" }))}>
+                  <Trash2 className="mr-1.5 size-4" aria-hidden />{t("Remove image")}
+                </Button>
+              ) : null}
             </div>
+            <p className="text-xs text-muted-foreground">{form.icon_url ? t("Remove the image to go back to the icon Ciuna draws. Takes effect when you save.") : t("Without an image, the app shows this icon.")}</p>
           </div>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 border-y py-3 sm:col-span-2">
-        <Label htmlFor="hub-line-state" className="text-sm font-semibold">{t("On Home")}</Label>
+        <Label htmlFor="hub-line-state" className="text-sm font-semibold">{t("On Home in {country}", { country: localCountryName(DEFAULT, REGION_NAMES[DEFAULT] ?? DEFAULT) })}</Label>
         <StateSelect id="hub-line-state" value={stateOf(form)} soonReady={soonReady} onChange={(v) => setForm((f) => ({ ...f, is_enabled: v === "live", coming_soon: v === "soon" }))} />
       </div>
+      {wordsReady ? REGIONS.filter((r) => r !== DEFAULT).map((r) => (
+        <div key={r} className="flex items-center justify-between gap-3 border-b pb-3 sm:col-span-2">
+          <Label htmlFor={`hub-line-state-${r}`} className="text-sm font-semibold">{t("On Home in {country}", { country: localCountryName(r, REGION_NAMES[r] ?? r) })}</Label>
+          <StateSelect id={`hub-line-state-${r}`} value={hubServiceLineState(form, r, DEFAULT)} soonReady={soonReady} onChange={(v) => setForm((f) => ({ ...f, region_states: { ...f.region_states, [r]: v } }))} />
+        </div>
+      )) : null}
       <div className="space-y-2 sm:col-span-2">
         <Label>{t("Route")}</Label>
         <Input
@@ -343,15 +377,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
       </div>
       <div className="space-y-2 sm:col-span-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Preview")}</h3>
-        <div className="w-44 overflow-hidden rounded-2xl border bg-card">
-          <div className="flex h-28 items-center justify-center bg-primary-tint text-primary-text">
-            {form.icon_url ? <img src={form.icon_url} alt="" className="h-16 w-16 object-contain" /> : <Store className="size-8" aria-hidden />}
-          </div>
-          <div className="space-y-0.5 p-3">
-            <p className="min-w-0 break-words text-sm font-semibold">{form.title || t("Untitled")}</p>
-            <p className="break-words text-xs text-muted-foreground">{form.short_description}</p>
-          </div>
-        </div>
+        <ServiceTilePreview slug={form.slug} iconUrl={form.icon_url.trim()} title={words("title") || form.title || t("Untitled")} description={words("short_description") || form.short_description} soon={stateOf(form) === "soon" ? t("Soon##tile") : undefined} />
       </div>
       <h3 className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">{t("Setup")}</h3>
       <div className="space-y-2">
@@ -425,8 +451,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                 <TableRow>
                   <TableHead>{t("Service line")}</TableHead>
                   <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">{t("Description")}</TableHead>
-                  <TableHead>{t("Status")}</TableHead>
-                  <TableHead className="w-[156px]">{t("On Home")}</TableHead>
+                  {[DEFAULT, ...REGIONS.filter((r) => r !== DEFAULT)].map((r) => <TableHead key={r} className="min-w-[172px]"><Country code={r} name={localCountryName(r, REGION_NAMES[r] ?? r)} /></TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -434,14 +459,13 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                   <RecordRow key={row.id} data-state={editOpen && editingId === row.id ? "selected" : undefined} onOpen={() => { if (!listRefreshing) openEdit(row) }}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2.5">
-                        {row.icon_url ? <img src={row.icon_url} alt="" className="size-8 shrink-0 rounded-md border object-cover" /> : null}
+                        <ServiceLineIcon slug={row.slug} iconUrl={row.icon_url} size={36} />
                         {row.title}
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[min(100%,28rem)] min-w-0 break-words text-sm text-muted-foreground">
                       {row.short_description || "—"}
                     </TableCell>
-                    <TableCell><LinePill state={stateOf(row)} /></TableCell>
                     <TableCell>
                       <StateSelect
                         value={stateOf(row)}
@@ -451,6 +475,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                         onChange={(v) => void patch(row.id, stateFields(v, soonReady))}
                       />
                     </TableCell>
+                    {REGIONS.filter((r) => r !== DEFAULT).map((r) => <TableCell key={r}><LinePill state={hubServiceLineState(row, r, DEFAULT)} /></TableCell>)}
                   </RecordRow>
                 ))}
               </TableBody>

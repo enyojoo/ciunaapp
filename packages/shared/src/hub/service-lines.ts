@@ -12,6 +12,10 @@ export interface HubServiceLineRow {
   grid_kind: HubServiceLineGridKind
   route_path: string | null
   href: string | null
+  /** Office wording per language, e.g. { ru: { title, short_description } }. */
+  translations?: HubServiceLineTranslations | null
+  /** State in countries other than the default one: { KZ: "soon" }. */
+  region_states?: Record<string, string> | null
   created_at: string
   updated_at: string
 }
@@ -21,7 +25,21 @@ export function normalizedHubServiceLineSlug(slug: string): string {
   return slug.trim().toLowerCase().replace(/_/g, "-")
 }
 
-export type HubServiceLineCopyInput = Pick<HubServiceLineRow, "slug" | "title" | "short_description">
+export type HubServiceLineTranslations = Record<string, { title?: string; short_description?: string }>
+
+export type HubServiceLineCopyInput = Pick<HubServiceLineRow, "slug" | "title" | "short_description" | "translations">
+
+/** What Office wrote for this language, if anything. */
+function officeText(line: HubServiceLineCopyInput | null | undefined, language: string | undefined, field: "title" | "short_description"): string {
+  return line?.translations?.[(language || "").toLowerCase().split("-")[0]!]?.[field]?.trim() ?? ""
+}
+
+/** Live, soon or off in one country. The default country is the row itself; any other is off until Office says so. */
+export function hubServiceLineState(line: { is_enabled: boolean; coming_soon?: boolean; region_states?: Record<string, string> | null }, region: string, defaultRegion: string): "live" | "soon" | "off" {
+  if (region === defaultRegion) return line.is_enabled ? "live" : line.coming_soon ? "soon" : "off"
+  const s = line.region_states?.[region]
+  return s === "live" || s === "soon" ? s : "off"
+}
 
 function localeKeySlug(slug: string): string {
   const n = normalizedHubServiceLineSlug(slug)
@@ -57,8 +75,8 @@ export function hubServiceLineTileCopy(
   const base = `hub.serviceLineTiles.${localeKeySlug(line.slug)}`
   // Office edits the English copy in the database. In any other language the translated locale string wins when it exists.
   const translated = !!language && !language.toLowerCase().startsWith("en")
-  const localTitle = translated ? localeText(t, `${base}.title`) : ""
-  const localDesc = translated ? localeText(t, `${base}.shortDescription`) : ""
+  const localTitle = translated ? officeText(line, language, "title") || localeText(t, `${base}.title`) : ""
+  const localDesc = translated ? officeText(line, language, "short_description") || localeText(t, `${base}.shortDescription`) : ""
   const dbTitle = line.title?.trim() ?? ""
   const dbDesc = line.short_description?.trim() ?? ""
   const title = localTitle || dbTitle || t(`${base}.title`, { defaultValue: line.title })
@@ -79,8 +97,8 @@ export function hubServiceLineShellLabels(
 ): { title: string; subtitle: string | null } {
   const base = `hub.serviceLineTiles.${localeKeySlug(slug)}`
   const translated = !!language && !language.toLowerCase().startsWith("en")
-  const localTitle = translated ? localeText(t, `${base}.title`) : ""
-  const localDesc = translated ? localeText(t, `${base}.shortDescription`) : ""
+  const localTitle = translated ? officeText(line, language, "title") || localeText(t, `${base}.title`) : ""
+  const localDesc = translated ? officeText(line, language, "short_description") || localeText(t, `${base}.shortDescription`) : ""
   const dbTitle = line?.title?.trim() ?? ""
   const dbDesc = line?.short_description?.trim() ?? ""
 

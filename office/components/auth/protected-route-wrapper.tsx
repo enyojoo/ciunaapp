@@ -3,46 +3,10 @@
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
+import { isOfficePath } from "@/lib/office-nav"
 import { needsCode } from "@/lib/two-step"
 import { useRouteProtection } from "@/hooks/use-route-protection"
 import { OfficeAuthLoadingSkeleton } from "@/components/office-auth-loading-skeleton"
-
-const PROTECTED_PATHS = [
-  "/dashboard",
-  "/food",
-  "/mart",
-  "/products",
-  "/assistant",
-  "/experts",
-  "/bookings",
-  "/kyc",
-  "/compliance",
-  "/users",
-  "/settings",
-  "/transactions",
-  "/orders",
-  "/referrals",
-  "/marketplace",
-  "/merchants",
-  "/kyb",
-  "/finance",
-  "/fees",
-  "/audit",
-  "/reviews",
-  "/support",
-  "/catalog-review",
-  "/analytics",
-  "/rates",
-  "/approvals",
-  "/limits",
-  "/deletions",
-  "/security",
-]
-
-function isProtectedPath(pathname: string | null): boolean {
-  if (!pathname) return false
-  return PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
-}
 
 export function ProtectedRouteWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -70,7 +34,7 @@ export function ProtectedRouteWrapper({ children }: { children: React.ReactNode 
     return () => { live = false }
   }, [userId, router])
 
-  if (!isProtectedPath(pathname)) {
+  if (!isOfficePath(pathname)) {
     return <>{children}</>
   }
 

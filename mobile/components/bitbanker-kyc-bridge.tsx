@@ -7,18 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { AppState, Platform, StyleSheet, Text, View } from "react-native"
+import { AppState, Platform } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { Check } from "@/components/ui/line-icons"
-import { Icon } from "@/components/ui/icon"
-import { PrimaryButton } from "@/components/primary-button"
 import { BitbankerKycSheet } from "@/components/bitbanker-kyc-sheet"
 import { useToast } from "@/components/toast-provider"
 import { useAuth } from "@/lib/auth-context"
 import { consumeSendReturnPath, setSendReturnPath } from "@/lib/send-return-path"
 import { useBitbankerKycBridge } from "@/lib/use-bitbanker-kyc-bridge"
-import { colors, type as typeSize } from "@/lib/theme"
 
 const POLL_MS = 8000
 
@@ -44,16 +40,16 @@ function openVerificationWindow(url = ""): Window | null {
 }
 
 type BitbankerKycBridgeProps = {
-  /** No inline copy/buttons — only hosted sheet + polling (verification hub). */
-  ui?: "full" | "minimal"
-  /** Hub: custom primary control; receives label that reflects continue vs start. */
-  renderTrigger?: (props: { onPress: () => void; loading: boolean; label: string }) => ReactNode
-  onVerified?: () => void
+  /** The page's button. `canContinue` is true while a started check can still be finished on its link. */
+  renderTrigger?: (props: { onPress: () => void; loading: boolean; label: string; canContinue: boolean }) => ReactNode
+  /** The check moved on (started, accepted, not accepted). */
+  onStatusChange?: () => void
 }
 
+/** Starts the partner's identity check and follows it until there is an answer. Draws no text of its own. */
 export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, BitbankerKycBridgeProps>(
   function BitbankerKycBridge(
-    { ui = "full", renderTrigger, onVerified },
+    { renderTrigger, onStatusChange },
     ref,
   ) {
     const { t } = useTranslation("app")
@@ -210,7 +206,6 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
         stopPoll()
         setSheetOpen(false)
         setHostedUrl(null)
-        onVerified?.()
         void (async () => {
           const returnPath = (await consumeSendReturnPath()) ?? (params.returnTo === "send" ? "/send" : null)
           if (returnPath) {
@@ -218,7 +213,16 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
           }
         })()
       }
-    }, [state?.eligibility.isVerifiedForSbp, params.returnTo, router, stopPoll, onVerified])
+    }, [state?.eligibility.isVerifiedForSbp, params.returnTo, router, stopPoll])
+
+    // While the partner is checking, keep asking, so the page updates by itself. An answer stops it.
+    const checkStatus = state?.eligibility.status
+    useEffect(() => {
+      if (!checkStatus) return
+      onStatusChange?.()
+      if (checkStatus === "checking" && !pollRef.current) startPoll()
+      if (checkStatus === "not_verified" && !sheetOpen) stopPoll()
+    }, [checkStatus, onStatusChange, sheetOpen, startPoll, stopPoll])
 
     useEffect(() => () => stopPoll(), [stopPoll])
 
@@ -236,72 +240,12 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
         onPress: () => void startVerification({ gesture: true }).catch(() => {}),
         loading: starting,
         label: primaryLabel,
+        canContinue: Boolean(hasActiveSession),
       }) ?? null
-
-    const showInline = ui === "full" && !renderTrigger
 
     return (
       <>
-        {showInline ? (
-          <View style={styles.root}>
-            <Text style={styles.lead}>
-              {t("verification.kycBridge.lead", {
-                defaultValue: "Sending money by SBP needs a one-time identity check. It takes a few minutes and you only do it once.",
-              })}
-            </Text>
-
-            {state?.eligibility.status === "not_verified" ? (
-              <View style={styles.rejected}>
-                <Text style={styles.readyTitle}>{t("verification.kycBridge.rejected", { defaultValue: "We couldn't confirm your identity. Check the details below and start again." })}</Text>
-                {(state.eligibility.reasons?.length ? state.eligibility.reasons : ["other"]).map((r) => (
-                  <Text key={r} style={styles.readyText}>
-                    {t(`verification.kycBridge.${{ passport: "reasonPassport", phone: "reasonPhone", passport_used: "reasonPassportUsed", tax_id: "reasonTaxId" }[r] ?? "reasonOther"}`, { defaultValue: "The check wasn't accepted. Please start again." })}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
-
-            <View style={styles.ready}>
-              <Text style={styles.readyTitle}>{t("verification.kycBridge.readyTitle", { defaultValue: "Have ready" })}</Text>
-              {(["ready1", "ready2", "ready3"] as const).map((k) => (
-                <View key={k} style={styles.readyRow}>
-                  <Icon name="check" size={16} color={colors.success} strokeWidth={2.6} />
-                  <Text style={styles.readyText}>{t(`verification.kycBridge.${k}`)}</Text>
-                </View>
-              ))}
-            </View>
-
-            <Text style={styles.privacy}>{t("verification.kycBridge.privacy", { defaultValue: "The check runs on our verification partner's secure page. Ciuna does not collect your passport data in the app." })}</Text>
-
-            <PrimaryButton label={primaryLabel} onPress={() => void startVerification({ gesture: true }).catch(() => {})} busy={starting} />
-
-            <PrimaryButton
-              label={t("verification.bitbanker.refreshStatus", { defaultValue: "Refresh status" })}
-              variant="ghost"
-              onPress={() => void refresh({ poll: true })}
-              disabled={loading}
-            />
-
-            {state?.session?.expiresAt ? (
-              <Text style={styles.meta}>
-                {t("verification.kycBridge.linkExpires", {
-                  defaultValue: "This link works until {{time}}. You can start again any time.",
-                  time: new Date(state.session.expiresAt).toLocaleTimeString(),
-                })}
-              </Text>
-            ) : null}
-
-            {state?.eligibility.status === "checking" ? (
-              <Text style={styles.meta}>
-                {t("verification.kycBridge.reviewPending", {
-                  defaultValue: "We're checking your details. This usually takes a few minutes. You can leave this screen: Send unlocks as soon as it's confirmed.",
-                })}
-              </Text>
-            ) : null}
-          </View>
-        ) : (
-          trigger
-        )}
+        {trigger}
 
         <BitbankerKycSheet
           visible={sheetOpen && Boolean(hostedUrl)}
@@ -321,15 +265,3 @@ export const BitbankerKycBridge = forwardRef<BitbankerKycBridgeHandle, Bitbanker
     )
   },
 )
-
-const styles = StyleSheet.create({
-  root: { gap: 16 },
-  lead: { fontSize: typeSize.body, lineHeight: 22, color: colors.text },
-  ready: { gap: 8, padding: 16, borderRadius: 14, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  readyTitle: { fontSize: typeSize.meta, fontWeight: "700", color: colors.text },
-  readyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  readyText: { flex: 1, fontSize: typeSize.meta, lineHeight: 20, color: colors.text },
-  rejected: { gap: 8, padding: 16, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger ?? colors.border },
-  privacy: { fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
-  meta: { fontSize: typeSize.meta, lineHeight: 20, color: colors.muted },
-})

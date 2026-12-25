@@ -2,6 +2,7 @@ import Constants from "expo-constants"
 import { tracked } from "@/lib/network-status"
 import * as Device from "expo-device"
 import { Platform } from "react-native"
+import { router } from "expo-router"
 import { joinApiPath, resolveApiUrl } from "@ciuna/shared/urls"
 import { supabase } from "./supabase"
 
@@ -57,6 +58,11 @@ export async function fetchWithAuth(path: string, init?: RequestInit): Promise<R
       headers.set("Authorization", `Bearer ${refreshed.data.session.access_token}`)
       res = await tracked(fetch(apiUrl(path), { ...init, headers, credentials: "omit" }))
     }
+  }
+  // An authenticator was set up elsewhere since this device signed in: ask for its code, then carry on.
+  if (res.status === 403) {
+    const body = (await res.clone().json().catch(() => null)) as { errorCode?: string } | null
+    if (body?.errorCode === "TWO_STEP_NEEDED") router.replace("/auth/two-step" as never)
   }
   return res
 }

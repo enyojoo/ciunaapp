@@ -5,7 +5,6 @@ import { useParams } from "next/navigation"
 import { PackageX } from "lucide-react"
 import { officeFetch } from "@/lib/api-client"
 import { OfficeHubProductsView } from "@/components/hub/office-hub-products-view"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { PageHeader } from "@/components/office/page-header"
 import { EmptyState } from "@/components/office/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -34,7 +33,7 @@ export default function EditProduct() {
   return line ? (
     <OfficeHubProductsView fixedLineSlug={line} initialEditId={id} />
   ) : (
-    <OfficeDashboardLayout>
+    <>
       <div className="mx-auto max-w-3xl space-y-6">
         <PageHeader title={t("Edit product")} description={t("Opening the product to edit.")} />
         <Card className="py-0">
@@ -60,6 +59,6 @@ export default function EditProduct() {
           )}
         </Card>
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

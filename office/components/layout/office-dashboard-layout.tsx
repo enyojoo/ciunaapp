@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { ChevronDown, Globe, LayoutDashboard, LogOut, Menu, X, Lock, Search, ShieldCheck } from "lucide-react"
@@ -12,58 +12,52 @@ import { useAuth } from "@/lib/auth-context"
 import { officeDataStore } from "@/lib/office-data-store"
 import { cn } from "@/lib/utils"
 import { usePermissions } from "@/lib/permissions"
-import { useQueues, type QueueKey } from "@/lib/office-queues"
+import type { QueueKey } from "@/lib/office-queues"
+import { CountBadge } from "@/components/office/count-badge"
 import { EmptyState } from "@/components/office/empty-state"
 import { CommandPalette } from "@/components/office/command-palette"
 import { PendingApprovalNotice } from "@/components/office/pending-approval-notice"
 import { TopbarContext } from "@/components/office/topbar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { NAV_GROUPS, ROLE_LABELS, permissionForPath, type NavGroup, type NavItem } from "@/lib/office-nav"
+import { KeptPages, isKeptPage, openKeptPage } from "@/components/office/kept-pages"
+import { NAV_GROUPS, ROLE_LABELS, isOfficePath, navEntryFor, permissionForPath, type NavItem } from "@/lib/office-nav"
 
 interface OfficeDashboardLayoutProps {
   children: React.ReactNode
 }
 
-function pathMatches(pathname: string | null, href: string, exact?: boolean): boolean {
-  if (!pathname) return false
-  return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
-}
-
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar"
-const ITEM = "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold transition-colors"
-const BADGE = "inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-5 text-primary-foreground tabular-nums"
+const ITEM = "flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold transition-colors"
 const ON = "bg-ink text-white"
 const OFF = "text-muted-foreground hover:bg-muted hover:text-foreground"
 
-function CountBadge({ queue }: { queue?: QueueKey }) {
-  const { queues, ready } = useQueues()
-  const q = queue ? queues[queue] : undefined
-  if (!ready || !q || q.unavailable || q.count === 0) return null
-  const late = (q.over_sla ?? 0) > 0
-  return (
-    <span
-      data-testid={`count-${queue}`}
-      aria-label={late ? t("{n} waiting, {late} over target", { n: q.count, late: q.over_sla ?? 0 }) : t("{n} waiting", { n: q.count })}
-      className={cn(BADGE, "ml-auto", late && "bg-warning-surface text-warning-text")}
-    >
-      {q.count > 99 ? "99+" : q.count}
-    </span>
-  )
+const OPEN_KEY = "office.nav.open"
+
+/** Which groups are open, kept on this computer. Daily work starts open; the rest open when needed. */
+function useOpenGroups(current: string | undefined) {
+  const [open, setOpen] = useState<string[]>(["work"])
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(OPEN_KEY) || "null")
+      if (Array.isArray(saved)) setOpen(saved.filter((k) => typeof k === "string"))
+    } catch { /* storage blocked: keep the default */ }
+  }, [])
+  // The group of the page being shown opens by itself; it can still be closed afterwards.
+  useEffect(() => { if (current) setOpen((o) => (o.includes(current) ? o : [...o, current])) }, [current])
+  const toggle = (key: string) => {
+    const next = open.includes(key) ? open.filter((k) => k !== key) : [...open, key]
+    setOpen(next)
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)) } catch { /* not kept */ }
+  }
+  return { open, toggle }
 }
 
-/** The item of a group the current path belongs to: the longest matching href wins, so /fees/settings does not also light up /fees. */
-function activeItem(items: NavItem[], pathname: string | null): NavItem | undefined {
-  return items.filter((i) => pathMatches(pathname, i.href, i.exact)).sort((a, b) => b.href.length - a.href.length)[0]
-}
-
-const HEADING = "px-3 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground"
-
-function NavRow({ href, name, icon: Icon, on, queue, onNavigate }: { href: string; name: string; icon: NavItem["icon"]; on: boolean; queue?: QueueKey; onNavigate: () => void }) {
+function NavRow({ href, name, icon: Icon, on, queues = [], onNavigate }: { href: string; name: string; icon: NavItem["icon"]; on: boolean; queues?: QueueKey[]; onNavigate: () => void }) {
   return (
-    <Link href={href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={cn(ITEM, FOCUS, "shrink-0", on ? ON : OFF)}>
+    <Link href={href} onClick={(e) => { onNavigate(); if (isKeptPage(href) && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); openKeptPage(href) } }} aria-current={on ? "page" : undefined} className={cn(ITEM, FOCUS, "shrink-0", on ? ON : OFF)}>
       <Icon className="size-[18px] shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1 break-words">{name}</span>
-      <CountBadge queue={queue} />
+      <span className="min-w-0 flex-1 break-words leading-tight">{name}</span>
+      {queues.length ? <CountBadge queues={queues} className="ml-auto" /> : null}
     </Link>
   )
 }
@@ -109,7 +103,12 @@ function NoAccessPage({ role }: { role: string | null }) {
   )
 }
 
-export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) {
+/** Sidebar, top bar and the page, mounted once around every signed-in page so moving between them never rebuilds it. */
+export function OfficeShell({ children }: OfficeDashboardLayoutProps) {
+  return isOfficePath(usePathname()) ? <OfficeDashboardLayout>{children}</OfficeDashboardLayout> : <>{children}</>
+}
+
+function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -132,14 +131,25 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
 
   // while permissions load show every link (the API still enforces); once loaded, hide what the role cannot use
   const groups = useMemo(
-    () => NAV_GROUPS.map((g) => ({ group: g, items: g.items.filter((i) => !perms.ready || perms.can(i.permission)) })).filter((g) => g.items.length > 0),
+    () =>
+      NAV_GROUPS.map((group) => ({
+        group,
+        items: group.items
+          .map((item) => ({ item, pages: item.pages.filter((p) => !perms.ready || perms.can(p.permission)) }))
+          .filter((x) => x.pages.length > 0),
+      })).filter((g) => g.items.length > 0),
     [perms],
   )
-  const dashboardActive = pathMatches(pathname, "/dashboard") || pathname === "/"
-  const active = activeItem(groups.flatMap((g) => g.items), pathname)
+  const dashboardActive = pathname === "/" || pathname === "/dashboard"
+  const here = navEntryFor(pathname)
+  const nav = useOpenGroups(here?.group.key)
 
   const needed = permissionForPath(pathname)
   const blocked = perms.ready && needed !== null && !perms.can(needed)
+  const allowed = (href: string) => { const p = permissionForPath(href); return p === null || (perms.ready && perms.can(p)) }
+  const main = useRef<HTMLElement>(null)
+  const scrolled = useRef<Record<string, number>>({})
+  useLayoutEffect(() => { if (main.current) main.current.scrollTop = scrolled.current[pathname ?? ""] ?? 0 }, [pathname])
   const handleLogout = async () => {
     try {
       officeDataStore.clearDataCache()
@@ -183,15 +193,31 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
           </div>
 
           <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4" aria-label="Office">
-            {groups.map(({ group, items }, i) => (
-              <section key={group.key} data-nav-group={group.key} aria-labelledby={`nav-${group.key}`} className="flex flex-col gap-0.5">
-                <h2 id={`nav-${group.key}`} className={HEADING}>{t(group.name)}</h2>
-                {i === 0 ? <NavRow href="/dashboard" name={t("Dashboard")} icon={LayoutDashboard} on={dashboardActive} onNavigate={close} /> : null}
-                {items.map((item) => (
-                  <NavRow key={item.href} href={item.href} name={t(item.name)} icon={item.icon} queue={item.queue} on={active?.href === item.href} onNavigate={close} />
-                ))}
-              </section>
-            ))}
+            <NavRow href="/dashboard" name={t("Dashboard")} icon={LayoutDashboard} on={dashboardActive} onNavigate={close} />
+            {groups.map(({ group, items }) => {
+              const isOpen = nav.open.includes(group.key)
+              const waiting = items.flatMap(({ pages }) => pages.flatMap((p) => (p.queue ? [p.queue] : [])))
+              return (
+                <section key={group.key} data-nav-group={group.key} className="flex flex-col gap-0.5 pt-1.5">
+                  <button
+                    type="button"
+                    onClick={() => nav.toggle(group.key)}
+                    aria-expanded={isOpen}
+                    aria-controls={`nav-${group.key}`}
+                    className={cn("flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-left text-[13px] font-bold text-foreground transition-colors hover:bg-muted", FOCUS)}
+                  >
+                    <span className="min-w-0 flex-1 break-words leading-tight">{t(group.name)}</span>
+                    {!isOpen && waiting.length ? <CountBadge queues={waiting} /> : null}
+                    <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !isOpen && "-rotate-90")} aria-hidden />
+                  </button>
+                  <div id={`nav-${group.key}`} hidden={!isOpen} className={cn("flex-col gap-0.5", isOpen && "flex")}>
+                    {items.map(({ item, pages }) => (
+                      <NavRow key={item.name} href={pages[0]!.href} name={t(item.name)} icon={item.icon} queues={pages.flatMap((p) => (p.queue ? [p.queue] : []))} on={here?.item === item} onNavigate={close} />
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
           </nav>
         </div>
 
@@ -240,8 +266,11 @@ export function OfficeDashboardLayout({ children }: OfficeDashboardLayoutProps) 
             </div>
           </header>
 
-          <main id="office-main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-4 md:px-8">{blocked ? <NoAccessPage role={perms.role} /> : children}</div>
+          <main ref={main} onScroll={(e) => { scrolled.current[pathname ?? ""] = e.currentTarget.scrollTop }} id="office-main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
+            <div className="mx-auto w-full max-w-[1440px] px-4 py-4 md:px-8">
+              {blocked ? <NoAccessPage role={perms.role} /> : isKeptPage(pathname) ? null : children}
+              <KeptPages pathname={blocked ? null : pathname} allowed={allowed} />
+            </div>
           </main>
         </div>
         <PendingApprovalNotice />

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { ADMIN_ASSIGNABLE_ROLES, isAssignableAdminRole } from "@/lib/admin-roles"
 import { audit } from "@/lib/merchant/audit"
+import { cleanRegions } from "@/lib/office/regions"
 import { createServerClient } from "@/lib/supabase"
 import {
   requireSuperAdmin,
@@ -76,7 +77,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   }
 }
 
-/** Change an admin's role. Body: { role }. A super admin cannot change their own role or demote the last active super admin. */
+/** Change an admin's role, or the countries they work in. Body: { role } or { regions: string[] | null } (null = all). A super admin cannot change their own role or demote the last active super admin. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const actor = await requireSuperAdmin(request)
@@ -84,6 +85,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const body = await request.json().catch(() => ({}))
     const role = typeof body?.role === "string" ? body.role.trim() : ""
     if (!targetId) return NextResponse.json({ error: "User id is required" }, { status: 400 })
+    if (body && "regions" in body) {
+      if (targetId === actor.id) return NextResponse.json({ error: "You cannot change your own countries" }, { status: 400 })
+      const regions = cleanRegions(body.regions)
+      if (regions && regions.length === 0) return NextResponse.json({ error: "Choose at least one country" }, { status: 400 })
+      const db = createServerClient()
+      const before = await db.from("admin_users").select("regions").eq("id", targetId).maybeSingle()
+      if (before.error) throw before.error
+      if (!before.data) return NextResponse.json({ error: "Admin user not found" }, { status: 404 })
+      const { error } = await db.from("admin_users").update({ regions }).eq("id", targetId)
+      if (error) throw error
+      await audit({ actorKind: "admin", actorId: actor.id, actorRole: actor.role, action: "admin_user.regions_changed", entityType: "admin_user", entityId: targetId, details: { from: (before.data as { regions?: string[] | null }).regions ?? null, to: regions } })
+      return NextResponse.json({ success: true })
+    }
     if (!isAssignableAdminRole(role)) {
       return NextResponse.json({ error: `Role must be one of: ${ADMIN_ASSIGNABLE_ROLES.join(", ")}` }, { status: 400 })
     }

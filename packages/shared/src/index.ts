@@ -67,6 +67,7 @@ export {
   findHubServiceLineBySlug,
   hubServiceLineTileCopy,
   hubServiceLineShellLabels,
+  hubServiceLineState,
   type HubServiceLineRow,
   type HubServiceLineGridKind,
   type HubServiceLineCopyInput,

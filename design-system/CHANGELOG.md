@@ -4,6 +4,14 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 
 ## December 25, 2026
 
+- **Service line icons:** Assistant, Insurance, Experiences, Gift Packs, Move and Home have their own drawn icons, and the four new lines their own tints. Same drawings in the app, Office and BrandAssets, with SVG files.
+- **Verification:** one card, one line and one button per state. The limit card, repeated intro, Refresh button and link expiry are gone, and the page updates by itself while checking.
+- **Office menu:** five groups that open and close, with related pages as tabs. Pages and tabs stay loaded, so switching is instant.
+- **Office hub services:** icons in the list, the real Home tile as preview, wording per language, and Remove image.
+- **Office compliance:** alerts, cases and rules, with evidence, notes and escalation (needs `office-controls.sql`).
+- **Office reviews and money:** second identity reviewer, automated checks, market rate and margin, payment reference format, staff countries and removing a lost authenticator (needs `office-controls.sql`).
+- **ServiceTile fix:** the expert service card had the same name and was drawn in place of the Home tile; it is now `ExpertService`.
+- **Security fix:** the payout amount of a transfer is always worked out on the server, never taken from the app.
 - **Web matches the phone app:** the wide sidebar, header and Activity use the same icons, tints, filters and unread counts, and iPhone, Android and web now draw one icon set.
 - **Coming soon:** Office sets any service line to Live, Coming soon or Off. Move and Home stay on Home as Soon (needs `home-soon-tiles.sql`).
 - **Large text:** customer screens reflow instead of squeezing words or running off the edge.

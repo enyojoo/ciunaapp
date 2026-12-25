@@ -3,6 +3,7 @@ import localFont from "next/font/local"
 import { I18nProvider } from "@/lib/i18n"
 import { AuthProvider } from "@/lib/auth-context"
 import { ProtectedRouteWrapper } from "@/components/auth/protected-route-wrapper"
+import { OfficeShell } from "@/components/layout/office-dashboard-layout"
 import Script from "next/script"
 import "./globals.css"
 
@@ -47,7 +48,7 @@ export default function RootLayout({
       <body className={`font-sans ${onest.variable}`} suppressHydrationWarning>
         <AuthProvider>
         <I18nProvider>
-            <ProtectedRouteWrapper>{children}</ProtectedRouteWrapper>
+            <ProtectedRouteWrapper><OfficeShell>{children}</OfficeShell></ProtectedRouteWrapper>
           </I18nProvider>
       </AuthProvider>
       </body>

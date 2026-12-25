@@ -335,4 +335,8 @@ export const settings: Record<string, string | string[]> = {
   "{n} of them are at 80% or more of the current monthly limit.": "Из них использовали не менее 80% текущего месячного лимита: {n}.",
   "{n} have already sent more than the new monthly limit and could not send again this month.": "Уже отправили больше нового месячного лимита и не смогут отправлять до конца месяца: {n}.",
   "{n} customers sent {currency} this month": ["{n} клиент отправлял {currency} в этом месяце", "{n} клиента отправляли {currency} в этом месяце", "{n} клиентов отправляли {currency} в этом месяце"],
+  "Remove image": "Удалить изображение",
+  "Remove the image to go back to the icon Ciuna draws. Takes effect when you save.": "Удалите изображение, чтобы вернуть иконку Ciuna. Изменение вступит в силу после сохранения.",
+  "Without an image, the app shows this icon.": "Без изображения приложение показывает эту иконку.",
+  "Soon##tile": "Скоро",
 }

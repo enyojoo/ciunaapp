@@ -5,19 +5,19 @@
   {
    "card": "OfficeAnnouncements",
    "status": "built",
-   "code": "office/app/announcements/page.tsx",
+   "code": "office/components/screens/announcements.tsx",
    "note": "Matches the card. Not checked against a live database."
   },
   {
    "card": "OfficeCategories",
    "status": "built",
-   "code": "office/app/categories/page.tsx",
+   "code": "office/components/screens/categories.tsx",
    "note": "Matches the card. Not checked against a live database."
   },
   {
    "card": "OfficeCities",
    "status": "built",
-   "code": "office/app/cities/page.tsx",
+   "code": "office/components/screens/cities.tsx",
    "note": "Matches the card. Not checked against a live database."
   },
   {
@@ -353,7 +353,7 @@
   {
    "card": "OfficeAudit",
    "status": "built",
-   "code": "office/app/audit/page.tsx",
+   "code": "office/components/screens/audit.tsx",
    "note": ""
   },
   {
@@ -364,14 +364,14 @@
   },
   {
    "card": "OfficeCompliance",
-   "status": "partial",
-   "code": "office/app/compliance/page.tsx",
-   "note": "No alerts, cases, rules or escalation on the server; lists KYC records per customer."
+   "status": "built",
+   "code": "office/components/screens/compliance.tsx",
+   "note": "Alerts, cases, rules and customer files. Needs office-controls.sql. No sanctions screening: it needs a provider."
   },
   {
    "card": "OfficeDashboard",
    "status": "built",
-   "code": "office/app/dashboard/page.tsx",
+   "code": "office/components/screens/dashboard.tsx",
    "note": ""
   },
   {
@@ -382,26 +382,26 @@
   },
   {
    "card": "OfficeHubServices",
-   "status": "partial",
+   "status": "built",
    "code": "office/components/settings/hub-service-lines-manager.tsx",
-   "note": "Soon switch built; no per-region setting."
+   "note": "State per country and wording per language. Needs office-controls.sql. Only Russia is listed until a second country is live."
   },
   {
    "card": "OfficeKyc",
-   "status": "partial",
-   "code": "office/app/kyc/page.tsx",
-   "note": "Claim and internal notes built; no selfie, document checks or second reviewer (no data for them)."
+   "status": "built",
+   "code": "office/components/screens/kyc.tsx",
+   "note": "Automated checks and second reviewer built. Needs office-controls.sql. No selfie match: it needs a provider and a separate consent."
   },
   {
    "card": "OfficeLimits",
    "status": "built",
-   "code": "office/app/limits/page.tsx",
+   "code": "office/components/screens/limits.tsx",
    "note": ""
   },
   {
    "card": "OfficeMarketplace",
    "status": "built",
-   "code": "office/app/catalog-review/page.tsx",
+   "code": "office/components/screens/catalog-review.tsx",
    "note": ""
   },
   {
@@ -413,37 +413,37 @@
   {
    "card": "OfficeModeration",
    "status": "built",
-   "code": "office/app/reviews/page.tsx",
+   "code": "office/components/screens/reviews.tsx",
    "note": ""
   },
   {
    "card": "OfficeOrders",
    "status": "built",
-   "code": "office/app/marketplace/page.tsx",
+   "code": "office/components/screens/marketplace.tsx",
    "note": ""
   },
   {
    "card": "OfficePaymentMethods",
-   "status": "partial",
-   "code": "office/app/settings/page.tsx",
-   "note": "Pay-in methods only; no reference format."
+   "status": "built",
+   "code": "office/components/screens/settings.tsx",
+   "note": "Pay-in and payout views, reference format and countries. Needs office-controls.sql. Customers see the reference once manual payment is offered in the app."
   },
   {
    "card": "OfficePayouts",
    "status": "built",
-   "code": "office/app/finance/payouts/page.tsx",
+   "code": "office/components/screens/payouts.tsx",
    "note": ""
   },
   {
    "card": "OfficeRatesFees",
-   "status": "partial",
+   "status": "built",
    "code": "office/components/settings/office-rates-panel.tsx",
-   "note": "No market rate, margin or rate approval queue."
+   "note": "Market rate, margin and pending proposals. Needs office-controls.sql; market rates fill in on the next rate sync."
   },
   {
    "card": "OfficeReferrals",
    "status": "built",
-   "code": "office/app/settings/page.tsx",
+   "code": "office/components/screens/settings.tsx",
    "note": ""
   },
   {
@@ -454,32 +454,32 @@
   },
   {
    "card": "OfficeRoles",
-   "status": "partial",
+   "status": "built",
    "code": "office/components/settings/office-admin-users-panel.tsx",
-   "note": "Last active and staff authenticator built; no region scope (only one region, and it would not be enforced)."
+   "note": "Country scope, two-step status and authenticator removal. Needs office-controls.sql."
   },
   {
    "card": "OfficeSupport",
    "status": "built",
-   "code": "office/app/support/page.tsx",
+   "code": "office/components/screens/support.tsx",
    "note": ""
   },
   {
    "card": "OfficeTransactions",
    "status": "built",
-   "code": "office/app/transactions/page.tsx",
+   "code": "office/components/screens/transactions.tsx",
    "note": ""
   },
   {
    "card": "OfficeTransfer",
    "status": "built",
-   "code": "office/app/transactions/page.tsx",
+   "code": "office/components/screens/transactions.tsx",
    "note": ""
   },
   {
    "card": "OfficeUsers",
    "status": "built",
-   "code": "office/app/users/page.tsx",
+   "code": "office/components/screens/users.tsx",
    "note": ""
   },
   {

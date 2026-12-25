@@ -1,7 +1,2 @@
-"use client"
-
-import { OfficeHubProductsView } from "@/components/hub/office-hub-products-view"
-
-export default function OfficeMartProductsPage() {
-  return <OfficeHubProductsView fixedLineSlug="mart" />
-}
+// The shell shows this page and keeps it loaded: see components/office/kept-pages.tsx.
+export { default } from "@/components/office/kept-page-route"

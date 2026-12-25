@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { CodeForm } from "@/components/auth/code-form"
 import { PageHeader } from "@/components/office/page-header"
 import { Panel } from "@/components/office/panel"
@@ -71,7 +70,7 @@ export default function SecurityPage() {
   const on = state.step === "on" || state.step === "removing"
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="mx-auto max-w-md space-y-4">
         <PageHeader title={t("Two-step sign-in")} />
         <Panel>
@@ -122,6 +121,6 @@ export default function SecurityPage() {
           )}
         </Panel>
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

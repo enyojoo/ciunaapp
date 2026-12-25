@@ -50,3 +50,10 @@ export function crossRate(from: string, to: string, legs: LegMap): number | null
   if (!a.ciuna_buy || !b.ciuna_sell) return null
   return b.ciuna_sell / a.ciuna_buy
 }
+
+/** The market's own cross rate: the middle of buy and sell on each side, before Ciuna's margin. For Office only. */
+export function marketRate(from: string, to: string, legs: LegMap): number | null {
+  const a = legs[from]?.mid
+  const b = legs[to]?.mid
+  return a && b && Number.isFinite(b / a) ? Number((b / a).toPrecision(14)) : null
+}

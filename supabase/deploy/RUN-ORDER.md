@@ -66,3 +66,4 @@ New SQL files from future work are appended to this table in the order to run th
 If any file shows an error, stop and send me the error text; nothing is half-applied because each part is one transaction.
 | 46 | `mobile-money.sql` | Lets Office switch on mobile money payouts for a currency (off by default). | `select count(*) from currencies where mobile_money_payouts;` returns 0 |
 | 47 | `home-soon-tiles.sql` | Adds Move and Home to Office > Hub Services as "Soon". Needs file 42. | `select slug, coming_soon from hub_service_lines where slug in ('move', 'home');` returns 2 rows |
+| 48 | `office-controls.sql` | Office: compliance alerts and rules, second identity reviewer, staff and payment method countries, service wording per language, market rates. Staff with an authenticator must also pass the code to read customer data directly. Safe to re-run. | `select key, enabled from compliance_rules;` returns 4 rows |

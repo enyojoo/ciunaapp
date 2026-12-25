@@ -1,7 +1,2 @@
-"use client"
-
-import { OfficeExpertServicesView } from "@/components/experts/office-expert-services-view"
-
-export default function OfficeExpertServicesPage() {
-  return <OfficeExpertServicesView />
-}
+// The shell shows this page and keeps it loaded: see components/office/kept-pages.tsx.
+export { default } from "@/components/office/kept-page-route"

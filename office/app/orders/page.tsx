@@ -2,7 +2,6 @@
 
 import { t } from "@/lib/i18n"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -113,7 +112,7 @@ export default function OfficeOrdersPage() {
   }, [rows, filter])
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title={t("Orders")}
@@ -196,6 +195,6 @@ export default function OfficeOrdersPage() {
           </div>
         )}
       </Sheet>
-    </OfficeDashboardLayout>
+    </>
   )
 }

@@ -26,7 +26,7 @@ export default function AddressVerificationScreen() {
   const { showError, showSuccess } = useToast()
 
   useEffect(() => {
-    navigation.setOptions({ title: t("verification.addressPageTitle") })
+    navigation.setOptions({ title: t("verification.addressInformation") })
   }, [navigation, t])
 
   const docTypes: { id: DocType; label: string }[] = [
@@ -71,7 +71,7 @@ export default function AddressVerificationScreen() {
         showError((body as { error?: string }).error || t("verification.uploadFailed"))
         return
       }
-      showSuccess(t("verification.submit"))
+      showSuccess(t("verification.submitted"))
       revalidate()
       router.back()
     } finally {
@@ -94,7 +94,7 @@ export default function AddressVerificationScreen() {
           <Text style={styles.lockedText}>
             {submission?.status === "approved"
               ? t("kyc.verified", { ns: "common" })
-              : t("verification.addressInReview")}
+              : t("verification.documentInReview")}
           </Text>
         </View>
       </ScreenScroll>

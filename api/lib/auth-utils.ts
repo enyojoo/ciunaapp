@@ -3,12 +3,16 @@ import { type NextRequest } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createServerClient } from "./supabase"
 import { getAccessTokenFromRequest } from "./supabase-server-helpers"
+import { needsSecondStep } from "./office/two-step"
+import { MerchantError } from "./merchant/errors"
 
 export interface AuthenticatedUser {
   id: string
   email: string
   isAdmin: boolean
   profile: any
+  /** The account has an authenticator and this session has not entered its code. */
+  secondStepPending?: boolean
 }
 
 export type AuthRequestOptions = {
@@ -116,6 +120,7 @@ export async function getAuthenticatedUser(
       email: user.email!,
       isAdmin,
       profile: userProfile,
+      secondStepPending: needsSecondStep(user, token),
     }
   } catch (error) {
     console.error("Authentication error:", error)
@@ -170,6 +175,9 @@ export async function requireUser(
   if (user.isAdmin) {
     throw new Error("Admin users cannot access user APIs")
   }
+
+  // The app asks for the code at sign-in; this stops a password-only session from changing anything without it.
+  if (user.secondStepPending && !["GET", "HEAD", "OPTIONS"].includes(request.method)) throw new MerchantError("TWO_STEP_NEEDED", 403)
   
   return user
 }
@@ -256,6 +264,7 @@ export function withErrorHandling(
       }
       return await handler(request, resolvedContext)
     } catch (error) {
+      if (error instanceof MerchantError && error.code === "TWO_STEP_NEEDED") return createErrorResponse("Enter your authenticator code to continue", 403, "TWO_STEP_NEEDED")
       if (error instanceof Error) {
         switch (error.message) {
           case "Authentication required":

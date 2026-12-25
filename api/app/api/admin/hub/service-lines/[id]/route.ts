@@ -1,11 +1,23 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase"
+import { HUB_ASSETS_BUCKET } from "@ciuna/shared"
+import { cleanRegionStates, cleanTranslations, uploadedIconPath } from "@/lib/office/service-lines"
 import { requireSuperAdmin, SuperAdminRequiredError } from "@/lib/admin-auth-utils"
 
 function adminRouteErrorStatus(e: unknown): number {
   if (e instanceof SuperAdminRequiredError) return 403
   if (e instanceof Error && e.message === "Admin access required") return 401
   return 500
+}
+
+/** Deletes an uploaded icon no line shows any more. The change itself is already saved, so a failure is only logged. */
+async function removeUnusedIcon(server: ReturnType<typeof createServerClient>, url: string) {
+  const path = uploadedIconPath(url)
+  if (!path) return
+  const { count, error } = await server.from("hub_service_lines").select("id", { count: "exact", head: true }).eq("icon_url", url)
+  if (error || count !== 0) return
+  const removed = await server.storage.from(HUB_ASSETS_BUCKET).remove([path])
+  if (removed.error) console.error("service line icon not removed", removed.error)
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +37,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (body.is_enabled != null) patch.is_enabled = Boolean(body.is_enabled)
     // Only sent once the column exists (Office reads it from the row).
     if (body.coming_soon != null) patch.coming_soon = Boolean(body.coming_soon)
+    if (body.translations != null) patch.translations = cleanTranslations(body.translations)
+    if (body.region_states != null) patch.region_states = cleanRegionStates(body.region_states)
     if (body.icon_url !== undefined) patch.icon_url = body.icon_url
     if (body.icon_key !== undefined) patch.icon_key = body.icon_key
     if (body.grid_kind != null) {
@@ -42,8 +56,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         .replace(/^-|-$/g, "")
     }
 
+    const before = patch.icon_url !== undefined ? (await server.from("hub_service_lines").select("icon_url").eq("id", id).maybeSingle()).data?.icon_url : null
+
     const { data, error } = await server.from("hub_service_lines").update(patch).eq("id", id).select().single()
     if (error) throw error
+    if (before && before !== data.icon_url) await removeUnusedIcon(server, before)
     return NextResponse.json({ serviceLine: data })
   } catch (e) {
     console.error("admin hub service-lines PATCH", e)

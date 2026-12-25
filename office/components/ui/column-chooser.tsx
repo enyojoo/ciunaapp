@@ -70,7 +70,7 @@ export function ColumnChooser({ name, table, exportable }: { name: string; table
     URL.revokeObjectURL(url)
   }
   return (
-    <div className="flex justify-end gap-2 pb-2">
+    <div className="flex justify-end gap-2 pb-2 [[data-slot=card]_&]:px-3 [[data-slot=card]_&]:pt-3">
       {css ? <style>{css}</style> : null}
       {exportable ? (
         <Button variant="outline" size="sm" onClick={download}>

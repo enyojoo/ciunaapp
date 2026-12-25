@@ -1,9 +1,9 @@
 "use client"
 
+import { useOnReturn } from "@/components/office/page-shown"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { BriefcaseBusiness, Plus, RefreshCw } from "lucide-react"
-import { OfficeDashboardLayout } from "@/components/layout/office-dashboard-layout"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -126,6 +126,7 @@ export function OfficeExpertServicesView() {
     }
   }, [])
 
+  useOnReturn(loadServices)
   useEffect(() => {
     void loadProfiles()
   }, [loadProfiles])
@@ -265,7 +266,7 @@ export function OfficeExpertServicesView() {
   }, [profiles, activeProfileId, profileIdDraft])
 
   return (
-    <OfficeDashboardLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title={t("Experts")}
@@ -289,7 +290,7 @@ export function OfficeExpertServicesView() {
         ) : null}
 
         <Card className="gap-0 overflow-hidden py-0">
-          {loading ? (
+          {loading && services.length === 0 ? (
             <div className="space-y-2 p-4" aria-busy="true" aria-label={t("Loading services")}>
               <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
             </div>
@@ -582,6 +583,6 @@ export function OfficeExpertServicesView() {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-    </OfficeDashboardLayout>
+    </>
   )
 }

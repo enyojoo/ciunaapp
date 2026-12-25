@@ -29,7 +29,7 @@ export default function IdentityVerificationScreen() {
   const { showError, showSuccess } = useToast()
 
   useEffect(() => {
-    navigation.setOptions({ title: t("verification.identityPageTitle") })
+    navigation.setOptions({ title: t("verification.identityTitle") })
   }, [navigation, t])
 
   const [countries, setCountries] = useState<Country[]>([])
@@ -78,7 +78,7 @@ export default function IdentityVerificationScreen() {
         showError((body as { error?: string }).error || t("verification.uploadFailed"))
         return
       }
-      showSuccess(t("verification.submit"))
+      showSuccess(t("verification.submitted"))
       revalidate()
       router.back()
     } finally {
@@ -101,7 +101,7 @@ export default function IdentityVerificationScreen() {
           <Text style={styles.lockedText}>
             {submission?.status === "approved"
               ? t("kyc.verified", { ns: "common" })
-              : t("verification.identityInReview")}
+              : t("verification.documentInReview")}
           </Text>
         </View>
       </ScreenScroll>
