@@ -6,7 +6,12 @@ export type SendQuotePreviewNotice = {
   /** i18n key under app namespace */
   messageKey: string
   messageParams?: Record<string, string | number>
+  /** Why the fee is late, once known: the request never got through, or the service has been failing for a while. */
+  cause?: "offline" | "down"
 }
+
+/** No fee yet. The app keeps asking by itself, so this is a wait and not an error. */
+export const QUOTE_FEES_UNAVAILABLE = "send.mobile.quoteFeesUnavailable"
 
 const RAW_NETWORK = /fetch failed|network request failed|failed to fetch|load failed/i
 
@@ -44,11 +49,11 @@ export function noticeForQuotePreviewFailure(
     return { kind: "warning", messageKey: "send.mobile.verifyRequired" }
   }
   if (lower.includes("bitbanker is not configured") || status === 503) {
-    return { kind: "info", messageKey: "send.mobile.quoteFeesUnavailable" }
+    return { kind: "info", messageKey: QUOTE_FEES_UNAVAILABLE }
   }
-  return { kind: "info", messageKey: "send.mobile.quoteFeesUnavailable" }
+  return { kind: "info", messageKey: QUOTE_FEES_UNAVAILABLE }
 }
 
 export function noticeForQuotePreviewNetworkFailure(): SendQuotePreviewNotice {
-  return { kind: "info", messageKey: "send.mobile.quoteFeesUnavailable" }
+  return { kind: "info", messageKey: QUOTE_FEES_UNAVAILABLE, cause: "offline" }
 }

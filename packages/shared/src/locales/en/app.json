@@ -1061,9 +1061,11 @@
     "methodBankHint": "Upload a receipt after you pay",
     "theyGet": "They get",
     "youPayTotal": "You pay in total",
-    "totalPlusFee": "{{amount}} + fee",
+    "feeNeedsAmount": "Enter an amount within the limits to see the fee.",
+    "feeStill": "Still confirming the fee.",
+    "feeOffline": "No connection. We'll keep trying.",
+    "feeDown": "Can't get the fee right now. Still trying.",
     "notYet": "Not available yet",
-    "retryFee": "Try again",
     "quoteSbpWeeklyLimit": "You've reached the payment limit for the last 7 days. Try again when it frees up.",
     "quoteSbpLastChance": "Your last payment requests were left unpaid. Another unpaid one would pause SBP for you. Continue only if you will pay now.",
     "sbp": {

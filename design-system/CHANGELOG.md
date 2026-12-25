@@ -9,7 +9,7 @@ Hand-written highlights, newest first. The full list of changes on the Changelog
 - **Web app on the home screen:** Add to Home Screen gives the Ciuna icon and opens in its own window without browser bars.
 - **Support:** the common questions and the help search are gone. It is now Message us, topics, My requests and how to reach us.
 - **Signed-in devices:** a screen of its own, opened from Security. Each phone or browser shows its name, flag and rough place, last use and its own Sign out, with one button for all the others.
-- **Send without dashes:** when the fee can't be confirmed, its row offers Try again and the total reads "₽1,000 + fee". The limits and fee lines are smaller.
+- **Send without dashes:** when the fee can't be confirmed, the fee and total keep their loading bars, a small line says "Still confirming the fee." or what is wrong (no connection, fee service down), and the app keeps asking by itself. The limits and fee lines are smaller.
 - **Send messages stay put:** the transfer limits sit in the amount card under They get, fee messages sit inside the Breakdown, and both keep their space so the screen never jumps. Long amounts shrink to fit.
 - **Experts home:** Featured is one sliding row, and the category chips moved into the same Filters sheet Food and Mart use, on All experts and All services too.
 - **Expert page header:** the same as a storefront. A band in the colour of their field runs under a clear bar with Share and favourite, the photo overlaps it, and on scroll the bar turns solid with the expert's name.

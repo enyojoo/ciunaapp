@@ -1061,9 +1061,11 @@
     "methodBankHint": "付款后上传收据",
     "theyGet": "对方收到",
     "youPayTotal": "你共需支付",
-    "totalPlusFee": "{{amount}} + 手续费",
+    "feeNeedsAmount": "输入限额内的金额即可查看手续费。",
+    "feeStill": "仍在确认手续费。",
+    "feeOffline": "网络连接失败，正在重试。",
+    "feeDown": "暂时无法获取手续费，正在重试。",
     "notYet": "暂不可用",
-    "retryFee": "重试",
     "quoteSbpWeeklyLimit": "您已达到最近 7 天的付款上限，额度释放后再试。",
     "quoteSbpLastChance": "您最近的付款请求未支付。再有一次未支付，SBP 将对您暂停。仅在现在就付款时再继续。",
     "sbp": {

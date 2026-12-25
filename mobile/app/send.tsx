@@ -176,7 +176,6 @@ export default function SendScreen() {
     notice: quoteNotice,
     loading: quotePreviewLoading,
     feesConfirmed,
-    retry: retryQuote,
   } = useBitbankerQuotePreview({
     enabled: bitbankerQuotePreviewActive,
     sendAmount: quoteSendAmount,
@@ -458,7 +457,6 @@ export default function SendScreen() {
               range={range}
               limitText={limitText}
               limitShort={limitIssue ? limitShortMessage(limitIssue, t) : null}
-              onRetryQuote={retryQuote}
               onSeeLimits={() => router.push("/limits" as never)}
               recipient={selected}
               onOpenRecipient={() => setPanelOpen(true)}
@@ -520,7 +518,6 @@ export default function SendScreen() {
             feePending={bitbankerLiveFees && !feesConfirmed}
             hidden={Boolean(limitIssue)}
             notice={bitbankerLiveFees && !quotePreviewLoading ? quoteNotice : null}
-            onRetryQuote={retryQuote}
             limit={limitState?.current && limitState.current.currency === sendCurrency ? limitState.current : null}
             onSeeLimits={() => router.push("/limits" as never)}
             locale={i18n.language}
@@ -574,7 +571,6 @@ export default function SendScreen() {
             hideQuote={desktop}
             limitText={limitText}
             limitShort={limitIssue ? limitShortMessage(limitIssue, t) : null}
-            onRetryQuote={retryQuote}
             onSeeLimits={() => router.push("/limits" as never)}
             recipient={selected}
             onOpenRecipient={() => setPanelOpen(true)}

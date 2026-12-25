@@ -15,7 +15,7 @@ import {
   sendAmountForQuotePreview,
 } from "@ciuna/shared"
 import { CurrencyFlag } from "@/components/currency-flag"
-import { SendFeeUnknown, SendQuoteNotice, quoteNoticeUnderRow, smallNote } from "@/components/send/send-quote-notice"
+import { SendFeeBlock, SendQuoteNotice, isFeeLate, smallNote } from "@/components/send/send-quote-notice"
 import { SendRateLine } from "@/components/send/send-rate-line"
 import { SheetPicker } from "@/components/sheet-picker"
 import type { SendQuotePreviewNotice } from "@/lib/bitbanker-quote-notice"
@@ -161,7 +161,6 @@ export function SendAmountStep({
   limitText,
   limitShort,
   onSeeLimits,
-  onRetryQuote,
   hideQuote,
   design,
   recipient,
@@ -193,7 +192,6 @@ export function SendAmountStep({
   limitShort?: string | null
   onSeeLimits?: () => void
   /** Ask for the fee again after it could not be confirmed. */
-  onRetryQuote?: () => void
   /** Wide screens show the quote in the side column, so it is not repeated under the lanes. */
   hideQuote?: boolean
   /** Phone layout from the design system: numbers on the canvas, rate line, breakdown group, Recipient group. */
@@ -264,7 +262,7 @@ export function SendAmountStep({
       !amountEditing &&
       !awaitingBitbankerQuote,
   )
-  const showProcessingFeeSkeleton = Boolean(usesBitbanker && inRange && !useBitbankerQuote && !quoteNoticeToShow)
+  const showProcessingFeeSkeleton = Boolean(usesBitbanker && inRange && !useBitbankerQuote && (!quoteNoticeToShow || isFeeLate(quoteNoticeToShow)))
   const processingFeeDisplay = (() => {
     if (showProcessingFeeSkeleton) return ""
     if (!usesBitbanker) {
@@ -309,7 +307,7 @@ export function SendAmountStep({
             ? t("send.limitHintMin", { min: limitRange.min, defaultValue: "Min {{min}} per transfer" })
             : ""
     // Never show a fee or total the provider did not confirm.
-    const feeUnknown = Boolean(usesBitbanker && !useBitbankerQuote && (quoteNoticeToShow || !inRange))
+    const feeBlocked = Boolean(usesBitbanker && !useBitbankerQuote && !showProcessingFeeSkeleton)
     const canSwap = sendable.some((c) => c.code === receiveCurrency)
     return (
       <View style={styles.dRoot}>
@@ -389,23 +387,21 @@ export function SendAmountStep({
 
         {hideQuote ? null : (
           <ListGroup title={t("send.breakdown", { defaultValue: "Breakdown" })}>
-            <ListRow
-              title={t("send.transferFee", { defaultValue: "Send fee" })}
-              value={showProcessingFeeSkeleton || feeUnknown ? undefined : processingFeeDisplay}
-              trailing={feeUnknown ? <SendFeeUnknown notice={quoteNoticeToShow} onRetry={onRetryQuote} /> : showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
-              chevron={false}
-            />
-            <View>
+            <SendFeeBlock blocked={feeBlocked} notice={quoteNoticeToShow} inset={16}>
+              <ListRow
+                title={t("send.transferFee", { defaultValue: "Send fee" })}
+                value={showProcessingFeeSkeleton ? undefined : processingFeeDisplay}
+                trailing={showProcessingFeeSkeleton ? <Skeleton width={72} height={18} /> : undefined}
+                chevron={false}
+              />
+              <View style={styles.feeRule} />
               <ListRow
                 title={t("send.youPayTotal", { defaultValue: "You pay in total" })}
-                value={showProcessingFeeSkeleton ? undefined : feeUnknown ? t("send.totalPlusFee", { amount: formatCardPrice(hasSendAmount ? amtNum : 0, sendCurrency), defaultValue: "{{amount}} + fee" }) : formatMoney(totalToPay, sendCurrency)}
+                value={showProcessingFeeSkeleton ? undefined : formatMoney(totalToPay, sendCurrency)}
                 trailing={showProcessingFeeSkeleton ? <Skeleton width={96} height={18} /> : undefined}
                 chevron={false}
               />
-              <View style={quoteNoticeUnderRow}>
-                <SendQuoteNotice notice={quoteNoticeToShow} />
-              </View>
-            </View>
+            </SendFeeBlock>
           </ListGroup>
         )}
 
@@ -616,6 +612,7 @@ export function SendAmountStep({
 }
 
 const styles = StyleSheet.create({
+  feeRule: { height: 1, marginLeft: 16, backgroundColor: colors.border },
   dRoot: { gap: space.lg },
   dFrame: { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.lg, gap: space.sm, ...elevation.raised },
   dLane: { gap: space.xs },

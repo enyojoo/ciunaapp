@@ -862,9 +862,11 @@
     "methodBankHint": "Sube un comprobante después de pagar",
     "theyGet": "Reciben",
     "youPayTotal": "Pagas en total",
-    "totalPlusFee": "desde {{amount}}",
+    "feeNeedsAmount": "Introduce un importe dentro de los límites para ver la comisión.",
+    "feeStill": "Seguimos confirmando la comisión.",
+    "feeOffline": "Sin conexión. Seguimos intentando.",
+    "feeDown": "Comisión no disponible. Reintentando.",
     "notYet": "Pendiente",
-    "retryFee": "Reintentar",
     "quoteSbpWeeklyLimit": "Alcanzaste el límite de pagos de los últimos 7 días. Inténtalo de nuevo cuando se libere.",
     "quoteSbpLastChance": "Tus últimas solicitudes de pago quedaron sin pagar. Otra más sin pagar pausaría el SBP para ti. Continúa solo si vas a pagar ahora.",
     "sbp": {

@@ -1061,9 +1061,11 @@
     "methodBankHint": "Envie um comprovante após pagar",
     "theyGet": "Recebem",
     "youPayTotal": "Total a pagar",
-    "totalPlusFee": "{{amount}} + taxa",
+    "feeNeedsAmount": "Digite um valor dentro dos limites para ver a taxa.",
+    "feeStill": "Ainda confirmando a taxa.",
+    "feeOffline": "Sem conexão. Continuamos tentando.",
+    "feeDown": "Taxa indisponível. Continuamos tentando.",
     "notYet": "Pendente",
-    "retryFee": "Tentar novamente",
     "quoteSbpWeeklyLimit": "Você atingiu o limite de pagamentos dos últimos 7 dias. Tente de novo quando ele liberar.",
     "quoteSbpLastChance": "Seus últimos pedidos de pagamento ficaram sem pagar. Mais um sem pagar pausaria o SBP para você. Continue só se for pagar agora.",
     "sbp": {

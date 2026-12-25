@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { AppState } from "react-native"
 import {
   BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS,
   bitbankerQuotePreviewMatchesInput,
@@ -8,6 +9,7 @@ import {
   type SendRange,
 } from "../../packages/shared/src/money/send-amount-limits"
 import {
+  QUOTE_FEES_UNAVAILABLE,
   noticeForQuotePreviewFailure,
   noticeForQuotePreviewNetworkFailure,
   type SendQuotePreviewNotice,
@@ -26,6 +28,15 @@ export type BitbankerQuotePreview = {
   totalAmount: number
 }
 
+/** Waits between tries. The last one repeats for as long as the person stays on this amount. */
+const RETRY_AFTER_MS = [1000, 2500, 5000, 10000, 20000, 30000]
+/** The screen says it is taking longer only after this many failed tries, so a short drop never shows. */
+const QUIET_TRIES = 3
+/** After this many (about 40 seconds) the line says the fee cannot be had right now. */
+const DOWN_TRIES = 6
+/** Without a connection a try costs nothing, so the fee comes back soon after the connection does. */
+const OFFLINE_RETRY_MS = 8000
+
 export function useBitbankerQuotePreview(opts: {
   enabled: boolean
   sendAmount: string
@@ -37,7 +48,6 @@ export function useBitbankerQuotePreview(opts: {
   const [preview, setPreview] = useState<BitbankerQuotePreview | null>(null)
   const [notice, setNotice] = useState<SendQuotePreviewNotice | null>(null)
   const [loading, setLoading] = useState(false)
-  const [attempt, setAttempt] = useState(0)
   const requestId = useRef(0)
   const hasPreviewRef = useRef(false)
   hasPreviewRef.current = Boolean(preview)
@@ -71,7 +81,27 @@ export function useBitbankerQuotePreview(opts: {
     setLoading(!hasPreviewRef.current)
     setNotice(null)
 
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let stopped = false
+    const current = () => !stopped && requestId.current === id
+    /** No fee yet: keep asking. Anything the person must change first: say it and stop. */
+    const failed = (tries: number, reason: SendQuotePreviewNotice) => {
+      setPreview(null)
+      const waiting = reason.messageKey === QUOTE_FEES_UNAVAILABLE
+      const quiet = waiting && tries + 1 < QUIET_TRIES
+      setLoading(quiet)
+      if (!quiet) setNotice(waiting && !reason.cause && tries + 1 >= DOWN_TRIES ? { ...reason, cause: "down" } : reason)
+      const wait = RETRY_AFTER_MS[Math.min(tries, RETRY_AFTER_MS.length - 1)]
+      if (waiting) askIn(reason.cause === "offline" ? Math.min(wait, OFFLINE_RETRY_MS) : wait, tries + 1)
+    }
+    const askIn = (ms: number, tries: number) => {
+      timer = setTimeout(() => {
+        // Nobody is looking (another app or browser tab): wait instead of asking.
+        if (tries > 0 && AppState.currentState !== "active") askIn(2000, tries)
+        else ask(tries)
+      }, ms)
+    }
+    const ask = (tries: number) => {
       void (async () => {
         try {
           const res = await fetchWithAuth("/api/send/quotes/preview", {
@@ -88,37 +118,34 @@ export function useBitbankerQuotePreview(opts: {
             errorCode?: string
             preview?: BitbankerQuotePreview
           }
-          if (requestId.current !== id) return
+          if (!current()) return
           if (!res.ok) {
             if (__DEV__) {
               console.warn("[quote-preview]", res.status, body.error ?? res.statusText)
             }
-            setPreview(null)
-            setNotice(noticeForQuotePreviewFailure(res.status, body.error, body.errorCode))
+            failed(tries, noticeForQuotePreviewFailure(res.status, body.error, body.errorCode))
             return
           }
           const p = body.preview
           if (!p) {
-            setPreview(null)
-            setNotice(noticeForQuotePreviewFailure(400, "Invalid preview response"))
+            failed(tries, noticeForQuotePreviewFailure(400, "Invalid preview response"))
             return
           }
           setPreview(p)
           setNotice(null)
+          setLoading(false)
         } catch {
-          if (requestId.current !== id) return
-          setPreview(null)
-          setNotice(noticeForQuotePreviewNetworkFailure())
-        } finally {
-          if (requestId.current === id) setLoading(false)
+          if (current()) failed(tries, noticeForQuotePreviewNetworkFailure())
         }
       })()
-    }, BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS)
+    }
+    askIn(BITBANKER_QUOTE_PREVIEW_DEBOUNCE_MS, 0)
 
     return () => {
+      stopped = true
       clearTimeout(timer)
     }
-  }, [opts.enabled, attempt, inputKey, previewAmount, opts.sendCurrency, opts.receiveCurrency])
+  }, [opts.enabled, inputKey, previewAmount, opts.sendCurrency, opts.receiveCurrency])
 
   const previewForDisplay = useMemo(() => {
     if (!preview || previewAmount == null) return null
@@ -158,7 +185,5 @@ export function useBitbankerQuotePreview(opts: {
     feesPending,
     feesConfirmed,
     hasFreshPreview: feesConfirmed,
-    /** Ask again for the same amount. */
-    retry: () => setAttempt((n) => n + 1),
   }
 }

@@ -862,9 +862,11 @@
     "methodBankHint": "Téléversez un reçu après le paiement",
     "theyGet": "Ils reçoivent",
     "youPayTotal": "Total à payer",
-    "totalPlusFee": "{{amount}} + frais",
+    "feeNeedsAmount": "Saisissez un montant dans les limites pour voir les frais.",
+    "feeStill": "Confirmation des frais en cours.",
+    "feeOffline": "Pas de connexion. Nouvel essai en cours.",
+    "feeDown": "Frais indisponibles. Nouvel essai en cours.",
     "notYet": "Pas encore disponible",
-    "retryFee": "Réessayer",
     "quoteSbpWeeklyLimit": "Vous avez atteint la limite de paiements des 7 derniers jours. Réessayez quand elle se libérera.",
     "quoteSbpLastChance": "Vos dernières demandes de paiement sont restées impayées. Une de plus suspendrait le SBP pour vous. Continuez seulement si vous payez maintenant.",
     "sbp": {

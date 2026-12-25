@@ -18,7 +18,7 @@ Same fee numbers as the website.
 
 **Messages have fixed places.** Nothing on the amount screen moves when a message comes or goes; each one uses a line that is always kept.
 - **Limits:** one small line inside the amount card, under They get: "Min ₽500 · Max ₽20,000 per transfer". Over a limit the same line turns red with the short reason ("₽5,000 left today") and See limits.
-- **Fee:** one small line at the foot of the Breakdown. "Couldn't confirm the fee." The fee row itself offers Try again, and the total says what is known ("₽1,000 + fee"). A bare dash is never shown; when there is nothing to retry the fee row says "Not available yet". Both small lines are 12px.
+- **Fee:** the fee and the total are shown together or not at all. Until the fee is confirmed both rows keep their loading bars. After three failed tries a small line under them says "Still confirming the fee."; when the cause is known the line says it: "No connection. We'll keep trying." or, after about 40 seconds of failures, "Can't get the fee right now. Still trying." The app keeps asking by itself, up to every 30 seconds (8 without a connection), and pauses while it is in the background. There is no Try again button. Outside the limits, "Enter an amount within the limits to see the fee." stands in place of the rows. The space is the same in every state. The laptop summary does the same, with the fee and total last.
 - **Rate:** the rate pill always shows. While loading it says Updating rate; without a rate it says so.
 - **Long amounts:** the digits get smaller (36 down to 14) so the whole amount shows, and the row keeps its height.
 
