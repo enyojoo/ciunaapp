@@ -2,6 +2,7 @@ import { type ReactNode } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Icon } from "@/components/ui/icon"
 import { colors, radius, type as typeSize } from "@/lib/theme"
+import { useLargeText } from "@/lib/use-large-text"
 
 export function Row({
   label,
@@ -18,6 +19,8 @@ export function Row({
   last?: boolean
   danger?: boolean
 }) {
+  // At large text the status drops under the label instead of running off the edge.
+  const large = useLargeText()
   return (
     <Pressable
       onPress={onPress}
@@ -25,11 +28,12 @@ export function Row({
       style={[styles.row, !last && styles.border]}
     >
       {icon ? <View style={styles.icon}>{icon}</View> : null}
-      <Text style={[styles.label, danger && styles.labelDanger]}>
-        {label}
-      </Text>
+      <View style={styles.main}>
+        <Text style={[styles.label, danger && styles.labelDanger]}>{label}</Text>
+        {large && trailing ? <View style={styles.under}>{trailing}</View> : null}
+      </View>
       <View style={styles.trail}>
-        {trailing}
+        {large ? null : trailing}
         {onPress ? <Icon name="chevronRight" size={18} color={colors.muted} /> : null}
       </View>
     </Pressable>
@@ -67,7 +71,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.neutralSurface,
   },
-  label: { flex: 1, fontSize: typeSize.body, color: colors.text },
+  main: { flex: 1, minWidth: 0 },
+  under: { flexDirection: "row", marginTop: 4 },
+  label: { fontSize: typeSize.body, color: colors.text },
   labelDanger: { color: colors.danger },
   trail: { marginLeft: 8, flexDirection: "row", alignItems: "center", gap: 8 },
   // The same block as ListGroup: white, no outer edge, caption title above.

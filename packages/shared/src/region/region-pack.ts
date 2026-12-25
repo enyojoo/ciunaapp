@@ -9,10 +9,18 @@ export const REGION_PACKS = {
     timeZone: "Europe/Moscow",
     phone: { dial: "+7", digits: 10, trunk: "8", example: "+7 912 345-67-89" },
     serviceLines: ["food", "mart", "send", "experts"],
+    languages: ["ru", "en"],
+    address: { fields: ["street", "flat", "city"] },
+    payIn: ["sbp", "card", "bank_transfer"],
+    documents: ["passport", "residence_permit", "migration_card"],
   },
 } as const
 
 export const DEFAULT_REGION = REGION_PACKS.RU
+
+export type RegionCode = keyof typeof REGION_PACKS
+/** Countries a customer can choose. The region chip shows only when there is more than one. */
+export const LIVE_REGIONS = Object.keys(REGION_PACKS) as RegionCode[]
 
 /**
  * Groups a Russian number as it is typed: "+7 912 345-67-89". Separators are only added before a digit that exists, so

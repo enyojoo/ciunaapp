@@ -1,12 +1,15 @@
 import { usePathname, useRouter, type Href } from "expo-router"
 import { prefetchRoute } from "@/lib/prefetch-route"
-import { Grip, History, Home, Inbox } from "lucide-react-native"
+import { Icon } from "@/components/ui/icon"
+import type { IconName } from "@/components/ui/icon-registry"
+import { useAuth } from "@/lib/auth-context"
+import { useTabBadges } from "@/lib/use-tab-badges"
 import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SidebarBrandHeader } from "@/components/layout/sidebar-brand-header"
 import { useResponsiveLayout } from "@/lib/responsive-layout"
-import { colors, shadow, type as typeSize } from "@/lib/theme"
+import { colors, type as typeSize } from "@/lib/theme"
 
 const NAV = [
   { id: "home", href: "/(app)/hub" as Href, match: ["/hub", "/food", "/mart", "/experts", "/send"] },
@@ -24,15 +27,17 @@ export function DesktopNav() {
   const pathname = usePathname()
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const { user, pinUnlocked } = useAuth()
+  const badges = useTabBadges(user?.id, pinUnlocked)
   const { sidebarWidth, mode } = useResponsiveLayout()
   // Tablet widths get the narrow rail (design card AppResponsive): icon over label, so the content keeps the room.
   const rail = mode === "tablet"
 
   const items = [
-    { ...NAV[0], label: t("nav.home", { defaultValue: "Home" }), icon: Home },
-    { ...NAV[1], label: t("nav.activities", { defaultValue: "Activity" }), icon: History },
-    { ...NAV[2], label: t("nav.inbox", { defaultValue: "Inbox" }), icon: Inbox },
-    { ...NAV[3], label: t("nav.account", { defaultValue: "Account" }), icon: Grip },
+    { ...NAV[0], label: t("nav.home", { defaultValue: "Home" }), icon: "home" as IconName, count: 0 },
+    { ...NAV[1], label: t("nav.activities", { defaultValue: "Activity" }), icon: "activity" as IconName, count: badges.activity },
+    { ...NAV[2], label: t("nav.inbox", { defaultValue: "Inbox" }), icon: "inbox" as IconName, count: badges.inbox },
+    { ...NAV[3], label: t("nav.account", { defaultValue: "Account" }), icon: "account" as IconName, count: 0 },
   ]
 
   return (
@@ -45,7 +50,6 @@ export function DesktopNav() {
       >
         {items.map((item) => {
           const active = pathActive(pathname, item.match)
-          const Icon = item.icon
           return (
             <Pressable
               key={item.id}
@@ -60,8 +64,13 @@ export function DesktopNav() {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <Icon size={rail ? 20 : 18} color={active ? colors.primary : colors.muted} strokeWidth={active ? 2.25 : 1.75} />
+              <Icon name={item.icon} size={22} color={active ? colors.primaryText : colors.muted} />
               <Text style={[styles.navLabel, rail && styles.railLabel, active && styles.navLabelActive]}>{item.label}</Text>
+              {item.count > 0 ? (
+                <View style={[styles.badge, rail && styles.railBadge]}>
+                  <Text style={styles.badgeText}>{item.count > 9 ? "9+" : item.count}</Text>
+                </View>
+              ) : null}
             </Pressable>
           )
         })}
@@ -101,10 +110,12 @@ const styles = StyleSheet.create({
   railItem: { flexDirection: "column", justifyContent: "center", gap: 4, minHeight: 60, paddingHorizontal: 2 },
   railLabel: { fontSize: typeSize.caption, textAlign: "center" },
   navItemActive: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    ...shadow({ opacity: 0.06, radius: 4, offsetY: 1, elevation: 1 }),
+    // The same tint the active tab has on phones.
+    backgroundColor: colors.primaryTint,
   },
+  badge: { marginLeft: "auto", minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.danger },
+  railBadge: { position: "absolute", top: 4, right: 8, marginLeft: 0 },
+  badgeText: { fontSize: 11, fontWeight: "700", color: colors.onPrimary },
   navLabel: { fontSize: typeSize.label, color: colors.muted, fontWeight: "500" },
   navLabelActive: { color: colors.text, fontWeight: "600" },
 })

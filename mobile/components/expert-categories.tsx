@@ -7,6 +7,7 @@ import { mainCategories, mainCategoryTitle, expertMainCategory, serviceMainCateg
 import type { ExpertCatalogService, ExpertProfile } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 import { usePlatformCategories } from "@/lib/platform-lists"
+import { useLargeText } from "@/lib/use-large-text"
 
 export function expertCategoryPath(id: MainCategoryId): string {
   return `/experts/c/${id}`
@@ -56,6 +57,7 @@ export function ExpertCategoryGrid({ counts }: { counts: CategoryCounts }) {
 /** Compact tile: the glyph on the need's colour, a short name and how many experts or services it has. */
 function CategoryTile({ category, count }: { category: MainCategory; count: { experts: number; services: number } }) {
   const { t, i18n } = useTranslation("app")
+  const large = useLargeText()
   const router = useRouter()
   const title = mainCategoryTitle(t, category.id, i18n.language)
   const line =
@@ -71,7 +73,7 @@ function CategoryTile({ category, count }: { category: MainCategory; count: { ex
       scaleTo={0.97}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${line}`}
-      style={styles.tile}
+      style={[styles.tile, large && { width: "100%" }]}
     >
       <View style={[styles.icon, { backgroundColor: category.bg }]}>
         <Icon name={category.icon} size={20} color={category.fg} />

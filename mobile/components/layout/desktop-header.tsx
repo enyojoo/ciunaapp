@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router"
-import { LinearGradient } from "expo-linear-gradient"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
@@ -20,22 +19,18 @@ export function DesktopHeader() {
     <View style={[styles.header, { paddingHorizontal: mode === "tablet" ? 20 : 32 }]}>
       <View style={styles.spacer} />
       <View style={styles.actions}>
+        <Pressable onPress={() => router.push("/search" as never)} accessibilityRole="search" accessibilityLabel={t("search.placeholder", { defaultValue: "Search" })} style={styles.iconBtn}>
+          <Icon name="search" size={20} color={colors.text} />
+        </Pressable>
         <Pressable
           onPress={() => router.push("/referrals")}
           accessibilityRole="button"
           accessibilityLabel={t("dashboard.referEarn", { defaultValue: "Refer & Earn" })}
         >
-          <LinearGradient
-            colors={[colors.referBg, colors.referBgEnd]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={styles.refer}
-          >
-            <Icon name="payout" size={14} color={colors.referIcon} strokeWidth={2.25} />
-            <Text style={styles.referLabel}>
-              {t("dashboard.referEarn", { defaultValue: "Refer & Earn" })}
-            </Text>
-          </LinearGradient>
+          <View style={styles.refer}>
+            <Icon name="gift" size={16} color={colors.refer} />
+            <Text style={styles.referLabel}>{t("dashboard.referShort", { defaultValue: "Refer" })}</Text>
+          </View>
         </Pressable>
         <Pressable
           style={styles.avatarButton}
@@ -65,18 +60,9 @@ const styles = StyleSheet.create({
   },
   spacer: { flex: 1 },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  refer: {
-    height: 32,
-    maxWidth: 180,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.referBorder,
-  },
-  referLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.referText },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  refer: { height: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.referBg },
+  referLabel: { fontSize: typeSize.meta, fontWeight: "700", color: colors.refer },
   avatarButton: {
     width: 40,
     height: 40,

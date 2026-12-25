@@ -16,6 +16,9 @@ import {
 } from "@/lib/recipient-formatters"
 import type { CurrencyRow } from "@/lib/types"
 import { colors, radius, type as typeSize } from "@/lib/theme"
+import { MOBILE_MONEY, isMobileMoneyNetwork } from "@ciuna/shared"
+import { Chip } from "@/components/ui/chip"
+import { useMobileMoneyCurrencies } from "@/lib/use-mobile-money"
 
 function ToggleButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
@@ -56,6 +59,14 @@ export function RecipientFormFields({
     }
   }
 
+  const mobileCurrencies = useMobileMoneyCurrencies()
+  const networks = MOBILE_MONEY[form.currency]
+  // A saved mobile money recipient stays one, even if Office has since switched the currency off.
+  const byMobile = isMobileMoneyNetwork(form.currency, form.bankName)
+  const offerMobile = byMobile || mobileCurrencies.has(form.currency)
+  const chooseMethod = (mobile: boolean) =>
+    set(mobile ? { bankName: networks!.networks[0]!, accountNumber: `${networks!.dial} `.replace("+ ", "+") } : { bankName: "", accountNumber: "" })
+
   const label = (key: string, fallback: string) => accountFieldLabel(t, key, fallback)
   const placeholder = (key: string, fallback: string) => accountFieldPlaceholder(t, key, fallback)
 
@@ -88,6 +99,32 @@ export function RecipientFormFields({
         editable={!submitting}
       />
 
+      {offerMobile ? (
+        <View style={styles.toggleRow}>
+          <ToggleButton label={t("recipients.byBank", { defaultValue: "Bank account" })} active={!byMobile} onPress={() => byMobile && chooseMethod(false)} />
+          <ToggleButton label={t("recipients.byMobile", { defaultValue: "Mobile money" })} active={byMobile} onPress={() => !byMobile && chooseMethod(true)} />
+        </View>
+      ) : null}
+
+      {byMobile ? (
+        <>
+          <Text style={styles.sectionLabel}>{t("recipients.network", { defaultValue: "Network" })}</Text>
+          <View style={styles.networks}>
+            {networks!.networks.map((n) => (
+              <Chip key={n} label={n} selected={form.bankName === n} onPress={() => set({ bankName: n })} />
+            ))}
+          </View>
+          <Field
+            label={t("recipients.mobileNumber", { defaultValue: "Mobile money number" })}
+            hint={t("recipients.mobileNumberHint", { defaultValue: "With the country code" })}
+            value={form.accountNumber}
+            onChangeText={(v) => set({ accountNumber: v.replace(/[^+0-9 ]/g, "") })}
+            keyboardType="phone-pad"
+            editable={!submitting}
+          />
+        </>
+      ) : (
+        <>
       <Field
         label={label("bank_name", "Bank Name")}
         value={form.bankName}
@@ -262,12 +299,15 @@ export function RecipientFormFields({
           editable={!submitting}
         />
       ) : null}
+        </>
+      )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   root: { gap: 0 },
+  networks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   sectionLabel: { marginBottom: 8, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
   selectBox: {
     marginBottom: 14,

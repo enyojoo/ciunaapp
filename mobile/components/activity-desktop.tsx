@@ -1,6 +1,4 @@
-import type { ReactNode } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
-import { Search } from "lucide-react-native"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"
@@ -8,8 +6,10 @@ import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { PrimaryButton } from "@/components/primary-button"
 import { StatusChip } from "@/components/status-chip"
+import { ChipRow } from "@/components/ui/chip"
+import { LineIcon, activitySubtitle } from "@/components/activity-phone"
 import { formatMoney } from "@/lib/money"
-import { effectiveStatus, isReferralPayout, type FilterChip } from "@/lib/transactions"
+import { activityKind, effectiveStatus, isReferralPayout, type FilterChip } from "@/lib/transactions"
 import { colors, radius, type as typeSize } from "@/lib/theme"
 import type { CombinedTransaction } from "@/lib/types"
 
@@ -34,8 +34,6 @@ type Props = {
   onSupport: () => void
   onClear: () => void
   nameOf: (tx: CombinedTransaction) => string
-  lineOf: (tx: CombinedTransaction) => string
-  icon: (tx: CombinedTransaction) => ReactNode
   unread: (tx: CombinedTransaction) => boolean
   /** The row whose detail is open in the sheet. */
   selectedId?: string
@@ -67,14 +65,7 @@ export function OrdersDesktop(p: Props) {
       <View style={[styles.cols, !roomy && styles.colsStacked]}>
         <View style={[styles.main, !roomy && styles.mainStacked]}>
           <View style={styles.chips}>
-            {p.chips.map((c) => {
-              const active = p.chip === c.id
-              return (
-                <Pressable key={c.id} onPress={() => p.onChip(c.id)} style={[styles.chip, active && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{t(c.label)}</Text>
-                </Pressable>
-              )
-            })}
+            <ChipRow options={p.chips.map((c) => ({ id: c.id, label: t(c.label) }))} value={p.chip} onChange={p.onChip} inset={0} />
           </View>
 
           {p.loading && first ? [0, 1, 2, 3, 4].map((i) => <View key={i} style={[styles.row, styles.skeleton]} />) : null}
@@ -109,10 +100,10 @@ export function OrdersDesktop(p: Props) {
                   const amount = isReferralPayout(tx) ? tx.send_amount : (tx.send_amount ?? tx.total_amount)
                   return (
                     <Pressable key={tx.transaction_id || tx.id} onPress={() => p.onOpen(tx)} style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover, String(tx.transaction_id).toLowerCase() === p.selectedId && styles.rowSelected]} accessibilityRole="link">
-                      <View style={styles.icon}>{p.icon(tx)}</View>
+                      <LineIcon kind={activityKind(tx)} />
                       <View style={styles.cName}>
                         <Text style={styles.name}>{p.nameOf(tx)}</Text>
-                        <Text style={styles.sub}>{p.lineOf(tx)}</Text>
+                        <Text style={styles.sub}>{activitySubtitle(tx, t as never, p.locale, false)}</Text>
                       </View>
                       <Text style={[styles.date, styles.cDate]}>{time(tx.created_at || "")}</Text>
                       <View style={[styles.cStatus, styles.statusCell]}>
@@ -120,7 +111,7 @@ export function OrdersDesktop(p: Props) {
                         <StatusChip status={effectiveStatus(tx)} />
                       </View>
                       <Text style={[styles.amount, styles.cAmount, isReferralPayout(tx) && styles.amountIn]} numberOfLines={1}>
-                        {isReferralPayout(tx) ? "+" : "−"}
+                        {isReferralPayout(tx) ? "+" : ""}
                         {formatMoney(amount, tx.send_currency)}
                       </Text>
                       <View style={styles.cChev}>
@@ -169,11 +160,7 @@ const styles = StyleSheet.create({
   aside: { width: 280, gap: 14 },
   asideStacked: { width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start" },
   mainStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  chip: { minHeight: 34, justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14 },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: typeSize.meta, fontWeight: "600", color: colors.muted },
-  chipTextActive: { color: colors.onPrimary },
+  chips: { marginBottom: 14 },
   thead: { flexDirection: "row", alignItems: "center", height: 36, paddingHorizontal: 16, columnGap: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   th: { fontSize: typeSize.caption, fontWeight: "600", letterSpacing: 0.6, textTransform: "uppercase", color: colors.muted },
   groupHeading: { paddingTop: 16, paddingBottom: 8, paddingHorizontal: 16, fontSize: typeSize.caption, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.muted },
@@ -182,7 +169,6 @@ const styles = StyleSheet.create({
   rowHover: { backgroundColor: colors.paper },
   rowSelected: { backgroundColor: colors.primaryTint },
   skeleton: { backgroundColor: colors.paper, borderColor: colors.paper },
-  icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.paper },
   cName: { flex: 1, minWidth: 0 },
   cDate: { width: 80 },
   cStatus: { width: 116 },

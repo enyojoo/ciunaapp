@@ -10,6 +10,7 @@ import {
   getLayoutMode,
   type LayoutMode,
 } from "@/lib/layout-metrics"
+import { useLargeText } from "@/lib/use-large-text"
 import { persistWebViewport, readWebViewport } from "@/lib/web-chrome"
 
 type ResponsiveLayoutValue = {
@@ -104,15 +105,18 @@ export function useOptionalResponsiveLayout(): ResponsiveLayoutValue | null {
 }
 
 /** Catalog: 4-up desktop web, 3-up tablet web and native tablets, 2-up phones. `CatalogGrid` refines it by its own width. */
-export function useCatalogGridColumns(): 2 | 3 | 4 {
+export function useCatalogGridColumns(): 1 | 2 | 3 | 4 {
   const layout = useOptionalResponsiveLayout()
+  const large = useLargeText()
+  if (large && (layout?.width ?? 0) < WIDE_MIN_WIDTH) return 1
   if (layout?.isWeb && layout.mode === "desktop") return 4
   if (layout?.isWeb && layout.mode === "tablet") return 3
   if (layout && layout.width >= WIDE_MIN_WIDTH) return 3
   return 2
 }
 
-export function catalogCardWidth(columns: 2 | 3 | 4): `${number}%` {
+export function catalogCardWidth(columns: 1 | 2 | 3 | 4): `${number}%` {
+  if (columns === 1) return "100%"
   if (columns === 4) return "23.5%"
   if (columns === 3) return "31.5%"
   return "48.5%"

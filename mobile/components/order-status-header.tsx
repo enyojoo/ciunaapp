@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native"
-import { CheckCircle2, Clock, CreditCard, MapPin, Package, Truck, XCircle } from "lucide-react-native"
+import { CheckCircle2, Clock, CreditCard, MapPin, Package, Truck, XCircle } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import { deliveryRequestStage, deliveryStage, pickupStage, type DeliveryArrangement } from "@ciuna/shared"
 import { DetailHero } from "@/components/detail-kit"

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native"
-import { ArrowRight, ArrowUp, Check } from "lucide-react-native"
+import { ArrowRight, ArrowUp, Check } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import { formatDateTimeLine, isReferralPayout, isHubTransaction, statusTone } from "@/lib/transactions"
 import { colors, type as typeSize } from "@/lib/theme"

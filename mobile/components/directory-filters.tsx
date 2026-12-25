@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { Search } from "lucide-react-native"
+import { Search } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { AppTextInput } from "@/components/app-text-input"

@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "Paquetes regalo",
         "shortDescription": "Envía regalos a quien quieras"
+      },
+      "move": {
+        "title": "Movilidad",
+        "shortDescription": "Viajes y mudanzas"
+      },
+      "home": {
+        "title": "Hogar",
+        "shortDescription": "Alquiler y servicios"
       }
     },
     "referEarn": "Referir y ganar",
@@ -932,7 +940,12 @@
     "hint_sortCode": "6 dígitos",
     "hint_iban": "Empieza con el código del país, por ejemplo DE o GB",
     "hint_account_us": "Normalmente de 4 a 17 dígitos",
-    "hint_account_uk": "8 dígitos"
+    "hint_account_uk": "8 dígitos",
+    "byBank": "Cuenta bancaria",
+    "byMobile": "Dinero móvil",
+    "network": "Operador",
+    "mobileNumber": "Número de dinero móvil",
+    "mobileNumberHint": "Con el prefijo del país"
   },
   "referrals": {
     "pageTitle": "Referidos",
@@ -2038,15 +2051,7 @@
       }
     },
     "soon": {
-      "badge": "Pronto",
-      "move": {
-        "title": "Movilidad",
-        "sub": "Viajes y mudanzas"
-      },
-      "home": {
-        "title": "Hogar",
-        "sub": "Vivienda y servicios"
-      }
+      "badge": "Pronto"
     }
   },
   "offline": {

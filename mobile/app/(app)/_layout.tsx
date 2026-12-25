@@ -6,10 +6,6 @@ import type { IconName } from "@/components/ui/icon-registry"
 import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useAuth } from "@/lib/auth-context"
-import { useChatUnread } from "@/lib/order-chat"
-import { useSupportUnread } from "@/lib/support-unread"
-import { useTransactions } from "@/lib/use-transactions"
-import { needsAction } from "@/lib/transactions"
 import {
   TAB_BAR_ICON_SIZE,
   TAB_BAR_LABEL_LINE_HEIGHT,
@@ -19,6 +15,7 @@ import { useResponsiveLayout } from "@/lib/responsive-layout"
 import { tabMotion } from "@/lib/stack-motion"
 import { isTabRootPath, tabBarBottomInset, tabBarHeight, tabBarPaddingTop } from "@/lib/tab-bar-layout"
 import { colors } from "@/lib/theme"
+import { useTabBadges } from "@/lib/use-tab-badges"
 import { APP_TAB_ROUTES, useWarmRoutes } from "@/lib/use-warm-routes"
 
 const HOME_HREF = "/(app)/hub" as const
@@ -39,11 +36,7 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const pathname = usePathname()
-  const chatUnread = useChatUnread(null, Boolean(user))
-  const supportUnread = useSupportUnread(Boolean(user))
-  // Orders waiting on the customer, the same ones Activity pins under "Needs action".
-  const orders = useTransactions(user && pinUnlocked ? user.id : null)
-  const waiting = (orders.data ?? []).filter((x) => needsAction(x)).length
+  const badges = useTabBadges(user?.id, pinUnlocked)
   const needsCode = useNeedsCode(user?.id)
   useWarmRoutes(APP_TAB_ROUTES, Boolean(user && pinUnlocked))
   if (!loading && !user) return <Redirect href="/auth/login" />
@@ -129,7 +122,7 @@ export default function AppTabs() {
         name="activities"
         options={{
           title: t("nav.activities", { defaultValue: "Activity" }),
-          tabBarBadge: badge(waiting),
+          tabBarBadge: badge(badges.activity),
           tabBarIcon: ({ color, focused }) => <TabIcon name="activity" color={color} focused={focused} />,
         }}
       />
@@ -137,7 +130,7 @@ export default function AppTabs() {
         name="inbox"
         options={{
           title: t("nav.inbox", { defaultValue: "Inbox" }),
-          tabBarBadge: badge(chatUnread.count + supportUnread.count),
+          tabBarBadge: badge(badges.inbox),
           tabBarIcon: ({ color, focused }) => <TabIcon name="inbox" color={color} focused={focused} fill />,
         }}
       />

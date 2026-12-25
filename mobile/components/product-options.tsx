@@ -86,11 +86,11 @@ const styles = StyleSheet.create({
   ruleMissing: { color: colors.dangerText, fontWeight: "600" },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, overflow: "hidden" },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: space.lg },
-  row: { minHeight: space.tap + 4, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  row: { minHeight: space.tap + 4, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
   rowOff: { opacity: 0.45 },
   mark: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.inputEdge, alignItems: "center", justifyContent: "center" },
   markRound: { borderRadius: 11 },
   markOn: { backgroundColor: colors.selected, borderColor: colors.selected },
-  choice: { flex: 1, minWidth: 0, fontSize: typeSize.body, color: colors.text },
+  choice: { flex: 1, minWidth: 120, fontSize: typeSize.body, color: colors.text },
   price: { fontSize: typeSize.meta, color: colors.muted, fontVariant: ["tabular-nums"] },
 })

@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "Coffrets cadeaux",
         "shortDescription": "Offrez des cadeaux à vos proches"
+      },
+      "move": {
+        "title": "Trajets",
+        "shortDescription": "Courses et déménagement"
+      },
+      "home": {
+        "title": "Maison",
+        "shortDescription": "Location et services"
       }
     },
     "referEarn": "Parrainer et gagner",
@@ -932,7 +940,12 @@
     "hint_sortCode": "6 chiffres",
     "hint_iban": "Commence par le code du pays, par exemple DE ou GB",
     "hint_account_us": "En général de 4 à 17 chiffres",
-    "hint_account_uk": "8 chiffres"
+    "hint_account_uk": "8 chiffres",
+    "byBank": "Compte bancaire",
+    "byMobile": "Mobile money",
+    "network": "Opérateur",
+    "mobileNumber": "Numéro mobile money",
+    "mobileNumberHint": "Avec l'indicatif du pays"
   },
   "referrals": {
     "pageTitle": "Parrainage",
@@ -2038,15 +2051,7 @@
       }
     },
     "soon": {
-      "badge": "Bientôt",
-      "move": {
-        "title": "Trajets",
-        "sub": "Courses et déménagement"
-      },
-      "home": {
-        "title": "Maison",
-        "sub": "Logement et services"
-      }
+      "badge": "Bientôt"
     }
   },
   "offline": {

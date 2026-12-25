@@ -1,6 +1,6 @@
 import { type ReactNode } from "react"
 import { StyleSheet, View } from "react-native"
-import { AlertTriangle, CircleCheck, CircleX, Info } from "lucide-react-native"
+import { AlertTriangle, CircleCheck, CircleX, Info } from "@/components/ui/line-icons"
 import { AppText } from "@/components/ui/app-text"
 import { colors, radius, space } from "@/lib/theme"
 

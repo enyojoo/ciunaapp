@@ -147,7 +147,8 @@ const styles = StyleSheet.create({
   across: { gap: 4, paddingBottom: 4 },
   acrossRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
   acrossStep: { flex: 1, flexDirection: "row", alignItems: "center" },
-  acrossLast: { flex: 0 },
+  // Its own width: "flex: 0" collapses to nothing on web and pushed the last dot out of the card.
+  acrossLast: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
   acrossLine: { flex: 1, height: 2, backgroundColor: colors.cardEdge },
   heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: designColors.onHero },
   heroBig: { fontSize: 34, lineHeight: 40, fontWeight: "700", color: designColors.onHero, fontVariant: ["tabular-nums"] },

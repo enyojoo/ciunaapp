@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "Gift Packs",
         "shortDescription": "Send gifts to someone"
+      },
+      "move": {
+        "title": "Move",
+        "shortDescription": "Rides and relocation"
+      },
+      "home": {
+        "title": "Home",
+        "shortDescription": "Renting, utilities"
       }
     },
     "referEarn": "Refer & earn",
@@ -1123,7 +1131,12 @@
     "hint_sortCode": "6 digits",
     "hint_iban": "Starts with the country code, for example DE or GB",
     "hint_account_us": "Usually 4 to 17 digits",
-    "hint_account_uk": "8 digits"
+    "hint_account_uk": "8 digits",
+    "byBank": "Bank account",
+    "byMobile": "Mobile money",
+    "network": "Network",
+    "mobileNumber": "Mobile money number",
+    "mobileNumberHint": "With the country code"
   },
   "referrals": {
     "pageTitle": "Affiliates & Referrals",
@@ -2038,15 +2051,7 @@
       }
     },
     "soon": {
-      "badge": "Soon",
-      "move": {
-        "title": "Move",
-        "sub": "Rides and relocation"
-      },
-      "home": {
-        "title": "Home",
-        "sub": "Housing, utilities"
-      }
+      "badge": "Soon"
     }
   },
   "offline": {

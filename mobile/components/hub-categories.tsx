@@ -7,6 +7,7 @@ import { HIDDEN_WHEN_EMPTY, hubCategories, hubCategory, hubCategoryName, product
 import { usePlatformCategories } from "@/lib/platform-lists"
 import type { HubProduct } from "@/lib/types"
 import { colors, radius, shadow, type as typeSize } from "@/lib/theme"
+import { useLargeText } from "@/lib/use-large-text"
 
 export function hubCategoryPath(line: HubLine, id: string): string {
   return `/hub/${line}/c/${id}`
@@ -41,6 +42,7 @@ function visible(line: HubLine, counts: Map<string, number>): HubCategory[] {
  */
 export function HubCategoryGrid({ line, counts }: { line: HubLine; counts: Map<string, number> }) {
   const { t, i18n } = useTranslation("app")
+  const large = useLargeText()
   usePlatformCategories()
   const router = useRouter()
   return (
@@ -50,7 +52,7 @@ export function HubCategoryGrid({ line, counts }: { line: HubLine; counts: Map<s
         const n = counts.get(c.id) || 0
         const sub = n > 0 ? t("hub.cat.productCount", { count: n }) : t("experts.cat.soon", { defaultValue: "Coming soon" })
         return (
-          <PressableScale key={c.id} prefetch={hubCategoryPath(line, c.id)} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${name}. ${sub}`} style={styles.tile}>
+          <PressableScale key={c.id} prefetch={hubCategoryPath(line, c.id)} onPress={() => router.push(hubCategoryPath(line, c.id) as never)} haptics scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${name}. ${sub}`} style={[styles.tile, large && { width: "100%" }]}>
             <View style={[styles.tileIcon, { backgroundColor: c.bg }]}>
               <Icon name={c.icon} size={20} color={c.fg} />
             </View>

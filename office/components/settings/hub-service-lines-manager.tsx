@@ -5,7 +5,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { EmptyState } from "@/components/office/empty-state"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -69,10 +68,38 @@ function lineToForm(line: HubServiceLine) {
   }
 }
 
-function LinePill({ on }: { on: boolean }) {
+type LineState = "live" | "soon" | "off"
+
+function stateOf(line: { is_enabled: boolean; coming_soon?: boolean }): LineState {
+  return line.is_enabled ? "live" : line.coming_soon ? "soon" : "off"
+}
+
+/** The two columns behind a state. `coming_soon` is left out until service-line-soon.sql has run. */
+function stateFields(state: LineState, soonReady: boolean) {
+  return { is_enabled: state === "live", ...(soonReady ? { coming_soon: state === "soon" } : {}) }
+}
+
+/** Live opens the service; Soon shows a dashed card that does nothing yet; Off hides it. */
+function StateSelect({ id, value, soonReady, disabled, label, onChange }: { id?: string; value: LineState; soonReady: boolean; disabled?: boolean; label?: string; onChange: (s: LineState) => void }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? "bg-success-surface text-success-text" : "bg-neutral-surface text-neutral-text"}`}>
-      {on ? t("Live##settings") : t("Off##settings")}
+    <Select value={value} disabled={disabled} onValueChange={(v) => onChange(v as LineState)}>
+      <SelectTrigger id={id} aria-label={label} className="h-9 w-[132px]">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="live">{t("Live##settings")}</SelectItem>
+        {soonReady ? <SelectItem value="soon">{t("Coming soon")}</SelectItem> : null}
+        <SelectItem value="off">{t("Off##settings")}</SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
+
+function LinePill({ state }: { state: LineState }) {
+  const tone = state === "live" ? "bg-success-surface text-success-text" : state === "soon" ? "bg-warning-surface text-warning-text" : "bg-neutral-surface text-neutral-text"
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>
+      {state === "live" ? t("Live##settings") : state === "soon" ? t("Coming soon") : t("Off##settings")}
     </span>
   )
 }
@@ -86,7 +113,7 @@ function HubServiceLinesTableSkeleton() {
             <TableHead>{t("Service line")}</TableHead>
             <TableHead>{t("Description")}</TableHead>
             <TableHead>{t("Status")}</TableHead>
-            <TableHead className="w-[96px]">{t("On Home")}</TableHead>
+            <TableHead className="w-[156px]">{t("On Home")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -173,8 +200,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         title: form.title.trim(),
         short_description: form.short_description.trim() || null,
         sort_order: Number.isFinite(n) ? n : 0,
-        is_enabled: form.is_enabled,
-        ...(soonReady ? { coming_soon: form.coming_soon } : {}),
+        ...stateFields(stateOf(form), soonReady),
         grid_kind: form.grid_kind,
         route_path: form.route_path.trim() || null,
         href: form.href.trim() || null,
@@ -204,7 +230,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
           title: form.title.trim() || "Untitled",
           short_description: form.short_description.trim() || null,
           sort_order: Number.isFinite(n) ? n : 0,
-          is_enabled: form.is_enabled,
+          ...stateFields(stateOf(form), soonReady),
           grid_kind: form.grid_kind,
           route_path: form.route_path.trim() || null,
           href: form.href.trim() || null,
@@ -303,15 +329,9 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 border-y py-3 sm:col-span-2">
-        <Label htmlFor="hub-line-enabled" className="text-sm font-semibold">{t("Show on Home")}</Label>
-        <Switch id="hub-line-enabled" checked={form.is_enabled} onCheckedChange={(v) => setForm((f) => ({ ...f, is_enabled: v }))} />
+        <Label htmlFor="hub-line-state" className="text-sm font-semibold">{t("On Home")}</Label>
+        <StateSelect id="hub-line-state" value={stateOf(form)} soonReady={soonReady} onChange={(v) => setForm((f) => ({ ...f, is_enabled: v === "live", coming_soon: v === "soon" }))} />
       </div>
-      {soonReady && editOpen && !form.is_enabled ? (
-        <div className="flex items-center justify-between gap-3 sm:col-span-2">
-          <Label htmlFor="hub-line-soon">{t("Show on Home as Soon")}</Label>
-          <Switch id="hub-line-soon" checked={form.coming_soon} onCheckedChange={(v) => setForm((f) => ({ ...f, coming_soon: v }))} />
-        </div>
-      ) : null}
       <div className="space-y-2 sm:col-span-2">
         <Label>{t("Route")}</Label>
         <Input
@@ -406,7 +426,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                   <TableHead>{t("Service line")}</TableHead>
                   <TableHead className="min-w-[160px] max-w-[min(100%,28rem)]">{t("Description")}</TableHead>
                   <TableHead>{t("Status")}</TableHead>
-                  <TableHead className="w-[96px]">{t("On Home")}</TableHead>
+                  <TableHead className="w-[156px]">{t("On Home")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -421,13 +441,14 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
                     <TableCell className="max-w-[min(100%,28rem)] min-w-0 break-words text-sm text-muted-foreground">
                       {row.short_description || "—"}
                     </TableCell>
-                    <TableCell><LinePill on={row.is_enabled} /></TableCell>
+                    <TableCell><LinePill state={stateOf(row)} /></TableCell>
                     <TableCell>
-                      <Switch
-                        checked={row.is_enabled}
-                        aria-label={t("{title} shown on Home", { title: row.title })}
+                      <StateSelect
+                        value={stateOf(row)}
+                        soonReady={soonReady}
                         disabled={listRefreshing}
-                        onCheckedChange={(v) => void patch(row.id, { is_enabled: v })}
+                        label={t("{title} on Home", { title: row.title })}
+                        onChange={(v) => void patch(row.id, stateFields(v, soonReady))}
                       />
                     </TableCell>
                   </RecordRow>
@@ -448,7 +469,7 @@ export function HubServiceLinesManager({ lines, onReload, settingsBootComplete }
             addOpen ? t("Add hub service line") : (
               <span className="flex flex-wrap items-center gap-2">
                 {editing?.title ?? t("Edit hub service line")}
-                {editing ? <LinePill on={editing.is_enabled} /> : null}
+                {editing ? <LinePill state={stateOf(editing)} /> : null}
               </span>
             )
           }

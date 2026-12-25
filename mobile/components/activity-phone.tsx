@@ -42,7 +42,7 @@ const TONE_COLOR: Record<ReturnType<typeof statusTone>, string> = {
   refunded: colors.neutralText,
 }
 
-function LineIcon({ kind }: { kind: Kind }) {
+export function LineIcon({ kind }: { kind: Kind }) {
   const l = LINE[kind]
   return (
     <View style={[styles.lineIcon, { backgroundColor: l.bg }]}>
@@ -65,6 +65,20 @@ function Expires({ iso }: { iso?: string | null }) {
       {t("activity.expiresIn", { time: formatCountdown(left), defaultValue: "Expires in {{time}}" })}
     </AppText>
   )
+}
+
+/** The line under a row's title. `withTime` is off where the time has its own column. */
+export function activitySubtitle(tx: CombinedTransaction, t: (k: string) => string, locale: string, withTime = true): string {
+  const kind = t(activityKindLabelKey(activityKind(tx)))
+  if (activityKind(tx) === "send" && tx.receive_currency && tx.receive_amount != null) return `${kind} · ${formatMoney(tx.receive_amount, tx.receive_currency)}`
+  const o = tx.marketplace_order
+  // A booking says when the session is, in the buyer's own zone, not when it was ordered.
+  if (activityKind(tx) === "experts" && o?.booking_start) {
+    const d = new Date(o.booking_start)
+    const when = `${d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}, ${d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}`
+    return `${kind} · ${when}`
+  }
+  return withTime ? `${kind} · ${formatDateTimeLine(tx.created_at, locale)}` : kind
 }
 
 /** Phone Activity from `MobileActivity`: large title with search, chips, a pinned Needs action group, then rows by day. */
@@ -135,19 +149,6 @@ export function ActivityPhone({
         </View>
       </View>
     )
-  }
-
-  const subtitle = (tx: CombinedTransaction): string => {
-    const kind = t(activityKindLabelKey(activityKind(tx)))
-    if (activityKind(tx) === "send" && tx.receive_currency && tx.receive_amount != null) return `${kind} · ${formatMoney(tx.receive_amount, tx.receive_currency)}`
-    const o = tx.marketplace_order
-    // A booking says when the session is, in the buyer's own zone, not when it was ordered.
-    if (activityKind(tx) === "experts" && o?.booking_start) {
-      const d = new Date(o.booking_start)
-      const when = `${d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}, ${d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}`
-      return `${kind} · ${when}`
-    }
-    return `${kind} · ${formatDateTimeLine(tx.created_at, locale)}`
   }
 
   const [collapsed, setCollapsed] = useState(false)
@@ -242,7 +243,7 @@ export function ActivityPhone({
                 key={tx.transaction_id || tx.id}
                 leading={<LineIcon kind={activityKind(tx)} />}
                 title={transactionTitle(tx, t as never)}
-                subtitle={subtitle(tx)}
+                subtitle={activitySubtitle(tx, t as never, locale)}
                 trailing={trail(tx)}
                 onPress={() => onOpen(tx)}
                 chevron={false}

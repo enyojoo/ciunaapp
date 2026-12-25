@@ -21,6 +21,7 @@ import { officeDataStore } from "@/lib/office-data-store"
 import { usePermissions } from "@/lib/permissions"
 import { OfficeRatesTabSkeleton } from "@/components/office-rates-skeleton"
 import { intlLocale, t } from "@/lib/i18n"
+import { MOBILE_MONEY } from "@ciuna/shared"
 
 export type OfficeRatesPanelProps = {
   /** Matches other settings tabs: wait until `loadAllData` finishes before showing live data. */
@@ -46,7 +47,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
   })
   const [rateUpdates, setRateUpdates] = useState<any>({})
   const [saving, setSaving] = useState(false)
-  const [currencySettings, setCurrencySettings] = useState({
+  const [currencySettings, setCurrencySettings] = useState<{ can_send: boolean; can_receive: boolean; mobile_money_payouts?: boolean }>({
     can_send: true,
     can_receive: true,
   })
@@ -182,6 +183,8 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
     setCurrencySettings({
       can_send: currency.can_send ?? true,
       can_receive: currency.can_receive ?? true,
+      // Only where the network list knows the currency, and only once mobile-money.sql has run.
+      mobile_money_payouts: MOBILE_MONEY[currency.code] ? currency.mobile_money_payouts : undefined,
     })
     setReceiveCompletionTimer(secondsToTime(currency.receive_completion_timer_seconds ?? 3600))
     setIsEditingRates(true)
@@ -232,6 +235,7 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
         await officeDataStore.updateCurrency(selectedCurrency.id, {
           can_send: currencySettings.can_send,
           can_receive: currencySettings.can_receive,
+          ...(currencySettings.mobile_money_payouts === undefined ? {} : { mobile_money_payouts: currencySettings.mobile_money_payouts }),
           receive_completion_timer_seconds: timeToSeconds(
             receiveCompletionTimer.hours,
             receiveCompletionTimer.minutes,
@@ -596,6 +600,18 @@ export function OfficeRatesPanel({ settingsBootComplete }: OfficeRatesPanelProps
                   {t("Can Receive")}
                 </Label>
               </div>
+              {currencySettings.mobile_money_payouts === undefined ? null : (
+                <div className="flex shrink-0 items-center gap-2">
+                  <Checkbox
+                    id="editMobileMoney"
+                    checked={currencySettings.mobile_money_payouts}
+                    onCheckedChange={(checked) => setCurrencySettings({ ...currencySettings, mobile_money_payouts: checked === true })}
+                  />
+                  <Label htmlFor="editMobileMoney" className="cursor-pointer text-sm font-normal whitespace-nowrap">
+                    {t("Mobile money payouts")}
+                  </Label>
+                </div>
+              )}
               <div className="flex shrink-0 items-end gap-1.5 border-l pl-3">
                 <div className="grid w-11 shrink-0 gap-0.5">
                   <Label htmlFor="rateTimerHours" className="text-[10px] font-medium uppercase text-muted-foreground">

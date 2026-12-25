@@ -43,16 +43,19 @@ export function StickyMessageSeller({ orderId }: { orderId: string }) {
   if (unavailable) return null
   return (
     <View style={styles.sticky}>
-      <PrimaryButton
-        label={(unread > 0 ? "● " : "") + t("chat.messageSeller", { defaultValue: "Message seller" })}
-        onPress={() => router.push(`/orders/${orderId}/chat` as never)}
-      />
+      <View style={styles.stickyInner}>
+        <PrimaryButton
+          label={(unread > 0 ? "● " : "") + t("chat.messageSeller", { defaultValue: "Message seller" })}
+          onPress={() => router.push(`/orders/${orderId}/chat` as never)}
+        />
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   sticky: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  stickyInner: { width: "100%", maxWidth: 672, alignSelf: "center" },
   card: {
     flexDirection: "row",
     alignItems: "center",

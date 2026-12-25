@@ -6,16 +6,19 @@ import { BrandLogo } from "@/components/brand-logo"
 import { AppText, Icon, PressableScale } from "@/components/ui"
 import { useAuth } from "@/lib/auth-context"
 import { colors, radius, space } from "@/lib/theme"
+import { useLargeText } from "@/lib/use-large-text"
 
 /** Home header on the paper canvas: logo left, Refer pill and the profile avatar right. */
 export function HomeHeader() {
   const router = useRouter()
   const { t } = useTranslation("app")
+  // At large text the gift alone says it; the word would push the avatar off the screen.
+  const large = useLargeText()
   const { profile } = useAuth()
   const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || "Account"
   return (
     <View style={styles.row}>
-      <BrandLogo height={28} />
+      <BrandLogo height={large ? 22 : 28} />
       <View style={styles.actions}>
         <PressableScale
           onPress={() => router.push("/referrals")}
@@ -26,9 +29,11 @@ export function HomeHeader() {
           style={styles.refer}
         >
           <Icon name="gift" size={16} color={colors.refer} />
-          <AppText variant="label" style={styles.referText}>
+          {large ? null : (
+            <AppText variant="label" style={styles.referText}>
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </AppText>
+          )}
         </PressableScale>
         <PressableScale
           onPress={() => router.push("/profile")}

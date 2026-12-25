@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next"
 import { Avatar } from "./avatar"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { BrandLogo } from "./brand-logo"
+import { RegionChip } from "./region-chip"
 import { useAuth } from "@/lib/auth-context"
 import { useOptionalResponsiveLayout } from "@/lib/responsive-layout"
 import { colors, radius, space, type as typeSize } from "@/lib/theme"
+import { useLargeText } from "@/lib/use-large-text"
 
 /**
  * Home header: logo left; Refer (teal pill) and the profile avatar right, as before. Support is not on Home.
@@ -16,12 +18,15 @@ import { colors, radius, space, type as typeSize } from "@/lib/theme"
 export function AppHeader() {
   const router = useRouter()
   const { t } = useTranslation("app")
+  // At large text the gift alone says it; the word would push the avatar off the screen.
+  const large = useLargeText()
   const { profile } = useAuth()
   const layout = useOptionalResponsiveLayout()
   if (layout?.showSidebarShell) return null
   return (
     <View style={styles.row}>
-      <BrandLogo height={28} />
+      <BrandLogo height={large ? 22 : 28} />
+      <RegionChip />
       <View style={styles.actions}>
         {/* Static style: a function style on Pressable is dropped by NativeWind on native, which stacked the icon
             over the label with no pill. */}
@@ -45,9 +50,11 @@ export function AppHeader() {
           hitSlop={8}
         >
           <Icon name="gift" size={16} color={colors.refer} />
-          <Text style={[styles.label, { color: colors.refer }]}>
+          {large ? null : (
+            <Text style={[styles.label, { color: colors.refer }]}>
             {t("dashboard.referShort", { defaultValue: "Refer" })}
           </Text>
+          )}
         </PressableScale>
         <PressableScale
           prefetch="/profile"

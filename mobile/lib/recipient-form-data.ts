@@ -1,5 +1,6 @@
 import type { RecipientRow } from "@/lib/types"
 import { getAccountTypeConfigFromCurrency } from "@/lib/currency-account-types"
+import { isMobileMoneyNetwork, isMobileMoneyNumber } from "@ciuna/shared"
 
 export type RecipientFormData = {
   name: string
@@ -78,6 +79,7 @@ function fieldToStateKey(field: string): keyof RecipientFormData {
 
 export function isRecipientFormValid(form: RecipientFormData, submitting: boolean): boolean {
   if (!form.name.trim() || !form.bankName.trim() || submitting) return false
+  if (isMobileMoneyNetwork(form.currency, form.bankName)) return isMobileMoneyNumber(form.accountNumber)
   const accountConfig = getAccountTypeConfigFromCurrency(form.currency)
   if (accountConfig.accountType === "us" && (!form.transferType || !form.checkingOrSavings)) return false
   for (const field of accountConfig.requiredFields) {

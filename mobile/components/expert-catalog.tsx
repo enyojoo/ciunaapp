@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   svcRowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   dirNameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   dirName: { flexShrink: 1, fontSize: typeSize.meta, fontWeight: "600", color: colors.text },
-  ratingRow: { marginTop: 2, flexDirection: "row", alignItems: "center", gap: 4, minHeight: 16 },
+  ratingRow: { marginTop: 2, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4, minHeight: 16 },
   rating: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   hint: { marginTop: 4, fontSize: typeSize.caption, fontWeight: "500", color: colors.muted },
   svcHit: { width: "48.5%" },

@@ -52,6 +52,8 @@ export async function POST(request: NextRequest) {
       route_path: body.route_path != null ? String(body.route_path) : null,
       href: body.href != null ? String(body.href) : null,
       updated_at: new Date().toISOString(),
+      // Only sent once the column exists (Office reads it from the rows).
+      ...(body.coming_soon != null ? { coming_soon: Boolean(body.coming_soon) } : {}),
     }
 
     if (!row.slug) {

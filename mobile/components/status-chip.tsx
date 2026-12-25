@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native"
-import { Ban, CircleCheck, CircleX, Clock, RefreshCw, Undo2 } from "lucide-react-native"
+import { Ban, CircleCheck, CircleX, Clock, RefreshCw, Undo2 } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import { statusLabel, statusTone } from "@/lib/transactions"
 import { radius, colors, type as typeSize } from "@/lib/theme"

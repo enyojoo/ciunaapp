@@ -14,7 +14,7 @@ export { COMMUNITY_IDS, MAX_STORE_COMMUNITIES, cleanCommunities, isCommunityId, 
 export { areaMatches, vendorServesCity, vendorServesCommunity } from "./hub/filters"
 export { RU_CITIES, RU_POPULAR_CITIES, normalizeRuCity, ruCityLabel, sameCity, searchRuCities, type RuCity } from "./geo/ru-cities"
 export { roundMoney } from "./money/round"
-export { REGION_PACKS, DEFAULT_REGION, formatPhone } from "./region/region-pack"
+export { REGION_PACKS, DEFAULT_REGION, LIVE_REGIONS, formatPhone, type RegionCode } from "./region/region-pack"
 export { formatMoneyDisplay, currencySymbol, setMoneyLanguage, type FormatMoneyOptions } from "./money/format-money"
 export { formatExchangeRateDisplay } from "./money/format-exchange-rate"
 export {
@@ -136,3 +136,4 @@ export {
 } from "./marketplace/fulfilment"
 
 export { orderLadder, hasPreparingStep, type Ladder, type LadderAction, type LadderInput, type BoardColumn } from "./marketplace/stages"
+export { MOBILE_MONEY, isMobileMoneyNetwork, isMobileMoneyNumber } from "./region/mobile-money"

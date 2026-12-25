@@ -8,3 +8,5 @@ Favourites by type (stores, products, experts) with ink hearts, red when saved; 
 **Profile, leaving with edits.** Going back with unsaved changes asks "Discard changes?" (Keep editing or Discard).
 
 **Profile, preview first.** The profile opens as a read-only preview: photo, name, an **Edit profile** button, and the four details (first name, last name, email, phone) as rows, with Delete account last. **Edit profile** switches to the form: Change photo, the fields (email stays read-only with its hint), and a sticky bar with **Cancel** and **Save changes** (Save is enabled only when something changed). Cancel asks "Discard changes?" if there are edits; Save returns to the preview with a "Profile saved" toast. Leaving mid-edit with changes also asks.
+
+**Decided.** Changing the email is confirmed by a link to the new address. The phone number is contact information, not a sign-in, so it saves without a code until there is an SMS provider.

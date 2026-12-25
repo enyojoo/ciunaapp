@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "Подарочные наборы",
         "shortDescription": "Подарки близким"
+      },
+      "move": {
+        "title": "Дорога",
+        "shortDescription": "Поездки и переезд"
+      },
+      "home": {
+        "title": "Дом",
+        "shortDescription": "Аренда и услуги"
       }
     },
     "referEarn": "Пригласить и заработать",
@@ -938,7 +946,12 @@
     "hint_sortCode": "6 цифр",
     "hint_iban": "Начинается с кода страны, например DE или GB",
     "hint_account_us": "Обычно от 4 до 17 цифр",
-    "hint_account_uk": "8 цифр"
+    "hint_account_uk": "8 цифр",
+    "byBank": "Банковский счёт",
+    "byMobile": "Мобильные деньги",
+    "network": "Оператор",
+    "mobileNumber": "Номер мобильного кошелька",
+    "mobileNumberHint": "С кодом страны"
   },
   "referrals": {
     "pageTitle": "Рефералы",
@@ -2052,15 +2065,7 @@
       }
     },
     "soon": {
-      "badge": "Скоро",
-      "move": {
-        "title": "Дорога",
-        "sub": "Поездки и переезд"
-      },
-      "home": {
-        "title": "Дом",
-        "sub": "Жильё и услуги"
-      }
+      "badge": "Скоро"
     }
   },
   "offline": {

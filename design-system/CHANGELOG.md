@@ -2,6 +2,14 @@
 
 Hand-written highlights, newest first. The full list of changes on the Changelog page comes from git and needs no upkeep.
 
+## December 25, 2026
+
+- **Web matches the phone app:** the wide sidebar, header and Activity use the same icons, tints, filters and unread counts, and iPhone, Android and web now draw one icon set.
+- **Coming soon:** Office sets any service line to Live, Coming soon or Off. Move and Home stay on Home as Soon (needs `home-soon-tiles.sql`).
+- **Large text:** customer screens reflow instead of squeezing words or running off the edge.
+- **Mobile money:** recipients can be paid to a mobile money number for currencies Office switches on (needs `mobile-money.sql`).
+- **Region:** the region pack is fuller and the region chip is ready for a second country.
+
 ## December 24, 2026
 
 - **One component set across the app:** shared icons, Segmented, sheets, section headings, pictures, currency pill, and Button and Chip variants; large titles collapse on scroll.

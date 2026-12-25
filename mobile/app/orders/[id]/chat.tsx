@@ -12,7 +12,7 @@ import {
 } from "react-native"
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Send } from "lucide-react-native"
+import { Send } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { MarketplaceOrder } from "@ciuna/shared"

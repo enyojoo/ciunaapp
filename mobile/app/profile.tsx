@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
-import { formatPhone } from "@ciuna/shared"
+import { DEFAULT_REGION, formatPhone } from "@ciuna/shared"
 import { useNavigation, useRouter } from "expo-router"
 import * as ImagePicker from "expo-image-picker"
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Camera, Image as ImageIcon, Trash2 } from "lucide-react-native"
+import { Camera, Image as ImageIcon, Trash2 } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { Avatar } from "@/components/avatar"
 import { Field } from "@/components/field"
@@ -243,7 +243,7 @@ export default function ProfileScreen() {
           onChangeText={(v) => setPhone(formatPhone(v))}
           editable={!saving}
           keyboardType="phone-pad"
-          placeholder="+7 900 123-45-67"
+          placeholder={DEFAULT_REGION.phone.example}
           error={phoneOk ? undefined : t("profile.phoneInvalid", { defaultValue: "Enter a phone number with the country code, for example +7 900 000 00 00." })}
         />
       </View>

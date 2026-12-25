@@ -64,3 +64,5 @@ Paste each file into the Supabase SQL Editor, in this order. Every file is addit
 New SQL files from future work are appended to this table in the order to run them (see the rule in `docs/build-plan/00-kickoff.md`).
 
 If any file shows an error, stop and send me the error text; nothing is half-applied because each part is one transaction.
+| 46 | `mobile-money.sql` | Lets Office switch on mobile money payouts for a currency (off by default). | `select count(*) from currencies where mobile_money_payouts;` returns 0 |
+| 47 | `home-soon-tiles.sql` | Adds Move and Home to Office > Hub Services as "Soon". Needs file 42. | `select slug, coming_soon from hub_service_lines where slug in ('move', 'home');` returns 2 rows |

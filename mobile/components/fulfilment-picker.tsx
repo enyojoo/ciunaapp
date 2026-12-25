@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { MapPin, Store, Truck, Video } from "lucide-react-native"
+import { MapPin, Store, Truck, Video } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import type { FulfillmentMode } from "@ciuna/shared"
 import { haptic } from "@/lib/haptics"

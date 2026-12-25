@@ -1,9 +1,10 @@
 import { Children, Fragment, type ReactNode } from "react"
-import { StyleSheet, useWindowDimensions, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { AppText } from "@/components/ui/app-text"
 import { Icon } from "@/components/ui/icon"
 import { PressableScale } from "@/components/ui/pressable-scale"
 import { onestFor } from "@/lib/fonts"
+import { useLargeText } from "@/lib/use-large-text"
 import { colors, radius, space } from "@/lib/theme"
 
 type WellTone = "neutral" | "primary" | "success" | "warning" | "danger" | "surface"
@@ -59,7 +60,7 @@ export function ListRow({
 }) {
   const showChevron = chevron ?? Boolean(onPress)
   // At large text sizes the value and trailing badge drop under the title so the title keeps the full width.
-  const stacked = useWindowDimensions().fontScale > STACK_AT_SCALE
+  const stacked = useLargeText()
   const aside = (
     <>
       {value ? (
@@ -125,9 +126,6 @@ export function ListGroup({ title, footer, children }: { title?: string; footer?
     </View>
   )
 }
-
-/** Font scale above which a row stacks its value and badge under the title. */
-const STACK_AT_SCALE = 1.35
 
 const styles = StyleSheet.create({
   asideStacked: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: space.xs },

@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "Kits de presente",
         "shortDescription": "Envie presentes a alguém"
+      },
+      "move": {
+        "title": "Mobilidade",
+        "shortDescription": "Viagens e mudanças"
+      },
+      "home": {
+        "title": "Casa",
+        "shortDescription": "Aluguel e serviços"
       }
     },
     "referEarn": "Indique e ganhe",
@@ -1123,7 +1131,12 @@
     "hint_sortCode": "6 dígitos",
     "hint_iban": "Começa com o código do país, por exemplo DE ou GB",
     "hint_account_us": "Normalmente de 4 a 17 dígitos",
-    "hint_account_uk": "8 dígitos"
+    "hint_account_uk": "8 dígitos",
+    "byBank": "Conta bancária",
+    "byMobile": "Dinheiro móvel",
+    "network": "Operadora",
+    "mobileNumber": "Número de dinheiro móvel",
+    "mobileNumberHint": "Com o indicativo do país"
   },
   "referrals": {
     "pageTitle": "Afiliados e indicações",
@@ -2038,15 +2051,7 @@
       }
     },
     "soon": {
-      "badge": "Em breve",
-      "move": {
-        "title": "Mobilidade",
-        "sub": "Viagens e mudanças"
-      },
-      "home": {
-        "title": "Casa",
-        "sub": "Moradia e serviços"
-      }
+      "badge": "Em breve"
     }
   },
   "offline": {

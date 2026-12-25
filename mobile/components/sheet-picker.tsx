@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
-import { Search } from "lucide-react-native"
+import { Search } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { AppTextInput } from "@/components/app-text-input"
 import { Sheet } from "@/components/ui/sheet"

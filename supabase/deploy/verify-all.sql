@@ -180,6 +180,8 @@ with checks as (
   union all
   select 'customer-screens.sql', 'column merchants.pickup_hold_days', (to_regclass('public.merchants') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'merchants' and column_name = 'pickup_hold_days'))
   union all
+  select 'mobile-money.sql', 'column currencies.mobile_money_payouts', (to_regclass('public.currencies') is null or exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'currencies' and column_name = 'mobile_money_payouts'))
+  union all
   select 'office-screens.sql', 'table office_notes', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_notes')
   union all
   select 'office-screens.sql', 'table office_claims', exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'office_claims')

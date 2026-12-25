@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Star } from "lucide-react-native"
+import { Star } from "@/components/ui/line-icons"
 import { colors } from "@/lib/theme"
 
 const EMPTY = colors.starEmpty

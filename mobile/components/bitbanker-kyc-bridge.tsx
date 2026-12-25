@@ -10,7 +10,7 @@ import {
 import { AppState, Platform, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { Check } from "lucide-react-native"
+import { Check } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { PrimaryButton } from "@/components/primary-button"
 import { BitbankerKycSheet } from "@/components/bitbanker-kyc-sheet"

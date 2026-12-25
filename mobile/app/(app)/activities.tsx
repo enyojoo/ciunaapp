@@ -14,8 +14,6 @@ import { AppTextInput } from "@/components/app-text-input"
 import { useInputFocusRing } from "@/lib/focused-input-box"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Icon } from "@/components/ui/icon"
-import { resolveTransactionListLine, transactionListLineIconKind } from "@ciuna/shared"
 import { EmptyState } from "@/components/empty-state"
 import { LoadError } from "@/components/load-error"
 import { Screen } from "@/components/screen"
@@ -24,8 +22,6 @@ import { fetchWithAuth } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { formatMoney } from "@/lib/money"
 import {
-  activityKind,
-  activityKindLabelKey,
   type FilterChip,
   formatDateTimeLine,
   groupByDay,
@@ -57,31 +53,8 @@ async function fetchVolume(): Promise<Volume | null> {
   return { amount: data.volume, currency: data.baseCurrency }
 }
 
-function RowIcon({ tx }: { tx: CombinedTransaction }) {
-  const line = resolveTransactionListLine(
-    { type: tx.type, transaction_source: tx.transaction_source, reference: tx.reference },
-    tx.hub_product_category,
-    tx.hub_snapshot,
-    tx.marketplace_order?.line,
-  )
-  const kind = transactionListLineIconKind(line)
-  if (kind === "referral") return <Icon name="arrowIn" size={18} color={colors.success} />
-  if (kind === "hub_food") return <Icon name="food" size={18} color={colors.primary} />
-  if (kind === "experts") return <Icon name="sparkles" size={18} color={colors.primary} />
-  if (kind === "hub_mart") return <Icon name="bag" size={18} color={colors.primary} />
-  return <Icon name="arrowOut" size={18} color={colors.primary} />
-}
-
+/** The design's chips on every width: All, Send, Food, Mart, Experts; Payouts only appears when the account has one. */
 const CHIPS: { id: FilterChip; label: string }[] = [
-  { id: "all", label: "orders.chipAll" },
-  { id: "send", label: "orders.chipSend" },
-  { id: "hub", label: "orders.chipHub" },
-  { id: "bookings", label: "orders.chipBookings" },
-  { id: "referral", label: "orders.chipPayout" },
-]
-
-/** Phone chips follow the design: All, Send, Food, Mart, Experts; Payouts only appears when the account has one. */
-const PHONE_CHIPS: { id: FilterChip; label: string }[] = [
   { id: "all", label: "orders.chipAll" },
   { id: "send", label: "orders.chipSend" },
   { id: "food", label: "orders.badgeFood" },
@@ -138,7 +111,6 @@ export default function TransactionsScreen() {
     () => rows.filter((r) => matchesFilterChip(r, chip) && matchesSearch(r, query)),
     [rows, chip, query],
   )
-  const groups = useMemo(() => groupByDay(filtered, t, locale), [filtered, t, locale])
 
   const openRow = (x: CombinedTransaction) => {
     const id = String(x.transaction_id).toLowerCase()
@@ -146,17 +118,21 @@ export default function TransactionsScreen() {
     else router.push(`/orders/${id}` as never)
   }
 
+  const chips = rows.some((r) => isReferralPayout(r)) ? [...CHIPS, { id: "referral" as FilterChip, label: "orders.chipPayout" }] : CHIPS
+  const needs = filtered.filter((x) => needsAction(x))
+  const restGroups = groupByDay(filtered.filter((x) => !needsAction(x)), t, locale)
+
   if (desktop) {
-    const kindLabel = (x: CombinedTransaction) => t(activityKindLabelKey(activityKind(x)))
     return (
       <Screen>
         <OrdersDesktop
-          chips={CHIPS}
+          chips={chips}
           chip={chip}
           onChip={setChip}
           query={query}
           onQuery={setQuery}
-          groups={groups}
+          // What waits on the customer comes first, as on phones.
+          groups={needs.length ? [{ heading: t("activity.needsAction", { defaultValue: "Needs action" }), rows: needs }, ...restGroups] : restGroups}
           total={rows.length}
           loading={loading}
           error={Boolean(tx.error)}
@@ -173,8 +149,6 @@ export default function TransactionsScreen() {
             setChip("all")
           }}
           nameOf={(x) => counterparty(x, t)}
-          lineOf={kindLabel}
-          icon={(x) => <RowIcon tx={x} />}
           unread={(x) => Boolean(x.marketplace_order && chat.byOrder[x.marketplace_order.id] > 0)}
         />
         {openId ? <ActivityDetailSheet id={openId} onClose={() => router.setParams({ open: undefined })} /> : null}
@@ -182,22 +156,19 @@ export default function TransactionsScreen() {
     )
   }
 
-  const needs = filtered.filter((x) => needsAction(x))
-  const phoneGroups = groupByDay(filtered.filter((x) => !needsAction(x)), t, locale)
-  const phoneChips = rows.some((r) => isReferralPayout(r)) ? [...PHONE_CHIPS, { id: "referral" as FilterChip, label: "orders.chipPayout" }] : PHONE_CHIPS
 
   // The pane is never empty: until a row is picked it shows the first one.
-  const first = needs[0] ?? phoneGroups[0]?.rows[0]
+  const first = needs[0] ?? restGroups[0]?.rows[0]
   const shownId = split ? (openId ?? (first ? String(first.transaction_id).toLowerCase() : undefined)) : undefined
   const list = (
     <ActivityPhone
-      chips={phoneChips}
+      chips={chips}
       chip={chip}
       onChip={setChip}
       query={query}
       onQuery={setQuery}
       needs={needs}
-      groups={phoneGroups}
+      groups={restGroups}
       total={rows.length}
       loading={loading}
       error={Boolean(tx.error)}

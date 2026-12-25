@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
-import { Heart } from "lucide-react-native"
+import { Heart } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import { useFavourites, type FavouriteType } from "@/lib/favourites"
 import { Icon } from "@/components/ui/icon"

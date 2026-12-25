@@ -67,6 +67,14 @@
       "gift-packs": {
         "title": "礼包",
         "shortDescription": "向他人赠送礼物"
+      },
+      "move": {
+        "title": "出行",
+        "shortDescription": "出行与搬家"
+      },
+      "home": {
+        "title": "居家",
+        "shortDescription": "租房与生活服务"
       }
     },
     "referEarn": "推荐赚奖励",
@@ -1123,7 +1131,12 @@
     "hint_sortCode": "6 位数字",
     "hint_iban": "以国家代码开头，例如 DE 或 GB",
     "hint_account_us": "通常为 4 至 17 位数字",
-    "hint_account_uk": "8 位数字"
+    "hint_account_uk": "8 位数字",
+    "byBank": "银行账户",
+    "byMobile": "手机钱包",
+    "network": "网络",
+    "mobileNumber": "手机钱包号码",
+    "mobileNumberHint": "需包含国家区号"
   },
   "referrals": {
     "pageTitle": "合作伙伴与推荐",
@@ -2038,15 +2051,7 @@
       }
     },
     "soon": {
-      "badge": "即将推出",
-      "move": {
-        "title": "出行",
-        "sub": "出行与搬家"
-      },
-      "home": {
-        "title": "居家",
-        "sub": "住房与生活服务"
-      }
+      "badge": "即将推出"
     }
   },
   "offline": {

@@ -11,7 +11,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView } from "react-native-webview"
-import { X } from "lucide-react-native"
+import { X } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { useTranslation } from "react-i18next"
 import { ModalToastHost } from "@/components/toast-provider"

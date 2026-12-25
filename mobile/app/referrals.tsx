@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-na
 import { useShareText } from "@/lib/use-share-text"
 import { Trans, useTranslation } from "react-i18next"
 import QRCode from "react-native-qrcode-svg"
-import { Copy } from "lucide-react-native"
+import { Copy } from "@/components/ui/line-icons"
 import { Field } from "@/components/field"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -393,9 +393,9 @@ const styles = StyleSheet.create({
   codeHero: { marginBottom: 12 },
   codeBig: { fontSize: 24, fontWeight: "800", letterSpacing: 1, color: colors.onPrimary },
   codeSummary: { marginTop: 8, marginBottom: 14, fontSize: typeSize.meta, lineHeight: 19, color: designColors.onHeroMuted },
-  codeActions: { flexDirection: "row", gap: 8 },
-  statRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  statTile: { flex: 1, padding: 16, gap: 4, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  codeActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  statRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 12 },
+  statTile: { flexGrow: 1, flexBasis: 130, padding: 16, gap: 4, borderRadius: radius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   statLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   statValue: { fontSize: typeSize.title, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   statValueSmall: { fontSize: typeSize.body },
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  linkText: { flex: 1, fontSize: typeSize.meta, color: colors.text },
+  linkText: { flex: 1, minWidth: 0, fontSize: typeSize.meta, color: colors.text },
   codeRow: { marginBottom: 8 },
   codeLabel: { fontSize: typeSize.caption, fontWeight: "600", color: colors.muted },
   codeValue: { flex: 1, fontSize: typeSize.label, fontWeight: "700", letterSpacing: 0.5, color: colors.text },

@@ -90,7 +90,7 @@ function currencyFields(input: Row): Row {
     assert(["active", "inactive"].includes(input.status), "STATUS_INVALID", 422)
     row.status = input.status
   }
-  for (const k of ["can_send", "can_receive", "is_active"]) if (input[k] !== undefined) row[k] = Boolean(input[k])
+  for (const k of ["can_send", "can_receive", "is_active", "mobile_money_payouts"]) if (input[k] !== undefined) row[k] = Boolean(input[k])
   if (input.receive_completion_timer_seconds !== undefined) row.receive_completion_timer_seconds = amount(input.receive_completion_timer_seconds)
   return row
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native"
-import { Delete } from "lucide-react-native"
+import { Delete } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { haptic } from "@/lib/haptics"
 import { colors, radius, type as typeSize } from "@/lib/theme"

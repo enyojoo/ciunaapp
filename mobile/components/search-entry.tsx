@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useRouter } from "expo-router"
-import { Search } from "lucide-react-native"
+import { Search } from "@/components/ui/line-icons"
 import { useTranslation } from "react-i18next"
 import { Icon } from "@/components/ui/icon"
 import { NAV_ICON, NavAction } from "@/components/ui/nav-bar"

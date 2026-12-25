@@ -4,3 +4,5 @@ The Home screen keeps its structure: header, hero slider, 2-column tiles from Of
 **Upgrade:** tile row gap fixed (tiles flow with content), selected and accent colours follow the design system, Russian copy written natively.
 
 **As built.** Header (logo, search, Refer pill, avatar), the hero slider (headline and one line, no label, no button, no "Ad" pill), then the 2-column tiles with "Soon" tiles dashed after the live ones. On a first load with no cache the hero and the six tiles show as skeletons. No "orders need you" link: active orders show only as the count on Activity. The slides come from **Office > Home slides** (up to six, a headline and one line in each language, optional link that opens an app path, reorder and switch off); with none set, the app shows its built-in three.
+
+**Soon cards, as built.** Office decides which lines show as Soon. Move and Home ("Renting, utilities") show by default.

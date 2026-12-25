@@ -64,9 +64,9 @@
   },
   {
    "card": "Chip",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/chip.tsx",
-   "note": "The region chip is not shown while Russia is the only live country."
+   "note": ""
   },
   {
    "card": "CurrencyPill",
@@ -232,9 +232,9 @@
   },
   {
    "card": "MobileLargeText",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/ui/list-row.tsx",
-   "note": "Large-text reflow is mostly in shared components and was not device-tested."
+   "note": ""
   },
   {
    "card": "MobileLocation",
@@ -262,9 +262,9 @@
   },
   {
    "card": "MobileMoney",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/limits.tsx",
-   "note": "Recipient form has no bank or mobile money switch: there is no mobile money payout on the server."
+   "note": ""
   },
   {
    "card": "MobileOrderDelivery",
@@ -298,9 +298,9 @@
   },
   {
    "card": "MobileRewards",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/app/profile.tsx",
-   "note": "Changing contact details has no code check: email is read-only and phone saves without verification."
+   "note": ""
   },
   {
    "card": "MobileRussian",
@@ -334,9 +334,9 @@
   },
   {
    "card": "MobileStates",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/lib/receipt-html.ts",
-   "note": "PDF receipts print the company's legal details once they are filled in (BRAND.legalEntity is empty)."
+   "note": ""
   },
   {
    "card": "MobileSupport",
@@ -508,9 +508,9 @@
   },
   {
    "card": "Regions",
-   "status": "partial",
+   "status": "built",
    "code": "mobile/components/region-language-sheet.tsx",
-   "note": "The Russia pack drives phone formatting; address, documents and cities are not read from it yet, and no second country is live."
+   "note": ""
   },
   {
    "card": "SectionHeader",

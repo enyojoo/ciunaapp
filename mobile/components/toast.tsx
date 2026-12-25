@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native"
-import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react-native"
+import { CircleCheck, CircleX, Info, TriangleAlert } from "@/components/ui/line-icons"
 import { Icon } from "@/components/ui/icon"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { colors, radius, type as typeSize } from "@/lib/theme"

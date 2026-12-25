@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { Search } from "lucide-react-native"
+import { Search } from "@/components/ui/line-icons"
 import { AppTextInput } from "@/components/app-text-input"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

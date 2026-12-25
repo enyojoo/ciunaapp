@@ -6,3 +6,5 @@ Recipients (grouped by country with flags, search, swipe to delete), the new-rec
 **New recipient, as built.** The first field is **Country** (flag, country name and its currency, for example "United States · USD"); the fields below follow from it, and the country is locked when editing. Save is a sticky bar. **Not built:** the Bank / Mobile money switch (no mobile-money payout exists on the server yet).
 
 **Account hints, as built.** The account, routing, sort code and IBAN fields say what to type.
+
+**Bank or mobile money, as built.** When Office switches on mobile money payouts for a currency (Rates, edit the currency), the new-recipient form offers Bank account or Mobile money, then the network and the number with its country code. Off by default; the team sends these payouts by hand. Needs `mobile-money.sql`.

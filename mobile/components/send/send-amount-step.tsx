@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     color: colors.muted,
   },
-  laneRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  laneRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
   currencyBtn: {
     flexShrink: 0,
     flexDirection: "row",
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
   currencyCaret: { fontSize: typeSize.caption, color: colors.muted, marginTop: 1 },
   amountField: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 150,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
