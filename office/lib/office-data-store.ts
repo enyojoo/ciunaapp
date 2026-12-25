@@ -3,7 +3,7 @@ import {
   resolveTransactionListLine,
   sumCompletedVolumeInBaseCurrency,
 } from "@ciuna/shared"
-import { supabase } from "./supabase"
+import { liveUpdates, supabase } from "./supabase"
 import { officeFetch } from "./api-client"
 import { officeWrite } from "./office-write"
 import { formatCurrency as formatMoney, roundMoney } from "@/utils/currency"
@@ -879,6 +879,7 @@ class OfficeDataStore {
   private setupRealtimeSubscriptions() {
     // Clean up any existing channels
     this.cleanupRealtimeSubscriptions()
+    if (!liveUpdates) return
 
     // Subscribe to transactions table changes (send transactions)
     const transactionsChannel = supabase

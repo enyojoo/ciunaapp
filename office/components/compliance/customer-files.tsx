@@ -23,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Search, Download, Check, X, ShieldCheck } from "lucide-react"
 import { KYCSubmission } from "@/lib/kyc-service"
 import { getIdTypeLabel } from "@/lib/country-id-types"
-import { supabase } from "@/lib/supabase"
+import { liveUpdates, supabase } from "@/lib/supabase"
 import { officeFetch } from "@/lib/api-client"
 import { usePermissions } from "@/lib/permissions"
 import { ActionRow, Chips, GroupTitle, Row, Rows, ago } from "@/components/records/record-ui"
@@ -180,6 +180,7 @@ export function CustomerFiles() {
   }, [loadData])
 
   useEffect(() => {
+    if (!liveUpdates) return
     const channel = supabase
       .channel("admin-compliance-kyc-submissions")
       .on(

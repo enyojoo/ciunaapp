@@ -33,7 +33,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 // Design-review demo mode: NEXT_PUBLIC_SELLER_MOCK=1 loads /dev-mock.js (fake session + canned API). Off everywhere else.
 const mock = process.env.NEXT_PUBLIC_SELLER_MOCK === "1"
-const mockRef = mock ? (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/^https?:\/\//, "").split(".")[0] : undefined
+// Same fallback as lib/supabase.ts, so the fake session is stored where the app looks for it.
+const mockRef = mock ? (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co").replace(/^https?:\/\//, "").split(".")[0] : undefined
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

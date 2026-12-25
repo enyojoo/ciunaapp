@@ -18,3 +18,6 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     },
   },
 })
+
+/** Live database updates. Off in mock mode, which must never reach a real database. */
+export const liveUpdates = process.env.NEXT_PUBLIC_OFFICE_MOCK !== "1"

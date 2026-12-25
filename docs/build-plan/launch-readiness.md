@@ -89,6 +89,7 @@ No rate limiting exists (`api/proxy.ts` only adds CORS). Proposed starting limit
 | `hub/favorites` PUT/DELETE | 60 per minute |
 | `hub/orders/[id]/review` | 5 per hour |
 | `hub/checkout`, `send/quotes`, `send/transfers` | 10 per minute per user; idempotency keys honoured, never rate-limit a replay of the same key |
+| `send/quotes/preview` | 30 per minute per connection, counted apart from the real quote; the app asks again by itself while the fee is late |
 | `kyc/submissions`, uploads (`merchant/uploads`, `merchant/documents`) | 10 per hour; file size and type allow-list; malware scan before Office can open (plan section 10) |
 | `assistant/*`, support | token and request budget per day |
 | Webhooks | verify signature or re-fetch; no user limit; body size cap |

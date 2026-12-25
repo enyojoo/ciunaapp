@@ -29,6 +29,8 @@ export const LIMITS = {
   otp: { limit: 5, windowSeconds: 900 },
   message: { limit: 20, windowSeconds: 60 },
   quote: { limit: 10, windowSeconds: 60 },
+  // Showing the fee while an amount is typed. Its own count, so it never uses up the real quote's.
+  quotePreview: { limit: 30, windowSeconds: 60 },
   kyc: { limit: 10, windowSeconds: 3600 },
   assistant: { limit: 20, windowSeconds: 60 },
 } as const
